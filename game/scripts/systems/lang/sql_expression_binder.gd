@@ -6,6 +6,9 @@ const Plans = preload("res://scripts/systems/lang/sql_select.gd")
 const Sorting = preload("res://scripts/systems/lang/sql_order.gd")
 const Windows = preload("res://scripts/systems/lang/sql_window.gd")
 
+const WINDOW_HINT := ["Spočítej ji ve vnořeném dotazu za FROM nebo ve WITH a podmínku napiš do dotazu nad ním.",
+	"Compute it in a subquery after FROM or in WITH and write the condition in the query above it."]
+
 
 ## Vnořený dotaz připraví sql_binder.gd.
 func select(_node: Dictionary, _parent: Names = null, _with: Array = []) -> Plans.Select:
@@ -15,7 +18,7 @@ func select(_node: Dictionary, _parent: Names = null, _with: Array = []) -> Plan
 # ---------------------------------------------------------------- výrazy
 
 func expr(node: Dictionary, names: Names) -> Expr.Expr:
-	if rt._failed:
+	if not _count_node():
 		return _literal(null)
 	match node.k:
 		"lit":
@@ -67,7 +70,7 @@ func expr(node: Dictionary, names: Names) -> Expr.Expr:
 			out.a = expr(node.a, names)
 			out.pattern = expr(node.b, names)
 			out.escape = expr(node.esc, names) if node.esc != null else null
-			out.is_glob = node.glob
+			out.matcher.is_glob = node.glob
 			out.negated = node.neg
 			return _signed(out, "like%s%s" % [node.glob, node.neg], [out.a, out.pattern] + ([out.escape] if out.escape != null else []))
 		"case":
@@ -195,7 +198,10 @@ func _case(node: Dictionary, names: Names) -> Expr.Expr:
 
 func _attach(out: Expr.Query, node: Dictionary, names: Names) -> void:
 	var outer := _lowest
+	var windows_open := names.windows_open
+	names.windows_open = false
 	out.plan = select(node, names, names.with)
+	names.windows_open = windows_open
 	out.run = db.run
 	out.correlated = out.plan.lowest <= names.level
 	_unique += 1
@@ -208,7 +214,6 @@ func _scalar(node: Dictionary, names: Names) -> Expr.Expr:
 	_attach(out, node.select, names)
 	if not rt._failed and _one_column(out.plan, node.select):
 		out.affinity = out.plan.columns[0].affinity
-		out.coll = out.plan.columns[0].coll
 	return out
 
 
@@ -243,7 +248,7 @@ func _function(node: Dictionary, names: Names) -> Expr.Expr:
 	out.function = Functions.find(node.name)
 	out.args = args
 	if node.name in ["MIN", "MAX", "NULLIF"]:
-		out.coll = _collation_of(args)
+		out.compared = _collation_of(args)
 	var text: String = node.name
 	if text == "RANDOM_BETWEEN":
 		_unique += 1
@@ -261,12 +266,13 @@ static func _collation_of(args: Array) -> String:
 func _aggregate(node: Dictionary, names: Names) -> Expr.Expr:
 	var target: Variant = names.aggregates
 	if target == null:
-		Errors.at(rt, node, "misuse of aggregate", "Agregace %s tu být nemůže." % node.name, "The aggregate %s cannot be used here." % node.name,
-			"Podmínku na skupiny piš do HAVING za GROUP BY.", "Put conditions on groups in HAVING after GROUP BY.")
+		_misused_aggregate(node, names)
 		return _literal(null)
+	var outer_window := names.windows_open
 	names.aggregates = null
-	var hits := names.hits
-	var resolved := _resolved
+	names.in_aggregate = true
+	names.windows_open = false
+	var hits := _hits(names)
 	var spec := Plans.AggregateSpec.new()
 	spec.kind = node.name
 	spec.args = node.args.map(func(arg): return expr(arg, names))
@@ -275,7 +281,10 @@ func _aggregate(node: Dictionary, names: Names) -> Expr.Expr:
 	spec.coll = _collation_of(spec.args.slice(0, 1))
 	spec.order = node.order.map(func(term): return _order_term(term, expr(term.e, names)))
 	names.aggregates = target
-	if _resolved > resolved and names.hits == hits:
+	names.in_aggregate = false
+	names.windows_open = outer_window
+	var hits_after := _hits(names)
+	if hits_after[0] == hits[0] and hits_after != hits:
 		Errors.at(rt, node, "misuse of aggregate", "%s tu počítá jen se sloupci okolního dotazu, to nefunguje." % node.name,
 			"%s only uses columns of the outer query here, which is not supported." % node.name, "Spočítej ji v okolním dotazu.", "Compute it in the outer query.")
 	var parts := spec.args + spec.order.map(func(term): return term.expr)
@@ -283,17 +292,51 @@ func _aggregate(node: Dictionary, names: Names) -> Expr.Expr:
 	out.scope = names.values
 	_signed(out, "%s%s%s%s" % [spec.kind, spec.distinct, spec.filter.sig if spec.filter != null else "", spec.order.map(func(term): return term.desc)], parts)
 	_inherit_collation(out, spec.args)
-	for i in target.size():
-		if target[i][0] == out.sig:
-			out.index = i
-			return out
-	out.index = target.size()
-	target.append([out.sig, spec])
+	if not target.has(out.sig):
+		target[out.sig] = [target.size(), spec]
+	out.index = target[out.sig][0]
 	return out
+
+
+## Kolik sloupců už výrazy přečetly z tohoto dotazu a z okolních. NEW a OLD se nepočítají, ty jsou pro celý příkaz stejné.
+static func _hits(names: Names) -> Array:
+	var out: Array = []
+	var here := names
+	while here != null:
+		out.append(here.hits if not here.constant else 0)
+		here = here.parent
+	return out
+
+
+func _misused_aggregate(node: Dictionary, names: Names) -> void:
+	var place: Dictionary = names.alias_use if names.alias_use != null else node
+	if names.in_aggregate:
+		Errors.at(rt, place, "misuse of aggregate", "Agregace nemůže mít uvnitř jinou agregaci.", "An aggregate cannot contain another aggregate.",
+			"Vnitřní spočítej ve vnořeném dotazu za FROM.", "Compute the inner one in a subquery after FROM.")
+	elif names.ungrouped:
+		Errors.at(rt, place, "misuse of aggregate", "Řadíš podle agregace %s, ale dotaz nemá skupiny." % node.name, "You sort by the aggregate %s but the query has no groups." % node.name,
+			"Dopiš GROUP BY, nebo řaď podle sloupce.", "Add GROUP BY, or sort by a column.")
+	else:
+		Errors.at(rt, place, "misuse of aggregate", "Agregace %s tu být nemůže." % node.name, "The aggregate %s cannot be used here." % node.name,
+			"Podmínku na skupiny piš do HAVING za GROUP BY.", "Put conditions on groups in HAVING after GROUP BY.")
+
+
+## Okno smí být jen za SELECT a v ORDER BY, a to ani schované za přezdívkou.
+func _misused_window(node: Dictionary, names: Names) -> void:
+	if names.alias_use != null:
+		var alias: String = names.alias_use.name
+		Errors.at(rt, names.alias_use, "misuse of aliased window function %s" % alias, "%s je okenní funkce, ta se počítá až po vybrání řádků a tady použít nejde." % alias,
+			"%s is a window function, it is computed after the rows are picked and cannot be used here." % alias, WINDOW_HINT[0], WINDOW_HINT[1])
+	else:
+		Errors.at(rt, node, "misuse of window function %s()" % node.name, "Okenní funkce %s tu být nemůže." % node.name, "The window function %s cannot be used here." % node.name,
+			WINDOW_HINT[0], WINDOW_HINT[1])
 
 
 func _window(node: Dictionary, names: Names) -> Expr.Expr:
 	var over: Dictionary = node.over
+	if not names.windows_open:
+		_misused_window(node, names)
+		return _literal(null)
 	if over.has("window"):
 		var key := Values.lower_ascii(over.window)
 		if not names.named_windows.has(key):
@@ -301,6 +344,7 @@ func _window(node: Dictionary, names: Names) -> Expr.Expr:
 				"Dopiš na konec dotazu WINDOW %s AS (…)." % over.window, "Add WINDOW %s AS (…) at the end of the query." % over.window)
 			return _literal(null)
 		over = names.named_windows[key]
+	names.windows_open = false
 	var spec := Windows.WindowSpec.new()
 	spec.kind = node.name
 	spec.args = node.args.map(func(arg): return expr(arg, names))
@@ -322,6 +366,7 @@ func _window(node: Dictionary, names: Names) -> Expr.Expr:
 	out.sig = "window%d" % _unique
 	_inherit_collation(out, spec.args)
 	names.windows.append(spec)
+	names.windows_open = true
 	return out
 
 

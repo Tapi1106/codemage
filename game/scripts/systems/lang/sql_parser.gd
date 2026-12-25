@@ -20,7 +20,7 @@ var count := 0                     ## příkazy skriptu včetně těl triggerů
 
 func parse() -> Array:
 	var out: Array = []
-	while token.kind != Lexer.END and rt._diagnostics.size() < Runtime.MAX_DIAGNOSTICS:
+	while token.kind != Lexer.END and errors < Runtime.MAX_DIAGNOSTICS:
 		if accept_operator(";"):
 			continue
 		reset_statement()
@@ -220,9 +220,6 @@ func _upsert() -> Dictionary:
 	else:
 		expect("UPDATE")
 		expect("SET")
-		if node.target.is_empty():
-			error_at(node, "Za ON CONFLICT chybí sloupec v závorce.", "The column in parentheses is missing after ON CONFLICT.",
-				"Piš ON CONFLICT (sloupec) DO UPDATE SET …", "Write ON CONFLICT (column) DO UPDATE SET …")
 		node.sets = _assignments()
 		if accept("WHERE"):
 			node.where = expression("WHERE")
@@ -259,9 +256,7 @@ func _update() -> Dictionary:
 	node.alias = optional_alias(["SET"])
 	expect("SET")
 	node.sets = _assignments()
-	if is_word("FROM"):
-		unsupported("UPDATE … FROM", "UPDATE … FROM", "Hodnotu z jiné tabulky vezmi vnořeným dotazem: SET a = (SELECT …).",
-			"Take the value from another table with a subquery: SET a = (SELECT …).")
+	node.from = sources() if accept("FROM") else []
 	return _change_tail(node, "UPDATE")
 
 

@@ -129,12 +129,12 @@ func _create_from_query(node: Dictionary) -> void:
 	var table := Table.new()
 	table.name = node.table
 	table.key = Values.lower_ascii(node.table)
+	var numbers := {}              ## kolikrát už se jméno opakovalo
 	for output: Sorting.Output in plan.columns:
 		var name := output.name
-		var number := 0
 		while table.find(Values.lower_ascii(name)) >= 0:
-			number += 1
-			name = "%s:%d" % [output.name, number]
+			numbers[output.key] = numbers.get(output.key, 0) + 1
+			name = "%s:%d" % [output.name, numbers[output.key]]
 		table.columns.append(Table.make_column(name, {Values.AFF_TEXT: "TEXT", Values.AFF_NUMERIC: "NUM", Values.AFF_INTEGER: "INT", Values.AFF_REAL: "REAL"}.get(output.affinity, "")))
 	db.touch_schema()
 	db.tables[table.key] = table
@@ -261,7 +261,7 @@ func _create_index(node: Dictionary) -> void:
 		if not node.if_not:
 			Errors.at(rt, node.index_place, "index %s already exists" % node.name, "Index %s už existuje." % node.name, "The index %s already exists." % node.name)
 		return
-	var table := _own_table(node)
+	var table := _own_table(node, "vlastní index mít nemůže", "it cannot have your index")
 	if table == null:
 		return
 	var indexes: Array = []
@@ -285,15 +285,15 @@ func _create_index(node: Dictionary) -> void:
 			"The table already has rows with the same value, the UNIQUE index cannot be created.")
 
 
-## Tabulka, na kterou jde pověsit index nebo přidat sloupec.
-func _own_table(node: Dictionary) -> Table:
+## Tabulka hráče. U tabulky hry chyba řekne, co s ní nejde.
+func _own_table(node: Dictionary, cs: String, en: String) -> Table:
 	var table := binder.table(node.table, node.place)
 	if rt._failed:
 		return null
 	if table == null:
 		Errors.at(rt, node.place, "%s is not a table" % node.table, "%s je pohled, ne tabulka." % node.table, "%s is a view, not a table." % node.table)
 	elif table.is_game:
-		Errors.at(rt, node.place, "", "Tabulka %s patří hře, její sloupce změnit nejde." % table.name, "The table %s belongs to the game, its columns cannot be changed." % table.name)
+		Errors.at(rt, node.place, "", "Tabulka %s patří hře, %s." % [table.name, cs], "The table %s belongs to the game, %s." % [table.name, en])
 	return table if not rt._failed else null
 
 
@@ -361,13 +361,13 @@ func _drop_table(node: Dictionary, key: String) -> void:
 	if not db.tables.has(key) and (game == null or not key in game.table_names()):
 		_missing("table", node, db.tables.values().map(func(table): return table.name))
 		return
-	var table := _own_table(node)
+	var table := _own_table(node, "smazat ji nejde", "it cannot be dropped")
 	if table == null:
 		return
 	# Smazání tabulky nejdřív smaže její řádky, aby se projevily cizí klíče.
 	var mark := db.journal.size()
 	if _all_links().any(func(link): return link.parent == table):
-		for row: Array in table.list():
+		for row: Array in table.list(rt):
 			delete_row(table, row.back(), false)
 			if not rt.tick():
 				return
@@ -384,7 +384,7 @@ func _drop_table(node: Dictionary, key: String) -> void:
 
 
 func _alter(node: Dictionary) -> void:
-	var table := _own_table(node)
+	var table := _own_table(node, "její sloupce změnit nejde", "its columns cannot be changed")
 	if table == null:
 		return
 	var item: Dictionary = node.column
@@ -439,7 +439,9 @@ func _check_existing(table: Table, count: int) -> void:
 	if count == 0:
 		return
 	var guard := guard_of(table)
-	for row: Array in table.list():
+	for row: Array in table.list(rt):
+		if not rt.tick():
+			return
 		guard.scope.rows = [row]
 		for check: Array in guard.checks.slice(-count):
 			var value: Variant = check[0].eval(rt)

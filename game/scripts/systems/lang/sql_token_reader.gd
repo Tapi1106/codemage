@@ -23,6 +23,7 @@ var rt: Runtime
 var token: Token
 var previous: Token
 var failed := false                ## v tomto příkazu už je chyba
+var errors := 0                    ## chyby v celém skriptu
 var _code := ""
 var _tokens: Array[Token] = []
 var _at := 0
@@ -46,7 +47,19 @@ func error(where: Token, cs: String, en: String, hint_cs := "", hint_en := "") -
 func error_at(place: Dictionary, cs: String, en: String, hint_cs := "", hint_en := "") -> void:
 	if not failed:
 		failed = true
+		errors += 1
+		_make_room()
 		rt.report(place.line, place.col, place.len, "syntax", cs, en, hint_cs, hint_en)
+
+
+## Hlášení je nejvýš MAX_DIAGNOSTICS. Chyba se tam vejde vždy, protože vytlačí poslední varování.
+func _make_room() -> void:
+	if rt._diagnostics.size() < Runtime.MAX_DIAGNOSTICS:
+		return
+	for i in range(rt._diagnostics.size() - 1, -1, -1):
+		if rt._diagnostics[i].severity == "warning":
+			rt._diagnostics.remove_at(i)
+			return
 
 
 func warning(place: Dictionary, code: String, cs: String, en: String, hint_cs := "", hint_en := "") -> void:

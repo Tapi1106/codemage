@@ -15,6 +15,8 @@ const MAX_DEPTH := 150             ## hloubka stromu, třeba délka řetězu a +
 var _nest := 0
 var _clause := ""                  ## kde výraz stojí; podle toho smí obsahovat agregace a okna
 var _aggregates := 0               ## kolik agregací už je v právě čteném dotazu
+var _windows := 0                  ## kolik okenních funkcí už je v právě čteném dotazu
+var _in_window := false            ## uvnitř popisu okna
 var _peak := 0                     ## nejhlubší výraz právě čteného dotazu
 var _in_values := false            ## seznam VALUES příkazu INSERT, kde žádné sloupce nejsou
 var _in_trigger := false
@@ -32,6 +34,8 @@ func reset_statement() -> void:
 	_nest = 0
 	_clause = ""
 	_aggregates = 0
+	_windows = 0
+	_in_window = false
 	_peak = 0
 	_in_values = false
 	_in_trigger = false
@@ -255,7 +259,7 @@ func _prefix() -> Dictionary:
 		"TRUE", "FALSE":
 			if not peek_operator("."):
 				advance()
-				return _node("lit", first, {"v": int(first.upper == "TRUE")})
+				return _node("lit", first, {"v": int(first.upper == "TRUE"), "word": true})
 		"NOT":
 			advance()
 			var inner := _binary(NOT)
@@ -422,6 +426,7 @@ func _call() -> Dictionary:
 	advance()
 	open("(")
 	var before := _aggregates
+	var windows_before := _windows
 	var fields := {"name": word, "star": false, "distinct": false, "order": [], "filter": null, "over": null}
 	var args: Array = []
 	var aggregate := Functions.AGGREGATE.has(word)
@@ -436,6 +441,8 @@ func _call() -> Dictionary:
 				error(token, "DISTINCT patří jen do agregací jako COUNT.", "DISTINCT only belongs in aggregates such as COUNT.")
 			advance()
 			fields.distinct = true
+		else:
+			accept("ALL")
 		args = _list()
 		if is_word("ORDER") and aggregate:
 			fields.order = order_by()
@@ -454,6 +461,9 @@ func _call() -> Dictionary:
 		expect("WHERE")
 		fields.filter = expression("FILTER")
 		close(")")
+	if _windows > windows_before and (aggregate or Functions.WINDOW.has(word)):
+		error(first, "%s nemůže mít uvnitř okenní funkci." % word, "%s cannot contain a window function." % word,
+			"Vnitřní spočítej ve vnořeném dotazu za FROM.", "Compute the inner one in a subquery after FROM.")
 	if accept("OVER"):
 		fields.over = _over()
 		_check_window(first, word, fields)
@@ -512,10 +522,14 @@ func _check_aggregate(place: Token, word: String, before: int) -> void:
 
 
 func _check_window(place: Token, word: String, fields: Dictionary) -> void:
+	_windows += 1
 	if not fields.aggregate and not Functions.WINDOW.has(word):
 		error(place, "%s není agregace ani okenní funkce, OVER za ni nepatří." % word, "%s is neither an aggregate nor a window function, OVER does not belong after it." % word)
 	elif fields.distinct or not fields.order.is_empty():
 		error(place, "S OVER nejde použít DISTINCT ani ORDER BY v závorce funkce.", "OVER cannot be combined with DISTINCT or ORDER BY inside the function's parentheses.")
+	elif _in_window:
+		error(place, "Okno nemůže mít uvnitř další okenní funkci %s." % word, "A window cannot contain another window function %s." % word,
+			"Vnitřní spočítej ve vnořeném dotazu za FROM.", "Compute the inner one in a subquery after FROM.")
 	elif not _clause in ["SELECT", "ORDER BY"]:
 		error(place, "Okenní funkce %s smí být jen za SELECT a v ORDER BY." % word, "The window function %s can only follow SELECT and ORDER BY." % word,
 			"Dej ji do vnořeného dotazu a podmínku napiš ven.", "Put it in a subquery and write the condition outside.")
@@ -532,6 +546,8 @@ func _over() -> Dictionary:
 func window() -> Dictionary:
 	var node := token.place()
 	node.merge({"partition": [], "order": [], "frame": null})
+	var outer := _in_window
+	_in_window = true
 	open("(")
 	if token.kind == Lexer.NAME or (token.kind == Lexer.WORD and not token.upper in ["PARTITION", "ORDER", "ROWS", "RANGE", "GROUPS"]):
 		expected("PARTITION BY, ORDER BY nebo ROWS", "PARTITION BY, ORDER BY or ROWS", ["PARTITION", "ORDER", "ROWS"])
@@ -543,6 +559,7 @@ func window() -> Dictionary:
 	if is_word("ROWS") or is_word("RANGE") or is_word("GROUPS"):
 		node.frame = _frame()
 	close(")")
+	_in_window = outer
 	return node
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 const Table = preload("res://scripts/systems/lang/sql_table.gd")
 const Expr = preload("res://scripts/systems/lang/sql_expr.gd")
 
-enum { ADDED, REMOVED, CHANGED, SCHEMA }
+enum { ADDED, REMOVED, CHANGED, SCHEMA, SEQUENCE }
 
 var tables := {}                   ## klíč (malá písmena) -> Table
 var views := {}                    ## klíč -> příkaz CREATE VIEW
@@ -40,6 +40,13 @@ func change(table: Table, id: int, row: Array) -> void:
 		return
 	journal.append([CHANGED, table, table.rows[id], table.sequence])
 	table.put(row)
+
+
+## AUTOINCREMENT číslo řádku spotřebuje, i když se řádek nakonec přeskočí.
+func use_number(table: Table, id: int) -> void:
+	if table.autoincrement and id > table.sequence:
+		journal.append([SEQUENCE, table, null, table.sequence])
+		table.sequence = id
 
 
 # ---------------------------------------------------------------- schéma

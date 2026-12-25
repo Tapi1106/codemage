@@ -4,6 +4,7 @@ extends RefCounted
 const Runtime = preload("res://scripts/systems/lang/lang_runtime.gd")
 const Values = preload("res://scripts/systems/lang/sql_values.gd")
 const Errors = preload("res://scripts/systems/lang/sql_errors.gd")
+const Pattern = preload("res://scripts/systems/lang/sql_pattern.gd")
 
 
 ## Místo, odkud sloupce čtou: právě zpracovávaný řádek každého zdroje a výsledky agregací a oken pro něj.
@@ -45,7 +46,7 @@ class Literal extends Expr:
 
 	func eval(rt: Runtime) -> Variant:
 		rt.tick()
-		return value
+		return Errors.weigh(rt, value) if value is String else value
 
 
 class Column extends Expr:
@@ -55,7 +56,8 @@ class Column extends Expr:
 
 	func eval(rt: Runtime) -> Variant:
 		rt.tick()
-		return scope.rows[source][index]
+		var value: Variant = scope.rows[source][index]
+		return Errors.weigh(rt, value) if value is String else value
 
 
 class Aggregate extends Expr:
@@ -64,7 +66,7 @@ class Aggregate extends Expr:
 
 	func eval(rt: Runtime) -> Variant:
 		rt.tick()
-		return scope.aggregates[index]
+		return Errors.weigh(rt, scope.aggregates[index])
 
 
 class WindowValue extends Expr:
@@ -73,7 +75,7 @@ class WindowValue extends Expr:
 
 	func eval(rt: Runtime) -> Variant:
 		rt.tick()
-		return scope.windows[index]
+		return Errors.weigh(rt, scope.windows[index])
 
 
 ## Obal, který jen mění affinity nebo porovnávání (COLLATE a jednočlenné plus).
@@ -138,8 +140,7 @@ class Concat extends Expr:
 		var text := Values.to_text(x) + Values.to_text(y)
 		if text.length() > Values.MAX_TEXT:
 			return Errors.too_long(rt)
-		Errors.charge(rt, text.length())
-		return text
+		return Errors.weigh(rt, text)
 
 
 class Logic extends Expr:
@@ -274,6 +275,8 @@ class InList extends Expr:
 			return null
 		var unknown := false
 		for i in items.size():
+			if x is String:
+				Errors.weigh(rt, x)
 			var y: Variant = items[i].eval(rt)
 			if y == null:
 				unknown = true
@@ -288,16 +291,31 @@ class Query extends Expr:
 	var run: Run
 	var correlated := false
 	var _serial := -1
+	var _limit := -1               ## kolik řádků si vyžádal ten, pro koho se počítaly
 	var _rows: Array = []
 	var _keys := {}                ## hodnoty pro IN
+	var _keyed := false            ## _keys už jsou spočítané
 	var _has_null := false
 
 	func rows(rt: Runtime, limit := -1) -> Array:
-		if correlated or _serial != run.serial:
+		if correlated or _serial != run.serial or (_limit >= 0 and (limit < 0 or limit > _limit)):
 			_rows = plan.execute(rt, limit)
 			_serial = run.serial if not rt._failed else -1
-			_keys.clear()
+			_limit = limit
+			_keyed = false
 		return _rows
+
+	## Jako rows(), ale rekurzivní WITH vrátí jen začátek a další řádky do stejného pole přidává more().
+	func open(rt: Runtime, limit := -1) -> Array:
+		if plan.recursive == null:
+			return rows(rt, limit)
+		if correlated or _serial != run.serial:
+			_rows = plan.recursive.start(rt)
+			_serial = run.serial if not rt._failed else -1
+		return _rows
+
+	func more(rt: Runtime) -> bool:
+		return plan.recursive != null and plan.recursive.more(rt)
 
 
 class Scalar extends Query:
@@ -305,7 +323,7 @@ class Scalar extends Query:
 		if not rt.tick():
 			return null
 		var found := rows(rt, 1)
-		return found[0][0] if not found.is_empty() else null
+		return Errors.weigh(rt, found[0][0]) if not found.is_empty() else null
 
 
 class Exists extends Query:
@@ -329,7 +347,9 @@ class InQuery extends Query:
 			return int(negated)
 		if x == null:
 			return null
-		if _keys.is_empty():
+		if not _keyed:
+			_keyed = true
+			_keys = {}
 			_has_null = false
 			for row in found:
 				if row[0] == null:
@@ -364,6 +384,8 @@ class Case extends Expr:
 			if base == null:
 				hit = conditions[i].truth(rt)
 			elif x != null:
+				if x is String:
+					Errors.weigh(rt, x)
 				var y: Variant = conditions[i].eval(rt)
 				hit = y != null and rules[i].order(x, y) == 0
 			if hit:
@@ -386,8 +408,8 @@ class Like extends Expr:
 	var a: Expr
 	var pattern: Expr
 	var escape: Expr
-	var is_glob: bool
 	var negated: bool
+	var matcher := Pattern.new()
 
 	func eval(rt: Runtime) -> Variant:
 		if not rt.tick():
@@ -405,18 +427,13 @@ class Like extends Expr:
 				return null
 		if x == null or y == null:
 			return null
-		var text := Values.to_text(x)
-		var hit := Values.glob(text, Values.to_text(y)) if is_glob else Values.like(text, Values.to_text(y), mark)
-		if hit < 0:
-			rt.abort("Vzor je na tak dlouhý text příliš složitý.", "The pattern is too complex for such a long text.")
-			return null
-		Errors.charge(rt, text.length())
-		return hit if not negated else 1 - hit
+		return int(matcher.matches(rt, Values.to_text(x), Values.to_text(y), mark) != negated)
 
 
 class Call extends Expr:
 	var function: Callable
 	var args: Array
+	var compared := ""             ## porovnávání textu pro MIN, MAX a NULLIF; výsledek ho nedědí
 
 	func eval(rt: Runtime) -> Variant:
 		if not rt.tick():
@@ -424,7 +441,7 @@ class Call extends Expr:
 		var values: Array = []
 		for arg: Expr in args:
 			values.append(arg.eval(rt))
-		return function.call(rt, values, coll) if not rt._failed else null
+		return Errors.weigh(rt, function.call(rt, values, compared)) if not rt._failed else null
 
 
 class Coalesce extends Expr:

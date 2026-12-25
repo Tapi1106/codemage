@@ -2,7 +2,9 @@ extends RefCounted
 ## Tabulka v paměti. Řádek je pole hodnot a za posledním sloupcem má číslo řádku (rowid). Změněný řádek je vždy nové
 ## pole, takže rozečtené výsledky a záznam pro vrácení změn zůstanou v pořádku.
 
+const Runtime = preload("res://scripts/systems/lang/lang_runtime.gd")
 const Values = preload("res://scripts/systems/lang/sql_values.gd")
+const Errors = preload("res://scripts/systems/lang/sql_errors.gd")
 
 
 class Column extends RefCounted:
@@ -47,6 +49,7 @@ var is_game := false               ## tabulka, kterou do kouzla dodala hra
 var _order: Array = []             ## rowid vzestupně
 var _list: Array = []
 var _list_valid := false
+var _positions := {}               ## klíč sloupce -> jeho pořadí
 
 
 static func make_column(column_name: String, declared := "") -> Column:
@@ -59,19 +62,20 @@ static func make_column(column_name: String, declared := "") -> Column:
 
 
 func find(column_key: String) -> int:
-	for i in columns.size():
-		if columns[i].key == column_key:
-			return i
-	return -1
+	while _positions.size() < columns.size():
+		_positions[columns[_positions.size()].key] = _positions.size()
+	return _positions.get(column_key, -1)
 
 
 func column_names() -> Array:
 	return columns.map(func(c): return c.name)
 
 
-## Řádky podle rowid.
-func list() -> Array:
+## Řádky podle rowid. Po každé změně tabulky se seznam skládá znovu, což stojí kroky.
+func list(rt: Runtime = null) -> Array:
 	if not _list_valid:
+		if rt != null:
+			Errors.charge(rt, _order.size())
 		_list = _order.map(func(id): return rows[id])
 		_list_valid = true
 	return _list

@@ -11,6 +11,7 @@ const Database = preload("res://scripts/systems/lang/sql_database.gd")
 const Binder = preload("res://scripts/systems/lang/sql_binder.gd")
 
 enum { FITS, SKIP }
+const THREAD_COST := 1000          ## založení vlákna trvá asi jako tisíc jednotek práce
 const FRESH_STACK := 16            ## po kolika vnořených triggerech a kaskádách je potřeba nový zásobník GDScriptu
 
 
@@ -63,6 +64,8 @@ func fail(exception: String, cs: String, en: String, hint_cs := "", hint_en := "
 
 ## Vloží řádek a vrátí ho, nebo prázdné pole, když se přeskočil. Za sloupci má row zadané rowid nebo null.
 func insert_row(table: Table, row: Array, policy: String, upsert: Dictionary = {}) -> Array:
+	if not _charge_row(table):
+		return []
 	var guard := guard_of(table)
 	var id: Variant = _fit_types(table, row)
 	if rt._failed:
@@ -78,6 +81,7 @@ func insert_row(table: Table, row: Array, policy: String, upsert: Dictionary = {
 			fail("database or disk is full", "Tabulce %s došla čísla řádků." % table.name, "The table %s ran out of row numbers." % table.name)
 			return []
 	_set_rowid(table, row, id)
+	db.use_number(table, id)
 	if _check(table, guard, row, policy, null, upsert) != FITS:
 		return []
 	db.insert(table, row)
@@ -86,8 +90,10 @@ func insert_row(table: Table, row: Array, policy: String, upsert: Dictionary = {
 	return row if not rt._failed else []
 
 
-## Změní řádek a vrátí nový. changed jsou čísla změněných sloupců, za sloupci je případně nové rowid.
-func change_row(table: Table, id: int, fresh: Array, changed: Array, policy: String) -> Array:
+## Změní řádek a vrátí nový. changed (pole nebo slovník) jsou čísla změněných sloupců, za sloupci je případně nové rowid.
+func change_row(table: Table, id: int, fresh: Array, changed: Variant, policy: String) -> Array:
+	if not _charge_row(table):
+		return []
 	var new_id: Variant = _fit_types(table, fresh)
 	if new_id == null and not rt._failed:
 		fail("datatype mismatch", "Číslo řádku nemůže být NULL.", "The row number cannot be NULL.")
@@ -112,7 +118,7 @@ func change_row(table: Table, id: int, fresh: Array, changed: Array, policy: Str
 
 
 func delete_row(table: Table, id: int, with_triggers := true) -> bool:
-	if not table.rows.has(id):
+	if not table.rows.has(id) or not _charge_row(table):
 		return false
 	var before: Array = table.rows[id]  # OLD zůstává, i když řádek mezitím změní trigger BEFORE
 	if with_triggers and (not fire(table, "DELETE", "BEFORE", [before]) or not table.rows.has(id)):
@@ -123,6 +129,11 @@ func delete_row(table: Table, id: int, with_triggers := true) -> bool:
 	if with_triggers:
 		fire(table, "DELETE", "AFTER", [before])
 	return not rt._failed
+
+
+## Práce s jedním řádkem roste s počtem sloupců, omezení, triggerů a odkazů.
+func _charge_row(table: Table) -> bool:
+	return Errors.charge(rt, table.columns.size() * 6 + table.uniques.size() * 32 + (db.triggers.size() + _all_links().size()) * 12)
 
 
 ## Převede hodnoty podle typů sloupců a vrátí zadané rowid (null = doplní se samo).
@@ -214,7 +225,7 @@ func _check_unique(table: Table, row: Array, policy: String, except: Variant, up
 		if found == null:
 			continue
 		if not upsert.is_empty() and (upsert.any or upsert.unique == unique):
-			_conflict = null if upsert.nothing else found
+			_conflict = found if not upsert.nothing else null
 			return SKIP
 		if policy == "IGNORE":
 			return SKIP
@@ -319,7 +330,8 @@ func _children(link: Link, parent_row: Array) -> Array:
 	var values := _reference(parent_row, link.parent_columns)
 	if values.is_empty() or not _usable(link):
 		return []
-	Errors.charge(rt, link.child.size() * 16)
+	if not Errors.charge(rt, link.child.size() * 16):
+		return []
 	var out: Array = []
 	for row: Array in link.child.list():
 		var same := true
@@ -390,7 +402,7 @@ func _follow_link(link: Link, action: String, old: Array, fresh: Array) -> void:
 
 ## Změny, které vyvolala jiná změna.
 func _nested(work: Callable) -> void:
-	if rt._stack.size() % FRESH_STACK == 0:
+	if rt._stack.size() % FRESH_STACK == 0 and Errors.charge(rt, THREAD_COST):
 		Runtime.on_fresh_stack(work)
 	else:
 		work.call()
@@ -401,10 +413,13 @@ func check_foreign(mark: int) -> void:
 	var links := _all_links()
 	if links.is_empty():
 		return
+	var used := {}                 ## odkaz -> hodnoty, na které se z něj ještě odkazuje
 	for at in range(mark, db.journal.size()):
 		var entry: Array = db.journal[at]
-		if entry[0] == Database.SCHEMA or rt._failed:
+		if entry[0] in [Database.SCHEMA, Database.SEQUENCE]:
 			continue
+		if not Errors.charge(rt, links.size() * 24):
+			return
 		var table: Table = entry[1]
 		var row: Array = table.rows.get(entry[2] if entry[0] == Database.ADDED else entry[2].back(), [])
 		for link in links:
@@ -414,8 +429,32 @@ func check_foreign(mark: int) -> void:
 					_no_parent(link, values)
 			if link.parent == table and entry[0] != Database.ADDED and _usable(link):
 				var values := _reference(entry[2], link.parent_columns)
-				if not values.is_empty() and not _parent_exists(link, values) and not _children(link, entry[2]).is_empty():
+				if values.is_empty() or _parent_exists(link, values):
+					continue
+				if not used.has(link):
+					used[link] = _used_values(link)
+				if used[link].has(_link_key(link, values)):
 					_still_used(link)
+
+
+## Všechny hodnoty odkazu v tabulce, která odkazuje.
+func _used_values(link: Link) -> Dictionary:
+	var out := {}
+	if Errors.charge(rt, link.child.size() * (16 + link.columns.size() * 8)):
+		for row: Array in link.child.list():
+			var values := _reference(row, link.columns)
+			if not values.is_empty():
+				out[_link_key(link, values)] = true
+	return out
+
+
+## Hodnoty odkazu převedené na typy a porovnávání sloupců, na které míří.
+static func _link_key(link: Link, values: Array) -> Array:
+	var out: Array = []
+	for i in values.size():
+		var column: Table.Column = link.parent.columns[link.parent_columns[i]]
+		out.append(Values.key(Values.store(values[i], column.affinity), column.coll))
+	return out
 
 
 func _no_parent(link: Link, values: Array) -> void:
@@ -433,7 +472,7 @@ func _has_trigger(table: Table, event: String, time: String) -> bool:
 
 
 ## Spustí triggery. rows je [NEW], [OLD] nebo [NEW, OLD]. false = řádek se má přeskočit nebo nastala chyba.
-func fire(table: Table, event: String, time: String, rows: Array, changed: Array = []) -> bool:
+func fire(table: Table, event: String, time: String, rows: Array, changed: Variant = []) -> bool:
 	if rt._failed:
 		return false
 	var all := db.triggers
@@ -523,7 +562,7 @@ func _trace_row(table: Table, row: Array) -> void:
 		rt.trace_variable("%s[%d]" % [table.name, row.back()], rt.say("řádek", "row"), ", ".join(row.slice(0, -1).map(shown)), true)
 
 
-func _trace_change(table: Table, row: Array, changed: Array) -> void:
+func _trace_change(table: Table, row: Array, changed: Variant) -> void:
 	if not _traced():
 		return
 	var name := table.name if table.size() == 1 else "%s[%d]" % [table.name, row.back()]

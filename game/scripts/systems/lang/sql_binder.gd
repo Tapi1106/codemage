@@ -18,7 +18,7 @@ func select(node: Dictionary, parent: Names = null, with: Array = []) -> Plans.S
 		return out
 	var outer := _lowest
 	_lowest = FAR
-	with = with + with_level(node.with)
+	with = with + with_level(node.with, parent)
 	var bound: Array = []          ## [Core, Names]
 	for arm in node.arms:
 		bound.append(_core(arm, parent, with))
@@ -74,7 +74,7 @@ func _finish_core(core: Plans.Core, names: Names) -> void:
 	core.windows = names.windows
 	if names.aggregates == null:
 		return
-	core.aggregates = names.aggregates.map(func(pair): return pair[1])
+	core.aggregates = names.aggregates.values().map(func(pair): return pair[1])
 	core.grouped = not core.group.is_empty() or not core.aggregates.is_empty()
 	for i in core.aggregates.size():
 		if core.aggregates[i].kind in ["MIN", "MAX"]:
@@ -103,23 +103,23 @@ func _core(node: Dictionary, parent: Names, with: Array) -> Array:
 			var key := Values.lower_ascii(column.alias)
 			if not names.aliases.has(key):
 				names.aliases[key] = column.e
-	core.filters.resize(core.sources.size())
-	for i in core.filters.size():
-		core.filters[i] = []
-	for i in node.from.size():
-		_join_condition(core, names, node.from[i], i)
-	if node.where != null:
-		_add_filters(core, names, node.where)
+	names.aliases_open = true
+	_bind_joins(core, names, node.from, node.where)
 	names.named_windows = node.windows
+	var items := _expanded(node.columns, names)
 	for item in node.group:
-		core.group.append(_group_term(item, node, names))
-	names.aggregates = []
-	_outputs(core.outputs, core.columns, node.columns, names)
+		core.group.append(_group_term(item, items, names))
+	names.aliases_open = false
+	names.aggregates = {}
+	names.windows_open = true
+	_outputs(core.outputs, core.columns, items, names)
+	names.aliases_open = true
+	names.windows_open = false
 	if node.having != null:
-		core.having = expr(node.having, names)
 		if node.group.is_empty() and names.aggregates.is_empty():
 			Errors.at(rt, node.having, "HAVING clause on a non-aggregate query", "HAVING vybírá skupiny, ale dotaz žádné nemá.",
 				"HAVING picks groups but the query has none.", "Na řádky použij WHERE, nebo doplň GROUP BY.", "Use WHERE for rows, or add GROUP BY.")
+		core.having = expr(node.having, names)
 	core.distinct = node.distinct
 	return [core, names]
 
@@ -133,21 +133,12 @@ func _output(name: String, value: Expr.Expr) -> Sorting.Output:
 	return out
 
 
-## Sloupce za SELECT nebo RETURNING, hvězdičky rozepíše.
-func _outputs(outputs: Array, columns: Array, nodes: Array, names: Names) -> void:
+## Sloupce za SELECT nebo RETURNING. Místo hvězdiček jsou v nich místa sloupců {at: zdroj, index}.
+func _expanded(nodes: Array, names: Names) -> Array:
+	var out: Array = []
 	for node in nodes:
-		if rt._failed:
-			return
 		if not node.has("star"):
-			var value := expr(node.e, names)
-			outputs.append(value)
-			var name: String = node.alias
-			if name.is_empty():
-				name = node.text
-				if value is Expr.Column and node.e.k == "col":
-					var visible := _visible_of(value, names)
-					name = visible.columns[value.index].name if visible != null and value.index < visible.columns.size() else node.e.name
-			columns.append(_output(name, value))
+			out.append(node)
 			continue
 		var wanted := Values.lower_ascii(node.table)
 		var any := false
@@ -157,16 +148,39 @@ func _outputs(outputs: Array, columns: Array, nodes: Array, names: Names) -> voi
 				continue
 			any = true
 			for index in visible.columns.size():
-				if wanted.is_empty() and visible.hidden.has(visible.columns[index].key):
-					continue
-				var value := _read(names, i, index)
-				outputs.append(value)
-				columns.append(_output(visible.columns[index].name, value))
+				if not _count_node():
+					return out
+				var key: String = visible.columns[index].key
+				if not wanted.is_empty() or not visible.hidden.has(key):
+					var shared: bool = wanted.is_empty() and names.joined.has(key) and names.joined[key].at == i
+					out.append({"pairs": names.joined[key].parts if shared else [[i, index]], "name": visible.columns[index].name})
 		if not any:
 			if wanted.is_empty():
 				Errors.at(rt, node, "no tables specified", "Hvězdička potřebuje tabulku za FROM.", "The star needs a table after FROM.")
 			else:
 				_no_source({"table": node.table, "line": node.line, "col": node.col, "len": node.len}, names.sources.map(func(s): return s.name))
+	return out
+
+
+func _item_value(item: Dictionary, names: Names) -> Expr.Expr:
+	return expr(item.e, names) if item.has("e") else _read_first(names, item.pairs)
+
+
+func _outputs(outputs: Array, columns: Array, items: Array, names: Names) -> void:
+	for item in items:
+		if not _count_node():
+			return
+		var value := _item_value(item, names)
+		var name: String = item.alias if item.has("e") else item.name
+		if item.has("e") and name.is_empty():
+			name = item.text
+			if value is Expr.Column and item.e.k == "col":
+				var visible := _visible_of(value, names)
+				name = visible.columns[value.index].name if visible != null and value.index < visible.columns.size() else item.e.name
+		elif item.has("e") and not names.alias_columns.has(Values.lower_ascii(name)):
+			names.alias_columns[Values.lower_ascii(name)] = outputs.size()
+		outputs.append(value)
+		columns.append(_output(name, value))
 
 
 # ---------------------------------------------------------------- FROM
@@ -174,7 +188,8 @@ func _outputs(outputs: Array, columns: Array, nodes: Array, names: Names) -> voi
 func _source(core: Plans.Core, names: Names, node: Dictionary, parent: Names, with: Array) -> void:
 	var source := Plans.Source.new()
 	var visible := Visible.new()
-	source.left = node.join == "LEFT"
+	source.left = node.join in ["LEFT", "FULL"]
+	source.right = node.join in ["RIGHT", "FULL"]
 	visible.name = node.alias if not node.alias.is_empty() else node.table
 	visible.key = Values.lower_ascii(visible.name)
 	var key := Values.lower_ascii(node.table)
@@ -206,11 +221,11 @@ func _source(core: Plans.Core, names: Names, node: Dictionary, parent: Names, wi
 	names.sources.append(visible)
 
 
-## Nová úroveň jmen z WITH (nebo nic, když příkaz WITH nemá).
-static func with_level(items: Array) -> Array:
+## Nová úroveň jmen z WITH (nebo nic, když příkaz WITH nemá). parent jsou jména okolního dotazu, která tyto dotazy vidí.
+static func with_level(items: Array, parent: Names = null) -> Array:
 	var level := {}
 	for item in items:
-		level[Values.lower_ascii(item.name)] = {"node": item, "recursive": null}
+		level[Values.lower_ascii(item.name)] = {"node": item, "recursive": null, "parent": parent}
 	return [level] if not level.is_empty() else []
 
 
@@ -224,14 +239,17 @@ static func _level_of(key: String, with: Array) -> int:
 func _query_source(source: Plans.Source, visible: Visible, node: Dictionary, parent: Names, with: Array, renamed: Array) -> void:
 	var outer := _lowest
 	_lowest = FAR
-	var query := Expr.Query.new()
-	query.plan = select(node, parent, with)
-	query.run = db.run
-	query.correlated = query.plan.lowest < FAR and parent != null and query.plan.lowest <= parent.level
-	_lowest = mini(outer, query.plan.lowest)
-	source.query = query
+	_attach_source(source, select(node, parent, with), parent)
+	_lowest = mini(outer, source.query.plan.lowest)
 	if not rt._failed:
-		visible.columns = _rename(query.plan.columns, renamed, node)
+		visible.columns = _rename(source.query.plan.columns, renamed, node)
+
+
+func _attach_source(source: Plans.Source, plan: Plans.Select, parent: Names) -> void:
+	source.query = Expr.Query.new()
+	source.query.plan = plan
+	source.query.run = db.run
+	source.query.correlated = parent != null and plan.lowest <= parent.level
 
 
 ## Jména sloupců v závorce za WITH nebo CREATE VIEW.
@@ -268,15 +286,16 @@ func _with_source(source: Plans.Source, visible: Visible, item: Dictionary, with
 	var first_step := _first_recursive_arm(node, Values.lower_ascii(item.node.name))
 	if first_step < 0:
 		item.recursive = true
-		_query_source(source, visible, node, null, with, item.node.columns)
+		_query_source(source, visible, node, item.parent, with, item.node.columns)
 		item.recursive = null
 		return
+	var outer := _lowest
+	_lowest = FAR
 	var plan := Plans.Select.new()
 	plan.recursive = _recursive(item, node, first_step, with)
-	plan.lowest = FAR
-	source.query = Expr.Query.new()
-	source.query.plan = plan
-	source.query.run = db.run
+	plan.lowest = _lowest
+	_lowest = mini(outer, _lowest)
+	_attach_source(source, plan, item.parent)
 	visible.columns = item.get("columns", [])
 
 
@@ -308,7 +327,7 @@ func _recursive(item: Dictionary, node: Dictionary, first_step: int, with: Array
 			item.columns = _rename(out.columns, item.node.columns, node)
 			item.recursive = out
 		item.uses = 0
-		var pair := _core(arm, null, with)
+		var pair := _core(arm, item.parent, with)
 		if rt._failed:
 			break
 		if i > 0 and not _same_width(bound[0][0], pair[0], arm):
@@ -337,13 +356,26 @@ func _recursive(item: Dictionary, node: Dictionary, first_step: int, with: Array
 
 # ---------------------------------------------------------------- podmínky
 
-## ON, USING a NATURAL tabulky na pozici at.
-func _join_condition(core: Plans.Core, names: Names, node: Dictionary, at: int) -> void:
-	if at == 0:
-		return
+## Podmínky ON, USING, NATURAL a WHERE. from jsou uzly zdrojů, které už core má.
+func _bind_joins(core: Plans.Core, names: Names, from: Array, where: Variant) -> void:
+	for i in core.sources.size():
+		core.filters.append([])
+	var last_right := -1           ## WHERE smí vyřadit řádek, až když je jasné, že RIGHT JOIN našel protějšky
+	for i in from.size():
+		if core.sources[i].right:
+			last_right = i
+	for i in range(1, from.size()):
+		_join_condition(core, names, from[i], i, last_right >= 0)
+	if where != null:
+		_add_filters(core, names, where, last_right)
+
+
+## ON, USING a NATURAL tabulky na pozici at. with_right = v dotazu je RIGHT nebo FULL JOIN.
+func _join_condition(core: Plans.Core, names: Names, node: Dictionary, at: int, with_right: bool) -> void:
 	var source: Plans.Source = core.sources[at]
+	var pairs_rows := source.left or with_right
 	if node.on != null:
-		if source.left:
+		if pairs_rows:
 			for part in _conjuncts(node.on):
 				names.touched = -1
 				source.on.append(expr(part, names))
@@ -352,7 +384,7 @@ func _join_condition(core: Plans.Core, names: Names, node: Dictionary, at: int) 
 						"ON reads a table that is joined later.", "Přehoď pořadí tabulek.", "Change the order of the tables.")
 		else:
 			_add_filters(core, names, node.on)
-	var shared: Array = node.using
+	var shared: Array = node.using.duplicate()
 	var right := names.sources[at]
 	if node.natural:
 		for column in right.columns:
@@ -360,22 +392,28 @@ func _join_condition(core: Plans.Core, names: Names, node: Dictionary, at: int) 
 				shared.append({"name": column.name, "line": node.line, "col": node.col, "len": node.len})
 	for item in shared:
 		var key := Values.lower_ascii(item.name)
-		var left := -1
+		var left: Array = []       ## [zdroj, sloupec]
 		for i in at:
-			if names.sources[i].find(key) >= 0:
-				left = i
-				break
-		if left < 0 or right.find(key) < 0:
+			if names.sources[i].find(key) >= 0 and (with_right or left.is_empty()):
+				if not left.is_empty() and not names.sources[i].hidden.has(key):
+					Errors.at(rt, item, "ambiguous reference to %s in USING()" % item.name, "Sloupec %s je vlevo ve víc tabulkách." % item.name,
+						"The column %s is in several tables on the left." % item.name, "Místo USING napiš ON s oběma tabulkami.", "Write ON with both tables instead of USING.")
+					return
+				left.append([i, names.sources[i].find(key)])
+		if left.is_empty() or right.find(key) < 0:
 			Errors.at(rt, item, "cannot join using column %s" % item.name, "Sloupec %s není v obou tabulkách." % item.name,
 				"The column %s is not in both tables." % item.name, "Jmenují-li se sloupce různě, piš ON a.x = b.y.", "If the columns have different names, write ON a.x = b.y.")
 			return
 		right.hidden[key] = true
 		var same := Expr.Compare.new()
 		same.op = "="
-		same.a = _read(names, left, names.sources[left].find(key))
+		same.a = _read_first(names, left)
 		same.b = _read(names, at, right.find(key))
 		same.rule = Expr.Rule.new(same.a, same.b)
-		if source.left:
+		if source.right:
+			var kept: Array = names.joined[key].parts if names.joined.has(key) else [left[0]]
+			names.joined[key] = {"at": left[0][0], "parts": (kept if source.left else []) + [[at, right.find(key)]]}
+		if pairs_rows:
 			source.on.append(same)
 		else:
 			core.filters[at].append(same)
@@ -387,40 +425,56 @@ static func _conjuncts(node: Dictionary) -> Array:
 	return [node]
 
 
-## Podmínku ověří hned, jakmile jsou načtené všechny tabulky, které čte.
-func _add_filters(core: Plans.Core, names: Names, node: Dictionary) -> void:
+## Podmínku ověří hned, jakmile jsou načtené všechny tabulky, které čte, nejdřív ale u zdroje earliest.
+func _add_filters(core: Plans.Core, names: Names, node: Dictionary, earliest := -1) -> void:
 	for part in _conjuncts(node):
 		names.touched = -1
 		var condition := expr(part, names)
 		if names.touched < 0:
 			core.before.append(condition)
 		else:
-			core.filters[names.touched].append(condition)
+			core.filters[maxi(names.touched, earliest)].append(condition)
 
 
 # ---------------------------------------------------------------- GROUP BY a ORDER BY
 
+## Číslo sloupce od nuly, nebo -1. Číslem je i zápis +2 a -1; TRUE, výpočet a příliš velké číslo jsou obyčejná hodnota.
 func _position(node: Dictionary, count: int, clause: String) -> int:
-	if node.k != "lit" or not node.v is int:
+	var number := node
+	var sign_of_number := 1
+	while number.k == "un" and number.op in ["+", "-"]:
+		sign_of_number *= -1 if number.op == "-" else 1
+		number = number.a
+	if number.k != "lit" or not number.v is int or number.has("word") or number.v > 0x7fffffff or number.v < 0:
 		return -1
-	if node.v < 1 or node.v > count:
-		Errors.at(rt, node, "%s term out of range" % clause, "Sloupec číslo %d dotaz nemá." % node.v, "The query has no column number %d." % node.v,
+	var at: int = number.v * sign_of_number
+	if at < 1 or at > count:
+		Errors.at(rt, node, "%s term out of range" % clause, "Sloupec číslo %d dotaz nemá." % at, "The query has no column number %d." % at,
 			"Čísla jsou od 1 do %d." % count, "Use numbers from 1 to %d." % count)
 		return -1
-	return node.v - 1
+	return at - 1
 
 
-func _group_term(node: Dictionary, core: Dictionary, names: Names) -> Expr.Expr:
-	if core.columns.any(func(c): return c.has("star")) and node.k == "lit":
-		Errors.at(rt, node, "", "Číslo sloupce v GROUP BY nejde použít se SELECT *.", "A column number in GROUP BY cannot be used with SELECT *.",
-			"Napiš jméno sloupce.", "Write the column name.")
-		return _literal(null)
-	var index := _position(node, core.columns.size(), "GROUP BY")
-	return expr(core.columns[index].e if index >= 0 else node, names)
+func _group_term(node: Dictionary, items: Array, names: Names) -> Expr.Expr:
+	var index := _position(node, items.size(), "GROUP BY")
+	if index < 0:
+		return expr(node, names)
+	names.aliases_open = false
+	var out := _item_value(items[index], names)
+	names.aliases_open = true
+	return out
 
 
 func _simple_order(terms: Array, core: Plans.Core, names: Names) -> Array:
 	var out: Array = []
+	var by_sig := {}               ## podpis výrazu -> první sloupec výsledku se stejným
+	for i in core.outputs.size() if not terms.is_empty() else 0:
+		if not by_sig.has(core.outputs[i].sig):
+			by_sig[core.outputs[i].sig] = i
+	names.windows_open = true
+	if names.aggregates != null and names.aggregates.is_empty() and core.group.is_empty():
+		names.aggregates = null
+		names.ungrouped = true
 	for term in terms:
 		if rt._failed:
 			break
@@ -431,14 +485,11 @@ func _simple_order(terms: Array, core: Plans.Core, names: Names) -> Array:
 			node = node.a
 		var index := _position(node, core.columns.size(), "ORDER BY")
 		var value: Expr.Expr = null
-		if index < 0 and node.k == "col" and node.table.is_empty() and names.aliases.has(Values.lower_ascii(node.name)):
-			index = _alias_index(core, names, Values.lower_ascii(node.name))
+		if index < 0 and node.k == "col" and node.table.is_empty():
+			index = names.alias_columns.get(Values.lower_ascii(node.name), -1)
 		if index < 0:
 			value = expr(node, names)
-			for i in core.outputs.size():
-				if core.outputs[i].sig == value.sig:
-					index = i
-					break
+			index = by_sig.get(value.sig, -1)
 		var order := _order_term(term, value, index)
 		if index >= 0:
 			order.coll = core.columns[index].coll
@@ -446,18 +497,6 @@ func _simple_order(terms: Array, core: Plans.Core, names: Names) -> Array:
 			order.coll = forced
 		out.append(order)
 	return out
-
-
-func _alias_index(core: Plans.Core, names: Names, key: String) -> int:
-	var wanted := expr(names.aliases[key], names)
-	for i in core.columns.size():
-		if core.columns[i].key == key and core.outputs[i].sig == wanted.sig:
-			return i
-	# Okna a vnořené dotazy mají pokaždé nový podpis, stačí tedy shodné jméno.
-	for i in core.columns.size():
-		if core.columns[i].key == key:
-			return i
-	return -1
 
 
 ## Spojené dotazy jde řadit jen podle sloupců výsledku.
@@ -492,9 +531,38 @@ func _compound_order(terms: Array, bound: Array, columns: Array) -> Array:
 	return out
 
 
+## UPDATE … FROM: dotaz, jehož první sloupec je rowid měněné tabulky, a jména pro SET.
+func update_from(node: Dictionary, target: Table, parent: Names, with: Array) -> Array:
+	var out := Plans.Select.new()
+	var core := Plans.Core.new()
+	var names := Names.new()
+	names.parent = parent
+	names.level = parent.level + 1 if parent != null else 0
+	names.with = with
+	core.scope = names.values
+	out.cores.append(core)
+	out.ops.append("")
+	for item in node.from:
+		_source(core, names, item, parent, with)
+		if rt._failed:
+			return [out, names]
+	# Podmínky ON měněnou tabulku nevidí, stejně jako v SQLite.
+	_bind_joins(core, names, node.from, null)
+	var source := Plans.Source.new()
+	source.table = target
+	source.width = target.columns.size()
+	core.sources.append(source)
+	core.filters.append([])
+	var visible := add_table(names, target, node.alias)
+	if node.where != null:
+		_add_filters(core, names, node.where, core.sources.size() - 2 if core.sources.any(func(item): return item.right) else -1)
+	core.outputs.append(_read(names, core.sources.size() - 1, visible.columns.size()))
+	return [out, names]
+
+
 ## RETURNING: výrazy nad změněným řádkem.
 func returning(nodes: Array, names: Names) -> Array:
 	var outputs: Array = []
 	var columns: Array = []
-	_outputs(outputs, columns, nodes, names)
+	_outputs(outputs, columns, _expanded(nodes, names), names)
 	return [outputs, columns]

@@ -194,11 +194,13 @@ static func _substr(_rt: Runtime, a: Array, _coll: String) -> Variant:
 	return text.substr(from, count) if count > 0 and from < text.length() else ""
 
 
-static func _trim(_rt: Runtime, a: Array, _coll: String, left: bool, right: bool) -> Variant:
+static func _trim(rt: Runtime, a: Array, _coll: String, left: bool, right: bool) -> Variant:
 	if a.has(null):
 		return null
 	var text := Values.to_text(a[0])
 	var chars := Values.to_text(a[1]) if a.size() == 2 else " "
+	if not Errors.charge_search(rt, text, chars):
+		return null
 	if left:
 		text = text.lstrip(chars)
 	return text.rstrip(chars) if right else text
@@ -214,9 +216,10 @@ static func _replace(rt: Runtime, a: Array, _coll: String) -> Variant:
 	if a[2] == null:
 		return null
 	var with := Values.to_text(a[2])
+	if not Errors.charge_search(rt, text, what):
+		return null
 	if with.length() > what.length() and text.length() + text.count(what) * (with.length() - what.length()) > Values.MAX_TEXT:
 		return Errors.too_long(rt)
-	Errors.charge(rt, text.length() + with.length())
 	return text.replace(what, with)
 
 
@@ -225,7 +228,8 @@ static func _instr(rt: Runtime, a: Array, _coll: String) -> Variant:
 		return null
 	var text := Values.to_text(a[0])
 	var what := Values.to_text(a[1])
-	Errors.charge(rt, text.length())
+	if not Errors.charge_search(rt, text, what):
+		return null
 	return 1 if what.is_empty() else text.find(what) + 1
 
 
@@ -258,11 +262,12 @@ static func _hex(rt: Runtime, a: Array, _coll: String) -> Variant:
 	return Errors.too_long(rt) if text.length() > 2000 else text.to_utf8_buffer().hex_encode().to_upper()
 
 
-static func _quote(_rt: Runtime, a: Array, _coll: String) -> Variant:
+static func _quote(rt: Runtime, a: Array, _coll: String) -> Variant:
 	if a[0] == null:
 		return "NULL"
 	if a[0] is String:
-		return "'%s'" % a[0].replace("'", "''")
+		var text: String = a[0].replace("'", "''")
+		return "'%s'" % text if text.length() + 2 <= Values.MAX_TEXT else Errors.too_long(rt)
 	if a[0] is int:
 		return str(a[0])
 	if is_inf(a[0]):
@@ -278,7 +283,6 @@ static func _join(rt: Runtime, parts: Array, separator: String) -> Variant:
 		total += part.length()
 	if total > Values.MAX_TEXT:
 		return Errors.too_long(rt)
-	Errors.charge(rt, total)
 	return separator.join(parts)
 
 
@@ -299,6 +303,7 @@ static func _printf(rt: Runtime, a: Array, _coll: String) -> Variant:
 	if a[0] == null:
 		return null
 	var pattern := Values.to_text(a[0])
+	Errors.charge(rt, pattern.length() * 2)
 	var out := ""
 	var at := 0
 	var used := 1
@@ -312,9 +317,12 @@ static func _printf(rt: Runtime, a: Array, _coll: String) -> Variant:
 		if at >= pattern.length():
 			out += "%"
 			break
+		if not rt.tick():
+			return null
 		var flags := ""
 		while at < pattern.length() and pattern[at] in "-+ 0#!,":
-			flags += pattern[at]
+			if not pattern[at] in flags:
+				flags += pattern[at]
 			at += 1
 		var sizes := [0, -1]
 		for part in 2:
@@ -336,6 +344,7 @@ static func _printf(rt: Runtime, a: Array, _coll: String) -> Variant:
 					at += 1
 		if sizes[0] > Values.MAX_TEXT or sizes[1] > 1000:
 			return Errors.too_long(rt)
+		Errors.charge(rt, sizes[0] * 2 + maxi(sizes[1], 0))
 		var kind := pattern[at] if at < pattern.length() else ""
 		at += 1
 		if kind == "%":
@@ -403,9 +412,10 @@ static func _format_one(rt: Runtime, kind: String, flags: String, width: int, pr
 	if "," in flags and kind in "diufgG":
 		var whole := body.get_slice(".", 0)
 		var rest := body.substr(whole.length())
-		for i in range(whole.length() - 3, 0, -3):
-			whole = whole.insert(i, ",")
-		body = whole + rest
+		var parts: Array = [whole.left((whole.length() - 1) % 3 + 1)]
+		for i in range((whole.length() - 1) % 3 + 1, whole.length(), 3):
+			parts.append(whole.substr(i, 3))
+		body = ",".join(parts) + rest
 	body = sign_text + body
 	return body.rpad(width) if "-" in flags else body.lpad(width)
 
@@ -433,7 +443,8 @@ class Accumulator extends RefCounted:
 	var inexact := false
 	var overflow := false
 	var best: Variant = null
-	var text := ""
+	var parts: Array = []          ## kusy GROUP_CONCAT; spojí se až ve výsledku
+	var size := 0
 
 	func _init(aggregate: String, collation: String) -> void:
 		kind = aggregate
@@ -474,11 +485,11 @@ class Accumulator extends RefCounted:
 				var part := Values.to_text(value)
 				if count > 1:
 					part = ("," if args.size() < 2 else ("" if args[1] == null else Values.to_text(args[1]))) + part
-				if text.length() + part.length() > Values.MAX_TEXT:
+				size += part.length()
+				if size > Values.MAX_TEXT:
 					Errors.too_long(rt)
 					return false
-				Errors.charge(rt, text.length())
-				text += part
+				parts.append(part)
 		return true
 
 	func _add(value: float) -> void:
@@ -502,7 +513,8 @@ class Accumulator extends RefCounted:
 			"MIN", "MAX":
 				return best
 			"GROUP_CONCAT", "STRING_AGG":
-				return text if count > 0 else null
+				Errors.charge(rt, parts.size() * 8 + size)
+				return "".join(parts) if count > 0 else null
 			"TOTAL":
 				return finite(real + correction) if inexact else float(whole)
 		if count == 0:

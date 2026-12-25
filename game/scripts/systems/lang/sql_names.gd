@@ -22,12 +22,14 @@ class Visible extends RefCounted:
 	var rowid_column := -1
 	var hidden := {}               ## sloupce spojené přes USING: samotné jméno patří levé tabulce
 	var qualified_only := false    ## NEW, OLD a excluded jdou jen s tečkou
+	var _positions := {}           ## jméno sloupce -> první místo; doplní se při prvním hledání
 
 	func find(column: String) -> int:
-		for i in columns.size():
-			if columns[i].key == column:
-				return i
-		return -1
+		if _positions.is_empty():
+			for i in columns.size():
+				if not _positions.has(columns[i].key):
+					_positions[columns[i].key] = i
+		return _positions.get(column, -1)
 
 
 ## Jména jednoho dotazu a cesta k okolním dotazům.
@@ -38,12 +40,18 @@ class Names extends RefCounted:
 	var level := 0
 	var constant := false          ## NEW a OLD se během příkazu nemění
 	var aliases := {}              ## přezdívky sloupců za SELECT -> strom
-	var aggregates: Variant = null ## pole, kam se sbírají agregace; null = tady nesmí být
+	var aliases_open := false      ## přezdívky vidí WHERE, ON, GROUP BY, HAVING a ORDER BY, ne samotný seznam za SELECT
+	var alias_use: Variant = null  ## místo přezdívky, která se právě rozepisuje
+	var alias_columns := {}        ## přezdívka -> kolikátý sloupec výsledku
+	var joined := {}               ## sloupec z USING u RIGHT a FULL JOIN -> {at: zdroj, který ho ukazuje, parts: [zdroj, sloupec], bere se první vyplněný}
+	var aggregates: Variant = null ## slovník podpis -> [pořadí, agregace]; null = tady nesmí být
+	var ungrouped := false         ## ORDER BY dotazu, který nemá skupiny ani agregace
+	var in_aggregate := false
 	var windows: Array = []
+	var windows_open := false      ## okna smí být jen za SELECT a v ORDER BY, ne v sobě navzájem
 	var named_windows := {}
 	var touched := -1              ## nejvzdálenější zdroj, který poslední výraz použil
 	var hits := 0
-	var expanding: Array = []      ## přezdívky, které se právě rozepisují
 	var with: Array = []           ## jména z WITH, která vidí i vnořené dotazy
 
 
@@ -55,6 +63,7 @@ var _frames := 0
 var _views: Array = []             ## pohledy a WITH, které se právě rozepisují
 var _resolved := 0
 var _unique := 0
+var _work := 0                     ## připravené uzly, které se ještě nezapočítaly do kroků
 
 
 func _init(runtime: Runtime, database: Database, provider: RefCounted) -> void:
@@ -73,6 +82,15 @@ func _literal(value: Variant) -> Expr.Literal:
 	out.value = value
 	out.sig = var_to_str(value)
 	return out
+
+
+## Příprava příkazu stojí jeden krok za každé tři uzly.
+func _count_node() -> bool:
+	_work += 1
+	if _work >= 3:
+		_work = 0
+		return rt.tick()
+	return not rt._failed
 
 
 # ---------------------------------------------------------------- tabulky
@@ -151,15 +169,39 @@ func _column(node: Dictionary, names: Names) -> Expr.Expr:
 				"Napiš, který chceš: %s." % " nebo ".join(tables), "Say which one you want: %s." % " or ".join(tables))
 			return _literal(null)
 		if found.size() == 1:
+			if wanted.is_empty() and here.joined.has(key) and here.joined[key].at == found[0][0]:
+				return _read_first(here, here.joined[key].parts)
 			return _read(here, found[0][0], found[0][1])
-		if wanted.is_empty() and here.aliases.has(key) and not key in here.expanding:
-			here.expanding.append(key)
-			var out := expr(here.aliases[key], here)
-			here.expanding.pop_back()
-			return out
+		if wanted.is_empty() and here.aliases_open and here.aliases.has(key):
+			return _alias(here, key, node, here == names)
 		here = here.parent
 	_no_column(node, names, wanted)
 	return _literal(null)
+
+
+## Přezdívka znamená celý výraz za SELECT. Sám už jiné přezdívky nevidí, takže se rozepisuje jen jednou.
+func _alias(names: Names, key: String, place: Dictionary, here: bool) -> Expr.Expr:
+	var outer := [names.windows_open, names.alias_use]
+	names.aliases_open = false
+	names.windows_open = names.windows_open and here
+	names.alias_use = place
+	var out := expr(names.aliases[key], names)
+	names.aliases_open = true
+	names.windows_open = outer[0]
+	names.alias_use = outer[1]
+	return out
+
+
+## První vyplněný sloupec z dvojic [zdroj, sloupec]: po RIGHT a FULL JOIN může levá tabulka řádek nemít.
+func _read_first(names: Names, pairs: Array) -> Expr.Expr:
+	var parts: Array = pairs.map(func(pair): return _read(names, pair[0], pair[1]))
+	if parts.size() == 1:
+		return parts[0]
+	var out := Expr.Coalesce.new()
+	out.args = parts
+	out.affinity = parts[0].affinity
+	out.sig = "joined(%s)" % ",".join(parts.map(func(part): return part.sig))
+	return out
 
 
 func _read(names: Names, source: int, index: int) -> Expr.Column:

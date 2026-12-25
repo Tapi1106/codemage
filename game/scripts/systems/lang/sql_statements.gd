@@ -22,13 +22,14 @@ class ChangePlan extends RefCounted:
 	var scope: Expr.Scope          ## řádek tabulky pro WHERE, SET a RETURNING
 	var filters: Array = []
 	var sets: Array = []           ## [číslo sloupce, výraz]
-	var changed: Array = []
+	var changed := {}              ## čísla měněných sloupců
 	var outputs: Array = []
 	var columns: Array = []        ## sloupce RETURNING
 	var source: Plans.Select       ## null u DEFAULT VALUES
 	var from: Array = []           ## pro každý sloupec tabulky a rowid pořadí hodnoty ve zdroji, -1 = výchozí
 	var is_query := false          ## hodnoty dává SELECT, ne VALUES
 	var upsert := {}
+	var matching: Plans.Select     ## UPDATE … FROM: vrací rowid a nové hodnoty
 
 
 var game: Game                     ## null mimo hru
@@ -109,7 +110,7 @@ func _bind_insert(node: Dictionary, outer: Binder.Names = null) -> ChangePlan:
 				return plan
 			if plan.from[index] < 0:
 				plan.from[index] = i
-	var with := Binder.with_level(node.get("with", []))
+	var with := Binder.with_level(node.get("with", []), outer)
 	if node.source != null:
 		plan.source = binder.select(node.source, outer, with)
 		plan.is_query = node.source.arms[0].k != "values"
@@ -171,8 +172,7 @@ func _bind_sets(plan: ChangePlan, sets: Array, names: Binder.Names) -> void:
 		if rt._failed:
 			return
 		plan.sets.append([index, binder.expr(item.value, names)])
-		if not index in plan.changed:
-			plan.changed.append(index)
+		plan.changed[index] = true
 
 
 func _bind_change(node: Dictionary, outer: Binder.Names = null) -> ChangePlan:
@@ -184,7 +184,10 @@ func _bind_change(node: Dictionary, outer: Binder.Names = null) -> ChangePlan:
 	if rt._failed:
 		return plan
 	var names := binder.names_of(plan.table, node.alias, outer)
-	names.with = Binder.with_level(node.get("with", []))
+	names.with = Binder.with_level(node.get("with", []), outer)
+	if plan.kind == UPDATED and not node.from.is_empty():
+		_bind_update_from(plan, node, outer, names)
+		return plan
 	if plan.kind == UPDATED:
 		_bind_sets(plan, node.sets, names)
 	if node.where != null and not rt._failed:
@@ -192,6 +195,16 @@ func _bind_change(node: Dictionary, outer: Binder.Names = null) -> ChangePlan:
 			plan.filters.append(binder.expr(part, names))
 	_bind_returning(plan, node, names)
 	return plan
+
+
+## UPDATE … FROM je dotaz nad tabulkami za FROM, ke kterým se nakonec přidá měněná tabulka. RETURNING vidí jen ji.
+func _bind_update_from(plan: ChangePlan, node: Dictionary, outer: Binder.Names, names: Binder.Names) -> void:
+	var bound := binder.update_from(node, plan.table, outer, names.with)
+	plan.matching = bound[0]
+	_bind_sets(plan, node.sets, bound[1])
+	for pair in plan.sets:
+		plan.matching.cores[0].outputs.append(pair[1])
+	_bind_returning(plan, node, names)
 
 
 # ---------------------------------------------------------------- provedení
@@ -254,7 +267,7 @@ func _run_insert(plan: ChangePlan, policy: String, returned: Array) -> void:
 	if table.is_game and table.key == "actions":
 		origin = {"place": plan.place, "count": 0, "many": false, "joined": false, "recursive": false, "query": plan.is_query}
 		if plan.is_query:
-			plan.source.describe(origin)
+			plan.source.describe(rt, origin)
 	var guard := guard_of(table)
 	for values: Array in rows:
 		if not rt.tick():
@@ -263,7 +276,6 @@ func _run_insert(plan: ChangePlan, policy: String, returned: Array) -> void:
 		for index in table.columns.size():
 			row.append(values[plan.from[index]] if plan.from[index] >= 0 else default_of(guard, index))
 		row.append(values[plan.from[-1]] if plan.from[-1] >= 0 else null)
-		var candidate := row.duplicate() if not plan.sets.is_empty() else []
 		var added := insert_row(table, row, policy, plan.upsert)
 		if rt._failed:
 			return
@@ -271,7 +283,7 @@ func _run_insert(plan: ChangePlan, policy: String, returned: Array) -> void:
 			origin.count += 1
 			game.origins[added.back()] = origin
 		if added.is_empty() and _conflict != null:
-			added = _resolve_conflict(plan, candidate)
+			added = _resolve_conflict(plan, row)
 		_return_row(plan, added, returned)
 
 
@@ -279,7 +291,6 @@ func _run_insert(plan: ChangePlan, policy: String, returned: Array) -> void:
 func _resolve_conflict(plan: ChangePlan, candidate: Array) -> Array:
 	var id: int = _conflict
 	_conflict = null
-	_fit_types(plan.table, candidate)
 	plan.scope.rows = [plan.table.rows[id], candidate]
 	if not plan.filters.is_empty() and not plan.filters[0].truth(rt):
 		return []
@@ -300,10 +311,13 @@ func _apply_sets(plan: ChangePlan, id: int, policy: String) -> Array:
 
 ## UPDATE a DELETE: nejdřív vybere řádky, pak je po jednom mění.
 func _run_update(plan: ChangePlan, policy: String, returned: Array) -> void:
+	if plan.matching != null:
+		_run_update_from(plan, policy, returned)
+		return
 	var table := plan.table
 	var found: Array = []
 	plan.scope.rows = [[]]
-	for row: Array in table.list():
+	for row: Array in table.list(rt):
 		if not rt.tick():
 			return
 		plan.scope.rows[0] = row
@@ -320,6 +334,27 @@ func _run_update(plan: ChangePlan, policy: String, returned: Array) -> void:
 			_return_row(plan, _apply_sets(plan, id, policy), returned)
 		elif delete_row(table, id):
 			_return_row(plan, row, returned)
+		if rt._failed:
+			return
+
+
+## Sedí-li na řádek víc řádků z FROM, platí jako v SQLite poslední.
+func _run_update_from(plan: ChangePlan, policy: String, returned: Array) -> void:
+	var values := {}
+	for found: Array in plan.matching.execute(rt):
+		values[found[0]] = found
+	var ids := values.keys()
+	ids.sort()
+	plan.scope.rows = [[]]
+	for id: int in ids:
+		if not rt.tick():
+			return
+		if not plan.table.rows.has(id):
+			continue
+		var fresh: Array = plan.table.rows[id].duplicate()
+		for i in plan.sets.size():
+			fresh[plan.sets[i][0]] = values[id][i + 1]
+		_return_row(plan, change_row(plan.table, id, fresh, plan.changed, policy), returned)
 		if rt._failed:
 			return
 
