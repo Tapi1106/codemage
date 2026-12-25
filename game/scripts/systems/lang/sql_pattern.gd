@@ -163,7 +163,7 @@ func _fits(piece: Piece, text: String, at: int) -> bool:
 			if part != ANY and part != text.unicode_at(at + i):
 				return false
 		else:
-			_work += 4 + part.ranges.size()
+			_work += 8 + part.ranges.size()
 			if not part.has(text.unicode_at(at + i)):
 				return false
 	return true

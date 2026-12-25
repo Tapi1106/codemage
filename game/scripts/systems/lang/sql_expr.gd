@@ -275,6 +275,8 @@ class InList extends Expr:
 			return null
 		var unknown := false
 		for i in items.size():
+			if rt._failed:
+				return null
 			if x is String:
 				Errors.weigh(rt, x)
 			var y: Variant = items[i].eval(rt)

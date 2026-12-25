@@ -3,6 +3,8 @@ extends "res://scripts/systems/lang/sql_expression_binder.gd"
 ## Dělá se to až těsně před příkazem, protože tabulky dodává hra a mění je předchozí příkazy.
 
 const MAX_FRAMES := 300            ## součet hloubek vnořených pohledů a WITH; víc by přeteklo zásobník GDScriptu
+const SELECT_COST := 9             ## příprava dotazu a jednoho zdroje ve FROM, přepočtená na uzly
+const SOURCE_COST := 6
 
 
 # ---------------------------------------------------------------- dotazy
@@ -11,7 +13,7 @@ const MAX_FRAMES := 300            ## součet hloubek vnořených pohledů a WIT
 func select(node: Dictionary, parent: Names = null, with: Array = []) -> Plans.Select:
 	var out := Plans.Select.new()
 	_frames += node.depth
-	if not rt.tick():
+	if not _count_node(SELECT_COST):
 		return out
 	if _frames > MAX_FRAMES:
 		Errors.at(rt, node, "", "Dotaz je příliš složitý.", "The query is too complex.", "Rozděl ho, mezivýsledek ulož do tabulky.", "Split it and store the partial result in a table.")
@@ -189,6 +191,8 @@ func _outputs(outputs: Array, columns: Array, items: Array, names: Names) -> voi
 # ---------------------------------------------------------------- FROM
 
 func _source(core: Plans.Core, names: Names, node: Dictionary, parent: Names, with: Array) -> void:
+	if not _count_node(SOURCE_COST):
+		return
 	var source := Plans.Source.new()
 	var visible := Visible.new()
 	source.left = node.join in ["LEFT", "FULL"]

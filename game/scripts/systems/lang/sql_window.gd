@@ -77,6 +77,8 @@ static func _partition(rt: Runtime, scope: Expr.Scope, spec: WindowSpec, context
 		peer_end[i] = peer_end[i + 1] if i + 1 < size and peer_start[i + 1] == peer_start[i] else i + 1
 	var args: Array = []
 	for context: Array in contexts:
+		if rt._failed:
+			return
 		_enter(scope, context)
 		args.append(spec.args.map(func(arg): return arg.eval(rt)) if spec.filter == null or spec.filter.truth(rt) else null)
 	if rt._failed:

@@ -84,12 +84,12 @@ func _literal(value: Variant) -> Expr.Literal:
 	return out
 
 
-## Příprava příkazu stojí jeden krok za každé tři uzly.
-func _count_node() -> bool:
-	_work += 1
-	if _work >= 3:
-		_work = 0
-		return rt.tick()
+## Příprava příkazu stojí jeden krok za každé tři uzly. Pohledy a WITH se rozepisují, takže uzlů může být víc než v textu.
+func _count_node(amount := 1) -> bool:
+	_work += amount
+	while _work >= 3 and not rt._failed:
+		_work -= 3
+		rt.tick()
 	return not rt._failed
 
 

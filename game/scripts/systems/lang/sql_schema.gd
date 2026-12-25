@@ -20,6 +20,8 @@ func _execute(node: Dictionary) -> void:
 		return
 	var mark := db.journal.size()
 	var serial := db.run.begin()
+	if not node.k in ["select", "insert", "update", "delete"]:
+		Errors.charge(rt, (db.tables.size() + db.triggers.size() + db.indexes.size() + _links.size()) * 16)
 	match node.k:
 		"select": run_query(node)
 		"insert", "update", "delete": run_data(node)
@@ -279,6 +281,8 @@ func _create_index(node: Dictionary) -> void:
 	if table.uniques.size() == before:
 		return
 	entry.unique = table.uniques.back()
+	if not Errors.charge(rt, table.size() * (4 + indexes.size() * 4)):
+		return
 	if not table.build_index(entry.unique):
 		var names := ", ".join(indexes.map(func(i): return "%s.%s" % [table.name, table.columns[i].name]))
 		fail("UNIQUE constraint failed: %s" % names, "V tabulce už jsou řádky se stejnou hodnotou, UNIQUE index nejde vytvořit.",
@@ -405,6 +409,8 @@ func _alter(node: Dictionary) -> void:
 	var value: Variant = binder.expr(column.default, Binder.Names.new()).eval(rt) if column.default != null else null
 	value = Values.store(value, column.affinity)
 	if not _can_add(table, column, helper, value, item):
+		return
+	if not Errors.charge(rt, table.size() * (16 + table.uniques.size() * 8)):
 		return
 	db.touch_schema()
 	var fresh: Table = table.copy(column, value)
