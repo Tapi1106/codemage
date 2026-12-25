@@ -203,6 +203,25 @@ func test_every_region_has_its_own_stronger_native() -> void:
 		assert_gt(int(met.get(kind, 0)), 15, kind + " svou oblast opravdu obývá")
 
 
+func test_later_regions_drop_better_loot() -> void:
+	GameState.reset()
+	GameState.region = 5
+	var e := Enemy.new()
+	assert_eq(e.loot_region(), 5, "mimo divočinu platí příběh")
+	e.story = 1
+	assert_eq(e.loot_region(), 5, "slabší oblast kořist nezhorší")
+	e.story = 6
+	assert_eq(e.loot_region(), 7)
+	e.story = 16
+	assert_eq(e.loot_region(), 8, "nejvýš o tři oblasti napřed")
+	e.free()
+	var chance := func(source: String, region: int) -> float:
+		var w := LootSystem.tier_weights(source, region)
+		return w[3] + w[4] + w[5]
+	assert_gt(chance.call("elite", 8), chance.call("elite", 5))
+	assert_gt(chance.call("elite", 5), chance.call("enemy", 5), "silnější druh dává lepší kořist")
+
+
 func test_common_monsters_grow_with_the_story_and_bolts_can_be_hacked() -> void:
 	var weak := Enemy.new()
 	var strong := Enemy.new()

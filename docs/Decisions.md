@@ -1727,3 +1727,8 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Ve hře stojí jen lidé kolem hráče: nejvýš 8, 14 nebo 22 pracujících a 12, 24 nebo 36 chodců podle kvality grafiky. Pracující je jeden sprite bez kolize a bez výpočtu ve snímku.
 - Po řekách a jezerech pluje 14 veslic s lodníkem. Trasa vede jen po volné vodě mimo mosty, mola a jiné lodě. Poloha závisí jen na čase, hráč se může svézt. Plachetnice mají posádku.
 - Plavec je ve vodě po pás a kraulem plave, na místě šlape vodu. Hůl si v hloubce dá na záda a na břehu zase do ruky (řady `swim`, `tread`, `stow`, jen hráč, i se všemi vrstvami výstroje). V první osobě plavou ruce před očima. Při plavání nejde kouzlit; hackovat ano, hra při tom stojí. Klesá jen obrázek (`Player._sink`), fyzika plavání (D-255) se nemění, takže u břehu i pod mosty platí totéž co dřív.
+
+## D-278 – Těžší monstrum, lepší kořist
+
+- Kořist v divočině určuje oblast, kde monstrum žije, ne jen postup v příběhu: každá další přidá 1 % k šanci na epický, legendární i mýtický předmět a 10 % zlata.
+- Počítá se nejvýš tři oblasti před postupem hráče. Kdo na začátku doběhne na konec světa, výstroj z konce hry tam nezíská.

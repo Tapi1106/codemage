@@ -153,7 +153,7 @@ static func pack_of(cell: Vector2i) -> Array:
 				at += Vector2.from_angle(rnd.randf() * TAU) * rnd.randf_range(1.6, 4.0)
 			if not is_free(floori(at.x), floori(at.y)):
 				continue
-			pack.append({"kind": pick[0], "variant": "" if native else _variant(str(pick[0]), index, rnd), "grade": 0 if native else index, "pos": at, "id": [cell, i]})
+			pack.append({"kind": pick[0], "variant": "" if native else _variant(str(pick[0]), index, rnd), "grade": 0 if native else index, "story": index, "pos": at, "id": [cell, i]})
 			break
 	return pack
 
@@ -250,6 +250,7 @@ func _spawn(member: Dictionary) -> void:
 	e.kind = member.kind
 	e.variant = member.variant
 	e.grade = member.grade
+	e.story = member.story
 	e.name = "wild_%d_%d_%d" % [member.id[0].x, member.id[0].y, member.id[1]]
 	e.target = game.player           # ví o hráči hned, takže v dálce rovnou odpočívá
 	var at: Vector3 = Vector3(member.pos.x, 0.0, member.pos.y) - game.sector_origin

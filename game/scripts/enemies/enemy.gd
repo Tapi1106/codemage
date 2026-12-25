@@ -121,6 +121,7 @@ const GRADE_XP := 0.08
 @export var kind := "slime"
 
 var variant := ""
+var story := -1                  ## pořadí oblasti, kde monstrum žije, kvůli kořisti; −1 = mimo divočinu
 var grade := 0                   ## pořadí oblasti v příběhu: v divočině jsou stejná monstra čím dál silnější (D-274)
 var _variant_label: Label3D
 var hp := 30
@@ -875,6 +876,13 @@ func freeze(seconds: float) -> void:
 				e.slow_time = maxf(e.slow_time, 3.0)
 
 
+## Těžší oblast dává lepší kořist (D-278). Nejvýš o tři oblasti před příběhem, ať útěk na konec světa nepřeskočí hru.
+const STORY_COINS := 0.1
+
+func loot_region() -> int:
+	return maxi(GameState.region, mini(story + 1, GameState.region + 3))
+
+
 func _die() -> void:
 	state = State.DEAD
 	velocity = Vector3.ZERO
@@ -899,8 +907,9 @@ func _die() -> void:
 			source = "elite" if int(Bestiary.entry(variant).get("rank", 0)) >= 2 or source == "elite" else "veteran"
 		var position_on_ground := global_position + Vector3.UP * 0.44
 		var coins: int = {"enemy": 2, "veteran": 5, "elite": 9}.get(source, 2)
+		coins = roundi(coins * (1.0 + maxi(0, story) * STORY_COINS))
 		LootPickup.spawn(get_parent(), position_on_ground, p, int(config.xp), null, coins)
-		var drop := LootSystem.roll(source, GameState.region, GameState.loot_state)
+		var drop := LootSystem.roll(source, loot_region(), GameState.loot_state)
 		if drop:
 			var landing := position_on_ground - Vector3.UP * 0.14
 			for direction in [Vector3.BACK, Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]:
