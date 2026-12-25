@@ -55,6 +55,13 @@ Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `brea
 
 C jde dál než tabulka: téměř celá C17 včetně preprocesoru (makra s parametry, `#if`, hlavičky), bitových polí, `union`, `goto`, `_Generic`, proměnného počtu parametrů, polí proměnné délky, ukazatelů na ukazatele a na funkce. Co je ve které hlavičce, je v `c_headers.gd`; funkce bez své hlavičky je chyba. Schválně chybí soubory a systémové funkce a skutečný `long double`. Přísnější než gcc: chybějící `return`, `scanf` bez `&`, `%d` s `double`, `sqrt(-1)`, neuvolněná paměť. `long` má 8 bajtů a argumenty se vyhodnocují zprava doleva jako v gcc. Program se před během převede na uzly (`c_lower.gd`, `c_nodes.gd`), díky tomu je rychlý.
 
+C# a Java pokrývají jazyk téměř celý (třídy, rozhraní, generika, záznamy, vzory, lambdy, iterátory) a běžnou část knihovny: texty, kolekce, LINQ a proudy, `Math`, velká čísla, formátování.
+
+- Vědomě chybí v obou: datum a čas, vlákna a `async`, soubory, `Regex` a `Pattern`, stejně pojmenované třídy v různých jmenných prostorech.
+- V C# chybí `Span`, `StringReader`, `NumberStyles.HexNumber`, `ref return` a místní `ref`, vlastní `add` a `remove` u událostí, `goto` v iterátoru. Dva stejné texty složené za běhu jsou přes `(object)a == (object)b` stejné, v .NET jsou to dva objekty. `Math.Cbrt(27)` je 3 jako ve Windows, v Linuxu vyjde 3.0000000000000004.
+- V Javě chybí `DecimalFormat`, `headMap`, `tailMap` a `reversed()` jsou kopie místo pohledů, zpráva `NullPointerException` je kratší. Hra přijme `groupingBy(f, maxBy(Comparator.naturalOrder()))`, který `javac` bez napsaných typů neodvodí.
+- Překlad má strop: vejde se 50 lambd nebo 100 volání v sobě, hlubší kód hra odmítne. Výraz, u kterého by se muselo zkoušet příliš mnoho možností, se odmítne s radou uložit část do proměnné.
+
 Program (`main`) je v JavaScriptu a C# řada příkazů mimo funkce (v C# i `static void Main()`), v Javě `void main()`, v C `int main(void)`. Příkazy mimo funkce se provedou na začátku každého běhu.
 
 ### Herní API
