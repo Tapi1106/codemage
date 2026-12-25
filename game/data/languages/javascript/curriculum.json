@@ -1,0 +1,2853 @@
+{
+ "lessons": {
+  "variables": {
+   "title": {
+    "cs": "Proměnné: let a const",
+    "en": "Variables: let and const"
+   },
+   "text": {
+    "cs": "Použij let, pokud chceš později přiřadit jinou hodnotu. Pomocí const přiřadíš hodnotu jen při založení proměnné. Typ nepíšeš.",
+    "en": "Use let if you will assign another value later. With const, you assign a value only when declaring the variable. You do not write a type."
+   },
+   "tip": {
+    "cs": "Použij let, pokud chceš později přiřadit jinou hodnotu. Pomocí const přiřadíš hodnotu jen při založení proměnné. Typ nepíšeš.",
+    "en": "Use let if you will assign another value later. With const, you assign a value only when declaring the variable. You do not write a type."
+   },
+   "mistake": {
+    "cs": "Do const podruhé nepřiřadíš. Spadne to s TypeError.",
+    "en": "You cannot assign a const a second time. It fails with a TypeError."
+   },
+   "example": {
+    "code": "let vaha = {v};\nvaha += 3;\nconsole.log(vaha);\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "5",
+     "8",
+     "3"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Nejdřív se uloží 5, potom se přičtou 3.",
+     "en": "First 5 is stored, then 3 is added."
+    }
+   }
+  },
+  "integer_division": {
+   "title": {
+    "cs": "Dělení s desetinami",
+    "en": "Division with fractions"
+   },
+   "text": {
+    "cs": "Znak / vždy dělí přesně, klidně s desetinami. Když chceš celé číslo dolů, obal výsledek do Math.floor.",
+    "en": "The / sign always divides exactly, fractions included. When you want a whole number rounded down, wrap the result in Math.floor."
+   },
+   "tip": {
+    "cs": "Znak / vždy dělí přesně, klidně s desetinami. Když chceš celé číslo dolů, obal výsledek do Math.floor.",
+    "en": "The / sign always divides exactly, fractions included. When you want a whole number rounded down, wrap the result in Math.floor."
+   },
+   "mistake": {
+    "cs": "7 / 2 je 3.5, ne 3. JavaScript desetiny sám neodřízne.",
+    "en": "7 / 2 is 3.5, not 3. JavaScript does not cut the fraction off by itself."
+   },
+   "example": {
+    "code": "console.log(Math.floor({v} / 4));\n",
+    "entry": "main",
+    "start": 11,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 11?",
+     "en": "What does the example print for 11?"
+    },
+    "options": [
+     "2.75",
+     "3",
+     "2"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "11 děleno 4 je 2.75 a Math.floor zaokrouhlí dolů na 2.",
+     "en": "11 divided by 4 is 2.75 and Math.floor rounds it down to 2."
+    }
+   }
+  },
+  "modulo": {
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "The remainder"
+   },
+   "text": {
+    "cs": "a % b dá to, co zbude po rozdělení a na díly po b. Hodí se na sudost i na to, co se nevešlo do beden.",
+    "en": "a % b gives what is left after splitting a into parts of b. It is handy for parity and for what did not fit into the crates."
+   },
+   "tip": {
+    "cs": "a % b dá to, co zbude po rozdělení a na díly po b. Hodí se na sudost i na to, co se nevešlo do beden.",
+    "en": "a % b gives what is left after splitting a into parts of b. It is handy for parity and for what did not fit into the crates."
+   },
+   "mistake": {
+    "cs": "% není procento. 10 % 3 je jednička.",
+    "en": "% is not a percentage. 10 % 3 is one."
+   },
+   "example": {
+    "code": "console.log({v} % 5);\n",
+    "entry": "main",
+    "start": 13,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 13?",
+     "en": "What does the example print for 13?"
+    },
+    "options": [
+     "3",
+     "2",
+     "5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Dvě pětice vezmou deset a tři zbydou.",
+     "en": "Two fives take ten and three remain."
+    }
+   }
+  },
+  "conditions": {
+   "title": {
+    "cs": "Podmínky a ===",
+    "en": "Conditions and ==="
+   },
+   "text": {
+    "cs": "if spustí blok jen při pravdivé podmínce. Rovnost porovnávej přes ===, které nic sám nepřevádí.",
+    "en": "if runs a block only when the condition is true. Compare equality with ===, which converts nothing by itself."
+   },
+   "tip": {
+    "cs": "if spustí blok jen při pravdivé podmínce. Rovnost porovnávej přes ===, které nic sám nepřevádí.",
+    "en": "if runs a block only when the condition is true. Compare equality with ===, which converts nothing by itself."
+   },
+   "mistake": {
+    "cs": "Jediné = přiřazuje. V podmínce patří ===.",
+    "en": "A single = assigns. A condition needs ===."
+   },
+   "example": {
+    "code": "let odmena = 4;\nif ({v} > 6) {\n    odmena = 9;\n}\nconsole.log(odmena);\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "9",
+     "6",
+     "4"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Šest není ostře větší než šest, podmínka neplatí.",
+     "en": "Six is not strictly greater than six, so the condition fails."
+    }
+   }
+  },
+  "short_circuit": {
+   "title": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "text": {
+    "cs": "U && se pravá strana spočítá, jen když levá platí. U || jen když levá neplatí. Prázdný text a nula platí jako nepravda.",
+    "en": "With && the right side runs only when the left one is true, with || only when the left one is false. An empty text and zero count as false."
+   },
+   "tip": {
+    "cs": "U && se pravá strana spočítá, jen když levá platí. U || jen když levá neplatí. Prázdný text a nula platí jako nepravda.",
+    "en": "With && the right side runs only when the left one is true, with || only when the left one is false. An empty text and zero count as false."
+   },
+   "mistake": {
+    "cs": "|| nahradí i nulu náhradní hodnotou, protože nula je pravdivostně nepravda.",
+    "en": "|| replaces a zero with the fallback too, because zero counts as false."
+   },
+   "example": {
+    "code": "const zadano = {v};\nconsole.log(zadano || 7);\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "0",
+     "7",
+     "true"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Nula je nepravda, a tak || vrátí pravou stranu.",
+     "en": "Zero is false, so || returns the right side."
+    }
+   }
+  },
+  "loops": {
+   "title": {
+    "cs": "Cyklus for",
+    "en": "The for loop"
+   },
+   "text": {
+    "cs": "for má start, podmínku a krok. Tělo běží, dokud podmínka platí, a krok přijde po každém průchodu.",
+    "en": "for has a start, a condition and a step. The body runs while the condition holds and the step comes after each pass."
+   },
+   "tip": {
+    "cs": "for má start, podmínku a krok. Tělo běží, dokud podmínka platí, a krok přijde po každém průchodu.",
+    "en": "for has a start, a condition and a step. The body runs while the condition holds and the step comes after each pass."
+   },
+   "mistake": {
+    "cs": "S i = 0 a i < n proběhne n průchodů, ale i nikdy není n.",
+    "en": "With i = 0 and i < n you get n passes, but i is never n."
+   },
+   "example": {
+    "code": "let soucet = 0;\nfor (let i = 0; i < {v}; i++) {\n    soucet += i;\n}\nconsole.log(soucet);\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "10",
+     "4",
+     "6"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Přičtou se 0, 1, 2 a 3.",
+     "en": "The loop adds 0, 1, 2 and 3."
+    }
+   }
+  },
+  "functions": {
+   "title": {
+    "cs": "Funkce a výchozí parametry",
+    "en": "Functions and default parameters"
+   },
+   "text": {
+    "cs": "Funkce dostane hodnoty a přes return vrátí výsledek. Parametr může mít náhradní hodnotu: function f(a, b = 10).",
+    "en": "A function takes values and returns a result with return. A parameter may have a fallback: function f(a, b = 10)."
+   },
+   "tip": {
+    "cs": "Funkce dostane hodnoty a přes return vrátí výsledek. Parametr může mít náhradní hodnotu: function f(a, b = 10).",
+    "en": "A function takes values and returns a result with return. A parameter may have a fallback: function f(a, b = 10)."
+   },
+   "mistake": {
+    "cs": "Bez return funkce vrátí undefined.",
+    "en": "Without return a function gives back undefined."
+   },
+   "example": {
+    "code": "function zaplat(cena, spropitne = 2) {\n    return cena + spropitne;\n}\nconsole.log(zaplat({v}));\n",
+    "entry": "main",
+    "start": 10,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 10?",
+     "en": "What does the example print for 10?"
+    },
+    "options": [
+     "12",
+     "10",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Druhý argument chybí, použije se 2.",
+     "en": "The second argument is missing, so 2 is used."
+    }
+   }
+  },
+  "recursion": {
+   "title": {
+    "cs": "Rekurze",
+    "en": "Recursion"
+   },
+   "text": {
+    "cs": "Rekurzivní funkce volá sama sebe na menší úlohu. Musí mít konec, který už nevolá dál.",
+    "en": "A recursive function calls itself on a smaller problem. It needs a case that stops calling."
+   },
+   "tip": {
+    "cs": "Rekurzivní funkce volá sama sebe na menší úlohu. Musí mít konec, který už nevolá dál.",
+    "en": "A recursive function calls itself on a smaller problem. It needs a case that stops calling."
+   },
+   "mistake": {
+    "cs": "Bez konce skončí běh chybou o příliš hlubokém volání.",
+    "en": "Without the stopping case the run ends with a too deep call error."
+   },
+   "example": {
+    "code": "function svisle(n) {\n    if (n === 0) {\n        return 0;\n    }\n    return n + svisle(n - 1);\n}\nconsole.log(svisle({v}));\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "10",
+     "7"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "4 + 3 + 2 + 1 + 0 je deset.",
+     "en": "4 + 3 + 2 + 1 + 0 makes ten."
+    }
+   }
+  },
+  "js_closures": {
+   "title": {
+    "cs": "Uzávěry",
+    "en": "Closures"
+   },
+   "text": {
+    "cs": "Vnitřní funkce si pamatuje proměnné z místa, kde vznikla, i po návratu vnější funkce.",
+    "en": "An inner function remembers the variables from where it was made, even after the outer function returned."
+   },
+   "tip": {
+    "cs": "Vnitřní funkce si pamatuje proměnné z místa, kde vznikla, i po návratu vnější funkce.",
+    "en": "An inner function remembers the variables from where it was made, even after the outer function returned."
+   },
+   "mistake": {
+    "cs": "Každé volání vnější funkce založí nové proměnné, nesdílí je.",
+    "en": "Each call of the outer function makes fresh variables, they are not shared."
+   },
+   "example": {
+    "code": "function pridavac(o) {\n    return (x) => x + o;\n}\nconst plus = pridavac({v});\nconsole.log(plus(10));\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "3",
+     "10",
+     "13"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "plus si pamatuje o = 3 a přičte ho k deseti.",
+     "en": "plus remembers o = 3 and adds it to ten."
+    }
+   }
+  },
+  "arrays": {
+   "title": {
+    "cs": "Pole a metody",
+    "en": "Arrays and their methods"
+   },
+   "text": {
+    "cs": "Pole drží řadu hodnot, první má index 0. Délku dá length, na konec přidá push a část vyřízne slice.",
+    "en": "An array holds a row of values, the first has index 0. length gives its size, push adds at the end and slice cuts out a part."
+   },
+   "tip": {
+    "cs": "Pole drží řadu hodnot, první má index 0. Délku dá length, na konec přidá push a část vyřízne slice.",
+    "en": "An array holds a row of values, the first has index 0. length gives its size, push adds at the end and slice cuts out a part."
+   },
+   "mistake": {
+    "cs": "Poslední prvek je na indexu length - 1. O jeden dál je undefined.",
+    "en": "The last item sits at index length - 1. One further is undefined."
+   },
+   "example": {
+    "code": "const bedny = [4, 8, {v}];\nbedny.push(1);\nconsole.log(bedny.length);\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "3",
+     "4",
+     "6"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Po push má pole čtyři prvky.",
+     "en": "After push the array has four items."
+    }
+   }
+  },
+  "string": {
+   "title": {
+    "cs": "Texty",
+    "en": "Texts"
+   },
+   "text": {
+    "cs": "Text má délku length, znaky čteš přes charAt a kusy vyřízneš metodou slice. Text se nemění, vzniká nový.",
+    "en": "A text has a length, charAt reads characters and slice cuts out pieces. A text is never changed, a new one is made."
+   },
+   "tip": {
+    "cs": "Text má délku length, znaky čteš přes charAt a kusy vyřízneš metodou slice. Text se nemění, vzniká nový.",
+    "en": "A text has a length, charAt reads characters and slice cuts out pieces. A text is never changed, a new one is made."
+   },
+   "mistake": {
+    "cs": "toUpperCase nemění původní text. Výsledek musíš uložit nebo vrátit.",
+    "en": "toUpperCase does not change the original. Store or return its result."
+   },
+   "example": {
+    "code": "const slovo = \"runa\";\nconsole.log(slovo.slice(0, {v}));\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "run",
+     "ru",
+     "na"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "slice(0, 2) vezme znaky na indexech 0 a 1.",
+     "en": "slice(0, 2) takes the characters at 0 and 1."
+    }
+   }
+  },
+  "js_references": {
+   "title": {
+    "cs": "Objekty jsou odkazy",
+    "en": "Objects are references"
+   },
+   "text": {
+    "cs": "Proměnná s objektem nebo polem drží odkaz. Přiřazením do druhé proměnné nevznikne kopie, obě míří na totéž.",
+    "en": "A variable holding an object or array keeps a reference. Assigning it to another variable makes no copy, both point at the same thing."
+   },
+   "tip": {
+    "cs": "Proměnná s objektem nebo polem drží odkaz. Přiřazením do druhé proměnné nevznikne kopie, obě míří na totéž.",
+    "en": "A variable holding an object or array keeps a reference. Assigning it to another variable makes no copy, both point at the same thing."
+   },
+   "mistake": {
+    "cs": "Kopii vytvoří až {...objekt} nebo [...pole].",
+    "en": "Only {...object} or [...array] creates a copy."
+   },
+   "example": {
+    "code": "const truhla = { zlato: {v} };\nconst druha = truhla;\ndruha.zlato += 1;\nconsole.log(truhla.zlato);\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "5",
+     "1",
+     "6"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Obě jména míří na stejný objekt.",
+     "en": "Both names refer to the same object."
+    }
+   }
+  },
+  "js_undefined": {
+   "title": {
+    "cs": "undefined, null, ?. a ??",
+    "en": "undefined, null, ?. and ??"
+   },
+   "text": {
+    "cs": "undefined znamená, že hodnota chybí. null dáváš schválně. ?. čte bez pádu a ?? doplní náhradu jen za ně dva.",
+    "en": "undefined means a value is missing, null is set on purpose. ?. reads without crashing and ?? fills in a fallback for only those two."
+   },
+   "tip": {
+    "cs": "undefined znamená, že hodnota chybí. null dáváš schválně. ?. čte bez pádu a ?? doplní náhradu jen za ně dva.",
+    "en": "undefined means a value is missing, null is set on purpose. ?. reads without crashing and ?? fills in a fallback for only those two."
+   },
+   "mistake": {
+    "cs": "?? nenahradí nulu ani prázdný text, || ano.",
+    "en": "?? does not replace zero or an empty text, || does."
+   },
+   "example": {
+    "code": "const host = { pokoj: {v} };\nconsole.log(host?.pokoj ?? 9);\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "9",
+     "0",
+     "undefined"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Nula je platná hodnota a ?? ji nechá.",
+     "en": "Zero is a valid value and ?? keeps it."
+    }
+   }
+  },
+  "js_objects": {
+   "title": {
+    "cs": "Objekty a třídy",
+    "en": "Objects and classes"
+   },
+   "text": {
+    "cs": "Třída popisuje, co objekty nesou a umí. constructor nastaví vlastnosti a metody je čtou přes this.",
+    "en": "A class describes what objects carry and can do. The constructor sets properties and methods read them through this."
+   },
+   "tip": {
+    "cs": "Třída popisuje, co objekty nesou a umí. constructor nastaví vlastnosti a metody je čtou přes this.",
+    "en": "A class describes what objects carry and can do. The constructor sets properties and methods read them through this."
+   },
+   "mistake": {
+    "cs": "Bez this. metoda hledá obyčejnou proměnnou a nenajde ji.",
+    "en": "Without this. a method looks for a plain variable and finds none."
+   },
+   "example": {
+    "code": "class Vak {\n    constructor(kusu) {\n        this.kusu = kusu;\n    }\n    dvakrat() {\n        return this.kusu * 2;\n    }\n}\nconsole.log(new Vak({v}).dvakrat());\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "12",
+     "6",
+     "8"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "this.kusu je 6, dvojnásobek 12.",
+     "en": "this.kusu is 6, twice that is 12."
+    }
+   }
+  },
+  "familiar": {
+   "title": {
+    "cs": "Paměť pomocníka",
+    "en": "The familiar's memory"
+   },
+   "text": {
+    "cs": "Po world.summon() hra volá update(owl, world, state). Objekt state patří jedné sově a přežije mezi voláními.",
+    "en": "After world.summon() the game calls update(owl, world, state). The state object belongs to one owl and survives between calls."
+   },
+   "tip": {
+    "cs": "Po world.summon() hra volá update(owl, world, state). Objekt state patří jedné sově a přežije mezi voláními.",
+    "en": "After world.summon() the game calls update(owl, world, state). The state object belongs to one owl and survives between calls."
+   },
+   "mistake": {
+    "cs": "Nezaložený klíč je undefined a undefined + 1 je NaN. Začni přes ?? 0.",
+    "en": "A missing key is undefined and undefined + 1 is NaN. Start with ?? 0."
+   },
+   "example": {
+    "code": "const state = {};\nfor (let i = 0; i < {v}; i++) {\n    state.volani = (state.volani ?? 0) + 1;\n}\nconsole.log(state.volani ?? 0);\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "2",
+     "3",
+     "NaN"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Každý průchod přičte jedničku k uloženému počtu.",
+     "en": "Each pass adds one to the stored count."
+    }
+   }
+  },
+  "js_array_methods": {
+   "title": {
+    "cs": "map, filter, reduce",
+    "en": "map, filter, reduce"
+   },
+   "text": {
+    "cs": "map promění každý prvek, filter nechá jen vyhovující a reduce pole poskládá do jedné hodnoty.",
+    "en": "map turns each item into another, filter keeps the matching ones and reduce folds an array into one value."
+   },
+   "tip": {
+    "cs": "map promění každý prvek, filter nechá jen vyhovující a reduce pole poskládá do jedné hodnoty.",
+    "en": "map turns each item into another, filter keeps the matching ones and reduce folds an array into one value."
+   },
+   "mistake": {
+    "cs": "sort bez porovnávací funkce řadí čísla jako texty.",
+    "en": "sort without a compare function orders numbers as texts."
+   },
+   "example": {
+    "code": "const vahy = [1, 4, {v}];\nconsole.log(vahy.filter((v) => v > 3).reduce((a, b) => a + b, 0));\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "11",
+     "10",
+     "6"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Zůstanou 4 a 6, dohromady 10.",
+     "en": "4 and 6 stay, together 10."
+    }
+   }
+  },
+  "js_errors": {
+   "title": {
+    "cs": "throw, try, catch, finally",
+    "en": "throw, try, catch, finally"
+   },
+   "text": {
+    "cs": "throw vyhodí chybu, catch ji zachytí a finally proběhne v každém případě. Chyba nese zprávu v message.",
+    "en": "throw raises an error, catch handles it and finally runs either way. The error carries its text in message."
+   },
+   "tip": {
+    "cs": "throw vyhodí chybu, catch ji zachytí a finally proběhne v každém případě. Chyba nese zprávu v message.",
+    "en": "throw raises an error, catch handles it and finally runs either way. The error carries its text in message."
+   },
+   "mistake": {
+    "cs": "Nezachycená chyba ukončí celý program.",
+    "en": "An error nobody catches ends the whole program."
+   },
+   "example": {
+    "code": "let stav = 0;\ntry {\n    if ({v} > 5) {\n        throw new Error(\"moc\");\n    }\n    stav = 1;\n} catch (chyba) {\n    stav = 2;\n}\nconsole.log(stav);\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "1",
+     "0",
+     "2"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Osm je víc než pět, chyba skočí rovnou do catch.",
+     "en": "Eight is more than five, so the error jumps to catch."
+    }
+   }
+  },
+  "js_input": {
+   "title": {
+    "cs": "Vstup programu",
+    "en": "Program input"
+   },
+   "text": {
+    "cs": "Herní funkce readline() vrátí další řádek jako text nebo null, když už žádný není. Na čísla ho převeď přes Number.",
+    "en": "The game's readline() function returns the next line as a string, or null when there are no lines left. Convert it to a number with Number."
+   },
+   "tip": {
+    "cs": "Herní funkce readline() vrátí další řádek jako text nebo null, když už žádný není. Na čísla ho převeď přes Number.",
+    "en": "The game's readline() function returns the next line as a string, or null when there are no lines left. Convert it to a number with Number."
+   },
+   "mistake": {
+    "cs": "Sečtené texty se spojí: \"2\" + \"3\" je \"23\".",
+    "en": "Added texts are glued: \"2\" + \"3\" is \"23\"."
+   },
+   "example": {
+    "code": "const radek = \"{v} 4\";\nconst casti = radek.split(\" \");\nconsole.log(Number(casti[0]) + Number(casti[1]));\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "34",
+     "7",
+     "3"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Number převede oba texty, a tak se sčítá.",
+     "en": "Number converts both texts, so they are added."
+    }
+   }
+  },
+  "js_destructuring": {
+   "title": {
+    "cs": "Rozklad a tři tečky",
+    "en": "Destructuring and three dots"
+   },
+   "text": {
+    "cs": "Rozklad vytáhne hodnoty do jmen: const [a, b] = pole nebo const {jmeno} = objekt. Tři tečky posbírají zbytek.",
+    "en": "Destructuring pulls values into names: const [a, b] = array or const {jmeno} = object. Three dots collect the rest."
+   },
+   "tip": {
+    "cs": "Rozklad vytáhne hodnoty do jmen: const [a, b] = pole nebo const {jmeno} = objekt. Tři tečky posbírají zbytek.",
+    "en": "Destructuring pulls values into names: const [a, b] = array or const {jmeno} = object. Three dots collect the rest."
+   },
+   "mistake": {
+    "cs": "V zápisu {jmeno} se proměnná jmenuje stejně jako klíč. V zápisu {jmeno: kdo} čteš klíč jmeno do proměnné kdo.",
+    "en": "With {jmeno}, the variable has the same name as the key. With {jmeno: kdo}, you read the jmeno property into a variable called kdo."
+   },
+   "example": {
+    "code": "const [prvni, ...zbytek] = [{v}, 2, 3];\nconsole.log(prvni + zbytek.length);\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "6",
+     "7"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "prvni je 4 a zbytek má dva prvky.",
+     "en": "prvni is 4 and the rest has two items."
+    }
+   }
+  },
+  "js_map_set": {
+   "title": {
+    "cs": "Map a Set",
+    "en": "Map and Set"
+   },
+   "text": {
+    "cs": "Set drží každou hodnotu jen jednou. Map páruje klíč s hodnotou a čte se přes get, zapisuje přes set.",
+    "en": "A Set keeps each value once. A Map pairs a key with a value, read with get and written with set."
+   },
+   "tip": {
+    "cs": "Set drží každou hodnotu jen jednou. Map páruje klíč s hodnotou a čte se přes get, zapisuje přes set.",
+    "en": "A Set keeps each value once. A Map pairs a key with a value, read with get and written with set."
+   },
+   "mistake": {
+    "cs": "mapa[klic] nečte klíč mapy. Použij mapa.get(klic).",
+    "en": "map[key] does not read a map key. Use map.get(key)."
+   },
+   "example": {
+    "code": "const videne = new Set([1, 2, {v}]);\nconsole.log(videne.size);\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "3",
+     "2",
+     "1"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Dvojka už v množině je, znovu se nepřidá.",
+     "en": "Two is already in the set, it is not added again."
+    }
+   }
+  },
+  "js_copies": {
+   "title": {
+    "cs": "Kopie do hloubky",
+    "en": "Copies that go deep"
+   },
+   "text": {
+    "cs": "{...o} zkopíruje jen první patro. Vnořené pole zkopíruj zvlášť, jinak ho obě kopie sdílejí.",
+    "en": "{...o} copies only the top level. Copy nested arrays separately, or both copies share them."
+   },
+   "tip": {
+    "cs": "{...o} zkopíruje jen první patro. Vnořené pole zkopíruj zvlášť, jinak ho obě kopie sdílejí.",
+    "en": "{...o} copies only the top level. Copy nested arrays separately, or both copies share them."
+   },
+   "mistake": {
+    "cs": "Po mělké kopii změna vnitřku mění i originál.",
+    "en": "After a shallow copy, changing the inside changes the original."
+   },
+   "example": {
+    "code": "const a = { perly: [1] };\nconst b = { ...a };\nb.perly.push({v});\nconsole.log(a.perly.length);\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "1",
+     "7",
+     "2"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Kopie sdílí pole perly, takže i originál má dva prvky.",
+     "en": "The copy shares the perly array, so the original has two items too."
+    }
+   }
+  },
+  "js_validation": {
+   "title": {
+    "cs": "Kontrola vstupu",
+    "en": "Validating input"
+   },
+   "text": {
+    "cs": "Zkontroluj data dřív, než s nimi počítáš. Number.isInteger pozná celé číslo a vlastní třída chyby řekne, co se stalo.",
+    "en": "Check data before you compute with it. Number.isInteger recognises a whole number and your own error class says what happened."
+   },
+   "tip": {
+    "cs": "Zkontroluj data dřív, než s nimi počítáš. Number.isInteger pozná celé číslo a vlastní třída chyby řekne, co se stalo.",
+    "en": "Check data before you compute with it. Number.isInteger recognises a whole number and your own error class says what happened."
+   },
+   "mistake": {
+    "cs": "Number(\"\") je 0. Prázdný vstup zkontroluj zvlášť.",
+    "en": "Number(\"\") is 0. Check for empty input separately."
+   },
+   "example": {
+    "code": "const text = \"{v}\";\nconst hodnota = Number(text);\nconsole.log(Number.isInteger(hodnota) && hodnota > 0);\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "5",
+     "true",
+     "false"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Text \"5\" se převede na celé kladné číslo.",
+     "en": "The text \"5\" becomes a whole positive number."
+    }
+   }
+  },
+  "js_testing": {
+   "title": {
+    "cs": "Zkoušky kódu",
+    "en": "Testing code"
+   },
+   "text": {
+    "cs": "Zkouška zavolá funkci a špatný výsledek ohlásí přes throw new Error. Nejvíc chyb bývá na hranicích.",
+    "en": "A test calls a function and reports a wrong result with throw new Error. Most bugs live on the boundaries."
+   },
+   "tip": {
+    "cs": "Zkouška zavolá funkci a špatný výsledek ohlásí přes throw new Error. Nejvíc chyb bývá na hranicích.",
+    "en": "A test calls a function and reports a wrong result with throw new Error. Most bugs live on the boundaries."
+   },
+   "mistake": {
+    "cs": "Jeden běžný vstup chybu na hranici neodhalí.",
+    "en": "One ordinary input will not reveal a boundary bug."
+   },
+   "example": {
+    "code": "function dost(x) {\n    return x >= 10;\n}\nconsole.log(dost({v}));\n",
+    "entry": "main",
+    "start": 10,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 10?",
+     "en": "What does the example print for 10?"
+    },
+    "options": [
+     "false",
+     "true",
+     "10"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Deset je na hranici a >= ji bere.",
+     "en": "Ten is on the boundary and >= accepts it."
+    }
+   }
+  },
+  "js_composition": {
+   "title": {
+    "cs": "Skládání funkcí",
+    "en": "Composing functions"
+   },
+   "text": {
+    "cs": "Funkci můžeš poslat jako hodnotu a řetězit: výsledek jedné je vstup další. flatMap a Object.fromEntries skládají kolekce.",
+    "en": "A function can be passed as a value and chained: one result is the next one's input. flatMap and Object.fromEntries assemble collections."
+   },
+   "tip": {
+    "cs": "Funkci můžeš poslat jako hodnotu a řetězit: výsledek jedné je vstup další. flatMap a Object.fromEntries skládají kolekce.",
+    "en": "A function can be passed as a value and chained: one result is the next one's input. flatMap and Object.fromEntries assemble collections."
+   },
+   "mistake": {
+    "cs": "Pořadí záleží: zdvojit a přičíst není přičíst a zdvojit.",
+    "en": "Order matters: double then add differs from add then double."
+   },
+   "example": {
+    "code": "const zdvoj = (x) => x * 2;\nconst pridej = (x) => x + 1;\nconsole.log(pridej(zdvoj({v})));\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "10",
+     "9",
+     "8"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Nejdřív 4 · 2 = 8, pak 8 + 1 = 9.",
+     "en": "First 4 · 2 = 8, then 8 + 1 = 9."
+    }
+   }
+  },
+  "js_async": {
+   "title": {
+    "cs": "Sliby a čekání",
+    "en": "Promises and waiting"
+   },
+   "text": {
+    "cs": "Promise (slib) představuje výsledek, který může přijít později, nebo chybu. await v async funkci počká na výsledek, než funkce pokračuje, a zbytek programu mezitím běží dál. Časovače ve hře jen určují pořadí, skutečný čas neubíhá.",
+    "en": "A Promise represents a result that may arrive later, or an error. Inside an async function, await waits for the result before the function continues, while the rest of the program keeps running. In the game, timers only determine order and no real time passes."
+   },
+   "tip": {
+    "cs": "Promise (slib) představuje výsledek, který může přijít později, nebo chybu. await v async funkci počká na výsledek, než funkce pokračuje, a zbytek programu mezitím běží dál. Časovače ve hře jen určují pořadí, skutečný čas neubíhá.",
+    "en": "A Promise represents a result that may arrive later, or an error. Inside an async function, await waits for the result before the function continues, while the rest of the program keeps running. In the game, timers only determine order and no real time passes."
+   },
+   "mistake": {
+    "cs": "Když zapomeneš await, pracuješ se slibem místo s jeho výsledkem.",
+    "en": "If you forget await, you are working with the promise instead of its result."
+   },
+   "example": {
+    "code": "async function secti(n) {\n    const cislo = await Promise.resolve(n);\n    console.log(cislo + 2);\n}\nsecti({v});\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "5",
+     "7",
+     "[object Promise]2"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "await vezme ze slibu číslo 5 a k němu se pak přičtou 2.",
+     "en": "await takes 5 out of the promise, then 2 is added."
+    }
+   }
+  },
+  "js_records": {
+   "title": {
+    "cs": "Evidence: záznamy a přehled",
+    "en": "A register: records and report"
+   },
+   "text": {
+    "cs": "Záznamy drž v Map podle čísla, před vložením zkontroluj a chyby hlas vlastním druhem. Přehled pak jen projde mapu.",
+    "en": "Keep records in a Map by id, check before inserting and report failures with your own error kind. The report then just walks the map."
+   },
+   "tip": {
+    "cs": "Záznamy drž v Map podle čísla, před vložením zkontroluj a chyby hlas vlastním druhem. Přehled pak jen projde mapu.",
+    "en": "Keep records in a Map by id, check before inserting and report failures with your own error kind. The report then just walks the map."
+   },
+   "mistake": {
+    "cs": "Chybný záznam nesmí zůstat napůl uložený.",
+    "en": "A bad record must not be left half saved."
+   },
+   "example": {
+    "code": "const evidence = new Map();\nevidence.set(\"a\", 2);\nevidence.set(\"b\", {v});\nevidence.set(\"a\", 1);\nconsole.log(evidence.size + evidence.get(\"a\"));\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "4",
+     "8",
+     "3"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Druhý zápis klíče a jen přepíše hodnotu. Velikost 2 a hodnota 1 dají 3.",
+     "en": "Setting a again only overwrites it. Size 2 plus value 1 makes 3."
+    }
+   }
+  }
+ },
+ "aliases": {
+  "expressions": "variables",
+  "vector": "arrays",
+  "game_vs_cpp": "variables",
+  "hacking": "conditions",
+  "nested_loops": "loops",
+  "logic": "short_circuit",
+  "string_index": "string"
+ },
+ "primary": {
+  "1": "variables",
+  "2": "conditions",
+  "3": "loops",
+  "4": "functions",
+  "5": "arrays",
+  "6": "js_references",
+  "7": "js_objects",
+  "8": "js_array_methods",
+  "9": "js_errors",
+  "10": "js_input",
+  "11": "js_destructuring",
+  "12": "js_map_set",
+  "13": "js_copies",
+  "14": "js_validation",
+  "15": "js_testing",
+  "16": "js_composition",
+  "17": "js_records"
+ },
+ "concepts": [
+  {
+   "id": "variables",
+   "region": "1",
+   "name": {
+    "cs": "Proměnné: let a const",
+    "en": "Variables: let and const"
+   },
+   "requires": [],
+   "main": true
+  },
+  {
+   "id": "integer_division",
+   "region": "1",
+   "name": {
+    "cs": "Dělení s desetinami",
+    "en": "Division with fractions"
+   },
+   "requires": [
+    "variables"
+   ],
+   "main": true
+  },
+  {
+   "id": "modulo",
+   "region": "1",
+   "name": {
+    "cs": "Zbytek po dělení",
+    "en": "The remainder"
+   },
+   "requires": [
+    "integer_division"
+   ],
+   "main": true
+  },
+  {
+   "id": "conditions",
+   "region": "2",
+   "name": {
+    "cs": "Podmínky a ===",
+    "en": "Conditions and ==="
+   },
+   "requires": [
+    "modulo"
+   ],
+   "main": true
+  },
+  {
+   "id": "short_circuit",
+   "region": "2",
+   "name": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "requires": [
+    "conditions"
+   ],
+   "main": true
+  },
+  {
+   "id": "loops",
+   "region": "3",
+   "name": {
+    "cs": "Cyklus for",
+    "en": "The for loop"
+   },
+   "requires": [
+    "short_circuit"
+   ],
+   "main": true
+  },
+  {
+   "id": "functions",
+   "region": "4",
+   "name": {
+    "cs": "Funkce a výchozí parametry",
+    "en": "Functions and default parameters"
+   },
+   "requires": [
+    "loops"
+   ],
+   "main": true
+  },
+  {
+   "id": "recursion",
+   "region": "4",
+   "name": {
+    "cs": "Rekurze",
+    "en": "Recursion"
+   },
+   "requires": [
+    "functions"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_closures",
+   "region": "4",
+   "name": {
+    "cs": "Uzávěry",
+    "en": "Closures"
+   },
+   "requires": [
+    "recursion"
+   ],
+   "main": true
+  },
+  {
+   "id": "arrays",
+   "region": "5",
+   "name": {
+    "cs": "Pole a metody",
+    "en": "Arrays and their methods"
+   },
+   "requires": [
+    "js_closures"
+   ],
+   "main": true
+  },
+  {
+   "id": "string",
+   "region": "5",
+   "name": {
+    "cs": "Texty",
+    "en": "Texts"
+   },
+   "requires": [
+    "arrays"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_references",
+   "region": "6",
+   "name": {
+    "cs": "Objekty jsou odkazy",
+    "en": "Objects are references"
+   },
+   "requires": [
+    "string"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_undefined",
+   "region": "6",
+   "name": {
+    "cs": "undefined, null, ?. a ??",
+    "en": "undefined, null, ?. and ??"
+   },
+   "requires": [
+    "js_references"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_objects",
+   "region": "7",
+   "name": {
+    "cs": "Objekty a třídy",
+    "en": "Objects and classes"
+   },
+   "requires": [
+    "js_undefined"
+   ],
+   "main": true
+  },
+  {
+   "id": "familiar",
+   "region": "7",
+   "name": {
+    "cs": "Paměť pomocníka",
+    "en": "The familiar's memory"
+   },
+   "requires": [
+    "js_objects"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_array_methods",
+   "region": "8",
+   "name": {
+    "cs": "map, filter, reduce",
+    "en": "map, filter, reduce"
+   },
+   "requires": [
+    "familiar"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_errors",
+   "region": "jadro",
+   "name": {
+    "cs": "throw, try, catch, finally",
+    "en": "throw, try, catch, finally"
+   },
+   "requires": [
+    "js_array_methods"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_input",
+   "region": "9",
+   "name": {
+    "cs": "Vstup programu",
+    "en": "Program input"
+   },
+   "requires": [
+    "js_errors"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_destructuring",
+   "region": "10",
+   "name": {
+    "cs": "Rozklad a tři tečky",
+    "en": "Destructuring and three dots"
+   },
+   "requires": [
+    "js_input"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_map_set",
+   "region": "11",
+   "name": {
+    "cs": "Map a Set",
+    "en": "Map and Set"
+   },
+   "requires": [
+    "js_destructuring"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_copies",
+   "region": "12",
+   "name": {
+    "cs": "Kopie do hloubky",
+    "en": "Copies that go deep"
+   },
+   "requires": [
+    "js_map_set"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_validation",
+   "region": "13",
+   "name": {
+    "cs": "Kontrola vstupu",
+    "en": "Validating input"
+   },
+   "requires": [
+    "js_copies"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_testing",
+   "region": "14",
+   "name": {
+    "cs": "Zkoušky kódu",
+    "en": "Testing code"
+   },
+   "requires": [
+    "js_validation"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_composition",
+   "region": "15",
+   "name": {
+    "cs": "Skládání funkcí",
+    "en": "Composing functions"
+   },
+   "requires": [
+    "js_testing"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_async",
+   "region": "15",
+   "name": {
+    "cs": "Sliby a čekání",
+    "en": "Promises and waiting"
+   },
+   "requires": [
+    "js_composition"
+   ],
+   "main": true
+  },
+  {
+   "id": "js_records",
+   "region": "finale2",
+   "name": {
+    "cs": "Evidence: záznamy a přehled",
+    "en": "A register: records and report"
+   },
+   "requires": [
+    "js_async"
+   ],
+   "main": true
+  }
+ ],
+ "regions": {
+  "1": {
+   "cs": "Vesnice Proměnných",
+   "en": "Village of Variables"
+  },
+  "2": {
+   "cs": "Les Podmínek",
+   "en": "Forest of Conditions"
+  },
+  "3": {
+   "cs": "Smyčkové hory",
+   "en": "Loop Mountains"
+  },
+  "4": {
+   "cs": "Město Funkcí",
+   "en": "City of Functions"
+  },
+  "5": {
+   "cs": "Bažina Polí",
+   "en": "Swamp of Arrays"
+  },
+  "6": {
+   "cs": "Propast Odkazů",
+   "en": "Abyss of References"
+  },
+  "7": {
+   "cs": "Citadela Objektů",
+   "en": "Citadel of Objects"
+  },
+  "8": {
+   "cs": "Věž Funkcí",
+   "en": "Tower of Functions"
+  },
+  "jadro": {
+   "cs": "Jádro",
+   "en": "The Core"
+  },
+  "9": {
+   "cs": "Brána Programů",
+   "en": "Program Gate"
+  },
+  "10": {
+   "cs": "Město Rozkladu",
+   "en": "City of Destructuring"
+  },
+  "11": {
+   "cs": "Sklady Map a Množin",
+   "en": "Warehouses of Maps and Sets"
+  },
+  "12": {
+   "cs": "Kovárna Kopií",
+   "en": "Forge of Copies"
+  },
+  "13": {
+   "cs": "Soud Poctivých Vstupů",
+   "en": "Court of Honest Input"
+  },
+  "14": {
+   "cs": "Dílna Nástrojů",
+   "en": "Tool Workshop"
+  },
+  "15": {
+   "cs": "Akademie JavaScriptu",
+   "en": "JavaScript Academy"
+  },
+  "finale2": {
+   "cs": "Evidence Rady",
+   "en": "Council Register"
+  }
+ },
+ "region_order": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "jadro",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "finale2"
+ ],
+ "challenges": [
+  {
+   "id": "k_javascript_variables",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Proměnné: let a const",
+    "en": "Variables: let and const"
+   },
+   "story": {
+    "cs": "Vrať n zvětšené o dva.",
+    "en": "Return n increased by two."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    return n + 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_integer_division",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Dělení s desetinami",
+    "en": "Division with fractions"
+   },
+   "story": {
+    "cs": "Vrať, kolik celých pětic se vejde do n.",
+    "en": "Return how many whole groups of five fit into n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    return Math.floor(n / 5);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      11
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_modulo",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "The remainder"
+   },
+   "story": {
+    "cs": "Vrať, kolik oblázků zbude, když n rozdělíš po třech.",
+    "en": "Return how many pebbles are left when n is split into threes."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    return n % 3;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      13
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_conditions",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Podmínky a ===",
+    "en": "Conditions and ==="
+   },
+   "story": {
+    "cs": "Vrať 1, když je n aspoň 5, jinak 0.",
+    "en": "Return 1 if n is at least 5, otherwise 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    if (n >= 5) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_short_circuit",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "story": {
+    "cs": "Vrať true, když je n od 4 do 8 včetně, jinak false.",
+    "en": "Return true if n is from 4 to 8 inclusive, otherwise false."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    return n >= 4 && n <= 8;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_loops",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Cyklus for",
+    "en": "The for loop"
+   },
+   "story": {
+    "cs": "Sečti čísla od 1 do n včetně.",
+    "en": "Sum the numbers from 1 to n inclusive."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    let soucet = 0;\n    for (let i = 1; i <= n; i++) {\n        soucet += i;\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_functions",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Funkce a výchozí parametry",
+    "en": "Functions and default parameters"
+   },
+   "story": {
+    "cs": "Vrať trojnásobek n. Spočítej ho pomocnou funkcí.",
+    "en": "Return three times n using a helper function."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function trikrat(x) {\n    return x * 3;\n}\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function trikrat(x) {\n    return x * 3;\n}\n\nfunction cviceni(n) {\n    return trikrat(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_recursion",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Rekurze",
+    "en": "Recursion"
+   },
+   "story": {
+    "cs": "Rekurzí spočítej součin čísel od 1 do n.",
+    "en": "Use recursion to compute the product of the numbers from 1 to n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function soucin(x) {\n    if (x <= 1) {\n        return 1;\n    }\n    return x * soucin(x - 1);\n}\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function soucin(x) {\n    if (x <= 1) {\n        return 1;\n    }\n    return x * soucin(x - 1);\n}\n\nfunction cviceni(n) {\n    return soucin(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_closures",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_closures"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Uzávěry",
+    "en": "Closures"
+   },
+   "story": {
+    "cs": "Vytvoř uzávěr, který přičítá n, a použij ho na číslo 100.",
+    "en": "Make a closure that adds n and apply it to 100."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function pridavac(o) {\n    return (x) => x + o;\n}\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function pridavac(o) {\n    return (x) => x + o;\n}\n\nfunction cviceni(n) {\n    return pridavac(n)(100);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_arrays",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Pole a metody",
+    "en": "Arrays and their methods"
+   },
+   "story": {
+    "cs": "Vrať součet čísel od 1 do n z pole, které si nejdřív sestavíš přes push.",
+    "en": "Build an array of 1 to n with push and return the sum of its items."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const cisla = [];\n    for (let i = 1; i <= n; i++) {\n        cisla.push(i);\n    }\n    let soucet = 0;\n    for (const x of cisla) {\n        soucet += x;\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_string",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Texty",
+    "en": "Texts"
+   },
+   "story": {
+    "cs": "Vrať text n hvězdiček.",
+    "en": "Return a text of n stars."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    let hvezdy = \"\";\n    for (let i = 0; i < n; i++) {\n        hvezdy += \"*\";\n    }\n    return hvezdy;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_references",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_references"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Objekty jsou odkazy",
+    "en": "Objects are references"
+   },
+   "story": {
+    "cs": "Vytvoř objekt s hodnotou n, zkopíruj ho, v kopii ji zdvojnásob a vrať původní plus novou.",
+    "en": "Make an object holding n, copy it, double it in the copy and return the old plus the new."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const puvodni = { hodnota: n };\n    const kopie = { ...puvodni };\n    kopie.hodnota *= 2;\n    return puvodni.hodnota + kopie.hodnota;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_undefined",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_undefined"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "undefined, null, ?. a ??",
+    "en": "undefined, null, ?. and ??"
+   },
+   "story": {
+    "cs": "Objekt nemá klíč sleva. Vrať n zvětšené o ni, přičemž chybějící sleva je 10.",
+    "en": "The object has no sleva key. Return n plus it, counting a missing one as 10."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const nabidka = {};\n    return n + (nabidka.sleva ?? 10);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_objects",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_objects"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Objekty a třídy",
+    "en": "Objects and classes"
+   },
+   "story": {
+    "cs": "Vytvoř objekt třídy Vak s n kusy a vrať, kolik jich bude po přidání pěti.",
+    "en": "Make a Vak with n pieces and return how many it holds after adding five."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "class Vak {\n    constructor(kusu) {\n        this.kusu = kusu;\n    }\n    pridej(kolik) {\n        this.kusu += kolik;\n    }\n}\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "class Vak {\n    constructor(kusu) {\n        this.kusu = kusu;\n    }\n    pridej(kolik) {\n        this.kusu += kolik;\n    }\n}\n\nfunction cviceni(n) {\n    const vak = new Vak(n);\n    vak.pridej(5);\n    return vak.kusu;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_familiar",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Paměť pomocníka",
+    "en": "The familiar's memory"
+   },
+   "story": {
+    "cs": "Projdi n volání a vrať, kolikrát sova vystřelila, když střílí při každém čtvrtém.",
+    "en": "Go through n calls and return how often the owl fired when it shoots on every fourth."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const state = { volani: 0, strel: 0 };\n    for (let i = 0; i < n; i++) {\n        state.volani++;\n        if (state.volani % 4 === 0) {\n            state.strel++;\n        }\n    }\n    return state.strel;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_array_methods",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_array_methods"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "map, filter, reduce",
+    "en": "map, filter, reduce"
+   },
+   "story": {
+    "cs": "Ze seznamu 1 až n vezmi sudá čísla a vrať součet jejich druhých mocnin.",
+    "en": "From the list 1 to n take the even numbers and return the sum of their squares."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    return Array.from({ length: n }, (_, i) => i + 1)\n        .filter((x) => x % 2 === 0)\n        .map((x) => x * x)\n        .reduce((a, b) => a + b, 0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_errors",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_errors"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "throw, try, catch, finally",
+    "en": "throw, try, catch, finally"
+   },
+   "story": {
+    "cs": "Vrať n. Když je n větší než 10, vyhoď chybu, zachyť ji a vrať -1.",
+    "en": "Return n. If n exceeds 10 throw an error, catch it and return -1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    try {\n        if (n > 10) {\n            throw new Error(\"moc\");\n        }\n        return n;\n    } catch (chyba) {\n        return -1;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_input",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_input"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Vstup programu",
+    "en": "Program input"
+   },
+   "story": {
+    "cs": "Z textu, kde je n a číslo 5 oddělené mezerou, vrať jejich součet.",
+    "en": "From a text with n and 5 separated by a space, return their sum."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const casti = `${n} 5`.split(\" \");\n    return Number(casti[0]) + Number(casti[1]);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_destructuring",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_destructuring"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Rozklad a tři tečky",
+    "en": "Destructuring and three dots"
+   },
+   "story": {
+    "cs": "Z pole [n, 1, 1] vrať první prvek zvětšený o počet zbylých.",
+    "en": "From [n, 1, 1] return the first item plus the number of the others."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const [prvni, ...zbytek] = [n, 1, 1];\n    return prvni + zbytek.length;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_map_set",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_map_set"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Map a Set",
+    "en": "Map and Set"
+   },
+   "story": {
+    "cs": "Do množiny vlož zbytky po dělení třemi čísel 1 až n a vrať, kolik jich je.",
+    "en": "Add the remainders modulo three of 1 to n into a set and return its size."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const zbytky = new Set();\n    for (let i = 1; i <= n; i++) {\n        zbytky.add(i % 3);\n    }\n    return zbytky.size;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_copies",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_copies"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Kopie do hloubky",
+    "en": "Copies that go deep"
+   },
+   "story": {
+    "cs": "Začni s objektem {perly: [1]}. Zkopíruj objekt i jeho pole perly. Do pole v kopii přidej n dalších perel a vrať součet délek obou polí.",
+    "en": "Start with {perly: [1]}. Copy the object and its perly array. Add n pearls to the copied array and return the sum of both array lengths."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const a = { perly: [1] };\n    const b = { perly: [...a.perly] };\n    for (let i = 0; i < n; i++) {\n        b.perly.push(1);\n    }\n    return a.perly.length + b.perly.length;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_validation",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_validation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Kontrola vstupu",
+    "en": "Validating input"
+   },
+   "story": {
+    "cs": "Vrať n, když je to celé kladné číslo pod 100. Jinak -1.",
+    "en": "Return n if it is a whole positive number below 100. Otherwise -1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    if (!Number.isInteger(n) || n <= 0 || n >= 100) {\n        return -1;\n    }\n    return n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_testing",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_testing"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zkoušky kódu",
+    "en": "Testing code"
+   },
+   "story": {
+    "cs": "Vrať 1, když dost(n) platí (hranice je 5), jinak 0.",
+    "en": "Return 1 if dost(n) holds with the limit 5, otherwise 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function dost(x) {\n    return x >= 5;\n}\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function dost(x) {\n    return x >= 5;\n}\n\nfunction cviceni(n) {\n    return dost(n) ? 1 : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_composition",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_composition"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Skládání funkcí",
+    "en": "Composing functions"
+   },
+   "story": {
+    "cs": "Na n použij nejdřív přičtení tří, potom zdvojení.",
+    "en": "Apply adding three to n first and then doubling."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "const zdvoj = (x) => x * 2;\nconst pridej = (x) => x + 3;\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "const zdvoj = (x) => x * 2;\nconst pridej = (x) => x + 3;\n\nfunction cviceni(n) {\n    return zdvoj(pridej(n));\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_async",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_async"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Sliby a čekání",
+    "en": "Promises and waiting"
+   },
+   "story": {
+    "cs": "Funkce dopln(n) k zadanému číslu přičte jedna. Použij ji a vrať její výsledek, i když n je nula.",
+    "en": "The function dopln(n) adds one to the given number. Use it and return its result, even when n is zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "async function dopln(n) {\n    const cislo = await Promise.resolve(n);\n    return cislo + 1;\n}\n\nfunction cviceni(n) {\n    return -99;\n}\n",
+   "solution": "async function dopln(n) {\n    const cislo = await Promise.resolve(n);\n    return cislo + 1;\n}\n\nfunction cviceni(n) {\n    return dopln(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_records",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Evidence: záznamy a přehled",
+    "en": "A register: records and report"
+   },
+   "story": {
+    "cs": "Do mapy zapiš čísla 1 až n pod jejich zbytek po dělení čtyřmi a vrať počet klíčů.",
+    "en": "Record 1 to n in a map under their remainder modulo four and return the number of keys."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return -99;\n}\n",
+   "solution": "function cviceni(n) {\n    const podle = new Map();\n    for (let i = 1; i <= n; i++) {\n        podle.set(i % 4, i);\n    }\n    return podle.size;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  }
+ ]
+}

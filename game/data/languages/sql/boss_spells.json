@@ -1,0 +1,234 @@
+{
+ "p_ada_cvicne": {
+  "entry": "cvicne",
+  "source": "-- Cvičné kouzlo mistryně Ady\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = 10;              -- [EDIT]\n",
+  "hint": {
+   "cs": "Sloupec damage říká, jak silný zásah bude.",
+   "en": "The column damage says how strong the hit will be."
+  }
+ },
+ "r1_tlak": {
+  "entry": "tlak",
+  "source": "-- Strážce Typů: Tlak\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = 100 / 3;         -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "hint": {
+   "cs": "Když kouzlo odrazíš přes target = 'guardian', omráčíš Strážce. Nebo zmenši sílu, celočíselné dělení zahodí zbytek.",
+   "en": "Reflect it (stuns the Guardian): target = 'guardian'. Or shrink the power: whole number division drops the remainder."
+  }
+ },
+ "r1_naboj": {
+  "entry": "naboj",
+  "source": "-- Strážce Typů: Dvojitý náboj\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage =\n      240 / MAX(1, 10)                     -- [EDIT]\n    + 240 / MAX(1, 12);                    -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\nUPDATE spell SET target = 'player' WHERE damage > 40;  -- přetížený náboj se neodrazí\n",
+  "hint": {
+   "cs": "Zvětši dělitele, aby síla klesla na 40 nebo méně, a teprve pak se náboj dá odrazit: target = 'guardian'.",
+   "en": "Raise the divisors so the power drops to at most 40, only then can the charge be reflected: target = 'guardian'."
+  }
+ },
+ "r1_obr": {
+  "entry": "obr",
+  "source": "-- Strážce Typů: Obr\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = 2025 % 100;      -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "hint": {
+   "cs": "Znak % dává zbytek po dělení. Zvol čísla se zbytkem nula, nebo střelu pošli zpátky: target = 'guardian'.",
+   "en": "The % sign gives the remainder. Pick numbers with remainder zero, or send the bolt back: target = 'guardian'."
+  }
+ },
+ "r1_presnost": {
+  "entry": "presnost",
+  "source": "-- Strážce Typů: Přesná rána\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = 18;\nUPDATE spell SET hit = 3.5 < 5;            -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "hint": {
+   "cs": "Porovnání dá 1, nebo 0. Když hit bude 0, rána mine. Cíl se dá také obrátit.",
+   "en": "A comparison gives 1 or 0. When hit is 0 the blow misses. The target can be turned around too."
+  }
+ },
+ "r2_kousnuti": {
+  "entry": "kousnuti",
+  "source": "-- Dvouhlavý Vlk: Kousnutí\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = 20;\nUPDATE spell SET hit = 0;\nUPDATE spell SET hit = 1 WHERE 6.0 < 4 OR 40 < 50;   -- [EDIT]\n",
+  "hint": {
+   "cs": "U OR stačí, aby platila jedna strana. Které porovnání platí a jak to změnit?",
+   "en": "OR needs only one true side. Which comparison is true and how do you break it?"
+  }
+ },
+ "r2_obe_hlavy": {
+  "entry": "skok",
+  "source": "-- Dvouhlavý Vlk: Dvojitý skok (štít 0, blízko 1)\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = 25;\nUPDATE spell SET hit = 0;\nUPDATE spell SET hit = 1 WHERE NOT (0 = 1 AND 1 = 1);  -- [EDIT]\n",
+  "hint": {
+   "cs": "NOT obrací výsledek závorky. AND platí, jen když platí obě strany.",
+   "en": "NOT flips the result of the brackets. AND holds only when both sides hold."
+  }
+ },
+ "r2_vyti": {
+  "entry": "vyti",
+  "source": "-- Dvouhlavý Vlk: Vytí za úplňku (měsíc 2)\nUPDATE spell SET element = 'ice';\nUPDATE spell SET damage = 5;\nUPDATE spell SET damage = 35 WHERE 2 BETWEEN 2 AND 3;  -- [EDIT]\n",
+  "hint": {
+   "cs": "BETWEEN zahrnuje obě meze. Posuň je tak, aby do nich úplněk nespadl.",
+   "en": "BETWEEN includes both limits. Move them so that the full moon falls outside."
+  }
+ },
+ "r3_lavina": {
+  "entry": "lavina",
+  "source": "-- Lavinový Golem: Lavina\nCREATE TABLE balvany (kus INTEGER);\nINSERT INTO balvany VALUES (1), (2), (3), (4), (5);\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = (SELECT COUNT(*) * 6 FROM (SELECT kus FROM balvany\n    LIMIT 5));                             -- [EDIT]\n",
+  "hint": {
+   "cs": "LIMIT určuje, kolik balvanů se sveze. Co se stane, když je jich méně?",
+   "en": "LIMIT decides how many boulders slide. What happens with fewer of them?"
+  }
+ },
+ "r3_otresy": {
+  "entry": "otresy",
+  "source": "-- Lavinový Golem: Otřesy\nCREATE TABLE radky (r INTEGER);\nCREATE TABLE sloupce (k INTEGER);\nINSERT INTO radky VALUES (0), (1), (2);\nINSERT INTO sloupce VALUES (0), (1), (2);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = (SELECT COUNT(*) * 3 FROM radky CROSS JOIN sloupce\n    WHERE k < 3);                          -- [EDIT]\n",
+  "hint": {
+   "cs": "Dvě tabulky dohromady dávají každou dvojici. Kolik sloupců projde podmínkou?",
+   "en": "Two tables together give every pair. How many columns pass the condition?"
+  }
+ },
+ "r3_valouny": {
+  "entry": "valouny",
+  "source": "-- Lavinový Golem: Valouny\nCREATE TABLE schody (vyska INTEGER);\nINSERT INTO schody VALUES (2), (4), (6), (8), (10);\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = (SELECT COUNT(*) * 4 FROM (SELECT vyska FROM schody ORDER BY vyska DESC\n    LIMIT 5));                             -- [EDIT]\n",
+  "hint": {
+   "cs": "Každý schod přidá 4. Omez, po kolika schodech valouny projedou.",
+   "en": "Every step adds 4. Limit how many steps the boulders roll down."
+  }
+ },
+ "r4_katalog": {
+  "entry": "katalog",
+  "source": "-- Archivář: Nekonečný katalog\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = LENGTH('svazek') * 4;   -- [EDIT]\n",
+  "hint": {
+   "cs": "LENGTH počítá znaky. Kratší slovo znamená slabší zásah.",
+   "en": "LENGTH counts characters. A shorter word means a weaker hit."
+  }
+ },
+ "r4_odkaz": {
+  "entry": "odkaz",
+  "source": "-- Archivář: Kopie kletby\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = CASE WHEN 0 = 1 THEN 0 ELSE 24 END;   -- [EDIT]\n",
+  "hint": {
+   "cs": "CASE vybere první pravdivou větev. Která se vybere teď?",
+   "en": "CASE picks the first true branch. Which one is picked now?"
+  }
+ },
+ "r4_pretizeni": {
+  "entry": "pretizeni",
+  "source": "-- Archivář: Přetížená kletba\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = CASE WHEN 10 = CAST(10.0 AS INTEGER) THEN 30 ELSE 0 END;   -- [EDIT]\n",
+  "hint": {
+   "cs": "CAST udělá z desetinného čísla celé. Zjisti, kdy vyhraje větev s nulou.",
+   "en": "CAST turns a decimal into a whole number. See when the zero branch wins."
+  }
+ },
+ "r5_hlavy": {
+  "entry": "hlavy",
+  "source": "-- Hydra: Útok všech hlav\nCREATE TABLE hlavy (tlama TEXT, kousnuti INTEGER);\nINSERT INTO hlavy VALUES ('ledová', 6), ('ledová', 8), ('ledová', 10);\nUPDATE spell SET element = 'ice';\nUPDATE spell SET damage = COALESCE((SELECT SUM(kousnuti) FROM hlavy GROUP BY tlama\n    HAVING tlama = 'ledová'), 0);          -- [EDIT]\n",
+  "hint": {
+   "cs": "HAVING nechá jen vybrané skupiny. Když žádná neprojde, zásah je nula.",
+   "en": "HAVING keeps only chosen groups. When none passes, the hit is zero."
+  }
+ },
+ "r5_jed": {
+  "entry": "jed",
+  "source": "-- Hydra: Jedovatý dech\nCREATE TABLE dech (pismeno TEXT);\nINSERT INTO dech VALUES ('s'), ('s'), ('s'), ('s'), ('s');   -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = COALESCE((SELECT LENGTH(GROUP_CONCAT(pismeno, '')) * 5 FROM dech), 0);\n",
+  "hint": {
+   "cs": "GROUP_CONCAT slepí písmena do jednoho textu a zásah roste s jeho délkou.",
+   "en": "GROUP_CONCAT glues the letters into one text and the hit grows with its length."
+  }
+ },
+ "r5_utoky": {
+  "entry": "utoky",
+  "source": "-- Hydra: Dvojitý úder\nCREATE TABLE udery (sila INTEGER);\nINSERT INTO udery VALUES (7);\nINSERT INTO udery VALUES (9);              -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = (SELECT SUM(sila) FROM udery);\n",
+  "hint": {
+   "cs": "Zásah je součet všech řádků. Druhý řádek máš v rukou.",
+   "en": "The hit is the sum of all rows. The second row is yours."
+  }
+ },
+ "r6_halda": {
+  "entry": "halda",
+  "source": "-- Stín: Rány z haldy\nCREATE TABLE rany (id INTEGER, sila INTEGER);\nCREATE TABLE halda (id INTEGER);\nINSERT INTO rany VALUES (1, 5), (2, 7), (3, 9);\nINSERT INTO halda VALUES (1), (2), (3);    -- [EDIT]\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = COALESCE((SELECT SUM(r.sila) FROM rany AS r JOIN halda AS h ON h.id = r.id), 0);\n",
+  "hint": {
+   "cs": "JOIN nechá jen rány, které mají v haldě svého dvojníka, a jen ty se sečtou.",
+   "en": "The JOIN keeps only the blows that have a partner in the heap, and only those are added up."
+  }
+ },
+ "r6_presun": {
+  "entry": "presun",
+  "source": "-- Stín: Vlastněný úder\nCREATE TABLE udery (id INTEGER, sila INTEGER);\nINSERT INTO udery VALUES (1, 25), (2, 0);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = COALESCE((SELECT sila FROM udery WHERE id = 1), 0);   -- [EDIT]\n",
+  "hint": {
+   "cs": "Který řádek tabulky si kouzlo bere? Jiné id znamená jinou sílu.",
+   "en": "Which row does the spell take? A different id means a different strength."
+  }
+ },
+ "r6_stin": {
+  "entry": "stin",
+  "source": "-- Stín: Rána přes adresu\nCREATE TABLE rany (nazev TEXT, sila INTEGER);\nCREATE TABLE volba (nazev TEXT);\nINSERT INTO rany VALUES ('stín', 18), ('světlo', 0);\nINSERT INTO volba VALUES ('stín');         -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = COALESCE((SELECT r.sila FROM volba AS v LEFT JOIN rany AS r ON r.nazev = v.nazev), 0);\n",
+  "hint": {
+   "cs": "Ke každé volbě se dohledá rána. Když se žádná nenajde, vyjde NULL a z něj nula.",
+   "en": "Every choice looks up a blow. Finding nothing gives NULL, which becomes zero."
+  }
+ },
+ "r7_dedictvi": {
+  "entry": "dedictvi",
+  "source": "-- Rytíř: Odkaz předků\nCREATE TABLE predek (zaklad INTEGER,\n    nasobek INTEGER DEFAULT 3);            -- [EDIT]\nINSERT INTO predek (zaklad) VALUES (6);\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = (SELECT zaklad * nasobek FROM predek);\n",
+  "hint": {
+   "cs": "DEFAULT doplní hodnotu, kterou nikdo nezadal. Zmenši násobek.",
+   "en": "DEFAULT fills in a value nobody gave. Lower the multiplier."
+  }
+ },
+ "r7_pancir": {
+  "entry": "pancir",
+  "source": "-- Rytíř: Pancéřový náraz\nCREATE TABLE pancir (platy INTEGER CHECK (platy >= 0));\nINSERT INTO pancir VALUES (9);             -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = (SELECT 2 * platy FROM pancir);\n",
+  "hint": {
+   "cs": "CHECK nedovolí záporné pláty, nulu ale ano.",
+   "en": "CHECK forbids negative plates, but zero is allowed."
+  }
+ },
+ "r7_uder": {
+  "entry": "uder",
+  "source": "-- Rytíř: Zděděný úder\nCREATE TABLE zbrane (nazev TEXT PRIMARY KEY, sila INTEGER NOT NULL);\nINSERT INTO zbrane VALUES ('kopí', 20), ('cvičná', 0);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = (SELECT sila FROM zbrane WHERE nazev = 'kopí');   -- [EDIT]\n",
+  "hint": {
+   "cs": "Rytíř vybírá zbraň podle jména. V tabulce je i tupější zbraň.",
+   "en": "The knight picks a weapon by name. There is a blunter one in the table."
+  }
+ },
+ "r8_lambda": {
+  "entry": "vypocet",
+  "source": "-- Generický Mág: Půjčená síla\nCREATE TABLE nasobky (n INTEGER);\nINSERT INTO nasobky VALUES (4);\nINSERT INTO nasobky VALUES (5);            -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = 4 * (SELECT MAX(n) FROM nasobky);\n",
+  "hint": {
+   "cs": "Poddotaz bere největší násobek. Když ten velký zmizí nebo se zmenší, zásah klesne.",
+   "en": "The subquery takes the largest multiplier. Remove or shrink it and the hit drops."
+  }
+ },
+ "r8_mapa": {
+  "entry": "mapa",
+  "source": "-- Generický Mág: Runy z mapy\nCREATE TABLE runy (nazev TEXT, sila INTEGER);\nINSERT INTO runy VALUES ('oheň', 12), ('led', 9);\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = COALESCE((SELECT SUM(sila) FROM runy WHERE nazev IN (\n    SELECT 'oheň' UNION SELECT 'led')), 0);  -- [EDIT]\n",
+  "hint": {
+   "cs": "IN hledá v seznamu z poddotazu. Co v seznamu není, do součtu nejde.",
+   "en": "IN asks a list from a subquery. What is not in the list is not added."
+  }
+ },
+ "r8_sablona": {
+  "entry": "sablona",
+  "source": "-- Generický Mág: Kouzlo pro každý typ\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = (SELECT CAST(MAX(x) * 2 AS INTEGER) FROM (SELECT 9.5 AS x));   -- [EDIT]\n",
+  "hint": {
+   "cs": "Desetinné číslo se vynásobí a teprve pak usekne. Změň číslo v poddotazu.",
+   "en": "The decimal is multiplied and only then cut off. Change the subquery's input."
+  }
+ },
+ "r9_nahoda": {
+  "entry": "nahoda",
+  "source": "-- Undefined Behavior: Náhodná rána\nCREATE TABLE sila (x INTEGER);\nINSERT INTO sila VALUES (14);              -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = (SELECT x * 2 FROM sila);\n",
+  "hint": {
+   "cs": "Vložená hodnota se zdvojnásobí. Menší vklad, menší rána.",
+   "en": "The inserted value is doubled. A smaller insert means a smaller blow."
+  }
+ },
+ "r9_preteceni": {
+  "entry": "preteceni",
+  "source": "-- Undefined Behavior: Sáhnutí za okraj\nCREATE TABLE rany (poradi INTEGER, sila INTEGER);\nINSERT INTO rany VALUES (1, 5), (2, 6), (3, 7);\nDELETE FROM rany WHERE poradi < 3;         -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = COALESCE((SELECT SUM(sila) * 3 FROM rany), 0);\n",
+  "hint": {
+   "cs": "DELETE rozhoduje, které rány v tabulce zůstanou.",
+   "en": "DELETE decides which blows stay in the table."
+  }
+ },
+ "r9_vyjimka": {
+  "entry": "vyjimka",
+  "source": "-- Undefined Behavior: Odražená výjimka\nCREATE TABLE utok (sila INTEGER);\nINSERT INTO utok VALUES (9);               -- [EDIT]\nDELETE FROM utok WHERE sila > 10;\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = COALESCE((SELECT sila * 3 FROM utok), 0);\n",
+  "hint": {
+   "cs": "Příliš silný útok skript sám smaže. Kdy přesně je příliš silný?",
+   "en": "A blow that is too strong gets deleted by the script. When exactly is it too strong?"
+  }
+ }
+}

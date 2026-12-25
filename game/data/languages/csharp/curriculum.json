@@ -1,0 +1,2773 @@
+{
+ "lessons": {
+  "variables": {
+   "title": {
+    "cs": "Celá čísla a proměnné",
+    "en": "Whole numbers and variables"
+   },
+   "text": {
+    "cs": "Příkaz int lucerny = 3; uloží celé číslo pod jménem lucerny. Dalším přiřazením můžeš hodnotu změnit.",
+    "en": "The statement int lucerny = 3; stores a whole number under the name lucerny. You can change it with another assignment."
+   },
+   "tip": {
+    "cs": "Příkaz int lucerny = 3; uloží celé číslo pod jménem lucerny. Dalším přiřazením můžeš hodnotu změnit.",
+    "en": "The statement int lucerny = 3; stores a whole number under the name lucerny. You can change it with another assignment."
+   },
+   "mistake": {
+    "cs": "Zápis int potřebuje celou hodnotu. Pro desetinné číslo se hodí double.",
+    "en": "An int holds a whole value. Use double for a fractional number."
+   },
+   "example": {
+    "code": "int n = {v};\nn = n + 4;\nConsole.WriteLine(n);\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "7",
+     "3",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Příkaz int lucerny = 3; uloží celé číslo pod jménem lucerny. Dalším přiřazením můžeš hodnotu změnit.",
+     "en": "The statement int lucerny = 3; stores a whole number under the name lucerny. You can change it with another assignment."
+    }
+   }
+  },
+  "integer_division": {
+   "title": {
+    "cs": "Dělení a desetinná čísla",
+    "en": "Division and fractions"
+   },
+   "text": {
+    "cs": "Dělení dvou int dá celé číslo. Stačí jeden operand double, třeba 2.0, a výsledek si ponechá desetinnou část.",
+    "en": "Dividing two ints gives a whole number. A single double operand such as 2.0 keeps the fractional part."
+   },
+   "tip": {
+    "cs": "Dělení dvou int dá celé číslo. Stačí jeden operand double, třeba 2.0, a výsledek si ponechá desetinnou část.",
+    "en": "Dividing two ints gives a whole number. A single double operand such as 2.0 keeps the fractional part."
+   },
+   "mistake": {
+    "cs": "Výsledek int dělení už zlomek ztratil. Převedením hotového výsledku ho nezískáš zpět.",
+    "en": "Integer division has already discarded the fraction. Converting its result cannot bring the fraction back."
+   },
+   "example": {
+    "code": "int n = {v};\nConsole.WriteLine(n / 2.0);\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "3.5",
+     "3",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Dělení dvou int dá celé číslo. Stačí jeden operand double, třeba 2.0, a výsledek si ponechá desetinnou část.",
+     "en": "Dividing two ints gives a whole number. A single double operand such as 2.0 keeps the fractional part."
+    }
+   }
+  },
+  "modulo": {
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder"
+   },
+   "text": {
+    "cs": "Operátor % vrací zbytek. U nezáporných čísel je n % 5 počet kusů, které zbudou po skupinách po pěti.",
+    "en": "The % operator returns the remainder. For nonnegative numbers, n % 5 gives the amount left after making groups of five."
+   },
+   "tip": {
+    "cs": "Operátor % vrací zbytek. U nezáporných čísel je n % 5 počet kusů, které zbudou po skupinách po pěti.",
+    "en": "The % operator returns the remainder. For nonnegative numbers, n % 5 gives the amount left after making groups of five."
+   },
+   "mistake": {
+    "cs": "Zbytek neříká, kolik celých skupin vzniklo.",
+    "en": "The remainder does not count complete groups."
+   },
+   "example": {
+    "code": "Console.WriteLine({v} % 5);\n",
+    "entry": "main",
+    "start": 12,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 12?",
+     "en": "What does the example print for 12?"
+    },
+    "options": [
+     "2",
+     "5",
+     "10"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Operátor % vrací zbytek. U nezáporných čísel je n % 5 počet kusů, které zbudou po skupinách po pěti.",
+     "en": "The % operator returns the remainder. For nonnegative numbers, n % 5 gives the amount left after making groups of five."
+    }
+   }
+  },
+  "cs_interpolation": {
+   "title": {
+    "cs": "Proměnná v textu",
+    "en": "A variable in text"
+   },
+   "text": {
+    "cs": "V textu s úvodním $ nahradí C# výraz ve složených závorkách jeho hodnotou. Zkus $\"Zásoba: {n}\".",
+    "en": "In a string with a leading $, C# replaces the braces and their content with the value. Try $\"Stock: {n}\"."
+   },
+   "tip": {
+    "cs": "V textu s úvodním $ nahradí C# výraz ve složených závorkách jeho hodnotou. Zkus $\"Zásoba: {n}\".",
+    "en": "In a string with a leading $, C# replaces the braces and their content with the value. Try $\"Stock: {n}\"."
+   },
+   "mistake": {
+    "cs": "Bez znaku $ zůstanou závorky součástí výpisu.",
+    "en": "Without $, the braces remain in the output."
+   },
+   "example": {
+    "code": "var n = {v};\nConsole.WriteLine($\"#{n}\");\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "#4",
+     "#n",
+     "#{n}"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "V textu s úvodním $ nahradí C# výraz ve složených závorkách jeho hodnotou. Zkus $\"Zásoba: {n}\".",
+     "en": "In a string with a leading $, C# replaces the braces and their content with the value. Try $\"Stock: {n}\"."
+    }
+   }
+  },
+  "conditions": {
+   "title": {
+    "cs": "Rozhodování s if",
+    "en": "Decisions with if"
+   },
+   "text": {
+    "cs": "Příkaz if spustí blok, jen když výraz v závorce dává true. Pro druhou možnost máš else.",
+    "en": "An if statement runs its block only if the expression in parentheses is true. Use else for the other branch."
+   },
+   "tip": {
+    "cs": "Příkaz if spustí blok, jen když výraz v závorce dává true. Pro druhou možnost máš else.",
+    "en": "An if statement runs its block only if the expression in parentheses is true. Use else for the other branch."
+   },
+   "mistake": {
+    "cs": "Podmínka n > 4 nezahrnuje n rovno 4.",
+    "en": "The condition n > 4 leaves out n equal to 4."
+   },
+   "example": {
+    "code": "int n = {v};\nif (n >= 6) Console.WriteLine(1);\nelse Console.WriteLine(0);\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "1",
+     "0",
+     "6"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Příkaz if spustí blok, jen když výraz v závorce dává true. Pro druhou možnost máš else.",
+     "en": "An if statement runs its block only if the expression in parentheses is true. Use else for the other branch."
+    }
+   }
+  },
+  "short_circuit": {
+   "title": {
+    "cs": "Podmínky s && a ||",
+    "en": "Conditions with && and ||"
+   },
+   "text": {
+    "cs": "U && se pravá strana zkouší teprve, když levá platí. U || se pravá strana zkouší, až když levá neplatí.",
+    "en": "With && the right side is checked only if the left side is true. With || the right side is checked only if the left side is false."
+   },
+   "tip": {
+    "cs": "U && se pravá strana zkouší teprve, když levá platí. U || se pravá strana zkouší, až když levá neplatí.",
+    "en": "With && the right side is checked only if the left side is true. With || the right side is checked only if the left side is false."
+   },
+   "mistake": {
+    "cs": "Když proměnnou dělíš, ověř nejdřív na levé straně &&, že není nula.",
+    "en": "Before dividing by a variable, check that it is nonzero on the left side of &&."
+   },
+   "example": {
+    "code": "int n = {v};\nConsole.WriteLine(n != 0 && 12 / n > 2);\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "False",
+     "True",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "U && se pravá strana zkouší teprve, když levá platí. U || se pravá strana zkouší, až když levá neplatí.",
+     "en": "With && the right side is checked only if the left side is true. With || the right side is checked only if the left side is false."
+    }
+   }
+  },
+  "cs_switch": {
+   "title": {
+    "cs": "Výraz switch",
+    "en": "A switch expression"
+   },
+   "text": {
+    "cs": "Výraz n switch { 1 => 8, _ => 0 } vybere výslednou hodnotu podle n. Podtržítko pokryje ostatní možnosti.",
+    "en": "The expression n switch { 1 => 8, _ => 0 } selects a value based on n. The underscore covers remaining cases."
+   },
+   "tip": {
+    "cs": "Výraz n switch { 1 => 8, _ => 0 } vybere výslednou hodnotu podle n. Podtržítko pokryje ostatní možnosti.",
+    "en": "The expression n switch { 1 => 8, _ => 0 } selects a value based on n. The underscore covers remaining cases."
+   },
+   "mistake": {
+    "cs": "Obecnou větev s _ dej až nakonec.",
+    "en": "Put the catch-all arm with _ last."
+   },
+   "example": {
+    "code": "int n = {v};\nConsole.WriteLine(n switch { 2 => 7, 3 => 9, _ => 0 });\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "9",
+     "7",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Výraz n switch { 1 => 8, _ => 0 } vybere výslednou hodnotu podle n. Podtržítko pokryje ostatní možnosti.",
+     "en": "The expression n switch { 1 => 8, _ => 0 } selects a value based on n. The underscore covers remaining cases."
+    }
+   }
+  },
+  "loops": {
+   "title": {
+    "cs": "Opakování s for",
+    "en": "Repetition with for"
+   },
+   "text": {
+    "cs": "V for (int i = 0; i < n; i++) nastavíš počáteční hodnotu, mez a krok. Pro kladné n proběhne tělo právě n-krát.",
+    "en": "In for (int i = 0; i < n; i++), set the initial value, the limit and the step. For positive n, the body runs n times."
+   },
+   "tip": {
+    "cs": "V for (int i = 0; i < n; i++) nastavíš počáteční hodnotu, mez a krok. Pro kladné n proběhne tělo právě n-krát.",
+    "en": "In for (int i = 0; i < n; i++), set the initial value, the limit and the step. For positive n, the body runs n times."
+   },
+   "mistake": {
+    "cs": "Podmínka i <= n by při startu na nule přidala jeden průchod.",
+    "en": "Starting at zero with i <= n would add an extra pass."
+   },
+   "example": {
+    "code": "int soucet = 0;\nfor (int i = 0; i < {v}; i++) soucet += i;\nConsole.WriteLine(soucet);\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "6",
+     "10",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "V for (int i = 0; i < n; i++) nastavíš počáteční hodnotu, mez a krok. Pro kladné n proběhne tělo právě n-krát.",
+     "en": "In for (int i = 0; i < n; i++), set the initial value, the limit and the step. For positive n, the body runs n times."
+    }
+   }
+  },
+  "functions": {
+   "title": {
+    "cs": "Metody a argumenty",
+    "en": "Methods and arguments"
+   },
+   "text": {
+    "cs": "Metoda se jménem a parametry oddělí samostatný výpočet. Parametru int sazba předáš hodnotu při volání. S výchozí hodnotou (int sazba = 2) ho volání smí vynechat a zápisem sazba: 3 ho předáš jménem.",
+    "en": "A named method with parameters separates out a calculation. You pass a value for the int sazba parameter at the call. With a default value (int sazba = 2) a call may leave it out, and sazba: 3 passes it by name."
+   },
+   "tip": {
+    "cs": "Metoda se jménem a parametry oddělí samostatný výpočet. Parametru int sazba předáš hodnotu při volání. S výchozí hodnotou (int sazba = 2) ho volání smí vynechat a zápisem sazba: 3 ho předáš jménem.",
+    "en": "A named method with parameters separates out a calculation. You pass a value for the int sazba parameter at the call. With a default value (int sazba = 2) a call may leave it out, and sazba: 3 passes it by name."
+   },
+   "mistake": {
+    "cs": "Při volání pohlídej pořadí argumentů.",
+    "en": "Check the order of the arguments at the call."
+   },
+   "example": {
+    "code": "Console.WriteLine(Clo({v}, 2));\nint Clo(int kusy, int sazba) { return kusy * sazba; }\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "8",
+     "4",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Metoda se jménem a parametry oddělí samostatný výpočet. Parametru int sazba předáš hodnotu při volání. S výchozí hodnotou (int sazba = 2) ho volání smí vynechat a zápisem sazba: 3 ho předáš jménem.",
+     "en": "A named method with parameters separates out a calculation. You pass a value for the int sazba parameter at the call. With a default value (int sazba = 2) a call may leave it out, and sazba: 3 passes it by name."
+    }
+   }
+  },
+  "recursion": {
+   "title": {
+    "cs": "Rekurze a konec",
+    "en": "Recursion and its base case"
+   },
+   "text": {
+    "cs": "Metoda může zavolat samu sebe s menším problémem. Základní případ vrátí hodnotu bez dalšího volání.",
+    "en": "A method can call itself with a smaller problem. Its base case returns without another call."
+   },
+   "tip": {
+    "cs": "Metoda může zavolat samu sebe s menším problémem. Základní případ vrátí hodnotu bez dalšího volání.",
+    "en": "A method can call itself with a smaller problem. Its base case returns without another call."
+   },
+   "mistake": {
+    "cs": "Ověř, že se při každém volání blížíš základnímu případu.",
+    "en": "Check that every call moves closer to the base case."
+   },
+   "example": {
+    "code": "Console.WriteLine(Soucet({v}));\nint Soucet(int n) { return n <= 0 ? 0 : n + Soucet(n - 1); }\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "10",
+     "4",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Metoda může zavolat samu sebe s menším problémem. Základní případ vrátí hodnotu bez dalšího volání.",
+     "en": "A method can call itself with a smaller problem. Its base case returns without another call."
+    }
+   }
+  },
+  "arrays": {
+   "title": {
+    "cs": "Pole a index",
+    "en": "Arrays and indices"
+   },
+   "text": {
+    "cs": "Pole má pevnou délku. První prvek je na indexu 0 a poslední na Length − 1.",
+    "en": "An array has a fixed length. Its first element has index 0 and its last has index Length − 1."
+   },
+   "tip": {
+    "cs": "Pole má pevnou délku. První prvek je na indexu 0 a poslední na Length − 1.",
+    "en": "An array has a fixed length. Its first element has index 0 and its last has index Length − 1."
+   },
+   "mistake": {
+    "cs": "Index rovný Length už je mimo pole.",
+    "en": "An index equal to Length is outside the array."
+   },
+   "example": {
+    "code": "int[] rysky = {3, {v}, 10};\nConsole.WriteLine(rysky[1]);\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "6",
+     "3",
+     "10"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Pole má pevnou délku. První prvek je na indexu 0 a poslední na Length − 1.",
+     "en": "An array has a fixed length. Its first element has index 0 and its last has index Length − 1."
+    }
+   }
+  },
+  "string": {
+   "title": {
+    "cs": "Text a jeho délka",
+    "en": "Text and its length"
+   },
+   "text": {
+    "cs": "String drží text. Length počítá znaky a metoda Trim vrací text bez mezer na okrajích.",
+    "en": "A string holds text. Length counts characters and Trim returns a string without surrounding spaces."
+   },
+   "tip": {
+    "cs": "String drží text. Length počítá znaky a metoda Trim vrací text bez mezer na okrajích.",
+    "en": "A string holds text. Length counts characters and Trim returns a string without surrounding spaces."
+   },
+   "mistake": {
+    "cs": "Trim původní proměnnou nezmění. Dál pracuj s výsledkem volání.",
+    "en": "Trim leaves the original variable as it is. Use the value it returns."
+   },
+   "example": {
+    "code": "var znak = {v};\nstring s = $\"  R{znak} \";\nConsole.WriteLine(s.Trim().Length);\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "2",
+     "5",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "String drží text. Length počítá znaky a metoda Trim vrací text bez mezer na okrajích.",
+     "en": "A string holds text. Length counts characters and Trim returns a string without surrounding spaces."
+    }
+   }
+  },
+  "cs_nullable": {
+   "title": {
+    "cs": "Prázdná hodnota",
+    "en": "A missing value"
+   },
+   "text": {
+    "cs": "int? dovoluje celé číslo nebo null. Výraz n ?? 6 vrátí n, pokud je k dispozici, jinak šestku.",
+    "en": "An int? can hold a whole number or null. The expression n ?? 6 returns n if present, or six otherwise."
+   },
+   "tip": {
+    "cs": "int? dovoluje celé číslo nebo null. Výraz n ?? 6 vrátí n, pokud je k dispozici, jinak šestku.",
+    "en": "An int? can hold a whole number or null. The expression n ?? 6 returns n if present, or six otherwise."
+   },
+   "mistake": {
+    "cs": "Nula je platné číslo. ?? ji nenahradí.",
+    "en": "Zero is a valid number. ?? leaves it in place."
+   },
+   "example": {
+    "code": "int? n = null;\nif ({v} <= 3) n = {v};\nConsole.WriteLine(n ?? 6);\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "6",
+     "4",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "int? dovoluje celé číslo nebo null. Výraz n ?? 6 vrátí n, pokud je k dispozici, jinak šestku.",
+     "en": "An int? can hold a whole number or null. The expression n ?? 6 returns n if present, or six otherwise."
+    }
+   }
+  },
+  "cs_classes": {
+   "title": {
+    "cs": "Třídy a vlastnosti",
+    "en": "Classes and properties"
+   },
+   "text": {
+    "cs": "Třída popisuje, co má instance znát a dělat. Vlastnost čteš přes tečku. Novou instanci vytvoříš pomocí new.",
+    "en": "A class describes what an instance knows and does. Read a property through a dot. Create an instance with new."
+   },
+   "tip": {
+    "cs": "Třída popisuje, co má instance znát a dělat. Vlastnost čteš přes tečku. Novou instanci vytvoříš pomocí new.",
+    "en": "A class describes what an instance knows and does. Read a property through a dot. Create an instance with new."
+   },
+   "mistake": {
+    "cs": "Každá nová instance má vlastní nestatické vlastnosti.",
+    "en": "Each new instance has its own non-static properties."
+   },
+   "example": {
+    "code": "var lucerna = new Lucerna();\nlucerna.Olej = {v};\nConsole.WriteLine(lucerna.Olej);\nclass Lucerna { public int Olej { get; set; } }\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "7",
+     "0",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Třída popisuje, co má instance znát a dělat. Vlastnost čteš přes tečku. Novou instanci vytvoříš pomocí new.",
+     "en": "A class describes what an instance knows and does. Read a property through a dot. Create an instance with new."
+    }
+   }
+  },
+  "familiar": {
+   "title": {
+    "cs": "Paměť pomocníka",
+    "en": "Familiar memory"
+   },
+   "text": {
+    "cs": "Sova dostává při každém Update stejný slovník state. Hodnotu uloženou pod klíčem použije i příště.",
+    "en": "The owl receives the same state dictionary on every Update. A value saved under a key is available next time."
+   },
+   "tip": {
+    "cs": "Sova dostává při každém Update stejný slovník state. Hodnotu uloženou pod klíčem použije i příště.",
+    "en": "The owl receives the same state dictionary on every Update. A value saved under a key is available next time."
+   },
+   "mistake": {
+    "cs": "Místní proměnná se každým voláním vytvoří znovu.",
+    "en": "A local variable is created again on each call."
+   },
+   "example": {
+    "code": "var stav = new Dictionary<string, int>();\nstav[\"kroky\"] = {v};\nPridej(stav);\nPridej(stav);\nConsole.WriteLine(stav[\"kroky\"]);\nvoid Pridej(Dictionary<string, int> s) { s[\"kroky\"]++; }\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "5",
+     "4",
+     "3"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Sova dostává při každém Update stejný slovník state. Hodnotu uloženou pod klíčem použije i příště.",
+     "en": "The owl receives the same state dictionary on every Update. A value saved under a key is available next time."
+    }
+   }
+  },
+  "cs_linq": {
+   "title": {
+    "cs": "Výběr a výpočet v LINQ",
+    "en": "Selecting and calculating with LINQ"
+   },
+   "text": {
+    "cs": "Where propustí prvky, pro které lambda vrátí true. Select vytvoří z každého vybraného prvku novou hodnotu.",
+    "en": "Where keeps elements for which the lambda returns true. Select makes a new value from each element."
+   },
+   "tip": {
+    "cs": "Where propustí prvky, pro které lambda vrátí true. Select vytvoří z každého vybraného prvku novou hodnotu.",
+    "en": "Where keeps elements for which the lambda returns true. Select makes a new value from each element."
+   },
+   "mistake": {
+    "cs": "Where nemění hodnoty. Ke změně použij Select.",
+    "en": "Where leaves values as they are. Use Select to transform them."
+   },
+   "example": {
+    "code": "int[] cisla = {2, {v}, 8};\nConsole.WriteLine(cisla.Where(x => x > 3).Select(x => x + 1).Sum());\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "14",
+     "12",
+     "17"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Where propustí prvky, pro které lambda vrátí true. Select vytvoří z každého vybraného prvku novou hodnotu.",
+     "en": "Where keeps elements for which the lambda returns true. Select makes a new value from each element."
+    }
+   }
+  },
+  "cs_exceptions": {
+   "title": {
+    "cs": "Zachycení výjimky",
+    "en": "Catching an exception"
+   },
+   "text": {
+    "cs": "Když příkaz v try vyhodí výjimku, může ji převzít odpovídající catch. Program pak pokračuje za touto dvojicí bloků.",
+    "en": "If a statement in try throws an exception, a matching catch can handle it. Execution can then continue after the two blocks."
+   },
+   "tip": {
+    "cs": "Když příkaz v try vyhodí výjimku, může ji převzít odpovídající catch. Program pak pokračuje za touto dvojicí bloků.",
+    "en": "If a statement in try throws an exception, a matching catch can handle it. Execution can then continue after the two blocks."
+   },
+   "mistake": {
+    "cs": "Výjimka obvykle přeskočí zbývající příkazy uvnitř try.",
+    "en": "An exception skips the remaining statements in try."
+   },
+   "example": {
+    "code": "int n = {v};\ntry { Console.WriteLine(12 / n); }\ncatch (DivideByZeroException) { Console.WriteLine(-1); }\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "-1",
+     "0",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Když příkaz v try vyhodí výjimku, může ji převzít odpovídající catch. Program pak pokračuje za touto dvojicí bloků.",
+     "en": "If a statement in try throws an exception, a matching catch can handle it. Execution can then continue after the two blocks."
+    }
+   }
+  },
+  "cs_console": {
+   "title": {
+    "cs": "Řádek z konzole",
+    "en": "A line from the console"
+   },
+   "text": {
+    "cs": "Console.ReadLine vrátí text jednoho řádku. int.Parse převede text čísla na int, se kterým lze počítat.",
+    "en": "Console.ReadLine returns one line of text. int.Parse converts written digits into an int you can calculate with."
+   },
+   "tip": {
+    "cs": "Console.ReadLine vrátí text jednoho řádku. int.Parse převede text čísla na int, se kterým lze počítat.",
+    "en": "Console.ReadLine returns one line of text. int.Parse converts written digits into an int you can calculate with."
+   },
+   "mistake": {
+    "cs": "Operátor + se stringem připojuje text. Pro sčítání nejdřív převeď vstupy.",
+    "en": "With a string, + joins text. Convert your inputs first to add as numbers."
+   },
+   "example": {
+    "code": "string vstup = \"{v}\";\nConsole.WriteLine(int.Parse(vstup) + 2);\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "7",
+     "52",
+     "5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Console.ReadLine vrátí text jednoho řádku. int.Parse převede text čísla na int, se kterým lze počítat.",
+     "en": "Console.ReadLine returns one line of text. int.Parse converts written digits into an int you can calculate with."
+    }
+   }
+  },
+  "cs_records": {
+   "title": {
+    "cs": "Záznam s record",
+    "en": "A record for data"
+   },
+   "text": {
+    "cs": "Deklarace record Doklad(int Cislo, int Cena); vytvoří typ s těmito dvěma vlastnostmi. Jejich hodnoty zadáš při new Doklad.",
+    "en": "The declaration record Doklad(int Cislo, int Cena); creates a type with those two properties. Supply their values in new Doklad."
+   },
+   "tip": {
+    "cs": "Deklarace record Doklad(int Cislo, int Cena); vytvoří typ s těmito dvěma vlastnostmi. Jejich hodnoty zadáš při new Doklad.",
+    "en": "The declaration record Doklad(int Cislo, int Cena); creates a type with those two properties. Supply their values in new Doklad."
+   },
+   "mistake": {
+    "cs": "Argumenty pozičního záznamu musí jít v pořadí jeho parametrů.",
+    "en": "Supply positional record arguments in their declared order."
+   },
+   "example": {
+    "code": "var d = new Doklad({v}, 12);\nConsole.WriteLine(d.Cislo);\nrecord Doklad(int Cislo, int Cena);\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "7",
+     "12",
+     "19"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Deklarace record Doklad(int Cislo, int Cena); vytvoří typ s těmito dvěma vlastnostmi. Jejich hodnoty zadáš při new Doklad.",
+     "en": "The declaration record Doklad(int Cislo, int Cena); creates a type with those two properties. Supply their values in new Doklad."
+    }
+   }
+  },
+  "cs_dictionary": {
+   "title": {
+    "cs": "Hodnoty podle klíče",
+    "en": "Values by key"
+   },
+   "text": {
+    "cs": "Dictionary drží hodnoty pod klíči. Při zápisu slovnik[klic] = hodnota se klíč založí nebo přepíše.",
+    "en": "A Dictionary stores values under keys. Assigning slovnik[klic] = hodnota creates the key or replaces its value."
+   },
+   "tip": {
+    "cs": "Dictionary drží hodnoty pod klíči. Při zápisu slovnik[klic] = hodnota se klíč založí nebo přepíše.",
+    "en": "A Dictionary stores values under keys. Assigning slovnik[klic] = hodnota creates the key or replaces its value."
+   },
+   "mistake": {
+    "cs": "Před čtením neznámého klíče použij TryGetValue.",
+    "en": "Use TryGetValue before reading a key that may be missing."
+   },
+   "example": {
+    "code": "var ceny = new Dictionary<string, int>();\nceny[\"med\"] = {v};\nceny[\"med\"] += 2;\nConsole.WriteLine(ceny[\"med\"]);\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "8",
+     "6",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Dictionary drží hodnoty pod klíči. Při zápisu slovnik[klic] = hodnota se klíč založí nebo přepíše.",
+     "en": "A Dictionary stores values under keys. Assigning slovnik[klic] = hodnota creates the key or replaces its value."
+    }
+   }
+  },
+  "cs_with": {
+   "title": {
+    "cs": "Nová verze záznamu",
+    "en": "A new record version"
+   },
+   "text": {
+    "cs": "Výraz stary with { Cena = 9 } vytvoří nový záznam, který přebere ostatní vlastnosti. Odkazy uvnitř zůstávají sdílené.",
+    "en": "The expression stary with { Cena = 9 } creates a new record that retains the other properties. References inside it are still shared."
+   },
+   "tip": {
+    "cs": "Výraz stary with { Cena = 9 } vytvoří nový záznam, který přebere ostatní vlastnosti. Odkazy uvnitř zůstávají sdílené.",
+    "en": "The expression stary with { Cena = 9 } creates a new record that retains the other properties. References inside it are still shared."
+   },
+   "mistake": {
+    "cs": "With automaticky nekopíruje vnořený seznam.",
+    "en": "With does not automatically copy a nested list."
+   },
+   "example": {
+    "code": "var puvodni = new Cenik({v});\nvar novy = puvodni with { Cena = 9 };\nConsole.WriteLine(puvodni.Cena);\nrecord Cenik(int Cena);\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "9",
+     "13"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Výraz stary with { Cena = 9 } vytvoří nový záznam, který přebere ostatní vlastnosti. Odkazy uvnitř zůstávají sdílené.",
+     "en": "The expression stary with { Cena = 9 } creates a new record that retains the other properties. References inside it are still shared."
+    }
+   }
+  },
+  "cs_using": {
+   "title": {
+    "cs": "Úklid s using",
+    "en": "Cleaning up with using"
+   },
+   "text": {
+    "cs": "Když řízení opustí blok using, C# zavolá Dispose na použitém zdroji. Úklid proběhne i při výjimce.",
+    "en": "When execution leaves a using block, C# calls Dispose on the resource. Cleanup also runs after an exception."
+   },
+   "tip": {
+    "cs": "Když řízení opustí blok using, C# zavolá Dispose na použitém zdroji. Úklid proběhne i při výjimce.",
+    "en": "When execution leaves a using block, C# calls Dispose on the resource. Cleanup also runs after an exception."
+   },
+   "mistake": {
+    "cs": "Deklarace using var uklízí až na konci bloku, ve kterém ji napíšeš.",
+    "en": "A using var declaration cleans up at the end of its enclosing block."
+   },
+   "example": {
+    "code": "var s = new Zdroj({v});\nusing (var vypujceny = s) { }\nConsole.WriteLine(s.Pocet);\nclass Zdroj : IDisposable { public int Pocet; public Zdroj(int n) { Pocet = n; } public void Dispose() { Pocet++; } }\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "4",
+     "3",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Když řízení opustí blok using, C# zavolá Dispose na použitém zdroji. Úklid proběhne i při výjimce.",
+     "en": "When execution leaves a using block, C# calls Dispose on the resource. Cleanup also runs after an exception."
+    }
+   }
+  },
+  "cs_tests": {
+   "title": {
+    "cs": "Zkouška na hranici",
+    "en": "Testing at the boundary"
+   },
+   "text": {
+    "cs": "Při opravě si vyber konkrétní vstup a nezávisle urči očekávaný výsledek. Zkus hodnotu přímo na hranici, kde se mění pravidlo.",
+    "en": "When fixing a bug, choose a concrete input and work out the expected result independently. Try a value right on the boundary where the rule changes."
+   },
+   "tip": {
+    "cs": "Při opravě si vyber konkrétní vstup a nezávisle urči očekávaný výsledek. Zkus hodnotu přímo na hranici, kde se mění pravidlo.",
+    "en": "When fixing a bug, choose a concrete input and work out the expected result independently. Try a value right on the boundary where the rule changes."
+   },
+   "mistake": {
+    "cs": "Dvě hodnoty ze stejné strany hranice nezachytí rozdíl mezi > a >=.",
+    "en": "Two values on the same side of the boundary miss the difference between > and >=."
+   },
+   "example": {
+    "code": "int n = {v};\nConsole.WriteLine(n > 5);\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "False",
+     "True",
+     "5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Při opravě si vyber konkrétní vstup a nezávisle urči očekávaný výsledek. Zkus hodnotu přímo na hranici, kde se mění pravidlo.",
+     "en": "When fixing a bug, choose a concrete input and work out the expected result independently. Try a value right on the boundary where the rule changes."
+    }
+   }
+  },
+  "cs_enums": {
+   "title": {
+    "cs": "Pojmenované hodnoty ve výčtu",
+    "en": "Named values in an enum"
+   },
+   "text": {
+    "cs": "Enum pojmenovává možnosti, třeba stavy objednávky. Výraz switch může každému stavu přiřadit výsledek. Větev umí i vzor s mezí, třeba >= 10, a dvě možnosti spojí slovo or.",
+    "en": "An enum names the alternatives, such as order states. A switch expression can give each state its own result. An arm can also hold a pattern with a limit, such as >= 10, and the word or joins two options."
+   },
+   "tip": {
+    "cs": "Enum pojmenovává možnosti, třeba stavy objednávky. Výraz switch může každému stavu přiřadit výsledek. Větev umí i vzor s mezí, třeba >= 10, a dvě možnosti spojí slovo or.",
+    "en": "An enum names the alternatives, such as order states. A switch expression can give each state its own result. An arm can also hold a pattern with a limit, such as >= 10, and the word or joins two options."
+   },
+   "mistake": {
+    "cs": "Vstupní číslo může být mimo známé členy výčtu. Větev _ dá bezpečný výchozí výsledek.",
+    "en": "An input number can fall outside the named enum members. The _ arm supplies a safe default."
+   },
+   "example": {
+    "code": "var stav = {v} == 1 ? Stav.Hotovo : Stav.Ceka;\nConsole.WriteLine(stav switch { Stav.Hotovo => 4, _ => 0 });\nenum Stav { Ceka, Hotovo }\n",
+    "entry": "main",
+    "start": 1,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 1?",
+     "en": "What does the example print for 1?"
+    },
+    "options": [
+     "4",
+     "0",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Enum pojmenovává možnosti, třeba stavy objednávky. Výraz switch může každému stavu přiřadit výsledek. Větev umí i vzor s mezí, třeba >= 10, a dvě možnosti spojí slovo or.",
+     "en": "An enum names the alternatives, such as order states. A switch expression can give each state its own result. An arm can also hold a pattern with a limit, such as >= 10, and the word or joins two options."
+    }
+   }
+  },
+  "cs_ledger": {
+   "title": {
+    "cs": "Výběr z evidence",
+    "en": "Selecting register entries"
+   },
+   "text": {
+    "cs": "Když jeden záznam nese stav i částku, může Where vybrat platné záznamy a Select vzít částku z každého z nich.",
+    "en": "When a record holds both a status and an amount, Where can select valid records and Select can read the amount from each one."
+   },
+   "tip": {
+    "cs": "Když jeden záznam nese stav i částku, může Where vybrat platné záznamy a Select vzít částku z každého z nich.",
+    "en": "When a record holds both a status and an amount, Where can select valid records and Select can read the amount from each one."
+   },
+   "mistake": {
+    "cs": "Částky sčítej až po výběru schválených záznamů.",
+    "en": "Add amounts after you select the approved entries."
+   },
+   "example": {
+    "code": "var d = new[] {new Zaznam({v}, true), new Zaznam(9, false)};\nConsole.WriteLine(d.Where(z => z.Platny).Select(z => z.Castka).Sum());\nrecord Zaznam(int Castka, bool Platny);\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "13",
+     "9"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Když jeden záznam nese stav i částku, může Where vybrat platné záznamy a Select vzít částku z každého z nich.",
+     "en": "When a record holds both a status and an amount, Where can select valid records and Select can read the amount from each one."
+    }
+   }
+  }
+ },
+ "aliases": {
+  "expressions": "variables",
+  "vector": "arrays",
+  "game_vs_cpp": "variables",
+  "hacking": "conditions",
+  "nested_loops": "loops",
+  "logic": "short_circuit",
+  "string_index": "string"
+ },
+ "primary": {
+  "1": "variables",
+  "2": "conditions",
+  "3": "loops",
+  "4": "functions",
+  "5": "arrays",
+  "6": "cs_nullable",
+  "7": "cs_classes",
+  "8": "cs_linq",
+  "9": "cs_exceptions",
+  "10": "cs_console",
+  "11": "cs_records",
+  "12": "cs_dictionary",
+  "13": "cs_with",
+  "14": "cs_using",
+  "15": "cs_tests",
+  "16": "cs_enums",
+  "17": "cs_ledger"
+ },
+ "concepts": [
+  {
+   "id": "variables",
+   "region": "1",
+   "name": {
+    "cs": "Celá čísla a proměnné",
+    "en": "Whole numbers and variables"
+   },
+   "requires": [],
+   "main": true
+  },
+  {
+   "id": "integer_division",
+   "region": "1",
+   "name": {
+    "cs": "Dělení a desetinná čísla",
+    "en": "Division and fractions"
+   },
+   "requires": [
+    "variables"
+   ],
+   "main": true
+  },
+  {
+   "id": "modulo",
+   "region": "1",
+   "name": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder"
+   },
+   "requires": [
+    "integer_division"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_interpolation",
+   "region": "1",
+   "name": {
+    "cs": "Proměnná v textu",
+    "en": "A variable in text"
+   },
+   "requires": [
+    "modulo"
+   ],
+   "main": true
+  },
+  {
+   "id": "conditions",
+   "region": "2",
+   "name": {
+    "cs": "Rozhodování s if",
+    "en": "Decisions with if"
+   },
+   "requires": [
+    "cs_interpolation"
+   ],
+   "main": true
+  },
+  {
+   "id": "short_circuit",
+   "region": "2",
+   "name": {
+    "cs": "Podmínky s && a ||",
+    "en": "Conditions with && and ||"
+   },
+   "requires": [
+    "conditions"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_switch",
+   "region": "2",
+   "name": {
+    "cs": "Výraz switch",
+    "en": "A switch expression"
+   },
+   "requires": [
+    "short_circuit"
+   ],
+   "main": true
+  },
+  {
+   "id": "loops",
+   "region": "3",
+   "name": {
+    "cs": "Opakování s for",
+    "en": "Repetition with for"
+   },
+   "requires": [
+    "cs_switch"
+   ],
+   "main": true
+  },
+  {
+   "id": "functions",
+   "region": "4",
+   "name": {
+    "cs": "Metody a argumenty",
+    "en": "Methods and arguments"
+   },
+   "requires": [
+    "loops"
+   ],
+   "main": true
+  },
+  {
+   "id": "recursion",
+   "region": "4",
+   "name": {
+    "cs": "Rekurze a konec",
+    "en": "Recursion and its base case"
+   },
+   "requires": [
+    "functions"
+   ],
+   "main": true
+  },
+  {
+   "id": "arrays",
+   "region": "5",
+   "name": {
+    "cs": "Pole a index",
+    "en": "Arrays and indices"
+   },
+   "requires": [
+    "recursion"
+   ],
+   "main": true
+  },
+  {
+   "id": "string",
+   "region": "5",
+   "name": {
+    "cs": "Text a jeho délka",
+    "en": "Text and its length"
+   },
+   "requires": [
+    "arrays"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_nullable",
+   "region": "6",
+   "name": {
+    "cs": "Prázdná hodnota",
+    "en": "A missing value"
+   },
+   "requires": [
+    "string"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_classes",
+   "region": "7",
+   "name": {
+    "cs": "Třídy a vlastnosti",
+    "en": "Classes and properties"
+   },
+   "requires": [
+    "cs_nullable"
+   ],
+   "main": true
+  },
+  {
+   "id": "familiar",
+   "region": "7",
+   "name": {
+    "cs": "Paměť pomocníka",
+    "en": "Familiar memory"
+   },
+   "requires": [
+    "cs_classes"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_linq",
+   "region": "8",
+   "name": {
+    "cs": "Výběr a výpočet v LINQ",
+    "en": "Selecting and calculating with LINQ"
+   },
+   "requires": [
+    "familiar"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_exceptions",
+   "region": "jadro",
+   "name": {
+    "cs": "Zachycení výjimky",
+    "en": "Catching an exception"
+   },
+   "requires": [
+    "cs_linq"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_console",
+   "region": "9",
+   "name": {
+    "cs": "Řádek z konzole",
+    "en": "A line from the console"
+   },
+   "requires": [
+    "cs_exceptions"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_records",
+   "region": "10",
+   "name": {
+    "cs": "Záznam s record",
+    "en": "A record for data"
+   },
+   "requires": [
+    "cs_console"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_dictionary",
+   "region": "11",
+   "name": {
+    "cs": "Hodnoty podle klíče",
+    "en": "Values by key"
+   },
+   "requires": [
+    "cs_records"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_with",
+   "region": "12",
+   "name": {
+    "cs": "Nová verze záznamu",
+    "en": "A new record version"
+   },
+   "requires": [
+    "cs_dictionary"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_using",
+   "region": "13",
+   "name": {
+    "cs": "Úklid s using",
+    "en": "Cleaning up with using"
+   },
+   "requires": [
+    "cs_with"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_tests",
+   "region": "14",
+   "name": {
+    "cs": "Zkouška na hranici",
+    "en": "Testing at the boundary"
+   },
+   "requires": [
+    "cs_using"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_enums",
+   "region": "15",
+   "name": {
+    "cs": "Pojmenované hodnoty ve výčtu",
+    "en": "Named values in an enum"
+   },
+   "requires": [
+    "cs_tests"
+   ],
+   "main": true
+  },
+  {
+   "id": "cs_ledger",
+   "region": "finale2",
+   "name": {
+    "cs": "Výběr z evidence",
+    "en": "Selecting register entries"
+   },
+   "requires": [
+    "cs_enums"
+   ],
+   "main": true
+  }
+ ],
+ "regions": {
+  "1": {
+   "cs": "Vesnice Proměnných",
+   "en": "Village of Variables"
+  },
+  "2": {
+   "cs": "Les Podmínek",
+   "en": "Forest of Conditions"
+  },
+  "3": {
+   "cs": "Smyčkové hory",
+   "en": "Loop Mountains"
+  },
+  "4": {
+   "cs": "Město Funkcí",
+   "en": "City of Functions"
+  },
+  "5": {
+   "cs": "Bažina Polí",
+   "en": "Swamp of Arrays"
+  },
+  "6": {
+   "cs": "Propast odkazů",
+   "en": "Abyss of References"
+  },
+  "7": {
+   "cs": "Citadela tříd",
+   "en": "Citadel of Classes"
+  },
+  "8": {
+   "cs": "Věž generik",
+   "en": "Tower of Generics"
+  },
+  "jadro": {
+   "cs": "Jádro",
+   "en": "The Core"
+  },
+  "9": {
+   "cs": "Brána programů",
+   "en": "Program Gate"
+  },
+  "10": {
+   "cs": "Město záznamů",
+   "en": "City of Records"
+  },
+  "11": {
+   "cs": "Sklady kolekcí",
+   "en": "Collection Warehouses"
+  },
+  "12": {
+   "cs": "Kovárna Paměti",
+   "en": "Memory Forge"
+  },
+  "13": {
+   "cs": "Soud Výjimek",
+   "en": "Court of Exceptions"
+  },
+  "14": {
+   "cs": "Dílna Nástrojů",
+   "en": "Tool Workshop"
+  },
+  "15": {
+   "cs": "Akademie C#",
+   "en": "C# Academy"
+  },
+  "finale2": {
+   "cs": "Finále 2: Mistrovské dílo",
+   "en": "Finale 2: Masterwork"
+  }
+ },
+ "region_order": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "jadro",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "finale2"
+ ],
+ "challenges": [
+  {
+   "id": "k_csharp_variables",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Celá čísla a proměnné",
+    "en": "Whole numbers and variables"
+   },
+   "story": {
+    "cs": "Na skladě je n knotů. Přijde další krabička se šesti. Vrať celkový počet.",
+    "en": "There are n wicks in stock. Another box brings six. Return the total."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int knoty = n + 6;\n    return knoty;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_integer_division",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Dělení a desetinná čísla",
+    "en": "Division and fractions"
+   },
+   "story": {
+    "cs": "Z n kuliček dělej celé sáčky po čtyřech. Vrať počet plných sáčků.",
+    "en": "Pack n marbles into bags of four. Return the number of full bags."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    return n / 4;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_modulo",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder"
+   },
+   "story": {
+    "cs": "Polož n mincí do řad po třech. Vrať počet mincí mimo celé řady.",
+    "en": "Arrange n coins in rows of three. Return the number left outside complete rows."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    return n % 3;\n}\n",
+   "tests": [
+    {
+     "args": [
+      5
+     ],
+     "expect": 2,
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_interpolation",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_interpolation"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Proměnná v textu",
+    "en": "A variable in text"
+   },
+   "story": {
+    "cs": "Vrať štítek z písmene R a čísla n, například R4.",
+    "en": "Return a label made from R and the number n, for example R4."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(int n)",
+   "starter_code": "string Cviceni(int n) {\n    return \"\";\n}\n",
+   "solution": "string Cviceni(int n) {\n    return $\"R{n}\";\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_conditions",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Rozhodování s if",
+    "en": "Decisions with if"
+   },
+   "story": {
+    "cs": "Pro pět a víc kusů vrať 2, pro menší počet vrať 1.",
+    "en": "Return 2 for at least five pieces. Return 1 for fewer."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    if (n >= 5) return 2;\n    return 1;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_short_circuit",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Podmínky s && a ||",
+    "en": "Conditions with && and ||"
+   },
+   "story": {
+    "cs": "Vrať true, když lze číslo 12 dělit n beze zbytku. Pro n rovno nule vrať false.",
+    "en": "Return true if 12 is divisible by n. Return false for zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "bool Cviceni(int n)",
+   "starter_code": "bool Cviceni(int n) {\n    return false;\n}\n",
+   "solution": "bool Cviceni(int n) {\n    return n != 0 && 12 % n == 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expect": false,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": true,
+     "visible": true
+    },
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": false,
+     "visible": false
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": false,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_switch",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_switch"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Výraz switch",
+    "en": "A switch expression"
+   },
+   "story": {
+    "cs": "Vrať cenu podle čísla žetonu. Žeton 2 stojí 11, žeton 3 stojí 15. Ostatní mají cenu 1.",
+    "en": "Return the price by token number. Token 2 costs 11, token 3 costs 15, and all others cost 1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    return n switch { 2 => 11, 3 => 15, _ => 1 };\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_loops",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Opakování s for",
+    "en": "Repetition with for"
+   },
+   "story": {
+    "cs": "Sečti čísla od 1 do n včetně. Pro n rovno nule vrať nulu.",
+    "en": "Add the numbers from 1 through n. Return zero for n equal to zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) soucet += i;\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_functions",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Metody a argumenty",
+    "en": "Methods and arguments"
+   },
+   "story": {
+    "cs": "Použij metodu Clo se sazbou 2 a přičti jednu minci za doklad.",
+    "en": "Use the Clo method with a rate of 2 and add one coin for the receipt."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nint Clo(int kusy, int sazba) { return kusy * sazba; }\n",
+   "solution": "int Cviceni(int n) {\n    return Clo(n, 2) + 1;\n}\n\nint Clo(int kusy, int sazba) { return kusy * sazba; }\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_recursion",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Rekurze a konec",
+    "en": "Recursion and its base case"
+   },
+   "story": {
+    "cs": "Rekurzivně sečti n, n−2, n−4 a dál až po poslední kladné číslo. Pro n nejvýš nula vrať nulu.",
+    "en": "Recursively add n, n−2, n−4 and so on through the last positive number. Return zero for nonpositive n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    if (n <= 0) return 0;\n    return n + Cviceni(n - 2);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_arrays",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Pole a index",
+    "en": "Arrays and indices"
+   },
+   "story": {
+    "cs": "V poli jsou čísla n, n + 1 a 9. Sečti první a poslední prvek a vrať výsledek.",
+    "en": "From the array n, n + 1 and 9, return the sum of its first and last elements."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int[] rysky = {n, n + 1, 9};\n    return rysky[0] + rysky[rysky.Length - 1];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_string",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Text a jeho délka",
+    "en": "Text and its length"
+   },
+   "story": {
+    "cs": "Vytvoř text s číslem n mezi mezerami, odstraň mezery a vrať počet číslic.",
+    "en": "Put n between spaces, trim the text and return its number of digits."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    string stitek = $\"  {n}  \";\n    return stitek.Trim().Length;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_nullable",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_nullable"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Prázdná hodnota",
+    "en": "A missing value"
+   },
+   "story": {
+    "cs": "Vrať počet kusů n. Pokud zápis chybí, vrať 8.",
+    "en": "Return the count n. If the entry is missing, return 8."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int? n)",
+   "starter_code": "int Cviceni(int? n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int? n) {\n    return n ?? 8;\n}\n",
+   "tests": [
+    {
+     "args": [
+      null
+     ],
+     "expect": 8,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_classes",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Třídy a vlastnosti",
+    "en": "Classes and properties"
+   },
+   "story": {
+    "cs": "Vytvoř lampu s n dávkami oleje. Přidej dvě dávky a vrať množství oleje.",
+    "en": "Create a lamp with n measures of oil. Add two measures and return the amount."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nclass Lampa { public int Olej { get; set; } }\n",
+   "solution": "int Cviceni(int n) {\n    var lampa = new Lampa();\n    lampa.Olej = n + 2;\n    return lampa.Olej;\n}\n\nclass Lampa { public int Olej { get; set; } }\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_familiar",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Paměť pomocníka",
+    "en": "Familiar memory"
+   },
+   "story": {
+    "cs": "Založ paměť, ve které je pod klíčem kroky číslo n. Zavolej Pridej třikrát a vrať uložený počet.",
+    "en": "Create memory starting at n. Call Pridej three times and return the saved count."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nvoid Pridej(Dictionary<string, int> s) { s[\"kroky\"]++; }\n",
+   "solution": "int Cviceni(int n) {\n    var stav = new Dictionary<string, int>();\n    stav[\"kroky\"] = n;\n    Pridej(stav);\n    Pridej(stav);\n    Pridej(stav);\n    return stav[\"kroky\"];\n}\n\nvoid Pridej(Dictionary<string, int> s) { s[\"kroky\"]++; }\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_linq",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_linq"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Výběr a výpočet v LINQ",
+    "en": "Selecting and calculating with LINQ"
+   },
+   "story": {
+    "cs": "Z pole n, 2, 0 a 5 vyber kladná čísla. Každé zdvojnásob a sečti.",
+    "en": "Select positive values from n, 2, 0 and 5. Double each one and add the results."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int[] cisla = {n, 2, 0, 5};\n    return cisla.Where(x => x > 0).Select(x => 2 * x).Sum();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_exceptions",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zachycení výjimky",
+    "en": "Catching an exception"
+   },
+   "story": {
+    "cs": "Vrať celočíselný podíl 24 a n. Při dělení nulou zachyť výjimku a vrať −1.",
+    "en": "Return the whole-number quotient of 24 and n. Catch division by zero and return −1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    try { return 24 / n; }\n    catch (DivideByZeroException) { return -1; }\n}\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expect": -1,
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": 6,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_console",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_console"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Řádek z konzole",
+    "en": "A line from the console"
+   },
+   "story": {
+    "cs": "Z hodnoty n sestav řádek s počtem kusů, přečti z něj číslo a vrať cenu po třech mincích za kus.",
+    "en": "Build a line with item count n, read the number back and return the price at three coins per item."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    string radek = $\"{n}\";\n    return int.Parse(radek) * 3;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_records",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Záznam s record",
+    "en": "A record for data"
+   },
+   "story": {
+    "cs": "Vytvoř doklad číslo 19 s cenou n a vrať z něj cenu.",
+    "en": "Construct receipt 19 with price n and return its price."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nrecord Doklad(int Cislo, int Cena);\n",
+   "solution": "int Cviceni(int n) {\n    var doklad = new Doklad(19, n);\n    return doklad.Cena;\n}\n\nrecord Doklad(int Cislo, int Cena);\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_dictionary",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_dictionary"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Hodnoty podle klíče",
+    "en": "Values by key"
+   },
+   "story": {
+    "cs": "Ulož cenu n pod klíč sul a sniž ji o jednu minci. Vrať novou cenu.",
+    "en": "Store price n under sul, reduce the price by one coin and return it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    var ceny = new Dictionary<string, int>();\n    ceny[\"sul\"] = n;\n    ceny[\"sul\"]--;\n    return ceny[\"sul\"];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_with",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_with"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nová verze záznamu",
+    "en": "A new record version"
+   },
+   "story": {
+    "cs": "Vytvoř záznam s cenou n. Pomocí with zvyš cenu o tři. Vrať součet staré a nové ceny.",
+    "en": "Make a record priced at n. Use with to raise the price by three. Return the sum of old and new prices."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nrecord Cenik(int Cena);\n",
+   "solution": "int Cviceni(int n) {\n    var stary = new Cenik(n);\n    var novy = stary with { Cena = stary.Cena + 3 };\n    return stary.Cena + novy.Cena;\n}\n\nrecord Cenik(int Cena);\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_using",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_using"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Úklid s using",
+    "en": "Cleaning up with using"
+   },
+   "story": {
+    "cs": "Vytvoř zdroj s počítadlem n. Nech using uklidit a počítadlo vrať až potom.",
+    "en": "Make a resource with counter n. Let using clean it up and then return its counter."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nclass Zdroj : IDisposable { public int Pocet; public Zdroj(int n) { Pocet = n; } public void Dispose() { Pocet++; } }\n",
+   "solution": "int Cviceni(int n) {\n    var s = new Zdroj(n);\n    using (var vypujceny = s) { }\n    return s.Pocet;\n}\n\nclass Zdroj : IDisposable { public int Pocet; public Zdroj(int n) { Pocet = n; } public void Dispose() { Pocet++; } }\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_tests",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_tests"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zkouška na hranici",
+    "en": "Testing at the boundary"
+   },
+   "story": {
+    "cs": "Vrať true pro hodnotu alespoň 5. Oprav podmínku tak, aby prošla i přesně na hranici.",
+    "en": "Return true for a value of at least 5. Fix the condition to pass right on the boundary too."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "bool Cviceni(int n)",
+   "starter_code": "bool Cviceni(int n) {\n    return n > 5;\n}\n",
+   "solution": "bool Cviceni(int n) {\n    return n >= 5;\n}\n",
+   "tests": [
+    {
+     "args": [
+      5
+     ],
+     "expect": true,
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": true,
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": false,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_enums",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_enums"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Pojmenované hodnoty ve výčtu",
+    "en": "Named values in an enum"
+   },
+   "story": {
+    "cs": "Vrať 2 pro stav Ceka (0), 5 pro stav Hotovo (1) a −1 pro ostatní čísla.",
+    "en": "Return 2 for Ceka (0), 5 for Hotovo (1) and −1 for other numbers."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nenum Stav { Ceka, Hotovo }\n",
+   "solution": "int Cviceni(int n) {\n    if (n < 0 || n > 1) return -1;\n    var stav = n == 1 ? Stav.Hotovo : Stav.Ceka;\n    return stav switch { Stav.Ceka => 2, Stav.Hotovo => 5, _ => -1 };\n}\n\nenum Stav { Ceka, Hotovo }\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expect": 2,
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": 5,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": -1,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_ledger",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Výběr z evidence",
+    "en": "Selecting register entries"
+   },
+   "story": {
+    "cs": "Sečti platné doklady za n a 7 mincí. Třetí doklad za 20 mincí je neplatný.",
+    "en": "Add the approved receipts for n and 7 coins. A third receipt for 20 coins is invalid."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n\nrecord Zaznam(int Castka, bool Platny);\n",
+   "solution": "int Cviceni(int n) {\n    var d = new[] {new Zaznam(n, true), new Zaznam(7, true), new Zaznam(20, false)};\n    return d.Where(z => z.Platny).Select(z => z.Castka).Sum();\n}\n\nrecord Zaznam(int Castka, bool Platny);\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  }
+ ]
+}

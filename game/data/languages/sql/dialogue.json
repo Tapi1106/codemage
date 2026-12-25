@@ -1,0 +1,378 @@
+{
+ "elder.start": {
+  "cs": "Vítej, mladý mágu. Naše vesnice je v nesnázích. Kouzla se rozpadají, protože nikdo neumí číst tabulky a počítat se sloupci. Pomůžeš nám?",
+  "en": "Welcome, young mage. Our village is in trouble. Spells fall apart because nobody can read tables and calculate with columns. Will you help?"
+ },
+ "elder.ready": {
+  "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu a jeho štít tlumí zásahy. Zachyť jeho kouzlo (F) a změň target = 'player' na target = 'guardian'. Odraz ho omráčí a pak udeříš naplno.",
+  "en": "Excellent! You're ready. The Type Guardian holds the northern fortress and its shield softens your hits. Catch its spell (F) and change target = 'player' to target = 'guardian'. The reflection stuns it, then strike at full power."
+ },
+ "elder.boss": {
+  "cs": "Strážce čeká v pevnosti na severu. Jeho kouzla jsou jen příkazy UPDATE. Přepiš je (F) a pak udeř.",
+  "en": "The Guardian waits in the northern fortress. Its spells are just UPDATE statements. Rewrite them (F) and then strike."
+ },
+ "ranger.boss": {
+  "cs": "Mýtina je na severovýchodě, za stezkou. AND chce obojí, OR stačí jedno a NOT všechno otočí.",
+  "en": "The clearing is north-east, past the trail. AND wants both, OR is happy with one and NOT turns everything around."
+ },
+ "sage.start": {
+  "cs": "Vítej ve Smyčkových horách. Jsem Orm. Tady jeden příkaz pracuje s mnoha řádky najednou a kdo se přepočítá, toho zasype Lavinový Golem. Chceš se to naučit?",
+  "en": "Welcome to the Loop Mountains. I'm Orm. Here one statement works on many rows at once, and whoever miscounts is buried by the Avalanche Golem. Will you learn it?"
+ },
+ "sage.help": {
+  "cs": "Ukážu ti, jak seřadit řádky, vzít jen první z nich a spočítat je. Pak pomoz horníkovi u dolu, pastevkyni v táboře, staviteli mostů a strážci průsmyku nahoře. Úkoly máš v deníku (J).",
+  "en": "I'll show you how to sort rows, take only the first ones and count them. Then help the miner at the mine, the shepherd in the camp, the bridge builder and the pass guard above. Your tasks are in the journal (J)."
+ },
+ "sage.ready": {
+  "cs": "Jsi připraven. Golem čeká na vrcholu nad průsmykem. Jeho laviny sčítají řádky. Uber jich pomocí LIMIT nebo WHERE (F) a pak udeř.",
+  "en": "You're ready. The Golem waits on the peak above the pass. Its avalanches add up rows. Take some away with LIMIT or WHERE (F) and then strike."
+ },
+ "sage.boss": {
+  "cs": "Vrchol je nahoře nad průsmykem. Lavina z nula řádků nikoho nezraní.",
+  "en": "The peak is above the pass. An avalanche of zero rows hurts nobody."
+ },
+ "sage.done": {
+  "cs": "Hory jsou klidné. Za nimi leží Město Funkcí, kde se hodnoty upravují funkcemi a CASE.",
+  "en": "The mountains are calm. Beyond them lies the City of Functions, where values are shaped with functions and CASE."
+ },
+ "librarian.start": {
+  "cs": "Vítej ve Městě Funkcí. Jsem Lexa, knihovnice. Archivář zamkl naše kouzla do nekonečných katalogů a kdo neumí pracovat s funkcemi, ten ho nepřemůže. Naučíš se to?",
+  "en": "Welcome to the City of Functions. I'm Lexa, the librarian. The Archivist locked our spells into endless catalogues, and nobody who can't use functions will beat it. Will you learn?"
+ },
+ "librarian.help": {
+  "cs": "Ukážu ti funkce pro texty a čísla a výběr přes CASE. Pak pomoz písaři, alchymistce, poslovi a architektovi. Úkoly máš v deníku (J).",
+  "en": "I'll show you text and number functions and choosing with CASE. Then help the scribe, the alchemist, the messenger and the architect. Your tasks are in the journal (J)."
+ },
+ "librarian.ready": {
+  "cs": "Jsi připraven. Archivář sídlí ve Velké knihovně na severu. Jeho kouzla počítají sílu funkcemi. Zachyť je (F) a změň, co do funkce posílá nebo co CASE vrací.",
+  "en": "You're ready. The Archivist dwells in the Great Library to the north. Its spells compute their power with functions. Catch them (F) and change what goes into a function or what CASE returns."
+ },
+ "librarian.boss": {
+  "cs": "Velká knihovna je na severu, za náměstím. Přečti si, z čeho se síla počítá, a to zmenši.",
+  "en": "The Great Library is north, past the square. Read what the power is computed from and shrink it."
+ },
+ "librarian.done": {
+  "cs": "Katalogy jsou volné. Za městem leží Bažina Skupin, kde se řádky skládají do skupin a sčítají.",
+  "en": "The catalogues are free. Beyond the city lies the Swamp of Groups, where rows are gathered into groups and added up."
+ },
+ "witch.start": {
+  "cs": "Kdo se brodí mou bažinou? Jsem Runa. Hydra v tůni má hlav celou tabulku a kdo je neumí spočítat po skupinách, toho spolkne. Chceš se to naučit?",
+  "en": "Who wades through my swamp? I'm Runa. The Hydra in the pool has a whole table of heads, and it swallows anyone who can't count them by groups. Will you learn?"
+ },
+ "witch.help": {
+  "cs": "Ukážu ti GROUP BY a HAVING. Pak pomoz rybáři, obchodníkovi, runaři a převozníkovi. Úkoly máš v deníku (J).",
+  "en": "I'll show you GROUP BY and HAVING. Then help the fisher, the trader, the runesmith and the ferryman. Your tasks are in the journal (J)."
+ },
+ "witch.ready": {
+  "cs": "Jsi připraven. Hydra číhá v tůni na severu. Její kouzla sčítají skupiny řádků. Zachyť je (F) a změň, které řádky nebo skupiny se počítají.",
+  "en": "You're ready. The Hydra lurks in the northern pool. Its spells add up groups of rows. Catch them (F) and change which rows or groups count."
+ },
+ "witch.boss": {
+  "cs": "Tůň je na severu. Když v tabulce žádný řádek není, SUM nevrátí nulu, ale NULL.",
+  "en": "The pool is to the north. When the table has no rows, SUM does not return zero but NULL."
+ },
+ "witch.done": {
+  "cs": "Hydra je pryč a bažina dýchá. Dál na jihu se otevírá Propast Ukazatelů, kde se řádky z jedné tabulky odkazují do druhé.",
+  "en": "The Hydra is gone and the swamp breathes. The Abyss of Pointers opens to the south, where rows of one table point into another."
+ },
+ "warden.start": {
+  "cs": "Stůj na kraji, poutníku. Jsem Vesna a hlídám Propast Ukazatelů. Dole žije Stín Dangling, kterému se líbí odkazy vedoucí do prázdna. Naučíš se tabulky spojovat bezpečně?",
+  "en": "Stay by the edge, traveller. I'm Vesna, guardian of the Abyss of Pointers. Below lives Shadow Dangling, who loves references that lead nowhere. Will you learn to join tables safely?"
+ },
+ "warden.help": {
+  "cs": "Ukážu ti JOIN a NULL. Pak pomoz kartografovi, lampáři, kovářce haldy a sběrateli. Úkoly máš v deníku (J).",
+  "en": "I'll show you JOIN and NULL. Then help the cartographer, the lamplighter, the heap smith and the collector. Your tasks are in the journal (J)."
+ },
+ "warden.ready": {
+  "cs": "Jsi připraven. Síň Stínu je na dně, na jihu. Jeho kouzla hledají řádky podle odkazů. Zachyť je (F) a vyprázdni tabulku nebo přesměruj výběr.",
+  "en": "You're ready. The Shadow's Hall is at the bottom, to the south. Its spells look rows up through references. Catch them (F) and empty a table or redirect the choice."
+ },
+ "warden.boss": {
+  "cs": "Síň je na jihu, po lávce dolů. Sleduj, který řádek kouzlo hledá a co se stane, když ho nenajde.",
+  "en": "The hall is south, down the footbridge. Watch which row the spell looks for and what happens when it finds none."
+ },
+ "warden.done": {
+  "cs": "Stín se rozplynul. Za propastí stojí Citadela Tříd, kde se zakládají vlastní tabulky s pravidly.",
+  "en": "The Shadow has vanished. Beyond the abyss stands the Citadel of Classes, where you create your own tables with rules."
+ },
+ "forger.idle": {
+  "cs": "Každý ingot má v knize svůj řádek a žádný nezůstal bez majitele.",
+  "en": "Every ingot has its own row in the book and none is left without an owner."
+ },
+ "collector.idle": {
+  "cs": "Bedny se vracejí samy a LEFT JOIN ukáže, která ještě chybí.",
+  "en": "The chests come back by themselves and LEFT JOIN shows which one is still missing."
+ },
+ "castellan.start": {
+  "cs": "Vítej v Citadele Tříd. Jsem Ilsa, kastelánka. Každý tady zakládá tabulky se svými pravidly a v trůnním sále čeká Rytíř Dědičnosti. Naučíš se je stavět?",
+  "en": "Welcome to the Citadel of Classes. I'm Ilsa, the castellan. Everyone here creates tables with their own rules, and the Knight of Inheritance waits in the throne room. Will you learn to build them?"
+ },
+ "castellan.help": {
+  "cs": "Ukážu ti CREATE TABLE a jeho pravidla. Pak pomoz panošovi, zbrojíři, hlasateli a učenci. Úkoly máš v deníku (J).",
+  "en": "I'll show you CREATE TABLE and its rules. Then help the squire, the armorer, the herald and the scholar. Your tasks are in the journal (J)."
+ },
+ "castellan.ready": {
+  "cs": "Jsi připraven. Trůnní sál je v donjonu na severu. Rytířova kouzla si nejdřív založí tabulku. Zachyť je (F) a změň výchozí hodnotu, vložený řádek nebo dotaz.",
+  "en": "You're ready. The throne room is in the northern keep. The knight's spells create a table first. Catch them (F) and change a default value, an inserted row or the query."
+ },
+ "castellan.boss": {
+  "cs": "Trůnní sál je v donjonu na severu. Sloupec, do kterého nikdo nic nevloží, si vezme hodnotu z DEFAULT.",
+  "en": "The throne room is in the northern keep. A column nobody fills takes its value from DEFAULT."
+ },
+ "castellan.done": {
+  "cs": "Rytíř padl a turnaj je tvůj. Na obzoru se tyčí Věž Dotazů, kde se dotaz schovává do dotazu.",
+  "en": "The knight has fallen and the tournament is yours. The Tower of Queries rises on the horizon, where one query hides inside another."
+ },
+ "archmage.start": {
+  "cs": "Vítej ve Věži Dotazů. Jsem Tobiáš. Na vrcholu sídlí Generický Mág, jehož kouzla si sílu berou z vnořených dotazů. Chceš se je naučit psát?",
+  "en": "Welcome to the Tower of Queries. I'm Tobiáš. A Generic Mage lives at the top, and its spells take their power from nested queries. Will you learn to write them?"
+ },
+ "archmage.help": {
+  "cs": "Ukážu ti vnořený dotaz a UNION. Pak pomoz učni, zaklínačce, kováři golemů a věštkyni. Úkoly máš v deníku (J).",
+  "en": "I'll show you a nested query and UNION. Then help the apprentice, the enchantress, the golem smith and the oracle. Your tasks are in the journal (J)."
+ },
+ "archmage.ready": {
+  "cs": "Jsi připraven. Schody na vrchol jsou na severu. Jeho kouzla skládají dotazy do sebe. Zachyť je (F) a změň, co vnitřní dotaz vrací.",
+  "en": "You're ready. The stairs to the top are north. Its spells stack queries inside queries. Catch them (F) and change what the inner query returns."
+ },
+ "archmage.boss": {
+  "cs": "Vrchol je na severu. Nejdřív si spočítej vnitřní dotaz a teprve potom ten vnější.",
+  "en": "The peak is north. Work out the inner query first and only then the outer one."
+ },
+ "archmage.done": {
+  "cs": "Mág padl a Věž je volná. Teď zbývá jen Jádro, kde se data mění a špatná změna nejde vzít zpátky.",
+  "en": "The mage has fallen and the Tower is free. Only the Core remains, where data changes and a wrong change cannot be taken back."
+ },
+ "apprentice.idle": {
+  "cs": "Jeden vnořený dotaz a mám odpověď pro všechny hole najednou.",
+  "en": "One nested query and I have the answer for every staff at once."
+ },
+ "enchanter.idle": {
+  "cs": "Dotazy poslouchají a kouzla stojí v řadě od nejsilnějšího.",
+  "en": "The queries obey and the spells stand in a row from the strongest."
+ },
+ "keeper.start": {
+  "cs": "Došel jsi až do Jádra, kouzelníku. Jsem jeho Strážce. Za mnou sídlí Undefined Behavior, tvor, který roste z dat, jež někdo změnil bez rozmyslu. Než k němu sestoupíš, nauč se měnit řádky.",
+  "en": "You have reached the Core, mage. I am its Keeper. Behind me lives Undefined Behavior, a creature that grows out of data someone changed without thinking. Before you go down, learn to change rows."
+ },
+ "keeper.help": {
+  "cs": "Ukážu ti INSERT, UPDATE a DELETE. Pak pomoz poutnici, ladičce, kronikáři a hlídce. Úkoly máš v deníku (J).",
+  "en": "I'll show you INSERT, UPDATE and DELETE. Then help the pilgrim, the debugger, the chronicler and the sentinel. Your tasks are in the journal (J)."
+ },
+ "keeper.ready": {
+  "cs": "Jsi připraven. Jádro je na jihu, za předsíní. Jeho kouzla si data nejdřív změní a pak je sečtou. Zachyť je (F) a uprav INSERT nebo DELETE.",
+  "en": "You're ready. The Core is south beyond the antechamber. Its spells change data first and then add it up. Catch them (F) and edit the INSERT or DELETE."
+ },
+ "keeper.boss": {
+  "cs": "Jádro je na jihu. DELETE bez WHERE smaže všechno a prázdná tabulka nemá ani součet. To jsou jeho slabiny.",
+  "en": "The Core is south. A DELETE without WHERE removes everything, and an empty table has no sum. Those are its weak spots."
+ },
+ "keeper.done": {
+  "cs": "Undefined Behavior je spoután a 1. dějství je u konce. Za Bránou Skriptů tě čekají celé skripty, kde na sebe navazuje víc příkazů.",
+  "en": "Undefined Behavior is bound and Act 1 is over. Beyond the Script Gate await whole scripts where one statement builds on another."
+ },
+ "debugger.idle": {
+  "cs": "Moje síť už chytá jen vadné řádky a dobré nechá projít.",
+  "en": "My net now catches only the bad rows and lets the good ones through."
+ },
+ "sentinel.idle": {
+  "cs": "Kroky sedí a prázdná hlídka se ohlásí nulou.",
+  "en": "The steps add up and an empty watch reports zero."
+ },
+ "gatekeeper.start": {
+  "cs": "Stůj, kouzelníku. Za touto branou už nestačí jeden dotaz. Tady se píšou celé skripty, které tabulky založí, naplní a teprve potom vypíšou výsledek. Začni v kovárně.",
+  "en": "Halt, mage. Beyond this gate a single query is not enough. You write whole scripts that create tables, fill them and only then print the result. Start at the forge."
+ },
+ "gatekeeper.ready": {
+  "cs": "Umíš napsat víc příkazů za sebou, založit tabulku a naplnit ji dotazem. Teď zkouška: skript, který vytřídí vadné záznamy a sečte ty dobré.",
+  "en": "You can write several statements in a row, create a table and fill it with a query. Now the trial: a script that sorts out bad records and totals the good ones."
+ },
+ "gatekeeper.boss": {
+  "cs": "Zkouška čeká v deníku (J). Mysli i na to, že dobrý záznam nemusí být žádný.",
+  "en": "The trial is in your journal (J). Remember that there may be no good record at all."
+ },
+ "gatekeeper.done": {
+  "cs": "Brána je otevřená. Za ní leží Město Tabulek, kde se z jedné velké tabulky stavějí menší a provázané.",
+  "en": "The gate is open. Beyond it lies the City of Tables, where one big table is split into smaller linked ones."
+ },
+ "forgemaster.idle": {
+  "cs": "Výheň hoří a tvé skripty běží příkaz po příkazu.",
+  "en": "The forge burns and your scripts run statement by statement."
+ },
+ "linker.idle": {
+  "cs": "Spojovací sloupce konečně sedí. Spojil jsem je.",
+  "en": "The linking columns finally match. I joined them."
+ },
+ "courier.idle": {
+  "cs": "Zásilky jsou v tabulce a žádná se neposílá dvakrát.",
+  "en": "The parcels are in the table and none is sent twice."
+ },
+ "mayor.start": {
+  "cs": "Vítej ve Městě Tabulek! Jsem starostka Ota. Každá čtvrť tu má svou tabulku a ulice mezi nimi jsou klíče a REFERENCES. Pomůžeš nám, aby si čtvrti rozuměly?",
+  "en": "Welcome to the City of Tables! I'm Mayor Ota. Every district here has its own table, and the streets between them are keys and REFERENCES. Will you help the districts understand each other?"
+ },
+ "mayor.ready": {
+  "cs": "Umíš založit provázané tabulky a schovat dotaz do pohledu. Teď zkouška: městská statistika z jednoho velkého soupisu.",
+  "en": "You can create linked tables and keep a query in a view. Now the trial: city statistics from one big register."
+ },
+ "mayor.boss": {
+  "cs": "Zkouška čeká v deníku (J). Každou čtvrť založ jen jednou a ulicím dej její id.",
+  "en": "The trial is in your journal (J). Create each district only once and give the streets its id."
+ },
+ "mayor.done": {
+  "cs": "Město má svou knihu v pořádku. Za branou na východě začínají Sklady Přehledů, kde se řádky porovnávají mezi sebou.",
+  "en": "The city's book is in order. The Report Warehouses begin to the east, where rows are compared with one another."
+ },
+ "notary.idle": {
+  "cs": "Každý údaj je zapsaný jen jednou a ostatní na něj odkazují.",
+  "en": "Every fact is written down once and the rest refer to it."
+ },
+ "watchman.idle": {
+  "cs": "Brána pouští jen řádky, které splní pravidla tabulky.",
+  "en": "The gate only lets through rows that satisfy the table's rules."
+ },
+ "quartermaster.start": {
+  "cs": "Vítej ve Skladech Přehledů. Jsem Mira, správkyně skladů. Ukážu ti, jak spočítat pořadí a průběžný součet, aniž by se řádky ztratily. Jdeš do toho?",
+  "en": "Welcome to the Report Warehouses. I'm Mira, their keeper. I'll show you how to compute rankings and running totals without losing any rows. Are you in?"
+ },
+ "quartermaster.ready": {
+  "cs": "Víš, kdy seskupit a kdy použít okno. Teď zkouška: nejprodávanější zboží z každé police.",
+  "en": "You know when to group and when to use a window. Now the trial: the best-selling goods of every shelf."
+ },
+ "quartermaster.boss": {
+  "cs": "Zkouška čeká v deníku (J). Pořadí počítej pro každou polici zvlášť a nezapomeň na shody.",
+  "en": "The trial is in your journal (J). Rank each shelf separately and do not forget ties."
+ },
+ "quartermaster.done": {
+  "cs": "Přehledy sedí do posledního řádku. Na jihu dýmá Kovárna Transakcí, kde se změny dějí buď celé, nebo vůbec.",
+  "en": "The reports are right to the last row. The Transaction Forge smokes to the south, where changes happen completely or not at all."
+ },
+ "dispatcher.idle": {
+  "cs": "Fronta odsýpá a díky LAG každý vidí, kdo byl před ním.",
+  "en": "The queue is moving. Thanks to LAG everyone sees who was ahead of them."
+ },
+ "accountant.idle": {
+  "cs": "Průběžné součty sedí a knihy jsou v pořádku.",
+  "en": "The running totals add up and the books are in order."
+ },
+ "memsmith.start": {
+  "cs": "Vítej v Kovárně Transakcí. Jsem Brok. Tady se nic nedělá napůl: buď se zapíše všechno, nebo nic. Naučíš se to?",
+  "en": "Welcome to the Transaction Forge. I'm Brok. Nothing is done by halves here: either everything is written or nothing. Will you learn it?"
+ },
+ "memsmith.ready": {
+  "cs": "Umíš začít, potvrdit i vrátit transakci. Teď zkouška: noční převody v pokladnici.",
+  "en": "You can begin, commit and roll back a transaction. Now the trial: the night transfers of the treasury."
+ },
+ "memsmith.boss": {
+  "cs": "Zkouška čeká v deníku (J). Rozhoduj podle zůstatků ze začátku noci, ne podle těch už změněných.",
+  "en": "The trial is in your journal (J). Decide by the balances at the start of the night, not by the already changed ones."
+ },
+ "memsmith.done": {
+  "cs": "Výheň chladne a ani zlaťák se neztratil. Na kopci nad kovárnou zasedá Soud Triggerů, kde databáze hlídá pravidla sama.",
+  "en": "The forge is cooling and not one coin went missing. Up the hill sits the Court of Triggers, where the database guards its rules itself."
+ },
+ "melter.idle": {
+  "cs": "Když se tavba nepovede, ROLLBACK vrátí rudu na sklad.",
+  "en": "When a melt fails, ROLLBACK returns the ore to the stock."
+ },
+ "jeweler.idle": {
+  "cs": "Z jedné pokladny ubylo a v druhé přibylo. Vždycky obojí.",
+  "en": "One chest went down and the other went up. Always both."
+ },
+ "assayer.idle": {
+  "cs": "Zůstatek nikdy neklesne pod nulu, CHECK ho nepustí.",
+  "en": "A balance never drops below zero, CHECK will not allow it."
+ },
+ "judge.start": {
+  "cs": "Ticho v soudní síni. Jsem soudkyně Lex. Tady o pravidla nikdo neprosí, spouštějí se sama. Trigger udělá svou práci po každé změně. Chceš se to naučit?",
+  "en": "Silence in court. I'm Judge Lex. Nobody has to ask for the rules here, they fire on their own. A trigger does its work after every change. Will you learn it?"
+ },
+ "judge.ready": {
+  "cs": "Umíš změnu zapsat do deníku, odmítnout i tiše zahodit. Teď zkouška: soudní protokol, který nejde obejít.",
+  "en": "You can log a change, reject it and silently drop it. Now the trial: a court record nobody can get around."
+ },
+ "judge.boss": {
+  "cs": "Zkouška čeká v deníku (J). Zapisuj jen skutečné změny.",
+  "en": "The trial is in your journal (J). Record only real changes."
+ },
+ "judge.done": {
+  "cs": "Rozsudek: tvůj skript obstál. Za soudem je Dílna Kontrol, kde se hledají chyby v datech a píšou zkoušky.",
+  "en": "Verdict: your script stands. Beyond the court is the Workshop of Checks, where you hunt for faults in data and write tests."
+ },
+ "recorder.idle": {
+  "cs": "Každá změna má v deníku svůj řádek.",
+  "en": "Every change has its own row in the log."
+ },
+ "advocate.idle": {
+  "cs": "Námitka zapsána. RAISE řekl i proč.",
+  "en": "Objection recorded. RAISE even said why."
+ },
+ "bailiff.idle": {
+  "cs": "Spisy se zapisují samy, já jen zamykám.",
+  "en": "The files write themselves, I just lock up."
+ },
+ "toolmaster.start": {
+  "cs": "Vítej v Dílně Kontrol. Jsem Ida. Stroje se tu nespravují kladivem, ale kontrolními dotazy a zkouškami. Kdo je umí, nehádá. Začneme?",
+  "en": "Welcome to the Workshop of Checks. I'm Ida. Machines are not fixed with hammers here but with check queries and tests. Those who can write them don't guess. Shall we?"
+ },
+ "toolmaster.ready": {
+  "cs": "Umíš závadu najít a napsat testy, které ji odhalí. Teď zkouška: testy pro výpočet dopravného.",
+  "en": "You can find a fault and write tests that expose it. Now the trial: tests for the delivery fee calculation."
+ },
+ "toolmaster.boss": {
+  "cs": "Zkouška čeká v deníku (J). Otestuj hranice váhy, obě varianty členství i liché ceny.",
+  "en": "The trial is in your journal (J). Test the weight boundaries, both kinds of membership and odd prices."
+ },
+ "toolmaster.done": {
+  "cs": "Stroj běží a testy ho hlídají. Za dílnou je Akademie Dotazů, kde se z malých kroků skládají velké dotazy.",
+  "en": "The machine runs and the tests stand guard. Beyond the workshop is the Academy of Queries, where big queries are built from small steps."
+ },
+ "mechanic.idle": {
+  "cs": "Kontrolní dotaz nevrací nic a to je ta nejlepší zpráva.",
+  "en": "The check query returns nothing, and that is the best news there is."
+ },
+ "inspector.idle": {
+  "cs": "Žádná hodnota mimo meze, žádný osamělý odkaz. Tak to má být.",
+  "en": "No value out of bounds, no orphaned reference. That is how it should be."
+ },
+ "dean.start": {
+  "cs": "Vítej v Akademii Dotazů. Jsem děkanka Moderna. Dlouhý dotaz tu dělíme na pojmenované kroky přes WITH. Chceš se přidat?",
+  "en": "Welcome to the Academy of Queries. I'm Dean Moderna. We split a long query into named steps with WITH. Will you join?"
+ },
+ "dean.ready": {
+  "cs": "Píšeš čitelné dotazy. Zkouška: cena lektvaru, který se skládá z dalších lektvarů.",
+  "en": "You write readable queries. The trial: the price of a potion made of other potions."
+ },
+ "dean.boss": {
+  "cs": "Zkouška čeká v deníku (J). Kusy se po cestě dolů násobí.",
+  "en": "The trial is in your journal (J). The quantities multiply on the way down."
+ },
+ "dean.done": {
+  "cs": "Výpočet sedí do poslední byliny. Zbývá poslední zkouška: Mistrovské dílo. Až budeš připraven, Rada mágů tě čeká.",
+  "en": "The sum is right down to the last herb. One trial remains: the Masterwork. When you are ready, the Council of mages awaits you."
+ },
+ "lecturer.idle": {
+  "cs": "Co spočítá jeden krok ve WITH, ten další už jen použije.",
+  "en": "What one step in WITH computes, the next one simply uses."
+ },
+ "examiner.idle": {
+  "cs": "Čistý a čitelný dotaz. Takhle se to dělá.",
+  "en": "A clean, readable query. That is how it's done."
+ },
+ "grandmaster.start": {
+  "cs": "Došel jsi až do Síně Mistrů. Rada tě vyslechne, ale titul Arcimág SQL se nedává za slova. Předložíš Mistrovské dílo?",
+  "en": "You have reached the Hall of Masters. The Council will hear you, but the title SQL Archmage isn't given for words. Will you present a Masterwork?"
+ },
+ "grandmaster.ready": {
+  "cs": "Tabulky s pravidly i hlídání hlasů máš. Teď celé dílo korunuj pohledy, které ukážou výsledky a účast.",
+  "en": "You have the tables with their rules and the guarded voting. Now crown the work with views that show results and attendance."
+ },
+ "grandmaster.boss": {
+  "cs": "Dílo čeká v deníku (J). Nezapomeň na zasedání bez hlasů a na členy, kteří nehlasovali.",
+  "en": "The work is in your journal (J). Don't forget meetings without votes and members who never voted."
+ },
+ "grandmaster.done": {
+  "cs": "Rada uznává tvé Mistrovské dílo. Zvládni celý Strom Znalostí a ke jménu získáš titul Arcimág SQL. Tabule Mistrů už nabízí nové výzvy.",
+  "en": "The Council accepts your Masterwork. Master the whole Tree of Knowledge and your name will carry the title SQL Archmage. The Masters' Board has new challenges."
+ }
+}

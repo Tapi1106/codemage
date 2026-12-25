@@ -1,0 +1,2538 @@
+{
+ "lessons": {
+  "variables": {
+   "title": {
+    "cs": "Proměnná s typem",
+    "en": "A variable with a type"
+   },
+   "text": {
+    "cs": "Před jménem proměnné napiš typ. int drží celé číslo. Přiřazení vymění uloženou hodnotu za novou.",
+    "en": "Write the type before the variable name. int holds a whole number. Assignment replaces the stored value."
+   },
+   "tip": {
+    "cs": "Před jménem proměnné napiš typ. int drží celé číslo. Přiřazení vymění uloženou hodnotu za novou.",
+    "en": "Write the type before the variable name. int holds a whole number. Assignment replaces the stored value."
+   },
+   "mistake": {
+    "cs": "Po druhém přiřazení se stará hodnota sama nevrátí.",
+    "en": "The old value does not return after a second assignment."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vaha = {v};\n    vaha += 3;\n    int vysledek = vaha;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "8",
+     "5",
+     "3"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Nejdřív se uloží 5 a pak se přičtou 3.",
+     "en": "First store 5 and then add 3."
+    }
+   }
+  },
+  "integer_division": {
+   "title": {
+    "cs": "Celé podíly",
+    "en": "Integer quotients"
+   },
+   "text": {
+    "cs": "Když dělíš dvě celá čísla, C odřízne zlomkovou část. S desetinným operandem, třeba 2.0, se zlomková část zachová.",
+    "en": "When you divide two integers, C truncates the fraction. With a floating-point operand such as 2.0, the fraction remains."
+   },
+   "tip": {
+    "cs": "Když dělíš dvě celá čísla, C odřízne zlomkovou část. S desetinným operandem, třeba 2.0, se zlomková část zachová.",
+    "en": "When you divide two integers, C truncates the fraction. With a floating-point operand such as 2.0, the fraction remains."
+   },
+   "mistake": {
+    "cs": "Převod už hotového podílu na double odříznutý zlomek neobnoví.",
+    "en": "Converting the completed quotient to double cannot restore the fraction."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = {v} / 2;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "3",
+     "3.5",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Z 3,5 se zahodí půlka.",
+     "en": "The half in 3.5 is discarded."
+    }
+   }
+  },
+  "modulo": {
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder after division"
+   },
+   "text": {
+    "cs": "Výraz a % b vrací zbytek po celočíselném dělení. Pro nezáporné a a kladné b je zbytek od nuly do b − 1.",
+    "en": "The expression a % b gives the remainder of integer division. For non-negative a and positive b it lies between zero and b − 1."
+   },
+   "tip": {
+    "cs": "Výraz a % b vrací zbytek po celočíselném dělení. Pro nezáporné a a kladné b je zbytek od nuly do b − 1.",
+    "en": "The expression a % b gives the remainder of integer division. For non-negative a and positive b it lies between zero and b − 1."
+   },
+   "mistake": {
+    "cs": "Zbytek se nepočítá dělením nulou.",
+    "en": "You cannot divide by zero to find a remainder."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = {v} % 5;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 13,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 13?",
+     "en": "What does the example print for 13?"
+    },
+    "options": [
+     "3",
+     "2",
+     "5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Dvě celé pětice vyčerpají deset kusů a tři zbývají.",
+     "en": "Two full groups use ten items and three remain."
+    }
+   }
+  },
+  "conditions": {
+   "title": {
+    "cs": "Rozhodnutí podle hodnoty",
+    "en": "Deciding from a value"
+   },
+   "text": {
+    "cs": "if vybere větev podle hodnoty v závorce. Nula v podmínce znamená nepravdu, ostatní celá čísla pravdu.",
+    "en": "if chooses a branch using the value in parentheses. Zero is false in a condition and any other integer is true."
+   },
+   "tip": {
+    "cs": "if vybere větev podle hodnoty v závorce. Nula v podmínce znamená nepravdu, ostatní celá čísla pravdu.",
+    "en": "if chooses a branch using the value in parentheses. Zero is false in a condition and any other integer is true."
+   },
+   "mistake": {
+    "cs": "Znak = přiřazuje. Pro porovnání rovnosti napiš ==.",
+    "en": "= assigns a value. Use == to compare for equality."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = 4;\n    if ({v} > 6) vysledek = 9;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "4",
+     "9",
+     "6"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Při rovnosti podmínka > neplatí.",
+     "en": "At equality the > condition is false."
+    }
+   }
+  },
+  "short_circuit": {
+   "title": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "text": {
+    "cs": "U && C vyhodnotí pravou část jen tehdy, když platí levá. U || je to obráceně, pravou část vyhodnotí, jen když levá neplatí.",
+    "en": "With && C evaluates the right side only when the left side is true. With || it evaluates the right side only when the left side is false."
+   },
+   "tip": {
+    "cs": "U && C vyhodnotí pravou část jen tehdy, když platí levá. U || je to obráceně, pravou část vyhodnotí, jen když levá neplatí.",
+    "en": "With && C evaluates the right side only when the left side is true. With || it evaluates the right side only when the left side is false."
+   },
+   "mistake": {
+    "cs": "Dej ochrannou podmínku před výraz, který by bez ní mohl selhat.",
+    "en": "Put the guard before the expression that could fail without it."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int delitel = {v};\n    int vysledek = delitel != 0 && 12 / delitel > 2;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "0",
+     "1",
+     "chyba"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "První podmínka neplatí, dělení vůbec nenastane.",
+     "en": "The first condition fails, so the division is skipped."
+    }
+   }
+  },
+  "loops": {
+   "title": {
+    "cs": "Počítaný průchod",
+    "en": "A counted loop"
+   },
+   "text": {
+    "cs": "for začne nastavením počítadla. Před každým průchodem ověří podmínku a po něm provede krok.",
+    "en": "for starts with a counter initialiser. Before each iteration it checks the condition and afterwards executes the increment."
+   },
+   "tip": {
+    "cs": "for začne nastavením počítadla. Před každým průchodem ověří podmínku a po něm provede krok.",
+    "en": "for starts with a counter initialiser. Before each iteration it checks the condition and afterwards executes the increment."
+   },
+   "mistake": {
+    "cs": "Pokud i začíná na 0, po každém průchodu vzroste o 1 a n je nezáporné, podmínka i < n dá přesně n průchodů.",
+    "en": "If i starts at zero and increases by one each time and n is non-negative, i < n gives exactly n iterations."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = 0;\n    for (int i = 0; i < {v}; i++) vysledek += i;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "6",
+     "10",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Přičtou se 0, 1, 2 a 3.",
+     "en": "The loop adds 0, 1, 2 and 3."
+    }
+   }
+  },
+  "functions": {
+   "title": {
+    "cs": "Předání hodnotou",
+    "en": "Passing by value"
+   },
+   "text": {
+    "cs": "Parametr int dostane kopii argumentu. Když ho uvnitř funkce změníš, proměnná volajícího zůstane stejná.",
+    "en": "An int parameter gets a copy of the argument. Changing it inside the function leaves the caller's variable alone."
+   },
+   "tip": {
+    "cs": "Parametr int dostane kopii argumentu. Když ho uvnitř funkce změníš, proměnná volajícího zůstane stejná.",
+    "en": "An int parameter gets a copy of the argument. Changing it inside the function leaves the caller's variable alone."
+   },
+   "mistake": {
+    "cs": "Pokud chceš nový výsledek použít venku, převezmi návratovou hodnotu.",
+    "en": "To use the new result outside, capture the return value."
+   },
+   "example": {
+    "code": "#include <stdio.h>\nint zvys(int x) {\n    return ++x;\n}\n\nint main(void) {\n    int vysledek = {v};\n    zvys(vysledek);\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "7",
+     "8",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Volání změní jen kopii předaného čísla.",
+     "en": "The call changes only the copy it received."
+    }
+   }
+  },
+  "recursion": {
+   "title": {
+    "cs": "Návrat k nejmenšímu případu",
+    "en": "Returning to the smallest case"
+   },
+   "text": {
+    "cs": "Rekurzivní funkce řeší menší verzi stejné úlohy. Základní případ vrátí hodnotu přímo a řetěz volání skončí.",
+    "en": "A recursive function solves a smaller instance of the same problem. The base case returns directly and ends the call chain."
+   },
+   "tip": {
+    "cs": "Rekurzivní funkce řeší menší verzi stejné úlohy. Základní případ vrátí hodnotu přímo a řetěz volání skončí.",
+    "en": "A recursive function solves a smaller instance of the same problem. The base case returns directly and ends the call chain."
+   },
+   "mistake": {
+    "cs": "Další volání musí změnit vstup směrem k základnímu případu.",
+    "en": "Each call must move the input towards the base case."
+   },
+   "example": {
+    "code": "#include <stdio.h>\nint vrstvy(int n) {\n    if (n == 0) return 0;\n    return 2 + vrstvy(n - 1);\n}\n\nint main(void) {\n    int vysledek = vrstvy({v});\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "6",
+     "3",
+     "8"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Tři vrstvy přidají po dvou, základní případ přidá nulu.",
+     "en": "Three layers add two each and the base case adds zero."
+    }
+   }
+  },
+  "arrays": {
+   "title": {
+    "cs": "Pole a délka",
+    "en": "Arrays and lengths"
+   },
+   "text": {
+    "cs": "První prvek pole má index 0. Funkci předej spolu s polem délku, jinak uvnitř nepozná bezpečný rozsah indexů.",
+    "en": "The first array element has index 0. Pass its length with the array so the function knows the safe index range."
+   },
+   "tip": {
+    "cs": "První prvek pole má index 0. Funkci předej spolu s polem délku, jinak uvnitř nepozná bezpečný rozsah indexů.",
+    "en": "The first array element has index 0. Pass its length with the array so the function knows the safe index range."
+   },
+   "mistake": {
+    "cs": "Index délka už leží za posledním prvkem.",
+    "en": "The index equal to the length is past the last element."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int runy[] = {7, 8, 9};\n    int vysledek = runy[{v}];\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 1,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 1?",
+     "en": "What does the example print for 1?"
+    },
+    "options": [
+     "8",
+     "7",
+     "9"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Index 1 vybírá druhý prvek.",
+     "en": "Index 1 selects the second element."
+    }
+   }
+  },
+  "string": {
+   "title": {
+    "cs": "Koncová nula v textu",
+    "en": "The terminating zero in a string"
+   },
+   "text": {
+    "cs": "Řetězec v C je pole znaků. Znak '\\0' označuje konec. strlen z <string.h> počítá bajty před ním. Písmena v této ukázce zabírají po jednom bajtu.",
+    "en": "A C string is an array of characters. '\\0' marks the end. strlen from <string.h> counts the bytes before it. Each letter in this example occupies one byte."
+   },
+   "tip": {
+    "cs": "Řetězec v C je pole znaků. Znak '\\0' označuje konec. strlen z <string.h> počítá bajty před ním. Písmena v této ukázce zabírají po jednom bajtu.",
+    "en": "A C string is an array of characters. '\\0' marks the end. strlen from <string.h> counts the bytes before it. Each letter in this example occupies one byte."
+   },
+   "mistake": {
+    "cs": "Koncová nula zabírá místo v poli. Do délky textu se nepočítá.",
+    "en": "The terminating zero occupies a slot in the array. It is not part of the text length."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char napis[] = \"kovarna\";\n    napis[{v}] = '\\0';\n    int vysledek = strlen(napis);\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "3",
+     "4",
+     "7"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Text čtený od začátku končí na indexu 3.",
+     "en": "Text read from the start ends at index 3."
+    }
+   }
+  },
+  "c_pointers": {
+   "title": {
+    "cs": "Zápis na adresu",
+    "en": "Writing to an address"
+   },
+   "text": {
+    "cs": "&x získá adresu x. Pokud je p ukazatel na x, přes *p můžeš hodnotu přečíst nebo změnit.",
+    "en": "&x obtains the address of x. If p points to x, you can read or change the value through *p."
+   },
+   "tip": {
+    "cs": "&x získá adresu x. Pokud je p ukazatel na x, přes *p můžeš hodnotu přečíst nebo změnit.",
+    "en": "&x obtains the address of x. If p points to x, you can read or change the value through *p."
+   },
+   "mistake": {
+    "cs": "Při přiřazení do p měníš adresu. Při přiřazení do *p měníš hodnotu na té adrese.",
+    "en": "Assignment to p changes the address. Assignment to *p changes the value at that address."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = {v};\n    int *p = &vysledek;\n    *p += 2;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "8",
+     "6",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "p míří na stejnou hodnotu, jakou vypíše printf.",
+     "en": "p points to the same value that printf prints."
+    }
+   }
+  },
+  "c_struct": {
+   "title": {
+    "cs": "Záznam s pojmenovanými poli",
+    "en": "A record with named fields"
+   },
+   "text": {
+    "cs": "struct seskupí popsané údaje do jedné hodnoty. Pole přečteš tečkou, přes ukazatel použij šipku ->.",
+    "en": "struct groups named data into one value. Read a member with a dot or use -> through a pointer."
+   },
+   "tip": {
+    "cs": "struct seskupí popsané údaje do jedné hodnoty. Pole přečteš tečkou, přes ukazatel použij šipku ->.",
+    "en": "struct groups named data into one value. Read a member with a dot or use -> through a pointer."
+   },
+   "mistake": {
+    "cs": "Při inicializaci ve složených závorkách záleží na pořadí polí.",
+    "en": "When initialising with braces, member order matters."
+   },
+   "example": {
+    "code": "#include <stdio.h>\ntypedef struct { int sila; int pocet; } Runa;\n\nint main(void) {\n    Runa r = {{v}, 2};\n    Runa *p = &r;\n    int vysledek = p->sila;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "6",
+     "2",
+     "8"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "První číslo je síla a druhé počet.",
+     "en": "The first value is power and the second is quantity."
+    }
+   }
+  },
+  "familiar": {
+   "title": {
+    "cs": "Soví paměť",
+    "en": "The owl's memory"
+   },
+   "text": {
+    "cs": "Hra předá update pole state s osmi nulami. Při každém dalším volání dostane sova stejné pole. Ulož si svůj počet tiků třeba do state[0].",
+    "en": "The game passes update a state array containing eight zeroes. The owl gets the same array on later calls. You can store a tick count in state[0]."
+   },
+   "tip": {
+    "cs": "Hra předá update pole state s osmi nulami. Při každém dalším volání dostane sova stejné pole. Ulož si svůj počet tiků třeba do state[0].",
+    "en": "The game passes update a state array containing eight zeroes. The owl gets the same array on later calls. You can store a tick count in state[0]."
+   },
+   "mistake": {
+    "cs": "Nová místní proměnná se při dalším volání vytvoří znovu.",
+    "en": "A new local variable is created again on the next call."
+   },
+   "example": {
+    "code": "#include <stdio.h>\nvoid tik(int state[8]) {\n    state[0]++;\n}\n\nint main(void) {\n    int state[8] = {0};\n    for (int i = 0; i < {v}; i++) tik(state);\n    int vysledek = state[0];\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "1",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Každý tik mění stejný prvek pole.",
+     "en": "Each tick changes the same array element."
+    }
+   }
+  },
+  "c_callbacks": {
+   "title": {
+    "cs": "Funkce jako volba",
+    "en": "A function as a choice"
+   },
+   "text": {
+    "cs": "Do int (*f)(int) ulož jméno funkce, která bere jeden int a vrací int. Volání f(3) použije právě zvolenou funkci.",
+    "en": "Store a function taking and returning an int in int (*f)(int). Calling f(3) uses whichever function is selected."
+   },
+   "tip": {
+    "cs": "Do int (*f)(int) ulož jméno funkce, která bere jeden int a vrací int. Volání f(3) použije právě zvolenou funkci.",
+    "en": "Store a function taking and returning an int in int (*f)(int). Calling f(3) uses whichever function is selected."
+   },
+   "mistake": {
+    "cs": "Typy parametrů a výsledku musí souhlasit.",
+    "en": "The argument and return types must agree."
+   },
+   "example": {
+    "code": "#include <stdio.h>\nint zdvoj(int x) {\n    return x * 2;\n}\n\nint main(void) {\n    int (*f)(int) = zdvoj;\n    int vysledek = f({v});\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "8",
+     "4",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "f odkazuje na funkci s dvojnásobkem.",
+     "en": "f points to the doubling function."
+    }
+   }
+  },
+  "c_status": {
+   "title": {
+    "cs": "Stav a výsledek zvlášť",
+    "en": "Separating status and result"
+   },
+   "text": {
+    "cs": "Když i nula může být výsledek, nech funkci vrátit stav a výsledek zapiš přes ukazatel. Dohodni se s volajícím, které kódy jsou chyby.",
+    "en": "When zero can be a result, return a status and write the result through a pointer. Agree which codes signal errors."
+   },
+   "tip": {
+    "cs": "Když i nula může být výsledek, nech funkci vrátit stav a výsledek zapiš přes ukazatel. Dohodni se s volajícím, které kódy jsou chyby.",
+    "en": "When zero can be a result, return a status and write the result through a pointer. Agree which codes signal errors."
+   },
+   "mistake": {
+    "cs": "Při chybě výstupní proměnná nemusí dostat novou hodnotu.",
+    "en": "On error the output variable might not get a new value."
+   },
+   "example": {
+    "code": "#include <stdio.h>\nint vydel(int delitel, int *out) {\n    if (delitel == 0) return -1;\n    *out = 24 / delitel;\n    return 0;\n}\n\nint main(void) {\n    int ulozeno = 9;\n    int stav = vydel({v}, &ulozeno);\n    int vysledek = stav == 0 ? ulozeno : stav;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "-1",
+     "9",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Nulový dělitel vyvolá stav −1.",
+     "en": "A zero divisor produces status −1."
+    }
+   }
+  },
+  "c_stdio": {
+   "title": {
+    "cs": "Formát čísla",
+    "en": "Number formats"
+   },
+   "text": {
+    "cs": "scanf(\"%d\", &x) čte celé číslo do x a vrátí 1, pokud uspěje. printf(\"%d\\n\", x) vypíše číslo a ukončí řádek.",
+    "en": "scanf(\"%d\", &x) reads an integer into x and returns 1 on success. printf(\"%d\\n\", x) prints the number and ends the line."
+   },
+   "tip": {
+    "cs": "scanf(\"%d\", &x) čte celé číslo do x a vrátí 1, pokud uspěje. printf(\"%d\\n\", x) vypíše číslo a ukončí řádek.",
+    "en": "scanf(\"%d\", &x) reads an integer into x and returns 1 on success. printf(\"%d\\n\", x) prints the number and ends the line."
+   },
+   "mistake": {
+    "cs": "scanf potřebuje adresu, printf čte hodnotu.",
+    "en": "scanf needs an address and printf reads a value."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = {v};\n\n    printf(\"%03d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "008",
+     "8",
+     "0008"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "%03d doplní zleva nuly do šířky alespoň tří znaků.",
+     "en": "%03d pads on the left with zeroes to a width of at least three."
+    }
+   }
+  },
+  "c_static": {
+   "title": {
+    "cs": "Počítadlo mezi voláními",
+    "en": "A counter across calls"
+   },
+   "text": {
+    "cs": "Místní static proměnná má rozsah uvnitř funkce, ale hodnotu si pamatuje po celý běh programu.",
+    "en": "A local static variable is in scope inside its function but keeps its value for the whole program run."
+   },
+   "tip": {
+    "cs": "Místní static proměnná má rozsah uvnitř funkce, ale hodnotu si pamatuje po celý běh programu.",
+    "en": "A local static variable is in scope inside its function but keeps its value for the whole program run."
+   },
+   "mistake": {
+    "cs": "static počítadlo se při vstupu do funkce znovu nenuluje.",
+    "en": "A static counter does not reset when a function is entered."
+   },
+   "example": {
+    "code": "#include <stdio.h>\nint stitek(void) {\n    static int dalsi = 0;\n    return ++dalsi;\n}\n\nint main(void) {\n    int vysledek = 0;\n    for (int i = 0; i < {v}; i++) vysledek = stitek();\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "3",
+     "1",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Po třetím zavolání funkce stitek vrátí třetí číslo.",
+     "en": "On the third call stitek returns the third number."
+    }
+   }
+  },
+  "c_frequency": {
+   "title": {
+    "cs": "Přihrádky četností",
+    "en": "Frequency bins"
+   },
+   "text": {
+    "cs": "Pro malou sadu možných hodnot dej každé hodnotě vlastní počítadlo v poli. Při čtení hodnoty zvýšíš jen její počítadlo.",
+    "en": "For a small set of possible values, give each value its own counter in an array. Reading one value increments only its counter."
+   },
+   "tip": {
+    "cs": "Pro malou sadu možných hodnot dej každé hodnotě vlastní počítadlo v poli. Při čtení hodnoty zvýšíš jen její počítadlo.",
+    "en": "For a small set of possible values, give each value its own counter in an array. Reading one value increments only its counter."
+   },
+   "mistake": {
+    "cs": "Před použitím nastav počítadla na nulu a zkontroluj rozsah hodnot.",
+    "en": "Zero the counters before use and check the possible value range."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int pocty[4] = {0};\n    pocty[2]++;\n    pocty[{v}]++;\n    int vysledek = pocty[2];\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "2",
+     "1",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Obě navýšení míří na stejný index.",
+     "en": "Both increments reach the same index."
+    }
+   }
+  },
+  "c_allocation": {
+   "title": {
+    "cs": "Vyhrazení a uvolnění",
+    "en": "Allocation and release"
+   },
+   "text": {
+    "cs": "malloc vyhradí bajty, calloc vyhradí prvky a nastaví všechny bajty na nulu. Alokace může vrátit NULL. Vlastník paměti ji po použití uvolní voláním free.",
+    "en": "malloc allocates bytes. calloc allocates elements and clears all bytes to zero. Allocation can return NULL. The owner calls free after the storage's last use."
+   },
+   "tip": {
+    "cs": "malloc vyhradí bajty, calloc vyhradí prvky a nastaví všechny bajty na nulu. Alokace může vrátit NULL. Vlastník paměti ji po použití uvolní voláním free.",
+    "en": "malloc allocates bytes. calloc allocates elements and clears all bytes to zero. Allocation can return NULL. The owner calls free after the storage's last use."
+   },
+   "mistake": {
+    "cs": "Hodnotu potřebnou po free si přečti ještě před ním.",
+    "en": "Read any value you need after free before calling it."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = calloc({v}, sizeof(int));\n    if (p == NULL) return 1;\n    int vysledek = p[0];\n    free(p);\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "0",
+     "4",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "První prvek nulovaného pole je 0.",
+     "en": "The first element of the zeroed array is 0."
+    }
+   }
+  },
+  "c_cleanup": {
+   "title": {
+    "cs": "Jeden úklid pro různé větve",
+    "en": "One cleanup for several branches"
+   },
+   "text": {
+    "cs": "Jakmile funkce něco vyhradí, hlídej všechny její návraty. Můžeš vypočítat stav v podmínce, paměť uvolnit jednou a potom vrátit stav.",
+    "en": "Once a function allocates storage, watch every return path. You can determine status in a branch, release the storage once, then return the status."
+   },
+   "tip": {
+    "cs": "Jakmile funkce něco vyhradí, hlídej všechny její návraty. Můžeš vypočítat stav v podmínce, paměť uvolnit jednou a potom vrátit stav.",
+    "en": "Once a function allocates storage, watch every return path. You can determine status in a branch, release the storage once, then return the status."
+   },
+   "mistake": {
+    "cs": "Předčasný return přeskočí všechny příkazy pod sebou.",
+    "en": "An early return skips all following statements."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = malloc(sizeof(int));\n    if (!p) return 1;\n    *p = {v};\n    int vysledek = *p > 9 ? -1 : 0;\n    free(p);\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 12,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 12?",
+     "en": "What does the example print for 12?"
+    },
+    "options": [
+     "-1",
+     "0",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Vstup je moc velký, proto se vrátí chybový stav.",
+     "en": "The input exceeds the limit, producing an error status."
+    }
+   }
+  },
+  "c_assert": {
+   "title": {
+    "cs": "Ověření předpokladu",
+    "en": "Checking an assumption"
+   },
+   "text": {
+    "cs": "assert z <assert.h> ověří podmínku a ukončí běh, pokud neplatí. V testu pomocí podmínky porovnej skutečný výsledek s očekávaným. Ve skutečném C jde kontroly assert vypnout, pokud je při načtení hlavičky definované makro NDEBUG.",
+    "en": "assert from <assert.h> checks a condition and stops execution if it is false. Use the condition to compare the actual result with the expected one in a test. In standard C, assert checks are disabled if NDEBUG is defined when the header is included."
+   },
+   "tip": {
+    "cs": "assert z <assert.h> ověří podmínku a ukončí běh, pokud neplatí. V testu pomocí podmínky porovnej skutečný výsledek s očekávaným. Ve skutečném C jde kontroly assert vypnout, pokud je při načtení hlavičky definované makro NDEBUG.",
+    "en": "assert from <assert.h> checks a condition and stops execution if it is false. Use the condition to compare the actual result with the expected one in a test. In standard C, assert checks are disabled if NDEBUG is defined when the header is included."
+   },
+   "mistake": {
+    "cs": "assert neslouží k běžnému odmítnutí špatného vstupu. Tam použij dohodnutý chybový kód.",
+    "en": "assert isn't for routine rejection of invalid input. Use an agreed error code for that."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n#include <assert.h>\n\nint main(void) {\n    int vysledek = {v};\n    assert(vysledek < 10);\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "8",
+     "1",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Platná podmínka běh nezastaví a vypíše se samotná hodnota.",
+     "en": "A true condition lets execution continue and the value is printed."
+    }
+   }
+  },
+  "c_bits": {
+   "title": {
+    "cs": "Příznaky v masce",
+    "en": "Flags in a mask"
+   },
+   "text": {
+    "cs": "1u << i vytvoří masku s jedním bitem. Operátor & přečte průnik bitů, | nastaví bity z obou stran.",
+    "en": "1u << i makes a mask with one bit set. The & operator reads the intersection of bits and | sets bits from either side."
+   },
+   "tip": {
+    "cs": "1u << i vytvoří masku s jedním bitem. Operátor & přečte průnik bitů, | nastaví bity z obou stran.",
+    "en": "1u << i makes a mask with one bit set. The & operator reads the intersection of bits and | sets bits from either side."
+   },
+   "mistake": {
+    "cs": "Výsledek & je maska. Pokud potřebuješ 0 nebo 1, porovnej ji s nulou.",
+    "en": "The result of & is a mask. Compare it with zero when you need 0 or 1."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned maska = {v};\n    int vysledek = (maska & 4u) != 0;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "1",
+     "4",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Maska 5 má nastavené bity 0 a 2. Porovnání s nulou dá 1.",
+     "en": "Mask 5 has bits 0 and 2 set. Comparing with zero gives 1."
+    }
+   }
+  },
+  "c_ledger": {
+   "title": {
+    "cs": "Platný záznam v evidenci",
+    "en": "A valid ledger entry"
+   },
+   "text": {
+    "cs": "Záznam naplň až po ověření povinných údajů. Funkce příjmu může vrátit stav. Volající pak rozhodne, zda záznam uloží do evidence.",
+    "en": "Fill a record after checking required fields. The intake function can return a status, leaving the caller to decide whether to save the entry."
+   },
+   "tip": {
+    "cs": "Záznam naplň až po ověření povinných údajů. Funkce příjmu může vrátit stav. Volající pak rozhodne, zda záznam uloží do evidence.",
+    "en": "Fill a record after checking required fields. The intake function can return a status, leaving the caller to decide whether to save the entry."
+   },
+   "mistake": {
+    "cs": "Chybový stav označuje odmítnutou položku. Ta nesmí zabrat místo v evidenci.",
+    "en": "An error status marks a rejected entry. It must not consume a ledger slot."
+   },
+   "example": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vysledek = {v} < 1 ? -1 : 0;\n\n    printf(\"%d\\n\", vysledek);\n    return 0;\n}\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "-1",
+     "0",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Nula nesplňuje podmínku kladného množství.",
+     "en": "Zero fails the positive quantity requirement."
+    }
+   }
+  }
+ },
+ "aliases": {
+  "expressions": "variables",
+  "vector": "arrays",
+  "game_vs_cpp": "variables",
+  "hacking": "conditions",
+  "nested_loops": "loops",
+  "logic": "short_circuit",
+  "string_index": "string"
+ },
+ "primary": {
+  "1": "variables",
+  "2": "conditions",
+  "3": "loops",
+  "4": "functions",
+  "5": "arrays",
+  "6": "c_pointers",
+  "7": "c_struct",
+  "8": "c_callbacks",
+  "9": "c_status",
+  "10": "c_stdio",
+  "11": "c_static",
+  "12": "c_frequency",
+  "13": "c_allocation",
+  "14": "c_cleanup",
+  "15": "c_assert",
+  "16": "c_bits",
+  "17": "c_ledger"
+ },
+ "concepts": [
+  {
+   "id": "variables",
+   "region": "1",
+   "name": {
+    "cs": "Proměnná s typem",
+    "en": "A variable with a type"
+   },
+   "requires": [],
+   "main": true
+  },
+  {
+   "id": "integer_division",
+   "region": "1",
+   "name": {
+    "cs": "Celé podíly",
+    "en": "Integer quotients"
+   },
+   "requires": [
+    "variables"
+   ],
+   "main": true
+  },
+  {
+   "id": "modulo",
+   "region": "1",
+   "name": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder after division"
+   },
+   "requires": [
+    "integer_division"
+   ],
+   "main": true
+  },
+  {
+   "id": "conditions",
+   "region": "2",
+   "name": {
+    "cs": "Rozhodnutí podle hodnoty",
+    "en": "Deciding from a value"
+   },
+   "requires": [
+    "modulo"
+   ],
+   "main": true
+  },
+  {
+   "id": "short_circuit",
+   "region": "2",
+   "name": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "requires": [
+    "conditions"
+   ],
+   "main": true
+  },
+  {
+   "id": "loops",
+   "region": "3",
+   "name": {
+    "cs": "Počítaný průchod",
+    "en": "A counted loop"
+   },
+   "requires": [
+    "short_circuit"
+   ],
+   "main": true
+  },
+  {
+   "id": "functions",
+   "region": "4",
+   "name": {
+    "cs": "Předání hodnotou",
+    "en": "Passing by value"
+   },
+   "requires": [
+    "loops"
+   ],
+   "main": true
+  },
+  {
+   "id": "recursion",
+   "region": "4",
+   "name": {
+    "cs": "Návrat k nejmenšímu případu",
+    "en": "Returning to the smallest case"
+   },
+   "requires": [
+    "functions"
+   ],
+   "main": true
+  },
+  {
+   "id": "arrays",
+   "region": "5",
+   "name": {
+    "cs": "Pole a délka",
+    "en": "Arrays and lengths"
+   },
+   "requires": [
+    "recursion"
+   ],
+   "main": true
+  },
+  {
+   "id": "string",
+   "region": "5",
+   "name": {
+    "cs": "Koncová nula v textu",
+    "en": "The terminating zero in a string"
+   },
+   "requires": [
+    "arrays"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_pointers",
+   "region": "6",
+   "name": {
+    "cs": "Zápis na adresu",
+    "en": "Writing to an address"
+   },
+   "requires": [
+    "string"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_struct",
+   "region": "7",
+   "name": {
+    "cs": "Záznam s pojmenovanými poli",
+    "en": "A record with named fields"
+   },
+   "requires": [
+    "c_pointers"
+   ],
+   "main": true
+  },
+  {
+   "id": "familiar",
+   "region": "7",
+   "name": {
+    "cs": "Soví paměť",
+    "en": "The owl's memory"
+   },
+   "requires": [
+    "c_struct"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_callbacks",
+   "region": "8",
+   "name": {
+    "cs": "Funkce jako volba",
+    "en": "A function as a choice"
+   },
+   "requires": [
+    "familiar"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_status",
+   "region": "jadro",
+   "name": {
+    "cs": "Stav a výsledek zvlášť",
+    "en": "Separating status and result"
+   },
+   "requires": [
+    "c_callbacks"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_stdio",
+   "region": "9",
+   "name": {
+    "cs": "Formát čísla",
+    "en": "Number formats"
+   },
+   "requires": [
+    "c_status"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_static",
+   "region": "10",
+   "name": {
+    "cs": "Počítadlo mezi voláními",
+    "en": "A counter across calls"
+   },
+   "requires": [
+    "c_stdio"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_frequency",
+   "region": "11",
+   "name": {
+    "cs": "Přihrádky četností",
+    "en": "Frequency bins"
+   },
+   "requires": [
+    "c_static"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_allocation",
+   "region": "12",
+   "name": {
+    "cs": "Vyhrazení a uvolnění",
+    "en": "Allocation and release"
+   },
+   "requires": [
+    "c_frequency"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_cleanup",
+   "region": "13",
+   "name": {
+    "cs": "Jeden úklid pro různé větve",
+    "en": "One cleanup for several branches"
+   },
+   "requires": [
+    "c_allocation"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_assert",
+   "region": "14",
+   "name": {
+    "cs": "Ověření předpokladu",
+    "en": "Checking an assumption"
+   },
+   "requires": [
+    "c_cleanup"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_bits",
+   "region": "15",
+   "name": {
+    "cs": "Příznaky v masce",
+    "en": "Flags in a mask"
+   },
+   "requires": [
+    "c_assert"
+   ],
+   "main": true
+  },
+  {
+   "id": "c_ledger",
+   "region": "finale2",
+   "name": {
+    "cs": "Platný záznam v evidenci",
+    "en": "A valid ledger entry"
+   },
+   "requires": [
+    "c_bits"
+   ],
+   "main": true
+  }
+ ],
+ "regions": {
+  "1": {
+   "cs": "Vesnice Proměnných",
+   "en": "Village of Variables"
+  },
+  "2": {
+   "cs": "Les Podmínek",
+   "en": "Forest of Conditions"
+  },
+  "3": {
+   "cs": "Smyčkové hory",
+   "en": "Loop Mountains"
+  },
+  "4": {
+   "cs": "Město Funkcí",
+   "en": "City of Functions"
+  },
+  "5": {
+   "cs": "Bažina Polí",
+   "en": "Swamp of Arrays"
+  },
+  "6": {
+   "cs": "Propast Ukazatelů",
+   "en": "Abyss of Pointers"
+  },
+  "7": {
+   "cs": "Citadela Záznamů",
+   "en": "Citadel of Records"
+  },
+  "8": {
+   "cs": "Věž Algoritmů",
+   "en": "Tower of Algorithms"
+  },
+  "jadro": {
+   "cs": "Jádro",
+   "en": "The Core"
+  },
+  "9": {
+   "cs": "Brána Programů",
+   "en": "Program Gate"
+  },
+  "10": {
+   "cs": "Město Hlaviček",
+   "en": "City of Headers"
+  },
+  "11": {
+   "cs": "Sklady Datových Struktur",
+   "en": "Data Structure Warehouses"
+  },
+  "12": {
+   "cs": "Kovárna Paměti",
+   "en": "Memory Forge"
+  },
+  "13": {
+   "cs": "Soud Chybových Kódů",
+   "en": "Court of Status Codes"
+  },
+  "14": {
+   "cs": "Dílna Nástrojů",
+   "en": "Tool Workshop"
+  },
+  "15": {
+   "cs": "Akademie C",
+   "en": "C Academy"
+  },
+  "finale2": {
+   "cs": "Evidence Rady",
+   "en": "Council Ledger"
+  }
+ },
+ "region_order": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "jadro",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "finale2"
+ ],
+ "challenges": [
+  {
+   "id": "k_c_variables",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Proměnná s typem",
+    "en": "A variable with a type"
+   },
+   "story": {
+    "cs": "Zvětši hodnotu n o dva a vrať ji.",
+    "en": "Increase n by two and return it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n + 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_integer_division",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Celé podíly",
+    "en": "Integer quotients"
+   },
+   "story": {
+    "cs": "Vrať počet celých čtveřic z n kusů.",
+    "en": "Return the number of full groups of four in n items."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n / 4;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_modulo",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder after division"
+   },
+   "story": {
+    "cs": "Vrať počet oblázků, které se z n kusů nevejdou do celých trojic.",
+    "en": "Return how many of n pebbles are left after forming full groups of three."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n % 3;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      13
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_conditions",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Rozhodnutí podle hodnoty",
+    "en": "Deciding from a value"
+   },
+   "story": {
+    "cs": "Vrať 1 při n nejméně 5, jinak 0.",
+    "en": "Return 1 if n is at least 5, otherwise 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n >= 5) return 1;\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_short_circuit",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "story": {
+    "cs": "Vrať 1 pro n mezi 4 a 8 včetně, jinak 0.",
+    "en": "Return 1 for n from 4 to 8 inclusive and 0 otherwise."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n >= 4 && n <= 8;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_loops",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Počítaný průchod",
+    "en": "A counted loop"
+   },
+   "story": {
+    "cs": "Sečti čísla od 1 do n včetně.",
+    "en": "Sum the numbers from 1 through n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) soucet += i;\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_functions",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Předání hodnotou",
+    "en": "Passing by value"
+   },
+   "story": {
+    "cs": "Zavolej zvys s n a vrať získanou hodnotu.",
+    "en": "Call zvys with n and return its result."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int zvys(int x) {\n    return ++x;\n}\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int zvys(int x) {\n    return ++x;\n}\nint cviceni(int n) {\n    return zvys(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_recursion",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Návrat k nejmenšímu případu",
+    "en": "Returning to the smallest case"
+   },
+   "story": {
+    "cs": "Vrať trojnásobek nezáporného n rekurzivním přičítáním trojek. Pro n rovné nule vrať 0.",
+    "en": "Return three times non-negative n by recursively adding threes. Return 0 for n equal to zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int vrstvy(int n) {\n    if (n == 0) return 0;\n    return 2 + vrstvy(n - 1);\n}\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int vrstvy(int n) {\n    if (n == 0) return 0;\n    return 2 + vrstvy(n - 1);\n}\nint cviceni(int n) {\n    if (n == 0) return 0;\n    return 3 + cviceni(n - 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_arrays",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Pole a délka",
+    "en": "Arrays and lengths"
+   },
+   "story": {
+    "cs": "Z pole {2, 4, n} vrať poslední prvek zmenšený o první.",
+    "en": "From array {2, 4, n}, return the last element minus the first."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int cisla[] = {2, 4, n};\n    return cisla[2] - cisla[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_string",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Koncová nula v textu",
+    "en": "The terminating zero in a string"
+   },
+   "story": {
+    "cs": "V textu \"abc\" nahraď znak na indexu n % 3 koncovou nulou. Vrať novou délku pomocí strlen.",
+    "en": "In \"abc\", replace the character at index n % 3 with a terminating zero. Return the new length using strlen."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <string.h>\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <string.h>\nint cviceni(int n) {\n    char text[] = \"abc\";\n    text[n % 3] = '\\0';\n    return strlen(text);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_pointers",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_pointers"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Zápis na adresu",
+    "en": "Writing to an address"
+   },
+   "story": {
+    "cs": "Ulož n do proměnné. Pomocí ukazatele na ni odečti 1 a vrať upravenou hodnotu.",
+    "en": "Store n in a variable. Subtract 1 through a pointer to it and return the amended value."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int hodnota = n;\n    int *p = &hodnota;\n    *p -= 1;\n    return hodnota;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_struct",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_struct"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Záznam s pojmenovanými poli",
+    "en": "A record with named fields"
+   },
+   "story": {
+    "cs": "Založ runu o síle 3 a počtu n. Vrať celkovou sílu všech n run.",
+    "en": "Create a rune entry with power 3 and quantity n. Return the total power of all n runes."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "typedef struct { int sila; int pocet; } Runa;\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "typedef struct { int sila; int pocet; } Runa;\nint cviceni(int n) {\n    Runa r = {3, n};\n    return r.sila * r.pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_familiar",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Soví paměť",
+    "en": "The owl's memory"
+   },
+   "story": {
+    "cs": "Založ paměť s osmi nulami. Zavolej tik n-krát a vrať hodnotu state[0].",
+    "en": "Start with eight zeroes in memory. Call tik n times and return state[0]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void tik(int state[8]) {\n    state[0]++;\n}\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "void tik(int state[8]) {\n    state[0]++;\n}\nint cviceni(int n) {\n    int state[8] = {0};\n    for (int i = 0; i < n; i++) tik(state);\n    return state[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_callbacks",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_callbacks"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Funkce jako volba",
+    "en": "A function as a choice"
+   },
+   "story": {
+    "cs": "Ulož zdvoj do ukazatele na funkci a vrať výsledek jeho volání s n.",
+    "en": "Store zdvoj in a function pointer and return the result of calling it with n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int zdvoj(int x) {\n    return x * 2;\n}\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int zdvoj(int x) {\n    return x * 2;\n}\nint cviceni(int n) {\n    int (*f)(int) = zdvoj;\n    return f(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_status",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_status"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Stav a výsledek zvlášť",
+    "en": "Separating status and result"
+   },
+   "story": {
+    "cs": "Zavolej vydel s dělitelem n. Vrať vypočtený výsledek, nebo nenulový chybový kód.",
+    "en": "Call vydel with divisor n. Return the computed result or the non-zero error code."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int vydel(int delitel, int *out) {\n    if (delitel == 0) return -1;\n    *out = 24 / delitel;\n    return 0;\n}\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int vydel(int delitel, int *out) {\n    if (delitel == 0) return -1;\n    *out = 24 / delitel;\n    return 0;\n}\nint cviceni(int n) {\n    int x = 0;\n    int stav = vydel(n, &x);\n    return stav == 0 ? x : stav;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_stdio",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_stdio"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Formát čísla",
+    "en": "Number formats"
+   },
+   "story": {
+    "cs": "Vrať hodnotu n zvětšenou o 100. Její výpis s %03d už má alespoň tři číslice.",
+    "en": "Return n increased by 100. Printing it with %03d already gives at least three digits."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return 100 + n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_static",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_static"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Počítadlo mezi voláními",
+    "en": "A counter across calls"
+   },
+   "story": {
+    "cs": "Zavolej stitek n-krát a vrať výsledek posledního volání. Pro n rovné nule vrať 0.",
+    "en": "Call stitek n times and return the result of the last call. Return 0 for n equal to zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int stitek(void) {\n    static int dalsi = 0;\n    return ++dalsi;\n}\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int stitek(void) {\n    static int dalsi = 0;\n    return ++dalsi;\n}\nint cviceni(int n) {\n    int cislo = 0;\n    for (int i = 0; i < n; i++) cislo = stitek();\n    return cislo;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_frequency",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_frequency"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přihrádky četností",
+    "en": "Frequency bins"
+   },
+   "story": {
+    "cs": "Dostaneš nezáporné n. Přiřaď n a n + 1 do tří přihrádek podle zbytku po dělení třemi. Vrať počet v přihrádce 0.",
+    "en": "Given a non-negative n, assign n and n + 1 to three bins by their remainder modulo three. Return the count in bin 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int pocty[3] = {0};\n    pocty[n % 3]++;\n    pocty[(n + 1) % 3]++;\n    return pocty[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_allocation",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_allocation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Vyhrazení a uvolnění",
+    "en": "Allocation and release"
+   },
+   "story": {
+    "cs": "Pro kladné n vyhraď pole n hodnot int. Zapiš n do prvního prvku, přečti ho a paměť uvolni. Při selhání vrať −1.",
+    "en": "Given positive n, allocate an array of n ints. Store n in the first element, read it back and release the storage. Return −1 if allocation fails."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <stdlib.h>\nint cviceni(int n) {\n    int *p = malloc(n * sizeof(int));\n    if (p == NULL) return -1;\n    p[0] = n;\n    int x = p[0];\n    free(p);\n    return x;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_cleanup",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_cleanup"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Jeden úklid pro různé větve",
+    "en": "One cleanup for several branches"
+   },
+   "story": {
+    "cs": "Vyhraď int a ulož do něj n. Pro číslo nad 10 vrať −1, jinak uložené číslo. Při selhání alokace vrať −2. Paměť vždy ukliď, pokud byla vyhrazena.",
+    "en": "Allocate an int and store n in it. Return −1 above 10 and the stored number otherwise. Return −2 on allocation failure. Release the storage whenever it was allocated."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <stdlib.h>\nint cviceni(int n) {\n    int *p = malloc(sizeof(int));\n    if (!p) return -2;\n    *p = n;\n    int stav = *p > 10 ? -1 : *p;\n    free(p);\n    return stav;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_assert",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_assert"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Ověření předpokladu",
+    "en": "Checking an assumption"
+   },
+   "story": {
+    "cs": "Před návratem hodnoty n ověř pomocí assert, že je n kladné.",
+    "en": "Use assert to check that n is positive before returning it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <assert.h>\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <assert.h>\nint cviceni(int n) {\n    assert(n > 0);\n    return n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_bits",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_bits"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Příznaky v masce",
+    "en": "Flags in a mask"
+   },
+   "story": {
+    "cs": "Nastav v n bit 2 a vrať novou masku.",
+    "en": "Set bit 2 in n and return the new mask."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n | (1u << 2);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_ledger",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Platný záznam v evidenci",
+    "en": "A valid ledger entry"
+   },
+   "story": {
+    "cs": "Dávka s n kusy je platná pro 1 až 10. Pro větší dávku vrať −2, pro nekladnou −1, jinak 0.",
+    "en": "A batch of n units is valid from 1 to 10. Return −2 above 10, −1 for non-positive quantities and 0 otherwise."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n < 1) return -1;\n    if (n > 10) return -2;\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  }
+ ]
+}

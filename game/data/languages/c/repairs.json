@@ -1,0 +1,56 @@
+{
+ "uderu": {
+  "code_language": "c",
+  "template": "int uderu(int hodina) {\n    int pocet = 0;\n    while (1) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "solution": "int uderu(int hodina) {\n    int pocet = 0;\n    while (pocet < hodina) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "story": {
+   "cs": "Zvon se zasekl a bije bez konce. Jednička v podmínce while znamená pravdu. Uprav ji, aby udeřil tolikrát, kolik je hodin.",
+   "en": "The bell is stuck and rings for ever. A one in the while condition means true. Change it so it strikes as many times as the hour."
+  }
+ },
+ "prkna": {
+  "code_language": "c",
+  "template": "int prkna(int delka) {\n    int polozeno = 0;\n    for (int i = 1; i < delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "solution": "int prkna(int delka) {\n    int polozeno = 0;\n    for (int i = 0; i < delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "story": {
+   "cs": "Mostu chybí poslední prkno. Spočítej, kolikrát cyklus proběhne, a oprav meze.",
+   "en": "The bridge is one plank short. Count how many times the loop runs and fix its bounds."
+  }
+ },
+ "utocit": {
+  "code_language": "c",
+  "template": "#include <stdbool.h>\n\nbool utocit(bool pritel, int hp) {\n    if (pritel) {\n        return true;\n    }\n    return false;\n}\n",
+  "solution": "#include <stdbool.h>\n\nbool utocit(bool pritel, int hp) {\n    return !pritel && hp > 0;\n}\n",
+  "story": {
+   "cs": "Golem útočí na přátele a vlky nechává být. Má útočit jen na živého nepřítele se zdravím nad nulou. Na přátele a tvory se zdravím nula či méně útočit nemá.",
+   "en": "The golem attacks friends and ignores wolves. It should only attack living enemies with health above zero. Friends and creatures with zero health or less are safe."
+  }
+ },
+ "kroky": {
+  "code_language": "c",
+  "template": "int kroky(void) {\n    return 3;\n}\n",
+  "solution": "int kroky(void) {\n    return 10;\n}\n",
+  "story": {
+   "cs": "Golem má udělat 10 kroků, ale dělá jen tři. Oprav číslo, které funkce vrací.",
+   "en": "The golem should take 10 steps but takes only three. Fix the number the function returns."
+  }
+ },
+ "stit": {
+  "code_language": "c",
+  "template": "#include <stdbool.h>\n\nbool stit(int hp) {\n    if (hp < 0) {\n        return true;\n    }\n    return false;\n}\n",
+  "solution": "#include <stdbool.h>\n\nbool stit(int hp) {\n    if (hp < 30) {\n        return true;\n    }\n    return false;\n}\n",
+  "story": {
+   "cs": "Golem má zvednout štít jen se zdravím pod 30. Oprav hranici v podmínce.",
+   "en": "The golem should raise its shield only when its health is below 30. Fix the threshold in the condition."
+  }
+ },
+ "reaguj": {
+  "code_language": "c",
+  "template": "int reaguj(int hp, int mana) {\n    // sem napiš pravidla golema\n    return 0;\n}\n",
+  "solution": "int reaguj(int hp, int mana) {\n    if (mana < 6) {\n        return 0;\n    }\n    if (hp < 30) {\n        return 1;\n    }\n    return 2;\n}\n",
+  "story": {
+   "cs": "Napiš pravidla golema. S manou pod 6 čeká a vrátí 0. Pokud má dost many, se zdravím pod 30 se kryje (1) a se zdravím 30 nebo vyšším střílí (2).",
+   "en": "Write the golem's rules. With mana below 6 it waits and returns 0. If it has enough mana, it shields below 30 health (1) and shoots at 30 health or above (2)."
+  }
+ }
+}

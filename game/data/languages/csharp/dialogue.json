@@ -1,0 +1,254 @@
+{
+ "elder.ready": {
+  "cs": "Strážce Typů hlídá pevnost na severu. Zmáčkni F a změň cíl jeho kouzla na strazce. Odraz ho omráčí a pak udeříš naplno.",
+  "en": "The Type Guardian guards the northern fortress. Press F and change the spell's target to strazce. A reflection stuns him so you can strike at full power."
+ },
+ "librarian.ready": {
+  "cs": "Archivář sídlí v knihovně na severu. Stiskni F a zkus změnit argument, předat hodnotu přes ref nebo vybrat jiné přetížení.",
+  "en": "The Archivist lives in the northern library. Press F and try changing an argument, passing it with ref or selecting another overload."
+ },
+ "witch.help": {
+  "cs": "Ukážu ti pole a seznam List<T>. Potom pomoz rybáři, obchodníkovi s bylinami, runaři a převozníkovi. Úkoly najdeš v deníku (J).",
+  "en": "I'll show you arrays and List<T>. Then help the fisher, herb trader, runesmith and ferryman. Find their tasks in your journal (J)."
+ },
+ "witch.done": {
+  "cs": "Hydra je pryč. Na jihu v Propasti odkazů uvidíš, jak dvě proměnné mohou sdílet stejný předmět.",
+  "en": "The Hydra is gone. In the Abyss of References to the south, you'll see how two variables can share the same object."
+ },
+ "warden.start": {
+  "cs": "Drž se u kraje. Jsem Vesna a hlídám Propast odkazů. Naučím tě poznat, kdy dvě jména ukazují na tutéž věc a kdy nikam.",
+  "en": "Stay near the edge. I'm Vesna and I guard the Abyss of References. I'll teach you when two names refer to the same thing and when a name refers to nothing."
+ },
+ "warden.help": {
+  "cs": "Ukážu ti, co se stane, když přiřadíš stejné pole dvěma proměnným. Pak pomoz kartografovi, lampáři, kovářce a sběrateli.",
+  "en": "I'll show you what happens when two variables refer to the same array. Then help the cartographer, lamplighter, smith and collector."
+ },
+ "warden.ready": {
+  "cs": "Stín čeká v síni dole na jihu. Jeho kouzla sdílejí pole a doplňují chybějící hodnoty. Stiskni F a využij toho.",
+  "en": "The Shadow waits in the hall below to the south. Its spells share arrays and fill in missing values. Press F and use that to your advantage."
+ },
+ "warden.boss": {
+  "cs": "Síň je dole na jihu. Když je hodnota null, operátor ?? vezme náhradní hodnotu.",
+  "en": "The hall is below to the south. When a value is null, ?? supplies a fallback."
+ },
+ "forger.idle": {
+  "cs": "Když změním společný seznam, druhý kovář tu změnu hned vidí.",
+  "en": "When I change a shared list, the other smith sees the change at once."
+ },
+ "collector.idle": {
+  "cs": "Každý máme svůj seznam beden. Už si je navzájem nepřepisujeme.",
+  "en": "We each have our own crate list. We no longer overwrite each other's notes."
+ },
+ "castellan.ready": {
+  "cs": "Trůnní sál je na severu. U rytířových kouzel můžeš změnit instanci, počet plátů nebo obsah přepsané metody (F).",
+  "en": "The throne room is to the north. In the Knight's spells you can change the instance, plate count or overridden method body (F)."
+ },
+ "castellan.boss": {
+  "cs": "Rytíř čeká na severu. U virtuální metody rozhoduje typ vytvořené instance.",
+  "en": "The Knight waits to the north. A virtual call follows the instance's actual type."
+ },
+ "castellan.done": {
+  "cs": "Rytíř padl a turnaj je tvůj. Na obzoru stojí Věž generik. Tam píšou metody pro různé typy.",
+  "en": "The Knight has fallen and the tournament is yours. The Tower of Generics stands on the horizon. There they write methods for different types."
+ },
+ "archmage.start": {
+  "cs": "Vítej ve Věži generik. Jsem Tobiáš. Mág na vrcholu umí použít jednu metodu pro různé typy. Chceš to zkusit?",
+  "en": "Welcome to the Tower of Generics. I'm Tobias. The mage at the top can use one method for different types. Want to try?"
+ },
+ "archmage.help": {
+  "cs": "Ukážu ti generickou metodu, lambdu a výběr run pomocí LINQ. Pak pomoz učni, zaklínačce, kováři golemů a věštkyni.",
+  "en": "I'll show you a generic method, a lambda and how to select runes with LINQ. Then help the apprentice, enchantress, golemsmith and oracle."
+ },
+ "archmage.ready": {
+  "cs": "Schody na vrchol vedou ze severu. Ve střehu změň argument, zachycenou proměnnou nebo podmínku ve Where (F).",
+  "en": "The stairs to the top are north. When challenged, change an argument, a captured variable or a Where condition (F)."
+ },
+ "archmage.boss": {
+  "cs": "Lambda použije novou hodnotu zachycené proměnné. Where propustí jen runy, které splní podmínku.",
+  "en": "A lambda uses the current value of a captured variable. Where lets through only the runes that meet its condition."
+ },
+ "archmage.done": {
+  "cs": "Věž je volná. Zbývá Jádro, kde se naučíš chytat chyby, které vystřelí až za běhu.",
+  "en": "The tower is free. The Core remains, where you'll learn to catch errors that arise at run time."
+ },
+ "apprentice.idle": {
+  "cs": "Stejná generická metoda mi teď vrací číslo i hůl v jejich vlastním typu.",
+  "en": "The same generic method now returns both a number and a staff in their own types."
+ },
+ "keeper.start": {
+  "cs": "Dostal ses do Jádra. Jsem jeho strážce. Tvor za mnou tě zkouší, když se kód dostane do potíží. Naučím tě zachytit výjimku.",
+  "en": "You've reached the Core. I am its keeper. The creature behind me tests you when code runs into trouble. I'll teach you to catch an exception."
+ },
+ "keeper.not_ready": {
+  "cs": "Chrám ti děkuje. Než půjdeš do Jádra, procvič si {missing}. Poradí ti Strom Znalostí (K).",
+  "en": "The temple thanks you. Before entering the Core, practise {missing}. The Tree of Knowledge (K) will guide you."
+ },
+ "keeper.ready": {
+  "cs": "Jádro leží na jihu za předsíní. V kouzlu se podívej, co se stane po skoku do catch (F).",
+  "en": "The Core lies south beyond the antechamber. Look at what happens when a spell jumps into catch (F)."
+ },
+ "keeper.boss": {
+  "cs": "Drž se cesty na jih. Neplatný index nebo zakázaný argument může změnit cestu výpočtu.",
+  "en": "Follow the path south. An invalid index or forbidden argument can change the path through the code."
+ },
+ "keeper.done": {
+  "cs": "Jádro je klidné. Za bránou už budeš v C# psát celé programy, které čtou vstup a tisknou výsledek.",
+  "en": "The Core is quiet. Beyond the gate you'll write whole C# programs that read input and print results."
+ },
+ "gatekeeper.start": {
+  "cs": "Za bránou si každý svitek vyžádá vstup a vypíše odpověď. Nejdřív se zastav u mistra výhně.",
+  "en": "Beyond the gate, each scroll reads input and prints an answer. Start with the forgemaster."
+ },
+ "gatekeeper.ready": {
+  "cs": "Umíš přečíst vstup a poznat chybné hlášení. Teď napiš celý program pro bránu.",
+  "en": "You can read input and understand error messages. Now write a complete program for the gate."
+ },
+ "gatekeeper.boss": {
+  "cs": "Zkoušku máš v deníku (J). Zkus si vstup na hranici a pohlídej přesný výpis.",
+  "en": "The trial is in your journal (J). Try an input at the boundary and check the exact output."
+ },
+ "gatekeeper.done": {
+  "cs": "Brána je otevřená. Ve Městě záznamů si rozdělíš práci mezi metody a typy.",
+  "en": "The gate is open. In the City of Records you'll divide the work between methods and types."
+ },
+ "forgemaster.idle": {
+  "cs": "Výheň hoří. Každý nový řádek vstupu už ví, kam patří.",
+  "en": "The forge is alight. Every new line of input now knows where it belongs."
+ },
+ "linker.idle": {
+  "cs": "Teď mám zápis, kterému rozumí oba konce poselské linky.",
+  "en": "Now I have a format both ends of the courier route understand."
+ },
+ "mayor.start": {
+  "cs": "Vítej ve Městě záznamů. Jsem starostka Ota. Každý cech má vlastní knihy, ale musí se shodnout na tom, co si předává. Pomůžeš?",
+  "en": "Welcome to the City of Records. I'm Mayor Ota. Each guild keeps its own books, but they must agree on what they exchange. Will you help?"
+ },
+ "mayor.ready": {
+  "cs": "Cechy si předávají záznamy. Teď slož společný přehled pro městskou radu.",
+  "en": "The guilds can share records. Now put together their report for the city council."
+ },
+ "mayor.boss": {
+  "cs": "Zkouška je v deníku (J). Nejdřív si ujasni, co přijme vstupní metoda a co má vrátit.",
+  "en": "The trial is in your journal (J). Start with what the entry method takes and what it returns."
+ },
+ "mayor.done": {
+  "cs": "Město má hotový přehled. Za východní bránou jsou sklady a hromady zásilek.",
+  "en": "The city's report is finished. Beyond the east gate lie the warehouses and their stacks of deliveries."
+ },
+ "notary.idle": {
+  "cs": "Doklad má odteď pevný tvar. Číslo i částka jsou tam, kde je hledám.",
+  "en": "The receipt now has a fixed shape. I know where to find the number and the amount."
+ },
+ "watchman.idle": {
+  "cs": "Hlídky si konečně předávají záznamy ve stejném tvaru.",
+  "en": "The watches finally hand over records in the same format."
+ },
+ "quartermaster.start": {
+  "cs": "Jsem Mira a spravuju sklady. U nás se pozná, co patří do fronty, co do zásobníku a co potřebuje vlastní štítek. Pustíš se do toho?",
+  "en": "I'm Quartermaster Mira. Here you'll learn what belongs in a queue, what belongs in a stack and what needs its own key. Ready?"
+ },
+ "quartermaster.ready": {
+  "cs": "Znáš fronty i množiny. Teď vyprav čekající vozíky tak, aby žádný nevyjel dvakrát.",
+  "en": "You know queues and sets. Now dispatch the waiting carts without sending any twice."
+ },
+ "quartermaster.boss": {
+  "cs": "Zkouška je v deníku (J). Pořadí příjezdu zachovej a pohlídej, kdy vozík obsadí místo.",
+  "en": "The trial is in your journal (J). Preserve arrival order and watch when a cart takes up a place."
+ },
+ "quartermaster.done": {
+  "cs": "Sklady odbavují vozíky. Na jihu kouří Kovárna paměti. Tam si vyzkoušíš kopie i sdílené seznamy.",
+  "en": "The warehouses are dispatching carts. The Memory Forge smokes to the south. There you'll try copies and shared lists."
+ },
+ "dispatcher.idle": {
+  "cs": "Teď vydávám nejstarší lístky první. Vozíky se přestaly hádat o pořadí.",
+  "en": "I serve the oldest tickets first now. The carts have stopped arguing over their places."
+ },
+ "accountant.idle": {
+  "cs": "Jednu pečeť počítám jednou, i když je v soupisu třikrát.",
+  "en": "I count each seal once even when it appears three times in the inventory."
+ },
+ "memsmith.start": {
+  "cs": "Vítej v Kovárně paměti. Jsem Brok. Nauč se poznat, kdy druhý zápis mění předlohu a kdy pracuješ s kopií.",
+  "en": "Welcome to the Memory Forge. I'm Brok. Learn when a second reference changes the original and when you're working with a copy."
+ },
+ "memsmith.ready": {
+  "cs": "Teď už poznáš sdílenou hodnotu od kopie. U zkoušky připrav nový soupis a ponech předlohu v pořádku.",
+  "en": "You can tell a shared value from a copy now. For the trial, prepare a new inventory and leave the original intact."
+ },
+ "memsmith.boss": {
+  "cs": "Zkouška je v deníku (J). U každé změny zkontroluj, která verze na ni má pamatovat.",
+  "en": "The trial is in your journal (J). For each change, check which version should remember it."
+ },
+ "memsmith.done": {
+  "cs": "Pec chladne a předlohy jsou v pořádku. Na kopci tě čeká Soud výjimek.",
+  "en": "The furnace is cooling and the originals are safe. The Court of Exceptions awaits up the hill."
+ },
+ "melter.idle": {
+  "cs": "Zkušební odlitek má vlastní hodnotu. Na předloze se ryska nezměnila.",
+  "en": "The test casting has its own value. The mark on the original stayed put."
+ },
+ "jeweler.idle": {
+  "cs": "Na nové objednávce opravuji prsten a starý zápis mi zůstane.",
+  "en": "I can correct the ring on the new order and still keep the old entry."
+ },
+ "assayer.idle": {
+  "cs": "Kopie soupisu se dá opravit, aniž bych zasáhl do předlohy.",
+  "en": "I can correct the inventory copy without touching the original."
+ },
+ "bailiff.idle": {
+  "cs": "Když opustím blok using, pomůcka se uklidí i při chybě.",
+  "en": "When I leave a using block, the resource is cleaned up even after an error."
+ },
+ "judge.done": {
+  "cs": "Rozsudek obstál. Za soudem je Dílna nástrojů. Tam ti zkoušky prozradí, co se v kódu rozbilo.",
+  "en": "The verdict stands. Beyond the court is the Workshop, where tests reveal what broke in your code."
+ },
+ "toolmaster.start": {
+  "cs": "Vítej v Dílně nástrojů. Jsem Ida. Když se stroj zasekne, nejdřív najdeme vstup, na němž se chyba dá zopakovat. Zkusíme to?",
+  "en": "Welcome to the Workshop. I'm Ida. When a machine jams, we first find an input that reproduces the fault. Shall we try?"
+ },
+ "toolmaster.ready": {
+  "cs": "Umíš závadu najít a připravit zkoušku, která ji odhalí. Teď prověř celý stroj.",
+  "en": "You can locate a fault and prepare a test that exposes it. Now check the whole machine."
+ },
+ "toolmaster.boss": {
+  "cs": "Zkouška je v deníku (J). Zkus hraniční případy a nech správnou verzi projít.",
+  "en": "The trial is in your journal (J). Try boundary cases and let the correct version pass."
+ },
+ "toolmaster.done": {
+  "cs": "Stroj běží a zkoušky ho hlídají. Za dílnou je Akademie C#. Tam skládají přehledy z proudů záznamů.",
+  "en": "The machine is running and the tests stand guard. Beyond the workshop, the C# Academy builds reports from sequences of records."
+ },
+ "inspector.idle": {
+  "cs": "Hraniční hodnoty jsem si zapsal. Příště stejná závada neprojde.",
+  "en": "I've recorded the boundary values. The same fault won't get through next time."
+ },
+ "dean.start": {
+  "cs": "Vítej v Akademii C#. Jsem děkanka Moderna. Dnes si ukážeme, jak rozdělit data do skupin a rozpoznat jejich tvar.",
+  "en": "Welcome to the C# Academy. I'm Dean Moderna. Today we'll group data and recognise its shape."
+ },
+ "dean.ready": {
+  "cs": "Umíš seřadit i seskupit záznamy. Teď tě čeká závěrečný přehled pro akademii.",
+  "en": "You can sort and group records. Now prepare the academy's final report."
+ },
+ "lecturer.idle": {
+  "cs": "Když má kategorie vlastní jméno ve výčtu, student se nesplete v jejím čísle.",
+  "en": "When a category has a name in an enum, students needn't remember its number."
+ },
+ "student.idle": {
+  "cs": "V přehledu se mi konečně potkávají správné dvojice hodnot.",
+  "en": "The right pairs of values finally meet in my report."
+ },
+ "grandmaster.start": {
+  "cs": "Dorazil jsi do síně Mistrů. Rada ti naslouchá. Předložíš jí Mistrovské dílo v C#?",
+  "en": "You've reached the Hall of Masters. The Council is listening. Will you present a C# Masterwork?"
+ },
+ "grandmaster.ready": {
+  "cs": "Záznamy už drží tvar a kontrola odhalí špatné vstupy. Teď radě předlož úplný přehled.",
+  "en": "The records hold their shape and validation spots bad input. Now present the full report to the Council."
+ },
+ "grandmaster.done": {
+  "cs": "Rada uznává tvé dílo. Až zvládneš celý Strom Znalostí, získáš titul arcimág C#. Na Tabuli Mistrů tě čekají další výzvy.",
+  "en": "The Council recognises your Masterwork. Master the whole Tree of Knowledge to earn the title C# Archmage. The Masters' Board has more challenges."
+ }
+}

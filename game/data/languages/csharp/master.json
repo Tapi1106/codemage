@@ -1,0 +1,241 @@
+{
+ "challenges": [
+  {
+   "id": "m_primes",
+   "title": {
+    "cs": "Prvočísla v intervalu",
+    "en": "Primes in a range"
+   },
+   "difficulty": 1,
+   "entry": "Prvocisla",
+   "story": {
+    "cs": "Vrať počet prvočísel od a do b včetně obou mezí. Čísla menší než 2 se nepočítají.",
+    "en": "Count primes from a through b, inclusive. Numbers below 2 do not count."
+   },
+   "starter_code": "int Prvocisla(int a, int b) {\n    return 0;\n}\n",
+   "solution": "int Prvocisla(int a, int b) {\n    int pocet = 0;\n    for (int n = Math.Max(a, 2); n <= b; n++) {\n        if (JePrvocislo(n)) pocet++;\n    }\n    return pocet;\n}\n\nbool JePrvocislo(int n) {\n    for (int delitel = 2; delitel <= n / delitel; delitel++) {\n        if (n % delitel == 0) return false;\n    }\n    return true;\n}\n",
+   "samples": [
+    [
+     1,
+     10
+    ],
+    [
+     14,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "m_run",
+   "title": {
+    "cs": "Nejdelší rostoucí úsek",
+    "en": "Longest increasing run"
+   },
+   "difficulty": 1,
+   "entry": "Usek",
+   "story": {
+    "cs": "Vrať délku nejdelšího souvislého ostře rostoucího úseku. Pro prázdné pole vrať nulu.",
+    "en": "Return the longest strictly increasing contiguous run's length. Return zero for an empty array."
+   },
+   "starter_code": "int Usek(int[] cisla) {\n    return 0;\n}\n",
+   "solution": "int Usek(int[] cisla) {\n    int nejdelsi = 0;\n    int delka = 0;\n    for (int i = 0; i < cisla.Length; i++) {\n        delka = i > 0 && cisla[i] > cisla[i - 1] ? delka + 1 : 1;\n        nejdelsi = Math.Max(nejdelsi, delka);\n    }\n    return nejdelsi;\n}\n",
+   "samples": [
+    [
+     [
+      1,
+      2,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  },
+  {
+   "id": "m_brackets",
+   "title": {
+    "cs": "Závorky",
+    "en": "Brackets"
+   },
+   "difficulty": 1,
+   "entry": "Zavorky",
+   "story": {
+    "cs": "Vrať true, když jsou závorky (), [] a {} správně spárované a vnořené. Vstup obsahuje jen závorky. Prázdný text je v pořádku.",
+    "en": "Return true if the brackets (), [] and {} are correctly matched and nested. The input contains only brackets. An empty string is valid."
+   },
+   "starter_code": "bool Zavorky(string text) {\n    return false;\n}\n",
+   "solution": "bool Zavorky(string text) {\n    var konce = new Stack<char>();\n    foreach (char znak in text) {\n        char konec = znak switch { '(' => ')', '[' => ']', '{' => '}', _ => ' ' };\n        if (konec != ' ') {\n            konce.Push(konec);\n        } else if (konce.Count == 0 || konce.Pop() != znak) {\n            return false;\n        }\n    }\n    return konce.Count == 0;\n}\n",
+   "samples": [
+    [
+     "{([])}"
+    ],
+    [
+     "([)]"
+    ]
+   ]
+  },
+  {
+   "id": "m_pairs",
+   "title": {
+    "cs": "Dvojice se součtem",
+    "en": "Pairs with a sum"
+   },
+   "difficulty": 2,
+   "entry": "Dvojice",
+   "story": {
+    "cs": "Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají dohromady soucet. Stejné hodnoty se mohou opakovat.",
+    "en": "Count pairs of distinct indices i < j whose values add up to soucet, the target sum. Values may repeat."
+   },
+   "starter_code": "int Dvojice(int[] cisla, int soucet) {\n    return 0;\n}\n",
+   "solution": "int Dvojice(int[] cisla, int soucet) {\n    var cetnosti = new Dictionary<int, int>();\n    int pocet = 0;\n    foreach (int cislo in cisla) {\n        if (cetnosti.TryGetValue(soucet - cislo, out int doplnky)) pocet += doplnky;\n        cetnosti.TryGetValue(cislo, out int cetnost);\n        cetnosti[cislo] = cetnost + 1;\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      2,
+      2
+     ],
+     4
+    ],
+    [
+     [
+      -1,
+      2,
+      5
+     ],
+     4
+    ]
+   ]
+  },
+  {
+   "id": "m_islands",
+   "title": {
+    "cs": "Ostrovy",
+    "en": "Islands"
+   },
+   "difficulty": 2,
+   "entry": "Ostrovy",
+   "story": {
+    "cs": "Vrať počet ostrovů. Ostrov tvoří políčka '1', která spolu sousedí stranou, rohem to nestačí. Mapa je neprázdný obdélník.",
+    "en": "Return the number of islands. An island is made of '1' cells that share a side; touching at a corner is not enough. The grid is a nonempty rectangle."
+   },
+   "starter_code": "int Ostrovy(string[] mapa) {\n    return 0;\n}\n",
+   "solution": "int Ostrovy(string[] mapa) {\n    int sirka = mapa[0].Length;\n    var navstiveno = new HashSet<int>();\n    int pocet = 0;\n    for (int radek = 0; radek < mapa.Length; radek++) {\n        for (int sloupec = 0; sloupec < sirka; sloupec++) {\n            if (mapa[radek][sloupec] == '1' && !navstiveno.Contains(radek * sirka + sloupec)) {\n                Projdi(mapa, navstiveno, radek, sloupec, sirka);\n                pocet++;\n            }\n        }\n    }\n    return pocet;\n}\n\nvoid Projdi(string[] mapa, HashSet<int> navstiveno, int radek, int sloupec, int sirka) {\n    if (radek < 0 || radek >= mapa.Length || sloupec < 0 || sloupec >= sirka) return;\n    if (mapa[radek][sloupec] != '1' || !navstiveno.Add(radek * sirka + sloupec)) return;\n    Projdi(mapa, navstiveno, radek - 1, sloupec, sirka);\n    Projdi(mapa, navstiveno, radek + 1, sloupec, sirka);\n    Projdi(mapa, navstiveno, radek, sloupec - 1, sirka);\n    Projdi(mapa, navstiveno, radek, sloupec + 1, sirka);\n}\n",
+   "samples": [
+    [
+     [
+      "100",
+      "001",
+      "011"
+     ]
+    ],
+    [
+     [
+      "11",
+      "11"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_maze",
+   "title": {
+    "cs": "Nejkratší cesta bludištěm",
+    "en": "Shortest path through a maze"
+   },
+   "difficulty": 2,
+   "entry": "Cesta",
+   "story": {
+    "cs": "Vrať nejmenší počet kroků po '.' z levého horního do pravého dolního rohu. Chodit se dá jen nahoru, dolů, doleva a doprava. Když cesta neexistuje, vrať −1.",
+    "en": "Return the fewest steps on '.' from top left to bottom right. You may only move up, down, left and right. If no path exists, return −1."
+   },
+   "starter_code": "int Cesta(string[] mapa) {\n    return 0;\n}\n",
+   "solution": "int Cesta(string[] mapa) {\n    int sirka = mapa[0].Length;\n    int cil = mapa.Length * sirka - 1;\n    var fronta = new Queue<int>();\n    var vzdalenost = new Dictionary<int, int>();\n    fronta.Enqueue(0);\n    vzdalenost[0] = 0;\n    while (fronta.Count > 0) {\n        int klic = fronta.Dequeue();\n        if (klic == cil) return vzdalenost[klic];\n        int radek = klic / sirka;\n        int sloupec = klic % sirka;\n        int delka = vzdalenost[klic] + 1;\n        Pridej(mapa, fronta, vzdalenost, radek + 1, sloupec, delka);\n        Pridej(mapa, fronta, vzdalenost, radek - 1, sloupec, delka);\n        Pridej(mapa, fronta, vzdalenost, radek, sloupec + 1, delka);\n        Pridej(mapa, fronta, vzdalenost, radek, sloupec - 1, delka);\n    }\n    return -1;\n}\n\nvoid Pridej(string[] mapa, Queue<int> fronta, Dictionary<int, int> vzdalenost,\n            int radek, int sloupec, int delka) {\n    int sirka = mapa[0].Length;\n    if (radek < 0 || radek >= mapa.Length || sloupec < 0 || sloupec >= sirka) return;\n    int klic = radek * sirka + sloupec;\n    if (mapa[radek][sloupec] == '.' && !vzdalenost.ContainsKey(klic)) {\n        vzdalenost[klic] = delka;\n        fronta.Enqueue(klic);\n    }\n}\n",
+   "samples": [
+    [
+     [
+      "...",
+      ".#.",
+      "..."
+     ]
+    ],
+    [
+     [
+      ".#",
+      "#."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_knapsack",
+   "title": {
+    "cs": "Batoh dobrodruha",
+    "en": "The adventurer's knapsack"
+   },
+   "difficulty": 3,
+   "entry": "Batoh",
+   "story": {
+    "cs": "Vyber každý předmět nejvýš jednou. Vrať nejvyšší hodnotu, jejíž celková hmotnost nepřekročí kapacitu.",
+    "en": "Choose each item at most once. Return the greatest value whose total weight stays within capacity."
+   },
+   "starter_code": "int Batoh(int[] vahy, int[] hodnoty, int kapacita) {\n    return 0;\n}\n",
+   "solution": "int Batoh(int[] vahy, int[] hodnoty, int kapacita) {\n    var nejlepsi = new int[kapacita + 1];\n    for (int i = 0; i < vahy.Length; i++) {\n        for (int volno = kapacita; volno >= vahy[i]; volno--) {\n            nejlepsi[volno] = Math.Max(nejlepsi[volno], nejlepsi[volno - vahy[i]] + hodnoty[i]);\n        }\n    }\n    return nejlepsi[kapacita];\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      7
+     ],
+     3
+    ],
+    [
+     [
+      4
+     ],
+     [
+      9
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "id": "m_lis",
+   "title": {
+    "cs": "Nejdelší rostoucí podposloupnost",
+    "en": "Longest increasing subsequence"
+   },
+   "difficulty": 3,
+   "entry": "Podposloupnost",
+   "story": {
+    "cs": "Vrať délku nejdelší ostře rostoucí podposloupnosti. Hodnoty nemusejí sousedit. Prázdné pole má délku nula.",
+    "en": "Return the longest strictly increasing subsequence's length. Values need not be adjacent. An empty array gives zero."
+   },
+   "starter_code": "int Podposloupnost(int[] cisla) {\n    return 0;\n}\n",
+   "solution": "int Podposloupnost(int[] cisla) {\n    var delky = new int[cisla.Length];\n    int nejdelsi = 0;\n    for (int i = 0; i < cisla.Length; i++) {\n        delky[i] = 1;\n        for (int j = 0; j < i; j++) {\n            if (cisla[j] < cisla[i]) delky[i] = Math.Max(delky[i], delky[j] + 1);\n        }\n        nejdelsi = Math.Max(nejdelsi, delky[i]);\n    }\n    return nejdelsi;\n}\n",
+   "samples": [
+    [
+     [
+      3,
+      1,
+      7,
+      2,
+      9
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  }
+ ],
+ "hidden_tests": 4
+}

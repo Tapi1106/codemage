@@ -1,0 +1,241 @@
+{
+ "challenges": [
+  {
+   "id": "m_primes",
+   "title": {
+    "cs": "Prvočísla v intervalu",
+    "en": "Primes in a range"
+   },
+   "difficulty": 1,
+   "entry": "prvocisla",
+   "story": {
+    "cs": "Vrať, kolik prvočísel je od `a` do `b` včetně.",
+    "en": "Return how many primes there are from `a` through `b`, inclusive."
+   },
+   "starter_code": "int prvocisla(int a, int b) {\n    return 0;\n}\n",
+   "solution": "int prvocisla(int a, int b) {\n    int pocet = 0;\n    for (int n = Math.max(a, 2); n <= b; n++) {\n        boolean prvni = true;\n        for (int delitel = 2; delitel <= n / delitel; delitel++) {\n            if (n % delitel == 0) {\n                prvni = false;\n                break;\n            }\n        }\n        if (prvni) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     1,
+     10
+    ],
+    [
+     14,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "m_run",
+   "title": {
+    "cs": "Nejdelší rostoucí úsek",
+    "en": "Longest increasing run"
+   },
+   "difficulty": 1,
+   "entry": "usek",
+   "story": {
+    "cs": "Vrať délku nejdelšího souvislého ostře rostoucího úseku. Prázdné pole má délku 0.",
+    "en": "Return the length of the longest strictly increasing contiguous run. An empty array gives 0."
+   },
+   "starter_code": "int usek(int[] cisla) {\n    return 0;\n}\n",
+   "solution": "int usek(int[] cisla) {\n    int nejdelsi = 0;\n    int delka = 0;\n    for (int i = 0; i < cisla.length; i++) {\n        delka = i > 0 && cisla[i] > cisla[i - 1] ? delka + 1 : 1;\n        nejdelsi = Math.max(nejdelsi, delka);\n    }\n    return nejdelsi;\n}\n",
+   "samples": [
+    [
+     [
+      1,
+      2,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  },
+  {
+   "id": "m_brackets",
+   "title": {
+    "cs": "Závorky",
+    "en": "Brackets"
+   },
+   "difficulty": 1,
+   "entry": "zavorky",
+   "story": {
+    "cs": "Ověř, že jsou závorky (), [] a {} správně spárované a vnořené. Vstup obsahuje jen závorky.",
+    "en": "Validate pairing and nesting of (), [] and {}. Input only contains brackets."
+   },
+   "starter_code": "boolean zavorky(String text) {\n    return false;\n}\n",
+   "solution": "boolean zavorky(String text) {\n    ArrayDeque<Character> zasobnik = new ArrayDeque<>();\n    for (int i = 0; i < text.length(); i++) {\n        char znak = text.charAt(i);\n        switch (znak) {\n            case '(' -> zasobnik.push(')');\n            case '[' -> zasobnik.push(']');\n            case '{' -> zasobnik.push('}');\n            default -> {\n                if (zasobnik.isEmpty() || zasobnik.pop() != znak) {\n                    return false;\n                }\n            }\n        }\n    }\n    return zasobnik.isEmpty();\n}\n",
+   "samples": [
+    [
+     "{([])}"
+    ],
+    [
+     "([)]"
+    ]
+   ]
+  },
+  {
+   "id": "m_pairs",
+   "title": {
+    "cs": "Dvojice se součtem",
+    "en": "Pairs with a sum"
+   },
+   "difficulty": 2,
+   "entry": "dvojice",
+   "story": {
+    "cs": "Spočítej dvojice indexů i < j, jejichž hodnoty dají dohromady `soucet`.",
+    "en": "Count distinct pairs of indices i < j whose values sum to the target."
+   },
+   "starter_code": "int dvojice(int[] cisla, int soucet) {\n    return 0;\n}\n",
+   "solution": "int dvojice(int[] cisla, int soucet) {\n    Map<Integer, Integer> videne = new HashMap<>();\n    int pocet = 0;\n    for (int cislo : cisla) {\n        pocet += videne.getOrDefault(soucet - cislo, 0);\n        videne.merge(cislo, 1, Integer::sum);\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      2,
+      2
+     ],
+     4
+    ],
+    [
+     [
+      -1,
+      2,
+      5
+     ],
+     4
+    ]
+   ]
+  },
+  {
+   "id": "m_islands",
+   "title": {
+    "cs": "Ostrovy",
+    "en": "Islands"
+   },
+   "difficulty": 2,
+   "entry": "ostrovy",
+   "story": {
+    "cs": "Mapa je neprázdný obdélník ze znaků '0' a '1'. Spočítej ostrovy, tedy skupiny polí '1' spojených hranami.",
+    "en": "The grid is a nonempty rectangle of '0' and '1'. Count the islands, that is, groups of '1' cells joined by edges."
+   },
+   "starter_code": "int ostrovy(String[] mapa) {\n    return 0;\n}\n",
+   "solution": "int ostrovy(String[] mapa) {\n    int sirka = mapa[0].length();\n    boolean[] videne = new boolean[mapa.length * sirka];\n    int pocet = 0;\n    for (int radek = 0; radek < mapa.length; radek++) {\n        for (int sloupec = 0; sloupec < sirka; sloupec++) {\n            if (mapa[radek].charAt(sloupec) == '1' && !videne[radek * sirka + sloupec]) {\n                pocet++;\n                prohledej(mapa, videne, radek, sloupec, sirka);\n            }\n        }\n    }\n    return pocet;\n}\n\nvoid prohledej(String[] mapa, boolean[] videne, int radek, int sloupec, int sirka) {\n    if (radek < 0 || radek >= mapa.length || sloupec < 0 || sloupec >= sirka) {\n        return;\n    }\n    int pozice = radek * sirka + sloupec;\n    if (videne[pozice] || mapa[radek].charAt(sloupec) != '1') {\n        return;\n    }\n    videne[pozice] = true;\n    prohledej(mapa, videne, radek + 1, sloupec, sirka);\n    prohledej(mapa, videne, radek - 1, sloupec, sirka);\n    prohledej(mapa, videne, radek, sloupec + 1, sirka);\n    prohledej(mapa, videne, radek, sloupec - 1, sirka);\n}\n",
+   "samples": [
+    [
+     [
+      "100",
+      "001",
+      "011"
+     ]
+    ],
+    [
+     [
+      "11",
+      "11"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_maze",
+   "title": {
+    "cs": "Nejkratší cesta bludištěm",
+    "en": "Shortest path through a maze"
+   },
+   "difficulty": 2,
+   "entry": "cesta",
+   "story": {
+    "cs": "Mapa je obdélník, kde '.' je volné pole a '#' zeď. Vrať, kolik kroků má nejkratší cesta z levého horního do pravého dolního rohu, když se chodí jen nahoru, dolů, doleva a doprava. Když cesta neexistuje, vrať -1.",
+    "en": "The grid is a rectangle where '.' is open ground and '#' a wall. Return the number of steps of the shortest path from top left to bottom right, moving only up, down, left and right. Return -1 when no path exists."
+   },
+   "starter_code": "int cesta(String[] mapa) {\n    return 0;\n}\n",
+   "solution": "int cesta(String[] mapa) {\n    int sirka = mapa[0].length();\n    int cil = mapa.length * sirka - 1;\n    int[] vzdalenost = new int[cil + 1];\n    for (int i = 0; i < vzdalenost.length; i++) {\n        vzdalenost[i] = -1;\n    }\n    ArrayDeque<Integer> fronta = new ArrayDeque<>();\n    pridej(mapa, sirka, fronta, vzdalenost, 0, 0, 0);\n    while (!fronta.isEmpty()) {\n        int pozice = fronta.removeFirst();\n        if (pozice == cil) {\n            return vzdalenost[pozice];\n        }\n        int radek = pozice / sirka;\n        int sloupec = pozice % sirka;\n        int kroky = vzdalenost[pozice] + 1;\n        pridej(mapa, sirka, fronta, vzdalenost, radek + 1, sloupec, kroky);\n        pridej(mapa, sirka, fronta, vzdalenost, radek - 1, sloupec, kroky);\n        pridej(mapa, sirka, fronta, vzdalenost, radek, sloupec + 1, kroky);\n        pridej(mapa, sirka, fronta, vzdalenost, radek, sloupec - 1, kroky);\n    }\n    return -1;\n}\n\nvoid pridej(String[] mapa, int sirka, ArrayDeque<Integer> fronta, int[] vzdalenost,\n            int radek, int sloupec, int kroky) {\n    if (radek < 0 || radek >= mapa.length || sloupec < 0 || sloupec >= sirka) {\n        return;\n    }\n    int pozice = radek * sirka + sloupec;\n    if (vzdalenost[pozice] < 0 && mapa[radek].charAt(sloupec) == '.') {\n        vzdalenost[pozice] = kroky;\n        fronta.add(pozice);\n    }\n}\n",
+   "samples": [
+    [
+     [
+      "...",
+      ".#.",
+      "..."
+     ]
+    ],
+    [
+     [
+      ".#",
+      "#."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_knapsack",
+   "title": {
+    "cs": "Batoh dobrodruha",
+    "en": "The adventurer's knapsack"
+   },
+   "difficulty": 3,
+   "entry": "batoh",
+   "story": {
+    "cs": "Každý předmět má váhu a hodnotu a vzít ho můžeš nejvýš jednou. Vrať nejvyšší celkovou hodnotu, jejíž váha nepřekročí kapacitu.",
+    "en": "Each item has a weight and a value and can be taken at most once. Return the greatest total value whose weight fits the capacity."
+   },
+   "starter_code": "int batoh(int[] vahy, int[] hodnoty, int kapacita) {\n    return 0;\n}\n",
+   "solution": "int batoh(int[] vahy, int[] hodnoty, int kapacita) {\n    int[] nejlepsi = new int[kapacita + 1];\n    for (int i = 0; i < vahy.length; i++) {\n        for (int zbyva = kapacita; zbyva >= vahy[i]; zbyva--) {\n            int sPredmetem = nejlepsi[zbyva - vahy[i]] + hodnoty[i];\n            nejlepsi[zbyva] = Math.max(nejlepsi[zbyva], sPredmetem);\n        }\n    }\n    return nejlepsi[kapacita];\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      7
+     ],
+     3
+    ],
+    [
+     [
+      4
+     ],
+     [
+      9
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "id": "m_lis",
+   "title": {
+    "cs": "Nejdelší rostoucí podposloupnost",
+    "en": "Longest increasing subsequence"
+   },
+   "difficulty": 3,
+   "entry": "podposloupnost",
+   "story": {
+    "cs": "Vrať délku nejdelší ostře rostoucí podposloupnosti. Hodnoty nemusejí sousedit.",
+    "en": "Return the length of the longest strictly increasing subsequence. Values need not be adjacent."
+   },
+   "starter_code": "int podposloupnost(int[] cisla) {\n    return 0;\n}\n",
+   "solution": "int podposloupnost(int[] cisla) {\n    int[] delky = new int[cisla.length];\n    int nejlepsi = 0;\n    for (int i = 0; i < cisla.length; i++) {\n        delky[i] = 1;\n        for (int j = 0; j < i; j++) {\n            if (cisla[j] < cisla[i]) {\n                delky[i] = Math.max(delky[i], delky[j] + 1);\n            }\n        }\n        nejlepsi = Math.max(nejlepsi, delky[i]);\n    }\n    return nejlepsi;\n}\n",
+   "samples": [
+    [
+     [
+      3,
+      1,
+      7,
+      2,
+      9
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  }
+ ],
+ "hidden_tests": 4
+}

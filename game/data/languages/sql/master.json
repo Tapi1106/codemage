@@ -1,0 +1,269 @@
+{
+ "challenges": [
+  {
+   "id": "m_primes",
+   "title": {
+    "cs": "Prvočísla v intervalu",
+    "en": "Primes in a range"
+   },
+   "difficulty": 1,
+   "entry": "prvocisla",
+   "story": {
+    "cs": "Tabulka vstup má sloupce a a b. Vypiš jedno číslo, počet prvočísel od a do b včetně obou mezí.",
+    "en": "The table vstup has the columns a and b. Print one number, the count of primes from a through b inclusive."
+   },
+   "starter_code": "-- vstup.a, vstup.b\nSELECT 0;\n",
+   "solution": "WITH RECURSIVE cisla(x) AS (\n    SELECT a FROM vstup\n    UNION ALL\n    SELECT x + 1 FROM cisla, vstup WHERE x < b\n),\ndelitele(k) AS (\n    SELECT 2\n    UNION ALL\n    SELECT k + 1 FROM delitele, vstup WHERE (k + 1) * (k + 1) <= b\n)\nSELECT COUNT(*)\nFROM cisla\nWHERE x >= 2\n  AND NOT EXISTS (SELECT 1 FROM delitele WHERE k * k <= x AND x % k = 0);\n",
+   "samples": [
+    [
+     1,
+     10
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "inputs": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "m_run",
+   "title": {
+    "cs": "Nejdelší rostoucí úsek",
+    "en": "Longest increasing run"
+   },
+   "difficulty": 1,
+   "entry": "usek",
+   "story": {
+    "cs": "Tabulka cisla má sloupce poradi a hodnota. Vypiš délku nejdelšího souvislého úseku, kde je každé číslo ostře větší než předchozí. Prázdná tabulka dá 0.",
+    "en": "The table cisla has the columns poradi (position) and hodnota (value). Print the length of the longest contiguous run where every number is strictly greater than the previous. An empty table gives 0."
+   },
+   "starter_code": "-- tabulka cisla (poradi, hodnota)\nSELECT 0;\n",
+   "solution": "WITH zacatky AS (\n    SELECT poradi,\n           CASE WHEN hodnota > LAG(hodnota) OVER (ORDER BY poradi) THEN 0 ELSE 1 END AS novy\n    FROM cisla\n),\nuseky AS (\n    SELECT SUM(novy) OVER (ORDER BY poradi) AS usek FROM zacatky\n)\nSELECT COALESCE(MAX(delka), 0)\nFROM (SELECT COUNT(*) AS delka FROM useky GROUP BY usek);\n",
+   "samples": [
+    [
+     [
+      1,
+      2,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     []
+    ]
+   ],
+   "inputs": [
+    "cisla"
+   ]
+  },
+  {
+   "id": "m_brackets",
+   "title": {
+    "cs": "Závorky",
+    "en": "Brackets"
+   },
+   "difficulty": 1,
+   "entry": "zavorky",
+   "story": {
+    "cs": "Sloupec text v tabulce vstup obsahuje jen závorky (), [] a {}. Vypiš 1, když jsou správně spárované a vnořené, jinak 0.",
+    "en": "The column text in the table vstup holds only the brackets (), [] and {}. Print 1 when they are properly paired and nested, otherwise 0."
+   },
+   "starter_code": "-- vstup.text\nSELECT 0;\n",
+   "solution": "WITH RECURSIVE zbytek(s) AS (\n    SELECT text FROM vstup\n    UNION ALL\n    SELECT REPLACE(REPLACE(REPLACE(s, '()', ''), '[]', ''), '{}', '')\n    FROM zbytek\n    WHERE s <> REPLACE(REPLACE(REPLACE(s, '()', ''), '[]', ''), '{}', '')\n)\nSELECT EXISTS (SELECT 1 FROM zbytek WHERE s = '');\n",
+   "samples": [
+    [
+     "{([])}"
+    ],
+    [
+     "([)]"
+    ]
+   ],
+   "inputs": [
+    "text"
+   ]
+  },
+  {
+   "id": "m_pairs",
+   "title": {
+    "cs": "Dvojice se součtem",
+    "en": "Pairs with a sum"
+   },
+   "difficulty": 2,
+   "entry": "dvojice",
+   "story": {
+    "cs": "Tabulka cisla má sloupce poradi a hodnota a sloupec soucet v tabulce vstup udává cílový součet. Vypiš, u kolika dvojic různých řádků dávají hodnoty v součtu právě tolik. Každou dvojici počítej jen jednou.",
+    "en": "The table cisla has the columns poradi and hodnota, the column soucet in the table vstup holds the target. Print how many pairs of different rows (each counted once) have values adding up to soucet."
+   },
+   "starter_code": "-- tabulka cisla (poradi, hodnota), vstup.soucet\nSELECT 0;\n",
+   "solution": "SELECT COUNT(*)\nFROM cisla AS a\nJOIN cisla AS b ON a.poradi < b.poradi\nCROSS JOIN vstup\nWHERE a.hodnota + b.hodnota = soucet;\n",
+   "samples": [
+    [
+     [
+      2,
+      2,
+      2
+     ],
+     4
+    ],
+    [
+     [
+      -1,
+      2,
+      5
+     ],
+     4
+    ]
+   ],
+   "inputs": [
+    "cisla",
+    "soucet"
+   ]
+  },
+  {
+   "id": "m_islands",
+   "title": {
+    "cs": "Ostrovy",
+    "en": "Islands"
+   },
+   "difficulty": 2,
+   "entry": "ostrovy",
+   "story": {
+    "cs": "Tabulka mapa má sloupce poradi a hodnota, každá hodnota je řádek mapy ze znaků 1 (země) a 0 (voda). Vypiš počet ostrovů, tedy skupin jedniček spojených stranami.",
+    "en": "The table mapa has the columns poradi and hodnota, each value is a map row of the characters 1 (land) and 0 (water). Print the number of islands, groups of ones connected by edges."
+   },
+   "starter_code": "-- tabulka mapa (poradi, hodnota)\nSELECT 0;\n",
+   "solution": "WITH RECURSIVE pozice(p) AS (\n    SELECT 1\n    UNION ALL\n    SELECT p + 1 FROM pozice WHERE p < (SELECT MAX(LENGTH(hodnota)) FROM mapa)\n),\ntvar(w) AS (\n    SELECT MAX(LENGTH(hodnota)) FROM mapa\n),\nmaska(volno, leva, prava) AS (\n    SELECT COALESCE(SUM(CASE WHEN SUBSTR(m.hodnota, p.p, 1) = '1' THEN 1 << ((m.poradi - 1) * w + p.p - 1) END), 0),\n           SUM(CASE WHEN p.p = 1 THEN 1 << ((m.poradi - 1) * w) END),\n           SUM(CASE WHEN p.p = w THEN 1 << (m.poradi * w - 1) END)\n    FROM mapa AS m\n    CROSS JOIN tvar\n    JOIN pozice AS p ON p.p <= w\n),\nplnit(zbyva, ostrov, pocet) AS (\n    SELECT volno, 0, 0 FROM maska\n    UNION ALL\n    SELECT CASE WHEN ((ostrov | (ostrov << w) | (ostrov >> w) | ((ostrov & ~prava) << 1) | ((ostrov & ~leva) >> 1)) & zbyva) = ostrov THEN zbyva - ostrov ELSE zbyva END,\n           CASE WHEN ostrov = 0 THEN zbyva & -zbyva\n                WHEN ((ostrov | (ostrov << w) | (ostrov >> w) | ((ostrov & ~prava) << 1) | ((ostrov & ~leva) >> 1)) & zbyva) = ostrov THEN 0\n                ELSE ((ostrov | (ostrov << w) | (ostrov >> w) | ((ostrov & ~prava) << 1) | ((ostrov & ~leva) >> 1)) & zbyva) END,\n           pocet + (ostrov = 0)\n    FROM plnit\n    CROSS JOIN maska\n    CROSS JOIN tvar\n    WHERE zbyva <> 0\n)\nSELECT MAX(pocet) FROM plnit;\n",
+   "samples": [
+    [
+     [
+      "100",
+      "001",
+      "011"
+     ]
+    ],
+    [
+     [
+      "11",
+      "11"
+     ]
+    ]
+   ],
+   "inputs": [
+    "mapa"
+   ]
+  },
+  {
+   "id": "m_maze",
+   "title": {
+    "cs": "Nejkratší cesta bludištěm",
+    "en": "Shortest path through a maze"
+   },
+   "difficulty": 2,
+   "entry": "cesta",
+   "story": {
+    "cs": "Tabulka mapa má sloupce poradi a hodnota, každá hodnota je řádek ze znaků . (volno) a # (zeď). Chodí se nahoru, dolů, doleva a doprava. Vypiš nejmenší počet kroků z levého horního do pravého dolního rohu, nebo -1, když cesta není.",
+    "en": "The table mapa has the columns poradi and hodnota, each value is a row of the characters . (free) and # (wall). You move up, down, left and right. Print the minimum number of steps from the top left to the bottom right corner, or -1 when there is no path."
+   },
+   "starter_code": "-- tabulka mapa (poradi, hodnota)\nSELECT 0;\n",
+   "solution": "WITH RECURSIVE pozice(p) AS (\n    SELECT 1\n    UNION ALL\n    SELECT p + 1 FROM pozice WHERE p < (SELECT MAX(LENGTH(hodnota)) FROM mapa)\n),\ntvar(w) AS (\n    SELECT MAX(LENGTH(hodnota)) FROM mapa\n),\nmaska(volno, leva, prava) AS (\n    SELECT COALESCE(SUM(CASE WHEN SUBSTR(m.hodnota, p.p, 1) = '.' THEN 1 << ((m.poradi - 1) * w + p.p - 1) END), 0),\n           SUM(CASE WHEN p.p = 1 THEN 1 << ((m.poradi - 1) * w) END),\n           SUM(CASE WHEN p.p = w THEN 1 << (m.poradi * w - 1) END)\n    FROM mapa AS m\n    CROSS JOIN tvar\n    JOIN pozice AS p ON p.p <= w\n),\nvlna(videno, kroky) AS (\n    SELECT 1, 0\n    UNION ALL\n    SELECT (videno | (videno << w) | (videno >> w) | ((videno & ~prava) << 1) | ((videno & ~leva) >> 1)) & volno, kroky + 1\n    FROM vlna\n    CROSS JOIN maska\n    CROSS JOIN tvar\n    WHERE ((videno | (videno << w) | (videno >> w) | ((videno & ~prava) << 1) | ((videno & ~leva) >> 1)) & volno) <> videno\n)\nSELECT COALESCE(MIN(kroky), -1)\nFROM vlna\nCROSS JOIN tvar\nWHERE videno & (1 << (w * (SELECT MAX(poradi) FROM mapa) - 1)) <> 0;\n",
+   "samples": [
+    [
+     [
+      "...",
+      ".#.",
+      "..."
+     ]
+    ],
+    [
+     [
+      ".#",
+      "#."
+     ]
+    ]
+   ],
+   "inputs": [
+    "mapa"
+   ]
+  },
+  {
+   "id": "m_knapsack",
+   "title": {
+    "cs": "Batoh dobrodruha",
+    "en": "The adventurer's knapsack"
+   },
+   "difficulty": 3,
+   "entry": "batoh",
+   "story": {
+    "cs": "Tabulky vahy a hodnoty mají sloupce poradi a hodnota a stejné poradi patří ke stejnému předmětu. Sloupec kapacita v tabulce vstup je nosnost. Každý předmět vezmeš nejvýš jednou. Vypiš nejvyšší možnou cenu.",
+    "en": "The tables vahy (weights) and hodnoty (values) have the columns poradi and hodnota, and the same poradi belongs to the same item. The column kapacita in the table vstup is the capacity. Take each item at most once. Print the highest possible value."
+   },
+   "starter_code": "-- tabulka vahy (poradi, hodnota), tabulka hodnoty (poradi, hodnota), vstup.kapacita\nSELECT 0;\n",
+   "solution": "WITH RECURSIVE volby(i, vaha, cena) AS (\n    SELECT 0, 0, 0\n    UNION\n    SELECT v.i + 1, v.vaha + w.hodnota * t.x, v.cena + c.hodnota * t.x\n    FROM volby AS v\n    JOIN vahy AS w ON w.poradi = v.i + 1\n    JOIN hodnoty AS c ON c.poradi = w.poradi\n    CROSS JOIN (SELECT 0 AS x UNION ALL SELECT 1) AS t\n    CROSS JOIN vstup\n    WHERE v.vaha + w.hodnota * t.x <= vstup.kapacita\n)\nSELECT MAX(cena) FROM volby;\n",
+   "samples": [
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      7
+     ],
+     3
+    ],
+    [
+     [
+      4
+     ],
+     [
+      9
+     ],
+     2
+    ]
+   ],
+   "inputs": [
+    "vahy",
+    "hodnoty",
+    "kapacita"
+   ]
+  },
+  {
+   "id": "m_lis",
+   "title": {
+    "cs": "Nejdelší rostoucí podposloupnost",
+    "en": "Longest increasing subsequence"
+   },
+   "difficulty": 3,
+   "entry": "podposloupnost",
+   "story": {
+    "cs": "Tabulka cisla má sloupce poradi a hodnota. Vypiš délku nejdelší ostře rostoucí podposloupnosti, prvky nemusejí ležet vedle sebe. Prázdná tabulka dá 0.",
+    "en": "The table cisla has the columns poradi and hodnota. Print the length of the longest strictly increasing subsequence, the elements need not be adjacent. An empty table gives 0."
+   },
+   "starter_code": "-- tabulka cisla (poradi, hodnota)\nSELECT 0;\n",
+   "solution": "WITH RECURSIVE rada(poradi, hodnota, delka) AS (\n    SELECT poradi, hodnota, 1 FROM cisla\n    UNION\n    SELECT c.poradi, c.hodnota, r.delka + 1\n    FROM rada AS r\n    JOIN cisla AS c ON c.poradi > r.poradi AND c.hodnota > r.hodnota\n)\nSELECT COALESCE(MAX(delka), 0) FROM rada;\n",
+   "samples": [
+    [
+     [
+      3,
+      1,
+      7,
+      2,
+      9
+     ]
+    ],
+    [
+     []
+    ]
+   ],
+   "inputs": [
+    "cisla"
+   ]
+  }
+ ],
+ "hidden_tests": 4
+}

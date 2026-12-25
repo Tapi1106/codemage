@@ -1,0 +1,56 @@
+{
+ "uderu": {
+  "code_language": "java",
+  "template": "int uderu(int hodina) {\n    int pocet = 0;\n    while (pocet <= hodina) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "solution": "int uderu(int hodina) {\n    int pocet = 0;\n    while (pocet < hodina) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "story": {
+   "cs": "Trhovci poznají hodinu podle počtu úderů zvonu, ale ten vždy odbije o jeden navíc. Oprav podmínku, aby po `hodina` úderech utichl. V nula hodin neudeří ani jednou.",
+   "en": "The traders tell the hour by counting the bell, but it always strikes once too many. Fix the condition so it falls silent after `hodina` strikes. At hour zero it stays silent."
+  }
+ },
+ "prkna": {
+  "code_language": "java",
+  "template": "int prkna(int delka) {\n    int polozeno = 0;\n    for (int i = 1; i < delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "solution": "int prkna(int delka) {\n    int polozeno = 0;\n    for (int i = 1; i <= delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "story": {
+   "cs": "Prkna se na most kladou po jednom od první pozice, ale na posledním místě zůstává díra. Vrať celkový počet položených prken. Musí odpovídat délce mostu, a to i pro nulovou délku.",
+   "en": "Boards are laid on the bridge one by one from position one, but a gap is left at the last position. Return the number of boards laid. It must equal the bridge length, including zero."
+  }
+ },
+ "utocit": {
+  "code_language": "java",
+  "template": "boolean utocit(boolean pritel, int hp) {\n    return pritel && hp > 0;\n}\n",
+  "solution": "boolean utocit(boolean pritel, int hp) {\n    return !pritel && hp > 0;\n}\n",
+  "story": {
+   "cs": "Strážný golem si popletl, co znamená značka přítele. Útočit smí jen na nepřítele s více než 0 HP. Vrať `false` pro přítele i pro nepřítele bez HP.",
+   "en": "The guard golem has reversed the meaning of its friend mark. It may attack only a foe with more than 0 HP. Return `false` for a friend or a foe with no HP."
+  }
+ },
+ "kroky": {
+  "code_language": "java",
+  "template": "int kroky() {\n    int vychozi = 3;\n    return vychozi;\n}\n",
+  "solution": "int kroky() {\n    int vychozi = 10;\n    return vychozi;\n}\n",
+  "story": {
+   "cs": "Ada měří zkušební příkop. Golem se přes něj dostane přesně deseti kroky. Uprav počáteční hodnotu, aby metoda vracela 10.",
+   "en": "Ada measures the practice ditch. The golem crosses it in exactly ten steps. Change the initial value so the method returns 10."
+  }
+ },
+ "stit": {
+  "code_language": "java",
+  "template": "boolean stit(int hp) {\n    if (hp < 0) { return true; }\n    return false;\n}\n",
+  "solution": "boolean stit(int hp) {\n    if (hp < 30) { return true; }\n    return false;\n}\n",
+  "story": {
+   "cs": "Ada viděla, že se golem ani při 29 HP nekryl. Uprav hranici, aby zvedl štít pod 30 HP. Od 30 HP výš má dál střílet, tedy vrátit `false`.",
+   "en": "Ada saw the golem fail to shield at 29 HP. Set the threshold so it raises the shield below 30 HP. At 30 HP or more it keeps shooting, returning `false`."
+  }
+ },
+ "reaguj": {
+  "code_language": "java",
+  "template": "int reaguj(int hp, int mana) {\n    // Zkontroluj manu a teprve potom HP.\n    return 0;\n}\n",
+  "solution": "int reaguj(int hp, int mana) {\n    if (mana < 6) { return 0; }\n    if (hp < 30) { return 1; }\n    return 2;\n}\n",
+  "story": {
+   "cs": "Ada sepsala rozkazy pro golema. Má-li méně než 6 many, vrátí 0 a čeká. Jinak při méně než 30 HP vrátí 1 a kryje se. Od 30 HP vrátí 2 a střílí.",
+   "en": "Ada wrote orders for the golem. Below 6 mana it returns 0 and waits. Otherwise, below 30 HP it returns 1 and shields. At 30 HP or more it returns 2 and shoots."
+  }
+ }
+}

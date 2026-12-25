@@ -1,0 +1,56 @@
+{
+ "uderu": {
+  "code_language": "csharp",
+  "template": "int Uderu(int hodina)\n{\n    int pocet = 0;\n    while (true)\n    {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "solution": "int Uderu(int hodina)\n{\n    int pocet = 0;\n    while (pocet < hodina)\n    {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "story": {
+   "cs": "Zvon na tržišti bije bez konce. Oprav podmínku cyklu while, ať udeří právě tolikrát, kolik je hodin, a vrátí počet úderů.",
+   "en": "The market bell rings without end. Fix the while condition so it strikes exactly as many times as the hour and returns the number of strikes."
+  }
+ },
+ "prkna": {
+  "code_language": "csharp",
+  "template": "int Prkna(int delka)\n{\n    int polozeno = 0;\n    for (int i = 1; i < delka; i++)\n    {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "solution": "int Prkna(int delka)\n{\n    int polozeno = 0;\n    for (int i = 1; i <= delka; i++)\n    {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "story": {
+   "cs": "Kouzelný most pokládá prkna cyklem for, ale poslední pořád chybí. Funkce má vrátit tolik prken, kolik je délka.",
+   "en": "The magic bridge lays planks with a for loop, but the last one is always missing. The function should return as many planks as the length."
+  }
+ },
+ "utocit": {
+  "code_language": "csharp",
+  "template": "bool Utocit(bool pritel, int hp)\n{\n    return pritel;\n}\n",
+  "solution": "bool Utocit(bool pritel, int hp)\n{\n    return !pritel && hp > 0;\n}\n",
+  "story": {
+   "cs": "Golem si plete přátele s nepřáteli. Ať útočí jen na cíl, který není přítel a má hp větší než nula.",
+   "en": "The golem mixes up friends and foes. It should attack only a target that is not a friend and has hp above zero."
+  }
+ },
+ "kroky": {
+  "code_language": "csharp",
+  "template": "int Kroky()\n{\n    return 3;\n}\n",
+  "solution": "int Kroky()\n{\n    return 10;\n}\n",
+  "story": {
+   "cs": "Adin golem má ujít 10 kroků, ale ujde jen tři. Oprav číslo, které metoda vrací.",
+   "en": "Ada's golem should take 10 steps but only takes three. Fix the number the method returns."
+  }
+ },
+ "stit": {
+  "code_language": "csharp",
+  "template": "bool Stit(int hp)\n{\n    if (hp < 0)\n    {\n        return true;\n    }\n    return false;\n}\n",
+  "solution": "bool Stit(int hp)\n{\n    if (hp < 30)\n    {\n        return true;\n    }\n    return false;\n}\n",
+  "story": {
+   "cs": "Při méně než 30 HP má golem zvednout štít, jinak střílí. Oprav hranici v podmínce.",
+   "en": "Below 30 HP the golem must raise its shield, otherwise it shoots. Fix the limit in the condition."
+  }
+ },
+ "reaguj": {
+  "code_language": "csharp",
+  "template": "int Reaguj(int hp, int mana)\n{\n    // sem napiš pravidla golema\n    return 0;\n}\n",
+  "solution": "int Reaguj(int hp, int mana)\n{\n    if (mana < 6)\n    {\n        return 0;\n    }\n    if (hp < 30)\n    {\n        return 1;\n    }\n    return 2;\n}\n",
+  "story": {
+   "cs": "Napiš metodu Reaguj. Když má golem méně než 6 many, čeká a metoda vrátí 0. Jinak se při HP pod 30 kryje (vrať 1) a od 30 HP střílí (vrať 2).",
+   "en": "Write the Reaguj method. With less than 6 mana the golem waits and returns 0. Otherwise it shields below 30 HP (return 1) and shoots from 30 HP up (return 2)."
+  }
+ }
+}

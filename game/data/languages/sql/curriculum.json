@@ -1,0 +1,5529 @@
+{
+ "lessons": {
+  "variables": {
+   "title": {
+    "cs": "SELECT a sloupce",
+    "en": "SELECT and columns"
+   },
+   "text": {
+    "cs": "SELECT vypíše to, co za ním stojí, a FROM říká, ze které tabulky. Se sloupci se počítá jako s čísly a AS dá výsledku jméno. Dotaz se provede pro každý řádek tabulky.",
+    "en": "SELECT prints whatever follows it and FROM says which table. You calculate with columns just like with numbers, and AS names the result. The query runs for every row of the table."
+   },
+   "tip": {
+    "cs": "SELECT vypíše to, co za ním stojí, a FROM říká, ze které tabulky. Se sloupci se počítá jako s čísly a AS dá výsledku jméno. Dotaz se provede pro každý řádek tabulky.",
+    "en": "SELECT prints whatever follows it and FROM says which table. You calculate with columns just like with numbers, and AS names the result. The query runs for every row of the table."
+   },
+   "mistake": {
+    "cs": "Jméno sloupce se píše bez apostrofů. V apostrofech je to hotový text.",
+    "en": "A column name is written without apostrophes. Inside apostrophes it is a finished text."
+   },
+   "example": {
+    "code": "SELECT {v} * 3 + 1 AS vysledek;\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "13",
+     "12",
+     "15"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Násobí se dřív než sčítá, proto 4 * 3 + 1 je 13.",
+     "en": "Multiplication goes first, so 4 * 3 + 1 is 13."
+    }
+   }
+  },
+  "integer_division": {
+   "title": {
+    "cs": "Dělení celých čísel",
+    "en": "Dividing whole numbers"
+   },
+   "text": {
+    "cs": "Když jsou obě čísla celá, SQL zahodí desetinnou část: 7 / 2 je 3. Chceš-li desetiny, aspoň jedno číslo udělej desetinné, třeba 7 / 2.0.",
+    "en": "When both numbers are whole, SQL drops the fraction: 7 / 2 is 3. If you want decimals, make at least one number a decimal, such as 7 / 2.0."
+   },
+   "tip": {
+    "cs": "Když jsou obě čísla celá, SQL zahodí desetinnou část: 7 / 2 je 3. Chceš-li desetiny, aspoň jedno číslo udělej desetinné, třeba 7 / 2.0.",
+    "en": "When both numbers are whole, SQL drops the fraction: 7 / 2 is 3. If you want decimals, make at least one number a decimal, such as 7 / 2.0."
+   },
+   "mistake": {
+    "cs": "Očekávat půlky tam, kde dělíš dvě celá čísla.",
+    "en": "Expecting halves where you divide two whole numbers."
+   },
+   "example": {
+    "code": "SELECT {v} / 4;\n",
+    "entry": "main",
+    "start": 11,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 11?",
+     "en": "What does the example print for 11?"
+    },
+    "options": [
+     "2",
+     "2.75",
+     "3"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "11 děleno 4 je 2 a zbytek se zahodí.",
+     "en": "11 divided by 4 is 2 and the rest is dropped."
+    }
+   }
+  },
+  "modulo": {
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "The remainder"
+   },
+   "text": {
+    "cs": "Znak % dá zbytek po dělení: 17 % 5 je 2. Sudé číslo poznáš podle zbytku 0 po dělení dvěma a poslední číslici čísla dá n % 10.",
+    "en": "The % sign gives the remainder: 17 % 5 is 2. An even number has remainder 0 after dividing by two and n % 10 gives the last digit of a number."
+   },
+   "tip": {
+    "cs": "Znak % dá zbytek po dělení: 17 % 5 je 2. Sudé číslo poznáš podle zbytku 0 po dělení dvěma a poslední číslici čísla dá n % 10.",
+    "en": "The % sign gives the remainder: 17 % 5 is 2. An even number has remainder 0 after dividing by two and n % 10 gives the last digit of a number."
+   },
+   "mistake": {
+    "cs": "Záměna zbytku za podíl: 17 / 5 je 3, 17 % 5 je 2.",
+    "en": "Mixing up the remainder and the quotient: 17 / 5 is 3, 17 % 5 is 2."
+   },
+   "example": {
+    "code": "SELECT {v} % 6;\n",
+    "entry": "main",
+    "start": 20,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 20?",
+     "en": "What does the example print for 20?"
+    },
+    "options": [
+     "3",
+     "2",
+     "14"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Do dvaceti se vejdou tři šestky a zbudou 2.",
+     "en": "Three sixes fit into twenty and 2 remain."
+    }
+   }
+  },
+  "conditions": {
+   "title": {
+    "cs": "Výběr řádků: WHERE",
+    "en": "Picking rows: WHERE"
+   },
+   "text": {
+    "cs": "WHERE pustí jen řádky, pro které podmínka platí. Porovnává se přes =, <>, <, <=, > a >=. Podmínka patří za FROM.",
+    "en": "WHERE lets through only rows for which the condition holds. You compare with =, <>, <, <=, > and >=. The condition goes after FROM."
+   },
+   "tip": {
+    "cs": "WHERE pustí jen řádky, pro které podmínka platí. Porovnává se přes =, <>, <, <=, > a >=. Podmínka patří za FROM.",
+    "en": "WHERE lets through only rows for which the condition holds. You compare with =, <>, <, <=, > and >=. The condition goes after FROM."
+   },
+   "mistake": {
+    "cs": "Podmínka s NULL: porovnání = NULL nikdy neplatí.",
+    "en": "A condition with NULL: comparing = NULL never holds."
+   },
+   "example": {
+    "code": "SELECT COUNT(*) FROM (SELECT 3 AS x UNION ALL SELECT 8 UNION ALL SELECT 12) WHERE x > {v};\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "3",
+     "2",
+     "1"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Nad 5 jsou dvě čísla, 8 a 12, a COUNT(*) spočítá, kolik řádků prošlo.",
+     "en": "Two numbers are above 5, 8 and 12, and COUNT(*) counts the rows that passed."
+    }
+   }
+  },
+  "short_circuit": {
+   "title": {
+    "cs": "Spojování podmínek",
+    "en": "Combining conditions"
+   },
+   "text": {
+    "cs": "AND vyžaduje obě podmínky, u OR stačí jedna z nich a NOT podmínku obrací. BETWEEN a AND b zahrnuje obě meze, IN (…) znamená jedna z hodnot a LIKE porovnává vzor, kde % je cokoli.",
+    "en": "AND needs both conditions, OR needs one and NOT flips. BETWEEN a AND b includes both limits, IN (…) means one of the values and LIKE matches a pattern where % is anything."
+   },
+   "tip": {
+    "cs": "AND vyžaduje obě podmínky, u OR stačí jedna z nich a NOT podmínku obrací. BETWEEN a AND b zahrnuje obě meze, IN (…) znamená jedna z hodnot a LIKE porovnává vzor, kde % je cokoli.",
+    "en": "AND needs both conditions, OR needs one and NOT flips. BETWEEN a AND b includes both limits, IN (…) means one of the values and LIKE matches a pattern where % is anything."
+   },
+   "mistake": {
+    "cs": "AND má přednost před OR. Složenou podmínku dej do závorek.",
+    "en": "AND binds tighter than OR. Put a combined condition in brackets."
+   },
+   "example": {
+    "code": "SELECT {v} BETWEEN 3 AND 7;\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "0",
+     "1",
+     "7"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Meze patří dovnitř a pravdivá podmínka je 1.",
+     "en": "Limits are included and a true condition is 1."
+    }
+   }
+  },
+  "loops": {
+   "title": {
+    "cs": "Řazení a omezení",
+    "en": "Sorting and limiting"
+   },
+   "text": {
+    "cs": "ORDER BY řadí řádky vzestupně, DESC sestupně. LIMIT pustí jen prvních pár a OFFSET nějaké přeskočí. Bez ORDER BY není pořadí zaručené.",
+    "en": "ORDER BY sorts rows ascending, DESC descending. LIMIT lets through only the first few and OFFSET skips some. Without ORDER BY the order is not guaranteed."
+   },
+   "tip": {
+    "cs": "ORDER BY řadí řádky vzestupně, DESC sestupně. LIMIT pustí jen prvních pár a OFFSET nějaké přeskočí. Bez ORDER BY není pořadí zaručené.",
+    "en": "ORDER BY sorts rows ascending, DESC descending. LIMIT lets through only the first few and OFFSET skips some. Without ORDER BY the order is not guaranteed."
+   },
+   "mistake": {
+    "cs": "Spoléhat na pořadí bez ORDER BY.",
+    "en": "Relying on the order without ORDER BY."
+   },
+   "example": {
+    "code": "SELECT x FROM (SELECT 4 AS x UNION ALL SELECT 9 UNION ALL SELECT 2) ORDER BY x DESC LIMIT 1 OFFSET {v};\n",
+    "entry": "main",
+    "start": 1,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 1?",
+     "en": "What does the example print for 1?"
+    },
+    "options": [
+     "9",
+     "4",
+     "2"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Od nejvyššího je to 9, 4, 2. Jedno přeskočení nechá 4.",
+     "en": "From the highest it is 9, 4, 2. Skipping one leaves 4."
+    }
+   }
+  },
+  "sql_aggregates": {
+   "title": {
+    "cs": "Počítání řádků",
+    "en": "Counting rows"
+   },
+   "text": {
+    "cs": "COUNT spočítá řádky, SUM sečte hodnoty, MIN a MAX najdou nejmenší a největší. Z mnoha řádků vznikne jeden. DISTINCT vypustí opakované hodnoty.",
+    "en": "COUNT counts rows, SUM adds them up, MIN and MAX find the ends. Many rows become one. DISTINCT drops repeated values."
+   },
+   "tip": {
+    "cs": "COUNT spočítá řádky, SUM sečte hodnoty, MIN a MAX najdou nejmenší a největší. Z mnoha řádků vznikne jeden. DISTINCT vypustí opakované hodnoty.",
+    "en": "COUNT counts rows, SUM adds them up, MIN and MAX find the ends. Many rows become one. DISTINCT drops repeated values."
+   },
+   "mistake": {
+    "cs": "SUM z prázdné tabulky je NULL, COUNT je 0.",
+    "en": "SUM of an empty table is NULL, COUNT is 0."
+   },
+   "example": {
+    "code": "SELECT COUNT(DISTINCT x) FROM (SELECT 1 AS x UNION ALL SELECT {v} UNION ALL SELECT 2);\n",
+    "entry": "main",
+    "start": 1,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 1?",
+     "en": "What does the example print for 1?"
+    },
+    "options": [
+     "2",
+     "3",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Hodnoty 1, 1, 2 jsou jen dvě různé.",
+     "en": "The values 1, 1, 2 are only two different ones."
+    }
+   }
+  },
+  "functions": {
+   "title": {
+    "cs": "Funkce",
+    "en": "Functions"
+   },
+   "text": {
+    "cs": "Funkce vezme hodnotu a vrátí jinou. ABS dá absolutní hodnotu, ROUND zaokrouhlí a CAST převede typ. Funkce se dají vnořit do sebe.",
+    "en": "A function takes a value and returns another. ABS gives the absolute value, ROUND rounds and CAST converts the type. Functions can be nested."
+   },
+   "tip": {
+    "cs": "Funkce vezme hodnotu a vrátí jinou. ABS dá absolutní hodnotu, ROUND zaokrouhlí a CAST převede typ. Funkce se dají vnořit do sebe.",
+    "en": "A function takes a value and returns another. ABS gives the absolute value, ROUND rounds and CAST converts the type. Functions can be nested."
+   },
+   "mistake": {
+    "cs": "CAST na celé číslo desetiny usekne, ROUND zaokrouhlí.",
+    "en": "CAST to a whole number cuts the decimals off, ROUND rounds."
+   },
+   "example": {
+    "code": "SELECT ABS({v} - 10);\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "-3",
+     "3",
+     "17"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Rozdíl 7 minus 10 je -3 a ABS znaménko zahodí.",
+     "en": "7 minus 10 is -3 and ABS drops the sign."
+    }
+   }
+  },
+  "string": {
+   "title": {
+    "cs": "Práce s textem",
+    "en": "Working with text"
+   },
+   "text": {
+    "cs": "LENGTH dá délku, UPPER velká písmena, SUBSTR(text, od, kolik) vyřízne kus a REPLACE nahradí. Pozice znaků se počítají od 1.",
+    "en": "LENGTH gives the length, UPPER capitals, SUBSTR(text, from, count) cuts a piece out and REPLACE swaps. Positions count from 1."
+   },
+   "tip": {
+    "cs": "LENGTH dá délku, UPPER velká písmena, SUBSTR(text, od, kolik) vyřízne kus a REPLACE nahradí. Pozice znaků se počítají od 1.",
+    "en": "LENGTH gives the length, UPPER capitals, SUBSTR(text, from, count) cuts a piece out and REPLACE swaps. Positions count from 1."
+   },
+   "mistake": {
+    "cs": "První znak má pozici 1, ne 0.",
+    "en": "The first character is at position 1, not 0."
+   },
+   "example": {
+    "code": "SELECT SUBSTR('kouzelnik', 1, {v});\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "kouz",
+     "kouzel",
+     "kouze"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Od prvního znaku vezme 5 znaků.",
+     "en": "It takes 5 characters starting at the first."
+    }
+   }
+  },
+  "sql_case": {
+   "title": {
+    "cs": "CASE: větvení v dotazu",
+    "en": "CASE: branching in a query"
+   },
+   "text": {
+    "cs": "CASE WHEN podmínka THEN hodnota ELSE jiná END vybere hodnotu pro každý řádek. Podmínky se zkoušejí shora a platí první pravdivá.",
+    "en": "CASE WHEN condition THEN value ELSE other END chooses a value for every row. Conditions are tried from the top and the first true one wins."
+   },
+   "tip": {
+    "cs": "CASE WHEN podmínka THEN hodnota ELSE jiná END vybere hodnotu pro každý řádek. Podmínky se zkoušejí shora a platí první pravdivá.",
+    "en": "CASE WHEN condition THEN value ELSE other END chooses a value for every row. Conditions are tried from the top and the first true one wins."
+   },
+   "mistake": {
+    "cs": "Chybí END, nebo je širší podmínka nahoře a užší se nikdy neuplatní.",
+    "en": "END is missing, or a broader condition stands first and the narrower one never applies."
+   },
+   "example": {
+    "code": "SELECT CASE WHEN {v} > 10 THEN 'velké' WHEN {v} > 5 THEN 'střední' ELSE 'malé' END;\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "střední",
+     "velké",
+     "malé"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "8 není nad 10, ale nad 5 je.",
+     "en": "8 is not above 10 but it is above 5."
+    }
+   }
+  },
+  "arrays": {
+   "title": {
+    "cs": "Skupiny: GROUP BY",
+    "en": "Groups: GROUP BY"
+   },
+   "text": {
+    "cs": "GROUP BY rozdělí řádky do skupin podle hodnoty a agregace pak běží pro každou skupinu zvlášť. GROUP_CONCAT slepí texty ze skupiny.",
+    "en": "GROUP BY splits rows into groups by a value and aggregates then run for each group. GROUP_CONCAT glues the texts of a group together."
+   },
+   "tip": {
+    "cs": "GROUP BY rozdělí řádky do skupin podle hodnoty a agregace pak běží pro každou skupinu zvlášť. GROUP_CONCAT slepí texty ze skupiny.",
+    "en": "GROUP BY splits rows into groups by a value and aggregates then run for each group. GROUP_CONCAT glues the texts of a group together."
+   },
+   "mistake": {
+    "cs": "Sloupec bez agregace patří do GROUP BY.",
+    "en": "A column without an aggregate belongs in GROUP BY."
+   },
+   "example": {
+    "code": "SELECT SUM(x) FROM (SELECT 'a' AS k, 2 AS x UNION ALL SELECT 'a', {v} UNION ALL SELECT 'b', 9) GROUP BY k HAVING k = 'a';\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "7",
+     "16",
+     "5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Ve skupině a jsou 2 a 5.",
+     "en": "Group a holds 2 and 5."
+    }
+   }
+  },
+  "sql_having": {
+   "title": {
+    "cs": "Výběr skupin: HAVING",
+    "en": "Picking groups: HAVING"
+   },
+   "text": {
+    "cs": "WHERE vybírá řádky před seskupením, HAVING vybírá celé skupiny po něm. Podmínku na součet, počet nebo průměr dej do HAVING.",
+    "en": "WHERE picks rows before grouping, HAVING picks whole groups after it. A condition on a sum, count or average goes into HAVING."
+   },
+   "tip": {
+    "cs": "WHERE vybírá řádky před seskupením, HAVING vybírá celé skupiny po něm. Podmínku na součet, počet nebo průměr dej do HAVING.",
+    "en": "WHERE picks rows before grouping, HAVING picks whole groups after it. A condition on a sum, count or average goes into HAVING."
+   },
+   "mistake": {
+    "cs": "Agregace ve WHERE skončí chybou.",
+    "en": "An aggregate in WHERE ends in an error."
+   },
+   "example": {
+    "code": "SELECT COUNT(*) FROM (SELECT k FROM (SELECT 'a' AS k UNION ALL SELECT 'a' UNION ALL SELECT 'b' UNION ALL SELECT 'a') GROUP BY k HAVING COUNT(*) >= {v});\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "2",
+     "3",
+     "1"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Skupina a má 3 řádky, b jen 1. Aspoň 2 má jen jedna.",
+     "en": "Group a has 3 rows, b just 1. Only one has at least 2."
+    }
+   }
+  },
+  "sql_join": {
+   "title": {
+    "cs": "Spojení tabulek: JOIN",
+    "en": "Joining tables: JOIN"
+   },
+   "text": {
+    "cs": "JOIN spojí řádky dvou tabulek, které spolu souvisí. Za ON napiš, podle čeho. Sloupce z obou tabulek rozlišíš jménem tabulky nebo zkratkou po AS.",
+    "en": "JOIN pairs rows of two tables that belong together. After ON write by what. Tell columns of the two tables apart by the table name or a short alias after AS."
+   },
+   "tip": {
+    "cs": "JOIN spojí řádky dvou tabulek, které spolu souvisí. Za ON napiš, podle čeho. Sloupce z obou tabulek rozlišíš jménem tabulky nebo zkratkou po AS.",
+    "en": "JOIN pairs rows of two tables that belong together. After ON write by what. Tell columns of the two tables apart by the table name or a short alias after AS."
+   },
+   "mistake": {
+    "cs": "JOIN bez ON spojí každý řádek s každým.",
+    "en": "A JOIN without ON pairs every row with every row."
+   },
+   "example": {
+    "code": "SELECT COUNT(*) FROM (SELECT 1 AS id UNION ALL SELECT 2) AS a JOIN (SELECT {v} AS id) AS b ON a.id = b.id;\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "0",
+     "1",
+     "2"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "V první tabulce je právě jeden řádek s id 2.",
+     "en": "The first table has exactly one row with id 2."
+    }
+   }
+  },
+  "sql_null": {
+   "title": {
+    "cs": "Prázdné místo: NULL",
+    "en": "The empty spot: NULL"
+   },
+   "text": {
+    "cs": "NULL znamená, že hodnota chybí. Hledá se přes IS NULL, COALESCE ji nahradí a LEFT JOIN ji dosadí řádkům, kterým se vpravo nic nenašlo.",
+    "en": "NULL means a value is missing. Find it with IS NULL, replace it with COALESCE, and LEFT JOIN fills it in for rows that found nothing on the right."
+   },
+   "tip": {
+    "cs": "NULL znamená, že hodnota chybí. Hledá se přes IS NULL, COALESCE ji nahradí a LEFT JOIN ji dosadí řádkům, kterým se vpravo nic nenašlo.",
+    "en": "NULL means a value is missing. Find it with IS NULL, replace it with COALESCE, and LEFT JOIN fills it in for rows that found nothing on the right."
+   },
+   "mistake": {
+    "cs": "Podmínka = NULL nikdy neplatí.",
+    "en": "The condition = NULL never holds."
+   },
+   "example": {
+    "code": "SELECT COALESCE(NULLIF({v}, 0), 99);\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "0",
+     "NULL",
+     "99"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "NULLIF udělá z nuly NULL a COALESCE ho nahradí.",
+     "en": "NULLIF turns zero into NULL and COALESCE replaces it."
+    }
+   }
+  },
+  "sql_create": {
+   "title": {
+    "cs": "Tvorba tabulek",
+    "en": "Creating tables"
+   },
+   "text": {
+    "cs": "CREATE TABLE založí tabulku. PRIMARY KEY dává řádku jedinečné id, NOT NULL a UNIQUE hlídají hodnoty, DEFAULT doplní chybějící a CHECK zkontroluje rozsah.",
+    "en": "CREATE TABLE makes a table. PRIMARY KEY gives a row a unique id, NOT NULL and UNIQUE guard values, DEFAULT fills in a missing one and CHECK verifies a range."
+   },
+   "tip": {
+    "cs": "CREATE TABLE založí tabulku. PRIMARY KEY dává řádku jedinečné id, NOT NULL a UNIQUE hlídají hodnoty, DEFAULT doplní chybějící a CHECK zkontroluje rozsah.",
+    "en": "CREATE TABLE makes a table. PRIMARY KEY gives a row a unique id, NOT NULL and UNIQUE guard values, DEFAULT fills in a missing one and CHECK verifies a range."
+   },
+   "mistake": {
+    "cs": "Vložit hodnotu, která porušuje pravidlo: skript skončí chybou.",
+    "en": "Inserting a value that breaks a rule ends the script with an error."
+   },
+   "example": {
+    "code": "CREATE TABLE t (x INTEGER, y INTEGER DEFAULT 4);\nINSERT INTO t (x) VALUES ({v});\nSELECT x + y FROM t;\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "7",
+     "3",
+     "NULL"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "y se nezadalo, dostalo výchozí 4.",
+     "en": "y was not given, so it got the default 4."
+    }
+   }
+  },
+  "familiar": {
+   "title": {
+    "cs": "Paměť mezi voláními",
+    "en": "Memory between calls"
+   },
+   "text": {
+    "cs": "Tabulka zůstává mezi příkazy, takže si v ní můžeš pamatovat stav. Pomocník tak ukládá, co už udělal: jeden řádek upravuje pořád dokola.",
+    "en": "A table stays between statements, so you can remember state in it. A familiar stores what it has already done this way, updating one row again and again."
+   },
+   "tip": {
+    "cs": "Tabulka zůstává mezi příkazy, takže si v ní můžeš pamatovat stav. Pomocník tak ukládá, co už udělal: jeden řádek upravuje pořád dokola.",
+    "en": "A table stays between statements, so you can remember state in it. A familiar stores what it has already done this way, updating one row again and again."
+   },
+   "mistake": {
+    "cs": "Nezapomeň na počáteční řádek, UPDATE prázdné tabulky nic neudělá.",
+    "en": "Do not forget the first row, an UPDATE of an empty table does nothing."
+   },
+   "example": {
+    "code": "CREATE TABLE s (n INTEGER);\nINSERT INTO s VALUES (0);\nUPDATE s SET n = n + {v};\nUPDATE s SET n = n + {v};\nSELECT n FROM s;\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "3",
+     "6",
+     "0"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Obě změny se sčítají do stejného řádku.",
+     "en": "Both changes add up in the same row."
+    }
+   }
+  },
+  "sql_subquery": {
+   "title": {
+    "cs": "Poddotazy a EXISTS",
+    "en": "Subqueries and EXISTS"
+   },
+   "text": {
+    "cs": "Dotaz v závorce může stát tam, kde hodnota nebo seznam. EXISTS se ptá, jestli poddotaz vrátil aspoň jeden řádek, a smí se odkazovat na řádek vnějšího dotazu.",
+    "en": "A query in brackets can stand where a value or a list goes. EXISTS asks whether the subquery returned at least one row and may refer to the outer row."
+   },
+   "tip": {
+    "cs": "Dotaz v závorce může stát tam, kde hodnota nebo seznam. EXISTS se ptá, jestli poddotaz vrátil aspoň jeden řádek, a smí se odkazovat na řádek vnějšího dotazu.",
+    "en": "A query in brackets can stand where a value or a list goes. EXISTS asks whether the subquery returned at least one row and may refer to the outer row."
+   },
+   "mistake": {
+    "cs": "NOT IN se seznamem, ve kterém je NULL, nepustí nic.",
+    "en": "NOT IN with a list containing NULL lets nothing through."
+   },
+   "example": {
+    "code": "SELECT EXISTS (SELECT 1 FROM (SELECT 2 AS x UNION ALL SELECT 5) WHERE x > {v});\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "0",
+     "5",
+     "1"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Číslo 5 je větší než 4, takže existuje.",
+     "en": "5 is greater than 4, so one exists."
+    }
+   }
+  },
+  "sql_sets": {
+   "title": {
+    "cs": "Sjednocení a rozdíl",
+    "en": "Union and difference"
+   },
+   "text": {
+    "cs": "UNION spojí dva výsledky a shodné řádky vypustí, UNION ALL je nechá. INTERSECT nechá společné a EXCEPT ty z prvního, které v druhém nejsou.",
+    "en": "UNION joins two results and drops duplicates, UNION ALL keeps them. INTERSECT keeps the shared rows and EXCEPT those of the first that are missing in the second."
+   },
+   "tip": {
+    "cs": "UNION spojí dva výsledky a shodné řádky vypustí, UNION ALL je nechá. INTERSECT nechá společné a EXCEPT ty z prvního, které v druhém nejsou.",
+    "en": "UNION joins two results and drops duplicates, UNION ALL keeps them. INTERSECT keeps the shared rows and EXCEPT those of the first that are missing in the second."
+   },
+   "mistake": {
+    "cs": "Oba dotazy musí mít stejný počet sloupců.",
+    "en": "Both queries need the same number of columns."
+   },
+   "example": {
+    "code": "SELECT COUNT(*) FROM (SELECT 1 UNION SELECT 2 UNION SELECT {v});\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "2",
+     "3",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Dvojka se v UNION objeví jen jednou.",
+     "en": "The two appears only once in a UNION."
+    }
+   }
+  },
+  "sql_modify": {
+   "title": {
+    "cs": "Změny dat",
+    "en": "Changing data"
+   },
+   "text": {
+    "cs": "INSERT přidává, UPDATE mění a DELETE maže. Bez WHERE se UPDATE i DELETE týkají všech řádků. INSERT … SELECT vloží výsledek dotazu.",
+    "en": "INSERT adds, UPDATE changes and DELETE removes. Without WHERE both UPDATE and DELETE touch every row. INSERT … SELECT inserts the result of a query."
+   },
+   "tip": {
+    "cs": "INSERT přidává, UPDATE mění a DELETE maže. Bez WHERE se UPDATE i DELETE týkají všech řádků. INSERT … SELECT vloží výsledek dotazu.",
+    "en": "INSERT adds, UPDATE changes and DELETE removes. Without WHERE both UPDATE and DELETE touch every row. INSERT … SELECT inserts the result of a query."
+   },
+   "mistake": {
+    "cs": "Zapomenuté WHERE přepíše celou tabulku.",
+    "en": "A forgotten WHERE rewrites the whole table."
+   },
+   "example": {
+    "code": "CREATE TABLE t (x INTEGER);\nINSERT INTO t VALUES (1), (5), (9);\nDELETE FROM t WHERE x < {v};\nSELECT COUNT(*) FROM t;\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "2",
+     "0",
+     "1"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Menší než 6 jsou 1 a 5, zbude jediné číslo.",
+     "en": "1 and 5 are below 6, only one number remains."
+    }
+   }
+  },
+  "sql_script": {
+   "title": {
+    "cs": "Celý skript",
+    "en": "A whole script"
+   },
+   "text": {
+    "cs": "Skript je řada příkazů se středníky: založit, naplnit, upravit a vypsat. Příkazy běží shora dolů a každý vidí, co udělaly ty před ním.",
+    "en": "A script is a row of statements separated by semicolons: create, fill, adjust and print. Statements run top to bottom and each sees what the earlier ones did."
+   },
+   "tip": {
+    "cs": "Skript je řada příkazů se středníky: založit, naplnit, upravit a vypsat. Příkazy běží shora dolů a každý vidí, co udělaly ty před ním.",
+    "en": "A script is a row of statements separated by semicolons: create, fill, adjust and print. Statements run top to bottom and each sees what the earlier ones did."
+   },
+   "mistake": {
+    "cs": "Výpis dřív, než se data naplní.",
+    "en": "Printing before the data is filled in."
+   },
+   "example": {
+    "code": "CREATE TABLE t (x INTEGER);\nINSERT INTO t VALUES ({v});\nUPDATE t SET x = x * 2;\nINSERT INTO t SELECT x + 1 FROM t;\nSELECT SUM(x) FROM t;\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "13",
+     "7",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Po zdvojení je 6, vloží se 7 a součet je 13.",
+     "en": "After doubling it is 6, 7 is added and the sum is 13."
+    }
+   }
+  },
+  "sql_views": {
+   "title": {
+    "cs": "Pohledy a odkazy",
+    "en": "Views and references"
+   },
+   "text": {
+    "cs": "Pohled je uložený dotaz se jménem, čte se jako tabulka a vždycky ukáže aktuální data. REFERENCES hlídá, že odkaz míří na existující řádek.",
+    "en": "A view is a stored query with a name. You read it like a table and it always shows current data. REFERENCES makes sure a link points at an existing row."
+   },
+   "tip": {
+    "cs": "Pohled je uložený dotaz se jménem, čte se jako tabulka a vždycky ukáže aktuální data. REFERENCES hlídá, že odkaz míří na existující řádek.",
+    "en": "A view is a stored query with a name. You read it like a table and it always shows current data. REFERENCES makes sure a link points at an existing row."
+   },
+   "mistake": {
+    "cs": "Vkládat potomka dřív než rodiče, na kterého odkazuje.",
+    "en": "Inserting a child before the parent it refers to."
+   },
+   "example": {
+    "code": "CREATE TABLE t (x INTEGER);\nINSERT INTO t VALUES (2);\nCREATE VIEW d AS SELECT x * 2 AS y FROM t;\nUPDATE t SET x = {v};\nSELECT y FROM d;\n",
+    "entry": "main",
+    "start": 9,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 9?",
+     "en": "What does the example print for 9?"
+    },
+    "options": [
+     "4",
+     "18",
+     "9"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Pohled se počítá z tabulky znovu.",
+     "en": "A view is worked out from the table anew."
+    }
+   }
+  },
+  "sql_window": {
+   "title": {
+    "cs": "Okenní funkce",
+    "en": "Window functions"
+   },
+   "text": {
+    "cs": "Okno počítá přes víc řádků, ale řádky nesloučí. SUM(x) OVER (ORDER BY den) je průběžný součet, PARTITION BY dělí okno po skupinách a LAG sahá na předchozí řádek.",
+    "en": "A window computes over several rows without merging them. SUM(x) OVER (ORDER BY den) is a running total, PARTITION BY splits it into groups and LAG reaches to the previous row."
+   },
+   "tip": {
+    "cs": "Okno počítá přes víc řádků, ale řádky nesloučí. SUM(x) OVER (ORDER BY den) je průběžný součet, PARTITION BY dělí okno po skupinách a LAG sahá na předchozí řádek.",
+    "en": "A window computes over several rows without merging them. SUM(x) OVER (ORDER BY den) is a running total, PARTITION BY splits it into groups and LAG reaches to the previous row."
+   },
+   "mistake": {
+    "cs": "OVER () bez řazení dá všem stejný součet.",
+    "en": "OVER () without ordering gives everyone the same total."
+   },
+   "example": {
+    "code": "SELECT SUM(x) OVER (ORDER BY x) FROM (SELECT 1 AS x UNION ALL SELECT {v}) ORDER BY x DESC LIMIT 1;\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "6",
+     "7",
+     "1"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Průběžný součet u posledního řádku je 1 + 6.",
+     "en": "The running total at the last row is 1 + 6."
+    }
+   }
+  },
+  "sql_transaction": {
+   "title": {
+    "cs": "Transakce",
+    "en": "Transactions"
+   },
+   "text": {
+    "cs": "BEGIN otevře transakci, COMMIT její změny uloží a ROLLBACK je zahodí. Převod tak proběhne celý, nebo vůbec.",
+    "en": "BEGIN opens a transaction, COMMIT saves its changes and ROLLBACK throws them away. A transfer then happens whole or not at all."
+   },
+   "tip": {
+    "cs": "BEGIN otevře transakci, COMMIT její změny uloží a ROLLBACK je zahodí. Převod tak proběhne celý, nebo vůbec.",
+    "en": "BEGIN opens a transaction, COMMIT saves its changes and ROLLBACK throws them away. A transfer then happens whole or not at all."
+   },
+   "mistake": {
+    "cs": "Bez COMMIT se na konci skriptu změny ztratí.",
+    "en": "Without COMMIT the changes are lost at the end of the script."
+   },
+   "example": {
+    "code": "CREATE TABLE u (x INTEGER);\nINSERT INTO u VALUES (10);\nBEGIN;\nUPDATE u SET x = x - {v};\nROLLBACK;\nSELECT x FROM u;\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "6",
+     "10",
+     "4"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "ROLLBACK vrátí stav před BEGIN.",
+     "en": "ROLLBACK restores the state before BEGIN."
+    }
+   }
+  },
+  "sql_trigger": {
+   "title": {
+    "cs": "Triggery",
+    "en": "Triggers"
+   },
+   "text": {
+    "cs": "Trigger je kus skriptu, který se spustí sám po INSERT, UPDATE nebo DELETE, případně před nimi. Nový řádek je NEW, starý OLD a WHEN určuje, kdy se má spustit. SELECT RAISE(IGNORE) uvnitř triggeru BEFORE řádek tiše zahodí.",
+    "en": "A trigger is a piece of script that runs by itself after, or before, an INSERT, UPDATE or DELETE. The new row is NEW, the old one OLD, and WHEN decides when it runs. SELECT RAISE(IGNORE) inside a BEFORE trigger silently drops the row."
+   },
+   "tip": {
+    "cs": "Trigger je kus skriptu, který se spustí sám po INSERT, UPDATE nebo DELETE, případně před nimi. Nový řádek je NEW, starý OLD a WHEN určuje, kdy se má spustit. SELECT RAISE(IGNORE) uvnitř triggeru BEFORE řádek tiše zahodí.",
+    "en": "A trigger is a piece of script that runs by itself after, or before, an INSERT, UPDATE or DELETE. The new row is NEW, the old one OLD, and WHEN decides when it runs. SELECT RAISE(IGNORE) inside a BEFORE trigger silently drops the row."
+   },
+   "mistake": {
+    "cs": "Trigger založený až po vložení se k dřívějším řádkům nevrátí.",
+    "en": "A trigger created after an insert does not go back to earlier rows."
+   },
+   "example": {
+    "code": "CREATE TABLE a (x INTEGER);\nCREATE TABLE b (y INTEGER);\nCREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO b VALUES (NEW.x * 2); END;\nINSERT INTO a VALUES ({v});\nSELECT y FROM b;\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "2",
+     "8"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Trigger zapsal dvojnásobek nové hodnoty.",
+     "en": "The trigger wrote twice the new value."
+    }
+   }
+  },
+  "sql_checks": {
+   "title": {
+    "cs": "Kontrolní dotazy",
+    "en": "Check queries"
+   },
+   "text": {
+    "cs": "Kontrolní dotaz má vrátit špatné řádky. Když nevrátí nic, je všechno v pořádku. Hledá duplicity, chybějící vazby a hodnoty mimo rozsah včetně prázdných.",
+    "en": "A check query returns the bad rows. When it returns nothing, all is well. It hunts duplicates, missing links and values out of range, empty ones included."
+   },
+   "tip": {
+    "cs": "Kontrolní dotaz má vrátit špatné řádky. Když nevrátí nic, je všechno v pořádku. Hledá duplicity, chybějící vazby a hodnoty mimo rozsah včetně prázdných.",
+    "en": "A check query returns the bad rows. When it returns nothing, all is well. It hunts duplicates, missing links and values out of range, empty ones included."
+   },
+   "mistake": {
+    "cs": "Zapomenout na NULL: porovnání ho nechytí.",
+    "en": "Forgetting NULL: comparisons do not catch it."
+   },
+   "example": {
+    "code": "SELECT COUNT(*) FROM (SELECT 5 AS x UNION ALL SELECT NULL UNION ALL SELECT {v}) WHERE x IS NULL OR x > 10;\n",
+    "entry": "main",
+    "start": 20,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 20?",
+     "en": "What does the example print for 20?"
+    },
+    "options": [
+     "2",
+     "1",
+     "3"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Vadná je prázdná hodnota i číslo 20.",
+     "en": "Both the empty value and 20 are faulty."
+    }
+   }
+  },
+  "sql_cte": {
+   "title": {
+    "cs": "WITH: pojmenované mezivýsledky",
+    "en": "WITH: named results"
+   },
+   "text": {
+    "cs": "WITH jmeno AS (dotaz) pojmenuje mezivýsledek, který pak čteš jako tabulku. Složitý dotaz se tím rozdělí na čitelné kroky.",
+    "en": "WITH name AS (query) names an intermediate result which you then read like a table. A complex query splits into readable steps."
+   },
+   "tip": {
+    "cs": "WITH jmeno AS (dotaz) pojmenuje mezivýsledek, který pak čteš jako tabulku. Složitý dotaz se tím rozdělí na čitelné kroky.",
+    "en": "WITH name AS (query) names an intermediate result which you then read like a table. A complex query splits into readable steps."
+   },
+   "mistake": {
+    "cs": "WITH platí jen pro jeden příkaz, za ním už jméno neexistuje.",
+    "en": "WITH lasts for one statement only, after it the name is gone."
+   },
+   "example": {
+    "code": "WITH dvojky AS (SELECT {v} * 2 AS d) SELECT d + d FROM dvojky;\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "6",
+     "9",
+     "12"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "d je 6 a d + d je 12.",
+     "en": "d is 6 and d + d is 12."
+    }
+   }
+  },
+  "recursion": {
+   "title": {
+    "cs": "Rekurze v dotazu",
+    "en": "Recursion in a query"
+   },
+   "text": {
+    "cs": "WITH RECURSIVE začne základními řádky a k nim přidává další z těch, které právě vznikly, dokud podmínka nepřestane platit.",
+    "en": "WITH RECURSIVE starts with base rows and keeps adding more from the ones just made until the condition stops holding."
+   },
+   "tip": {
+    "cs": "WITH RECURSIVE začne základními řádky a k nim přidává další z těch, které právě vznikly, dokud podmínka nepřestane platit.",
+    "en": "WITH RECURSIVE starts with base rows and keeps adding more from the ones just made until the condition stops holding."
+   },
+   "mistake": {
+    "cs": "Bez zastavovací podmínky rekurze nikdy neskončí.",
+    "en": "Without a stopping condition the recursion never ends."
+   },
+   "example": {
+    "code": "WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM r WHERE x < {v}) SELECT SUM(x) FROM r;\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "4",
+     "10",
+     "5"
+    ],
+    "correct": 1,
+    "why": {
+     "cs": "Řada 1, 2, 3, 4 má součet 10.",
+     "en": "The row 1, 2, 3, 4 sums to 10."
+    }
+   }
+  },
+  "sql_design": {
+   "title": {
+    "cs": "Návrh evidence",
+    "en": "Designing a register"
+   },
+   "text": {
+    "cs": "Dobrá evidence dělí data do tabulek bez opakování, spojuje je odkazy, hlídá pravidly a přehledy z nich dělá pohledy. Triggery zapisují, co se změnilo.",
+    "en": "A good register splits data into tables without repetition, links them with references, guards them with rules and builds overviews as views. Triggers record what changed."
+   },
+   "tip": {
+    "cs": "Dobrá evidence dělí data do tabulek bez opakování, spojuje je odkazy, hlídá pravidly a přehledy z nich dělá pohledy. Triggery zapisují, co se změnilo.",
+    "en": "A good register splits data into tables without repetition, links them with references, guards them with rules and builds overviews as views. Triggers record what changed."
+   },
+   "mistake": {
+    "cs": "Všechno v jedné tabulce: jména se pak opakují a rozcházejí.",
+    "en": "Everything in one table: names repeat and drift apart."
+   },
+   "example": {
+    "code": "CREATE TABLE t (x INTEGER UNIQUE);\nINSERT OR IGNORE INTO t VALUES (1), ({v}), (1);\nSELECT COUNT(*) FROM t;\n",
+    "entry": "main",
+    "start": 2,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 2?",
+     "en": "What does the example print for 2?"
+    },
+    "options": [
+     "3",
+     "1",
+     "2"
+    ],
+    "correct": 2,
+    "why": {
+     "cs": "Druhá jednička se přeskočí, protože sloupec je UNIQUE.",
+     "en": "The second one is skipped because the column is UNIQUE."
+    }
+   }
+  }
+ },
+ "aliases": {
+  "expressions": "variables",
+  "vector": "arrays",
+  "game_vs_cpp": "variables",
+  "hacking": "conditions",
+  "nested_loops": "loops",
+  "logic": "short_circuit",
+  "string_index": "string"
+ },
+ "primary": {
+  "1": "variables",
+  "2": "conditions",
+  "3": "loops",
+  "4": "functions",
+  "5": "arrays",
+  "6": "sql_join",
+  "7": "sql_create",
+  "8": "sql_subquery",
+  "9": "sql_modify",
+  "10": "sql_script",
+  "11": "sql_views",
+  "12": "sql_window",
+  "13": "sql_transaction",
+  "14": "sql_trigger",
+  "15": "sql_checks",
+  "16": "sql_cte",
+  "17": "sql_design"
+ },
+ "concepts": [
+  {
+   "id": "variables",
+   "region": "1",
+   "name": {
+    "cs": "SELECT a sloupce",
+    "en": "SELECT and columns"
+   },
+   "requires": [],
+   "main": true
+  },
+  {
+   "id": "integer_division",
+   "region": "1",
+   "name": {
+    "cs": "Dělení celých čísel",
+    "en": "Dividing whole numbers"
+   },
+   "requires": [
+    "variables"
+   ],
+   "main": true
+  },
+  {
+   "id": "modulo",
+   "region": "1",
+   "name": {
+    "cs": "Zbytek po dělení",
+    "en": "The remainder"
+   },
+   "requires": [
+    "integer_division"
+   ],
+   "main": true
+  },
+  {
+   "id": "conditions",
+   "region": "2",
+   "name": {
+    "cs": "Výběr řádků: WHERE",
+    "en": "Picking rows: WHERE"
+   },
+   "requires": [
+    "modulo"
+   ],
+   "main": true
+  },
+  {
+   "id": "short_circuit",
+   "region": "2",
+   "name": {
+    "cs": "Spojování podmínek",
+    "en": "Combining conditions"
+   },
+   "requires": [
+    "conditions"
+   ],
+   "main": true
+  },
+  {
+   "id": "loops",
+   "region": "3",
+   "name": {
+    "cs": "Řazení a omezení",
+    "en": "Sorting and limiting"
+   },
+   "requires": [
+    "short_circuit"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_aggregates",
+   "region": "3",
+   "name": {
+    "cs": "Počítání řádků",
+    "en": "Counting rows"
+   },
+   "requires": [
+    "loops"
+   ],
+   "main": true
+  },
+  {
+   "id": "functions",
+   "region": "4",
+   "name": {
+    "cs": "Funkce",
+    "en": "Functions"
+   },
+   "requires": [
+    "sql_aggregates"
+   ],
+   "main": true
+  },
+  {
+   "id": "string",
+   "region": "4",
+   "name": {
+    "cs": "Práce s textem",
+    "en": "Working with text"
+   },
+   "requires": [
+    "functions"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_case",
+   "region": "4",
+   "name": {
+    "cs": "CASE: větvení v dotazu",
+    "en": "CASE: branching in a query"
+   },
+   "requires": [
+    "string"
+   ],
+   "main": true
+  },
+  {
+   "id": "arrays",
+   "region": "5",
+   "name": {
+    "cs": "Skupiny: GROUP BY",
+    "en": "Groups: GROUP BY"
+   },
+   "requires": [
+    "sql_case"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_having",
+   "region": "5",
+   "name": {
+    "cs": "Výběr skupin: HAVING",
+    "en": "Picking groups: HAVING"
+   },
+   "requires": [
+    "arrays"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_join",
+   "region": "6",
+   "name": {
+    "cs": "Spojení tabulek: JOIN",
+    "en": "Joining tables: JOIN"
+   },
+   "requires": [
+    "sql_having"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_null",
+   "region": "6",
+   "name": {
+    "cs": "Prázdné místo: NULL",
+    "en": "The empty spot: NULL"
+   },
+   "requires": [
+    "sql_join"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_create",
+   "region": "7",
+   "name": {
+    "cs": "Tvorba tabulek",
+    "en": "Creating tables"
+   },
+   "requires": [
+    "sql_null"
+   ],
+   "main": true
+  },
+  {
+   "id": "familiar",
+   "region": "7",
+   "name": {
+    "cs": "Paměť mezi voláními",
+    "en": "Memory between calls"
+   },
+   "requires": [
+    "sql_create"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_subquery",
+   "region": "8",
+   "name": {
+    "cs": "Poddotazy a EXISTS",
+    "en": "Subqueries and EXISTS"
+   },
+   "requires": [
+    "familiar"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_sets",
+   "region": "8",
+   "name": {
+    "cs": "Sjednocení a rozdíl",
+    "en": "Union and difference"
+   },
+   "requires": [
+    "sql_subquery"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_modify",
+   "region": "jadro",
+   "name": {
+    "cs": "Změny dat",
+    "en": "Changing data"
+   },
+   "requires": [
+    "sql_sets"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_script",
+   "region": "9",
+   "name": {
+    "cs": "Celý skript",
+    "en": "A whole script"
+   },
+   "requires": [
+    "sql_modify"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_views",
+   "region": "10",
+   "name": {
+    "cs": "Pohledy a odkazy",
+    "en": "Views and references"
+   },
+   "requires": [
+    "sql_script"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_window",
+   "region": "11",
+   "name": {
+    "cs": "Okenní funkce",
+    "en": "Window functions"
+   },
+   "requires": [
+    "sql_views"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_transaction",
+   "region": "12",
+   "name": {
+    "cs": "Transakce",
+    "en": "Transactions"
+   },
+   "requires": [
+    "sql_window"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_trigger",
+   "region": "13",
+   "name": {
+    "cs": "Triggery",
+    "en": "Triggers"
+   },
+   "requires": [
+    "sql_transaction"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_checks",
+   "region": "14",
+   "name": {
+    "cs": "Kontrolní dotazy",
+    "en": "Check queries"
+   },
+   "requires": [
+    "sql_trigger"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_cte",
+   "region": "15",
+   "name": {
+    "cs": "WITH: pojmenované mezivýsledky",
+    "en": "WITH: named results"
+   },
+   "requires": [
+    "sql_checks"
+   ],
+   "main": true
+  },
+  {
+   "id": "recursion",
+   "region": "15",
+   "name": {
+    "cs": "Rekurze v dotazu",
+    "en": "Recursion in a query"
+   },
+   "requires": [
+    "sql_cte"
+   ],
+   "main": true
+  },
+  {
+   "id": "sql_design",
+   "region": "finale2",
+   "name": {
+    "cs": "Návrh evidence",
+    "en": "Designing a register"
+   },
+   "requires": [
+    "recursion"
+   ],
+   "main": true
+  }
+ ],
+ "regions": {
+  "1": {
+   "cs": "Vesnice Proměnných",
+   "en": "Village of Variables"
+  },
+  "2": {
+   "cs": "Les Podmínek",
+   "en": "Forest of Conditions"
+  },
+  "3": {
+   "cs": "Smyčkové hory",
+   "en": "Loop Mountains"
+  },
+  "4": {
+   "cs": "Město Funkcí",
+   "en": "City of Functions"
+  },
+  "5": {
+   "cs": "Bažina Skupin",
+   "en": "Swamp of Groups"
+  },
+  "6": {
+   "cs": "Propast Ozvěn",
+   "en": "Abyss of Echoes"
+  },
+  "7": {
+   "cs": "Citadela Záznamů",
+   "en": "Citadel of Records"
+  },
+  "8": {
+   "cs": "Věž Dotazů",
+   "en": "Tower of Queries"
+  },
+  "jadro": {
+   "cs": "Jádro",
+   "en": "The Core"
+  },
+  "9": {
+   "cs": "Brána Skriptů",
+   "en": "Script Gate"
+  },
+  "10": {
+   "cs": "Město Tabulek",
+   "en": "City of Tables"
+  },
+  "11": {
+   "cs": "Sklady Přehledů",
+   "en": "Report Warehouses"
+  },
+  "12": {
+   "cs": "Kovárna Transakcí",
+   "en": "Transaction Forge"
+  },
+  "13": {
+   "cs": "Soud Triggerů",
+   "en": "Court of Triggers"
+  },
+  "14": {
+   "cs": "Dílna Kontrol",
+   "en": "Workshop of Checks"
+  },
+  "15": {
+   "cs": "Akademie Dotazů",
+   "en": "Academy of Queries"
+  },
+  "finale2": {
+   "cs": "Finále 2: Mistrovské dílo",
+   "en": "Finale 2: Masterwork"
+  }
+ },
+ "region_order": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "jadro",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "finale2"
+ ],
+ "challenges": [
+  {
+   "id": "k_sql_variables",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "SELECT a sloupce",
+    "en": "SELECT and columns"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Vypiš jeho dvojnásobek zvětšený o 3.",
+    "en": "The table vstup has the column n. Print twice its value plus 3."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n\nFROM vstup;\n",
+   "solution": "SELECT n * 2 + 3\nFROM vstup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_integer_division",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Dělení celých čísel",
+    "en": "Dividing whole numbers"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Vypiš polovinu n i s desetinami.",
+    "en": "The table vstup has the column n. Print half of n including decimals."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n / 2\nFROM vstup;\n",
+   "solution": "SELECT n / 2.0\nFROM vstup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_modulo",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "The remainder"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Vypiš, kolik kusů zbude, když je rozdělíš do beden po 4.",
+    "en": "The table vstup has the column n. Print how many pieces are left when you pack them into crates of 4."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n / 4\nFROM vstup;\n",
+   "solution": "SELECT n % 4\nFROM vstup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_conditions",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Výběr řádků: WHERE",
+    "en": "Picking rows: WHERE"
+   },
+   "story": {
+    "cs": "Tabulka veci má sloupec cena. Vypiš ceny vyšší než mez z tabulky vstup (sloupec n).",
+    "en": "The table veci has the column cena. Print the prices above the limit in the table vstup (column n)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cena\nFROM veci;\n",
+   "solution": "SELECT cena\nFROM veci\nWHERE cena > (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "veci": {
+       "columns": [
+        "cena"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         6
+        ],
+        [
+         9
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "veci": {
+       "columns": [
+        "cena"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         6
+        ],
+        [
+         9
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "veci": {
+       "columns": [
+        "cena"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         6
+        ],
+        [
+         9
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_short_circuit",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Spojování podmínek",
+    "en": "Combining conditions"
+   },
+   "story": {
+    "cs": "Tabulka cisla má sloupec x. Vypiš čísla od n (tabulka vstup) do 10 včetně.",
+    "en": "The table cisla has the column x. Print numbers from n (table vstup) up to 10 inclusive."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT x\nFROM cisla;\n",
+   "solution": "SELECT x\nFROM cisla\nWHERE x BETWEEN (SELECT n FROM vstup) AND 10;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ],
+        [
+         7
+        ],
+        [
+         10
+        ],
+        [
+         13
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ],
+        [
+         7
+        ],
+        [
+         10
+        ],
+        [
+         13
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ],
+        [
+         7
+        ],
+        [
+         10
+        ],
+        [
+         13
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_loops",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Řazení a omezení",
+    "en": "Sorting and limiting"
+   },
+   "story": {
+    "cs": "Tabulka body má sloupec skore. Vypiš nejvyšších n hodnot, n je v tabulce vstup.",
+    "en": "The table body has the column skore. Print the n highest values, n is in the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT skore\nFROM body;\n",
+   "solution": "SELECT skore\nFROM body\nORDER BY skore DESC\nLIMIT (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "body": {
+       "columns": [
+        "skore"
+       ],
+       "rows": [
+        [
+         12
+        ],
+        [
+         3
+        ],
+        [
+         30
+        ],
+        [
+         8
+        ],
+        [
+         21
+        ],
+        [
+         5
+        ],
+        [
+         17
+        ],
+        [
+         25
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "body": {
+       "columns": [
+        "skore"
+       ],
+       "rows": [
+        [
+         12
+        ],
+        [
+         3
+        ],
+        [
+         30
+        ],
+        [
+         8
+        ],
+        [
+         21
+        ],
+        [
+         5
+        ],
+        [
+         17
+        ],
+        [
+         25
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "body": {
+       "columns": [
+        "skore"
+       ],
+       "rows": [
+        [
+         12
+        ],
+        [
+         3
+        ],
+        [
+         30
+        ],
+        [
+         8
+        ],
+        [
+         21
+        ],
+        [
+         5
+        ],
+        [
+         17
+        ],
+        [
+         25
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_aggregates",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_aggregates"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Počítání řádků",
+    "en": "Counting rows"
+   },
+   "story": {
+    "cs": "Tabulka mince má sloupec hodnota. Vypiš součet mincí vyšších než n z tabulky vstup, prázdný součet nahraď nulou.",
+    "en": "The table mince has the column hodnota. Print the sum of coins above n from the table vstup, replace an empty sum with zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT SUM(hodnota)\nFROM mince;\n",
+   "solution": "SELECT COALESCE(SUM(hodnota), 0)\nFROM mince\nWHERE hodnota > (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "mince": {
+       "columns": [
+        "hodnota"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         5
+        ],
+        [
+         10
+        ],
+        [
+         20
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mince": {
+       "columns": [
+        "hodnota"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         5
+        ],
+        [
+         10
+        ],
+        [
+         20
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mince": {
+       "columns": [
+        "hodnota"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         5
+        ],
+        [
+         10
+        ],
+        [
+         20
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_functions",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Funkce",
+    "en": "Functions"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Vypiš, jak daleko je n od dvanácti (vždy kladně).",
+    "en": "The table vstup has the column n. Print how far n is from twelve (always positive)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n - 12\nFROM vstup;\n",
+   "solution": "SELECT ABS(n - 12)\nFROM vstup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_string",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Práce s textem",
+    "en": "Working with text"
+   },
+   "story": {
+    "cs": "Tabulka slova má sloupec s. Vypiš prvních n písmen každého slova, n je v tabulce vstup.",
+    "en": "The table slova has the column s. Print the first n letters of each word, n is in the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT s\nFROM slova;\n",
+   "solution": "SELECT SUBSTR(s, 1, (SELECT n FROM vstup))\nFROM slova;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "slova": {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "kovadlina"
+        ],
+        [
+         "brána"
+        ],
+        [
+         "lektvar"
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "slova": {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "kovadlina"
+        ],
+        [
+         "brána"
+        ],
+        [
+         "lektvar"
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "slova": {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "kovadlina"
+        ],
+        [
+         "brána"
+        ],
+        [
+         "lektvar"
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_case",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_case"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "CASE: větvení v dotazu",
+    "en": "CASE: branching in a query"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Vypiš dost, když je n aspoň 10, jinak málo.",
+    "en": "The table vstup has the column n. Print dost (enough) when n is at least 10, otherwise málo (little)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT 'dost'\nFROM vstup;\n",
+   "solution": "SELECT CASE WHEN n >= 10 THEN 'dost' ELSE 'málo' END\nFROM vstup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_arrays",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Skupiny: GROUP BY",
+    "en": "Groups: GROUP BY"
+   },
+   "story": {
+    "cs": "Tabulka prodeje má sloupce druh a kusy. Vypiš každý druh a k němu součet jeho kusů zvětšený o n z tabulky vstup.",
+    "en": "The table prodeje has the columns druh and kusy. Print every druh with the sum of its kusy plus n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT druh, kusy\nFROM prodeje;\n",
+   "solution": "SELECT druh, SUM(kusy) + (SELECT n FROM vstup)\nFROM prodeje\nGROUP BY druh;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         5
+        ],
+        [
+         "lano",
+         3
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         5
+        ],
+        [
+         "lano",
+         3
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         5
+        ],
+        [
+         "lano",
+         3
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_having",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_having"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Výběr skupin: HAVING",
+    "en": "Picking groups: HAVING"
+   },
+   "story": {
+    "cs": "Tabulka prodeje má sloupce druh a kusy. Vypiš druhy, jejichž součet kusů je aspoň n z tabulky vstup.",
+    "en": "The table prodeje has the columns druh and kusy. Print the druh whose sum of kusy is at least n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT druh\nFROM prodeje\nGROUP BY druh;\n",
+   "solution": "SELECT druh\nFROM prodeje\nGROUP BY druh\nHAVING SUM(kusy) >= (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         9
+        ],
+        [
+         "lano",
+         4
+        ],
+        [
+         "med",
+         3
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         9
+        ],
+        [
+         "lano",
+         4
+        ],
+        [
+         "med",
+         3
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         9
+        ],
+        [
+         "lano",
+         4
+        ],
+        [
+         "med",
+         3
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_join",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_join"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Spojení tabulek: JOIN",
+    "en": "Joining tables: JOIN"
+   },
+   "story": {
+    "cs": "Tabulky lide (id, jmeno) a mince (clovek, pocet). Vypiš jméno a počet jen u těch, kdo mají víc mincí než n z tabulky vstup.",
+    "en": "Tables lide (id, jmeno) and mince (clovek, pocet). Print name and count only for those with more coins than n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, 0\nFROM lide;\n",
+   "solution": "SELECT l.jmeno, m.pocet\nFROM lide AS l\nJOIN mince AS m ON m.clovek = l.id\nWHERE m.pocet > (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "mince": {
+       "columns": [
+        "clovek",
+        "pocet"
+       ],
+       "rows": [
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         9
+        ],
+        [
+         3,
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "mince": {
+       "columns": [
+        "clovek",
+        "pocet"
+       ],
+       "rows": [
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         9
+        ],
+        [
+         3,
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "mince": {
+       "columns": [
+        "clovek",
+        "pocet"
+       ],
+       "rows": [
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         9
+        ],
+        [
+         3,
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_null",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_null"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Prázdné místo: NULL",
+    "en": "The empty spot: NULL"
+   },
+   "story": {
+    "cs": "Tabulka sklad má sloupec kusy, někde prázdný. Vypiš kusy a prázdné nahraď číslem n z tabulky vstup.",
+    "en": "The table sklad has the column kusy, sometimes empty. Print kusy and replace empty ones with n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT kusy\nFROM sklad;\n",
+   "solution": "SELECT COALESCE(kusy, (SELECT n FROM vstup))\nFROM sklad;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "kusy"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         null
+        ],
+        [
+         0
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "kusy"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         null
+        ],
+        [
+         0
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "kusy"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         null
+        ],
+        [
+         0
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_create",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_create"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Tvorba tabulek",
+    "en": "Creating tables"
+   },
+   "story": {
+    "cs": "Založ tabulku t se sloupcem x, vlož do ní číslo n z tabulky vstup a vypiš jeho dvojnásobek.",
+    "en": "Create a table t with a column x, insert n from the table vstup into it and print twice its value."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n\nFROM vstup;\n",
+   "solution": "CREATE TABLE t (x INTEGER NOT NULL);\nINSERT INTO t SELECT n FROM vstup;\nSELECT x * 2 FROM t;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_familiar",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Paměť mezi voláními",
+    "en": "Memory between calls"
+   },
+   "story": {
+    "cs": "Tabulka s (n) má jeden řádek. Přičti k němu číslo z tabulky vstup (sloupec n) a vypiš nový stav.",
+    "en": "The table s (n) has one row. Add the number from the table vstup (column n) to it and print the new state."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n FROM s;\n",
+   "solution": "UPDATE s SET n = n + (SELECT n FROM vstup);\nSELECT n FROM s;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "s": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         10
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "s": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         10
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "s": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         10
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_subquery",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_subquery"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Poddotazy a EXISTS",
+    "en": "Subqueries and EXISTS"
+   },
+   "story": {
+    "cs": "Tabulka cisla má sloupec x. Vypiš čísla větší než průměr zmenšený o n z tabulky vstup.",
+    "en": "The table cisla has the column x. Print numbers above the average minus n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT x\nFROM cisla;\n",
+   "solution": "SELECT x\nFROM cisla\nWHERE x > (SELECT AVG(x) FROM cisla) - (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         8
+        ],
+        [
+         20
+        ],
+        [
+         30
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         8
+        ],
+        [
+         20
+        ],
+        [
+         30
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         8
+        ],
+        [
+         20
+        ],
+        [
+         30
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_sets",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_sets"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Sjednocení a rozdíl",
+    "en": "Union and difference"
+   },
+   "story": {
+    "cs": "Tabulky a (x) a b (x). Vypiš čísla z a, která v b nejsou a jsou menší než n z tabulky vstup.",
+    "en": "Tables a (x) and b (x). Print numbers of a that are not in b and are smaller than n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT x\nFROM a;\n",
+   "solution": "SELECT x FROM a WHERE x < (SELECT n FROM vstup)\nEXCEPT\nSELECT x FROM b;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "a": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ],
+        [
+         6
+        ],
+        [
+         8
+        ],
+        [
+         12
+        ]
+       ]
+      },
+      "b": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         6
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "a": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ],
+        [
+         6
+        ],
+        [
+         8
+        ],
+        [
+         12
+        ]
+       ]
+      },
+      "b": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         6
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "a": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ],
+        [
+         6
+        ],
+        [
+         8
+        ],
+        [
+         12
+        ]
+       ]
+      },
+      "b": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         6
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_modify",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_modify"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Změny dat",
+    "en": "Changing data"
+   },
+   "story": {
+    "cs": "Tabulka ceny má sloupec cena. Zdraž každou o n z tabulky vstup a vypiš nové ceny.",
+    "en": "The table ceny has the column cena. Raise every price by n from the table vstup and print the new prices."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cena FROM ceny;\n",
+   "solution": "UPDATE ceny SET cena = cena + (SELECT n FROM vstup);\nSELECT cena FROM ceny;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "ceny": {
+       "columns": [
+        "cena"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         10
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ceny": {
+       "columns": [
+        "cena"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         10
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ceny": {
+       "columns": [
+        "cena"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         10
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_script",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_script"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Celý skript",
+    "en": "A whole script"
+   },
+   "story": {
+    "cs": "Založ tabulku kopie (x) a zkopíruj do ní čísla z tabulky zdroj menší než n z tabulky vstup, potom vypiš jejich součet.",
+    "en": "Create a table kopie (x), copy into it the numbers of the table zdroj smaller than n from the table vstup, then print their sum."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE kopie (x INTEGER);\nSELECT SUM(x) FROM zdroj;\n",
+   "solution": "CREATE TABLE kopie (x INTEGER);\nINSERT INTO kopie SELECT x FROM zdroj WHERE x < (SELECT n FROM vstup);\nSELECT COALESCE(SUM(x), 0) FROM kopie;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ],
+        [
+         7
+        ],
+        [
+         11
+        ],
+        [
+         19
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ],
+        [
+         7
+        ],
+        [
+         11
+        ],
+        [
+         19
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ],
+        [
+         7
+        ],
+        [
+         11
+        ],
+        [
+         19
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_views",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_views"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Pohledy a odkazy",
+    "en": "Views and references"
+   },
+   "story": {
+    "cs": "Tabulka cisla (x). Založ pohled velka s čísly většími než n z tabulky vstup a vypiš z něj jejich počet.",
+    "en": "Table cisla (x). Create a view velka with numbers above n from the table vstup and print how many it holds."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT COUNT(*) FROM cisla;\n",
+   "solution": "CREATE VIEW velka AS SELECT x FROM cisla WHERE x > (SELECT n FROM vstup);\nSELECT COUNT(*) FROM velka;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         6
+        ],
+        [
+         9
+        ],
+        [
+         14
+        ],
+        [
+         25
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         6
+        ],
+        [
+         9
+        ],
+        [
+         14
+        ],
+        [
+         25
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "cisla": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         6
+        ],
+        [
+         9
+        ],
+        [
+         14
+        ],
+        [
+         25
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_window",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_window"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Okenní funkce",
+    "en": "Window functions"
+   },
+   "story": {
+    "cs": "Tabulka dny (den, zisk). Vypiš den a průběžný součet zisku zvětšený o n z tabulky vstup.",
+    "en": "Table dny (den, zisk). Print the day and the running total of zisk plus n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT den, zisk\nFROM dny;\n",
+   "solution": "SELECT den, SUM(zisk) OVER (ORDER BY den) + (SELECT n FROM vstup)\nFROM dny;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "dny": {
+       "columns": [
+        "den",
+        "zisk"
+       ],
+       "rows": [
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         3,
+         1
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dny": {
+       "columns": [
+        "den",
+        "zisk"
+       ],
+       "rows": [
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         3,
+         1
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dny": {
+       "columns": [
+        "den",
+        "zisk"
+       ],
+       "rows": [
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         3,
+         1
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_transaction",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_transaction"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Transakce",
+    "en": "Transactions"
+   },
+   "story": {
+    "cs": "Tabulka ucet (kdo, castka) má A a B. Přesuň n z tabulky vstup z A na B v transakci a vypiš obě částky.",
+    "en": "The table ucet (kdo, castka) has A and B. Move n from the table vstup from A to B in a transaction and print both amounts."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT castka FROM ucet;\n",
+   "solution": "BEGIN;\nUPDATE ucet SET castka = castka - (SELECT n FROM vstup) WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + (SELECT n FROM vstup) WHERE kdo = 'B';\nCOMMIT;\nSELECT castka FROM ucet;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         40
+        ],
+        [
+         "B",
+         1
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         40
+        ],
+        [
+         "B",
+         1
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         40
+        ],
+        [
+         "B",
+         1
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_trigger",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_trigger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Triggery",
+    "en": "Triggers"
+   },
+   "story": {
+    "cs": "Tabulka prijato (x) a tabulka denik (z). Trigger má po vložení do prijato zapsat do denik NEW.x zvětšené o n z tabulky vstup. Vlož čísla z tabulky zdroj a vypiš denik.",
+    "en": "Tables prijato (x) and denik (z). After an insert into prijato the trigger should write NEW.x plus n from the table vstup into denik. Insert the numbers of the table zdroj and print denik."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE prijato (x INTEGER);\nCREATE TABLE denik (z INTEGER);\nINSERT INTO prijato SELECT x FROM zdroj;\nSELECT z FROM denik;\n",
+   "solution": "CREATE TABLE prijato (x INTEGER);\nCREATE TABLE denik (z INTEGER);\nCREATE TRIGGER t AFTER INSERT ON prijato BEGIN INSERT INTO denik SELECT NEW.x + n FROM vstup; END;\nINSERT INTO prijato SELECT x FROM zdroj;\nSELECT z FROM denik;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         7
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         7
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         7
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_checks",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_checks"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Kontrolní dotazy",
+    "en": "Check queries"
+   },
+   "story": {
+    "cs": "Tabulka mereni (x). Vypiš, kolik měření je prázdných nebo větších než n z tabulky vstup.",
+    "en": "Table mereni (x). Print how many readings are empty or greater than n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT COUNT(*) FROM mereni WHERE x > (SELECT n FROM vstup);\n",
+   "solution": "SELECT COUNT(*)\nFROM mereni\nWHERE x IS NULL OR x > (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         null
+        ],
+        [
+         8
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         null
+        ],
+        [
+         8
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         null
+        ],
+        [
+         8
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_cte",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_cte"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "WITH: pojmenované mezivýsledky",
+    "en": "WITH: named results"
+   },
+   "story": {
+    "cs": "Tabulka platby (kdo, castka). Sečti platby po lidech přes WITH a vypiš jen součty nad n z tabulky vstup.",
+    "en": "Table platby (kdo, castka). Sum payments per person with WITH and print only sums above n from the table vstup."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT kdo, castka\nFROM platby;\n",
+   "solution": "WITH soucty AS (\n    SELECT kdo, SUM(castka) AS celkem FROM platby GROUP BY kdo\n)\nSELECT kdo, celkem FROM soucty WHERE celkem > (SELECT n FROM vstup);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "platby": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         3
+        ],
+        [
+         "Lex",
+         9
+        ],
+        [
+         "Ida",
+         4
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "platby": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         3
+        ],
+        [
+         "Lex",
+         9
+        ],
+        [
+         "Ida",
+         4
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "platby": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         3
+        ],
+        [
+         "Lex",
+         9
+        ],
+        [
+         "Ida",
+         4
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_recursion",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Rekurze v dotazu",
+    "en": "Recursion in a query"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Vypiš rekurzí všechna čísla od 1 do n.",
+    "en": "The table vstup has the column n. Print all numbers from 1 to n with recursion."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT n\nFROM vstup;\n",
+   "solution": "WITH RECURSIVE r(x) AS (\n    SELECT 1\n    UNION ALL\n    SELECT x + 1 FROM r, vstup WHERE x < n\n)\nSELECT x FROM r;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_design",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_design"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Návrh evidence",
+    "en": "Designing a register"
+   },
+   "story": {
+    "cs": "Tabulka hlasy (clen, volba) a tabulka vstup (n). Vypiš, kolik členů hlasovalo pro alespoň n-krát.",
+    "en": "Table hlasy (clen, volba) and table vstup (n). Print how many members voted pro at least n times."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT COUNT(*)\nFROM hlasy;\n",
+   "solution": "SELECT COUNT(*)\nFROM (\n    SELECT clen FROM hlasy WHERE volba = 'pro'\n    GROUP BY clen HAVING COUNT(*) >= (SELECT n FROM vstup)\n);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "hlasy": {
+       "columns": [
+        "clen",
+        "volba"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Orm",
+         "pro"
+        ],
+        [
+         "Orm",
+         "proti"
+        ],
+        [
+         "Lex",
+         "pro"
+        ],
+        [
+         "Lex",
+         "pro"
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hlasy": {
+       "columns": [
+        "clen",
+        "volba"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Orm",
+         "pro"
+        ],
+        [
+         "Orm",
+         "proti"
+        ],
+        [
+         "Lex",
+         "pro"
+        ],
+        [
+         "Lex",
+         "pro"
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hlasy": {
+       "columns": [
+        "clen",
+        "volba"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Ada",
+         "pro"
+        ],
+        [
+         "Orm",
+         "pro"
+        ],
+        [
+         "Orm",
+         "proti"
+        ],
+        [
+         "Lex",
+         "pro"
+        ],
+        [
+         "Lex",
+         "pro"
+        ]
+       ]
+      },
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  }
+ ]
+}

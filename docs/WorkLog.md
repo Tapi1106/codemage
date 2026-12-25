@@ -1,5 +1,15 @@
 # WorkLog
 
+## 2026-12-25 · Pět dalších programovacích jazyků (D-268, D-269)
+
+- JavaScript, C#, Java, C a SQL. Každý má 181 úkolů, 85 až 94 polních úloh, vlastní příběh cechu, výuku, příručku, Kodex, kouzla bossů a Tabuli Mistrů. C++ a Python beze změny.
+- Interprety jsou v GDScriptu (`game/scripts/systems/lang/`). C# a Java sdílejí jeden s kontrolou typů. Hráč nic neinstaluje.
+- Vzorová řešení všech úkolů prošla hrou i skutečným nástrojem (node 24, GCC 15.2, .NET 9, JDK 25, SQLite): C 397, JavaScript 436, SQL 416, C# 408, Java 406, všude 0 chyb. K tomu 1803 jiných správných řešení, která musí hra také uznat (`game/tests/lang/alternatives/`).
+- Interprety zkontroloval jiný agent než autor, C, JavaScript a SQL dvakrát, C# a Javu jednou a oprava se ověřila na programech z kontroly. Ty se shodují se skutečným překladačem v 196 z 203 případů v C# a 164 ze 168 v Javě. Zbytek je v seznamu chybějících věcí v [LANGUAGES.md](LANGUAGES.md).
+- Kontroly našly a opravily hlavně zamrznutí (porovnání velkých čísel s textem, řazení tisíci klíči, vnořená volání při překladu), úniky paměti po triggerech v SQL, `break` po `return` v C# hlášený jako chybějící return a hlášky, které hráči radily špatně.
+- `test_story_playthrough.gd` projde cechovní i polní úkoly všech pěti jazyků ve skutečných mapách.
+- Mimo jazyky: okno úkolu se nezasekne na posuvníku proměnných, dlouhé hodnoty se v něm zkracují, náhoda pomocníka v Pythonu pokračuje mezi kroky místo opakování stejného čísla.
+
 ## 2026-12-24 · Vydání v0.1.37-playtest
 
 - Vydání (D-263 až D-267) je na commitu ffc23b1. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.

@@ -1,0 +1,591 @@
+{
+ "uderu": {
+  "code_language": "sql",
+  "template": "SELECT COUNT(hodina)\nFROM vstup;\n",
+  "solution": "SELECT hodina\nFROM vstup;\n",
+  "story": {
+   "cs": "Zvon udeří vždycky jen jednou, bez ohledu na to, kolik je hodin. V tabulce vstup je ve sloupci hodina čas. Oprav dotaz, ať vyjde počet úderů.",
+   "en": "The bell only ever strikes once, whatever the time. The column hodina of the table vstup holds the hour. Fix the query so the number of strikes comes out."
+  },
+  "tests": [
+   {
+    "args": [
+     3
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hodina"
+      ],
+      "rows": [
+       [
+        3
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      3
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     12
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hodina"
+      ],
+      "rows": [
+       [
+        12
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      12
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hodina"
+      ],
+      "rows": [
+       [
+        1
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": false,
+    "category": "hranice"
+   }
+  ],
+  "hints": [
+   {
+    "cs": "Kolik řádků má tabulka vstup?",
+    "en": "How many rows does the table vstup have?"
+   },
+   {
+    "cs": "COUNT počítá řádky, ne hodnotu, která v nich je.",
+    "en": "COUNT counts rows, not the value inside them."
+   },
+   {
+    "cs": "Zkus vybrat přímo sloupec hodina.",
+    "en": "Try selecting the column hodina directly."
+   }
+  ],
+  "title": {
+   "cs": "Porouchaný zvon · Jediný úder",
+   "en": "Broken bell · A single strike"
+  }
+ },
+ "prkna": {
+  "code_language": "sql",
+  "template": "SELECT delka - 1\nFROM vstup;\n",
+  "solution": "SELECT delka\nFROM vstup;\n",
+  "story": {
+   "cs": "Mostu pořád chybí poslední prkno. Sloupec delka v tabulce vstup říká, kolik prken most potřebuje. Oprav dotaz.",
+   "en": "The bridge is still one plank short. The column delka of the table vstup says how many planks the bridge needs. Fix the query."
+  },
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "delka"
+      ],
+      "rows": [
+       [
+        5
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      5
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     8
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "delka"
+      ],
+      "rows": [
+       [
+        8
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      8
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "delka"
+      ],
+      "rows": [
+       [
+        1
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": false,
+    "category": "hranice"
+   }
+  ],
+  "hints": [
+   {
+    "cs": "Porovnej, co dotaz vrátí pro délku 5.",
+    "en": "Compare what the query returns for a length of 5."
+   },
+   {
+    "cs": "Od správného počtu se tu zbytečně něco odečítá.",
+    "en": "Something is needlessly taken away from the right count."
+   },
+   {
+    "cs": "Zkus smazat - 1.",
+    "en": "Try removing - 1."
+   }
+  ],
+  "title": {
+   "cs": "Porouchaný most · O prkno míň",
+   "en": "Broken bridge · One plank short"
+  }
+ },
+ "utocit": {
+  "code_language": "sql",
+  "template": "SELECT pritel AND hp > 0\nFROM vstup;\n",
+  "solution": "SELECT NOT pritel AND hp > 0\nFROM vstup;\n",
+  "story": {
+   "cs": "Golem jiskří po přátelích a vlky nechá být. Tabulka vstup má sloupce pritel (1 ano, 0 ne) a hp. Útočit má (1) jen na cíl, který není přítel a ještě žije. Jinak má vyjít 0.",
+   "en": "The golem zaps friends and leaves wolves alone. The table vstup has the columns pritel (friend, 1 yes, 0 no) and hp. It should attack (1) only a target that is not a friend and is still alive, otherwise 0."
+  },
+  "tests": [
+   {
+    "args": [
+     false,
+     10
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "pritel",
+       "hp"
+      ],
+      "rows": [
+       [
+        false,
+        10
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     true,
+     10
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "pritel",
+       "hp"
+      ],
+      "rows": [
+       [
+        true,
+        10
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     false,
+     0
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "pritel",
+       "hp"
+      ],
+      "rows": [
+       [
+        false,
+        0
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      0
+     ]
+    ],
+    "visible": false,
+    "category": "hranice"
+   }
+  ],
+  "hints": [
+   {
+    "cs": "Golem teď útočí právě na ty, na které nemá.",
+    "en": "Right now the golem attacks exactly the wrong targets."
+   },
+   {
+    "cs": "Podmínku o příteli je potřeba obrátit.",
+    "en": "The condition about the friend needs to be turned around."
+   },
+   {
+    "cs": "Zkus NOT pritel AND hp > 0.",
+    "en": "Try NOT pritel AND hp > 0."
+   }
+  ]
+ },
+ "kroky": {
+  "code_language": "sql",
+  "template": "SELECT 3;\n",
+  "solution": "SELECT 10;\n",
+  "story": {
+   "cs": "Adin golem má ujít 10 kroků, ale pořád udělá jen tři. Oprav číslo, které dotaz vrací.",
+   "en": "Ada's golem should take 10 steps but keeps taking three. Fix the number the query returns."
+  },
+  "tests": [
+   {
+    "args": [],
+    "tables": {},
+    "expect": [
+     [
+      10
+     ]
+    ],
+    "visible": true
+   }
+  ],
+  "hints": [
+   {
+    "cs": "Podívej se, co stojí za SELECT.",
+    "en": "Look at what follows SELECT."
+   },
+   {
+    "cs": "Golem udělá tolik kroků, kolik číslo dotaz vrátí.",
+    "en": "The golem takes as many steps as the number the query returns."
+   },
+   {
+    "cs": "Řádek může vypadat takhle: SELECT 10;",
+    "en": "The line can look like this: SELECT 10;"
+   }
+  ]
+ },
+ "stit": {
+  "code_language": "sql",
+  "template": "SELECT hp < 0\nFROM vstup;\n",
+  "solution": "SELECT hp < 30\nFROM vstup;\n",
+  "story": {
+   "cs": "Při méně než 30 hp má golem zapnout štít (1), od 30 výš má střílet (0). Sloupec hp je v tabulce vstup. Oprav hranici.",
+   "en": "Below 30 hp the golem raises its shield (1), from 30 up it shoots (0). The column hp is in the table vstup. Fix the threshold."
+  },
+  "tests": [
+   {
+    "args": [
+     8
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp"
+      ],
+      "rows": [
+       [
+        8
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     30
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp"
+      ],
+      "rows": [
+       [
+        30
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     29
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp"
+      ],
+      "rows": [
+       [
+        29
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": false,
+    "category": "hranice"
+   }
+  ],
+  "hints": [
+   {
+    "cs": "Začni u porovnání hp < 0.",
+    "en": "Start with the comparison hp < 0."
+   },
+   {
+    "cs": "Znak < znamená méně než, samotná hranice se nepočítá.",
+    "en": "The < sign means strictly below, the threshold itself is excluded."
+   },
+   {
+    "cs": "Zkus hp < 30.",
+    "en": "Try hp < 30."
+   }
+  ]
+ },
+ "reaguj": {
+  "code_language": "sql",
+  "template": "SELECT 0\nFROM vstup;\n",
+  "solution": "SELECT CASE\n           WHEN mana < 6 THEN 0\n           WHEN hp < 30 THEN 1\n           ELSE 2\n       END\nFROM vstup;\n",
+  "story": {
+   "cs": "Napiš golemovi rozhodování. S manou pod 6 čeká (0). Jinak se při hp pod 30 kryje (1) a od 30 hp výš střílí (2). Sloupce hp a mana jsou v tabulce vstup. Mezi více možnostmi vybírá CASE WHEN podmínka THEN hodnota ELSE jiná END.",
+   "en": "Write the golem's decisions. With less than 6 mana it waits (0). Otherwise below 30 hp it takes cover (1) and from 30 it shoots (2). The columns hp and mana are in the table vstup. CASE WHEN condition THEN value ELSE other END picks among several options."
+  },
+  "tests": [
+   {
+    "args": [
+     8,
+     6
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp",
+       "mana"
+      ],
+      "rows": [
+       [
+        8,
+        6
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     30,
+     6
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp",
+       "mana"
+      ],
+      "rows": [
+       [
+        30,
+        6
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      2
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     5
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp",
+       "mana"
+      ],
+      "rows": [
+       [
+        5,
+        5
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     100,
+     8
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp",
+       "mana"
+      ],
+      "rows": [
+       [
+        100,
+        8
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      2
+     ]
+    ],
+    "visible": false,
+    "category": "hranice"
+   },
+   {
+    "args": [
+     100,
+     1
+    ],
+    "tables": {
+     "vstup": {
+      "columns": [
+       "hp",
+       "mana"
+      ],
+      "rows": [
+       [
+        100,
+        1
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      0
+     ]
+    ],
+    "visible": false,
+    "category": "hranice"
+   }
+  ],
+  "hints": [
+   {
+    "cs": "Začni pravidlem, které platí, i když má golem dost hp.",
+    "en": "Start with the rule that applies even when the golem has enough hp."
+   },
+   {
+    "cs": "CASE skončí u první pravdivé větve, na pořadí proto záleží.",
+    "en": "CASE stops at the first true branch, so the order matters."
+   },
+   {
+    "cs": "První větev může být WHEN mana < 6 THEN 0.",
+    "en": "The first branch could be WHEN mana < 6 THEN 0."
+   }
+  ]
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "challenges": [
+  {
+   "id": "m_primes",
+   "title": {
+    "cs": "Prvočísla v intervalu",
+    "en": "Primes in a range"
+   },
+   "difficulty": 1,
+   "entry": "prvocisla",
+   "story": {
+    "cs": "Vrať počet prvočísel včetně obou mezí a a b.",
+    "en": "Count primes from a through b, inclusive."
+   },
+   "starter_code": "int prvocisla(int a, int b) {\n    return 0;\n}\n",
+   "solution": "int prvocisla(int a, int b) {\n    int pocet = 0;\n    for (long long n = a < 2 ? 2 : a; n <= b; n++) {\n        int prvni = 1;\n        for (long long d = 2; d * d <= n; d++) {\n            if (n % d == 0) {\n                prvni = 0;\n                break;\n            }\n        }\n        pocet += prvni;\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     1,
+     10
+    ],
+    [
+     14,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "m_run",
+   "title": {
+    "cs": "Nejdelší rostoucí úsek",
+    "en": "Longest increasing run"
+   },
+   "difficulty": 1,
+   "entry": "usek",
+   "story": {
+    "cs": "Vrať délku nejdelšího souvislého úseku, ve kterém je každé číslo větší než předchozí. Prázdné pole má délku úseku 0.",
+    "en": "Return the length of the longest contiguous run in which each number is greater than the previous one. An empty array has a run length of 0."
+   },
+   "starter_code": "int usek(const int *cisla, int n) {\n    return 0;\n}\n",
+   "solution": "int usek(const int *cisla, int n) {\n    int nejdelsi = 0;\n    int delka = 0;\n    for (int i = 0; i < n; i++) {\n        if (i > 0 && cisla[i] > cisla[i - 1]) delka++;\n        else delka = 1;\n        if (delka > nejdelsi) nejdelsi = delka;\n    }\n    return nejdelsi;\n}\n",
+   "samples": [
+    [
+     [
+      1,
+      2,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  },
+  {
+   "id": "m_brackets",
+   "title": {
+    "cs": "Závorky",
+    "en": "Brackets"
+   },
+   "difficulty": 1,
+   "entry": "zavorky",
+   "story": {
+    "cs": "Ověř párování a vnoření závorek (), [] a {}. Vstup obsahuje jen závorky.",
+    "en": "Validate pairing and nesting of (), [] and {}. Input only contains brackets."
+   },
+   "starter_code": "#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n\nbool zavorky(const char *text) {\n    return false;\n}\n",
+   "solution": "#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n\nbool zavorky(const char *text) {\n    char *zasobnik = malloc(strlen(text) + 1);\n    if (zasobnik == NULL) return false;\n    int n = 0;\n    bool dobre = true;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        char znak = text[i];\n        char par = '\\0';\n        switch (znak) {\n            case ')': par = '('; break;\n            case ']': par = '['; break;\n            case '}': par = '{'; break;\n            default: zasobnik[n++] = znak; break;\n        }\n        if (par != '\\0' && (n == 0 || zasobnik[--n] != par)) {\n            dobre = false;\n            break;\n        }\n    }\n    free(zasobnik);\n    return dobre && n == 0;\n}\n",
+   "samples": [
+    [
+     "{([])}"
+    ],
+    [
+     "([)]"
+    ]
+   ]
+  },
+  {
+   "id": "m_pairs",
+   "title": {
+    "cs": "Dvojice se součtem",
+    "en": "Pairs with a sum"
+   },
+   "difficulty": 2,
+   "entry": "dvojice",
+   "story": {
+    "cs": "Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají součet.",
+    "en": "Count distinct pairs of indices i < j whose values sum to the target."
+   },
+   "starter_code": "int dvojice(const int *cisla, int n, int soucet) {\n    return 0;\n}\n",
+   "solution": "int dvojice(const int *cisla, int n, int soucet) {\n    int pocet = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if ((long long)cisla[i] + cisla[j] == soucet) pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      2,
+      2
+     ],
+     4
+    ],
+    [
+     [
+      -1,
+      2,
+      5
+     ],
+     4
+    ]
+   ]
+  },
+  {
+   "id": "m_islands",
+   "title": {
+    "cs": "Ostrovy",
+    "en": "Islands"
+   },
+   "difficulty": 2,
+   "entry": "ostrovy",
+   "story": {
+    "cs": "Spočítej ostrovy z polí '1' spojených přes hrany. Mapa je neprázdný obdélník.",
+    "en": "Count islands of '1' cells joined by edges. The grid is a nonempty rectangle."
+   },
+   "starter_code": "#include <stdlib.h>\n#include <string.h>\n\nstatic int zapln(char **mapa, int vyska, int sirka, char volna,\n                 int zacatek, int *cekaji, int *vzdalenost) {\n    const int dr[] = {1, -1, 0, 0};\n    const int ds[] = {0, 0, 1, -1};\n    int cela = vyska * sirka;\n    int n = 1;\n    cekaji[0] = zacatek;\n    vzdalenost[zacatek] = 0;\n    for (int i = 0; i < n; i++) {\n        int klic = cekaji[i];\n        for (int smer = 0; smer < 4; smer++) {\n            int r = klic / sirka + dr[smer];\n            int s = klic % sirka + ds[smer];\n            if (r < 0 || r >= vyska || s < 0 || s >= sirka) continue;\n            int vedle = r * sirka + s;\n            if (vzdalenost[vedle] >= 0 || mapa[r][s] != volna) continue;\n            vzdalenost[vedle] = vzdalenost[klic] + 1;\n            cekaji[n++] = vedle;\n        }\n    }\n    return vzdalenost[cela - 1];\n}\n\nint ostrovy(char **mapa, int vyska) {\n    return 0;\n}\n",
+   "solution": "#include <stdlib.h>\n#include <string.h>\n\nstatic int zapln(char **mapa, int vyska, int sirka, char volna,\n                 int zacatek, int *cekaji, int *vzdalenost) {\n    const int dr[] = {1, -1, 0, 0};\n    const int ds[] = {0, 0, 1, -1};\n    int cela = vyska * sirka;\n    int n = 1;\n    cekaji[0] = zacatek;\n    vzdalenost[zacatek] = 0;\n    for (int i = 0; i < n; i++) {\n        int klic = cekaji[i];\n        for (int smer = 0; smer < 4; smer++) {\n            int r = klic / sirka + dr[smer];\n            int s = klic % sirka + ds[smer];\n            if (r < 0 || r >= vyska || s < 0 || s >= sirka) continue;\n            int vedle = r * sirka + s;\n            if (vzdalenost[vedle] >= 0 || mapa[r][s] != volna) continue;\n            vzdalenost[vedle] = vzdalenost[klic] + 1;\n            cekaji[n++] = vedle;\n        }\n    }\n    return vzdalenost[cela - 1];\n}\n\nint ostrovy(char **mapa, int vyska) {\n    if (vyska == 0) return 0;\n    int sirka = strlen(mapa[0]);\n    if (sirka == 0) return 0;\n    int cela = vyska * sirka;\n    int *cekaji = malloc(cela * sizeof(int));\n    int *vzdalenost = malloc(cela * sizeof(int));\n    if (cekaji == NULL || vzdalenost == NULL) {\n        free(cekaji);\n        free(vzdalenost);\n        return -1;\n    }\n    for (int i = 0; i < cela; i++) vzdalenost[i] = -1;\n\n        int pocet = 0;\n        for (int i = 0; i < cela; i++) {\n            if (mapa[i / sirka][i % sirka] == '1' && vzdalenost[i] < 0) {\n                zapln(mapa, vyska, sirka, '1', i, cekaji, vzdalenost);\n                pocet++;\n            }\n        }\n        free(vzdalenost);\n        free(cekaji);\n        return pocet;\n}\n",
+   "samples": [
+    [
+     [
+      "100",
+      "001",
+      "011"
+     ]
+    ],
+    [
+     [
+      "11",
+      "11"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_maze",
+   "title": {
+    "cs": "Nejkratší cesta bludištěm",
+    "en": "Shortest path through a maze"
+   },
+   "difficulty": 2,
+   "entry": "cesta",
+   "story": {
+    "cs": "Najdi nejkratší cestu z levého horního do pravého dolního rohu obdélníkové mapy. Vrať počet kroků mezi políčky. Pohybuj se vodorovně nebo svisle a vstupuj jen na políčka '.'. Pokud cesta neexistuje, vrať −1.",
+    "en": "Find the shortest path from the top left to the bottom right of the rectangular map. Return the number of moves between cells. Move horizontally or vertically, using only '.' cells. Return −1 if there is no path."
+   },
+   "starter_code": "#include <stdlib.h>\n#include <string.h>\n\nstatic int zapln(char **mapa, int vyska, int sirka, char volna,\n                 int zacatek, int *cekaji, int *vzdalenost) {\n    const int dr[] = {1, -1, 0, 0};\n    const int ds[] = {0, 0, 1, -1};\n    int cela = vyska * sirka;\n    int n = 1;\n    cekaji[0] = zacatek;\n    vzdalenost[zacatek] = 0;\n    for (int i = 0; i < n; i++) {\n        int klic = cekaji[i];\n        for (int smer = 0; smer < 4; smer++) {\n            int r = klic / sirka + dr[smer];\n            int s = klic % sirka + ds[smer];\n            if (r < 0 || r >= vyska || s < 0 || s >= sirka) continue;\n            int vedle = r * sirka + s;\n            if (vzdalenost[vedle] >= 0 || mapa[r][s] != volna) continue;\n            vzdalenost[vedle] = vzdalenost[klic] + 1;\n            cekaji[n++] = vedle;\n        }\n    }\n    return vzdalenost[cela - 1];\n}\n\nint cesta(char **mapa, int vyska) {\n    return -1;\n}\n",
+   "solution": "#include <stdlib.h>\n#include <string.h>\n\nstatic int zapln(char **mapa, int vyska, int sirka, char volna,\n                 int zacatek, int *cekaji, int *vzdalenost) {\n    const int dr[] = {1, -1, 0, 0};\n    const int ds[] = {0, 0, 1, -1};\n    int cela = vyska * sirka;\n    int n = 1;\n    cekaji[0] = zacatek;\n    vzdalenost[zacatek] = 0;\n    for (int i = 0; i < n; i++) {\n        int klic = cekaji[i];\n        for (int smer = 0; smer < 4; smer++) {\n            int r = klic / sirka + dr[smer];\n            int s = klic % sirka + ds[smer];\n            if (r < 0 || r >= vyska || s < 0 || s >= sirka) continue;\n            int vedle = r * sirka + s;\n            if (vzdalenost[vedle] >= 0 || mapa[r][s] != volna) continue;\n            vzdalenost[vedle] = vzdalenost[klic] + 1;\n            cekaji[n++] = vedle;\n        }\n    }\n    return vzdalenost[cela - 1];\n}\n\nint cesta(char **mapa, int vyska) {\n    if (vyska == 0 || mapa[0][0] != '.') return -1;\n\n    if (vyska == 0) return 0;\n    int sirka = strlen(mapa[0]);\n    if (sirka == 0) return 0;\n    int cela = vyska * sirka;\n    int *cekaji = malloc(cela * sizeof(int));\n    int *vzdalenost = malloc(cela * sizeof(int));\n    if (cekaji == NULL || vzdalenost == NULL) {\n        free(cekaji);\n        free(vzdalenost);\n        return -1;\n    }\n    for (int i = 0; i < cela; i++) vzdalenost[i] = -1;\n\n        int delka = zapln(mapa, vyska, sirka, '.', 0, cekaji, vzdalenost);\n        free(vzdalenost);\n        free(cekaji);\n        return delka;\n}\n",
+   "samples": [
+    [
+     [
+      "...",
+      ".#.",
+      "..."
+     ]
+    ],
+    [
+     [
+      ".#",
+      "#."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_knapsack",
+   "title": {
+    "cs": "Batoh dobrodruha",
+    "en": "The adventurer's knapsack"
+   },
+   "difficulty": 3,
+   "entry": "batoh",
+   "story": {
+    "cs": "Každý předmět má hmotnost a hodnotu na stejném indexu ve dvou polích. Vyber každý předmět nejvýš jednou. Vrať nejvyšší součet hodnot, kterého lze dosáhnout bez překročení celkové kapacity batohu. Prázdný batoh má hodnotu 0.",
+    "en": "An item's weight and value occupy the same index in the two arrays. Choose each item at most once. Return the greatest total value within the knapsack's weight capacity. An empty knapsack has value 0."
+   },
+   "starter_code": "#include <stdlib.h>\nint batoh(const int *vahy, int n, const int *hodnoty, int m, int kapacita) {\n    return 0;\n}\n",
+   "solution": "#include <stdlib.h>\nint batoh(const int *vahy, int n, const int *hodnoty, int m, int kapacita) {\n    if (n != m || kapacita < 0) return -1;\n    int *nej = calloc(kapacita + 1, sizeof(int));\n    if (nej == NULL) return -1;\n    for (int i = 0; i < n; i++) {\n        for (int k = kapacita; k >= vahy[i]; k--) {\n            int nove = nej[k - vahy[i]] + hodnoty[i];\n            if (nove > nej[k]) nej[k] = nove;\n        }\n    }\n    int vysledek = nej[kapacita];\n    free(nej);\n    return vysledek;\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      7
+     ],
+     3
+    ],
+    [
+     [
+      4
+     ],
+     [
+      9
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "id": "m_lis",
+   "title": {
+    "cs": "Nejdelší rostoucí podposloupnost",
+    "en": "Longest increasing subsequence"
+   },
+   "difficulty": 3,
+   "entry": "podposloupnost",
+   "story": {
+    "cs": "Vrať délku nejdelší ostře rostoucí podposloupnosti. Hodnoty nemusejí sousedit.",
+    "en": "Return the length of the longest strictly increasing subsequence. Values need not be adjacent."
+   },
+   "starter_code": "#include <stdlib.h>\nint podposloupnost(const int *cisla, int n) {\n    return 0;\n}\n",
+   "solution": "#include <stdlib.h>\nint podposloupnost(const int *cisla, int n) {\n    if (n == 0) return 0;\n    int *delky = malloc(n * sizeof(int));\n    if (delky == NULL) return -1;\n    int nej = 0;\n    for (int i = 0; i < n; i++) {\n        int delka = 1;\n        for (int j = 0; j < i; j++) {\n            if (cisla[j] < cisla[i] && delky[j] + 1 > delka) delka = delky[j] + 1;\n        }\n        delky[i] = delka;\n        if (delka > nej) nej = delka;\n    }\n    free(delky);\n    return nej;\n}\n",
+   "samples": [
+    [
+     [
+      3,
+      1,
+      7,
+      2,
+      9
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  }
+ ],
+ "hidden_tests": 4
+}

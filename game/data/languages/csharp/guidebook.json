@@ -1,0 +1,715 @@
+[
+ {
+  "title_cs": "Postup",
+  "title_en": "Progress",
+  "sections": [
+   {
+    "heading_cs": "První kroky s Adou",
+    "heading_en": "First steps with Ada",
+    "text_cs": "Řiď se zadáním ve svitku Ady. V grimoáru uprav kouzlo, ulož ho a vyzkoušej na cvičném panákovi. Po dokončení lekcí projdi branou do vesnice.",
+    "text_en": "Follow Ada’s scroll. Edit and save a spell in the grimoire, then try it on the training dummy. After the lessons, go through the gate to the village."
+   },
+   {
+    "heading_cs": "Úkoly, mapa a bossové",
+    "heading_en": "Quests, map and bosses",
+    "text_cs": "Mluv s postavami a v deníku sleduj aktivní úkoly. Vyzkoušej řešení v testech a odevzdej ho. Mapa vede k cílům. Hlavní úkol tě dovede k bossovi a otevře další oblast.",
+    "text_en": "Talk to characters and track active quests in the journal. Test your solution and submit it. The map shows objectives. Follow the main quest to the boss to open the next area."
+   },
+   {
+    "heading_cs": "Postup a co umím",
+    "heading_en": "Progress and what I know",
+    "text_cs": "Ve Stromu Znalostí (K) rozbal oblast a najdi pojmy, které znáš nebo máš rozpracované. Vidíš i aktivní úkoly a podmínky k místní zkoušce.",
+    "text_en": "In the Tree of Knowledge (K), expand a region to see the concepts you've learnt or started. It also shows active quests and requirements for the local trial."
+   },
+   {
+    "heading_cs": "Fáze jazyka",
+    "heading_en": "Language phases",
+    "text_cs": "Začínáš s čísly a výrazy. V lese přibudou podmínky, v horách cykly, ve městě metody, v bažině pole a seznamy. Propast učí odkazy a null, citadela třídy a věž LINQ. Jádro přidá výjimky.",
+    "text_en": "You begin with numbers and expressions. The forest adds conditions, the mountains loops, the city methods, and the swamp arrays and lists. The abyss teaches references and null, the citadel classes and the tower LINQ. The Core adds exceptions."
+   },
+   {
+    "heading_cs": "Regiony a bossové",
+    "heading_en": "Regions and bosses",
+    "text_cs": "Strom Znalostí (K) ukazuje všech sedmnáct oblastí a jejich výuku. Zvládni hlavní pojmy oblasti a splň úkoly, aby tě boss pustil dál.",
+    "text_en": "The Tree of Knowledge (K) shows all seventeen regions and their lessons. Master a region's main concepts and complete its quests for the boss to let you through."
+   },
+   {
+    "heading_cs": "Průzkum a obě dějství",
+    "heading_en": "Exploration and both acts",
+    "text_cs": "Poražené nestvůry po sobě nechávají zkušenosti a výbavu, stačí k nim dojít. V táborech čtyři místní strážci chrání truhlu. V prvním dějství se učíš na kouzlech, ve druhém řešíš celé programy a delší zkoušky v C#.",
+    "text_en": "Walk up to experience and gear dropped by enemies. In camps, four local guards protect a chest. Act One teaches through spells. Act Two adds whole programs and longer C# trials."
+   },
+   {
+    "heading_cs": "Zlato a obchod",
+    "heading_en": "Gold and shopping",
+    "text_cs": "Zlato získáš za některé úkoly a sesbíráš ho spolu se zkušenostmi ze zabitých nestvůr. Silnější protivníci nechávají víc mincí. U obchodníka ve Vesnici Proměnných nebo u obchodníka s bylinami v Bažině Polí zvol Prohlédnout výstroj. Nakoupené kousky najdeš v inventáři. Množství zlata ukazuje i deník.",
+    "text_en": "Earn gold from some quests and collect it alongside experience from slain monsters. Tougher enemies drop more coins. Choose Browse gear when speaking to the village merchant or the swamp herb trader. Purchases go to your inventory. The journal also shows your gold."
+   },
+   {
+    "heading_cs": "Noční oblasti",
+    "heading_en": "Night regions",
+    "text_cs": "Bažina polí a Propast odkazů jsou v noci. Za tmy si tě nestvůry všimnou zblízka. Oheň, blesk nebo světlo tě prozradí na tři sekundy. Led, jed a stín září méně.",
+    "text_en": "The Swamp of Arrays and the Abyss of References are set at night. Monsters see you up close in darkness. Fire, Lightning or Light gives you away for three seconds. Ice, Poison and Shadow glow less."
+   },
+   {
+    "heading_cs": "Světluška a její stopa",
+    "heading_en": "The wisp and its trail",
+    "text_cs": "V obou nočních oblastech putuje světluška od své nory k hnízdu na druhém konci mapy. Kudy proletí, tam se rozsvítí stopy, které asi za 20 sekund pohasnou. Stopy jsou vidět jen zblízka, takže ji musíš opravdu sledovat. V hnízdě najdeš Svitek vědění a 20 zlatých.",
+    "text_en": "In both night regions a wisp travels from its den to a nest on the far side of the map. Footprints light up where it passes and fade after about 20 seconds. They are only visible up close, so you really have to follow it. The nest holds a Scroll of wisdom and 20 gold."
+   },
+   {
+    "heading_cs": "Dobrovolné výpravy a lekce",
+    "heading_en": "Optional expeditions and lessons",
+    "text_cs": "Na nástěnce ve vesnici přijmi lov Stříbrného vlka. V Lese Podmínek otevři mapu (M) a sleduj tři stopy. Nedaleko vstupu do lesa stojí Adin porouchaný golem se třemi lekcemi a postupnými nápovědami. V nočních ruinách Bažiny funguje Led a v Propasti Světlo. Runy zpřístupní přechod ke schránce.",
+    "text_en": "Accept the Silver Wolf hunt at the village board. In the Forest, open the map (M) and follow three clues. Near the forest entrance, Ada's broken golem offers three lessons with progressive hints. Try Ice in the night ruins of the Swamp and Light in the Abyss. The runes open a crossing to a cache."
+   },
+   {
+    "heading_cs": "Porouchané věci",
+    "heading_en": "Broken things",
+    "text_cs": "Některé věci ve světě mají chybu v kódu a je to na nich vidět. Zvon na tržišti ve Vesnici bije pořád dokola, kouzelnému mostu přes potok v Lese chybí prkno a strážný golem na mýtině jiskří po poutnících. Přijdi k nim a stiskni interakci: otevře se kód s testy a třemi stupni nápovědy. Zvon a most opravíš, až znáš cykly, golema po podmínkách. Oprava otevře zkratku nebo dá odměnu.",
+    "text_en": "Some things in the world have a bug in their code and it shows. The market bell in the Village keeps ringing, the magic bridge over the Forest stream is missing a plank and the guard golem in the clearing zaps travellers. Walk up and interact: the code opens with tests and three levels of hints. Fix the bell and bridge once you know loops, the golem once you know conditions. A fix opens a shortcut or gives a reward."
+   },
+   {
+    "heading_cs": "Ochoz se starým návodem",
+    "heading_en": "The walkway and the old manual",
+    "text_cs": "Když v ruinách Bažiny zamrazíš přepad Ledem, voda odteče jinudy a ze zatopené jámy vedle vystoupá kamenný ochoz. Na pultíku leží starý návod lovců Hydry. Po přečtení dáváš v souboji s Hydrou omráčené Hydře o 25 % větší poškození.",
+    "text_en": "When you freeze the overflow in the Swamp ruins with Ice, the water drains elsewhere and a stone walkway rises from the flooded pit next to it. An old Hydra hunters' manual lies on the lectern. After reading it you deal 25 % more damage to a stunned Hydra."
+   },
+   {
+    "heading_cs": "Nový pojem a nápovědy",
+    "heading_en": "New concepts and hints",
+    "text_cs": "Když úkol přináší něco nového, postava ti to nejdřív krátce vysvětlí: v příkladu si změníš číslo a hned uvidíš výsledek, pak odpovíš na jednu rychlou otázku. První nápověda je zdarma – zvýrazní řádek, kde hledat, a připomene zásadu. Druhá vysvětlí princip, třetí ukáže vzorový řádek. Ve vesnici píšeš jen do zlatých okének, plný editor přijde v Lese.",
+    "text_en": "When a task brings something new, a character first explains it: change a number in the example and see the result, then answer one quick question. The first hint is free – it highlights the line to look at and recalls the rule. The second explains the idea, the third shows a sample line. In the village you only write into golden boxes; the full editor comes in the Forest."
+   },
+   {
+    "heading_cs": "Když kód nefunguje",
+    "heading_en": "When the code doesn't work",
+    "text_cs": "Výsledky ukážou, co tvůj kód udělal ve světě, a přidají častou chybu u daného pojmu. Po druhém neúspěchu se objeví „Ukaž mi, co se stalo“ – kód se přehraje krok za krokem se stejným vstupem.",
+    "text_en": "The results show what your code did in the world and add a common mistake for the concept. After the second failure, “Show me what happened” replays the code step by step with the same input."
+   },
+   {
+    "heading_cs": "Nástěnka: opakování a kódový souboj",
+    "heading_en": "Noticeboard: review and code duel",
+    "text_cs": "Výzvy označené „Opakování ×2“ opakují pojmy, které jsi dlouho nepoužil – dávají dvojnásobek XP a 15 zlatých. Kódový souboj s učitelem je výzva na 60 sekund; když ji stihneš, dostaneš 25 zlatých navíc.",
+    "text_en": "Challenges marked “Review ×2” review concepts you haven't used for a while – double XP and 15 gold. The code duel with the teacher is a 60-second challenge; finish in time for 25 extra gold."
+   },
+   {
+    "heading_cs": "Moje kouzla",
+    "heading_en": "My spells",
+    "text_cs": "Každé kouzlo, které uložíš a funguje, se zapíše do deníku na záložku Moje kouzla. Odtud ho můžeš kdykoli vrátit do kteréhokoli slotu grimoáru.",
+    "text_en": "Every spell you save that works is recorded in the journal under My spells. From there you can put it back into any grimoire slot."
+   },
+   {
+    "heading_cs": "Kde hledat další pomoc",
+    "heading_en": "Where to find more help",
+    "text_cs": "Kodex v deníku vysvětluje pojmy C# na ukázkách. Strom Znalostí sleduje, které už máš procvičené.",
+    "text_en": "The journal's Codex explains C# concepts with examples. The Tree of Knowledge tracks those you have practised."
+   }
+  ]
+ },
+ {
+  "title_cs": "Ovládání",
+  "title_en": "Controls",
+  "sections": [
+   {
+    "heading_cs": "Klávesnice a myš",
+    "heading_en": "Keyboard and mouse",
+    "text_cs": "Pohyb WASD nebo šipky. Shift úskok, Mezerník skok, E nebo Enter interakce (mluvit, otevřít, sebrat). 1 až 4 sešle kouzlo ze slotu grimoáru, F hackuje zachycené kouzlo bosse. Tab otevře grimoár, J deník, B tuhle příručku, I inventář, P statistiky postavy, K Strom Znalostí, N Strom dovedností, M mapu a Escape pauzu. Kamerou otáčíš myší. Podržením Ctrl uvolníš kurzor. Vzdálenost a výšku kamery nastavíš v pauze v Nastavení.",
+    "text_en": "Move with WASD or the arrows. Shift dashes, Space jumps, E or Enter interacts (talk, open, pick up). 1 to 4 cast the spell in that grimoire slot, F hacks a captured boss spell. Tab opens the grimoire, J the journal, B this guide, I the inventory, P character stats, K the Tree of Knowledge, N the Skill tree, M the map and Esc the pause menu. Turn the camera with the mouse; hold Ctrl to free the cursor. Set camera distance and height in Settings."
+   },
+   {
+    "heading_cs": "Gamepad",
+    "heading_en": "Gamepad",
+    "text_cs": "Levá páčka pohyb, A interakce, B úskok, Y hack, X kouzlo 1, RB kouzlo 2, LB kouzlo 3, RT kouzlo 4. Back otevře grimoár, Start pauzu, šipka nahoru mapu, šipka dolů deník, stisk levé páčky inventář a pravé páčky Strom Znalostí. Šipky vlevo a vpravo otáčí kamerou. Gamepadem zavřeš i běžná herní okna.",
+    "text_en": "Left stick moves, A interacts, B dashes, Y hacks, X casts spell 1, RB spell 2, LB spell 3, RT spell 4. Back opens the grimoire, Start pauses, D-pad up opens the map, down the journal, left stick click the inventory and right stick click the Tree of Knowledge. D-pad left and right turn the camera. The gamepad also closes regular game windows."
+   },
+   {
+    "heading_cs": "Změna kláves",
+    "heading_en": "Rebinding keys",
+    "text_cs": "V pauze (Esc) zvol Ovládání. Klikni na klávesu u akce a stiskni novou. Kouzla jde dát i na boční tlačítka myši. Když je klávesa už obsazená, hra napíše čím. Esc zruší zachytávání a zavře panel. Obnovit výchozí klávesy vrátí původní nastavení. Šipky a gamepad fungují dál.",
+    "text_en": "Pause (Esc) and choose Controls. Click the key next to an action and press a new one. Spells can also go on the side mouse buttons. If the key is taken, the game says by what. Esc cancels and closes the panel. Reset restores the defaults. Arrows and the gamepad keep working."
+   },
+   {
+    "heading_cs": "Nastavení a přístupnost",
+    "heading_en": "Settings and accessibility",
+    "text_cs": "V nastavení změň obtížnost, hlasitost, grafiku, kameru, jazyk a čas na hack. Velikost písma editoru a dialogů jde nastavit zvlášť. Zkus také čitelné písmo nebo kontrastní téma.",
+    "text_en": "In Settings you can change difficulty, volume, graphics, camera, language and time for hacks. Set font sizes for code and dialogue separately. You can also try the readable font or the high-contrast theme."
+   }
+  ]
+ },
+ {
+  "title_cs": "Úkoly a učení",
+  "title_en": "Tasks and learning",
+  "sections": [
+   {
+    "heading_cs": "Druhy úkolů",
+    "heading_en": "Kinds of tasks",
+    "text_cs": "Kódový úkol: doplň funkci, spusť testy, odevzdej. Skládačka: seřaď řádky kódu správně. Ukázka: spusť hotový kód a sleduj, co dělá. Úprava: změň kousek hotového kódu. Předpověz: řekni, co program vypíše. Program: napiš main() se vstupem a výstupem v konzoli. Hack: přepiš zachycené kouzlo. Boj a rozhovor: dojdi, poraz nebo promluv. Ve 2. dějství přibudou projekty pro skutečný kompilátor.",
+    "text_en": "Code task: complete a function, run the tests, submit. Parsons: put the code lines in order. Demo: run finished code and watch it. Modify: change part of finished code. Predict: say what the program prints. Program: write main() with console input and output. Hack: rewrite a captured spell. Combat and talk: go, defeat or speak. Act 2 adds projects for a real compiler."
+   },
+   {
+    "heading_cs": "Testy",
+    "heading_en": "Tests",
+    "text_cs": "Viditelné testy vidíš i s očekávaným výsledkem. Skryté testy zkouší další případy, abys nenapsal řešení jen pro jeden příklad. Kategorie skrytých testů (třeba nula nebo záporné číslo) prozradí, na co jsi zapomněl. V režimu Arcimág kategorie chybí.",
+    "text_en": "Visible tests show the expected result. Hidden tests try other cases so the solution is not tailored to one example. The category of a hidden test (zero, a negative number) tells you what you missed. In Archmage mode categories are hidden."
+   },
+   {
+    "heading_cs": "Hvězdy a runy nápovědy",
+    "heading_en": "Stars and hint runes",
+    "text_cs": "Vyřešený úkol dá 1 až 3 hvězdy: za řešení bez nápověd, na první pokus a někdy za krátký kód. Více hvězd znamená víc XP (každá další hvězda +25 %). Za 3 hvězdy dostaneš runu nápovědy. Na začátku máš 3 runy. Po třetí nápovědě je úkol vždy za 1 hvězdu.",
+    "text_en": "A solved task gives 1 to 3 stars: for no hints, the first try and sometimes short code. More stars mean more XP (+25 % per extra star). Three stars give you a hint rune. You start with 3 runes. After the third hint a task always gives 1 star."
+   },
+   {
+    "heading_cs": "Nápovědy",
+    "heading_en": "Hints",
+    "text_cs": "Každý úkol má 3 nápovědy. První ukáže, kde hledat, druhá vysvětlí princip a třetí ukáže vzorový řádek. V Kouzelníkovi je zdarma první, druhá stojí 1 runu a třetí 2 runy. V Učni jsou zdarma první dvě. V Arcimágovi je jen první. Po 3 neúspěšných pokusech hra sama nabídne nápovědu, po 5 i příklad.",
+    "text_en": "Each task has 3 hints. The first shows where to look, the second explains the principle and the third shows a sample line. In Mage mode the first is free, the second costs 1 rune and the third 2 runes. Apprentice gets the first two free. Archmage only has the first. After 3 failed attempts the game offers a hint, after 5 an example too."
+   },
+   {
+    "heading_cs": "Obtížnost",
+    "heading_en": "Difficulty",
+    "text_cs": "Učeň (doporučeno pro začátek): při hackování se čas zastaví, nápovědy 1 a 2 zdarma a Ada pomůže po 90 sekundách váhání. Kouzelník: hackování má časový limit, zdarma je jen 1. nápověda. Arcimág: kratší limit (×0,6), o 1 Hack Point méně, jen 1. nápověda a skryté testy bez kategorie. Obtížnost změníš kdykoli v pauze v Nastavení.",
+    "text_en": "Apprentice (recommended at first): time stops while hacking, hints 1 and 2 are free and Ada helps after 90 seconds of hesitation. Mage: hacking has a time limit and only hint 1 is free. Archmage: a shorter limit (×0.6), one Hack Point less, only hint 1 and hidden tests without categories. Change the difficulty any time in Settings in the pause menu."
+   },
+   {
+    "heading_cs": "Pomůcky v editoru",
+    "heading_en": "Editor helpers",
+    "text_cs": "Najeď myší na libovolné slovo v kódu a uvidíš, co znamená. Vysvětli řádek popíše vybraný řádek česky. Panel krabiček ukazuje hodnoty proměnných a jak se měnily. Paleta dílků nabízí příkazy, které už znáš. Při psaní se nabízí doplňování s popisem. Chyba ukáže řádek, vysvětlení, jak ji opravit, a odkaz do Kodexu. Historie pokusů vrátí dřívější verzi. Krokování (od Smyčkových hor) přehraje kód řádek po řádku.",
+    "text_en": "Hover over any word in the code to see what it means. Explain line describes the selected line. The variable box panel shows values and how they changed. The piece palette offers commands you already know. Autocomplete suggests with a description. An error shows the line, how to fix it and a Codex link. Attempt history restores an earlier version. Stepping (from the Loop Mountains) replays the code line by line."
+   },
+   {
+    "heading_cs": "Kodex a Strom Znalostí",
+    "heading_en": "Codex and Tree of Knowledge",
+    "text_cs": "Kodex ukazuje C# na příkladech. Ve Stromu Znalostí (K) jsou neznámé pojmy šedé, seznámené jantarové a zvládnuté zelené. U tématu vidíš, na co navazuje.",
+    "text_en": "The Codex shows C# through examples. In the Tree of Knowledge (K), unknown concepts are grey, familiar ones amber and mastered ones green. Select a concept to see what it builds on."
+   },
+   {
+    "heading_cs": "Deník",
+    "heading_en": "Journal",
+    "text_cs": "Deník (J) ukazuje aktivní a hotové úkoly, jejich zadání a odměny, tvoje zlato, Kodex a záložku Moje kouzla. Z deníku otevřeš i Strom Znalostí.",
+    "text_en": "The journal (J) lists active and finished tasks with their story and rewards, your gold, the Codex and the My spells tab. It also opens the Tree of Knowledge."
+   }
+  ]
+ },
+ {
+  "title_cs": "Svět a průzkum",
+  "title_en": "World and exploration",
+  "sections": [
+   {
+    "heading_cs": "Mapa a navigace",
+    "heading_en": "Map and navigation",
+    "text_cs": "Po prologu vidíš v rohu minimapu s polohou a branami. M otevře mapu okolí: kolečkem přibližuješ k ukazateli a tažením posouváš. Seznam cílů ukazuje úkoly, vykřičník značí dostupné. Kliknutím na cíl zapneš nebo vypneš navigaci, šipka pak vede k němu. Postavy s nabídkou úkolu jsou na mapě označené. Mapa má i přehled regionů.",
+    "text_en": "After the prologue a minimap shows your position and gates. M opens the area map: the wheel zooms toward the pointer and dragging pans. The list shows objectives, an exclamation mark means available. Click an objective to toggle navigation and an arrow leads you there. Characters offering tasks are marked. The map also has a region overview."
+   },
+   {
+    "heading_cs": "Terénní úkoly",
+    "heading_en": "Field tasks",
+    "text_cs": "Na každé mapě je 8 zadavatelů mimo hlavní příběh a každý má řetězec 2 až 3 navazujících úkolů, celkem 20 na mapu. Průzkum: dojdi k místu, prohlédni ho a vrať se s hlášením. Zásilka: dones věc hlídce na druhé straně mapy. Lov: u praporu poraz skupinu nestvůr. Střežená bedna: poraz stráže, oprav kód zámku a vrať se s obsahem. Oprava: čarodějka u spadlé klády, závalu nebo převráceného vozu má chybu v kouzle. Opravíš ji, ona kouzlo sešle a cesta se uvolní. Za každý úkol je XP a zlato. Poslední krok řetězce a každá bedna dají i předmět, tím vzácnější, čím dál jsi v kampani. Cvičení odpovídají tomu, co v regionu už umíš. Ve Vesnici se úkoly objeví po porážce Strážce Typů.",
+    "text_en": "Every map has 8 side quest givers, each with a chain of 2 to 3 follow-up tasks, 20 per map. Scout: go to the place, inspect it and report back. Delivery: take an item to a patrol across the map. Hunt: defeat a group of monsters by the banner. Guarded chest: beat the guards, fix the lock code and bring back the contents. Repair: a mage by a fallen log, rockfall or overturned cart has a bug in her spell; fix it, she casts it and the road clears. Every task gives XP and gold. The last step of a chain and every chest also give an item, rarer the further you are in the campaign. Exercises match what you already know in that region. In the Village these tasks appear after you defeat the Type Guardian."
+   },
+   {
+    "heading_cs": "Truhly a zámky",
+    "heading_en": "Chests and locks",
+    "text_cs": "Dřevěná truhla se otevře hned. Železná a zlatá mají zámek: napiš funkci unlock, která projde testy. Prokletá truhla vypustí vlnu nepřátel. Truhla po bossovi dává zaručeně lepší kořist. Strážené truhly otevřeš, až padnou strážci.",
+    "text_en": "A wooden chest opens at once. Iron and gold ones have a lock: write an unlock function that passes the tests. A cursed chest releases a wave of enemies. The boss chest gives guaranteed better loot. Guarded chests open once the guards fall."
+   },
+   {
+    "heading_cs": "Kořist a vzácnost",
+    "heading_en": "Loot and rarity",
+    "text_cs": "Předměty mají 6 vzácností: běžná (šedá), neobvyklá (zelená), vzácná (modrá), epická (fialová), legendární (oranžová) a mýtická (červená). Kořist dopadne na zem a zůstane tam, dokud ji nesebereš, i po uložení. Nejpozději každý 10. předmět je aspoň vzácný a každý 40. legendární. Vzdálenější regiony dávají lepší kořist.",
+    "text_en": "Items have 6 rarities: common (grey), uncommon (green), rare (blue), epic (purple), legendary (orange) and mythic (red). Loot falls to the ground and stays there until you pick it up, even across saves. At least every 10th item is rare or better and every 40th legendary. Later regions give better loot."
+   },
+   {
+    "heading_cs": "Tábory",
+    "heading_en": "Camps",
+    "text_cs": "Ve venkovních oblastech je 24 táborů s truhlou. Každý má úkol: Rituál (vypni ho funkcí ritual, stráže ale zůstanou), Poplašný zvon (zazvoní a přivolá dva bandity, poraz je), Zajatec (poraz stráže a osvoboď ho, dá ti klíč) nebo Doprovod karavany (dva kupci musí dojít živí, nepřátele můžeš porazit i zpomalit). Táboroví nepřátelé mají vlastní taktiky, viz Bestiář.",
+    "text_en": "Outdoor areas hold 24 camps with a chest. Each has a goal: Ritual (disable it with a ritual function; the guards stay), Alarm bell (it rings and calls two bandits; defeat them), Prisoner (beat the guards and free them for the key) or Caravan escort (both merchants must survive; defeat or slow the attackers). Camp enemies have their own tactics, see the Bestiary."
+   },
+   {
+    "heading_cs": "Kovář a ruda",
+    "heading_en": "The smith and ore",
+    "text_cs": "Rudu najdeš v truhlách, za průzkum a opravy. Kovář vylepší nasazenou róbu nebo hůlku o jednu vzácnost. Za každou úroveň zaplatíš dvě rudy. Zkouška chce metodu OnHit, která o čtvrtinu sníží poškození.",
+    "text_en": "Find ore in chests and earn it by exploring or repairing things. The smith upgrades your equipped robe or wand by one rarity. Pay two ore per tier. The coding challenge asks for OnHit to reduce damage by a quarter."
+   },
+   {
+    "heading_cs": "Úroveň a zkušenosti",
+    "heading_en": "Level and experience",
+    "text_cs": "Zkušenosti získáš z úkolů a nestvůr. Nejvyšší úroveň je 13. Každá vyšší úroveň dá přímý bod vlastnosti, dva body dovedností a víc bodů pro metodu Build.",
+    "text_en": "Earn experience from quests and monsters up to level 13. Each level after the first grants a direct stat point, two skill points and more points for Build."
+   },
+   {
+    "heading_cs": "Smrt",
+    "heading_en": "Death",
+    "text_cs": "Když padneš, hra ukáže poslední události boje, abys viděl, co tě zabilo. Pak se vrátíš na začátek oblasti. Nic neztratíš a hra tě po návratu automaticky uloží.",
+    "text_en": "When you fall the game shows the last combat events so you see what killed you. You then return to the start of the area. You lose nothing and the game autosaves on arrival."
+   },
+   {
+    "heading_cs": "Ukládání",
+    "heading_en": "Saving",
+    "text_cs": "V pauze zvol Uložit / načíst hru. Ručních uložení můžeš mít kolik chceš: + Nové uložení, pojmenuj ho a potvrď Enterem. F5 rychle uloží, F9 rychlé uložení načte. Hra ukládá i sama při přechodu do jiné oblasti, při nasazení výbavy a po dobrovolných objevech; tři starší automatická uložení si nechává stranou. Seznam ukazuje náhled, region, úroveň, čas uložení a odehraný čas. Enter nebo dvojklik načte, Delete smaže. Pokračovat v hlavním menu otevře nejnovější uložení.",
+    "text_en": "In the pause menu choose Save / load game. Keep as many manual saves as you like: + New save, name it and press Enter. F5 quick saves, F9 loads the quick save. The game also saves on its own when you change area, equip gear and after optional discoveries, and keeps three older autosaves aside. The list shows a preview, region, level, save time and play time. Enter or double click loads, Delete removes. Continue in the main menu opens the newest save."
+   }
+  ]
+ },
+ {
+  "title_cs": "Výbava",
+  "title_en": "Equipment",
+  "sections": [
+   {
+    "heading_cs": "Róba / brnění",
+    "heading_en": "Robe / armour",
+    "text_cs": "Změní příchozí poškození při zásahu. Hra omezuje maximální snížení podle kvality róby.",
+    "text_en": "Changes damage on hit. The robe’s tier caps damage reduction.",
+    "slot": "armor"
+   },
+   {
+    "heading_cs": "Kápě / přilba",
+    "heading_en": "Hood / helmet",
+    "text_cs": "Upraví poškození příchozího kouzla bosse před zásahem.",
+    "text_en": "Modifies the damage of an incoming boss spell before it hits.",
+    "slot": "helmet"
+   },
+   {
+    "heading_cs": "Rukavice",
+    "heading_en": "Gloves",
+    "text_cs": "Mohou upravit poškození vlastní střely při seslání.",
+    "text_en": "Can modify the damage of your projectile on cast.",
+    "slot": "gloves"
+   },
+   {
+    "heading_cs": "Boty",
+    "heading_en": "Boots",
+    "text_cs": "Spouštějí kód při úskoku. Třeba si na krátkou dobu přidej štít.",
+    "text_en": "Run code on dash. Try granting yourself a short-lived shield.",
+    "slot": "boots"
+   },
+   {
+    "heading_cs": "Amulet",
+    "heading_en": "Amulet",
+    "text_cs": "Volá funkci opakovaně v krátkých intervalech. Parametr dt je čas mezi voláními.",
+    "text_en": "Calls its function repeatedly at short intervals. The dt parameter is the time between calls.",
+    "slot": "amulet"
+   },
+   {
+    "heading_cs": "Prsteny",
+    "heading_en": "Rings",
+    "text_cs": "Do dvou slotů můžeš nasadit dva prsteny. Prsten dostává události jako Event.PreciseHit nebo Event.ShieldBlock. Po zachycení zásahu štítem může me.RecoverMana(4) vrátit nejvýš čtyři many za dvě sekundy.",
+    "text_en": "You can equip two rings. A ring receives events such as Event.PreciseHit and Event.ShieldBlock. After your shield catches a hit, me.RecoverMana(4) can refund at most four mana every two seconds.",
+    "slot": "ring"
+   },
+   {
+    "heading_cs": "Hůlka",
+    "heading_en": "Wand",
+    "text_cs": "Hůlka určuje počet slotů, limit příkazů a nejvyšší základní sílu střely. Kód pro hůlku píšeš jako kouzlo v grimoáru. Samotná hůlka vlastní funkci nemá.",
+    "text_en": "The wand sets the number of unlocked spell slots, the statement limit and the maximum base shot power. Write spell code for it in the grimoire. The wand itself has no hook function.",
+    "slot": "wand"
+   },
+   {
+    "heading_cs": "Nasazení a programování",
+    "heading_en": "Equipping and programming",
+    "text_cs": "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy najeď na předmět a stiskni F2 nebo ho vyber a klikni na Kódovat. V editoru uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Róby a hůlky navíc mohou padnout v šesti grafických stylech. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
+    "text_en": "Open the character menu, select an item and equip it in its slot. For programmable gear, hover the item and press F2, or select it and click Edit code. Edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Robes and wands can drop in six visual styles. Two pieces from the same region give programmable pieces in that set two extra statements."
+   }
+  ]
+ },
+ {
+  "title_cs": "Programování výbavy",
+  "title_en": "Programming gear",
+  "sections": [
+   {
+    "heading_cs": "Jak kód výbavy funguje",
+    "heading_en": "How gear code works",
+    "text_cs": "Hra volá metodu výbavy při příslušné události. Používáš stejný C# a stejné svitky jako u kouzel. Akce stojí manu. Pokud kód překročí limit kroků, předmět se na tři sekundy přehřeje.",
+    "text_en": "The game calls a gear method on its matching event. It uses the same C# and scrolls as spells. Actions cost mana. Exceeding the step limit overheats gear for three seconds."
+   },
+   {
+    "heading_cs": "Limity podle vzácnosti",
+    "heading_en": "Limits by rarity",
+    "text_cs": "Běžný předmět: 3 příkazy a 200 kroků, snížení poškození nejvýš 20 %. Neobvyklý: 5 příkazů, 500 kroků, 30 %. Vzácný: 8 příkazů, 1000 kroků, 40 %. Epický: 12 příkazů, 2500 kroků, 55 %. Legendární: 20 příkazů, 5000 kroků, 70 %. Mýtický: 30 příkazů, 10000 kroků, 80 %. Příkazy navíc dává Magie (1 za 6 bodů, nejvýš 5) a souprava dvou kusů ze stejného regionu (+2).",
+    "text_en": "Common: 3 statements and 200 steps, damage reduction up to 20 %. Uncommon: 5, 500, 30 %. Rare: 8, 1000, 40 %. Epic: 12, 2500, 55 %. Legendary: 20, 5000, 70 %. Mythic: 30, 10000, 80 %. Magic adds statements (1 per 6 points, up to 5) and a two-piece set from one region adds 2."
+   },
+   {
+    "heading_cs": "Proměnné, které dostaneš",
+    "heading_en": "The variables you get",
+    "text_cs": "Parametr me je tvůj mág. Róba dostává Damage, kápě a rukavice Spell, amulet také čas dt a prsten událost Event. Proměnné uvnitř metody se vytvoří při každém volání znovu.",
+    "text_en": "The me parameter is your mage. Robes receive Damage, hoods and gloves receive Spell, amulets also receive the time dt and rings receive an Event. Local variables are created afresh on each call."
+   },
+   {
+    "heading_cs": "Co umí me (Mage)",
+    "heading_en": "What me (Mage) can do",
+    "text_cs": "Směr zjistíš z me.Facing(), polohu z me.Pos(). Střílej s me.Shoot(element, smer, sila). Jakmile získáš svitky, můžeš volat třeba me.Heal, me.Shield nebo me.Dash. Volání me.RecoverMana patří do prstenu při Event.ShieldBlock.",
+    "text_en": "Use me.Facing() for direction and me.Pos() for position. Shoot with me.Shoot(element, direction, power). Once unlocked by scrolls, try me.Heal, me.Shield or me.Dash. Call me.RecoverMana from a ring during Event.ShieldBlock."
+   },
+   {
+    "heading_cs": "Typy Damage, Spell, Vec2, Element a Event",
+    "heading_en": "Types Damage, Spell, Vec2, Element and Event",
+    "text_cs": "Damage má Amount, Element, Critical a Pierce. Spell má Damage, Element, Hit, Target, Speed a Count. Vektor má X a Y. Element a událost se píší s tečkou, třeba Element.Fire a Event.Hit.",
+    "text_en": "Damage has Amount, Element, Critical and Pierce. Spell has Damage, Element, Hit, Target, Speed and Count. A vector has X and Y. Use dots for elements and events, such as Element.Fire and Event.Hit."
+   },
+   {
+    "heading_cs": "Róba a metoda OnHit",
+    "heading_en": "Robe and OnHit",
+    "text_cs": "Róba při zásahu vrací upravené Damage. Její vzácnost omezuje největší snížení poškození.",
+    "text_en": "On a hit, the robe returns adjusted Damage. Its rarity caps the reduction.",
+    "code": "Damage OnHit(Damage incoming, Mage me) {\n    if (incoming.Element == Element.Fire) {\n        incoming.Amount /= 2;\n    }\n    return incoming;\n}\n"
+   },
+   {
+    "heading_cs": "Kápě a metoda OnSpellIncoming",
+    "heading_en": "Hood and OnSpellIncoming",
+    "text_cs": "Kápě vrací upravené kouzlo bosse před zásahem. Platí limit obrany podle vzácnosti.",
+    "text_en": "The hood returns an adjusted boss spell before it hits. Rarity caps the damage reduction.",
+    "code": "Spell OnSpellIncoming(Spell spell, Mage me) {\n    if (spell.Damage > 20) spell.Damage -= 6;\n    return spell;\n}\n"
+   },
+   {
+    "heading_cs": "Rukavice a metoda OnCast",
+    "heading_en": "Gloves and OnCast",
+    "text_cs": "Rukavice při seslání vrátí tvoje kouzlo s upravenou silou. Hra připustí nejvýš dvojnásobek.",
+    "text_en": "When you cast, gloves return your spell with its power adjusted. The game caps power at twice the original.",
+    "code": "Spell OnCast(Spell spell, Mage me) {\n    if (me.Mana() > me.MaxMana() / 2) spell.Damage += 3;\n    return spell;\n}\n"
+   },
+   {
+    "heading_cs": "Boty a metoda OnDash",
+    "heading_en": "Boots and OnDash",
+    "text_cs": "Při úskoku mohou boty vytvořit krátký štít. Akce spotřebuje manu.",
+    "text_en": "Boots can raise a short shield when you dash. The action spends mana.",
+    "code": "void OnDash(Mage me) {\n    me.Shield(6, 1.0);\n}"
+   },
+   {
+    "heading_cs": "Amulet a metoda OnTick",
+    "heading_en": "Amulet and OnTick",
+    "text_cs": "Amulet spouští svou metodu čtyřikrát za sekundu. Podmínka může hlídat, kdy má utratit manu.",
+    "text_en": "The amulet runs its method four times a second. A condition can control when to spend mana.",
+    "code": "void OnTick(Mage me, double dt) {\n    if (me.Hp() < me.MaxHp() / 3) me.Heal(2);\n}\n"
+   },
+   {
+    "heading_cs": "Prsten, OnEvent a mana",
+    "heading_en": "Ring, OnEvent and mana",
+    "text_cs": "Při události Event.ShieldBlock může prsten vrátit až čtyři many jednou za dvě sekundy.",
+    "text_en": "On Event.ShieldBlock a ring can refund up to four mana once every two seconds.",
+    "code": "void OnEvent(Event e, Mage me) {\n    if (e == Event.ShieldBlock) me.RecoverMana(4);\n}\n"
+   },
+   {
+    "heading_cs": "Prsten: útok po události",
+    "heading_en": "Ring: attack after an event",
+    "text_cs": "Prsten může vystřelit po události. Směr bere z me.Facing().",
+    "text_en": "A ring can shoot after an event. It takes its direction from me.Facing().",
+    "code": "void OnEvent(Event e, Mage me) {\n    if (e == Event.EnemyKilled) me.Shoot(Element.Fire, me.Facing(), 4);\n    if (e == Event.PreciseHit) me.Shoot(Element.Arcane, me.Facing(), 3);\n}\n"
+   },
+   {
+    "heading_cs": "Časté chyby ve výbavě",
+    "heading_en": "Common gear mistakes",
+    "text_cs": "Róba vrací Damage, kápě i rukavice vrací Spell. Akce amuletu bez podmínky vyčerpají manu. Dlouhé cykly přehřívají výbavu. RecoverMana patří do prstenu při ShieldBlock.",
+    "text_en": "Robes return Damage, hoods and gloves return Spell. Unconditional amulet actions drain mana. Long loops overheat gear. Use RecoverMana in a ring on ShieldBlock."
+   }
+  ]
+ },
+ {
+  "title_cs": "Bestiář",
+  "title_en": "Bestiary",
+  "sections": [
+   {
+    "heading_cs": "Runová hůlka z jádra golema",
+    "heading_en": "Runic wand from a golem core",
+    "text_cs": "Táborový golem při modrém nápřahu odkryje jádro a utrpí o polovinu víc poškození. Doraz ho přímým kouzlem v této chvíli a přibliž se ke kořisti. Za každou variantu golema můžeš takhle získat jednu vzácnou Runovou hůlku.",
+    "text_en": "A camp golem exposes its core during its blue wind-up and takes half again as much damage. Finish it with a direct spell in that moment and approach the loot. Each golem variant can reward one rare Runic wand this way."
+   },
+   {
+    "heading_cs": "Vlk a kostlivec",
+    "heading_en": "Wolf and skeleton",
+    "text_cs": "Táborový vlk načasuje výpad do směru tvého posledního úskoku. Zlatý pás ukazuje, kam skočí. Kostlivec při útoku krátce ochrání jednoho zraněného spojence, poznáš ho podle fialové vlny.",
+    "text_en": "A camp wolf aims its pounce in the direction of your recent dodge. The golden strip shows its aim. An attacking skeleton briefly protects a wounded ally; look for a violet wave."
+   },
+   {
+    "heading_cs": "Skok",
+    "heading_en": "Jump",
+    "text_cs": "Mezerníkem vyskočíš. Ve vzduchu přeletí kouzla bosse i výpady nestvůr pod tebou – „Přeskočeno!“. Skočit jde jen ze země, takže skok načasuj, až je kouzlo blízko. Zdi a vodu skokem nepřeskočíš.",
+    "text_en": "Press Space to jump. In the air, boss spells and monster lunges pass beneath you – “Jumped!”. You can only jump from the ground, so time it when the spell is close. Walls and water can't be jumped over."
+   },
+   {
+    "heading_cs": "Útok nestvůry",
+    "heading_en": "Monster attacks",
+    "text_cs": "Než nestvůra udeří, napřáhne se: zčervená a na zemi ukáže varovný pruh. Když z pruhu včas odejdeš, útok tě nezraní. Zásah kouzlem během nápřahu útok přeruší.",
+    "text_en": "Before a monster strikes it winds up: it turns red and shows a warning strip on the ground. Step out of the strip in time and the attack misses. Hitting it with a spell during the wind-up interrupts the attack."
+   },
+   {
+    "heading_cs": "Nabíjený útok bosse",
+    "heading_en": "Boss charged attack",
+    "text_cs": "Při nabíjení boss vyryje do země obří runu, třese se, sílí a na zemi ukáže pruh, kam útok poletí. Můžeš kouzlo hacknout (F), utéct z pruhu, těsně před výstřelem uskočit (Shift), nebo ho přeskočit (mezerník). Dobře načasovaný úskok i skok nechá nabitý útok minout.",
+    "text_en": "While charging, the boss carves a giant rune into the ground, trembles, grows brighter and shows a strip where the attack will fly. You can hack the spell (F), leave the strip, dodge (Shift) just before it fires, or jump over it (Space). A well-timed dodge or jump makes the charged attack miss."
+   }
+  ]
+ },
+ {
+  "title_cs": "Kouzlení",
+  "title_en": "Spellcasting",
+  "sections": [
+   {
+    "heading_cs": "Napiš první střelu",
+    "heading_en": "Write your first shot",
+    "text_cs": "V grimoáru otevři volný slot, napiš metodu Cast a ulož ji. Střela poletí ve směru, kterým se díváš.",
+    "text_en": "Open a free grimoire slot, write Cast and save it. The shot travels in the direction you are facing.",
+    "code": "void Cast(Mage me, World world) {\n    me.Shoot(Element.Fire, me.Facing(), 10);\n}"
+   },
+   {
+    "heading_cs": "Síla, mana a typ kouzla",
+    "heading_en": "Power, mana and spell type",
+    "text_cs": "Přehled v grimoáru ukazuje cenu many, typ kouzla, dobu obnovení a limit kódu. Strop základní síly střely závisí na hůlce. Grimoár ukáže aktuální limit a zablokuje uložení, pokud suchý běh odhalí překročení. Při seslání se síla znovu ověří. Začni Reflexem bez cyklu. Postupem odemykáš Rituál s cyklem, Velký rituál s vnořenými cykly a Prastaré kouzlo s rekurzí.",
+    "text_en": "The grimoire shows mana cost, spell type, cooldown and code limit. Your wand sets the base power limit per shot. The grimoire shows the limit and blocks saving if the preview detects excessive power. Power is checked again on cast. Start with a Reflex without loops. Progress unlocks looping Rituals, nested-loop Grand Rituals and recursive Ancient spells."
+   },
+   {
+    "heading_cs": "Střelnice a krokování",
+    "heading_en": "Practice range and stepping",
+    "text_cs": "V grimoáru otevři Střelnici a vyzkoušej rozpracovaný kód proti uloženému. Nastav vzdálenost, odolnost a startovní manu. V knize úkolů klikni na Přehrát tento případ krok za krokem, pokud viditelný test selže. Editor ukáže, co udělala podmínka a jaké hodnoty mají proměnné.",
+    "text_en": "Open the practice range in the grimoire to compare your draft with the saved spell. Set distance, resistance and starting mana. If a visible quest test fails, choose Step through this case to see the outcome of conditions and the values of variables."
+   },
+   {
+    "heading_cs": "Výpočet many",
+    "heading_en": "Calculating mana",
+    "text_cs": "Jedna střela stojí 2 many + zadanou sílu. K součtu akcí přičti 1 manu za každých započatých 100 kroků kódu. Jednoduchá střela se silou 3 tedy stojí 6 many, se silou 10 stojí 13 a se silou 25 stojí 28. Každá další střela se přičte zvlášť. Grimoár ukazuje odhad ze zkušebního běhu. Pokud se v boji vykoná jiná větev nebo jiný počet opakování, cena se přepočítá. Při nedostatku many se kouzlo nesešle.",
+    "text_en": "One shot costs 2 mana plus its specified power. Add 1 mana per started block of 100 code steps to the total cost of the actions. A simple power-3 shot costs 6 mana, a power-10 shot costs 13, and a power-25 shot costs 28. Each extra shot adds its own cost. The grimoire estimates the cost from a preview run. A different branch or loop count changes the actual cost. If you lack mana, the spell does not cast."
+   },
+   {
+    "heading_cs": "Boj s bossy",
+    "heading_en": "Boss encounters",
+    "text_cs": "Stiskem F můžeš u bosse upravit řádky s [EDIT]. U Strážce Typů změníš cíl na strazce. Odraz ho omráčí na 3,5 sekundy. Dvojitý náboj se odrazí jen při poškození nejvýš 40.",
+    "text_en": "Press F at a boss to edit lines marked [EDIT]. Against the Type Guardian, change the target to strazce. Reflection stuns him for 3.5 seconds. The Twin Charge reflects only at 40 damage or less."
+   },
+   {
+    "heading_cs": "Typy kouzel",
+    "heading_en": "Spell types",
+    "text_cs": "Kouzlo bez cyklu je reflex. Cyklus s více střelami může vytvořit rituál, vnořené cykly velký rituál a dostatečně hluboká rekurze prastaré kouzlo.",
+    "text_en": "A spell without a loop is a reflex. A loop with multiple shots can make a ritual, nested loops a grand ritual and sufficiently deep recursion an ancient spell.",
+    "code": "void Cast(Mage me, World world) {\n    for (int i = 0; i < 3; i++) {\n        me.Shoot(Element.Fire, me.Facing(), 4);\n    }\n}\n"
+   },
+   {
+    "heading_cs": "Rozepsané kouzlo a export",
+    "heading_en": "Unsaved spells and export",
+    "text_cs": "Grimoár si pamatuje rozepsaný kód pro každý slot. Ctrl+S uloží kouzlo do slotu. Vrácení změn obnoví poslední uloženou verzi.",
+    "text_en": "The grimoire keeps drafts for each slot. Ctrl+S stores the spell in its slot. Reverting restores the last saved version."
+   },
+   {
+    "heading_cs": "Sloty grimoáru",
+    "heading_en": "Grimoire slots",
+    "text_cs": "Počet a druh slotů dává hůlka. Běžná a neobvyklá: 2 sloty pro Reflex. Vzácná a epická: navíc slot pro Rituál. Legendární a mýtická: ještě slot pro Prastaré kouzlo. Do silnějšího slotu jde dát i slabší kouzlo, naopak ne.",
+    "text_en": "Your wand decides the number and kind of slots. Common and uncommon: 2 Reflex slots. Rare and epic add a Ritual slot. Legendary and mythic add an Ancient slot. A weaker spell fits a stronger slot, not the other way round."
+   },
+   {
+    "heading_cs": "Hůlky podle vzácnosti",
+    "heading_en": "Wands by rarity",
+    "text_cs": "Běžná: 5 příkazů, síla 25. Neobvyklá: 8 příkazů, síla 35. Vzácná: 12 příkazů, síla 50. Epická: 20 příkazů, síla 65. Legendární: 30 příkazů, síla 80. Mýtická: 40 příkazů, síla 100. Příkazy jsou řádky kódu kouzla, síla je strop základní síly jedné střely. Lepší hůlku získáš z kořisti, u obchodníka nebo vylepšením u kováře.",
+    "text_en": "Common: 5 statements, power 25. Uncommon: 8, 35. Rare: 12, 50. Epic: 20, 65. Legendary: 30, 80. Mythic: 40, 100. Statements are lines of spell code, power caps the base power of one shot. Get better wands from loot, the merchant or the smith."
+   },
+   {
+    "heading_cs": "Svitky: co můžeš volat",
+    "heading_en": "Scrolls: what you can call",
+    "text_cs": "Svitky odemykají další volání. Z World.NearestEnemy dostaneš nejbližšího nepřítele nebo null.",
+    "text_en": "Scrolls unlock more calls. World.NearestEnemy gives you the nearest enemy or null.",
+    "code": "void Cast(Mage me, World world) {\n    Enemy enemy = world.NearestEnemy();\n    if (enemy != null && enemy.Hp() < 20) {\n        me.Shoot(Element.Fire, me.Facing(), 8);\n    }\n}\n"
+   },
+   {
+    "heading_cs": "Ceny akcí",
+    "heading_en": "Action costs",
+    "text_cs": "Střela stojí dvě many plus svou sílu, léčení polovinu vyléčeného a štít polovinu své síly. Úskok stojí pět many, přivolání pomocníka deset. Přičti jednu manu za každých započatých sto kroků. Wait prodlouží dobu obnovení.",
+    "text_en": "A shot costs two mana plus its power, healing half the amount healed and shielding half its strength. A dash costs five mana and summoning ten. Add one mana per started block of a hundred steps. Wait lengthens the cooldown."
+   },
+   {
+    "heading_cs": "Hackování",
+    "heading_en": "Hacking",
+    "text_cs": "Když na tebe boss vyšle kouzlo a jsi blízko, objeví se výzva k hacku (F). Čas se zpomalí a otevře se kód kouzla. Měnit smíš jen řádky označené [EDIT] a jen tolik změn, kolik máš Hack Points. Na úpravu máš časový limit (v Učni se čas zastaví). Kouzlo můžeš zeslabit, zkazit, nebo ho otočit proti bossovi. Nápověda u hacku prozradí, co zkusit.",
+    "text_en": "When a boss casts at you and you are close, a hack prompt (F) appears. Time slows and the spell code opens. You may only change lines marked [EDIT] and only as many changes as you have Hack Points. There is a time limit (Apprentice stops time). Weaken the spell, break it or turn it against the boss. The hack hint tells you what to try."
+   }
+  ]
+ },
+ {
+  "title_cs": "Elementy",
+  "title_en": "Elements",
+  "sections": [
+   {
+    "heading_cs": "Se kterými elementy začínáš",
+    "heading_en": "Your starting elements",
+    "text_cs": "Arkánu umíš vždy. Na začátku ovládáš ještě Oheň a Led. Dalších šest elementů odemkneš Svitkem elementu (bedny, vzácně nestvůry, vždy boss) nebo uzlem Elementální brány ve Stromu dovedností (klávesa N). Kouzlo s neznámým elementem nejde seslat.",
+    "text_en": "You always know Arcane, and you start with Fire and Ice. Unlock the other six with an Element scroll (chests, rarely monsters, always bosses) or an Elemental gate node in the Skill tree (N key). A spell using an unknown element cannot be cast."
+   },
+   {
+    "heading_cs": "Arcane · Arkána",
+    "heading_en": "Arcane",
+    "text_cs": "Čistá magie bez vedlejšího účinku. Hodí se proti nepřátelům se slabinou na Arkánu.",
+    "text_en": "Pure magic without side effects. Use it against enemies weak to Arcane."
+   },
+   {
+    "heading_cs": "Fire · Oheň",
+    "heading_en": "Fire",
+    "text_cs": "Zasažený nepřítel hoří. Ve Stromu dovedností se naučíš Hořící zem a Výbuch.",
+    "text_en": "The target burns. The Skill tree teaches Burning ground and Explosion."
+   },
+   {
+    "heading_cs": "Ice · Led",
+    "heading_en": "Ice",
+    "text_cs": "Zasažený nepřítel se zpomalí. Dovednosti přidají zmrazení a roztříštění.",
+    "text_en": "The target slows down. Skills add freezing and shattering."
+   },
+   {
+    "heading_cs": "Lightning · Blesk",
+    "heading_en": "Lightning",
+    "text_cs": "Blesk přeskočí mezi blízkými nepřáteli. Každý další zásah je slabší.",
+    "text_en": "Lightning jumps between nearby enemies. Each additional hit is weaker.",
+    "code": "me.Shoot(Element.Lightning, me.Facing(), 10);"
+   },
+   {
+    "heading_cs": "Earth · Země",
+    "heading_en": "Earth",
+    "text_cs": "Zásah nepřítele odhodí. Dovednosti přidají otřes a rozsedlinu.",
+    "text_en": "The hit knocks the enemy back. Skills add quakes and fissures."
+   },
+   {
+    "heading_cs": "Poison · Jed",
+    "heading_en": "Poison",
+    "text_cs": "Jed se na cíli sčítá a průběžně ubírá životy. Dovednosti přidají jedovatý mrak.",
+    "text_en": "Poison stacks on the target and drains health over time. Skills add a toxic cloud."
+   },
+   {
+    "heading_cs": "Wind · Vítr",
+    "heading_en": "Wind",
+    "text_cs": "Střela proletí prvním nepřítelem a odfoukne ho.",
+    "text_en": "The shot pierces the first enemy and blows it away."
+   },
+   {
+    "heading_cs": "Light · Světlo",
+    "heading_en": "Light",
+    "text_cs": "Část poškození tě vyléčí. Kostlivce a golemy pálí dvojnásob.",
+    "text_en": "Part of the damage heals you. Deals double damage to skeletons and golems."
+   },
+   {
+    "heading_cs": "Shadow · Stín",
+    "heading_en": "Shadow",
+    "text_cs": "Oslabené nepřátele (pod třetinou životů) dorazí silněji.",
+    "text_en": "Hits weakened enemies (below a third of their health) harder."
+   },
+   {
+    "heading_cs": "Mixování elementů",
+    "heading_en": "Mixing elements",
+    "text_cs": "Zasáhni nepřítele dvěma různými elementy během čtyř sekund. Led a oheň vytvoří páru. Všechny reakce najdeš ve Stromu dovedností (N).",
+    "text_en": "Hit an enemy with two different elements within four seconds. Ice and Fire make Steam. Find all reactions in the Skill Tree (N).",
+    "code": "me.Shoot(Element.Ice, me.Facing(), 5);\nme.Shoot(Element.Fire, me.Facing(), 5);"
+   },
+   {
+    "heading_cs": "Slabiny a plošný zásah",
+    "heading_en": "Weaknesses and area damage",
+    "text_cs": "U platného cíle zjistíš slabinu metodou enemy.Weakness(). Proti skupinám zkus řetězení blesku, explozi ohně nebo plošnou reakci.",
+    "text_en": "For a valid target, use enemy.Weakness(). Against groups try chained Lightning, Fire Explosion or an area reaction."
+   }
+  ]
+ },
+ {
+  "title_cs": "Strom dovedností",
+  "title_en": "Skill tree",
+  "sections": [
+   {
+    "heading_cs": "Body dovedností",
+    "heading_en": "Skill points",
+    "text_cs": "Za každou úroveň dostaneš 2 body dovedností, další přidá Svitek vědění. Strom otevřeš klávesou N. Body do statistik a body dovedností jsou oddělené.",
+    "text_en": "Each level gives 2 skill points and a Scroll of wisdom adds one more. Open the tree with N. Stat points and skill points are separate."
+   },
+   {
+    "heading_cs": "Kupování a návod k uzlu",
+    "heading_en": "Buying and node guides",
+    "text_cs": "Nahoře vidíš, kolik bodů můžeš utratit. Koupené uzly mají barvu své větve a hvězdičku, ostatní jsou šedé. Uzel se znaménkem + můžeš koupit hned, uzel s tečkou ještě ne (chybí úroveň, body nebo předchozí uzel). Klikni na uzel a dole uvidíš, co dělá, proč ho ještě nemůžeš koupit, a hlavně Jak to použít s příkladem kódu. Tlačítko Koupit ho odemkne.",
+    "text_en": "At the top you see how many points you can spend. Bought nodes show their branch colour and a star, the rest are grey. A node marked + can be bought now, one marked with a dot not yet (level, points or an earlier node missing). Click a node to see what it does, why you cannot buy it yet and, above all, How to use it with a code example. Buy unlocks it."
+   },
+   {
+    "heading_cs": "Zamčený element v kódu",
+    "heading_en": "A locked element in code",
+    "text_cs": "Pokud použiješ neznámý element, třeba Element.Poison, editor napíše, kde ho odemkneš. Podobně poradí u neznámých svitků, třeba Wait.",
+    "text_en": "If you use a locked element such as Element.Poison, the editor tells you where to unlock it. It also points you to missing scrolls, such as Wait."
+   },
+   {
+    "heading_cs": "Větve",
+    "heading_en": "Branches",
+    "text_cs": "Elementální brána odemyká elementy. Každý element má vlastní větev (Oheň, Led, Blesk, Země, Jed, Vítr, Světlo, Stín). Arkána zlepšuje manu, obnovení a kritické zásahy, Alchymie mixování. Vyšší uzly chtějí úroveň a předchozí uzly.",
+    "text_en": "The Elemental gate unlocks elements. Each element has its own branch (Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow). Arcane improves mana, cooldowns and critical hits, Alchemy improves mixing. Higher nodes need a level and earlier nodes."
+   }
+  ]
+ },
+ {
+  "title_cs": "Statistiky",
+  "title_en": "Stats",
+  "sections": [
+   {
+    "heading_cs": "Zkušenosti a přímé body",
+    "heading_en": "XP and direct points",
+    "text_cs": "Úroveň vidíš pod manou a v nabídce postavy. Za každou úroveň po první dostaneš přímý bod. Na kartě Statistiky ho můžeš kdykoli mimo otevřená okna přidělit tlačítkem +.",
+    "text_en": "Your level appears below mana and in the character menu. Gain one direct point for each level after the first. Spend it with a + button on the Stats tab."
+   },
+   {
+    "heading_cs": "Co vlastnosti mění",
+    "heading_en": "What each stat does",
+    "text_cs": "Životy (hp) určují, kolik poškození vydržíš. Rychlost (speed) mění tempo pohybu, Magie (magic) zesiluje účinky kouzel a přidává kapacitu pro příkazy výbavy, Mana (mana) zvětšuje zásobu many a Regenerace (regen) obnovuje manu rychleji.",
+    "text_en": "Health (hp) determines how much damage you can take. Speed changes movement pace, Magic strengthens spell effects and adds equipment statement capacity, Mana increases your mana pool and Regeneration restores mana faster."
+   },
+   {
+    "heading_cs": "Statistiky v C#",
+    "heading_en": "Stats in C#",
+    "text_cs": "Na kartě statistik upravíš metodu Build. Vrátí hodnoty vlastností v objektu Stats. Počet bodů i maxima jednotlivých vlastností hlídá hra.",
+    "text_en": "On the Stats tab, edit Build. It returns the stat values in a Stats object. The game checks the budget and limits for each stat.",
+    "code": "Stats Build() {\n    return new Stats { Hp = 1, Speed = 0, Magic = 0, Mana = 0, Regen = 0 };\n}"
+   }
+  ]
+ },
+ {
+  "title_cs": "Pokročilé a 2. dějství",
+  "title_en": "Advanced and Act 2",
+  "sections": [
+   {
+    "heading_cs": "Předměty s kódem",
+    "heading_en": "Gear with code",
+    "text_cs": "Róba používá OnHit, kápě OnSpellIncoming, rukavice OnCast, boty OnDash, amulet OnTick a prsten OnEvent. Celou hlavičku uvidíš v kódu předmětu.",
+    "text_en": "Robes use OnHit, hoods OnSpellIncoming, gloves OnCast, boots OnDash, amulets OnTick and rings OnEvent. Open the item's code to see its complete signature.",
+    "code": "void OnEvent(Event e, Mage me) {\n    if (e == Event.LowHp) me.Heal(5);\n}\n"
+   },
+   {
+    "heading_cs": "Události prstenů",
+    "heading_en": "Ring events",
+    "text_cs": "Prsten dostává například Event.LowHp, Event.EnemyKilled, Event.Dash a Event.ShieldBlock. Event.PreciseHit označuje zásah do slabiny nepřítele.",
+    "text_en": "A ring receives events such as Event.LowHp, Event.EnemyKilled, Event.Dash and Event.ShieldBlock. Event.PreciseHit marks a hit on an enemy weakness."
+   },
+   {
+    "heading_cs": "Magie a délka kódu výbavy",
+    "heading_en": "Magic and gear code length",
+    "text_cs": "Každý bod Magie zesílí kouzla o 4 %. Každých 6 bodů Magie přidá programovatelné výbavě 1 řádek navíc, nejvýš 5. Dva kusy výbavy ze stejného regionu přidají každému programovatelnému kusu ze soupravy další 2 příkazy.",
+    "text_en": "Each Magic point strengthens spells by 4 %. Every 6 Magic adds 1 extra line to programmable gear, up to 5. Two pieces from the same region add 2 more statements to each programmable piece of the set."
+   },
+   {
+    "heading_cs": "Pomocník (sova)",
+    "heading_en": "Familiar (owl)",
+    "text_cs": "Po odemčení svitku zavolej world.Summon(). Hra volá Update čtyřikrát za sekundu po dobu 15 sekund. Slovník state si sova mezi voláními ponechá.",
+    "text_en": "Once the scroll is unlocked, call world.Summon(). The game calls Update four times a second for 15 seconds. The owl keeps its state dictionary between calls.",
+    "code": "void Cast(Mage me, World world) {\n    world.Summon();\n}\n\nvoid Update(Familiar owl, World world, Dictionary<string, int> state) {\n    state.TryGetValue(\"ticks\", out int ticks);\n    state[\"ticks\"] = ticks + 1;\n}\n"
+   },
+   {
+    "heading_cs": "Tabule Mistrů",
+    "heading_en": "Masters' Board",
+    "text_cs": "Po Mistrovském díle najdeš v Síni Mistrů Tabuli Mistrů s 8 algoritmickými výzvami. Testy se pokaždé vygenerují znovu, takže řešení se nedá opsat. Skóre závisí na obtížnosti výzvy, rychlosti a počtu neúspěšných spuštění a zapisuje se do místního žebříčku. Každá výzva dá i XP.",
+    "text_en": "After the Masterwork the Hall of Masters has the Masters' Board with 8 algorithmic challenges. Tests are generated anew every time so solutions cannot be copied. The score depends on difficulty, speed and failed runs and goes to a local leaderboard. Each challenge also gives XP."
+   },
+   {
+    "heading_cs": "Programy a konzole",
+    "heading_en": "Programs and console",
+    "text_cs": "Za bránou píšeš celé C# programy. Console.ReadLine čte řádky vstupu, Console.WriteLine vypisuje odpověď. Hra porovná výpis s očekáváním v testech.",
+    "text_en": "Beyond the gate you write complete C# programs. Console.ReadLine reads lines of input and Console.WriteLine prints the answer. The game compares your output with the tests.",
+    "code": "int pocet = int.Parse(Console.ReadLine());\nConsole.WriteLine(pocet * 2);"
+   },
+   {
+    "heading_cs": "Co tě čeká ve 2. dějství",
+    "heading_en": "What Act 2 covers",
+    "text_cs": "Ve městě spojíš záznamy s metodami. Ve skladech pracuješ s kolekcemi, v kovárně s kopiemi, u soudu s výjimkami a v dílně s testy. Akademie přidá přehledy a všechny dovednosti spojíš v Mistrovském díle.",
+    "text_en": "In the city you combine records and methods. Work with collections in the warehouses, copies in the forge, exceptions at court and tests in the workshop. The academy adds reports and the Masterwork brings the skills together."
+   },
+   {
+    "heading_cs": "Aktualizace",
+    "heading_en": "Updates",
+    "text_cs": "Spouštěč při startu zkontroluje novou verzi v soukromém repozitáři. Potřebuje GitHub CLI přihlášené jednou příkazem gh auth login. Když přístup chybí, hra spustí nainstalovanou verzi. Uložené pozice aktualizace nemaže.",
+    "text_en": "The launcher checks the private repository for a new version on start. It needs the GitHub CLI logged in once with gh auth login. Without access the installed version runs. Updates keep your saves."
+   }
+  ]
+ }
+]

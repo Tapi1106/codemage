@@ -1,0 +1,2748 @@
+{
+ "lessons": {
+  "variables": {
+   "title": {
+    "cs": "Proměnné a final",
+    "en": "Variables and final"
+   },
+   "text": {
+    "cs": "`int bedny = 5;` pojmenuje celé číslo. `final int` navíc zakáže pozdější přiřazení do proměnné.",
+    "en": "`int bedny = 5;` names an integer. `final int` also prevents a later assignment to the variable."
+   },
+   "tip": {
+    "cs": "`int bedny = 5;` pojmenuje celé číslo. `final int` navíc zakáže pozdější přiřazení do proměnné.",
+    "en": "`int bedny = 5;` names an integer. `final int` also prevents a later assignment to the variable."
+   },
+   "mistake": {
+    "cs": "`final` s hodnotou nic nedělá, jen zakazuje do proměnné přiřadit znovu.",
+    "en": "`final` leaves the value alone and only forbids assigning to the variable again."
+   },
+   "example": {
+    "code": "void main() {\nfinal int kusy = {v};\nIO.println(kusy + 2);\n}\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "7",
+     "5",
+     "52"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`int bedny = 5;` pojmenuje celé číslo. `final int` navíc zakáže pozdější přiřazení do proměnné.",
+     "en": "`int bedny = 5;` names an integer. `final int` also prevents a later assignment to the variable."
+    }
+   }
+  },
+  "integer_division": {
+   "title": {
+    "cs": "Dělení a typ výsledku",
+    "en": "Division and the result type"
+   },
+   "text": {
+    "cs": "Dělíš-li dvě hodnoty `int`, Java zahodí desetinnou část směrem k nule. S jedním `double` může výsledek obsahovat desetinnou část.",
+    "en": "Dividing two `int` values discards the fractional part towards zero. With a `double` operand the result can have a fractional part."
+   },
+   "tip": {
+    "cs": "Dělíš-li dvě hodnoty `int`, Java zahodí desetinnou část směrem k nule. S jedním `double` může výsledek obsahovat desetinnou část.",
+    "en": "Dividing two `int` values discards the fractional part towards zero. With a `double` operand the result can have a fractional part."
+   },
+   "mistake": {
+    "cs": "Přiřazení do `double` už ztracenou část nezíská zpět.",
+    "en": "Assigning to a `double` cannot restore a part that was already discarded."
+   },
+   "example": {
+    "code": "void main() {\nIO.println({v} / 2);\n}\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "3",
+     "3.5",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Dělíš-li dvě hodnoty `int`, Java zahodí desetinnou část směrem k nule. S jedním `double` může výsledek obsahovat desetinnou část.",
+     "en": "Dividing two `int` values discards the fractional part towards zero. With a `double` operand the result can have a fractional part."
+    }
+   }
+  },
+  "modulo": {
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder after division"
+   },
+   "text": {
+    "cs": "Zápis `n % 4` zjistí, kolik celých jednotek zbude po rozdělení n jednotek do úplných čtveřic.",
+    "en": "`n % 4` finds how many whole units remain when n units are divided into complete groups of four."
+   },
+   "tip": {
+    "cs": "Zápis `n % 4` zjistí, kolik celých jednotek zbude po rozdělení n jednotek do úplných čtveřic.",
+    "en": "`n % 4` finds how many whole units remain when n units are divided into complete groups of four."
+   },
+   "mistake": {
+    "cs": "U záporného děleného čísla může být zbytek záporný.",
+    "en": "A negative dividend can give a negative remainder."
+   },
+   "example": {
+    "code": "void main() {\nIO.println({v} % 4);\n}\n",
+    "entry": "main",
+    "start": 10,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 10?",
+     "en": "What does the example print for 10?"
+    },
+    "options": [
+     "2",
+     "4",
+     "2.5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Zápis `n % 4` zjistí, kolik celých jednotek zbude po rozdělení n jednotek do úplných čtveřic.",
+     "en": "`n % 4` finds how many whole units remain when n units are divided into complete groups of four."
+    }
+   }
+  },
+  "conditions": {
+   "title": {
+    "cs": "Podmíněná rozhodnutí",
+    "en": "Conditional decisions"
+   },
+   "text": {
+    "cs": "Výraz za `if` má výsledek `boolean`. `else` určuje větev, která poběží, když je podmínka nepravdivá.",
+    "en": "The expression after `if` has type `boolean`. `else` chooses what runs when the condition is false."
+   },
+   "tip": {
+    "cs": "Výraz za `if` má výsledek `boolean`. `else` určuje větev, která poběží, když je podmínka nepravdivá.",
+    "en": "The expression after `if` has type `boolean`. `else` chooses what runs when the condition is false."
+   },
+   "mistake": {
+    "cs": "Pro rovnost použij `==`. Samotné `=` přiřazuje.",
+    "en": "Use `==` for equality. A single `=` assigns."
+   },
+   "example": {
+    "code": "void main() {\nint vaha = {v};\nif (vaha >= 6) {\n    IO.println(9);\n} else {\n    IO.println(1);\n}\n}\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "9",
+     "1",
+     "6"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Výraz za `if` má výsledek `boolean`. `else` určuje větev, která poběží, když je podmínka nepravdivá.",
+     "en": "The expression after `if` has type `boolean`. `else` chooses what runs when the condition is false."
+    }
+   }
+  },
+  "short_circuit": {
+   "title": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "text": {
+    "cs": "U `&&` se druhá podmínka zkouší jen tehdy, když první platí. U `||` se zkouší jen tehdy, když první neplatí.",
+    "en": "With `&&`, the second condition runs only when the first is true. With `||`, it runs only when the first is false."
+   },
+   "tip": {
+    "cs": "U `&&` se druhá podmínka zkouší jen tehdy, když první platí. U `||` se zkouší jen tehdy, když první neplatí.",
+    "en": "With `&&`, the second condition runs only when the first is true. With `||`, it runs only when the first is false."
+   },
+   "mistake": {
+    "cs": "Podmínku, která chrání nebezpečnou operaci, dej vlevo.",
+    "en": "Put the condition that guards an unsafe operation on the left."
+   },
+   "example": {
+    "code": "void main() {\nint kusy = {v};\nIO.println(kusy != 0 && 12 / kusy >= 3);\n}\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "false",
+     "true",
+     "ArithmeticException"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "U `&&` se druhá podmínka zkouší jen tehdy, když první platí. U `||` se zkouší jen tehdy, když první neplatí.",
+     "en": "With `&&`, the second condition runs only when the first is true. With `||`, it runs only when the first is false."
+    }
+   }
+  },
+  "loops": {
+   "title": {
+    "cs": "Cyklus s počitadlem",
+    "en": "Counter loops"
+   },
+   "text": {
+    "cs": "Ve `for` stanovíš začátek, podmínku pro další průchod a krok. Každý průchod může přidat část do výsledku.",
+    "en": "A `for` loop gives a starting point, a condition for another pass and a step. Each pass can add something to the result."
+   },
+   "tip": {
+    "cs": "Ve `for` stanovíš začátek, podmínku pro další průchod a krok. Každý průchod může přidat část do výsledku.",
+    "en": "A `for` loop gives a starting point, a condition for another pass and a step. Each pass can add something to the result."
+   },
+   "mistake": {
+    "cs": "`i < n` a `i <= n` zahrnují jiný počet hodnot.",
+    "en": "`i < n` and `i <= n` cover different numbers of items."
+   },
+   "example": {
+    "code": "void main() {\nint soucet = 0;\nfor (int i = 1; i <= {v}; i++) {\n    soucet += i;\n}\nIO.println(soucet);\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "10",
+     "6",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Ve `for` stanovíš začátek, podmínku pro další průchod a krok. Každý průchod může přidat část do výsledku.",
+     "en": "A `for` loop gives a starting point, a condition for another pass and a step. Each pass can add something to the result."
+    }
+   }
+  },
+  "java_while": {
+   "title": {
+    "cs": "Smyčka podle stavu",
+    "en": "Loops driven by state"
+   },
+   "text": {
+    "cs": "`while` pracuje, dokud platí podmínka. Hodnota v podmínce se může měnit přímo v těle cyklu.",
+    "en": "`while` works while its condition holds. The value in the condition can change inside the loop body."
+   },
+   "tip": {
+    "cs": "`while` pracuje, dokud platí podmínka. Hodnota v podmínce se může měnit přímo v těle cyklu.",
+    "en": "`while` works while its condition holds. The value in the condition can change inside the loop body."
+   },
+   "mistake": {
+    "cs": "Hlídej, aby se s každým průchodem blížil konec, tedy chvíle, kdy podmínka přestane platit.",
+    "en": "Check that each pass brings the loop closer to a false condition."
+   },
+   "example": {
+    "code": "void main() {\nint zbyva = {v};\nint pocet = 0;\nwhile (zbyva >= 3) {\n    zbyva -= 3;\n    pocet++;\n}\nIO.println(pocet);\n}\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "2",
+     "3",
+     "8"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`while` pracuje, dokud platí podmínka. Hodnota v podmínce se může měnit přímo v těle cyklu.",
+     "en": "`while` works while its condition holds. The value in the condition can change inside the loop body."
+    }
+   }
+  },
+  "functions": {
+   "title": {
+    "cs": "Metody a přetížení",
+    "en": "Methods and overloading"
+   },
+   "text": {
+    "cs": "Metoda má návratový typ, jméno a seznam parametrů. Dvě metody mohou sdílet jméno, když se liší typem nebo počtem parametrů.",
+    "en": "A method has a return type, a name and a list of parameters. Two methods can share a name if the number or types of parameters differ."
+   },
+   "tip": {
+    "cs": "Metoda má návratový typ, jméno a seznam parametrů. Dvě metody mohou sdílet jméno, když se liší typem nebo počtem parametrů.",
+    "en": "A method has a return type, a name and a list of parameters. Two methods can share a name if the number or types of parameters differ."
+   },
+   "mistake": {
+    "cs": "Samotný návratový typ dvě přetížení nerozliší.",
+    "en": "The return type alone cannot distinguish overloads."
+   },
+   "example": {
+    "code": "void main() {\nIO.println(rozsah({v}, 2));\n}\n\nint rozsah(int levy) {\n    return levy;\n}\n\nint rozsah(int levy, int pravy) {\n    return levy + pravy;\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "6",
+     "4",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Metoda má návratový typ, jméno a seznam parametrů. Dvě metody mohou sdílet jméno, když se liší typem nebo počtem parametrů.",
+     "en": "A method has a return type, a name and a list of parameters. Two methods can share a name if the number or types of parameters differ."
+    }
+   }
+  },
+  "recursion": {
+   "title": {
+    "cs": "Rekurzivní metoda",
+    "en": "Recursive methods"
+   },
+   "text": {
+    "cs": "Rekurzivní metoda volá sama sebe s menším problémem. Ukončovací případ zvládne hned, bez dalšího volání.",
+    "en": "A recursive method calls itself on a smaller problem. The base case returns immediately without another call."
+   },
+   "tip": {
+    "cs": "Rekurzivní metoda volá sama sebe s menším problémem. Ukončovací případ zvládne hned, bez dalšího volání.",
+    "en": "A recursive method calls itself on a smaller problem. The base case returns immediately without another call."
+   },
+   "mistake": {
+    "cs": "Každé volání se musí blížit k ukončovacímu případu.",
+    "en": "Every call must get closer to the base case."
+   },
+   "example": {
+    "code": "void main() {\nIO.println(soucet({v}));\n}\n\nint soucet(int n) {\n    return n <= 0 ? 0 : n + soucet(n - 1);\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "10",
+     "4",
+     "24"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Rekurzivní metoda volá sama sebe s menším problémem. Ukončovací případ zvládne hned, bez dalšího volání.",
+     "en": "A recursive method calls itself on a smaller problem. The base case returns immediately without another call."
+    }
+   }
+  },
+  "arrays": {
+   "title": {
+    "cs": "Pole a jeho délka",
+    "en": "Arrays and their length"
+   },
+   "text": {
+    "cs": "Pole má pevnou délku. `pole.length` je počet prvků a první prvek má index 0.",
+    "en": "An array has a fixed length. `pole.length` is its element count and the first element is at index 0."
+   },
+   "tip": {
+    "cs": "Pole má pevnou délku. `pole.length` je počet prvků a první prvek má index 0.",
+    "en": "An array has a fixed length. `pole.length` is its element count and the first element is at index 0."
+   },
+   "mistake": {
+    "cs": "Prvek na indexu `length` je mimo pole.",
+    "en": "The index `length` is outside the array."
+   },
+   "example": {
+    "code": "void main() {\nint[] hodnoty = {3, {v}, 2};\nIO.println(hodnoty[1]);\n}\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "8",
+     "3",
+     "2"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Pole má pevnou délku. `pole.length` je počet prvků a první prvek má index 0.",
+     "en": "An array has a fixed length. `pole.length` is its element count and the first element is at index 0."
+    }
+   }
+  },
+  "string": {
+   "title": {
+    "cs": "Řetězce a znaky",
+    "en": "Strings and characters"
+   },
+   "text": {
+    "cs": "`text.length()` vrátí délku a `text.charAt(0)` přečte první znak neprázdného řetězce. Sčítání s řetězcem spojuje text.",
+    "en": "`text.length()` gives the length and `text.charAt(0)` reads the first character of a nonempty string. Adding to a string joins text."
+   },
+   "tip": {
+    "cs": "`text.length()` vrátí délku a `text.charAt(0)` přečte první znak neprázdného řetězce. Sčítání s řetězcem spojuje text.",
+    "en": "`text.length()` gives the length and `text.charAt(0)` reads the first character of a nonempty string. Adding to a string joins text."
+   },
+   "mistake": {
+    "cs": "`length()` u řetězce je volání metody. U pole máš `length` bez závorek.",
+    "en": "A string uses the method `length()`. An array has `length` without parentheses."
+   },
+   "example": {
+    "code": "void main() {\nString stitek = \"A\" + {v};\nIO.println(stitek.length());\n}\n",
+    "entry": "main",
+    "start": 12,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 12?",
+     "en": "What does the example print for 12?"
+    },
+    "options": [
+     "3",
+     "2",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`text.length()` vrátí délku a `text.charAt(0)` přečte první znak neprázdného řetězce. Sčítání s řetězcem spojuje text.",
+     "en": "`text.length()` gives the length and `text.charAt(0)` reads the first character of a nonempty string. Adding to a string joins text."
+    }
+   }
+  },
+  "java_references": {
+   "title": {
+    "cs": "Sdílený odkaz",
+    "en": "Shared references"
+   },
+   "text": {
+    "cs": "Přiřazení `int[] b = a;` předá odkaz na stejné pole. Změnu přes `b` uvidíš i přes `a`.",
+    "en": "The assignment `int[] b = a;` passes a reference to the same array. A change through `b` is visible through `a`."
+   },
+   "tip": {
+    "cs": "Přiřazení `int[] b = a;` předá odkaz na stejné pole. Změnu přes `b` uvidíš i přes `a`.",
+    "en": "The assignment `int[] b = a;` passes a reference to the same array. A change through `b` is visible through `a`."
+   },
+   "mistake": {
+    "cs": "Další jméno pole nevytvoří samostatný obsah.",
+    "en": "Another name for an array does not create separate contents."
+   },
+   "example": {
+    "code": "void main() {\nint[] a = {4};\nint[] b = a;\nb[0] = {v};\nIO.println(a[0]);\n}\n",
+    "entry": "main",
+    "start": 8,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 8?",
+     "en": "What does the example print for 8?"
+    },
+    "options": [
+     "8",
+     "4",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Přiřazení `int[] b = a;` předá odkaz na stejné pole. Změnu přes `b` uvidíš i přes `a`.",
+     "en": "The assignment `int[] b = a;` passes a reference to the same array. A change through `b` is visible through `a`."
+    }
+   }
+  },
+  "java_equals": {
+   "title": {
+    "cs": "Rovnost řetězců",
+    "en": "String equality"
+   },
+   "text": {
+    "cs": "`a.equals(b)` porovnává obsah řetězců. `a == b` sleduje, jestli oba odkazy míří na tentýž objekt.",
+    "en": "`a.equals(b)` compares string contents. `a == b` checks whether both references point to the same object."
+   },
+   "tip": {
+    "cs": "`a.equals(b)` porovnává obsah řetězců. `a == b` sleduje, jestli oba odkazy míří na tentýž objekt.",
+    "en": "`a.equals(b)` compares string contents. `a == b` checks whether both references point to the same object."
+   },
+   "mistake": {
+    "cs": "Nevolej instanční `equals` na hodnotě `null`.",
+    "en": "Do not call an instance `equals` method on `null`."
+   },
+   "example": {
+    "code": "void main() {\nString cislo = new String(\"A\" + {v});\nIO.println(cislo.equals(\"A5\"));\n}\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "true",
+     "false",
+     "A5"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`a.equals(b)` porovnává obsah řetězců. `a == b` sleduje, jestli oba odkazy míří na tentýž objekt.",
+     "en": "`a.equals(b)` compares string contents. `a == b` checks whether both references point to the same object."
+    }
+   }
+  },
+  "java_classes": {
+   "title": {
+    "cs": "Třída a konstruktor",
+    "en": "Classes and constructors"
+   },
+   "text": {
+    "cs": "Konstruktor se jmenuje stejně jako třída. `new` vytvoří objekt a konstruktoru předá hodnoty pro jeho počáteční stav.",
+    "en": "A constructor has the same name as its class. `new` creates an object and supplies the constructor with the initial state."
+   },
+   "tip": {
+    "cs": "Konstruktor se jmenuje stejně jako třída. `new` vytvoří objekt a konstruktoru předá hodnoty pro jeho počáteční stav.",
+    "en": "A constructor has the same name as its class. `new` creates an object and supplies the constructor with the initial state."
+   },
+   "mistake": {
+    "cs": "Konstruktor nemá zapsaný návratový typ.",
+    "en": "A constructor declaration has no return type."
+   },
+   "example": {
+    "code": "void main() {\nBaterie zdroj = new Baterie({v});\nIO.println(zdroj.stav());\n}\n\nclass Baterie {\n    private int jednotky;\n\n    Baterie(int jednotky) {\n        this.jednotky = jednotky;\n    }\n\n    int stav() {\n        return jednotky;\n    }\n}\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "7",
+     "0",
+     "Baterie"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Konstruktor se jmenuje stejně jako třída. `new` vytvoří objekt a konstruktoru předá hodnoty pro jeho počáteční stav.",
+     "en": "A constructor has the same name as its class. `new` creates an object and supplies the constructor with the initial state."
+    }
+   }
+  },
+  "familiar": {
+   "title": {
+    "cs": "Paměť pomocníka",
+    "en": "A familiar's memory"
+   },
+   "text": {
+    "cs": "Sova dostává při volání `update` stejnou mapu `state`. Klíč pojmenuje zapamatovaný údaj. Při prvním volání ještě v mapě nemusí být.",
+    "en": "The owl receives the same `state` map on each `update` call. A key names a stored value. The key may be absent on the first call."
+   },
+   "tip": {
+    "cs": "Sova dostává při volání `update` stejnou mapu `state`. Klíč pojmenuje zapamatovaný údaj. Při prvním volání ještě v mapě nemusí být.",
+    "en": "The owl receives the same `state` map on each `update` call. A key names a stored value. The key may be absent on the first call."
+   },
+   "mistake": {
+    "cs": "Čerstvá mapa uvnitř `update` by se mezi voláními neuchovala.",
+    "en": "A fresh map created inside `update` would not survive between calls."
+   },
+   "example": {
+    "code": "void main() {\nMap<String, Integer> stav = new HashMap<>();\nstav.put(\"navstevy\", {v});\npricti(stav);\npricti(stav);\nIO.println(stav.get(\"navstevy\"));\n}\n\nvoid pricti(Map<String, Integer> m) {\n    m.put(\"navstevy\", m.getOrDefault(\"navstevy\", 0) + 1);\n}\n",
+    "entry": "main",
+    "start": 3,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 3?",
+     "en": "What does the example print for 3?"
+    },
+    "options": [
+     "5",
+     "3",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Sova dostává při volání `update` stejnou mapu `state`. Klíč pojmenuje zapamatovaný údaj. Při prvním volání ještě v mapě nemusí být.",
+     "en": "The owl receives the same `state` map on each `update` call. A key names a stored value. The key may be absent on the first call."
+    }
+   }
+  },
+  "java_streams": {
+   "title": {
+    "cs": "Proud a výběr",
+    "en": "Streams and filtering"
+   },
+   "text": {
+    "cs": "`stream()` otevře proud ze seznamu. `filter(x -> …)` propustí jen hodnoty, pro které lambda vrátí `true`. `sum()` ukončí číselný proud součtem.",
+    "en": "`stream()` opens a stream from a list. `filter(x -> …)` keeps values for which the lambda returns `true`. `sum()` ends a numerical stream by adding its values."
+   },
+   "tip": {
+    "cs": "`stream()` otevře proud ze seznamu. `filter(x -> …)` propustí jen hodnoty, pro které lambda vrátí `true`. `sum()` ukončí číselný proud součtem.",
+    "en": "`stream()` opens a stream from a list. `filter(x -> …)` keeps values for which the lambda returns `true`. `sum()` ends a numerical stream by adding its values."
+   },
+   "mistake": {
+    "cs": "Stejný proud můžeš zakončit jen jednou.",
+    "en": "You can consume a stream only once."
+   },
+   "example": {
+    "code": "void main() {\nvar seznam = List.of(1, {v}, 9);\nIO.println(seznam.stream().filter(x -> x >= 5).mapToInt(x -> x).sum());\n}\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "14",
+     "15",
+     "9"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`stream()` otevře proud ze seznamu. `filter(x -> …)` propustí jen hodnoty, pro které lambda vrátí `true`. `sum()` ukončí číselný proud součtem.",
+     "en": "`stream()` opens a stream from a list. `filter(x -> …)` keeps values for which the lambda returns `true`. `sum()` ends a numerical stream by adding its values."
+    }
+   }
+  },
+  "java_exceptions": {
+   "title": {
+    "cs": "Výjimka a catch",
+    "en": "Exceptions and catch"
+   },
+   "text": {
+    "cs": "Výjimka přeruší zbytek bloku `try`. Vhodný `catch` může vrátit náhradní hodnotu.",
+    "en": "An exception interrupts the rest of the `try` block. A matching `catch` can return a fallback."
+   },
+   "tip": {
+    "cs": "Výjimka přeruší zbytek bloku `try`. Vhodný `catch` může vrátit náhradní hodnotu.",
+    "en": "An exception interrupts the rest of the `try` block. A matching `catch` can return a fallback."
+   },
+   "mistake": {
+    "cs": "Za podezřelý výpočet vlož blok catch odpovídajícího typu.",
+    "en": "Use a catch block matching the exception the operation can throw."
+   },
+   "example": {
+    "code": "void main() {\nint delitel = {v};\ntry {\n    IO.println(12 / delitel);\n} catch (ArithmeticException chyba) {\n    IO.println(-1);\n}\n}\n",
+    "entry": "main",
+    "start": 0,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
+    },
+    "options": [
+     "-1",
+     "0",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Výjimka přeruší zbytek bloku `try`. Vhodný `catch` může vrátit náhradní hodnotu.",
+     "en": "An exception interrupts the rest of the `try` block. A matching `catch` can return a fallback."
+    }
+   }
+  },
+  "java_io": {
+   "title": {
+    "cs": "Řádky a čísla",
+    "en": "Lines and numbers"
+   },
+   "text": {
+    "cs": "`IO.readln()` načte celý řádek jako `String`. `Integer.parseInt` převede zápis na `int`. `IO.println` výsledek vypíše s koncem řádku.",
+    "en": "`IO.readln()` reads a whole line as a `String`. `Integer.parseInt` converts the text to an `int`. `IO.println` prints the result followed by a line break."
+   },
+   "tip": {
+    "cs": "`IO.readln()` načte celý řádek jako `String`. `Integer.parseInt` převede zápis na `int`. `IO.println` výsledek vypíše s koncem řádku.",
+    "en": "`IO.readln()` reads a whole line as a `String`. `Integer.parseInt` converts the text to an `int`. `IO.println` prints the result followed by a line break."
+   },
+   "mistake": {
+    "cs": "Vstupní text `\"12\"` a číslo `12` jsou různé typy.",
+    "en": "Input text `\"12\"` and the number `12` have different types."
+   },
+   "example": {
+    "code": "void main() {\nString radek = \"{v}\";\nint cislo = Integer.parseInt(radek);\nIO.println(cislo + 2);\n}\n",
+    "entry": "main",
+    "start": 12,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 12?",
+     "en": "What does the example print for 12?"
+    },
+    "options": [
+     "14",
+     "122",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`IO.readln()` načte celý řádek jako `String`. `Integer.parseInt` převede zápis na `int`. `IO.println` výsledek vypíše s koncem řádku.",
+     "en": "`IO.readln()` reads a whole line as a `String`. `Integer.parseInt` converts the text to an `int`. `IO.println` prints the result followed by a line break."
+    }
+   }
+  },
+  "java_records": {
+   "title": {
+    "cs": "Záznam jako nosič údajů",
+    "en": "Records as data carriers"
+   },
+   "text": {
+    "cs": "`record Rozmer(int sirka, int vyska) {}` zavede dvojici hodnot. Hodnoty přečteš metodami `sirka()` a `vyska()`.",
+    "en": "`record Rozmer(int sirka, int vyska) {}` defines a pair of values. Read them with the methods `sirka()` and `vyska()`."
+   },
+   "tip": {
+    "cs": "`record Rozmer(int sirka, int vyska) {}` zavede dvojici hodnot. Hodnoty přečteš metodami `sirka()` a `vyska()`.",
+    "en": "`record Rozmer(int sirka, int vyska) {}` defines a pair of values. Read them with the methods `sirka()` and `vyska()`."
+   },
+   "mistake": {
+    "cs": "Přístupová metoda používá závorky stejně jako jiná metoda.",
+    "en": "A record accessor uses parentheses like any other method."
+   },
+   "example": {
+    "code": "void main() {\nRozmer stena = new Rozmer({v}, 3);\nIO.println(stena.sirka() * stena.vyska());\n}\n\nrecord Rozmer(int sirka, int vyska) {}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "12",
+     "7",
+     "3"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`record Rozmer(int sirka, int vyska) {}` zavede dvojici hodnot. Hodnoty přečteš metodami `sirka()` a `vyska()`.",
+     "en": "`record Rozmer(int sirka, int vyska) {}` defines a pair of values. Read them with the methods `sirka()` and `vyska()`."
+    }
+   }
+  },
+  "java_collections": {
+   "title": {
+    "cs": "Množina a opakovaný prvek",
+    "en": "Sets and repeated values"
+   },
+   "text": {
+    "cs": "`HashSet` udržuje každou hodnotu nejvýš jednou. Druhé přidání stejné hodnoty velikost nezvětší.",
+    "en": "A `HashSet` keeps each value at most once. Adding the same value again does not increase its size."
+   },
+   "tip": {
+    "cs": "`HashSet` udržuje každou hodnotu nejvýš jednou. Druhé přidání stejné hodnoty velikost nezvětší.",
+    "en": "A `HashSet` keeps each value at most once. Adding the same value again does not increase its size."
+   },
+   "mistake": {
+    "cs": "Množina ti neslibuje pořadí podle vložení.",
+    "en": "A set does not promise insertion order."
+   },
+   "example": {
+    "code": "void main() {\nSet<Integer> peceti = new HashSet<>();\npeceti.add(5);\npeceti.add(5);\npeceti.add({v});\nIO.println(peceti.size());\n}\n",
+    "entry": "main",
+    "start": 9,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 9?",
+     "en": "What does the example print for 9?"
+    },
+    "options": [
+     "2",
+     "3",
+     "1"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`HashSet` udržuje každou hodnotu nejvýš jednou. Druhé přidání stejné hodnoty velikost nezvětší.",
+     "en": "A `HashSet` keeps each value at most once. Adding the same value again does not increase its size."
+    }
+   }
+  },
+  "java_copy": {
+   "title": {
+    "cs": "Obranná kopie",
+    "en": "Defensive copying"
+   },
+   "text": {
+    "cs": "Když potřebuješ zachovat snímek pole, vytvoř nové pole a přenes do něj jednotlivé prvky. Samotné přiřazení přenáší odkaz.",
+    "en": "To preserve a snapshot of an array, create a new array and transfer its elements. Assignment on its own copies a reference."
+   },
+   "tip": {
+    "cs": "Když potřebuješ zachovat snímek pole, vytvoř nové pole a přenes do něj jednotlivé prvky. Samotné přiřazení přenáší odkaz.",
+    "en": "To preserve a snapshot of an array, create a new array and transfer its elements. Assignment on its own copies a reference."
+   },
+   "mistake": {
+    "cs": "Kopie pole odkazů může pořád sdílet objekty uvnitř.",
+    "en": "A copy of an array of references can still share the objects inside."
+   },
+   "example": {
+    "code": "void main() {\nint[] predloha = {{v}, 7};\nint[] kopie = {predloha[0], predloha[1]};\nkopie[0] = 0;\nIO.println(predloha[0]);\n}\n",
+    "entry": "main",
+    "start": 5,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 5?",
+     "en": "What does the example print for 5?"
+    },
+    "options": [
+     "5",
+     "0",
+     "7"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Když potřebuješ zachovat snímek pole, vytvoř nové pole a přenes do něj jednotlivé prvky. Samotné přiřazení přenáší odkaz.",
+     "en": "To preserve a snapshot of an array, create a new array and transfer its elements. Assignment on its own copies a reference."
+    }
+   }
+  },
+  "java_resources": {
+   "title": {
+    "cs": "Try se zdrojem",
+    "en": "Try-with-resources"
+   },
+   "text": {
+    "cs": "`try (var svitek = new Svitek())` svitek na konci bloku zavře. Třída zdroje poskytuje `close()` z rozhraní `AutoCloseable`.",
+    "en": "`try (var svitek = new Svitek())` closes the scroll when the block ends. The resource class supplies `close()` from the `AutoCloseable` interface."
+   },
+   "tip": {
+    "cs": "`try (var svitek = new Svitek())` svitek na konci bloku zavře. Třída zdroje poskytuje `close()` z rozhraní `AutoCloseable`.",
+    "en": "`try (var svitek = new Svitek())` closes the scroll when the block ends. The resource class supplies `close()` from the `AutoCloseable` interface."
+   },
+   "mistake": {
+    "cs": "Chceš-li přečíst stav po zavření, výsledek vyhodnoť až za blokem.",
+    "en": "Read the result after the block if you need to observe the closed state."
+   },
+   "example": {
+    "code": "void main() {\nSvitek svitek = new Svitek();\ntry (Svitek pujcka = svitek) {\n    pujcka.stav = {v};\n}\nIO.println(svitek.stav);\n}\n\nclass Svitek implements AutoCloseable {\n    int stav;\n\n    public void close() {\n        stav++;\n    }\n}\n",
+    "entry": "main",
+    "start": 7,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 7?",
+     "en": "What does the example print for 7?"
+    },
+    "options": [
+     "8",
+     "7",
+     "0"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "`try (var svitek = new Svitek())` svitek na konci bloku zavře. Třída zdroje poskytuje `close()` z rozhraní `AutoCloseable`.",
+     "en": "`try (var svitek = new Svitek())` closes the scroll when the block ends. The resource class supplies `close()` from the `AutoCloseable` interface."
+    }
+   }
+  },
+  "java_tests": {
+   "title": {
+    "cs": "Hraniční případy",
+    "en": "Boundary cases"
+   },
+   "text": {
+    "cs": "Zkouška pravidla má vlastní očekávaný výsledek. Zkus číslo pod mezí, na mezi a nad ní. Při nesouladu můžeš vyvolat výjimku a případ pojmenovat.",
+    "en": "A test supplies its own expected result. Try a value below, at and above the boundary. On a mismatch you can throw an exception identifying the case."
+   },
+   "tip": {
+    "cs": "Zkouška pravidla má vlastní očekávaný výsledek. Zkus číslo pod mezí, na mezi a nad ní. Při nesouladu můžeš vyvolat výjimku a případ pojmenovat.",
+    "en": "A test supplies its own expected result. Try a value below, at and above the boundary. On a mismatch you can throw an exception identifying the case."
+   },
+   "mistake": {
+    "cs": "Kontrola vypočtená stejným postupem jako zkoušený kód může zopakovat jeho chybu.",
+    "en": "Calculating the expectation in the same way as the tested code can repeat its bug."
+   },
+   "example": {
+    "code": "void main() {\nint mez = 4;\nint skutecne = {v} >= mez ? 1 : 0;\nIO.println(skutecne);\n}\n",
+    "entry": "main",
+    "start": 4,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 4?",
+     "en": "What does the example print for 4?"
+    },
+    "options": [
+     "1",
+     "0",
+     "4"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Zkouška pravidla má vlastní očekávaný výsledek. Zkus číslo pod mezí, na mezi a nad ní. Při nesouladu můžeš vyvolat výjimku a případ pojmenovat.",
+     "en": "A test supplies its own expected result. Try a value below, at and above the boundary. On a mismatch you can throw an exception identifying the case."
+    }
+   }
+  },
+  "java_switch": {
+   "title": {
+    "cs": "Výraz switch",
+    "en": "Switch expressions"
+   },
+   "text": {
+    "cs": "Ve výrazu `switch` poskytne vybraná větev hodnotu. Pokud případy nepokrývají všechny možné vstupy, přidej `default`.",
+    "en": "In a switch expression the chosen branch produces a value. If your cases do not cover every possible input, add `default`."
+   },
+   "tip": {
+    "cs": "Ve výrazu `switch` poskytne vybraná větev hodnotu. Pokud případy nepokrývají všechny možné vstupy, přidej `default`.",
+    "en": "In a switch expression the chosen branch produces a value. If your cases do not cover every possible input, add `default`."
+   },
+   "mistake": {
+    "cs": "Za šipkou se případ nepropadne do následující větve.",
+    "en": "An arrow case does not fall through to the next branch."
+   },
+   "example": {
+    "code": "void main() {\nint hodina = {v};\nIO.println(switch (hodina) {\n    case 6 -> 1;\n    case 12 -> 2;\n    default -> 3;\n});\n}\n",
+    "entry": "main",
+    "start": 12,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 12?",
+     "en": "What does the example print for 12?"
+    },
+    "options": [
+     "2",
+     "3",
+     "12"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Ve výrazu `switch` poskytne vybraná větev hodnotu. Pokud případy nepokrývají všechny možné vstupy, přidej `default`.",
+     "en": "In a switch expression the chosen branch produces a value. If your cases do not cover every possible input, add `default`."
+    }
+   }
+  },
+  "java_ledger": {
+   "title": {
+    "cs": "Přehled z evidence",
+    "en": "A register summary"
+   },
+   "text": {
+    "cs": "Záznam udrží příslušné hodnoty pohromadě. Proud potom může vybrat platné záznamy, přejít na jejich počet kusů a sečíst ho.",
+    "en": "A record keeps related values together. A stream can select valid records, extract their counts and total them."
+   },
+   "tip": {
+    "cs": "Záznam udrží příslušné hodnoty pohromadě. Proud potom může vybrat platné záznamy, přejít na jejich počet kusů a sečíst ho.",
+    "en": "A record keeps related values together. A stream can select valid records, extract their counts and total them."
+   },
+   "mistake": {
+    "cs": "Platnost záznamu si ujasni dřív, než počítáš přehled.",
+    "en": "Define which records are valid before calculating the summary."
+   },
+   "example": {
+    "code": "void main() {\nvar zasoby = List.of(new Prijem({v}), new Prijem(-1), new Prijem(5));\nIO.println(zasoby.stream().filter(p -> p.kusy() >= 0).mapToInt(p -> p.kusy()).sum());\n}\n\nrecord Prijem(int kusy) {}\n",
+    "entry": "main",
+    "start": 6,
+    "note": {
+     "cs": "Změň vstup a sleduj výsledek.",
+     "en": "Change the input and watch the result."
+    }
+   },
+   "question": {
+    "q": {
+     "cs": "Co ukázka vypíše pro hodnotu 6?",
+     "en": "What does the example print for 6?"
+    },
+    "options": [
+     "11",
+     "10",
+     "6"
+    ],
+    "correct": 0,
+    "why": {
+     "cs": "Záznam udrží příslušné hodnoty pohromadě. Proud potom může vybrat platné záznamy, přejít na jejich počet kusů a sečíst ho.",
+     "en": "A record keeps related values together. A stream can select valid records, extract their counts and total them."
+    }
+   }
+  }
+ },
+ "aliases": {
+  "expressions": "variables",
+  "vector": "arrays",
+  "game_vs_cpp": "variables",
+  "hacking": "conditions",
+  "nested_loops": "loops",
+  "logic": "short_circuit",
+  "string_index": "string"
+ },
+ "primary": {
+  "1": "variables",
+  "2": "conditions",
+  "3": "loops",
+  "4": "functions",
+  "5": "arrays",
+  "6": "java_references",
+  "7": "java_classes",
+  "8": "java_streams",
+  "9": "java_exceptions",
+  "10": "java_io",
+  "11": "java_records",
+  "12": "java_collections",
+  "13": "java_copy",
+  "14": "java_resources",
+  "15": "java_tests",
+  "16": "java_switch",
+  "17": "java_ledger"
+ },
+ "concepts": [
+  {
+   "id": "variables",
+   "region": "1",
+   "name": {
+    "cs": "Proměnné a final",
+    "en": "Variables and final"
+   },
+   "requires": [],
+   "main": true
+  },
+  {
+   "id": "integer_division",
+   "region": "1",
+   "name": {
+    "cs": "Dělení a typ výsledku",
+    "en": "Division and the result type"
+   },
+   "requires": [
+    "variables"
+   ],
+   "main": true
+  },
+  {
+   "id": "modulo",
+   "region": "1",
+   "name": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder after division"
+   },
+   "requires": [
+    "integer_division"
+   ],
+   "main": true
+  },
+  {
+   "id": "conditions",
+   "region": "2",
+   "name": {
+    "cs": "Podmíněná rozhodnutí",
+    "en": "Conditional decisions"
+   },
+   "requires": [
+    "modulo"
+   ],
+   "main": true
+  },
+  {
+   "id": "short_circuit",
+   "region": "2",
+   "name": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "requires": [
+    "conditions"
+   ],
+   "main": true
+  },
+  {
+   "id": "loops",
+   "region": "3",
+   "name": {
+    "cs": "Cyklus s počitadlem",
+    "en": "Counter loops"
+   },
+   "requires": [
+    "short_circuit"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_while",
+   "region": "3",
+   "name": {
+    "cs": "Smyčka podle stavu",
+    "en": "Loops driven by state"
+   },
+   "requires": [
+    "loops"
+   ],
+   "main": true
+  },
+  {
+   "id": "functions",
+   "region": "4",
+   "name": {
+    "cs": "Metody a přetížení",
+    "en": "Methods and overloading"
+   },
+   "requires": [
+    "java_while"
+   ],
+   "main": true
+  },
+  {
+   "id": "recursion",
+   "region": "4",
+   "name": {
+    "cs": "Rekurzivní metoda",
+    "en": "Recursive methods"
+   },
+   "requires": [
+    "functions"
+   ],
+   "main": true
+  },
+  {
+   "id": "arrays",
+   "region": "5",
+   "name": {
+    "cs": "Pole a jeho délka",
+    "en": "Arrays and their length"
+   },
+   "requires": [
+    "recursion"
+   ],
+   "main": true
+  },
+  {
+   "id": "string",
+   "region": "5",
+   "name": {
+    "cs": "Řetězce a znaky",
+    "en": "Strings and characters"
+   },
+   "requires": [
+    "arrays"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_references",
+   "region": "6",
+   "name": {
+    "cs": "Sdílený odkaz",
+    "en": "Shared references"
+   },
+   "requires": [
+    "string"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_equals",
+   "region": "6",
+   "name": {
+    "cs": "Rovnost řetězců",
+    "en": "String equality"
+   },
+   "requires": [
+    "java_references"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_classes",
+   "region": "7",
+   "name": {
+    "cs": "Třída a konstruktor",
+    "en": "Classes and constructors"
+   },
+   "requires": [
+    "java_equals"
+   ],
+   "main": true
+  },
+  {
+   "id": "familiar",
+   "region": "7",
+   "name": {
+    "cs": "Paměť pomocníka",
+    "en": "A familiar's memory"
+   },
+   "requires": [
+    "java_classes"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_streams",
+   "region": "8",
+   "name": {
+    "cs": "Proud a výběr",
+    "en": "Streams and filtering"
+   },
+   "requires": [
+    "familiar"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_exceptions",
+   "region": "jadro",
+   "name": {
+    "cs": "Výjimka a catch",
+    "en": "Exceptions and catch"
+   },
+   "requires": [
+    "java_streams"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_io",
+   "region": "9",
+   "name": {
+    "cs": "Řádky a čísla",
+    "en": "Lines and numbers"
+   },
+   "requires": [
+    "java_exceptions"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_records",
+   "region": "10",
+   "name": {
+    "cs": "Záznam jako nosič údajů",
+    "en": "Records as data carriers"
+   },
+   "requires": [
+    "java_io"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_collections",
+   "region": "11",
+   "name": {
+    "cs": "Množina a opakovaný prvek",
+    "en": "Sets and repeated values"
+   },
+   "requires": [
+    "java_records"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_copy",
+   "region": "12",
+   "name": {
+    "cs": "Obranná kopie",
+    "en": "Defensive copying"
+   },
+   "requires": [
+    "java_collections"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_resources",
+   "region": "13",
+   "name": {
+    "cs": "Try se zdrojem",
+    "en": "Try-with-resources"
+   },
+   "requires": [
+    "java_copy"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_tests",
+   "region": "14",
+   "name": {
+    "cs": "Hraniční případy",
+    "en": "Boundary cases"
+   },
+   "requires": [
+    "java_resources"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_switch",
+   "region": "15",
+   "name": {
+    "cs": "Výraz switch",
+    "en": "Switch expressions"
+   },
+   "requires": [
+    "java_tests"
+   ],
+   "main": true
+  },
+  {
+   "id": "java_ledger",
+   "region": "finale2",
+   "name": {
+    "cs": "Přehled z evidence",
+    "en": "A register summary"
+   },
+   "requires": [
+    "java_switch"
+   ],
+   "main": true
+  }
+ ],
+ "regions": {
+  "1": {
+   "cs": "Vesnice Proměnných",
+   "en": "Village of Variables"
+  },
+  "2": {
+   "cs": "Les Podmínek",
+   "en": "Forest of Conditions"
+  },
+  "3": {
+   "cs": "Smyčkové hory",
+   "en": "Loop Mountains"
+  },
+  "4": {
+   "cs": "Město Funkcí",
+   "en": "City of Functions"
+  },
+  "5": {
+   "cs": "Bažina Polí",
+   "en": "Swamp of Arrays"
+  },
+  "6": {
+   "cs": "Propast Odkazů",
+   "en": "Abyss of References"
+  },
+  "7": {
+   "cs": "Citadela Tříd",
+   "en": "Citadel of Classes"
+  },
+  "8": {
+   "cs": "Věž Algoritmů",
+   "en": "Tower of Algorithms"
+  },
+  "jadro": {
+   "cs": "Jádro",
+   "en": "The Core"
+  },
+  "9": {
+   "cs": "Brána Programů",
+   "en": "Program Gate"
+  },
+  "10": {
+   "cs": "Město Rozhraní",
+   "en": "City of Interfaces"
+  },
+  "11": {
+   "cs": "Sklady Kolekcí",
+   "en": "Collection Warehouses"
+  },
+  "12": {
+   "cs": "Kovárna Kopií",
+   "en": "Copy Forge"
+  },
+  "13": {
+   "cs": "Soud Výjimek",
+   "en": "Court of Exceptions"
+  },
+  "14": {
+   "cs": "Dílna Nástrojů",
+   "en": "Tool Workshop"
+  },
+  "15": {
+   "cs": "Akademie Javy",
+   "en": "Java Academy"
+  },
+  "finale2": {
+   "cs": "Finále 2: Mistrovské dílo",
+   "en": "Finale 2: Masterwork"
+  }
+ },
+ "region_order": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "jadro",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "finale2"
+ ],
+ "challenges": [
+  {
+   "id": "k_java_variables",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Proměnné a final",
+    "en": "Variables and final"
+   },
+   "story": {
+    "cs": "Přičti k počtu beden 3 a vrať nový celkový počet.",
+    "en": "Add 3 to the crate count and return the new total."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nfinal int rezerva = 3;\nreturn n + rezerva;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_integer_division",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Dělení a typ výsledku",
+    "en": "Division and the result type"
+   },
+   "story": {
+    "cs": "Z `n` svíček skládáš páry. Vrať, kolik celých párů vyjde.",
+    "en": "You are making pairs out of `n` candles. Return how many complete pairs you get."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn n / 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_modulo",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Zbytek po dělení",
+    "en": "Remainder after division"
+   },
+   "story": {
+    "cs": "`n` destiček se balí po pěti. Vrať, kolik jich do žádného balíčku nevyjde.",
+    "en": "`n` tiles are packed in groups of five. Return how many do not make it into any pack."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn n % 5;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_conditions",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Podmíněná rozhodnutí",
+    "en": "Conditional decisions"
+   },
+   "story": {
+    "cs": "Když je kusů `n` aspoň pět, vrať hodnocení 8, jinak 2.",
+    "en": "Return a score of 8 if there are at least five items `n`, otherwise 2."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nif (n >= 5) {\n    return 8;\n}\nreturn 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_short_circuit",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Zkrácené vyhodnocení",
+    "en": "Short-circuit evaluation"
+   },
+   "story": {
+    "cs": "Vrať 1, pokud je `n` kladné a zároveň `24 / n` je aspoň 4. Jinak vrať 0.",
+    "en": "Return 1 if n is positive and 24 / n is at least 4. Otherwise return 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn n > 0 && 24 / n >= 4 ? 1 : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_loops",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Cyklus s počitadlem",
+    "en": "Counter loops"
+   },
+   "story": {
+    "cs": "Vrať součet čísel od 1 do n včetně. Pro n = 0 vrať nulu.",
+    "en": "Return the sum from 1 through n. For n = 0 return zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nint soucet = 0;\nfor (int i = 1; i <= n; i++) {\n    soucet += i;\n}\nreturn soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_while",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_while"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Smyčka podle stavu",
+    "en": "Loops driven by state"
+   },
+   "story": {
+    "cs": "Odebírej z n po dvou, dokud lze odebrat celou dvojici. Vrať počet odebrání.",
+    "en": "Remove pairs from n while a full pair remains. Return the number of removals."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nint pocet = 0;\nwhile (n >= 2) {\n    n -= 2;\n    pocet++;\n}\nreturn pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_functions",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Metody a přetížení",
+    "en": "Methods and overloading"
+   },
+   "story": {
+    "cs": "Přetížená metoda `cena` umí k ceně přičíst poplatek. Vrať cenu `n` s poplatkem 4.",
+    "en": "The overloaded `cena` (price) method can add a fee to a price. Return price `n` with a fee of 4."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nint cena(int vstup) {\n    return vstup;\n}\n\nint cena(int vstup, int poplatek) {\n    return vstup + poplatek;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn cena(n, 4);\n}\n\nint cena(int vstup) {\n    return vstup;\n}\n\nint cena(int vstup, int poplatek) {\n    return vstup + poplatek;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_recursion",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Rekurzivní metoda",
+    "en": "Recursive methods"
+   },
+   "story": {
+    "cs": "Rekurzí sečti prvních `n` sudých čísel 2, 4 a tak dál až po `2 * n`. Pro nulu vrať nulu.",
+    "en": "Recursively sum n even numbers 2, 4, …, 2n. Zero gives zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nint soucet(int n) {\n    return n <= 0 ? 0 : n + soucet(n - 1);\n}\n",
+   "solution": "int cviceni(int n) {\nif (n <= 0) {\n    return 0;\n}\nreturn 2 * n + cviceni(n - 1);\n}\n\nint soucet(int n) {\n    return n <= 0 ? 0 : n + soucet(n - 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_arrays",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Pole a jeho délka",
+    "en": "Arrays and their length"
+   },
+   "story": {
+    "cs": "Vytvoř pole délky n. Na poslední místo ulož 7 a jeho hodnotu vrať. Pro nula míst vrať 0.",
+    "en": "Create an array of length n. Store 7 in the last slot and return its value. Return 0 when there are no slots."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nif (n == 0) {\n    return 0;\n}\nint[] zasoba = new int[n];\nzasoba[zasoba.length - 1] = 7;\nreturn zasoba[zasoba.length - 1];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_string",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Řetězce a znaky",
+    "en": "Strings and characters"
+   },
+   "story": {
+    "cs": "Spoj text `D` s číslem n a vrať délku výsledného štítku.",
+    "en": "Join the text `D` with the number n and return the label length."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn (\"D\" + n).length();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_references",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_references"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Sdílený odkaz",
+    "en": "Shared references"
+   },
+   "story": {
+    "cs": "Vytvoř pole s n v prvním prvku. Přes druhý odkaz zvětši prvek o 1 a vrať hodnotu přečtenou přes první odkaz.",
+    "en": "Put n into the first element of an array. Increase it by 1 through a second reference and return the value read through the first reference."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nint[] a = {n};\nint[] b = a;\nb[0]++;\nreturn a[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_equals",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_equals"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Rovnost řetězců",
+    "en": "String equality"
+   },
+   "story": {
+    "cs": "Připoj číslo `n` za text `run`. Vrať 1, když má výsledek stejný obsah jako `run6`, jinak 2.",
+    "en": "Append n to `run` and return 1 if the result has the same contents as `run6`. Otherwise return 2."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nString zapis = \"run\" + n;\nreturn zapis.equals(\"run6\") ? 1 : 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_classes",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Třída a konstruktor",
+    "en": "Classes and constructors"
+   },
+   "story": {
+    "cs": "Vytvoř baterii s n jednotkami a vrať její stav zvýšený o 2.",
+    "en": "Create a battery with n units and return its reading plus 2."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nclass Baterie {\n    private int jednotky;\n\n    Baterie(int jednotky) {\n        this.jednotky = jednotky;\n    }\n\n    int stav() {\n        return jednotky;\n    }\n}\n",
+   "solution": "int cviceni(int n) {\nBaterie zdroj = new Baterie(n);\nreturn zdroj.stav() + 2;\n}\n\nclass Baterie {\n    private int jednotky;\n\n    Baterie(int jednotky) {\n        this.jednotky = jednotky;\n    }\n\n    int stav() {\n        return jednotky;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_familiar",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Paměť pomocníka",
+    "en": "A familiar's memory"
+   },
+   "story": {
+    "cs": "Ulož n návštěv. Stejnou mapu předej metodě `pricti` třikrát a pak vrať stav návštěv.",
+    "en": "Store n visits. Pass the same map to `pricti` three times, then return the stored visit count."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nvoid pricti(Map<String, Integer> m) {\n    m.put(\"navstevy\", m.getOrDefault(\"navstevy\", 0) + 1);\n}\n",
+   "solution": "int cviceni(int n) {\nMap<String, Integer> stav = new HashMap<>();\nstav.put(\"navstevy\", n);\npricti(stav);\npricti(stav);\npricti(stav);\nreturn stav.get(\"navstevy\");\n}\n\nvoid pricti(Map<String, Integer> m) {\n    m.put(\"navstevy\", m.getOrDefault(\"navstevy\", 0) + 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_streams",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_streams"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Proud a výběr",
+    "en": "Streams and filtering"
+   },
+   "story": {
+    "cs": "Ze seznamu 1, n a 8 vrať součet pouze sudých hodnot.",
+    "en": "From the list 1, n and 8, return the sum of even values only."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn List.of(1, n, 8).stream().filter(x -> x % 2 == 0).mapToInt(x -> x).sum();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_exceptions",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Výjimka a catch",
+    "en": "Exceptions and catch"
+   },
+   "story": {
+    "cs": "Vrať celočíselný podíl 20 a `n`. Když dělení nulou vyhodí výjimku, vrať -1.",
+    "en": "Return the integer result of 20 divided by `n`. Return -1 if division by zero throws."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\ntry {\n    return 20 / n;\n} catch (ArithmeticException chyba) {\n    return -1;\n}\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_io",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_io"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Řádky a čísla",
+    "en": "Lines and numbers"
+   },
+   "story": {
+    "cs": "Slož text z čísla `n`, čárky a čísla 4, rozděl ho zase na dvě čísla a vrať jejich součet.",
+    "en": "Build a text from the number `n`, a comma and the number 4, split it back into two numbers and return their sum."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nString radek = n + \",4\";\nString[] casti = radek.split(\",\");\nreturn Integer.parseInt(casti[0]) + Integer.parseInt(casti[1]);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_records",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Záznam jako nosič údajů",
+    "en": "Records as data carriers"
+   },
+   "story": {
+    "cs": "Ulož šířku n a výšku 2 do záznamu. Vrať obvod obdélníku.",
+    "en": "Store width n and height 2 in a record. Return the perimeter of the rectangle."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nrecord Rozmer(int sirka, int vyska) {}\n",
+   "solution": "int cviceni(int n) {\nRozmer stena = new Rozmer(n, 2);\nreturn 2 * (stena.sirka() + stena.vyska());\n}\n\nrecord Rozmer(int sirka, int vyska) {}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_collections",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_collections"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Množina a opakovaný prvek",
+    "en": "Sets and repeated values"
+   },
+   "story": {
+    "cs": "Vlož do množiny čísla 2, n a n + 1. Vrať počet různých hodnot.",
+    "en": "Put 2, n and n + 1 in a set. Return the number of distinct values."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nSet<Integer> peceti = new HashSet<>();\npeceti.add(2);\npeceti.add(n);\npeceti.add(n + 1);\nreturn peceti.size();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      9
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_copy",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_copy"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Obranná kopie",
+    "en": "Defensive copying"
+   },
+   "story": {
+    "cs": "Vytvoř předlohu s n a n + 1, zkopíruj obě hodnoty do nového pole a první hodnotu kopie přepiš na 3. Vrať součet hodnot v předloze.",
+    "en": "Build an original containing n and n + 1, copy both values into a new array and set the first copied value to 3. Return the sum in the original."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nint[] predloha = {n, n + 1};\nint[] kopie = {predloha[0], predloha[1]};\nkopie[0] = 3;\nreturn predloha[0] + predloha[1];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_resources",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_resources"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Try se zdrojem",
+    "en": "Try-with-resources"
+   },
+   "story": {
+    "cs": "Použij přiloženou třídu `Svitek`. Nastav stav na dvojnásobek n uvnitř try se zdrojem a vrať stav po uzavření.",
+    "en": "Use the supplied `Svitek` class. Set the reading to twice n inside try-with-resources and return it after closing."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nclass Svitek implements AutoCloseable {\n    int stav;\n\n    public void close() {\n        stav++;\n    }\n}\n",
+   "solution": "int cviceni(int n) {\nSvitek svitek = new Svitek();\ntry (Svitek pujcka = svitek) {\n    pujcka.stav = 2 * n;\n}\nreturn svitek.stav;\n}\n\nclass Svitek implements AutoCloseable {\n    int stav;\n\n    public void close() {\n        stav++;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_tests",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_tests"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Hraniční případy",
+    "en": "Boundary cases"
+   },
+   "story": {
+    "cs": "Když je `n` aspoň 4, vrať 1, jinak 2. Vyzkoušej zvlášť n = 3 a n = 4.",
+    "en": "Return 1 from 4 upwards and 2 below 4. Check n = 3 and n = 4 separately."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn n >= 4 ? 1 : 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_switch",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_switch"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Výraz switch",
+    "en": "Switch expressions"
+   },
+   "story": {
+    "cs": "Podle kódu n vrať 10 pro kód 2, 20 pro kód 3 a 30 pro ostatní kódy.",
+    "en": "Return 10 for code n equal to 2, 20 for 3 and 30 for any other code."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\nreturn switch (n) {\n    case 2 -> 10;\n    case 3 -> 20;\n    default -> 30;\n};\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_ledger",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přehled z evidence",
+    "en": "A register summary"
+   },
+   "story": {
+    "cs": "Ze záznamů s počty `n`, -2 a 7 sečti jen kladné a vrať výsledek.",
+    "en": "From records with counts `n`, -2 and 7, add up only the positive ones and return the total."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n\nrecord Prijem(int kusy) {}\n",
+   "solution": "int cviceni(int n) {\nvar zasoby = List.of(new Prijem(n), new Prijem(-2), new Prijem(7));\nreturn zasoby.stream().filter(p -> p.kusy() > 0).mapToInt(p -> p.kusy()).sum();\n}\n\nrecord Prijem(int kusy) {}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  }
+ ]
+}

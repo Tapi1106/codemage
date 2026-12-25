@@ -1,0 +1,56 @@
+{
+ "uderu": {
+  "code_language": "javascript",
+  "template": "function uderu(hodina) {\n    let pocet = 0;\n    while (true) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "solution": "function uderu(hodina) {\n    let pocet = 0;\n    while (pocet < hodina) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "story": {
+   "cs": "Zvon bije bez konce, protože podmínka while (true) nikdy neselže. Uprav ji, ať udeří tolikrát, kolik je hodin.",
+   "en": "The bell rings without end because while (true) never fails. Change the condition so it strikes as many times as the hour."
+  }
+ },
+ "prkna": {
+  "code_language": "javascript",
+  "template": "function prkna(delka) {\n    let polozeno = 0;\n    for (let i = 1; i < delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "solution": "function prkna(delka) {\n    let polozeno = 0;\n    for (let i = 1; i <= delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+  "story": {
+   "cs": "Mostu pořád chybí poslední prkno. Oprav podmínku cyklu, ať položí přesně delka prken.",
+   "en": "The bridge always misses its last plank. Fix the loop condition so it lays exactly delka planks."
+  }
+ },
+ "utocit": {
+  "code_language": "javascript",
+  "template": "function utocit(pritel, hp) {\n    return pritel;\n}\n",
+  "solution": "function utocit(pritel, hp) {\n    return !pritel && hp > 0;\n}\n",
+  "story": {
+   "cs": "Golem má útočit jen na toho, kdo není přítel a ještě žije. Teď útočí na přátele a zdraví vůbec nekontroluje.",
+   "en": "The golem must attack only someone who is not a friend and is still alive. At present it attacks friends and never checks their health."
+  }
+ },
+ "kroky": {
+  "code_language": "javascript",
+  "template": "function kroky() {\n    return 3;\n}\n",
+  "solution": "function kroky() {\n    return 10;\n}\n",
+  "story": {
+   "cs": "Golem má vykročit o 10 kroků, ale funkce vrací 3. Oprav číslo za return.",
+   "en": "The golem should take 10 steps, but the function returns 3. Fix the number after return."
+  }
+ },
+ "stit": {
+  "code_language": "javascript",
+  "template": "function stit(hp) {\n    return hp < 0;\n}\n",
+  "solution": "function stit(hp) {\n    return hp < 30;\n}\n",
+  "story": {
+   "cs": "Štít se má zapnout, když zdraví klesne pod 30. Teď se nezapne, dokud golem žije.",
+   "en": "The shield should switch on when health drops below 30. At the moment it never does while the golem is alive."
+  }
+ },
+ "reaguj": {
+  "code_language": "javascript",
+  "template": "function reaguj(hp, mana) {\n    // napiš pravidla\n    return 0;\n}\n",
+  "solution": "function reaguj(hp, mana) {\n    if (mana < 6) {\n        return 0;\n    }\n    if (hp < 30) {\n        return 1;\n    }\n    return 2;\n}\n",
+  "story": {
+   "cs": "Napiš golemovi pravidla. Pod 6 many čeká (0). S dostatkem many se při zdraví pod 30 kryje (1) a od 30 výš střílí (2).",
+   "en": "Write the golem its rules. Below 6 mana it waits (0). With enough mana, it shields below 30 health (1) and shoots at 30 health or more (2)."
+  }
+ }
+}

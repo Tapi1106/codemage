@@ -1,0 +1,724 @@
+{
+ "scene": "res://scenes/main/prologue.tscn",
+ "village_scene": "res://scenes/main/village.tscn",
+ "village_spawn": [
+  20.5,
+  0,
+  29.5
+ ],
+ "help_after": 90,
+ "ada": [
+  13.5,
+  6.5
+ ],
+ "steps": [
+  {
+   "id": "wake",
+   "title": {
+    "cs": "Probuzení ve věži",
+    "en": "Waking up in the tower"
+   },
+   "ada": {
+    "cs": "Konečně ses probral, učni! Já jsem Ada a naučím tě Jazyk Stvoření. Pojď ke mně před dveře věže – chodíš klávesami {key:move_up} {key:move_left} {key:move_down} {key:move_right}.",
+    "en": "Finally awake, apprentice! I am Ada and I will teach you the Language of Creation. Come to me in front of the tower door – walk with {key:move_up} {key:move_left} {key:move_down} {key:move_right}."
+   },
+   "goal": {
+    "cs": "Dojdi k mistryni Adě ({key:move_up} {key:move_left} {key:move_down} {key:move_right}).",
+    "en": "Walk to mistress Ada ({key:move_up} {key:move_left} {key:move_down} {key:move_right})."
+   },
+   "help": {
+    "cs": "Ada stojí přímo před dveřmi věže, pod zlatým světlem. Drž {key:move_down} a pak {key:move_right}.",
+    "en": "Ada stands right in front of the tower door, under the golden light."
+   },
+   "done": {
+    "cs": "Dobře. Chůze ti jde.",
+    "en": "Good. You can walk."
+   },
+   "marker": [
+    13.5,
+    6.5
+   ],
+   "trigger": {
+    "type": "reach",
+    "pos": [
+     13.5,
+     6.5
+    ],
+    "radius": 2.0
+   },
+   "solution": {
+    "walk_to": [
+     13.5,
+     7.7
+    ]
+   }
+  },
+  {
+   "id": "first_scroll",
+   "title": {
+    "cs": "První svitek",
+    "en": "The first scroll"
+   },
+   "ada": {
+    "cs": "Tohle je kouzlo. Je to jen text – návod, co má magie udělat. Postav se na zlatou značku čelem k terči a stiskni {key:cast_1}.",
+    "en": "This is a spell. It is just text – instructions for the magic. Stand on the golden mark facing the target and press {key:cast_1}."
+   },
+   "goal": {
+    "cs": "Zasáhni terč kouzlem (klávesa {key:cast_1}).",
+    "en": "Hit the target with the spell (key {key:cast_1})."
+   },
+   "help": {
+    "cs": "Stoupni si na zlatou značku a dívej se dolů na terč (klávesa {key:move_down}). Pak stiskni {key:cast_1}.",
+    "en": "Stand on the golden mark, face the target ({key:move_down}), press {key:cast_1}."
+   },
+   "done": {
+    "cs": "Zásah! Kouzlo udělalo přesně to, co je v něm napsané.",
+    "en": "A hit! The spell did exactly what it says."
+   },
+   "spell": {
+    "name": "Ohnivá střela",
+    "code": "void cast(Mage me, World world) {\n    me.shoot(Element.FIRE, me.facing(), 3);\n}\n"
+   },
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "codex": [
+    "functions_basics"
+   ],
+   "concepts": [
+    "functions_basics"
+   ],
+   "trigger": {
+    "type": "hit",
+    "kind": "dummy"
+   },
+   "solution": {
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 1.6
+   }
+  },
+  {
+   "id": "number",
+   "title": {
+    "cs": "Co když změníš číslo?",
+    "en": "What if you change the number?"
+   },
+   "ada": {
+    "cs": "Otevři grimoár ({key:open_editor}). Číslo 3 je síla kouzla – v zlatém okénku ho přepiš na 10. Pak ulož (Ctrl+S), zavři (Esc) a sešli.",
+    "en": "Open your grimoire ({key:open_editor}). The number 3 is the power – change it to 10 in the golden box. Save (Ctrl+S), close (Esc) and cast."
+   },
+   "goal": {
+    "cs": "Sešli kouzlo se silou aspoň 8.",
+    "en": "Cast the spell with power at least 8."
+   },
+   "help": {
+    "cs": "V grimoáru jde upravit jen číslo v zlatém rámečku. Smaž 3, napiš 10, Ctrl+S, Esc, pak {key:cast_1}.",
+    "en": "Only the number in the golden box can be edited."
+   },
+   "show": {
+    "cs": "Řádek má vypadat takhle: me.shoot(Element.FIRE, me.facing(), 10);",
+    "en": "The line should read: me.shoot(Element.FIRE, me.facing(), 10);"
+   },
+   "done": {
+    "cs": "Vidíš tu kouli? Větší číslo, větší kouzlo. Čísla mění chování.",
+    "en": "See that bolt? Bigger number, bigger spell."
+   },
+   "template": "void cast(Mage me, World world) {\n    me.shoot(Element.FIRE, me.facing(), [[3]]);\n}\n",
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "concepts": [
+    "expressions"
+   ],
+   "trigger": {
+    "type": "cast",
+    "min_power": 8
+   },
+   "solution": {
+    "holes": [
+     "10"
+    ],
+    "save": true,
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 0.5
+   }
+  },
+  {
+   "id": "element",
+   "title": {
+    "cs": "Jiný element",
+    "en": "Another element"
+   },
+   "ada": {
+    "cs": "Změň FIRE na ICE. Tečka odděluje typ Element od jeho hodnoty.",
+    "en": "Change FIRE to ICE. The dot separates the Element type from its value."
+   },
+   "goal": {
+    "cs": "Sešli ledovou střelu (Element.ICE).",
+    "en": "Cast an ice bolt (Element.ICE)."
+   },
+   "help": {
+    "cs": "Přepiš FIRE na ICE, pak kouzlo ulož a sešli.",
+    "en": "Replace FIRE with ICE, then save and cast the spell."
+   },
+   "show": {
+    "cs": "me.shoot(Element.ICE, me.facing(), 10);",
+    "en": "me.shoot(Element.ICE, me.facing(), 10);"
+   },
+   "done": {
+    "cs": "Led! Zasažený nepřítel bude pomalejší.",
+    "en": "Ice! The target will be slower."
+   },
+   "template": "void cast(Mage me, World world) {\n    me.shoot(Element.[[FIRE]], me.facing(), 10);\n}\n",
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "codex": [
+    "elements"
+   ],
+   "concepts": [
+    "elements"
+   ],
+   "trigger": {
+    "type": "cast",
+    "element": 2
+   },
+   "solution": {
+    "holes": [
+     "ICE"
+    ],
+    "save": true,
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 0.5
+   }
+  },
+  {
+   "id": "first_error",
+   "title": {
+    "cs": "První chyba (záměrná)",
+    "en": "The first (deliberate) error"
+   },
+   "ada": {
+    "cs": "Teď něco rozbij – naschvál. Smaž středník ; na konci řádku a podívej se, co ti editor řekne. Nic se nestane, slibuju.",
+    "en": "Now break something – on purpose. Delete the semicolon ; at the end of the line and see what the editor says."
+   },
+   "goal": {
+    "cs": "Smaž středník, přečti si chybu a pak ho zase dopiš.",
+    "en": "Delete the semicolon, read the error, then add it back."
+   },
+   "on_error": {
+    "cs": "Vidíš? Editor ukáže, kde chyba je a jak ji opravit. Středník = konec příkazu. Teď ho zase dopiš.",
+    "en": "See? The editor shows where the error is and how to fix it. Now add the semicolon back."
+   },
+   "help": {
+    "cs": "Středník je poslední znak v zlatém okénku. Smaž ho (Backspace), počkej na hlášku, pak napiš ; zpátky.",
+    "en": "The semicolon is in the golden box."
+   },
+   "done": {
+    "cs": "Chyby jsou normální. Každý mág je dělá – důležité je umět je přečíst.",
+    "en": "Errors are normal. Every mage makes them."
+   },
+   "template": "void cast(Mage me, World world) {\n    me.shoot(Element.ICE, me.facing(), 10)[[;]]\n}\n",
+   "codex": [
+    "semicolon"
+   ],
+   "concepts": [
+    "semicolon"
+   ],
+   "trigger": {
+    "type": "error_fixed",
+    "code": "syntax"
+   },
+   "solution": {
+    "holes_sequence": [
+     [
+      ""
+     ],
+     [
+      ";"
+     ]
+    ],
+    "save": true
+   }
+  },
+  {
+   "id": "predict",
+   "title": {
+    "cs": "Předpověz",
+    "en": "Predict"
+   },
+   "ada": {
+    "cs": "Mág nejdřív čte, pak sesílá. Které z těchto dvou kouzel bude silnější?",
+    "en": "A mage reads before casting. Which of these two spells is stronger?"
+   },
+   "goal": {
+    "cs": "Vyber, které kouzlo je silnější.",
+    "en": "Choose the stronger spell."
+   },
+   "help": {
+    "cs": "Počítač nejdřív spočítá výraz v závorce: kolik je 4 + 4 a kolik 3 * 2?",
+    "en": "The computer evaluates the expression first."
+   },
+   "predict": {
+    "options": [
+     {
+      "label": "A",
+      "code": "void cast(Mage me, World world) {\n    me.shoot(Element.FIRE, me.facing(), 4 + 4);\n}"
+     },
+     {
+      "label": "B",
+      "code": "void cast(Mage me, World world) {\n    me.shoot(Element.FIRE, me.facing(), 3 * 2);\n}"
+     },
+     {
+      "label": {
+       "cs": "stejně silná",
+       "en": "equally strong"
+      },
+      "code": ""
+     }
+    ],
+    "correct": 0,
+    "right": {
+     "cs": "Správně! 4 + 4 je 8, 3 * 2 je jen 6. Počítač nejdřív spočítá výraz a pak ho použije.",
+     "en": "Right! 4 + 4 is 8, 3 * 2 is only 6."
+    },
+    "wrong": {
+     "cs": "Těsně vedle – a to je v pořádku. 4 + 4 je 8, 3 * 2 je 6, takže A je silnější. Počítač nejdřív spočítá výraz.",
+     "en": "Close – and that's fine. 4 + 4 is 8, 3 * 2 is 6, so A is stronger."
+    }
+   },
+   "concepts": [
+    "expressions"
+   ],
+   "trigger": {
+    "type": "answered"
+   },
+   "solution": {
+    "answer": 0
+   }
+  },
+  {
+   "id": "boxes",
+   "title": {
+    "cs": "Krabičky (proměnné)",
+    "en": "Boxes (variables)"
+   },
+   "ada": {
+    "cs": "V mé dílně jsou krabičky se štítky. V kódu je to proměnná: int sila = 5; je krabička „sila“ s číslem 5. Napiš do shoot místo čísla 10 jméno krabičky.",
+    "en": "My workshop is full of labelled boxes. In code it is a variable: int sila = 5; is a box 'sila' holding 5. In shoot, write the box name instead of 10."
+   },
+   "goal": {
+    "cs": "Použij krabičku sila v kouzle a sešli ho.",
+    "en": "Use the box sila in the spell and cast it."
+   },
+   "help": {
+    "cs": "Dole v grimoáru vidíš panel krabiček. Změň 5 na jiné číslo – krabička se změní. Pak v druhém okénku přepiš 10 na sila.",
+    "en": "See the boxes panel at the bottom. Change 5 – the box changes. Then replace 10 with sila."
+   },
+   "show": {
+    "cs": "int sila = 7;\nme.shoot(Element.ICE, me.facing(), sila);",
+    "en": "int sila = 7;\nme.shoot(Element.ICE, me.facing(), sila);"
+   },
+   "done": {
+    "cs": "Výborně. Proměnná je krabička s hodnotou – a jméno krabičky můžeš použít všude, kde bys napsal číslo.",
+    "en": "Great. A variable is a box with a value – use its name anywhere you'd write a number."
+   },
+   "template": "void cast(Mage me, World world) {\n    int sila = [[5]];\n    me.shoot(Element.ICE, me.facing(), [[10]]);\n}\n",
+   "variables": true,
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "codex": [
+    "variables"
+   ],
+   "concepts": [
+    "variables",
+    "types"
+   ],
+   "trigger": {
+    "type": "cast",
+    "code_regex": "shoot\\([^;]*\\bsila\\b"
+   },
+   "solution": {
+    "holes": [
+     "7",
+     "sila"
+    ],
+    "save": true,
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 0.5
+   }
+  },
+  {
+   "id": "own_line",
+   "title": {
+    "cs": "První vlastní řádek",
+    "en": "Your first own line"
+   },
+   "ada": {
+    "cs": "Teď to napíšeš sám, od nuly. Do prázdného okénka napiš výstřel – začni „me.“ a editor ti nabídne, co kouzelník umí.",
+    "en": "Now write it yourself, from scratch. In the empty box type a shot – start with 'me.' and the editor will offer what a mage can do."
+   },
+   "goal": {
+    "cs": "Napiš řádek me.shoot(…); tak, aby se kód přeložil.",
+    "en": "Write me.shoot(…); so that the code compiles."
+   },
+   "help": {
+    "cs": "Napiš me. a vyber shoot. Doplň element, směr me.facing() a sílu. Na konec středník.",
+    "en": "Type me. and choose shoot."
+   },
+   "show": {
+    "cs": "me.shoot(Element.FIRE, me.facing(), 8);",
+    "en": "me.shoot(Element.FIRE, me.facing(), 8);"
+   },
+   "done": {
+    "cs": "Tvůj první vlastní řádek kódu. Zapiš si ho do paměti – a do grimoáru.",
+    "en": "Your first own line of code."
+   },
+   "template": "void cast(Mage me, World world) {\n    [[]]\n}\n",
+   "concepts": [
+    "functions_basics"
+   ],
+   "trigger": {
+    "type": "compiled",
+    "code_regex": "me\\.shoot\\(.+\\);"
+   },
+   "solution": {
+    "holes": [
+     "me.shoot(Element.FIRE, me.facing(), 8);"
+    ],
+    "save": true
+   }
+  },
+  {
+   "id": "parsons",
+   "title": {
+    "cs": "Skládačka",
+    "en": "The puzzle"
+   },
+   "ada": {
+    "cs": "Vítr mi rozfoukal svitek. Seřaď řádky funkce cast myší – klikni na řádek v zásobě a táhni ho na správné místo. Pozor, dva řádky jsou falešné.",
+    "en": "The wind scattered my scroll. Put the lines of cast in order with the mouse. Careful, two lines are fake."
+   },
+   "goal": {
+    "cs": "Seřaď řádky tak, aby funkce fungovala.",
+    "en": "Order the lines so the function works."
+   },
+   "help": {
+    "cs": "Funkce začíná hlavičkou void cast(…) {, končí }. Krabička se musí vytvořit dřív, než ji použiješ. Falešné řádky nemají středník.",
+    "en": "The function starts with its header and ends with }. Declare before use. Fake lines lack a semicolon."
+   },
+   "show": {
+    "cs": "void cast(…) {  →  int sila = 6;  →  me.shoot(…, sila);  →  }",
+    "en": "header → int sila = 6; → me.shoot(…, sila); → }"
+   },
+   "done": {
+    "cs": "Svitek je celý. Tohle je struktura každé funkce: hlavička, tělo ve složených závorkách, příkazy se středníky.",
+    "en": "The scroll is whole: header, body in braces, statements with semicolons."
+   },
+   "parsons": {
+    "lines": [
+     "void cast(Mage me, World world) {",
+     "int sila = 6;",
+     "me.shoot(Element.ICE, me.facing(), sila);",
+     "}"
+    ],
+    "distractors": [
+     "int sila = 6",
+     "me.shoot(Element.ICE, me.facing(), sila)"
+    ],
+    "entry": "cast",
+    "spell_name": "Ledová střela"
+   },
+   "codex": [
+    "blocks"
+   ],
+   "concepts": [
+    "functions_basics",
+    "blocks"
+   ],
+   "trigger": {
+    "type": "parsons"
+   },
+   "solution": {
+    "order": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "fight",
+   "title": {
+    "cs": "První boj",
+    "en": "The first fight"
+   },
+   "ada": {
+    "cs": "U potoka se objevili tři slizové! Tvoje kouzlo z dílny je ve slotu 1. Mluvíš Jazykem Stvoření – použij ho.",
+    "en": "Three slimes appeared by the stream! Your spell is in slot 1. Use it."
+   },
+   "goal": {
+    "cs": "Poraz tři slizy u potoka (klávesa {key:cast_1}).",
+    "en": "Defeat the three slimes by the stream (key {key:cast_1})."
+   },
+   "help": {
+    "cs": "Otoč se ke slizovi a stiskni {key:cast_1}. Kouzlo letí tam, kam se díváš. Když dojde mana, chvíli počkej.",
+    "en": "Face a slime and press {key:cast_1}. Wait for mana if you run out."
+   },
+   "done": {
+    "cs": "Vyhrál jsi svůj první souboj. Kód, který jsi napsal, tě ochránil.",
+    "en": "You won your first fight."
+   },
+   "spawn": [
+    {
+     "kind": "slime",
+     "pos": [
+      6.5,
+      13.5
+     ]
+    },
+    {
+     "kind": "slime",
+     "pos": [
+      10.5,
+      13.5
+     ]
+    },
+    {
+     "kind": "slime",
+     "pos": [
+      19.5,
+      13.5
+     ]
+    }
+   ],
+   "marker": [
+    13.5,
+    13.0
+   ],
+   "concepts": [],
+   "trigger": {
+    "type": "kill_spawned"
+   },
+   "solution": {
+    "fight": true
+   }
+  },
+  {
+   "id": "hack",
+   "title": {
+    "cs": "První hack (bez stresu)",
+    "en": "The first hack (no stress)"
+   },
+   "ada": {
+    "cs": "Teď na tebe pošlu cvičné kouzlo. Čas se úplně zastaví a ty si můžeš přečíst můj kód. Uprav jediný povolený řádek tak, aby tě kouzlo nezranilo.",
+    "en": "Now I'll send a training spell at you. Time will stop completely and you can read my code. Change the single editable line so it can't hurt you."
+   },
+   "goal": {
+    "cs": "Hackni Adino kouzlo, aby tě nezranilo.",
+    "en": "Hack Ada's spell so it doesn't hurt you."
+   },
+   "help": {
+    "cs": "Proměnná sila určuje poškození. Které číslo znamená zásah bez zranění?",
+    "en": "The sila variable determines damage. Which number makes the hit harmless?"
+   },
+   "show": {
+    "cs": "Změň int sila = 10; na int sila = 0;",
+    "en": "Change int sila = 10; to int sila = 0;"
+   },
+   "on_fail": {
+    "cs": "Au! To bolelo. Zkus menší číslo – nejlíp 0. Pošlu ho znovu.",
+    "en": "Ouch! Try a smaller number – 0 is best. Again."
+   },
+   "done": {
+    "cs": "Kouzlo se rozpadlo. Cizí kouzla jsou jen kód – a kód umíš číst.",
+    "en": "The spell fell apart. Foreign spells are just code."
+   },
+   "hack": "p_ada_cvicne",
+   "codex": [
+    "hacking"
+   ],
+   "concepts": [
+    "hacking"
+   ],
+   "trigger": {
+    "type": "hack_safe"
+   },
+   "solution": {
+    "hack_replace": [
+     "int sila = 10;",
+     "int sila = 0;"
+    ]
+   }
+  },
+  {
+   "id": "build",
+   "title": {
+    "cs": "Postava",
+    "en": "Your character"
+   },
+   "ada": {
+    "cs": "U Oltáře Sebe rozděl prvních 10 bodů. Metoda build vrací nový záznam vlastností pomocí new Stats.",
+    "en": "At the Altar of Self allocate your first 10 points. The build method returns a new set of stats using new Stats."
+   },
+   "goal": {
+    "cs": "U Oltáře Sebe ({key:interact}) ulož svůj build.",
+    "en": "Save your build at the Altar of Self ({key:interact})."
+   },
+   "help": {
+    "cs": "Oltář svítí fialově vpravo od věže. Změň čísla v new Stats a použij sestavení.",
+    "en": "The altar glows purple east of the tower. Change the numbers in new Stats and apply the build."
+   },
+   "done": {
+    "cs": "Teď jsi opravdový mág. Vlastnosti můžeš kdykoli změnit tlačítkem Statistiky nebo u oltáře.",
+    "en": "You can change your stats any time with the Stats button or at the altar."
+   },
+   "marker": [
+    20.5,
+    8.5
+   ],
+   "codex": [
+    "build"
+   ],
+   "concepts": [
+    "variables"
+   ],
+   "trigger": {
+    "type": "build"
+   },
+   "solution": {
+    "build": true
+   }
+  },
+  {
+   "id": "leave",
+   "title": {
+    "cs": "Odchod do vesnice",
+    "en": "Off to the village"
+   },
+   "ada": {
+    "cs": "Tady máš svůj grimoár – patří ti. Stařešina ve vesnici potřebuje pomoc s kouzly. Jdi po cestě na jih.",
+    "en": "Here is your grimoire – it's yours. The village elder needs help with spells. Follow the road south."
+   },
+   "goal": {
+    "cs": "Jdi po cestě na jih do Vesnice Proměnných.",
+    "en": "Follow the road south to the Village of Variables."
+   },
+   "help": {
+    "cs": "Cesta vede přes most dolů k bráně. Stiskni {key:interact} u brány.",
+    "en": "The road leads over the bridge to the gate. Press {key:interact}."
+   },
+   "done": {
+    "cs": "Hodně štěstí, učni.",
+    "en": "Good luck, apprentice."
+   },
+   "marker": [
+    13.5,
+    19.5
+   ],
+   "trigger": {
+    "type": "leave"
+   },
+   "solution": {
+    "leave": true
+   }
+  }
+ ],
+ "skip_test": [
+  {
+   "q": {
+    "cs": "Kolik dá v Javě 7 / 2?",
+    "en": "What does 7 / 2 give in Java?"
+   },
+   "options": [
+    "3.5",
+    "3",
+    "4"
+   ],
+   "correct": 1
+  },
+  {
+   "q": {
+    "cs": "Které závorky vymezují tělo metody?",
+    "en": "Which brackets enclose a method body?"
+   },
+   "options": [
+    "( )",
+    "[ ]",
+    "{ }"
+   ],
+   "correct": 2
+  },
+  {
+   "q": {
+    "cs": "Jak zapíšeš ledový element?",
+    "en": "How do you write the ice element?"
+   },
+   "options": [
+    "Element.ICE",
+    "ICE.Element",
+    "Element[ICE]"
+   ],
+   "correct": 0
+  }
+ ],
+ "skip_unlocks": {
+  "codex": [
+   "variables",
+   "integer_division",
+   "functions_basics",
+   "elements",
+   "semicolon",
+   "blocks",
+   "hacking",
+   "build"
+  ],
+  "concepts": [
+   "variables",
+   "integer_division"
+  ]
+ },
+ "final_spell": {
+  "name": "Ohnivá střela",
+  "name_en": "Fire Bolt",
+  "code": "void cast(Mage me, World world) {\n    int sila = 5;\n    me.shoot(Element.FIRE, me.facing(), sila);\n}\n"
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "challenges": [
+  {
+   "id": "m_primes",
+   "title": {
+    "cs": "Prvočísla v intervalu",
+    "en": "Primes in a range"
+   },
+   "difficulty": 1,
+   "entry": "prvocisla",
+   "story": {
+    "cs": "Vrať počet prvočísel včetně obou mezí a a b.",
+    "en": "Count primes from a through b, inclusive."
+   },
+   "starter_code": "function prvocisla(a, b) {\n    \n}\n",
+   "solution": "function prvocisla(a, b) {\n    let pocet = 0;\n    for (let n = Math.max(a, 2); n <= b; n++) {\n        let prvni = true;\n        for (let i = 2; i * i <= n; i++) {\n            if (n % i === 0) {\n                prvni = false;\n                break;\n            }\n        }\n        if (prvni) pocet++;\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     1,
+     10
+    ],
+    [
+     14,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "m_run",
+   "title": {
+    "cs": "Nejdelší rostoucí úsek",
+    "en": "Longest increasing run"
+   },
+   "difficulty": 1,
+   "entry": "usek",
+   "story": {
+    "cs": "Vrať délku nejdelšího souvislého ostře rostoucího úseku.",
+    "en": "Return the length of the longest strictly increasing contiguous run."
+   },
+   "starter_code": "function usek(cisla) {\n    \n}\n",
+   "solution": "function usek(cisla) {\n    let nej = 0;\n    let delka = 0;\n    for (let i = 0; i < cisla.length; i++) {\n        delka = i > 0 && cisla[i] > cisla[i - 1] ? delka + 1 : 1;\n        nej = Math.max(nej, delka);\n    }\n    return nej;\n}\n",
+   "samples": [
+    [
+     [
+      1,
+      2,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  },
+  {
+   "id": "m_brackets",
+   "title": {
+    "cs": "Závorky",
+    "en": "Brackets"
+   },
+   "difficulty": 1,
+   "entry": "zavorky",
+   "story": {
+    "cs": "Ověř párování a vnoření závorek (), [] a {}. Vstup obsahuje jen závorky.",
+    "en": "Validate pairing and nesting of (), [] and {}. Input only contains brackets."
+   },
+   "starter_code": "function zavorky(text) {\n    \n}\n",
+   "solution": "function zavorky(text) {\n    const pary = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n    const zasobnik = [];\n    for (const znak of text) {\n        if (znak in pary) {\n            if (zasobnik.pop() !== pary[znak]) return false;\n        } else {\n            zasobnik.push(znak);\n        }\n    }\n    return zasobnik.length === 0;\n}\n",
+   "samples": [
+    [
+     "{([])}"
+    ],
+    [
+     "([)]"
+    ]
+   ]
+  },
+  {
+   "id": "m_pairs",
+   "title": {
+    "cs": "Dvojice se součtem",
+    "en": "Pairs with a sum"
+   },
+   "difficulty": 2,
+   "entry": "dvojice",
+   "story": {
+    "cs": "Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají součet.",
+    "en": "Count distinct pairs of indices i < j whose values sum to the target."
+   },
+   "starter_code": "function dvojice(cisla, soucet) {\n    \n}\n",
+   "solution": "function dvojice(cisla, soucet) {\n    const videne = new Map();\n    let pocet = 0;\n    for (const cislo of cisla) {\n        pocet += videne.get(soucet - cislo) ?? 0;\n        videne.set(cislo, (videne.get(cislo) ?? 0) + 1);\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      2,
+      2
+     ],
+     4
+    ],
+    [
+     [
+      -1,
+      2,
+      5
+     ],
+     4
+    ]
+   ]
+  },
+  {
+   "id": "m_islands",
+   "title": {
+    "cs": "Ostrovy",
+    "en": "Islands"
+   },
+   "difficulty": 2,
+   "entry": "ostrovy",
+   "story": {
+    "cs": "Spočítej ostrovy z polí '1' spojených přes hrany. Mapa je neprázdný obdélník.",
+    "en": "Count islands of '1' cells joined by edges. The grid is a nonempty rectangle."
+   },
+   "starter_code": "function ostrovy(mapa) {\n    \n}\n",
+   "solution": "function ostrovy(mapa) {\n    const videne = new Set();\n    let pocet = 0;\n    for (let r = 0; r < mapa.length; r++) {\n        for (let s = 0; s < mapa[0].length; s++) {\n            if (mapa[r][s] !== \"1\" || videne.has(`${r},${s}`)) continue;\n            pocet++;\n            const cekaji = [[r, s]];\n            while (cekaji.length > 0) {\n                const [y, x] = cekaji.pop();\n                const klic = `${y},${x}`;\n                if (mapa[y]?.[x] !== \"1\" || videne.has(klic)) continue;\n                videne.add(klic);\n                cekaji.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);\n            }\n        }\n    }\n    return pocet;\n}\n",
+   "samples": [
+    [
+     [
+      "100",
+      "001",
+      "011"
+     ]
+    ],
+    [
+     [
+      "11",
+      "11"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_maze",
+   "title": {
+    "cs": "Nejkratší cesta bludištěm",
+    "en": "Shortest path through a maze"
+   },
+   "difficulty": 2,
+   "entry": "cesta",
+   "story": {
+    "cs": "Vrať počet kroků nejkratší cesty z levého horního do pravého dolního rohu. Po tečkách smíš chodit vodorovně a svisle. Oba rohy jsou průchozí. Bez cesty vrať -1.",
+    "en": "Return the number of steps in the shortest path from the top left to the bottom right. Move horizontally or vertically through cells marked with a dot. Both corner cells are open. Return -1 if there is no path."
+   },
+   "starter_code": "function cesta(mapa) {\n    \n}\n",
+   "solution": "function cesta(mapa) {\n    const fronta = [[0, 0, 0]];\n    const videne = new Set([\"0,0\"]);\n    for (let i = 0; i < fronta.length; i++) {\n        const [r, s, delka] = fronta[i];\n        if (r === mapa.length - 1 && s === mapa[0].length - 1) return delka;\n        for (const [dr, ds] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n            const y = r + dr;\n            const x = s + ds;\n            const klic = `${y},${x}`;\n            if (mapa[y]?.[x] === \".\" && !videne.has(klic)) {\n                videne.add(klic);\n                fronta.push([y, x, delka + 1]);\n            }\n        }\n    }\n    return -1;\n}\n",
+   "samples": [
+    [
+     [
+      "...",
+      ".#.",
+      "..."
+     ]
+    ],
+    [
+     [
+      ".#",
+      "#."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "m_knapsack",
+   "title": {
+    "cs": "Batoh dobrodruha",
+    "en": "The adventurer's knapsack"
+   },
+   "difficulty": 3,
+   "entry": "batoh",
+   "story": {
+    "cs": "Vyber předměty tak, aby součet jejich vah nepřekročil kapacitu batohu. Každý předmět smíš vzít nejvýš jednou. Vrať nejvyšší dosažitelný součet hodnot.",
+    "en": "Choose items whose total weight fits within the bag's capacity. You can take each item at most once. Return the greatest total value you can carry."
+   },
+   "starter_code": "function batoh(vahy, hodnoty, kapacita) {\n    \n}\n",
+   "solution": "function batoh(vahy, hodnoty, kapacita) {\n    const nej = new Array(kapacita + 1).fill(0);\n    for (let i = 0; i < vahy.length; i++) {\n        for (let m = kapacita; m >= vahy[i]; m--) {\n            nej[m] = Math.max(nej[m], nej[m - vahy[i]] + hodnoty[i]);\n        }\n    }\n    return nej[kapacita];\n}\n",
+   "samples": [
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      7
+     ],
+     3
+    ],
+    [
+     [
+      4
+     ],
+     [
+      9
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "id": "m_lis",
+   "title": {
+    "cs": "Nejdelší rostoucí podposloupnost",
+    "en": "Longest increasing subsequence"
+   },
+   "difficulty": 3,
+   "entry": "podposloupnost",
+   "story": {
+    "cs": "Vrať délku nejdelší ostře rostoucí podposloupnosti. Hodnoty nemusejí sousedit.",
+    "en": "Return the length of the longest strictly increasing subsequence. Values need not be adjacent."
+   },
+   "starter_code": "function podposloupnost(cisla) {\n    \n}\n",
+   "solution": "function podposloupnost(cisla) {\n    const delky = [];\n    for (let i = 0; i < cisla.length; i++) {\n        let delka = 1;\n        for (let j = 0; j < i; j++) {\n            if (cisla[j] < cisla[i]) delka = Math.max(delka, delky[j] + 1);\n        }\n        delky.push(delka);\n    }\n    return Math.max(0, ...delky);\n}\n",
+   "samples": [
+    [
+     [
+      3,
+      1,
+      7,
+      2,
+      9
+     ]
+    ],
+    [
+     []
+    ]
+   ]
+  }
+ ],
+ "hidden_tests": 4
+}

@@ -1,0 +1,234 @@
+{
+ "p_ada_cvicne": {
+  "entry": "cvicne",
+  "source": "Spell cvicne(Target *t) {\n    int sila = 10; // [EDIT]\n\n    return (Spell){1, sila, ELEMENT_ARCANE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Zkus zmenšit sílu cvičné střely na nulu.",
+   "en": "Try reducing the practice bolt's power to zero."
+  }
+ },
+ "r1_tlak": {
+  "entry": "tlak",
+  "source": "Spell tlak(Target *t, Target *strazce) {\n    (void)strazce;\n    int stit = 3; // [EDIT]\n    int sila = 100 / stit; // [EDIT]\n    Spell s = {1, sila, ELEMENT_EARTH, t, 0, 0};\n    s.target = t; // [EDIT]\n\n    return s;\n}\n",
+  "hint": {
+   "cs": "Podíl dvou int zůstane celý. Zvětši štít nebo zvol jiný cíl.",
+   "en": "Dividing two ints gives a whole number. Enlarge the shield or choose another target."
+  }
+ },
+ "r1_naboj": {
+  "entry": "naboj",
+  "source": "Spell naboj(Target *t, Target *strazce) {\n    (void)strazce;\n    int levy = 10; // [EDIT]\n    int pravy = 12; // [EDIT]\n    if (levy < 1) levy = 1;\n    if (pravy < 1) pravy = 1;\n    int sila = 240 / levy + 240 / pravy;\n    Spell s = {1, sila, ELEMENT_FIRE, t, 0, 0};\n    s.target = t; // [EDIT]\n    if (sila > 40) s.target = t;\n\n    return s;\n}\n",
+  "hint": {
+   "cs": "Náboj nad 40 se odrazit nedá. Oba dělitele můžeš zvětšit.",
+   "en": "The charge cannot reflect above 40. Try increasing both divisors."
+  }
+ },
+ "r1_presnost": {
+  "entry": "presnost",
+  "source": "Spell presnost(Target *t, Target *strazce) {\n    (void)strazce;\n    double vzdalenost = 3.5;\n    int zasah = vzdalenost < 5; // [EDIT]\n    Spell s = {zasah, 18, ELEMENT_LIGHTNING, t, 0, 0};\n    s.target = t; // [EDIT]\n\n    return s;\n}\n",
+  "hint": {
+   "cs": "Kouzlo trefí jen cíl uvnitř dosahu.",
+   "en": "The spell only hits a target within range."
+  }
+ },
+ "r1_obr": {
+  "entry": "obr",
+  "source": "Spell obr(Target *t, Target *strazce) {\n    (void)strazce;\n    const int obr = 2147483600;\n    int rana = 25; // [EDIT]\n    int sila = obr + rana - 2147483600;\n    Spell s = {1, sila, ELEMENT_FIRE, t, 0, 0};\n    s.target = t; // [EDIT]\n\n    return s;\n}\n",
+  "hint": {
+   "cs": "Obr je blízko horní meze int. Bezpečné oslabení ránu zmenší.",
+   "en": "The giant is near the upper limit of int. Reduce the blow to weaken it safely."
+  }
+ },
+ "r2_kousnuti": {
+  "entry": "kousnuti",
+  "source": "Spell kousnuti(Target *t) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    int zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n\n    return (Spell){zasah, 20, ELEMENT_EARTH, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Podívej se, která část podmínky vlkovi právě dovoluje kousnout.",
+   "en": "Find which part of the condition currently lets the wolf bite."
+  }
+ },
+ "r2_obe_hlavy": {
+  "entry": "skok",
+  "source": "Spell skok(Target *t) {\n    int stit = 0;\n    int blizko = 1;\n    int zasah = !(stit && blizko); // [EDIT]\n\n    return (Spell){zasah, 25, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Nula v podmínce znamená nepravdu.",
+   "en": "Zero is false in a condition."
+  }
+ },
+ "r2_vyti": {
+  "entry": "vyti",
+  "source": "Spell vyti(Target *t) {\n    int sila = 0;\n    int mesic = 2;\n    switch (mesic) {\n        case 0: sila = 5; break;\n        case 1: sila = 10; break;\n        case 2: sila = 30; // [EDIT]\n            /* fall through */\n        default: sila += 5;\n    }\n\n    return (Spell){1, sila, ELEMENT_ICE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Bez break proběhne i následující větev. Na kterém řádku můžeš průchod zastavit?",
+   "en": "Without break the following branch also runs. Which line can stop it?"
+  }
+ },
+ "r3_lavina": {
+  "entry": "lavina",
+  "source": "Spell lavina(Target *t) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT]\n        sila += 6;\n    }\n\n    return (Spell){1, sila, ELEMENT_EARTH, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Zkrať počet průchodů. Počítá se i nula.",
+   "en": "Reduce the number of iterations. Zero counts too."
+  }
+ },
+ "r3_otresy": {
+  "entry": "otresy",
+  "source": "Spell otresy(Target *t) {\n    int sila = 0;\n    for (int r = 0; r < 3; r++) {\n        for (int k = 0; k < 3; k++) { // [EDIT]\n            sila += 3;\n        }\n    }\n\n    return (Spell){1, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Změna vnitřního cyklu se projeví v každém průchodu vnějšího.",
+   "en": "Changing the inner loop affects every pass through the outer loop."
+  }
+ },
+ "r3_valouny": {
+  "entry": "valouny",
+  "source": "Spell valouny(Target *t) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n\n    return (Spell){1, sila, ELEMENT_EARTH, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Jak může výška klesnout na nulu nebo níž za méně průchodů?",
+   "en": "How can the height reach zero or below in fewer iterations?"
+  }
+ },
+ "r4_katalog": {
+  "entry": "katalog",
+  "source": "static int svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + svazky(police - 1);\n}\nSpell katalog(Target *t) {\n    int sila = svazky(6); // [EDIT]\n\n    return (Spell){1, sila, ELEMENT_ARCANE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Nula polic je základní případ rekurze.",
+   "en": "Zero shelves is the recursion's base case."
+  }
+ },
+ "r4_odkaz": {
+  "entry": "odkaz",
+  "source": "static int oslab(int sila) {\n    sila = 0;\n    return sila;\n}\nSpell odkaz(Target *t) {\n    int sila = 24;\n    oslab(sila); // [EDIT]\n\n    return (Spell){1, sila, ELEMENT_FIRE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "C předává číslo hodnotou. Pomůže přenést zpět výsledek oslabení.",
+   "en": "C passes the number by value. Use the weakened result returned by the function."
+  }
+ },
+ "r4_pretizeni": {
+  "entry": "pretizeni",
+  "source": "static int uder(int sila) {\n    return sila * 3;\n}\nSpell pretizeni(Target *t) {\n    int sila = uder(10); // [EDIT]\n\n    return (Spell){1, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Předané číslo pomocná funkce ztrojnásobí.",
+   "en": "The helper triples the number passed to it."
+  }
+ },
+ "r5_hlavy": {
+  "entry": "hlavy",
+  "source": "Spell hlavy(Target *t) {\n    int rany[3] = {6, 8, 10};\n    int sila = 0;\n    for (int i = 0; i < 3; i++) { // [EDIT]\n        sila += rany[i];\n    }\n\n    return (Spell){1, sila, ELEMENT_ICE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Do rány se přičtou jen prvky, na které se cyklus dostane.",
+   "en": "Only the elements visited by the loop contribute to the blow."
+  }
+ },
+ "r5_jed": {
+  "entry": "jed",
+  "source": "#include <string.h>\nSpell jed(Target *t) {\n    char dech[] = \"sssss\"; // [EDIT]\n    int sila = strlen(dech) * 5;\n\n    return (Spell){1, sila, ELEMENT_EARTH, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "strlen počítá bajty před koncovou nulou. Každé s tu zabere jeden bajt.",
+   "en": "strlen counts bytes before the terminating zero. Each s here takes up one byte."
+  }
+ },
+ "r5_utoky": {
+  "entry": "utoky",
+  "source": "Spell utoky(Target *t) {\n    int udery[2] = {7, 9}; // [EDIT]\n    int sila = udery[0] + udery[1];\n\n    return (Spell){1, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Druhý úder je prvek s indexem 1.",
+   "en": "The second blow is the element at index 1."
+  }
+ },
+ "r6_halda": {
+  "entry": "halda",
+  "source": "Spell halda(Target *t) {\n    int rany[3] = {5, 7, 9}; // [EDIT]\n    const int *p = rany;\n    int sila = 0;\n    for (int i = 0; i < 3; i++) sila += *(p + i);\n\n    return (Spell){1, sila, ELEMENT_FIRE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Posun ukazatele o jeden přejde na další int.",
+   "en": "Moving the pointer by one advances it to the next int."
+  }
+ },
+ "r6_presun": {
+  "entry": "presun",
+  "source": "Spell presun(Target *t) {\n    int hodnoty[2] = {25, 0};\n    int *p = hodnoty; // [EDIT]\n    int sila = *p;\n\n    return (Spell){1, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Na kterou ze dvou hodnot má ukazatel mířit?",
+   "en": "Which of the two values should the pointer address?"
+  }
+ },
+ "r6_stin": {
+  "entry": "stin",
+  "source": "Spell stin(Target *t) {\n    int rana = 18;\n    int slaba = 0;\n    (void)slaba;\n    int *p = &rana; // [EDIT]\n    int sila = *p;\n\n    return (Spell){1, sila, ELEMENT_ARCANE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Pomocí & získáš adresu proměnné a pomocí * na ní přečteš uloženou hodnotu.",
+   "en": "Use & to obtain a variable's address and * to read the value stored there."
+  }
+ },
+ "r7_dedictvi": {
+  "entry": "dedictvi",
+  "source": "typedef struct { int sila; } Znak;\nSpell dedictvi(Target *t) {\n    Znak predek = {6};\n    Znak rytir = {predek.sila * 3}; // [EDIT]\n    int sila = rytir.sila;\n\n    return (Spell){1, sila, ELEMENT_FIRE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Síla rytíře se z původního znaku počítá až při sestavení nového.",
+   "en": "The knight's strength is calculated from the original crest when the new one is built."
+  }
+ },
+ "r7_pancir": {
+  "entry": "pancir",
+  "source": "typedef struct { int platy; } Pancir;\nSpell pancir(Target *t) {\n    Pancir p = {9}; // [EDIT]\n    int sila = p.platy * 2;\n\n    return (Spell){1, sila, ELEMENT_EARTH, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Každý plát přidá dva body síly.",
+   "en": "Each plate adds two points of power."
+  }
+ },
+ "r7_uder": {
+  "entry": "uder",
+  "source": "typedef struct { int sila; } Utok;\nSpell uder(Target *t) {\n    Utok moznosti[2] = {{20}, {0}};\n    Utok *u = &moznosti[0]; // [EDIT]\n    int sila = u->sila;\n\n    return (Spell){1, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Šipka čte pole té struktury, na kterou u míří.",
+   "en": "The arrow reads a member of the struct that u points to."
+  }
+ },
+ "r8_lambda": {
+  "entry": "lambda",
+  "source": "int zesil(int n) {\n    return 5 * n;\n}\nint potlac(int n) {\n    return n / 2;\n}\nSpell lambda(Target *t) {\n    int (*vypocet)(int) = zesil; // [EDIT]\n    int sila = vypocet(4);\n\n    return (Spell){1, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Ukazatel můžeš přepnout na jinou funkci se stejnou hlavičkou.",
+   "en": "You can point to another function with the same signature."
+  }
+ },
+ "r8_mapa": {
+  "entry": "mapa",
+  "source": "Spell mapa(Target *t) {\n    int runy[3] = {12, 9, 0};\n    int sila = runy[0] + runy[1]; // [EDIT]\n\n    return (Spell){1, sila, ELEMENT_FIRE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Poslední záznam je prázdná runa.",
+   "en": "The final entry is an empty rune."
+  }
+ },
+ "r8_sablona": {
+  "entry": "sablona",
+  "source": "static int zdvoj(int n) {\n    return n * 2;\n}\nSpell sablona(Target *t) {\n    int (*vypocet)(int) = zdvoj;\n    int sila = vypocet(9) + 1; // [EDIT]\n\n    return (Spell){1, sila, ELEMENT_ARCANE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Zjisti, jak pomocná funkce změní vstup, než přičteš poslední bod.",
+   "en": "Work out how the helper changes the input before the final point is added."
+  }
+ },
+ "r9_nahoda": {
+  "entry": "nahoda",
+  "source": "Spell nahoda(Target *t) {\n    int sila = 14; // [EDIT]\n    int zasah = sila >= 0;\n    if (zasah) sila *= 2;\n\n    return (Spell){zasah, sila, ELEMENT_ARCANE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Záporný vstup značí odmítnutí rány.",
+   "en": "A negative input signals a rejected blow."
+  }
+ },
+ "r9_preteceni": {
+  "entry": "preteceni",
+  "source": "Spell preteceni(Target *t) {\n    int rany[3] = {5, 6, 7};\n    int vybrana = 2; // [EDIT]\n    int sila = 0;\n    int zasah = vybrana >= 0 && vybrana < 3;\n    if (zasah) sila = rany[vybrana] * 3;\n\n    return (Spell){zasah, sila, ELEMENT_LIGHTNING, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Když kontrola mezí index odmítne, k poli se vůbec nesáhne.",
+   "en": "If the bounds check rejects the index, the array is never read."
+  }
+ },
+ "r9_vyjimka": {
+  "entry": "vyjimka",
+  "source": "static int utok(int x, int *sila) {\n    if (x > 10 || x < 0) return -1;\n    *sila = x * 3;\n    return 0;\n}\nSpell vyjimka(Target *t) {\n    int sila = 0;\n    int stav = utok(9, &sila); // [EDIT]\n    if (stav != 0) sila = 0;\n\n    return (Spell){1, sila, ELEMENT_FIRE, t, 0, 0};\n}\n",
+  "hint": {
+   "cs": "Které vstupy pomocná funkce přijímá a jak hlásí chybu?",
+   "en": "Which inputs does the helper accept, and how does it signal failure?"
+  }
+ }
+}

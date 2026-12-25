@@ -1,0 +1,727 @@
+{
+ "scene": "res://scenes/main/prologue.tscn",
+ "village_scene": "res://scenes/main/village.tscn",
+ "village_spawn": [
+  20.5,
+  0,
+  29.5
+ ],
+ "help_after": 90,
+ "ada": [
+  13.5,
+  6.5
+ ],
+ "steps": [
+  {
+   "id": "wake",
+   "title": {
+    "cs": "Probuzení ve věži",
+    "en": "Waking up in the tower"
+   },
+   "ada": {
+    "cs": "Konečně ses probral, učni! Já jsem Ada a naučím tě Jazyk Stvoření. Pojď ke mně před dveře věže – chodíš klávesami {key:move_up} {key:move_left} {key:move_down} {key:move_right}.",
+    "en": "Finally awake, apprentice! I am Ada and I will teach you the Language of Creation. Come to me in front of the tower door – walk with {key:move_up} {key:move_left} {key:move_down} {key:move_right}."
+   },
+   "goal": {
+    "cs": "Dojdi k mistryni Adě ({key:move_up} {key:move_left} {key:move_down} {key:move_right}).",
+    "en": "Walk to mistress Ada ({key:move_up} {key:move_left} {key:move_down} {key:move_right})."
+   },
+   "help": {
+    "cs": "Ada stojí přímo před dveřmi věže, pod zlatým světlem. Drž {key:move_down} a pak {key:move_right}.",
+    "en": "Ada stands right in front of the tower door, under the golden light."
+   },
+   "done": {
+    "cs": "Dobře. Chůze ti jde.",
+    "en": "Good. You can walk."
+   },
+   "marker": [
+    13.5,
+    6.5
+   ],
+   "trigger": {
+    "type": "reach",
+    "pos": [
+     13.5,
+     6.5
+    ],
+    "radius": 2.0
+   },
+   "solution": {
+    "walk_to": [
+     13.5,
+     7.7
+    ]
+   }
+  },
+  {
+   "id": "first_scroll",
+   "title": {
+    "cs": "První svitek",
+    "en": "The first scroll"
+   },
+   "ada": {
+    "cs": "Tohle je kouzlo. Je to jen text, návod, co má magie udělat. Říká: přidej do tabulky actions jednu střelu. Postav se na zlatou značku čelem k terči a stiskni {key:cast_1}.",
+    "en": "This is a spell. It is just text, instructions for the magic. It says: add one shot to the table actions. Stand on the golden mark facing the target and press {key:cast_1}."
+   },
+   "goal": {
+    "cs": "Zasáhni terč kouzlem (klávesa {key:cast_1}).",
+    "en": "Hit the target with the spell (key {key:cast_1})."
+   },
+   "help": {
+    "cs": "Stoupni si na zlatou značku a dívej se dolů na terč (klávesa {key:move_down}). Pak stiskni {key:cast_1}.",
+    "en": "Stand on the golden mark, face the target ({key:move_down}), press {key:cast_1}."
+   },
+   "done": {
+    "cs": "Zásah! Kouzlo udělalo přesně to, co je v něm napsané.",
+    "en": "A hit! The spell did exactly what it says."
+   },
+   "spell": {
+    "name": "Ohnivá střela",
+    "code": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 3);\n"
+   },
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "codex": [
+    "functions_basics"
+   ],
+   "concepts": [
+    "functions_basics"
+   ],
+   "trigger": {
+    "type": "hit",
+    "kind": "dummy"
+   },
+   "solution": {
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 1.6
+   }
+  },
+  {
+   "id": "number",
+   "title": {
+    "cs": "Co když změníš číslo?",
+    "en": "What if you change the number?"
+   },
+   "ada": {
+    "cs": "Otevři grimoár ({key:open_editor}). Číslo 3 je síla kouzla – v zlatém okénku ho přepiš na 10. Pak ulož (Ctrl+S), zavři (Esc) a sešli.",
+    "en": "Open your grimoire ({key:open_editor}). The number 3 is the power – change it to 10 in the golden box. Save (Ctrl+S), close (Esc) and cast."
+   },
+   "goal": {
+    "cs": "Sešli kouzlo se silou aspoň 8.",
+    "en": "Cast the spell with power at least 8."
+   },
+   "help": {
+    "cs": "V grimoáru jde upravit jen číslo v zlatém rámečku. Smaž 3, napiš 10, Ctrl+S, Esc, pak {key:cast_1}.",
+    "en": "Only the number in the golden box can be edited."
+   },
+   "show": {
+    "cs": "VALUES ('shoot', 'fire', 10);",
+    "en": "VALUES ('shoot', 'fire', 10);"
+   },
+   "done": {
+    "cs": "Vidíš tu kouli? Větší číslo, větší kouzlo. Čísla mění chování.",
+    "en": "See that bolt? Bigger number, bigger spell."
+   },
+   "template": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', [[3]]);\n",
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "concepts": [
+    "expressions"
+   ],
+   "trigger": {
+    "type": "cast",
+    "min_power": 8
+   },
+   "solution": {
+    "holes": [
+     "10"
+    ],
+    "save": true,
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 0.5
+   }
+  },
+  {
+   "id": "element",
+   "title": {
+    "cs": "Jiný element",
+    "en": "Another element"
+   },
+   "ada": {
+    "cs": "Slova v kouzle mají význam. Text v apostrofech 'fire' je element. Přepiš fire na ice a kouzlo ulož.",
+    "en": "Words have meaning. The text 'fire' in apostrophes is the element. Change fire to ice and save the spell."
+   },
+   "goal": {
+    "cs": "Sešli ledovou střelu ('ice').",
+    "en": "Cast an ice bolt ('ice')."
+   },
+   "help": {
+    "cs": "Ve zlatém okénku přepiš fire na ice, apostrofy nech být. Pak Ctrl+S, Esc a {key:cast_1}.",
+    "en": "In the golden box change fire to ice and leave the apostrophes. Then Ctrl+S, Esc and {key:cast_1}."
+   },
+   "show": {
+    "cs": "VALUES ('shoot', 'ice', 10);",
+    "en": "VALUES ('shoot', 'ice', 10);"
+   },
+   "done": {
+    "cs": "Led! Zasažený nepřítel bude pomalejší.",
+    "en": "Ice! The target will be slower."
+   },
+   "template": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', '[[fire]]', 10);\n",
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "codex": [
+    "elements"
+   ],
+   "concepts": [
+    "elements"
+   ],
+   "trigger": {
+    "type": "cast",
+    "element": 2
+   },
+   "solution": {
+    "holes": [
+     "ice"
+    ],
+    "save": true,
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 0.5
+   }
+  },
+  {
+   "id": "first_error",
+   "title": {
+    "cs": "První chyba (záměrná)",
+    "en": "The first (deliberate) error"
+   },
+   "ada": {
+    "cs": "Teď něco rozbij naschvál. Smaž poslední závorku ) před středníkem a podívej se, co ti editor řekne. Nic se nestane, slibuju.",
+    "en": "Now break something on purpose. Delete the last ) before the semicolon and see what the editor says. Nothing bad will happen, I promise."
+   },
+   "goal": {
+    "cs": "Smaž závorku, přečti si chybu a pak ji zase dopiš.",
+    "en": "Delete the parenthesis, read the error, then add it back."
+   },
+   "on_error": {
+    "cs": "Vidíš? Editor ukáže, kde chyba je. Každá otevřená závorka potřebuje svou zavírací. Teď ji zase dopiš.",
+    "en": "See? The editor shows where the error is. Every opening parenthesis needs a closing one. Now add it back."
+   },
+   "help": {
+    "cs": "Závorka je ve zlatém okénku. Smaž ji (Backspace), počkej na hlášku a napiš ) zpátky.",
+    "en": "The parenthesis is in the golden box. Delete it (Backspace), wait for the message and type ) again."
+   },
+   "done": {
+    "cs": "Chyby jsou normální. Každý mág je dělá – důležité je umět je přečíst.",
+    "en": "Errors are normal. Every mage makes them."
+   },
+   "template": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 10[[)]];\n",
+   "codex": [
+    "semicolon"
+   ],
+   "concepts": [
+    "semicolon"
+   ],
+   "trigger": {
+    "type": "error_fixed",
+    "code": "syntax"
+   },
+   "solution": {
+    "holes_sequence": [
+     [
+      ""
+     ],
+     [
+      ")"
+     ]
+    ],
+    "save": true
+   }
+  },
+  {
+   "id": "predict",
+   "title": {
+    "cs": "Předpověz",
+    "en": "Predict"
+   },
+   "ada": {
+    "cs": "Mág nejdřív čte, pak sesílá. Které z těchto dvou kouzel bude silnější?",
+    "en": "A mage reads before casting. Which of these two spells is stronger?"
+   },
+   "goal": {
+    "cs": "Vyber, které kouzlo je silnější.",
+    "en": "Choose the stronger spell."
+   },
+   "help": {
+    "cs": "Počítač nejdřív spočítá výraz v závorce: kolik je 4 + 4 a kolik 3 * 2?",
+    "en": "The computer evaluates the expression first."
+   },
+   "predict": {
+    "options": [
+     {
+      "label": "A",
+      "code": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 4 + 4);"
+     },
+     {
+      "label": "B",
+      "code": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 3 * 2);"
+     },
+     {
+      "label": {
+       "cs": "stejně silná",
+       "en": "equally strong"
+      },
+      "code": ""
+     }
+    ],
+    "correct": 0,
+    "right": {
+     "cs": "Správně! 4 + 4 je 8, 3 * 2 je jen 6. Počítač nejdřív spočítá výraz a pak ho použije.",
+     "en": "Right! 4 + 4 is 8, 3 * 2 is only 6."
+    },
+    "wrong": {
+     "cs": "Těsně vedle – a to je v pořádku. 4 + 4 je 8, 3 * 2 je 6, takže A je silnější. Počítač nejdřív spočítá výraz.",
+     "en": "Close – and that's fine. 4 + 4 is 8, 3 * 2 is 6, so A is stronger."
+    }
+   },
+   "concepts": [
+    "expressions"
+   ],
+   "trigger": {
+    "type": "answered"
+   },
+   "solution": {
+    "answer": 0
+   }
+  },
+  {
+   "id": "boxes",
+   "title": {
+    "cs": "Krabičky (proměnné)",
+    "en": "Boxes (variables)"
+   },
+   "ada": {
+    "cs": "V mé dílně jsou krabičky se štítky. V dotazu je krabička pojmenovaný sloupec: SELECT 5 AS sila udělá sloupec „sila“ s číslem 5. Napiš místo čísla 10 jeho jméno.",
+    "en": "My workshop is full of labelled boxes. In a query a box is a named column: SELECT 5 AS sila makes a column 'sila' holding 5. Write its name instead of 10."
+   },
+   "goal": {
+    "cs": "Použij sloupec sila jako sílu střely a kouzlo sešli.",
+    "en": "Use the column sila as the shot power and cast the spell."
+   },
+   "help": {
+    "cs": "V prvním okénku přepiš 10 na sila, bez apostrofů. V druhém můžeš změnit 5 na jiné číslo.",
+    "en": "In the first box replace 10 with sila, without apostrophes. In the second you may change 5 to another number."
+   },
+   "show": {
+    "cs": "SELECT 'shoot', 'ice', sila\nFROM (SELECT 7 AS sila);",
+    "en": "SELECT 'shoot', 'ice', sila\nFROM (SELECT 7 AS sila);"
+   },
+   "done": {
+    "cs": "Výborně. Sloupec má jméno a to jméno napíšeš všude, kde chceš jeho hodnotu.",
+    "en": "Great. A column has a name, and you write that name wherever you want its value."
+   },
+   "template": "INSERT INTO actions (action, element, power)\nSELECT 'shoot', 'ice', [[10]]\nFROM (SELECT [[5]] AS sila);\n",
+   "variables": false,
+   "marker": [
+    13.5,
+    8.6
+   ],
+   "codex": [
+    "variables"
+   ],
+   "concepts": [
+    "variables",
+    "types"
+   ],
+   "trigger": {
+    "type": "cast",
+    "code_regex": "(?i)'shoot'\\s*,\\s*'\\w+'\\s*,\\s*sila\\b"
+   },
+   "solution": {
+    "holes": [
+     "sila",
+     "7"
+    ],
+    "save": true,
+    "stand": [
+     13.5,
+     8.6
+    ],
+    "face": [
+     0,
+     1
+    ],
+    "cast": 0,
+    "wait": 0.5
+   }
+  },
+  {
+   "id": "own_line",
+   "title": {
+    "cs": "První vlastní řádek",
+    "en": "Your first own line"
+   },
+   "ada": {
+    "cs": "Teď napíšeš celý řádek sám. První řádek říká, kam a do kterých sloupců se vkládá. Ty dopiš hodnoty: slovo VALUES a za ním v závorce druh, živel a síla.",
+    "en": "Now write a whole line yourself. The first line says where the row goes and into which columns. You add the values: the word VALUES and then the kind, the element and the power in parentheses."
+   },
+   "goal": {
+    "cs": "Dopiš řádek VALUES (…);, který vystřelí.",
+    "en": "Add a VALUES (…); line that shoots."
+   },
+   "help": {
+    "cs": "Hodnoty jdou ve stejném pořadí jako sloupce nad nimi: action, element, power. Texty patří do apostrofů, číslo ne. Na konci je středník.",
+    "en": "The values follow the order of the columns above them: action, element, power. Texts go in apostrophes, the number does not. A semicolon comes last."
+   },
+   "show": {
+    "cs": "VALUES ('shoot', 'fire', 8);",
+    "en": "VALUES ('shoot', 'fire', 8);"
+   },
+   "done": {
+    "cs": "Tvůj první vlastní řádek. Zapiš si ho do paměti i do grimoáru.",
+    "en": "Your first own line. Put it in your memory and your grimoire."
+   },
+   "template": "INSERT INTO actions (action, element, power)\n[[]]\n",
+   "concepts": [
+    "functions_basics"
+   ],
+   "trigger": {
+    "type": "compiled",
+    "code_regex": "(?is)insert\\s+into\\s+actions.+'shoot'"
+   },
+   "solution": {
+    "holes": [
+     "VALUES ('shoot', 'fire', 8);"
+    ],
+    "save": true
+   }
+  },
+  {
+   "id": "parsons",
+   "title": {
+    "cs": "Skládačka",
+    "en": "The puzzle"
+   },
+   "ada": {
+    "cs": "Vítr mi rozfoukal svitek. Seřaď řádky kouzla myší: klikni na řádek v zásobě a táhni ho na správné místo. Pozor, dva řádky jsou falešné.",
+    "en": "The wind scattered my scroll. Put the lines of the spell in order with the mouse: click a line in the pool and drag it into place. Careful, two lines are fake."
+   },
+   "goal": {
+    "cs": "Seřaď řádky tak, aby kouzlo fungovalo.",
+    "en": "Order the lines so the spell works."
+   },
+   "help": {
+    "cs": "Nejdřív INSERT INTO, pak SELECT a nakonec FROM. Jeden falešný řádek končí středníkem moc brzy, druhý nedal sloupci jméno.",
+    "en": "INSERT INTO comes first, then SELECT and finally FROM. One fake line ends with a semicolon too early, the other leaves the column without a name."
+   },
+   "show": {
+    "cs": "INSERT INTO …  →  SELECT 'shoot', 'ice', sila  →  FROM (SELECT 6 AS sila);",
+    "en": "INSERT INTO …  →  SELECT 'shoot', 'ice', sila  →  FROM (SELECT 6 AS sila);"
+   },
+   "done": {
+    "cs": "Svitek je celý. Takhle vypadá příkaz: kam se vkládá, co se vybírá, odkud, a na konci středník.",
+    "en": "The scroll is whole. This is how a statement looks: where to insert, what to select, from where, and a semicolon at the end."
+   },
+   "parsons": {
+    "lines": [
+     "INSERT INTO actions (action, element, power)",
+     "SELECT 'shoot', 'ice', sila",
+     "FROM (SELECT 6 AS sila);"
+    ],
+    "distractors": [
+     "SELECT 'shoot', 'ice', sila;",
+     "FROM (SELECT 6);"
+    ],
+    "entry": "cast",
+    "spell_name": "Ledová střela"
+   },
+   "codex": [
+    "blocks"
+   ],
+   "concepts": [
+    "functions_basics",
+    "blocks"
+   ],
+   "trigger": {
+    "type": "parsons"
+   },
+   "solution": {
+    "order": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "fight",
+   "title": {
+    "cs": "První boj",
+    "en": "The first fight"
+   },
+   "ada": {
+    "cs": "U potoka se objevili tři slizové! Tvoje kouzlo z dílny je ve slotu 1. Mluvíš Jazykem Stvoření – použij ho.",
+    "en": "Three slimes appeared by the stream! Your spell is in slot 1. Use it."
+   },
+   "goal": {
+    "cs": "Poraz tři slizy u potoka (klávesa {key:cast_1}).",
+    "en": "Defeat the three slimes by the stream (key {key:cast_1})."
+   },
+   "help": {
+    "cs": "Otoč se ke slizovi a stiskni {key:cast_1}. Kouzlo letí tam, kam se díváš. Když dojde mana, chvíli počkej.",
+    "en": "Face a slime and press {key:cast_1}. Wait for mana if you run out."
+   },
+   "done": {
+    "cs": "Vyhrál jsi svůj první souboj. Kód, který jsi napsal, tě ochránil.",
+    "en": "You won your first fight."
+   },
+   "spawn": [
+    {
+     "kind": "slime",
+     "pos": [
+      6.5,
+      13.5
+     ]
+    },
+    {
+     "kind": "slime",
+     "pos": [
+      10.5,
+      13.5
+     ]
+    },
+    {
+     "kind": "slime",
+     "pos": [
+      19.5,
+      13.5
+     ]
+    }
+   ],
+   "marker": [
+    13.5,
+    13.0
+   ],
+   "concepts": [],
+   "trigger": {
+    "type": "kill_spawned"
+   },
+   "solution": {
+    "fight": true
+   }
+  },
+  {
+   "id": "hack",
+   "title": {
+    "cs": "První hack (bez stresu)",
+    "en": "The first hack (no stress)"
+   },
+   "ada": {
+    "cs": "Teď na tebe pošlu cvičné kouzlo. Čas se úplně zastaví a ty si můžeš přečíst můj kód. Uprav jediný povolený řádek tak, aby tě kouzlo nezranilo.",
+    "en": "Now I'll send a training spell at you. Time will stop completely and you can read my code. Change the single editable line so it can't hurt you."
+   },
+   "goal": {
+    "cs": "Hackni Adino kouzlo, aby tě nezranilo.",
+    "en": "Hack Ada's spell so it doesn't hurt you."
+   },
+   "help": {
+    "cs": "Kouzlo zraní podle sloupce damage. Kolik poškození tě nezraní?",
+    "en": "The spell hurts by the column damage. How much damage won't hurt you?"
+   },
+   "show": {
+    "cs": "Na označeném řádku změň damage = 10 na damage = 0.",
+    "en": "On the marked line change damage = 10 to damage = 0."
+   },
+   "on_fail": {
+    "cs": "Au! To bolelo. Zkus menší číslo – nejlíp 0. Pošlu ho znovu.",
+    "en": "Ouch! Try a smaller number – 0 is best. Again."
+   },
+   "done": {
+    "cs": "Kouzlo se rozpadlo. Cizí kouzla jsou jen kód – a kód umíš číst.",
+    "en": "The spell fell apart. Foreign spells are just code."
+   },
+   "hack": "p_ada_cvicne",
+   "codex": [
+    "hacking"
+   ],
+   "concepts": [
+    "hacking"
+   ],
+   "trigger": {
+    "type": "hack_safe"
+   },
+   "solution": {
+    "hack_replace": [
+     "damage = 10",
+     "damage = 0"
+    ]
+   }
+  },
+  {
+   "id": "build",
+   "title": {
+    "cs": "Postava",
+    "en": "Your character"
+   },
+   "ada": {
+    "cs": "U Oltáře Sebe určíš, jaký mág budeš. Rozděl prvních 10 bodů: příkaz UPDATE zapíše čísla do tabulky stats a vpravo hned vidíš výsledek.",
+    "en": "At the Altar of Self you decide what kind of mage you'll be. Split your first 10 points: an UPDATE writes numbers into the table stats and you see the result on the right."
+   },
+   "goal": {
+    "cs": "U Oltáře Sebe ({key:interact}) ulož svůj build.",
+    "en": "Save your build at the Altar of Self ({key:interact})."
+   },
+   "help": {
+    "cs": "Oltář svítí fialově vpravo od věže. Změň čísla u hp, speed a dalších sloupců a klikni „Vtělit build“.",
+    "en": "The altar glows purple east of the tower. Change the numbers for hp, speed and the other columns, then apply the build."
+   },
+   "done": {
+    "cs": "Teď jsi opravdový mág. Vlastnosti můžeš kdykoli změnit tlačítkem Statistiky nebo u oltáře.",
+    "en": "You can change your stats any time with the Stats button or at the altar."
+   },
+   "marker": [
+    20.5,
+    8.5
+   ],
+   "codex": [
+    "build"
+   ],
+   "concepts": [
+    "variables"
+   ],
+   "trigger": {
+    "type": "build"
+   },
+   "solution": {
+    "build": true
+   }
+  },
+  {
+   "id": "leave",
+   "title": {
+    "cs": "Odchod do vesnice",
+    "en": "Off to the village"
+   },
+   "ada": {
+    "cs": "Tady máš svůj grimoár – patří ti. Stařešina ve vesnici potřebuje pomoc s kouzly. Jdi po cestě na jih.",
+    "en": "Here is your grimoire – it's yours. The village elder needs help with spells. Follow the road south."
+   },
+   "goal": {
+    "cs": "Jdi po cestě na jih do Vesnice Proměnných.",
+    "en": "Follow the road south to the Village of Variables."
+   },
+   "help": {
+    "cs": "Cesta vede přes most dolů k bráně. Stiskni {key:interact} u brány.",
+    "en": "The road leads over the bridge to the gate. Press {key:interact}."
+   },
+   "done": {
+    "cs": "Hodně štěstí, učni.",
+    "en": "Good luck, apprentice."
+   },
+   "marker": [
+    13.5,
+    19.5
+   ],
+   "trigger": {
+    "type": "leave"
+   },
+   "solution": {
+    "leave": true
+   }
+  }
+ ],
+ "skip_test": [
+  {
+   "q": {
+    "cs": "Co udělá  SELECT jmeno FROM hraci WHERE body > 5;",
+    "en": "What does  SELECT jmeno FROM hraci WHERE body > 5;  do?"
+   },
+   "options": [
+    {
+     "cs": "Vypíše jména hráčů, kteří mají víc než 5 bodů",
+     "en": "Prints the names of players with more than 5 points"
+    },
+    {
+     "cs": "Smaže hráče s 5 body a méně",
+     "en": "Deletes the players with 5 points or fewer"
+    },
+    {
+     "cs": "Nastaví všem 5 bodů",
+     "en": "Sets everyone's points to 5"
+    }
+   ],
+   "correct": 0
+  },
+  {
+   "q": {
+    "cs": "Kolik v SQL vrátí  SELECT 7 / 2;",
+    "en": "What does  SELECT 7 / 2;  return in SQL?"
+   },
+   "options": [
+    "3.5",
+    "3",
+    "4"
+   ],
+   "correct": 1
+  },
+  {
+   "q": {
+    "cs": "Jak najdeš řádky, kde ve sloupci dar chybí hodnota?",
+    "en": "How do you find rows where the column dar has no value?"
+   },
+   "options": [
+    "WHERE dar = NULL",
+    "WHERE dar IS NULL",
+    "WHERE dar = ''"
+   ],
+   "correct": 1
+  }
+ ],
+ "skip_unlocks": {
+  "codex": [
+   "variables",
+   "integer_division",
+   "modulo"
+  ],
+  "concepts": [
+   "variables",
+   "integer_division",
+   "modulo"
+  ]
+ },
+ "final_spell": {
+  "name": "Ohnivá střela",
+  "name_en": "Fire Bolt",
+  "code": "INSERT INTO actions (action, element, power)\nSELECT 'shoot', 'fire', sila\nFROM (SELECT 5 AS sila);\n"
+ }
+}
