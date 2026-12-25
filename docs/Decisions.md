@@ -1732,3 +1732,11 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 
 - Kořist v divočině určuje oblast, kde monstrum žije, ne jen postup v příběhu: každá další přidá 1 % k šanci na epický, legendární i mýtický předmět a 10 % zlata.
 - Počítá se nejvýš tři oblasti před postupem hráče. Kdo na začátku doběhne na konec světa, výstroj z konce hry tam nezíská.
+
+## D-279 – Přes 160 druhů monster
+
+- Divočina má 162 druhů místo 47. Nejsou to barevné varianty, každý má vlastní kresbu a pět animací po osmi snímcích (`tools/art/wildlife.py`, `casters.py`).
+- Vlastnosti, jména a domovy jsou v tabulce `tools/data/species.py`, která píše `game/data/monsters/species.json`. `Enemy.KINDS` je spojuje s ručně psanými druhy, `wild_spawner.gd` podle nich doplňuje krajiny. Nový druh = kresba a jeden řádek tabulky.
+- Velikost rámečku a nápřah si tabulka bere z kresby, rána proto padne vždy na snímek úderu.
+- Síla má šest stupňů místo čtyř, takže nové druhy přibývají až do konce příběhu. Druhy, které v dřívější oblasti nežily, se objevují častěji.
+- 61 nových druhů střílí, každý z devíti elementů aspoň tři. Žádný nestřílí elementem, který je jeho slabinou.
