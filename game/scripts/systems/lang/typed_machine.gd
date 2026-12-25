@@ -512,8 +512,8 @@ func construct(info: V.Info, method: V.Method, o: V.Obj, args: Array) -> void:
 	var made: Variant = call_library(method, null, args)
 	if made is V.Thing and not made is V.Obj and not _failed:
 		o.ext.base = made
-		if "owner" in made:
-			made.owner = weakref(o)
+		if made.has_method("belong"):
+			made.belong(weakref(o))
 
 
 ## Konstruktor bez parametrů, který volá new T().

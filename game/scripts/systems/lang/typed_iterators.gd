@@ -200,9 +200,10 @@ class Table extends RefCounted:
 class MapOf extends V.Thing:
 	var m: Table
 	var ro := false
-	var owner: WeakRef:
-		set(value):
-			m.owner = value
+
+	## Vlastní třída hráče nad mapou: přepsané metody se volají na ní.
+	func belong(to: WeakRef) -> void:
+		m.owner = to
 
 	func drop() -> void:
 		if m != null:
@@ -267,7 +268,7 @@ class Part extends V.Lst:
 		home.a.assign(home.a.slice(0, from) + a + home.a.slice(from + count))
 		count = a.size()
 		home.version += 1
-		if home is Part:
+		if home.has_method("sync"):          # „home is Part“ by drželo skript v paměti
 			home.sync()
 
 

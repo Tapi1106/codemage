@@ -510,9 +510,11 @@ class Unpack extends Expr:
 			if rt._failed:
 				return
 		for i in to.size():
-			if to[i] is Unpack:
+			if to[i] == null:
+				continue
+			if not to[i] is Place:           # ptát se na vlastní třídu nejde, skript by se neuvolnil
 				to[i].spread(rt, f, items[i])
-			elif to[i] != null:
+			else:
 				f[temp] = items[i]
 				var x: Variant = convert[i].eval(rt, f)
 				var r: Variant = to[i].ref(rt, f)

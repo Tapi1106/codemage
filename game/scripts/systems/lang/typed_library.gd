@@ -22,8 +22,7 @@ const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), pre
 const Num = preload("res://scripts/systems/lang/js_number.gd")
 const KINDS := ["class", "interface", "struct", "delegate", "enum", "exception", "static"]
 
-static var _shared := {}
-static var _functions := {}
+const Shared = preload("res://scripts/systems/lang/typed_shared.gd")
 
 var infos := {}                 ## jméno -> Info
 var aliases := {}
@@ -35,18 +34,33 @@ var _scope := {}                ## typové proměnné, které popis smí použí
 
 ## Knihovna jazyka se čte jednou a sdílejí ji všechny programy.
 static func of(is_java: bool) -> RefCounted:
-	if _functions.is_empty():
+	if Shared.functions.is_empty():
 		for script: GDScript in FUNCTIONS:
 			for m in script.get_script_method_list():
-				_functions[m.name] = Callable(script, m.name)
-	if not _shared.has(is_java):
+				Shared.functions[m.name] = Callable(script, m.name)
+	if not Shared.libraries.has(is_java):
 		var made_library = load("res://scripts/systems/lang/typed_library.gd").new()
-		_shared[is_java] = made_library
+		Shared.libraries[is_java] = made_library
 		made_library.java = is_java
 		made_library._index(TEXTS[is_java].TEXT)
 		made_library.aliases = TEXTS[is_java].ALIASES
 		made_library.setup(is_java)
-	return _shared[is_java]
+	return Shared.libraries[is_java]
+
+
+## Třídy a typy na sebe navzájem ukazují, samy by se neuvolnily.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	for info: Info in infos.values():
+		for x in info.fields.values() + info.ctors + ([info.single] if info.single is Method else []) + ([info.get_meta("plain")] if info.has_meta("plain") else []):
+			x.wipe()
+		for list in info.methods.values():
+			for m: Method in list:
+				m.wipe()
+		info.wipe()
+	for t: Type in made.values() + own.values() + prims.values():
+		t.wipe()
 
 
 func _index(text: String) -> void:
@@ -205,7 +219,7 @@ func _exception_constructors(which: Info) -> void:
 			var p := Param.new()
 			p.type = t
 			m.params.append(p)
-		m.fn = _functions.exc_new
+		m.fn = Shared.functions.exc_new
 		which.ctors.append(m)
 
 
@@ -254,20 +268,20 @@ func _member(which: Info) -> void:
 
 
 func function(name: String) -> Callable:
-	if not _functions.has(name):
+	if not Shared.functions.has(name):
 		push_error("Knihovna nemá funkci %s." % name)
-	return _functions.get(name, Callable())
+	return Shared.functions.get(name, Callable())
 
 
 ## Funkce, která člen provádí: zapsaná za rovnítkem, jinak podle předpony třídy.
 func _function(made_by: String, which: Info, name: String) -> Callable:
 	if made_by != "":
-		return _functions.get(made_by, Callable())
+		return Shared.functions.get(made_by, Callable())
 	for prefix in which.prefix.split("|"):
-		if _functions.has(prefix + "_" + name):
-			return _functions[prefix + "_" + name]
-		if _functions.has(prefix + "_" + _lower(name)):
-			return _functions[prefix + "_" + _lower(name)]
+		if Shared.functions.has(prefix + "_" + name):
+			return Shared.functions[prefix + "_" + name]
+		if Shared.functions.has(prefix + "_" + _lower(name)):
+			return Shared.functions[prefix + "_" + _lower(name)]
 	return Callable()
 
 

@@ -454,6 +454,8 @@ func default_constructor(info: Info) -> Method:
 		m.ctor = true
 		m.ret = L.void_t
 		info.set_meta("plain", m)
+		if not info.lib:
+			trash.append(m)
 	return info.get_meta("plain")
 
 

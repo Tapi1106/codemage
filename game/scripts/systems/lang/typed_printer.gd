@@ -2,6 +2,7 @@ extends "res://scripts/systems/lang/typed_machine.gd"
 ## Text, rovnost, pořadí a hash hodnot C# a Javy.
 
 const Format = preload("res://scripts/systems/lang/typed_format.gd")
+const Order = preload("res://scripts/systems/lang/typed_order.gd")
 const SYSTEM := {"int": "Int32", "long": "Int64", "double": "Double", "float": "Single", "bool": "Boolean", "char": "Char", "decimal": "Decimal",
 	"byte": "Byte", "sbyte": "SByte", "short": "Int16", "ushort": "UInt16", "uint": "UInt32", "ulong": "UInt64"}
 const JAVA_CODES := {"int": "I", "long": "J", "double": "D", "float": "F", "bool": "Z", "char": "C", "byte": "B", "short": "S"}
@@ -573,58 +574,11 @@ func not_comparable(x: Variant) -> void:
 			"Objekty typu %s nejde seřadit, nemají pořadí." % L.show(t), "Objects of type %s cannot be sorted, they have no order." % L.show(t), "Doplň IComparable, nebo řaď podle vlastnosti.", "Implement IComparable or sort by a property.")
 
 
-## Rozdíl prvních odlišných znaků, jinak rozdíl délek.
-static func compare_code(a: String, b: String) -> int:
-	for i in mini(a.length(), b.length()):
-		var c := a.unicode_at(i) - b.unicode_at(i)
-		if c != 0:
-			return c
-	return a.length() - b.length()
+func compare_code(a: String, b: String) -> int:
+	spend(mini(a.length(), b.length()) >> 6)
+	return Order.compare_code(a, b)
 
 
-const PUNCTUATION := "_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$"
-const ACCENTS := {"a": "áàăâåäãąā", "c": "ćĉčċç", "d": "ď", "e": "éèĕêěëėęē", "g": "ğĝġģ", "i": "íìĭîïĩįī", "l": "ĺľļł", "n": "ńňñņ",
-	"o": "óòŏôöőõøō", "r": "ŕřŗ", "s": "śŝšş", "t": "ťţ", "u": "úùŭûůüűũųū", "y": "ýŷÿ", "z": "źžż", "h": "ĥ", "j": "ĵ", "k": "ķ", "w": "ŵ"}
-
-static var _weights := {}
-static var _keys := {}
-
-
-## Pořadí textů v C# (kultura Invariant): nejdřív písmena bez ohledu na velikost a háčky, potom háčky, nakonec malá před velkými.
-static func collate(a: String, b: String) -> int:
-	if a == b:
-		return 0
-	var x := _sort_key(a)
-	var y := _sort_key(b)
-	for level in 3:
-		if x[level] != y[level]:
-			return -1 if x[level] < y[level] else 1
-	return -1 if a < b else 1
-
-
-static func _sort_key(s: String) -> Array:
-	if _keys.has(s):
-		return _keys[s]
-	if _weights.is_empty():
-		for i in PUNCTUATION.length():
-			_weights[PUNCTUATION.unicode_at(i)] = [40 + i, 1, 1]
-		for i in 10:
-			_weights[48 + i] = [100 + i, 1, 1]
-		for i in 26:
-			var c := String.chr(97 + i)
-			for k in range(0, ACCENTS.get(c, "").length() + 1):
-				var shown: String = c if k == 0 else ACCENTS[c][k - 1]
-				_weights[shown.unicode_at(0)] = [200 + i, 1 + k, 1]
-				_weights[shown.to_upper().unicode_at(0)] = [200 + i, 1 + k, 2]
-		for c in " \t\n\r":
-			_weights[c.unicode_at(0)] = [30 if c == " " else 20 + c.unicode_at(0) - 9, 1, 1]
-	var out := ["", "", ""]
-	for i in s.length():
-		var c := s.unicode_at(i)
-		var w: Array = _weights.get(c, [1000 + c, 1, 1])
-		for level in 3:
-			out[level] += String.chr(w[level])
-	if _keys.size() > 2000:
-		_keys.clear()
-	_keys[s] = out
-	return out
+func collate(a: String, b: String) -> int:
+	spend((a.length() + b.length()) >> 3)
+	return Order.collate(a, b)
