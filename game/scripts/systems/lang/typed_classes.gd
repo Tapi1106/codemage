@@ -132,6 +132,12 @@ func _header_types(info: Info) -> void:
 	if info.kind == "enum" and not java:
 		info.base = L.object_t
 		info.flags = "Flags" in d.mods
+		for x in d.bases:
+			var t := type_of(x)
+			if L.is_integer(t) and t.name != "char":
+				info.under = t.name
+			elif t.kind != ERR:
+				err(x, "Výčet stojí jen na celém čísle, ne na %s." % show(t), "An enum can only be based on a whole number, not on %s." % show(t), "Napiš například : byte.", "Write for example : byte.")
 		return
 	for i in d.bases.size():
 		_statement_failed = false
@@ -610,6 +616,8 @@ func _enum_members(info: Info, d: Dictionary) -> void:
 					err(e.value, "Hodnota výčtu musí být celočíselná konstanta.", "An enum value must be a whole constant.", "Napiš číslo.", "Write a number.")
 				else:
 					next = v
+		if info.under != "ulong" and not Decimal.in_range(next, info.under):
+			err(e.get("value", e), "Hodnota %d se do typu %s nevejde." % [next, info.under], "The value %d does not fit in %s." % [next, info.under], "Zvol u výčtu větší typ.", "Choose a larger type for the enum.")
 		info.values[e.name] = next
 		next += 1
 	if not java:

@@ -18,7 +18,7 @@ const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), pre
 	preload("res://scripts/systems/lang/typed_lib_sequences.gd"),
 	preload("res://scripts/systems/lang/typed_lib_streams.gd"), preload("res://scripts/systems/lang/typed_lib_functions.gd"),
 	preload("res://scripts/systems/lang/typed_lib_console.gd"), preload("res://scripts/systems/lang/typed_lib_objects.gd"),
-	preload("res://scripts/systems/lang/typed_lib_extras.gd"), preload("res://scripts/systems/lang/typed_lib_game.gd")]
+	preload("res://scripts/systems/lang/typed_lib_extras.gd"), preload("res://scripts/systems/lang/typed_lib_net.gd"), preload("res://scripts/systems/lang/typed_lib_game.gd")]
 const Num = preload("res://scripts/systems/lang/js_number.gd")
 const KINDS := ["class", "interface", "struct", "delegate", "enum", "exception", "static"]
 

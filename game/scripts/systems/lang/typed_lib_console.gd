@@ -334,6 +334,30 @@ static func scanner_hasNextInt(rt, o, _a: Array) -> Variant:
 	return _is_whole(_token(rt, o)[0], -2147483648, 2147483647)
 
 
+static func scanner_hasNextLong(rt, o, _a: Array) -> Variant:
+	var t: String = _token(rt, o)[0]
+	return t.is_valid_int() and str(t.to_int()) == t.trim_prefix("+")
+
+
+static func scanner_hasNextBoolean(rt, o, _a: Array) -> Variant:
+	return _token(rt, o)[0].to_lower() in ["true", "false"]
+
+
+static func scanner_nextFloat(rt, o, a: Array) -> Variant:
+	var v: Variant = scanner_nextDouble(rt, o, a)
+	return Vector3(v, 0, 0) if v != null else null
+
+
+static func scanner_nextShort(rt, o, _a: Array) -> Variant:
+	var s: Variant = _scan(rt, o, func(t): return _is_whole(t, -32768, 32767))
+	return s.to_int() if s != null else null
+
+
+static func scanner_nextByte(rt, o, _a: Array) -> Variant:
+	var s: Variant = _scan(rt, o, func(t): return _is_whole(t, -128, 127))
+	return s.to_int() if s != null else null
+
+
 static func scanner_hasNextDouble(rt, o, _a: Array) -> Variant:
 	return _token(rt, o)[0].is_valid_float()
 
@@ -461,7 +485,25 @@ static func random_nextAny(_rt, o, _a: Array) -> Variant:
 
 
 static func random_nextInt64(rt, o, a: Array) -> Variant:
-	return between(rt, o, a[0], a[1])
+	if a[1] <= a[0]:
+		return between(rt, o, a[0], a[1]) if a[1] < a[0] else a[0]
+	var size: int = a[1] - a[0]
+	if size == 1:
+		return a[0]
+	var bits := 64
+	while bits > 1 and size > 0 and (size - 1) >> (bits - 1) == 0:
+		bits -= 1
+	while rt.spend():
+		var v := sharp_wide(rt, o)
+		v = (v >> (64 - bits)) & ((1 << bits) - 1) if bits < 64 else v
+		if (v ^ (1 << 63)) < (size ^ (1 << 63)):
+			return v + a[0]
+	return null
+
+
+## 64 náhodných bitů složených ze tří čísel, jako v .NET.
+static func sharp_wide(rt, o) -> int:
+	return between(rt, o, 0, 1 << 22) | between(rt, o, 0, 1 << 22) << 22 | between(rt, o, 0, 1 << 20) << 44
 
 
 static func random_nextDouble(rt, o, _a: Array) -> Variant:

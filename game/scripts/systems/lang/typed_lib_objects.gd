@@ -170,7 +170,7 @@ static func enum_compareTo(rt, o, a: Array) -> Variant:
 			rt.null_error()
 			return null
 		return 1
-	return o.v - a[0].v if rt.java else signi(o.v - a[0].v)
+	return o.v - a[0].v if rt.java or _enum_type(o.t).info.under in ["byte", "sbyte", "short", "ushort"] else signi(o.v - a[0].v)
 
 
 static func enum_getDeclaringClass(rt, o, _a: Array) -> Variant:

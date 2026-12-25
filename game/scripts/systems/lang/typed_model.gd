@@ -49,6 +49,7 @@ class Info extends RefCounted:
 	var permits: Array = []
 	var constants: Array = []       ## jména konstant výčtu
 	var values := {}                ## číselné hodnoty konstant výčtu C#
+	var under := "int"              ## podkladový typ výčtu C#
 	var primary: Array = []         ## parametry záznamu nebo primárního konstruktoru (Param)
 	var ast := {}
 	var text := ""                  ## ještě nepřečtený popis členů knihovní třídy

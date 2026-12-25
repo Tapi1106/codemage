@@ -395,6 +395,10 @@ static func jsb_lastIndexOf(rt, o, a: Array) -> Variant:
 	return o.d.rfind(a[0]) if rt.search(o.d.length(), a[0].length()) else null
 
 
+static func jsb_lastIndexOfFrom(_rt, o, a: Array) -> Variant:
+	return -1 if a[1] < 0 else o.d.left(a[1] + a[0].length()).rfind(a[0])
+
+
 static func jsb_substring(rt, o, a: Array) -> Variant:
 	var end: int = a[1] if a.size() > 1 else o.d.length()
 	if a[0] < 0 or end > o.d.length() or a[0] > end:
