@@ -1,5 +1,5 @@
 // Stín Dangling – Rány z haldy
-Spell halda(Target& t) {
+Spell halda(Target& t, Target& strazce) {
     int* rany = new int[3]{5, 7, 9};   // [EDIT]
     Spell s;
     s.hit = true;
@@ -9,6 +9,6 @@ Spell halda(Target& t) {
     }
     delete[] rany;
     s.element = Element::Fire;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

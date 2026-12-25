@@ -172,8 +172,7 @@ func cast_spell(spell_id: String) -> BossProjectile:
 			announce.emit("%s nabíjí „%s“! Hackni náboj nebo po výstřelu uhni." % [display_name, p.def.display_name()], "warning")
 		return p
 	sprite.play("attack_down")
-	var verb := "odraž ho zpět" if stuns_only_on_reflect() else "rozbij ho"
-	announce.emit("%s sesílá „%s“ – stiskni F a %s!" % [display_name, _defs[spell_id].display_name(), verb], "warning")
+	announce.emit("%s sesílá „%s“ – stiskni F a odraž ho zpět!" % [display_name, _defs[spell_id].display_name()], "warning")
 	return p
 
 
@@ -251,33 +250,20 @@ func on_charge_released(p: BossProjectile) -> void:
 	SpellEffects.shake(self, 0.35, 0.45)
 
 
-## Omráčí ho jen odražené kouzlo? (Strážce Typů: rozbité kouzlo se jen zruší, Typový štít drží.)
-func stuns_only_on_reflect() -> bool:
-	return bool(Balance.boss.get(boss_id, {}).get("stun_only_on_reflect", false))
-
-
-## Hráč kouzlo rozbil → omráčení (efekt, zvuk, nápis), mezitím je boss zranitelný.
-## U bossů se stun_only_on_reflect se kouzlo jen zruší – omráčí je až odraz.
+## Hráč kouzlo zneškodnil. Omráčí ale jen odraz (D-276); bossům za Strážcem Typů aspoň kousek života ubere.
 func on_spell_broken(reason: String) -> void:
 	if _dead:
 		return
-	if stuns_only_on_reflect():
-		Audio.play_sfx("shatter")
-		Fx.burst(get_parent(), global_position + Vector3(0, 1.6, 0), 6, 24)
-		announce.emit("Kouzlo zrušeno (%s) – tebe nezraní, ale Typový štít drží. Omráčíš ho jen odrazem: s.target = strazce." % reason, "info")
-		return
-	var cfg: Dictionary = Balance.boss
-	_stun = float(cfg.stun_seconds)
-	hp = maxi(0, hp - int(cfg.get("broken_spell_damage", 0)))
-	health_changed.emit(hp, max_hp)
 	Audio.play_sfx("shatter")
-	Fx.burst(get_parent(), global_position + Vector3(0, 1.6, 0), 6, 60)
-	_start_stun_fx()
-	sprite.play("hit_down")
-	announce.emit("Kouzlo rozbito! (%s) Strážce je omráčený – teď ho zasáhni!" % reason, "print")
-	stunned.emit(_stun, reason)
-	if hp <= 0:
-		_die()
+	Fx.burst(get_parent(), global_position + Vector3(0, 1.6, 0), 6, 24)
+	var reflection := str(CodeLanguage.current().profile.hack_reflection).trim_suffix(";")
+	announce.emit(("Kouzlo zneškodněno (%s) – tebe nezraní, ale štít drží. Omráčíš ho jen odrazem: %s." if Loc.language == "cs" else
+		"Spell defused (%s) – it won't hurt you, but the shield holds. Only a reflection stuns: %s.") % [reason, reflection], "info")
+	if boss_id != "type_guardian":
+		hp = maxi(0, hp - int(Balance.boss.broken_spell_damage))
+		health_changed.emit(hp, max_hp)
+		if hp <= 0:
+			_die()
 
 
 func _clear_rune() -> void:
@@ -364,13 +350,13 @@ func defeat_tip() -> String:
 			"hit":
 				hits += 1
 				charged_hit = charged_hit or entry.spell == "r1_naboj"
-	if stuns_only_on_reflect() and broken > 0 and reflected == 0:
+	if broken > 0 and reflected == 0:
 		var reflection := str(CodeLanguage.current().profile.hack_reflection).trim_suffix(";")
 		return ("Zrušením ses ubránil. Štít sundáš odrazem. V hacku nastav %s." if cs else
 			"Canceling protected you. To drop the shield, reflect a spell by setting %s.") % reflection
 	if charged_hit:
 		return "Zasáhl tě Dvojitý náboj. Při nabíjení ho oslab hackem nebo po výstřelu uhni stranou." if cs else "Twin Charge hit you. While it charges, weaken it with a hack or dodge sideways when it fires."
-	if reflected > 0 and stuns_only_on_reflect():
+	if reflected > 0:
 		return "Odraz fungoval. Hned po něm sesílej vlastní kouzla, dokud je Strážce omráčený." if cs else "Your reflection worked. Cast your own spells immediately while the Guardian is stunned."
 	if hits > 0 and broken == 0 and reflected == 0:
 		var action := Controls.key_caption("hack")
@@ -396,16 +382,18 @@ func on_spell_reflected(amount: int, _element: int) -> void:
 
 
 ## Typový štít Strážce tlumí zásahy. Rozbití kouzla ho dočasně vypne.
-func take_hit(amount: int, _element: int, _source: Node) -> int:
+func take_hit(amount: int, element: int, source: Node) -> int:
 	if _dead:
 		return 0
+	if is_instance_valid(source) and source.is_in_group("player"):
+		amount = roundi(amount * Skills.element_power(element))
 	sprite.play("hit_down")
 	var multiplier := float(Balance.boss.stunned_damage_multiplier)
 	if _stun <= 0.0:
 		multiplier = float(Balance.boss.type_guardian.shield_damage_multiplier) if boss_id == "type_guardian" else 0.0
 		if multiplier == 0.0:
 			shield_absorbed.emit(true)
-			announce.emit("Štít pohltil kouzlo. Nejdřív rozbij kouzlo bosse!", "info")
+			announce.emit("Štít pohltil kouzlo. Nejdřív odraž kouzlo bosse zpět!", "info")
 			return 0
 	if _stun > 0.0 and boss_id == "hydra" and GameState.flags.has("manual:hydra"):
 		multiplier *= 1.25      # D-153: starý návod z ruin Bažiny

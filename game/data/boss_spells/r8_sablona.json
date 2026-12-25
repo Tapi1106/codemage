@@ -12,5 +12,6 @@
     "scale": 1.8
   },
   "hint": "Šablona si typ T odvodí z argumentu (9.5 → double). Co když jí typ vnutíš: zdvoj<int>(…)? Celé číslo z 0.5 je 0.",
-  "codex": "templates"
+  "codex": "templates",
+  "reflectable": true
 }

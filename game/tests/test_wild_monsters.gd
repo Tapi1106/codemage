@@ -244,7 +244,7 @@ func test_common_monsters_grow_with_the_story_and_bolts_can_be_hacked() -> void:
 	assert_gt(shooter.stun_time, 0.0)
 	shooter.stun_time = 0.0
 	shooter.on_spell_broken("")
-	assert_gt(shooter.stun_time, 0.0, "zrušená střela monstrum omráčí")
+	assert_eq(shooter.stun_time, 0.0, "zneškodněná střela neomráčí, jen odraz")
 
 
 func _shooter(kind: String, player: Player) -> Enemy:

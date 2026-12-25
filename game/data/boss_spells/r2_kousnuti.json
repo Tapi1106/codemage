@@ -12,5 +12,6 @@
     "scale": 1.6
   },
   "hint": "Hlava kousne, když jsi blízko NEBO když máš málo životů. Stojíš na 6 sáhů – co když musí platit obojí?",
-  "codex": "short_circuit"
+  "codex": "short_circuit",
+  "reflectable": true
 }

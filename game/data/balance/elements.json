@@ -11,6 +11,11 @@
   "light",
   "shadow"
  ],
+ "_growth": "D-276: každý další naučený element je silnější než ten před ním (step) a zároveň posílí všechna kouzla (mastery).",
+ "growth": {
+  "step": 0.05,
+  "mastery": 0.03
+ },
  "weakness_multiplier": 2.0,
  "resist_multiplier": 0.5,
  "fire": {

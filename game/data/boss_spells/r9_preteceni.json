@@ -12,5 +12,6 @@
     "scale": 2.1
   },
   "hint": "Pole má indexy 0, 1, 2. Co leží za ním?",
-  "codex": "out_of_bounds"
+  "codex": "out_of_bounds",
+  "reflectable": true
 }

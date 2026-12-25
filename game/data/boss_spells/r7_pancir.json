@@ -12,5 +12,6 @@
     "scale": 2.0
   },
   "hint": "Síla nárazu vzniká v konstruktoru Pancíře. S kolika pláty ho postavíš?",
-  "codex": "constructors"
+  "codex": "constructors",
+  "reflectable": true
 }

@@ -12,5 +12,6 @@
     "scale": 2.1
   },
   "hint": "!(stit && blizko): závorka je false, takže ! z ní udělá true a skok zasáhne. Co když ! odstraníš – nebo otočíš && na ||?",
-  "codex": "de_morgan"
+  "codex": "de_morgan",
+  "reflectable": true
 }

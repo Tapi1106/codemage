@@ -102,6 +102,52 @@ static func impact(parent: Node, pos: Vector3, element: int, radius := 0.8) -> v
 	tl.tween_callback(flash.queue_free)
 
 
+## Výbuch kouzla (D-276): každý element má vlastní animaci (tools/art/explosions.py). Jeden sprite, žádné částice.
+static func explosion(parent: Node, pos: Vector3, element: int, size := 1.0) -> AnimatedSprite3D:
+	if parent == null:
+		return null
+	var sprite := AnimatedSprite3D.new()
+	sprite.name = "Explosion"
+	sprite.sprite_frames = _boom_frames(clampi(element, 0, 8))
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.shaded = false
+	sprite.no_depth_test = true
+	sprite.render_priority = 5
+	sprite.pixel_size = 0.032 * size
+	sprite.modulate.a = lerpf(0.55, 1.0, Settings.spell_flashes)
+	parent.add_child(sprite)
+	sprite.global_position = pos
+	sprite.animation_finished.connect(sprite.queue_free)
+	sprite.play("default")
+	Audio.play_sfx("boom", linear_to_db(clampf(0.35 * size, 0.1, 1.0)), BOOM_PITCH[clampi(element, 0, 8)])
+	if Settings.graphics_quality != Settings.Graphics.PERFORMANCE:
+		impact(parent, pos, element, 1.2 * size)
+	return sprite
+
+
+const BOOMS := "res://assets/sprites/effects/booms.json"
+const BOOM_PITCH := [1.3, 0.9, 1.7, 1.9, 0.7, 1.1, 1.5, 1.6, 0.6]
+static var _booms: Dictionary = {}
+
+static func _boom_frames(element: int) -> SpriteFrames:
+	if _booms.has(element):
+		return _booms[element]
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BOOMS))
+	var sheet: Texture2D = load("res://assets/sprites/effects/boom_%s.png" % info.elements[element])
+	var made := SpriteFrames.new()
+	made.set_animation_loop("default", false)
+	made.set_animation_speed("default", float(info.fps))
+	var cell := Vector2(info.frame_size[0], info.frame_size[1])
+	for i in int(info.frames):
+		var frame := AtlasTexture.new()
+		frame.atlas = sheet
+		frame.region = Rect2(Vector2(cell.x * i, 0), cell)
+		made.add_frame("default", frame)
+	_booms[element] = made
+	return made
+
+
 ## Otřes kamery (pokud je aktivní FollowCamera).
 static func shake(node: Node, strength: float, seconds: float) -> void:
 	if node == null or not node.is_inside_tree():

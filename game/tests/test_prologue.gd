@@ -165,7 +165,6 @@ func _run_step(i: int) -> void:
 			await wait_process_frames(1)
 		assert_true(game.hack_editor.is_open(), "hack se otevřel sám")
 		assert_eq(Engine.time_scale, 0.0, "čas se úplně zastavil")
-		assert_eq(game.hack_editor.remaining_seconds(), INF, "bez časového limitu")
 		var cp: CodePanel = game.hack_editor.code_panel
 		var code := cp.get_code().replace(str(sol.hack_replace[0]), str(sol.hack_replace[1]))
 		cp.set_code(code)

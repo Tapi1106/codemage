@@ -12,5 +12,6 @@
     "scale": 1.8
   },
   "hint": "Poškození je *p. Kam ukazuje p? A co když neukazuje nikam (nullptr)?",
-  "codex": "pointers"
+  "codex": "pointers",
+  "reflectable": true
 }

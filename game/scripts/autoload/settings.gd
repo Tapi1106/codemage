@@ -42,7 +42,6 @@ var camera_pitch := 45.0
 var first_person := false
 var first_person_fov := 72.0
 var language := "cs"
-var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
 var editor_font_size := 22
 var grimoire_font_size := 33
 var dialogue_font_size := 33
@@ -220,7 +219,7 @@ func hack_points(base: int) -> int:
 
 func to_dict() -> Dictionary:
 	return {"music": music, "sfx": sfx, "fullscreen": fullscreen, "vsync": vsync, "language": language,
-		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast,
+		"editor_font_size": editor_font_size, "high_contrast": high_contrast,
 		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
 		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path,

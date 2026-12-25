@@ -12,5 +12,6 @@
     "scale": 2.0
   },
   "hint": "at() hledá klíč v mapě. Co se stane, když hledáš runu, která v mapě není?",
-  "codex": "containers"
+  "codex": "containers",
+  "reflectable": true
 }

@@ -12,5 +12,6 @@
     "scale": 2.0
   },
   "hint": "Kouzlo sčítá udery[0] a udery[1]. Co když druhý úder zeslabíš – nebo ho do vectoru vůbec nepřidáš?",
-  "codex": "out_of_bounds"
+  "codex": "out_of_bounds",
+  "reflectable": true
 }

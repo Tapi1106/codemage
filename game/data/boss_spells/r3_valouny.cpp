@@ -1,5 +1,5 @@
 // Lavinový Golem – Valouny
-Spell valouny(Target& t) {
+Spell valouny(Target& t, Target& strazce) {
     Spell s;
     s.hit = true;
     s.damage = 0;
@@ -9,6 +9,6 @@ Spell valouny(Target& t) {
         vyska -= 2;          // [EDIT]
     }
     s.element = Element::Earth;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

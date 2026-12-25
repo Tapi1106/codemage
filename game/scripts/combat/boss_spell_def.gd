@@ -105,24 +105,34 @@ func respects_locks(code: String) -> bool:
 
 
 func hack_points_used(code: String) -> int:
-	if not language.is_cpp():
-		if code.length() > 4000:
-			return 4000
-		var before := source.split("\n")
-		var after := code.split("\n")
-		var total := 0
-		for i in editable_lines:
-			if i >= after.size():
-				return 4000
-			total += _line_edit_cost(before[i], after[i], language.comment)
-		return total
-	return CppLiteRuntime.token_diff(source, code)
+	if language.is_cpp():
+		return CppLiteRuntime.token_diff(source, code)
+	if code.length() > 4000:
+		return 4000
+	return _edit_cost(source, code, language.comment)
 
 
-static func _line_edit_cost(original: String, edited: String, comment: String) -> int:
+## Kód bez značek [EDIT]: pokročilí si místo úpravy najdou sami.
+static func unmarked(code: String) -> String:
+	return RegEx.create_from_string("[ \\t]*(//|#|--)[ \\t]*\\[EDIT\\]").sub(code, "", true)
+
+
+## Kolik slov kódu se změnilo (Levenshtein po slovech, komentáře se nepočítají).
+static func _edit_cost(original: String, edited: String, comment: String) -> int:
 	var regex := RegEx.create_from_string("[A-Za-z_]\\w*|[0-9]+(?:\\.[0-9]+)?|//|===|!==|==|!=|<=|>=|<>|&&|\\|\\||=>|->|\\+\\+|\\S")
-	var a := regex.search_all(original.get_slice(comment, 0)).map(func(m): return m.get_string())
-	var b := regex.search_all(edited.get_slice(comment, 0)).map(func(m): return m.get_string())
+	var words := func(code: String) -> Array:
+		var plain := "\n".join(Array(code.split("\n")).map(func(line: String) -> String: return line.get_slice(comment, 0)))
+		return regex.search_all(plain).map(func(m): return m.get_string())
+	var a: Array = words.call(original)
+	var b: Array = words.call(edited)
+	while not a.is_empty() and not b.is_empty() and a[-1] == b[-1]:      # společný konec a začátek nestojí nic
+		a.pop_back()
+		b.pop_back()
+	var same := 0
+	while same < mini(a.size(), b.size()) and a[same] == b[same]:
+		same += 1
+	a = a.slice(same)
+	b = b.slice(same)
 	if b.size() > 128:
 		return b.size()
 	var row := range(b.size() + 1)
@@ -155,7 +165,7 @@ func evaluate(code: String, target_id: int, host: Callable, caster_id := 0) -> D
 	if not language.is_cpp():
 		var spell: Variant = r.return_value
 		if not spell is Dictionary or not spell.get("hit") is bool or not spell.get("damage") is int or not spell.get("element") is int or not spell.get("target") is int:
-			return {"ok": false, "error_kind": "runtime", "message": "Kouzlo musí vrátit hit, damage, element a target."}
+			return {"ok": false, "error_kind": "invalid", "message": "Kouzlo musí vrátit hit, damage, element a target."}
 		if spell.element < 0 or spell.element > 8:
-			return {"ok": false, "error_kind": "runtime", "message": "Neplatný element."}
+			return {"ok": false, "error_kind": "invalid", "message": "Neplatný element."}
 	return {"ok": true, "spell": r.return_value}

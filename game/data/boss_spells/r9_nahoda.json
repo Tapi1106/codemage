@@ -12,5 +12,6 @@
     "scale": 1.9
   },
   "hint": "Síla má hodnotu 14. Co když hodnotu nedostane vůbec? Čtení neinicializované proměnné je nedefinované chování – a kouzlo se zhroutí.",
-  "codex": "exceptions"
+  "codex": "exceptions",
+  "reflectable": true
 }

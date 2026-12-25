@@ -41,7 +41,7 @@
  },
  "r2_kousnuti": {
   "entry": "kousnuti",
-  "source": "function kousnuti(t) {\n    const vzdalenost = 6.0;\n    const zivoty = 40;\n    const zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    return {\n        hit: zasah,\n        damage: 20,\n        element: Element.EARTH,\n        target: t,\n    };\n}\n",
+  "source": "function kousnuti(t, strazce) {\n    const vzdalenost = 6.0;\n    const zivoty = 40;\n    const zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    return {\n        hit: zasah,\n        damage: 20,\n        element: Element.EARTH,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "U || k zásahu stačí jedna splněná podmínka.",
    "en": "With || one true condition is enough to hit."
@@ -49,7 +49,7 @@
  },
  "r2_obe_hlavy": {
   "entry": "skok",
-  "source": "function skok(t) {\n    const stit = false;\n    const blizko = true;\n    const zasah = !(stit && blizko); // [EDIT]\n    return {\n        hit: zasah,\n        damage: 25,\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function skok(t, strazce) {\n    const stit = false;\n    const blizko = true;\n    const zasah = !(stit && blizko); // [EDIT]\n    return {\n        hit: zasah,\n        damage: 25,\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Vykřičník obrací výsledek podmínky v závorce.",
    "en": "The exclamation mark flips the condition in the brackets."
@@ -57,7 +57,7 @@
  },
  "r2_vyti": {
   "entry": "vyti",
-  "source": "function vyti(t) {\n    const mesic = 2; // 0 nov, 1 čtvrť, 2 úplněk\n    let damage = 0;\n    switch (mesic) {\n        case 0:\n            damage = 5;\n            break;\n        case 1:\n            damage = 10;\n            break;\n        case 2:\n            damage = 30; // [EDIT]\n        default:\n            damage += 5;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ICE,\n        target: t,\n    };\n}\n",
+  "source": "function vyti(t, strazce) {\n    const mesic = 2; // 0 nov, 1 čtvrť, 2 úplněk\n    let damage = 0;\n    switch (mesic) {\n        case 0:\n            damage = 5;\n            break;\n        case 1:\n            damage = 10;\n            break;\n        case 2:\n            damage = 30; // [EDIT]\n        default:\n            damage += 5;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ICE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Za case 2 chybí break, takže se pokračuje do default.",
    "en": "Case 2 has no break, so it carries on into default."
@@ -65,7 +65,7 @@
  },
  "r3_lavina": {
   "entry": "lavina",
-  "source": "function lavina(t) {\n    let damage = 0;\n    for (let i = 0; i <= 4; i++) { // [EDIT]\n        damage += 6;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.EARTH,\n        target: t,\n    };\n}\n",
+  "source": "function lavina(t, strazce) {\n    let damage = 0;\n    for (let i = 0; i <= 4; i++) { // [EDIT]\n        damage += 6;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.EARTH,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Kolikrát cyklus proběhne? Podívej se na začátek a na podmínku.",
    "en": "How many times does the loop run? Look at its start and condition."
@@ -73,7 +73,7 @@
  },
  "r3_otresy": {
   "entry": "otresy",
-  "source": "function otresy(t) {\n    let damage = 0;\n    for (let r = 0; r < 3; r++) {\n        for (let k = 0; k < 3; k++) { // [EDIT]\n            damage += 3;\n        }\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function otresy(t, strazce) {\n    let damage = 0;\n    for (let r = 0; r < 3; r++) {\n        for (let k = 0; k < 3; k++) { // [EDIT]\n            damage += 3;\n        }\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Vnitřní cyklus běží celý při každém průchodu vnějšího.",
    "en": "The inner loop runs fully on every pass of the outer one."
@@ -81,7 +81,7 @@
  },
  "r3_valouny": {
   "entry": "valouny",
-  "source": "function valouny(t) {\n    let damage = 0;\n    let vyska = 10;\n    while (vyska > 0) {\n        damage += 4;\n        vyska -= 2; // [EDIT]\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.EARTH,\n        target: t,\n    };\n}\n",
+  "source": "function valouny(t, strazce) {\n    let damage = 0;\n    let vyska = 10;\n    while (vyska > 0) {\n        damage += 4;\n        vyska -= 2; // [EDIT]\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.EARTH,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Čím rychleji výška klesá, tím méně balvanů spadne.",
    "en": "The faster the height drops, the fewer boulders fall."
@@ -89,7 +89,7 @@
  },
  "r4_katalog": {
   "entry": "katalog",
-  "source": "function svazky(police) {\n    if (police === 0) return 0;\n    return 4 + svazky(police - 1);\n}\n\n\nfunction katalog(t) {\n    const damage = svazky(6); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ARCANE,\n        target: t,\n    };\n}\n",
+  "source": "function svazky(police) {\n    if (police === 0) return 0;\n    return 4 + svazky(police - 1);\n}\n\n\nfunction katalog(t, strazce) {\n    const damage = svazky(6); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ARCANE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Funkce volá sama sebe a za každou polici přidá 4. Kolik polic jí dáš?",
    "en": "The function calls itself and adds 4 for every shelf. How many shelves do you give it?"
@@ -97,7 +97,7 @@
  },
  "r4_odkaz": {
   "entry": "odkaz",
-  "source": "function oslab(sila) {\n    return 0;\n}\n\n\nfunction odkaz(t) {\n    let damage = 24;\n    oslab(damage); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t,\n    };\n}\n",
+  "source": "function oslab(sila) {\n    return 0;\n}\n\n\nfunction odkaz(t, strazce) {\n    let damage = 24;\n    oslab(damage); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "oslab vrací novou hodnotu, ale kouzlo ji zahodí.",
    "en": "oslab returns a new value, but the spell throws it away."
@@ -105,7 +105,7 @@
  },
  "r4_pretizeni": {
   "entry": "pretizeni",
-  "source": "function uder(sila, nasobek = 3) {\n    return sila * nasobek;\n}\n\n\nfunction pretizeni(t) {\n    const damage = uder(10); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function uder(sila, nasobek = 3) {\n    return sila * nasobek;\n}\n\n\nfunction pretizeni(t, strazce) {\n    const damage = uder(10); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Druhý parametr má výchozí hodnotu 3. Volající mu může dát jinou.",
    "en": "The second parameter defaults to 3. The caller can pass a different one."
@@ -113,7 +113,7 @@
  },
  "r5_hlavy": {
   "entry": "hlavy",
-  "source": "function hlavy(t) {\n    const kousnuti = [6, 8, 10];\n    let damage = 0;\n    for (let i = 0; i < 3; i++) { // [EDIT]\n        damage += kousnuti[i];\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ICE,\n        target: t,\n    };\n}\n",
+  "source": "function hlavy(t, strazce) {\n    const kousnuti = [6, 8, 10];\n    let damage = 0;\n    for (let i = 0; i < 3; i++) { // [EDIT]\n        damage += kousnuti[i];\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ICE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Kolik hlav cyklus projde?",
    "en": "How many heads does the loop visit?"
@@ -121,7 +121,7 @@
  },
  "r5_jed": {
   "entry": "jed",
-  "source": "function jed(t) {\n    const dech = \"sssss\"; // [EDIT]\n    const damage = dech.length * 5;\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.EARTH,\n        target: t,\n    };\n}\n",
+  "source": "function jed(t, strazce) {\n    const dech = \"sssss\"; // [EDIT]\n    const damage = dech.length * 5;\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.EARTH,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Síla dechu roste s délkou řetězce.",
    "en": "The breath grows with the length of the string."
@@ -129,7 +129,7 @@
  },
  "r5_utoky": {
   "entry": "utoky",
-  "source": "function utoky(t) {\n    const udery = [7];\n    udery.push(9); // [EDIT]\n    return {\n        hit: true,\n        damage: udery[0] + udery[1],\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function utoky(t, strazce) {\n    const udery = [7];\n    udery.push(9); // [EDIT]\n    return {\n        hit: true,\n        damage: udery[0] + udery[1],\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Kouzlo čte dvě položky. Co je v nich po push?",
    "en": "The spell reads two entries. What is in them after push?"
@@ -137,7 +137,7 @@
  },
  "r6_halda": {
   "entry": "halda",
-  "source": "function halda(t) {\n    const rany = [5, 7, 9];\n    const zaloha = [0, 0, 0];\n    const vybrane = rany; // [EDIT]\n    let damage = 0;\n    for (const rana of vybrane) {\n        damage += rana;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t,\n    };\n}\n",
+  "source": "function halda(t, strazce) {\n    const rany = [5, 7, 9];\n    const zaloha = [0, 0, 0];\n    const vybrane = rany; // [EDIT]\n    let damage = 0;\n    for (const rana of vybrane) {\n        damage += rana;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "vybrane je jen druhé jméno pro některé pole. Pro které?",
    "en": "vybrane is just a second name for one of the arrays. Which one?"
@@ -145,7 +145,7 @@
  },
  "r6_presun": {
   "entry": "presun",
-  "source": "function presun(t) {\n    const uder = { sila: 25 };\n    const zbytek = { sila: 0 };\n    const vybrany = uder; // [EDIT]\n    return {\n        hit: true,\n        damage: vybrany.sila,\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function presun(t, strazce) {\n    const uder = { sila: 25 };\n    const zbytek = { sila: 0 };\n    const vybrany = uder; // [EDIT]\n    return {\n        hit: true,\n        damage: vybrany.sila,\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Poškození se čte z objektu, na který ukazuje jméno vybrany.",
    "en": "The damage is read from the object the name vybrany refers to."
@@ -153,7 +153,7 @@
  },
  "r6_stin": {
   "entry": "stin",
-  "source": "function stin(t) {\n    const rana = { sila: 18 };\n    const p = rana; // [EDIT]\n    const damage = p?.sila ?? 0;\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ARCANE,\n        target: t,\n    };\n}\n",
+  "source": "function stin(t, strazce) {\n    const rana = { sila: 18 };\n    const p = rana; // [EDIT]\n    const damage = p?.sila ?? 0;\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ARCANE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "?. a ?? si poradí i s prázdnou hodnotou.",
    "en": "?. and ?? cope with an empty value too."
@@ -161,7 +161,7 @@
  },
  "r7_dedictvi": {
   "entry": "dedictvi",
-  "source": "class Predek {\n    rana() {\n        return 6;\n    }\n}\n\nclass Dedic extends Predek {\n    rana() {\n        return super.rana() * 3; // [EDIT]\n    }\n}\n\n\nfunction dedictvi(t) {\n    const rytir = new Dedic();\n    return {\n        hit: true,\n        damage: rytir.rana(),\n        element: Element.FIRE,\n        target: t,\n    };\n}\n",
+  "source": "class Predek {\n    rana() {\n        return 6;\n    }\n}\n\nclass Dedic extends Predek {\n    rana() {\n        return super.rana() * 3; // [EDIT]\n    }\n}\n\n\nfunction dedictvi(t, strazce) {\n    const rytir = new Dedic();\n    return {\n        hit: true,\n        damage: rytir.rana(),\n        element: Element.FIRE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Dědic volá metodu předka přes super a něco s ní udělá.",
    "en": "The heir calls the parent's method through super and does something with it."
@@ -169,7 +169,7 @@
  },
  "r7_pancir": {
   "entry": "pancir",
-  "source": "class Pancir {\n    constructor(pocet) {\n        this.platy = pocet;\n    }\n\n    naraz() {\n        return this.platy * 2;\n    }\n}\n\n\nfunction pancir(t) {\n    const p = new Pancir(9); // [EDIT]\n    return {\n        hit: true,\n        damage: p.naraz(),\n        element: Element.EARTH,\n        target: t,\n    };\n}\n",
+  "source": "class Pancir {\n    constructor(pocet) {\n        this.platy = pocet;\n    }\n\n    naraz() {\n        return this.platy * 2;\n    }\n}\n\n\nfunction pancir(t, strazce) {\n    const p = new Pancir(9); // [EDIT]\n    return {\n        hit: true,\n        damage: p.naraz(),\n        element: Element.EARTH,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Konstruktor si uloží počet plátů a náraz ho zdvojnásobí.",
    "en": "The constructor stores the plate count and the charge doubles it."
@@ -177,7 +177,7 @@
  },
  "r7_uder": {
   "entry": "uder",
-  "source": "class Utok {\n    sila() {\n        return 0;\n    }\n}\n\nclass Kopi extends Utok {\n    sila() {\n        return 20;\n    }\n}\n\n\nfunction uder(t) {\n    const u = new Kopi(); // [EDIT]\n    return {\n        hit: true,\n        damage: u.sila(),\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "class Utok {\n    sila() {\n        return 0;\n    }\n}\n\nclass Kopi extends Utok {\n    sila() {\n        return 20;\n    }\n}\n\n\nfunction uder(t, strazce) {\n    const u = new Kopi(); // [EDIT]\n    return {\n        hit: true,\n        damage: u.sila(),\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Která metoda sila se zavolá, záleží na tom, jaký objekt vytvoříš.",
    "en": "Which sila method runs depends on the object you create."
@@ -185,7 +185,7 @@
  },
  "r8_lambda": {
   "entry": "pujcka",
-  "source": "function pujcka(t) {\n    let nasobek = 4;\n    const uder = (x) => x * nasobek;\n    nasobek = 5; // [EDIT]\n    return {\n        hit: true,\n        damage: uder(4),\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function pujcka(t, strazce) {\n    let nasobek = 4;\n    const uder = (x) => x * nasobek;\n    nasobek = 5; // [EDIT]\n    return {\n        hit: true,\n        damage: uder(4),\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Šipková funkce čte nasobek až ve chvíli volání.",
    "en": "The arrow function reads nasobek only when it is called."
@@ -193,7 +193,7 @@
  },
  "r8_mapa": {
   "entry": "mapa",
-  "source": "function mapa(t) {\n    const runy = [12, 9];\n    const damage = runy.reduce((soucet, runa) => soucet + runa, 0); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t,\n    };\n}\n",
+  "source": "function mapa(t, strazce) {\n    const runy = [12, 9];\n    const damage = runy.reduce((soucet, runa) => soucet + runa, 0); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Tady reduce sčítá sílu všech run. Druhý argument nastaví počáteční hodnotu součtu.",
    "en": "Here reduce adds up the runes’ power. Its second argument sets the initial total."
@@ -201,7 +201,7 @@
  },
  "r8_sablona": {
   "entry": "sablona",
-  "source": "function sablona(t) {\n    const zdvoj = (sila) => sila * 2;\n    const pouzij = (kouzlo, sila) => kouzlo(sila);\n    const damage = Math.trunc(pouzij(zdvoj, 9.5)); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ARCANE,\n        target: t,\n    };\n}\n",
+  "source": "function sablona(t, strazce) {\n    const zdvoj = (sila) => sila * 2;\n    const pouzij = (kouzlo, sila) => kouzlo(sila);\n    const damage = Math.trunc(pouzij(zdvoj, 9.5)); // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.ARCANE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "pouzij dostane funkci a hodnotu. Obojí si vybíráš ty.",
    "en": "pouzij takes a function and a value. You choose both."
@@ -209,7 +209,7 @@
  },
  "r9_nahoda": {
   "entry": "nahoda",
-  "source": "function nahoda(t) {\n    const sila = 14; // [EDIT]\n    return {\n        hit: true,\n        damage: sila * 2,\n        element: Element.ARCANE,\n        target: t,\n    };\n}\n",
+  "source": "function nahoda(t, strazce) {\n    const sila = 14; // [EDIT]\n    return {\n        hit: true,\n        damage: sila * 2,\n        element: Element.ARCANE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Poškození je dvojnásobek síly.",
    "en": "The damage is twice the strength."
@@ -217,7 +217,7 @@
  },
  "r9_preteceni": {
   "entry": "preteceni",
-  "source": "function preteceni(t) {\n    const rany = [5, 6, 7];\n    const damage = rany[2] * 3; // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.LIGHTNING,\n        target: t,\n    };\n}\n",
+  "source": "function preteceni(t, strazce) {\n    const rany = [5, 6, 7];\n    const damage = rany[2] * 3; // [EDIT]\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.LIGHTNING,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Za koncem pole je undefined a s ním se počítat nedá. Vyber rozumné číslo.",
    "en": "Past the end of an array there is undefined, which can't be counted with. Pick a sensible number."
@@ -225,7 +225,7 @@
  },
  "r9_vyjimka": {
   "entry": "vyjimka",
-  "source": "function utok(x) {\n    if (x > 10) throw new Error(\"příliš silné\");\n    return x * 3;\n}\n\n\nfunction vyjimka(t) {\n    let damage = 0;\n    try {\n        damage = utok(9); // [EDIT]\n    } catch (chyba) {\n        damage = 0;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t,\n    };\n}\n",
+  "source": "function utok(x) {\n    if (x > 10) throw new Error(\"příliš silné\");\n    return x * 3;\n}\n\n\nfunction vyjimka(t, strazce) {\n    let damage = 0;\n    try {\n        damage = utok(9); // [EDIT]\n    } catch (chyba) {\n        damage = 0;\n    }\n    return {\n        hit: true,\n        damage: damage,\n        element: Element.FIRE,\n        target: t, // [EDIT]\n    };\n}\n",
   "hint": {
    "cs": "Při jakém argumentu vyhodí utok chybu? V catch se pak poškození nastaví na nulu.",
    "en": "Which argument makes utok throw? The catch block then sets the damage to zero."

@@ -12,5 +12,6 @@
     "scale": 1.8
   },
   "hint": "Každá hlava z pole kousne. Kolik kol proběhne s jinou mezí? A co hlava kousnuti[3], která neexistuje?",
-  "codex": "arrays"
+  "codex": "arrays",
+  "reflectable": true
 }

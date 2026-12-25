@@ -12,5 +12,6 @@
     "scale": 2.0
   },
   "hint": "Existují dvě funkce uder. Pro 10 se zavolá verze s int. Jaký argument vybere tu druhou?",
-  "codex": "overloading"
+  "codex": "overloading",
+  "reflectable": true
 }

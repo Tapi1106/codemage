@@ -258,12 +258,7 @@ func _game_options() -> void:
 	lang.item_selected.connect(func(i): Settings.language = ["cs", "en"][i]; _apply())
 	_row("ui.language", lang)
 	_difficulty_row()
-	var hack := OptionButton.new()
-	for key in ["ui.hack_time_easy", "ui.hack_time_normal", "ui.hack_time_hard", "ui.hack_time_unlimited"]:
-		hack.add_item(Loc.t(key))
-	hack.selected = {2.0: 0, 1.0: 1, 0.5: 2, 0.0: 3}.get(Settings.hack_time, 1)
-	hack.item_selected.connect(func(i): Settings.hack_time = [2.0, 1.0, 0.5, 0.0][i]; _apply())
-	_row("ui.hack_time", hack, Loc.t("ui.hack_time_help"))
+
 
 
 func _readability_options() -> void:

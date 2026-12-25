@@ -75,6 +75,25 @@ func unlock_element(id: String) -> bool:
 	return true
 
 
+## Kolikátý v pořadí učení element je: Arkána, Oheň a Led 0, pak Blesk 1 až Stín 6.
+func element_rank(index: int) -> int:
+	return maxi(0, index - 2)
+
+
+## Násobek síly kouzel (D-276): pozdější elementy jsou silnější a každý naučený element posílí i ty předchozí.
+func element_power(index: int) -> float:
+	var growth: Dictionary = Balance.elements.growth
+	var learned := 0
+	for id in GameState.known_elements:
+		learned += int(element_rank(element_index(id)) > 0)
+	return (1.0 + element_rank(index) * float(growth.step)) * (1.0 + learned * float(growth.mastery))
+
+
+## „+15 %“ do popisků.
+func element_power_text(index: int) -> String:
+	return "+%d %%" % roundi((element_power(index) - 1.0) * 100.0)
+
+
 ## Dosud neznámé elementy v doporučeném pořadí (podle uzlů Elementální brány).
 func locked_elements() -> Array:
 	var out: Array = []
@@ -170,7 +189,7 @@ func grant_scroll(kind: String) -> String:
 			var id: String = locked[0]
 			unlock_element(id)
 			var name := element_name(element_index(id))
-			return ("Svitek elementu: %s! Teď umíš %s." if cs else "Element scroll: %s! You now know %s.") % [name, element_code(str(element_info(element_index(id)).enum))]
+			return ("Svitek elementu: %s! Teď umíš %s, síla %s. Zesílila i ostatní kouzla." if cs else "Element scroll: %s! You now know %s, power %s. Your other spells grew stronger too.") % [name, element_code(str(element_info(element_index(id)).enum)), element_power_text(element_index(id))]
 	if kind == "wisdom":
 		GameState.bonus_skill_points += 1
 		changed.emit()

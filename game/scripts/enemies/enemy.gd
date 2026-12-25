@@ -509,9 +509,8 @@ func _cast_hackable(from: Vector3, aim: Vector3) -> bool:
 	return true
 
 
-## Hráč střelu hackem zrušil: monstru vybuchne v rukou a na chvíli ho omráčí.
+## Hráč střelu hackem zneškodnil. Omráčí jen odraz (D-276).
 func on_spell_broken(_reason: String) -> void:
-	stun(HACK_STUN)
 	SpellEffects.float_text(get_parent(), global_position + Vector3(0, 1.6, 0), "Hacknuto!" if Loc.language == "cs" else "Hacked!", Color("#96fbff"), 52)
 
 
@@ -662,7 +661,7 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 		return 0
 	last_element = element
 	var from_player: bool = source != null and is_instance_valid(source) and source.is_in_group("player")
-	var mult := element_multiplier(element)
+	var mult := element_multiplier(element) * (Skills.element_power(element) if from_player else 1.0)
 	var notes: Array = []
 	var el: Dictionary = Balance.elements
 	if _ward_left > 0.0:

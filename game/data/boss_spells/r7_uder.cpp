@@ -10,13 +10,13 @@ public:
     int sila() const override { return 20; }
 };
 
-Spell uder(Target& t) {
+Spell uder(Target& t, Target& strazce) {
     Kopi kopi;
     const Utok& u = kopi;   // [EDIT]
     Spell s;
     s.hit = true;
     s.damage = u.sila();
     s.element = Element::Lightning;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

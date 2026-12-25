@@ -10,6 +10,8 @@ import csv
 import json
 import pathlib
 
+from reflect import reflectable
+
 GAME = pathlib.Path(__file__).resolve().parents[2] / "game"
 STRINGS: list[tuple[str, str, str]] = []
 
@@ -843,8 +845,8 @@ def main() -> None:
         region_entries[n] = entries_n
         (GAME / "data" / "dialogs" / f"region{n}.json").write_text(json.dumps(region["dialogs"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         for sid, spell in mod.BOSS_SPELLS.items():
-            (bdir / f"{sid}.cpp").write_text(spell["cpp"], encoding="utf-8", newline="\n")
-            (bdir / f"{sid}.json").write_text(json.dumps(spell["json"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+            (bdir / f"{sid}.cpp").write_text(reflectable(sid, spell["cpp"], "cpp"), encoding="utf-8", newline="\n")
+            (bdir / f"{sid}.json").write_text(json.dumps({**spell["json"], "reflectable": True}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for n, entries_n in region_entries.items():   # až po všech regionech – pozdější questy se připojují k dřívějším záznamům
         (cdir / f"region{n}.json").write_text(json.dumps({"entries": entries_n}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

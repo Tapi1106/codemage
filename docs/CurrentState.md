@@ -1,5 +1,9 @@
 # CurrentState
 
+## Hackování a růst síly (D-274 až D-276)
+
+Hacknout jde kouzlo každého bosse a zhruba každá druhá salva střílejících monster. Hra při tom stojí a upravit jde cokoliv v rámci Hack Points. Učeň vidí, kde upravovat, vyšší obtížnosti ne. Kód s chybou vybuchne hráči v rukou, každý element jinak. Omráčí jen odražené kouzlo. Příručka má kapitolu Hackování. Později naučené elementy jsou silnější a posilují i ostatní, divočina sílí s příběhem a každá oblast má vlastní monstrum.
+
 ## Monstra a divočina (D-270 až D-272)
 
 Ve hře je 30 druhů monster a 162 jejich podob. 22 druhů je nových, brouk, vlk, golem, kostlivec a skřet jsou překreslení a nepodobají se bossům. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), ve městech a vesnicích monstra nejsou a ani tam nevejdou. Truhly jsou pevné předměty.
@@ -358,7 +362,7 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
     paleta dílků podle fáze, přátelské chyby s „Jak opravit“ a Kodexem (`mistakes.json`), zamčený kód s okénky,
     zvýraznění změn, historie pokusů, doplňování s popisem
   - prolog: mapa s Adinou věží, mistryně Ada, kroky 0–12 (`data/tutorial/prologue.json`), pomoc po 90 s,
-    přeskočení testem 3 otázek, cvičný hack se zastaveným časem
+    přeskočení testem 3 otázek, cvičný hack
   - questy `parsons`, `demo`, `modify`, Předpověz s možnostmi; žebřík R1 = 8 nových questů (strážný, učitel, pekař)
   - režimy Učeň / Kouzelník / Arcimág (`difficulty.json`), adaptivní pomoc (3 → nápověda zdarma, 5 → podobný příklad)
   - Strom Znalostí (K, 78 pojmů obou dějství), brána bosse R1, nástěnka ve vesnici (6 šablon výzev)

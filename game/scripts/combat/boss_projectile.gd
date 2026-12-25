@@ -17,6 +17,8 @@ var practice := false
 var _returning := false
 var _missed := false
 var _life := 8.0
+var _harmless := false         ## hacknuté na sílu 0 nebo mimo cíl: doletí, ale nic neudělá
+var _power := 0                ## síla neupraveného kouzla
 var _charge := 0.0
 var _windup := 0.0
 var _charge_ring: MeshInstance3D
@@ -64,6 +66,7 @@ func _ready() -> void:
 		add_child(Fx.glow(element, 2.0, 4.0))
 	add_to_group("hackable")
 	_evaluate()
+	_power = maxi(1, int(spell.get("damage", 0)))
 	if _windup > 0.0:
 		_charge_ring = _make_ring(Color("#ff8b38"))
 		_beam_ring = _make_ring(Color("#ffcf67"))
@@ -173,21 +176,39 @@ func apply_hack(new_code: String) -> Dictionary:
 	code = new_code
 	var r := _evaluate()
 	if not r.ok:
-		if r.error_kind == "compile":
+		if r.error_kind in BACKFIRE:
 			code = old_code
 			_evaluate()
-			return {"outcome": "compile_error", "message": r.message}
+			return _backfire(str(r.message))
 		# běhová chyba (přetečení, dělení nulou…) – kouzlo se rozbije
 		_break(r.message)
 		return {"outcome": "broken", "reason": r.error_kind, "message": r.message}
 	var why := broken_reason(spell)
 	if why != "":
-		_break(why)
+		_defuse(why)
 		return {"outcome": "broken", "reason": why, "message": why}
 	if target_node() == boss:
 		aura.modulate = Color("#7ad3f5")
 		return {"outcome": "reflected", "spell": spell}
 	return {"outcome": "applied", "spell": spell}
+
+
+## Hack, který nejde přeložit nebo nevrátí kouzlo, vybuchne hráči v rukou plnou silou (D-276).
+## Chyba za běhu (přetečení, dělení nulou, nekonečný cyklus) je naopak poctivý způsob, jak kouzlo zničit.
+const BACKFIRE := ["compile", "invalid"]
+
+func _backfire(why: String) -> Dictionary:
+	var hurt := 0
+	if is_instance_valid(player):
+		SpellEffects.explosion(get_parent(), player.global_position + Vector3(0, 0.9, 0), int(spell.get("element", 0)), 1.5)
+		SpellEffects.shake(self, 0.3, 0.35)
+		if player is Player and not practice and not bool(def.meta.get("freeze", false)):
+			hurt = player.take_damage(maxi(1, int(spell.get("damage", 0))), int(spell.get("element", 0)), boss)
+	var cs := Loc.language == "cs"
+	resolved.emit(self, "backfired")
+	queue_free()
+	return {"outcome": "failed", "reason": "backfired", "damage": hurt, "message":
+		("Hackování selhalo! Kouzlo vybuchlo a ubralo ti %d životů. (%s)" if cs else "The hack failed! The spell exploded and took %d health. (%s)") % [hurt, why]}
 
 
 ## Je kouzlo „rozbité“? Vrací důvod nebo "".
@@ -199,12 +220,28 @@ static func broken_reason(s: Dictionary) -> String:
 	return ""
 
 
+## Kód se za běhu zhroutil (přetečení, dělení nulou): kouzlo se rozletí ve vzduchu.
 func _break(reason: String) -> void:
 	if boss and boss.has_method("on_spell_broken"):
 		boss.on_spell_broken(reason)
-	Fx.burst(get_parent(), global_position, 6, 40)
+	SpellEffects.explosion(get_parent(), global_position, int(spell.get("element", 0)))
 	resolved.emit(self, "broken")
 	queue_free()
+
+
+## Kód dává smysl, jen má sílu 0 nebo nemíří do cíle: kouzlo letí dál, ale neublíží.
+func _defuse(reason: String) -> void:
+	_harmless = true
+	if boss and boss.has_method("on_spell_broken"):
+		boss.on_spell_broken(reason)
+	if is_charging():
+		_charge = 0.0
+		_charge_ring.hide()
+		_beam_ring.hide()
+		sprite.scale = Vector3.ONE
+	sprite.modulate = Color(0.75, 0.75, 0.8, 0.55)
+	aura.hide()
+	resolved.emit(self, "broken")
 
 
 func _physics_process(delta: float) -> void:
@@ -280,7 +317,8 @@ func _fly_straight(delta: float, goal: Vector3) -> void:
 		PhysicsRayQueryParameters3D.create(global_position, next, 1))
 	if not collision.is_empty():
 		Fx.burst(get_parent(), collision.position, Fx.vis(int(spell.get("element", 0))), 12)
-		resolved.emit(self, "miss")
+		if not _harmless:
+			resolved.emit(self, "miss")
 		queue_free()
 		return
 	if Geometry3D.get_closest_point_to_segment(goal, global_position, next).distance_to(goal) < 0.55:
@@ -298,11 +336,18 @@ func _jumped_over(node: Node3D) -> bool:
 	SpellEffects.float_text(get_parent(), node.global_position + Vector3(0, 1.6, 0), "Přeskočeno!" if Loc.language == "cs" else "Jumped!", Color("#9ef0ff"))
 	_missed = true
 	remove_from_group("hackable")
-	resolved.emit(self, "jumped")
+	if not _harmless:
+		resolved.emit(self, "jumped")
 	return true
 
 
 func _land(node: Node3D) -> void:
+	if _harmless:
+		if bool(spell.get("hit", true)) and is_instance_valid(node):
+			SpellEffects.float_text(get_parent(), node.global_position + Vector3(0, 1.6, 0), "0", Color("#c2c0d6"))
+		Fx.burst(get_parent(), global_position, 0, 10)
+		queue_free()
+		return
 	if not bool(spell.get("hit", true)):
 		_missed = true
 		remove_from_group("hackable")
@@ -318,7 +363,7 @@ func _land(node: Node3D) -> void:
 	if node == null:
 		queue_free()
 		return
-	Fx.burst(get_parent(), global_position, Fx.vis(element), 30)
+	SpellEffects.explosion(get_parent(), global_position, element)
 	if node == player and node is Player and _windup > 0.0 and node.is_dodging():
 		# D-150: dobře načasovaný úskok – nabitý útok tě mine
 		SpellEffects.float_text(get_parent(), node.global_position + Vector3(0, 2.0, 0), "Úskok!" if Loc.language == "cs" else "Dodged!", Color("#9ef0ff"))
@@ -329,6 +374,7 @@ func _land(node: Node3D) -> void:
 	if node == player and node is Player and node.can_take_damage():
 		dmg = Equipment.filter_boss_spell(node, spell)
 	if node == boss and boss.has_method("on_spell_reflected"):
+		dmg = mini(dmg, _power * 2)      # upravit jde cokoliv, ale zesílit kouzlo na jednu ránu ne
 		outcome = "reflected"
 		if hacked and is_instance_valid(player) and player is Player:
 			Equipment.on_spell_reflected(player)

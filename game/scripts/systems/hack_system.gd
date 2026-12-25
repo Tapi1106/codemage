@@ -1,16 +1,15 @@
 class_name HackSystem
 extends Node
-## Hackování kouzel bossů: zpomalení času, editor s Hack Points a časovým limitem (reálný čas).
+## Hackování kouzel bossů a střel monster (D-276): hra se zastaví a hráč přepíše kód kouzla. Měnit smí cokoliv,
+## jen se musí vejít do Hack Points. Kód, který nejde spustit, kouzlo odpálí hráči v rukou.
 
 signal session_started(projectile: BossProjectile)
 signal session_ended(result: Dictionary)
 
-const SLOW_TIME := 0.05
 const RANGE := 9.0
 
 var player: Node3D
 var editor: HackEditor
-var difficulty_time_scale := 1.0     ## nastavení obtížnosti: násobí časový limit (0 = bez limitu)
 var active: BossProjectile
 
 
@@ -40,19 +39,15 @@ func try_start() -> bool:
 	return true
 
 
-## freeze = čas se zastaví úplně a limit zmizí (prolog, režim Učeň – DESIGN_ONBOARDING §3, §6).
-func start(p: BossProjectile, freeze := false) -> void:
+func start(p: BossProjectile) -> void:
 	active = p
-	var mode := Settings.mode()
-	freeze = freeze or bool(p.def.meta.get("freeze", false)) or bool(mode.get("hack_freeze", false))
-	Engine.time_scale = 0.0 if freeze else SLOW_TIME
-	var limit := 0.0 if freeze else float(p.def.meta.get("time_limit", 20)) * difficulty_time_scale * float(mode.get("hack_time_scale", 1.0))
-	editor.open_session(p.def, p.code, limit)
+	Engine.time_scale = 0.0
+	editor.open_session(p.def, p.code)
 	Audio.play_sfx("hack_open")
 	session_started.emit(p)
 
 
-## Volá editor po potvrzení / vypršení času / vzdání se.
+## Volá editor po potvrzení nebo vzdání se.
 func finish(code: String, reason: String) -> Dictionary:
 	var result := {"reason": reason, "outcome": "original"}
 	var p := active
@@ -63,18 +58,17 @@ func finish(code: String, reason: String) -> Dictionary:
 		return result
 	if reason == "submit":
 		var def := p.def
-		if not def.respects_locks(code):
-			result.outcome = "locked_violation"
-			result.message = "Změnil jsi zamčený řádek – hack se nepovedl."
-		elif def.hack_points_used(code) > Settings.hack_points(int(def.meta.hack_points)):
+		var used := def.hack_points_used(code)
+		var most := Settings.hack_points(int(def.meta.hack_points))
+		if used > most:
 			result.outcome = "too_many_points"
-			result.message = "Moc úprav (%d/%d Hack Points)." % [def.hack_points_used(code), Settings.hack_points(int(def.meta.hack_points))]
+			result.message = ("Moc úprav (%d/%d Hack Points)." if Loc.language == "cs" else "Too many edits (%d/%d Hack Points).") % [used, most]
 		else:
 			result.merge(p.apply_hack(code), true)
 			Audio.play_sfx("hack_ok" if result.outcome in ["applied", "broken", "reflected"] else "error")
 	else:
-		result.message = "Čas vypršel – kouzlo letí v původní podobě." if reason == "timeout" else "Hack zrušen."
-	if result.outcome in ["locked_violation", "too_many_points", "compile_error"] or reason != "submit":
+		result.message = "Hack zrušen." if Loc.language == "cs" else "Hack cancelled."
+	if result.outcome == "too_many_points" or reason != "submit":
 		p.hacked = true
 		p.remove_from_group("hackable")
 	session_ended.emit(result)

@@ -44,11 +44,6 @@ ui.show_fps_help,Zobrazí FPS při hraní.,Shows FPS while you play.
 ui.camera_shake_help,Uber otřesy při zásazích.,Turn down camera shake on impact.
 ui.spell_flashes_help,Uber intenzitu záblesků při kouzlení.,Reduce the intensity of spell flashes.
 ui.difficulty,Obtížnost,Difficulty
-ui.hack_time_help,Mění délku časového limitu při hackování.,Changes how much time you have to hack.
-ui.hack_time_easy,×2 (snadné),×2 (easy)
-ui.hack_time_normal,×1,×1
-ui.hack_time_hard,"×0,5 (těžké)",×0.5 (hard)
-ui.hack_time_unlimited,Bez limitu,No limit
 ui.compiler,Kompilátor C++,C++ compiler
 ui.compiler_auto,Auto,Auto
 ui.music,Hudba,Music
@@ -67,7 +62,6 @@ ui.show_fps,Ukázat FPS,Show FPS
 ui.camera_pitch,Výška pohledu kamery,Camera elevation
 ui.first_person,Pohled z první osoby,First-person view
 ui.first_person_fov,Zorné pole v první osobě,First-person field of view
-ui.hack_time,Čas na hack,Hack time
 ui.grimoire_font_size,Velikost kódu v grimoáru,Grimoire code size
 ui.font_size,Velikost písma editoru,Editor font size
 ui.contrast,Kontrastní téma,High contrast

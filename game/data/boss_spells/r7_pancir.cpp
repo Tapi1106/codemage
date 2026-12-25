@@ -7,12 +7,12 @@ private:
     int platy;
 };
 
-Spell pancir(Target& t) {
+Spell pancir(Target& t, Target& strazce) {
     Pancir p(9);   // [EDIT]
     Spell s;
     s.hit = true;
     s.damage = p.naraz();
     s.element = Element::Earth;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

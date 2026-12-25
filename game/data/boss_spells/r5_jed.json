@@ -12,5 +12,6 @@
     "scale": 1.6
   },
   "hint": "Poškození je délka řetězce krát 5. Jakou délku má prázdný řetězec \"\"?",
-  "codex": "string"
+  "codex": "string",
+  "reflectable": true
 }

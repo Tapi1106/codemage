@@ -85,6 +85,7 @@ func test_region3_full_playthrough() -> void:
 	var rounds := 0
 	while arena.boss.is_alive() and rounds < 24:
 		var id: String = hacks.keys()[rounds % 3]
+		arena.boss._stun = 0.0      # fyzika stojí, omráčení z minula samo nevyprší
 		var p = arena.boss.cast_spell(id)
 		arena.hack_system.start(p)
 		var code: String = arena.hack_editor.code_panel.get_code()
@@ -92,7 +93,15 @@ func test_region3_full_playthrough() -> void:
 		arena.hack_editor.code_panel.set_code(code.replace(hacks[id][0], hacks[id][1]))
 		var r: Dictionary = arena.hack_editor.submit()
 		assert_eq(r.get("outcome", ""), "broken", id + " je rozbité")
+		assert_false(arena.boss.is_stunned(), "zneškodněné kouzlo neomráčí")
 		if arena.boss.is_alive():
+			p = arena.boss.cast_spell(id)
+			arena.hack_system.start(p)
+			arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+			assert_eq(arena.hack_editor.submit().get("outcome", ""), "reflected", id + " jde odrazit")
+			p._land(arena.boss)
+		if arena.boss.is_alive():
+			assert_true(arena.boss.is_stunned(), "odraz omráčí")
 			arena.boss.take_hit(40, 1, arena.player)
 		await wait_seconds(0.2)
 		rounds += 1

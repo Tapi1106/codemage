@@ -40,9 +40,7 @@ static func kill_time(build_code: String, boss_hp := -1) -> float:
 			if hacks >= 1.0:
 				hacks -= 1.0
 				stun = float(cfg.stun_seconds)
-				# Strážce Typů: omráčí ho jen odražené kouzlo, které mu ubere svou sílu (odhad v simulaci)
-				var on_reflect := bool(cfg.type_guardian.get("stun_only_on_reflect", false))
-				hp -= float(sim.get("reflected_damage", 0)) if on_reflect else float(cfg.get("broken_spell_damage", 0))
+				hp -= float(sim.reflected_damage)      # omráčí jen odražené kouzlo, které ubere svou sílu (odhad)
 		if stun > 0.0 and cd <= 0.0 and mana >= cost:
 			mana -= cost
 			cd = cooldown

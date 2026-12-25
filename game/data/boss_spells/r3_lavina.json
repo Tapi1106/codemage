@@ -12,5 +12,6 @@
     "scale": 2.0
   },
   "hint": "Každé kolo cyklu přidá 6 poškození. Kolik kol proběhne? Co když podmínka neplatí hned na začátku?",
-  "codex": "loops"
+  "codex": "loops",
+  "reflectable": true
 }

@@ -1699,3 +1699,23 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Nabídka se mění po 20 minutách hraní a počítá se ze jména obchodníka, oblasti a času, do uložené hry jde jen to, co si hráč vzal. Nic se nedá koupit a jinde prodat dráž, hlídá to test.
 - Lektvary jsou nové: klávesy H a G, nejvýš pět od každého a 8 sekund mezi nimi, aby nenahradily obranu u bossů.
 - Lidé ve městech jsou jen kolem hráče (nejvýš 10, 18 nebo 26 podle kvality grafiky), nemají kolizi a nic neukládají.
+
+## D-274 – Monstra oblastí a síla podle příběhu
+
+- Každá ze 17 oblastí má vlastní monstrum (`tools/art/natives.py`, 8 snímků na pohyb, úder i smrt). Kolem oblasti tvoří asi 42 % smeček, zbytek zůstává společný podle krajiny.
+- Divočina sílí s pořadím nejbližší oblasti v příběhu: životy o 6 %, poškození o 3 % a zkušenosti o 8 % za oblast. Úder je vidět dopředu, snímek dopadu odpovídá konci nápřahu.
+
+## D-275 – Střely monster jdou hacknout
+
+- Každá druhá salva střelce letí jako hackovatelné kouzlo (`game/data/monster_spells.json`, šest kouzel v sedmi jazycích). Těžší kód přichází až s pozdější oblastí. Naráz jsou ve vzduchu nejvýš dvě.
+- Drak střílí tři střely, hackovat jde jedna. Výška letu se počítá od země pod hráčem, protože krajina není rovná jako aréna.
+
+## D-276 – Nová pravidla hackování
+
+- Hra při hacku úplně stojí a časový limit zmizel, u bossů i u monster. Měnit jde cokoliv, omezují to jen Hack Points (počítají se slova, ne řádky).
+- Učeň vidí zvýrazněné řádky [EDIT] a nápovědu. Kouzelník a Arcimág nevidí nic a místo si najdou sami.
+- Kód, který nejde přeložit nebo nevrátí kouzlo, vybuchne hráči v rukou silou původního kouzla. Kód, který dává smysl, letí dál i se silou 0, jen neublíží. Pád za běhu (dělení nulou, přetečení, nekonečný cyklus) kouzlo zničí ve vzduchu, protože přesně tohle učí nápovědy bossů.
+- Omráčí jen odraz, a to každého bosse i monstrum. Kouzlům oblastí 2 až 9 proto `tools/data/reflect.py` doplňuje sesílatele a řádek s cílem ve všech jazycích. Odražená síla je nejvýš dvojnásobek původní.
+- Každý element má vlastní výbuch (`tools/art/explosions.py`), jeden sprite bez částic.
+- Elementy sílí v pořadí učení (5 % za stupeň) a každý naučený přidá 3 % všem kouzlům (`balance/elements.json`, `growth`).
+- Hackovací úkoly od postav si nechávají zamčené řádky, protože hodnotí konkrétní dovednost.

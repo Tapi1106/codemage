@@ -238,8 +238,8 @@ def _guide(lang):
         "Kodex v deníku vysvětluje pojmy C# na ukázkách. Strom Znalostí sleduje, které už máš procvičené.",
         "The journal's Codex explains C# concepts with examples. The Tree of Knowledge tracks those you have practised.")
     section("Settings and accessibility",
-        "V nastavení změň obtížnost, hlasitost, grafiku, kameru, jazyk a čas na hack. Velikost písma editoru a dialogů jde nastavit zvlášť. Zkus také čitelné písmo nebo kontrastní téma.",
-        "In Settings you can change difficulty, volume, graphics, camera, language and time for hacks. Set font sizes for code and dialogue separately. You can also try the readable font or the high-contrast theme.")
+        "V nastavení změň obtížnost, hlasitost, grafiku, kameru a jazyk. Velikost písma editoru a dialogů jde nastavit zvlášť. Zkus také čitelné písmo nebo kontrastní téma.",
+        "In Settings you can change difficulty, volume, graphics, camera and language. Set font sizes for code and dialogue separately. You can also try the readable font or the high-contrast theme.")
     section("Codex and Tree of Knowledge",
         "Kodex ukazuje C# na příkladech. Ve Stromu Znalostí (K) jsou neznámé pojmy šedé, seznámené jantarové a zvládnuté zelené. U tématu vidíš, na co navazuje.",
         "The Codex shows C# through examples. In the Tree of Knowledge (K), unknown concepts are grey, familiar ones amber and mastered ones green. Select a concept to see what it builds on.")
@@ -342,8 +342,8 @@ def _guide(lang):
         """))
     section("Action costs", "Střela stojí dvě many plus svou sílu, léčení polovinu vyléčeného a štít polovinu své síly. Úskok stojí pět many, přivolání pomocníka deset. Přičti jednu manu za každých započatých sto kroků. Wait prodlouží dobu obnovení.",
         "A shot costs two mana plus its power, healing half the amount healed and shielding half its strength. A dash costs five mana and summoning ten. Add one mana per started block of a hundred steps. Wait lengthens the cooldown.")
-    section("Boss encounters", "Stiskem F můžeš u bosse upravit řádky s [EDIT]. U Strážce Typů změníš cíl na strazce. Odraz ho omráčí na 3,5 sekundy. Dvojitý náboj se odrazí jen při poškození nejvýš 40.",
-        "Press F at a boss to edit lines marked [EDIT]. Against the Type Guardian, change the target to strazce. Reflection stuns him for 3.5 seconds. The Twin Charge reflects only at 40 damage or less.")
+    section("Boss encounters", "Stiskem F zastavíš hru a upravíš zachycené kouzlo, kdekoliv chceš. Kód s chybou ti vybuchne v rukou. U Strážce Typů změníš cíl na strazce. Odraz ho omráčí na 3,5 sekundy. Dvojitý náboj se odrazí jen při poškození nejvýš 40.",
+        "Press F to stop the game and edit a caught spell anywhere you like. Broken code explodes in your hands. Against the Type Guardian, change the target to strazce. Reflection stuns him for 3.5 seconds. The Twin Charge reflects only at 40 damage or less.")
     section("Unsaved spells and export", "Grimoár si pamatuje rozepsaný kód pro každý slot. Ctrl+S uloží kouzlo do slotu. Vrácení změn obnoví poslední uloženou verzi.",
         "The grimoire keeps drafts for each slot. Ctrl+S stores the spell in its slot. Reverting restores the last saved version.")
     section("Lightning", "Blesk přeskočí mezi blízkými nepřáteli. Každý další zásah je slabší.",

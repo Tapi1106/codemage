@@ -1,5 +1,5 @@
 // Lavinový Golem – Otřesy
-Spell otresy(Target& t) {
+Spell otresy(Target& t, Target& strazce) {
     Spell s;
     s.hit = true;
     s.damage = 0;
@@ -9,6 +9,6 @@ Spell otresy(Target& t) {
         }
     }
     s.element = Element::Lightning;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

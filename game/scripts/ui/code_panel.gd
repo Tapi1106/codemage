@@ -31,7 +31,8 @@ var language := "cs"
 var statement_limit := -1          ## -1 = bez limitu
 var entry_function := ""           ## kontrola existence funkce (např. "cast")
 var last_result: Dictionary = {}
-var locked_lines: Array = []       ## pro hackování: řádky, které nejde upravit
+var locked_lines: Array = []       ## řádky, které nejde upravit (hack úkoly)
+var guide_lines: Array = []        ## hackování pro začátečníky: řádky, které stojí za úpravu (upravit jde i zbytek)
 ## Panel proměnných: Callable(runtime: CppLiteRuntime, statements: bool) -> Dictionary.
 var trace_provider: Callable
 var original_code := ""            ## zvýraznění změn (oprava cizího kódu, hack)
@@ -545,6 +546,8 @@ func _mark_lines() -> void:
 		var c := Color(0, 0, 0, 0)
 		if i in locked_lines:
 			c = Color(0.35, 0.34, 0.47, 0.25)
+		if i in guide_lines:
+			c = Color(0.95, 0.75, 0.2, 0.24)
 		if i in changed:
 			c = Color(0.3, 0.7, 0.35, 0.2)
 		editor.set_line_background_color(i, c)

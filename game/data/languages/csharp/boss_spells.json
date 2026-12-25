@@ -41,7 +41,7 @@
  },
  "r2_kousnuti": {
   "entry": "Kousnuti",
-  "source": "Spell Kousnuti(Target cil) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    bool zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    return new Spell { Hit = zasah, Damage = 20, Element = Element.Earth, Target = cil };\n}\n",
+  "source": "Spell Kousnuti(Target cil, Target strazce) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    bool zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = zasah, Damage = 20, Element = Element.Earth, Target = smer };\n}\n",
   "hint": {
    "cs": "U || k zásahu stačí jedna splněná podmínka.",
    "en": "With || one true condition is enough to hit."
@@ -49,7 +49,7 @@
  },
  "r2_obe_hlavy": {
   "entry": "Skok",
-  "source": "Spell Skok(Target cil) {\n    bool stit = false;\n    bool blizko = true;\n    bool zasah = !(stit && blizko); // [EDIT]\n    return new Spell { Hit = zasah, Damage = 25, Element = Element.Lightning, Target = cil };\n}\n",
+  "source": "Spell Skok(Target cil, Target strazce) {\n    bool stit = false;\n    bool blizko = true;\n    bool zasah = !(stit && blizko); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = zasah, Damage = 25, Element = Element.Lightning, Target = smer };\n}\n",
   "hint": {
    "cs": "Vykřičník obrací výsledek podmínky.",
    "en": "The exclamation mark reverses the condition."
@@ -57,7 +57,7 @@
  },
  "r2_vyti": {
   "entry": "Vyti",
-  "source": "Spell Vyti(Target cil) {\n    int mesic = 2;\n    int sila = mesic switch {\n        0 => 5,\n        1 => 10,\n        2 => 35, // [EDIT]\n        _ => 5\n    };\n    return new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = cil };\n}\n",
+  "source": "Spell Vyti(Target cil, Target strazce) {\n    int mesic = 2;\n    int sila = mesic switch {\n        0 => 5,\n        1 => 10,\n        2 => 35, // [EDIT]\n        _ => 5\n    };\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = smer };\n}\n",
   "hint": {
    "cs": "Kterou větev vybere měsíc s hodnotou 2?",
    "en": "Which arm does a moon value of 2 select?"
@@ -65,7 +65,7 @@
  },
  "r3_lavina": {
   "entry": "Lavina",
-  "source": "Spell Lavina(Target cil) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT]\n        sila += 6;\n    }\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = cil };\n}\n",
+  "source": "Spell Lavina(Target cil, Target strazce) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT]\n        sila += 6;\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n}\n",
   "hint": {
    "cs": "Změň počet průchodů. Počítadlo začíná na nule.",
    "en": "Change the number of passes. The counter starts at zero."
@@ -73,7 +73,7 @@
  },
  "r3_otresy": {
   "entry": "Otresy",
-  "source": "Spell Otresy(Target cil) {\n    int sila = 0;\n    for (int radek = 0; radek < 3; radek++) {\n        for (int krok = 0; krok < 3; krok++) { // [EDIT]\n            sila += 3;\n        }\n    }\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = cil };\n}\n",
+  "source": "Spell Otresy(Target cil, Target strazce) {\n    int sila = 0;\n    for (int radek = 0; radek < 3; radek++) {\n        for (int krok = 0; krok < 3; krok++) { // [EDIT]\n            sila += 3;\n        }\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n}\n",
   "hint": {
    "cs": "Vnitřní cyklus běží znovu pro každý řádek.",
    "en": "The inner loop runs again for each row."
@@ -81,7 +81,7 @@
  },
  "r3_valouny": {
   "entry": "Valouny",
-  "source": "Spell Valouny(Target cil) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = cil };\n}\n",
+  "source": "Spell Valouny(Target cil, Target strazce) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n}\n",
   "hint": {
    "cs": "Větší pokles výšky znamená méně průchodů cyklem.",
    "en": "A bigger drop in height means fewer loop passes."
@@ -89,7 +89,7 @@
  },
  "r4_katalog": {
   "entry": "Katalog",
-  "source": "Spell Katalog(Target cil) {\n    int sila = Svazky(6); // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Arcane, Target = cil };\n}\n\nint Svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + Svazky(police - 1);\n}\n",
+  "source": "Spell Katalog(Target cil, Target strazce) {\n    int sila = Svazky(6); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Arcane, Target = smer };\n}\n\nint Svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + Svazky(police - 1);\n}\n",
   "hint": {
    "cs": "Katalog přičítá čtyři za každou polici.",
    "en": "The catalogue adds four per shelf."
@@ -97,7 +97,7 @@
  },
  "r4_odkaz": {
   "entry": "Odkaz",
-  "source": "Spell Odkaz(Target cil) {\n    int sila = 24;\n    Oslab(sila); // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = cil };\n}\n\nvoid Oslab(int sila) { // [EDIT]\n    sila = 0;\n}\n",
+  "source": "Spell Odkaz(Target cil, Target strazce) {\n    int sila = 24;\n    Oslab(sila); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n\nvoid Oslab(int sila) { // [EDIT]\n    sila = 0;\n}\n",
   "hint": {
    "cs": "Oslab teď mění kopii. Uprav volání i parametr na předání přes ref.",
    "en": "Oslab currently changes a copy. Use ref on both the call and the parameter."
@@ -105,7 +105,7 @@
  },
  "r4_pretizeni": {
   "entry": "Pretizeni",
-  "source": "Spell Pretizeni(Target cil) {\n    int sila = Uder(10); // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = cil };\n}\n\nint Uder(int sila) { return sila * 3; }\nint Uder(double sila) { return 0; }\n",
+  "source": "Spell Pretizeni(Target cil, Target strazce) {\n    int sila = Uder(10); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n}\n\nint Uder(int sila) { return sila * 3; }\nint Uder(double sila) { return 0; }\n",
   "hint": {
    "cs": "Desetinný argument vybere druhou verzi Uder.",
    "en": "A fractional argument selects the second Uder overload."
@@ -113,7 +113,7 @@
  },
  "r5_hlavy": {
   "entry": "Hlavy",
-  "source": "Spell Hlavy(Target cil) {\n    int[] kousnuti = {6, 8, 10}; // [EDIT]\n    int sila = 0;\n    foreach (int rana in kousnuti) sila += rana;\n    return new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = cil };\n}\n",
+  "source": "Spell Hlavy(Target cil, Target strazce) {\n    int[] kousnuti = {6, 8, 10}; // [EDIT]\n    int sila = 0;\n    foreach (int rana in kousnuti) sila += rana;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = smer };\n}\n",
   "hint": {
    "cs": "Foreach sečte všechny rány z pole.",
    "en": "Foreach adds every strike in the array."
@@ -121,7 +121,7 @@
  },
  "r5_jed": {
   "entry": "Jed",
-  "source": "Spell Jed(Target cil) {\n    string dech = \"sssss\"; // [EDIT]\n    return new Spell { Hit = true, Damage = dech.Length * 5, Element = Element.Earth, Target = cil };\n}\n",
+  "source": "Spell Jed(Target cil, Target strazce) {\n    string dech = \"sssss\"; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = dech.Length * 5, Element = Element.Earth, Target = smer };\n}\n",
   "hint": {
    "cs": "Sílu určuje délka textu.",
    "en": "The length of the string sets the strength."
@@ -129,7 +129,7 @@
  },
  "r5_utoky": {
   "entry": "Utoky",
-  "source": "Spell Utoky(Target cil) {\n    var udery = new List<int>();\n    udery.Add(7); // [EDIT]\n    udery.Add(9); // [EDIT]\n    return new Spell { Hit = true, Damage = udery[0] + udery[1], Element = Element.Lightning, Target = cil };\n}\n",
+  "source": "Spell Utoky(Target cil, Target strazce) {\n    var udery = new List<int>();\n    udery.Add(7); // [EDIT]\n    udery.Add(9); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = udery[0] + udery[1], Element = Element.Lightning, Target = smer };\n}\n",
   "hint": {
    "cs": "Zachovej dvě položky a uprav jejich sílu.",
    "en": "Keep both entries and change their strengths."
@@ -137,7 +137,7 @@
  },
  "r6_halda": {
   "entry": "Halda",
-  "source": "Spell Halda(Target cil) {\n    int[] rany = {5, 7, 9};\n    int[] kopie = rany;\n    kopie[1] = 7; // [EDIT]\n    int sila = 0;\n    foreach (int rana in rany) sila += rana;\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = cil };\n}\n",
+  "source": "Spell Halda(Target cil, Target strazce) {\n    int[] rany = {5, 7, 9};\n    int[] kopie = rany;\n    kopie[1] = 7; // [EDIT]\n    int sila = 0;\n    foreach (int rana in rany) sila += rana;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n",
   "hint": {
    "cs": "Obě proměnné ukazují na stejné pole. Druhá položka se změní i v rany.",
    "en": "Both variables refer to the same array. The second entry changes through either name."
@@ -145,7 +145,7 @@
  },
  "r6_presun": {
   "entry": "Presun",
-  "source": "Spell Presun(Target cil) {\n    int? uder = 25; // [EDIT]\n    int zbytek = 0;\n    return new Spell { Hit = true, Damage = uder ?? zbytek, Element = Element.Lightning, Target = cil };\n}\n",
+  "source": "Spell Presun(Target cil, Target strazce) {\n    int? uder = 25; // [EDIT]\n    int zbytek = 0;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = uder ?? zbytek, Element = Element.Lightning, Target = smer };\n}\n",
   "hint": {
    "cs": "Při null použije ?? hodnotu napravo.",
    "en": "For null, ?? uses the value on its right."
@@ -153,7 +153,7 @@
  },
  "r6_stin": {
   "entry": "Stin",
-  "source": "Spell Stin(Target cil) {\n    int[] rany = {18};\n    int[] ozvena = rany;\n    ozvena[0] = 18; // [EDIT]\n    return new Spell { Hit = true, Damage = rany[0], Element = Element.Arcane, Target = cil };\n}\n",
+  "source": "Spell Stin(Target cil, Target strazce) {\n    int[] rany = {18};\n    int[] ozvena = rany;\n    ozvena[0] = 18; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = rany[0], Element = Element.Arcane, Target = smer };\n}\n",
   "hint": {
    "cs": "Změna přes ozvena se projeví i přes rany.",
    "en": "Changing the array through ozvena is visible through rany too."
@@ -161,7 +161,7 @@
  },
  "r7_dedictvi": {
   "entry": "Dedictvi",
-  "source": "Spell Dedictvi(Target cil) {\n    Predek rytir = new Dedic();\n    return new Spell { Hit = true, Damage = rytir.Rana(), Element = Element.Fire, Target = cil };\n}\n\nclass Predek {\n    protected int Odkaz() { return 6; }\n    public virtual int Rana() { return Odkaz(); }\n}\nclass Dedic : Predek {\n    public override int Rana() {\n        return Odkaz() * 3; // [EDIT]\n    }\n}\n",
+  "source": "Spell Dedictvi(Target cil, Target strazce) {\n    Predek rytir = new Dedic();\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = rytir.Rana(), Element = Element.Fire, Target = smer };\n}\n\nclass Predek {\n    protected int Odkaz() { return 6; }\n    public virtual int Rana() { return Odkaz(); }\n}\nclass Dedic : Predek {\n    public override int Rana() {\n        return Odkaz() * 3; // [EDIT]\n    }\n}\n",
   "hint": {
    "cs": "Potomek počítá sílu ze základní hodnoty předka.",
    "en": "The derived class computes its strength from the base value."
@@ -169,7 +169,7 @@
  },
  "r7_pancir": {
   "entry": "Naraz",
-  "source": "Spell Naraz(Target cil) {\n    var pancir = new Pancir(9); // [EDIT]\n    return new Spell { Hit = true, Damage = pancir.Sila, Element = Element.Earth, Target = cil };\n}\n\nclass Pancir {\n    private int platy;\n    public Pancir(int pocet) { platy = pocet; }\n    public int Sila => platy * 2;\n}\n",
+  "source": "Spell Naraz(Target cil, Target strazce) {\n    var pancir = new Pancir(9); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = pancir.Sila, Element = Element.Earth, Target = smer };\n}\n\nclass Pancir {\n    private int platy;\n    public Pancir(int pocet) { platy = pocet; }\n    public int Sila => platy * 2;\n}\n",
   "hint": {
    "cs": "Počet plátů určuje sílu nárazu.",
    "en": "The number of plates determines the strength of the impact."
@@ -177,7 +177,7 @@
  },
  "r7_uder": {
   "entry": "Uder",
-  "source": "Spell Uder(Target cil) {\n    Utok zbran = new Kopi(); // [EDIT]\n    return new Spell { Hit = true, Damage = zbran.Sila(), Element = Element.Lightning, Target = cil };\n}\n\nclass Utok {\n    public virtual int Sila() { return 0; }\n}\nclass Kopi : Utok {\n    public override int Sila() { return 20; }\n}\n",
+  "source": "Spell Uder(Target cil, Target strazce) {\n    Utok zbran = new Kopi(); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = zbran.Sila(), Element = Element.Lightning, Target = smer };\n}\n\nclass Utok {\n    public virtual int Sila() { return 0; }\n}\nclass Kopi : Utok {\n    public override int Sila() { return 20; }\n}\n",
   "hint": {
    "cs": "Základní Utok má nulovou sílu. Kopí metodu přepisuje.",
    "en": "The base Utok has zero strength. The spear overrides the method."
@@ -185,7 +185,7 @@
  },
  "r8_lambda": {
   "entry": "Lambda",
-  "source": "Spell Lambda(Target cil) {\n    int nasobek = 4;\n    Func<int, int> uder = x => x * nasobek;\n    nasobek = 5; // [EDIT]\n    return new Spell { Hit = true, Damage = uder(4), Element = Element.Lightning, Target = cil };\n}\n",
+  "source": "Spell Lambda(Target cil, Target strazce) {\n    int nasobek = 4;\n    Func<int, int> uder = x => x * nasobek;\n    nasobek = 5; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = uder(4), Element = Element.Lightning, Target = smer };\n}\n",
   "hint": {
    "cs": "Lambda čte proměnnou nasobek až ve chvíli, kdy ji zavoláš.",
    "en": "The lambda reads the variable nasobek only when you call it."
@@ -193,7 +193,7 @@
  },
  "r8_mapa": {
   "entry": "Mapa",
-  "source": "Spell Mapa(Target cil) {\n    int[] runy = {12, 9};\n    int sila = runy.Where(x => x > 0).Sum(); // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = cil };\n}\n",
+  "source": "Spell Mapa(Target cil, Target strazce) {\n    int[] runy = {12, 9};\n    int sila = runy.Where(x => x > 0).Sum(); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n",
   "hint": {
    "cs": "Podmínka ve Where vybírá runy, které se sečtou.",
    "en": "The condition in Where selects the runes to sum."
@@ -201,7 +201,7 @@
  },
  "r8_sablona": {
   "entry": "Sablona",
-  "source": "Spell Sablona(Target cil) {\n    double sila = Predano(19.0); // [EDIT]\n    return new Spell { Hit = true, Damage = (int)sila, Element = Element.Arcane, Target = cil };\n}\n\nT Predano<T>(T sila) { return sila; }\n",
+  "source": "Spell Sablona(Target cil, Target strazce) {\n    double sila = Predano(19.0); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = (int)sila, Element = Element.Arcane, Target = smer };\n}\n\nT Predano<T>(T sila) { return sila; }\n",
   "hint": {
    "cs": "Generická metoda vrátí zadanou hodnotu beze změny.",
    "en": "The generic method returns its argument unchanged."
@@ -209,7 +209,7 @@
  },
  "r9_nahoda": {
   "entry": "Nahoda",
-  "source": "Spell Nahoda(Target cil) {\n    int sila = 14; // [EDIT]\n    return new Spell { Hit = true, Damage = sila * 2, Element = Element.Arcane, Target = cil };\n}\n",
+  "source": "Spell Nahoda(Target cil, Target strazce) {\n    int sila = 14; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila * 2, Element = Element.Arcane, Target = smer };\n}\n",
   "hint": {
    "cs": "Výsledek je dvojnásobek nastavené síly.",
    "en": "The result is twice the assigned strength."
@@ -217,7 +217,7 @@
  },
  "r9_preteceni": {
   "entry": "Preteceni",
-  "source": "Spell Preteceni(Target cil) {\n    int[] rany = {5, 6, 7};\n    int sila = 0;\n    try {\n        sila = rany[2] * 3; // [EDIT]\n    } catch (IndexOutOfRangeException) {\n        sila = 0;\n    }\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = cil };\n}\n",
+  "source": "Spell Preteceni(Target cil, Target strazce) {\n    int[] rany = {5, 6, 7};\n    int sila = 0;\n    try {\n        sila = rany[2] * 3; // [EDIT]\n    } catch (IndexOutOfRangeException) {\n        sila = 0;\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n}\n",
   "hint": {
    "cs": "Při přístupu mimo pole převezme řízení catch.",
    "en": "The catch block takes over if the index is outside the array."
@@ -225,7 +225,7 @@
  },
  "r9_vyjimka": {
   "entry": "Vyjimka",
-  "source": "Spell Vyjimka(Target cil) {\n    int sila = 0;\n    try {\n        sila = Utok(9); // [EDIT]\n    } catch (ArgumentOutOfRangeException) {\n        sila = 0;\n    }\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = cil };\n}\n\nint Utok(int x) {\n    if (x > 10) throw new ArgumentOutOfRangeException(\"x\");\n    return x * 3;\n}\n",
+  "source": "Spell Vyjimka(Target cil, Target strazce) {\n    int sila = 0;\n    try {\n        sila = Utok(9); // [EDIT]\n    } catch (ArgumentOutOfRangeException) {\n        sila = 0;\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n\nint Utok(int x) {\n    if (x > 10) throw new ArgumentOutOfRangeException(\"x\");\n    return x * 3;\n}\n",
   "hint": {
    "cs": "Pro argument nad deset metoda vyhodí výjimku.",
    "en": "An argument above ten makes the method throw."

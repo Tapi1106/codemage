@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from reflect import reflectable
+
 OUT = Path(__file__).resolve().parents[2] / "game/data/boss_spells"
 SPELLS = {
     "p_ada_cvicne": ("cvicne(t)", [
@@ -72,8 +74,8 @@ HELPERS = {
 
 def main():
     variants = {key: {"entry": signature.split("(")[0],
-                      "source": (f"def {signature}:\n" + "".join(f"    {line}\n" for line in body)
-                                 + ("\n" + HELPERS[key] if key in HELPERS else "")),
+                      "source": reflectable(key, f"def {signature}:\n" + "".join(f"    {line}\n" for line in body)
+                                       + ("\n" + HELPERS[key] if key in HELPERS else ""), "python"),
                       "hint": {"cs": cs, "en": en}}
                 for key, (signature, body, cs, en) in SPELLS.items()}
     (OUT / "python.json").write_text(json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

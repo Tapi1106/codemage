@@ -12,5 +12,6 @@
     "scale": 1.9
   },
   "hint": "Za úplňku (case 2) chybí break, takže se přičte i default. Co když v case 2 nastavíš poškození tak, aby ani +5 nestačilo?",
-  "codex": "switch"
+  "codex": "switch",
+  "reflectable": true
 }

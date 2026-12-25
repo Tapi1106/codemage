@@ -73,10 +73,10 @@ func test_helmet_hook_filters_boss_spell_with_tier_cap() -> void:
 	Equipment.unequip("helmet")
 
 
-func test_hack_slows_time_and_restores_it() -> void:
+func test_hack_stops_the_game_and_restores_it() -> void:
 	var p := _cast("r1_tlak")
 	game.hack_system.start(p)
-	assert_almost_eq(Engine.time_scale, 0.05, 0.001)
+	assert_eq(Engine.time_scale, 0.0)
 	game.hack_editor.submit()
 	assert_almost_eq(Engine.time_scale, 1.0, 0.001)
 
@@ -155,10 +155,58 @@ func test_stunned_boss_takes_player_damage_then_recovers() -> void:
 	assert_eq(boss.take_hit(20, 1, player), 4, "po omráčení se obnoví štít")
 
 
-func test_editing_locked_line_is_rejected() -> void:
+func test_any_line_can_be_edited() -> void:
 	var p := _cast("r1_tlak")
 	var r := _hack(p, "s.element = Element::Earth;", "s.element = Element::Ice;")
-	assert_eq(r.outcome, "locked_violation", "element je zamčený řádek")
+	assert_eq(r.outcome, "applied", "element není v nápovědě, ale upravit jde")
+	assert_eq(int(p.spell.element), BossSpellDef.ELEMENTS.find("Ice"))
+
+
+func test_broken_code_explodes_and_hurts_the_player() -> void:
+	var p := _cast("r1_tlak")
+	var power := int(p.spell.damage)
+	var r := _hack(p, "int stit = 3;", "int stit = ;")
+	assert_eq(r.outcome, "failed")
+	assert_string_contains(str(r.message), "Hackování selhalo")
+	assert_gt(int(r.damage), 0)
+	assert_lte(int(r.damage), power, "bere jen sílu původního kouzla")
+	assert_eq(player.hp, player.max_hp - int(r.damage))
+	assert_eq(Engine.time_scale, 1.0)
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(p), "kouzlo je pryč")
+
+
+func test_practice_spell_explodes_without_damage() -> void:
+	var p := _cast("r1_tlak")
+	p.practice = true
+	assert_eq(_hack(p, "int stit = 3;", "int stit = ;").outcome, "failed")
+	assert_eq(player.hp, player.max_hp)
+
+
+func test_only_the_beginner_is_shown_where_to_edit() -> void:
+	var before: String = Settings.difficulty
+	for id in ["ucen", "kouzelnik", "arcimag"]:
+		Settings.difficulty = id
+		var p := _cast("r1_tlak")
+		game.hack_system.start(p)
+		var panel: CodePanel = game.hack_editor.code_panel
+		assert_eq(panel.get_code().contains("[EDIT]"), id == "ucen", id)
+		assert_eq(panel.guide_lines.is_empty(), id != "ucen", id)
+		assert_eq(p.def.hack_points_used(panel.get_code()), 0, "schované značky nestojí body")
+		assert_true(p.def.evaluate(panel.get_code(), 1, func(_f, _a): return null).ok)
+		game.hack_editor._end("abort")
+		p.queue_free()
+	Settings.difficulty = before
+
+
+func test_reflected_spell_cannot_be_blown_up_beyond_twice_its_power() -> void:
+	var p := _cast("r1_tlak")
+	game.hack_system.start(p)
+	var code: String = game.hack_editor.code_panel.get_code()
+	game.hack_editor.code_panel.set_code(code.replace("s.target = t;", "s.target = strazce;").replace("int stit = 3;", "int stit = 1;"))
+	assert_eq(game.hack_editor.submit().outcome, "reflected")
+	await _await_resolved(p)
+	assert_eq(boss.hp, boss.max_hp - 66, "33 × 2, ne celých 100")
 
 
 func test_too_many_hack_points_is_rejected() -> void:
@@ -168,16 +216,8 @@ func test_too_many_hack_points_is_rejected() -> void:
 	code = code.replace("int stit = 3;", "double stit = 3.5 * 2;").replace("s.damage = 100 / stit;", "s.damage = (100 - 99) / stit;")
 	game.hack_editor.code_panel.set_code(code)
 	assert_eq(game.hack_editor.submit().outcome, "too_many_points")
-
-
-func test_timeout_keeps_original_spell() -> void:
-	game.hack_system.difficulty_time_scale = 0.01   # 0,2 s
-	var p := _cast("r1_tlak")
-	game.hack_system.start(p)
-	await wait_seconds(0.4, "reálný čas")
-	await wait_process_frames(2)
-	assert_false(game.hack_editor.is_open())
-	assert_almost_eq(Engine.time_scale, 1.0, 0.001)
+	assert_true(game.hack_editor.is_open(), "okno zůstane otevřené, ať jde úprava zkrátit")
+	game.hack_editor._end("abort")
 
 
 func test_boss_defeated_by_reflecting_spells_and_hitting_while_stunned() -> void:
@@ -385,3 +425,72 @@ func test_projectile_hack_highlight_matches_the_interaction_range() -> void:
 	shot._refresh_combat_signs()
 	assert_false(shot.aura.visible)
 	assert_null(game.hack_system.nearest_hackable())
+
+
+func test_every_boss_spell_can_be_reflected_in_every_language() -> void:
+	var before: String = GameState.coding_language
+	var none := func(_f, _a): return null
+	for language in ["cpp", "python", "c", "csharp", "java", "javascript", "sql"]:
+		GameState.coding_language = language
+		for file in DirAccess.get_files_at("res://data/boss_spells"):
+			if not file.ends_with(".json") or not file.begins_with("r"):
+				continue
+			var d := BossSpellDef.load_def(file.get_basename())
+			var name := "%s %s" % [language, d.id]
+			var plain := d.evaluate(d.source, 1, none, 2)
+			assert_true(plain.ok, "%s: %s" % [name, plain.get("message", "")])
+			assert_eq(int(plain.get("spell", {}).get("target", 0)), 1, name)
+			if d.id == "r1_naboj":
+				continue      # přetížený náboj potřebuje dvě úpravy
+			var lines := d.source.split("\n")
+			for i in d.editable_lines:
+				var own: String = lines[i]
+				if language == "sql":
+					lines[i] = own.replace("'player'", "'guardian'")
+				else:
+					lines[i] = RegEx.create_from_string("(target\\s*[=:]|cil =|smer =)\\s*(t|cil)\\b").sub(own, "$1 strazce")
+			var hacked := "\n".join(lines)
+			var back := d.evaluate(hacked, 1, none, 2)
+			assert_eq(int(back.get("spell", {}).get("target", 0)), 2, "%s: odraz %s" % [name, back.get("message", "")])
+			assert_lte(d.hack_points_used(hacked), 1, name + ": odraz stojí jeden bod")
+	GameState.coding_language = before
+
+
+func test_spell_without_power_still_flies_but_does_nothing() -> void:
+	var p := _cast("r1_tlak")
+	assert_eq(_hack(p, "int stit = 3;", "int stit = 200;").outcome, "broken")
+	await wait_physics_frames(3)
+	assert_true(is_instance_valid(p), "kouzlo letí dál")
+	await _await_resolved(p)
+	for i in 200:
+		if not is_instance_valid(p):
+			break
+		await wait_physics_frames(1)
+	assert_false(is_instance_valid(p), "doletělo")
+	assert_eq(player.hp, player.max_hp)
+	assert_false(boss.is_stunned())
+
+
+func test_explosion_looks_different_for_every_element() -> void:
+	var seen := {}
+	for element in 9:
+		var e := SpellEffects.explosion(game.root3d, Vector3.ZERO, element)
+		seen[e.sprite_frames.get_frame_texture("default", 0).atlas.resource_path] = true
+		assert_eq(e.sprite_frames.get_frame_count("default"), 12)
+	assert_eq(seen.size(), 9)
+
+
+func test_elements_learned_later_are_stronger_and_lift_the_others() -> void:
+	var before: Array = GameState.known_elements.duplicate()
+	GameState.known_elements = ["fire", "ice"]
+	assert_eq(Skills.element_power(1), 1.0)
+	var last := 1.0
+	for id in ["lightning", "earth", "poison", "wind", "light", "shadow"]:
+		var fire := Skills.element_power(1)
+		GameState.known_elements.append(id)
+		assert_gt(Skills.element_power(1), fire, "nový element zesílí i oheň")
+		var power := Skills.element_power(Skills.element_index(id))
+		assert_gt(power, last, id)
+		last = power
+	assert_lt(last, 1.6)
+	GameState.known_elements = before

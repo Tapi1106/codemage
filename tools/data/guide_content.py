@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+DATA = Path(__file__).resolve().parents[2] / "game" / "data"
+
 
 def section(cs, en, text_cs, text_en, **details):
     return dict(heading_cs=cs, heading_en=en, text_cs=text_cs, text_en=text_en, **details)
@@ -104,12 +106,15 @@ CHAPTERS = [
             "Jedna střela stojí 2 many + zadanou sílu. K součtu akcí přičti 1 manu za každých započatých 100 kroků kódu. Jednoduchá střela se silou 3 tedy stojí 6 many, se silou 10 stojí 13 a se silou 25 stojí 28. Každá další střela se přičte zvlášť. Grimoár ukazuje odhad ze zkušebního běhu. Pokud se v boji vykoná jiná větev nebo jiný počet opakování, cena se přepočítá. Při nedostatku many se kouzlo nesešle.",
             "One shot costs 2 mana plus its specified power. Add 1 mana per started block of 100 code steps to the total cost of the actions. A simple power-3 shot costs 6 mana, a power-10 shot costs 13, and a power-25 shot costs 28. Each extra shot adds its own cost. The grimoire estimates the cost from a preview run. A different branch or loop count changes the actual cost. If you lack mana, the spell does not cast."),
         section("Boj s bossy", "Boss encounters",
-            "Když hra nabídne hackování (F), můžeš ve zvláštním editoru přepsat zachycené kouzlo bosse – jen řádky označené [EDIT] a jen tolik změn, kolik máš Hack Points. Strážce Typů má Typový štít: tvoje kouzla mu ubírají jen pětinu poškození. Rozbité kouzlo (poškození 0, mine, přetečení) se jen zruší – tebe nezraní, ale štít drží. Omráčí ho jen odraz: změň s.target = t na s.target = strazce. Kouzlo se vrátí, ubere Strážci svou sílu a na 3,5 s ho omráčí – v té době útoč naplno. Tlak a Přesná rána letí rovně (dá se uhnout), Obr tě sleduje. Dvojitý náboj se nabíjí a odrazí se jen oslabený na nejvýš 40 – na to potřebuješ dvě úpravy.",
-            "When the game offers a hack (F), you can rewrite the intercepted boss spell in a separate editor – only lines marked [EDIT] and only as many changes as your Hack Points allow. The Type Guardian has a Type Shield: your spells deal only a fifth of their damage. A broken spell (0 damage, miss, overflow) is just cancelled – it won't hurt you, but the shield holds. Only a reflection stuns him: change s.target = t to s.target = strazce. The spell flies back, deals its own damage and stuns him for 3.5 s – attack at full power then. Pressure and Precise Strike fly straight (dodge them), Giant tracks you. The Twin Charge winds up and only reflects when weakened to 40 or less – that takes two edits.")),
+            "Když hra nabídne hackování (F), můžeš ve zvláštním editoru přepsat zachycené kouzlo bosse. Upravit můžeš cokoliv, jen se musíš vejít do Hack Points. Strážce Typů má Typový štít: tvoje kouzla mu ubírají jen pětinu poškození. Kouzlo s poškozením 0 nebo mimo cíl doletí, ale nezraní tě, a přetečení ho rozbije ve vzduchu – štít přitom drží. Každého bosse omráčí jen odraz: změň s.target = t na s.target = strazce. Kouzlo se vrátí, ubere Strážci svou sílu a na 3,5 s ho omráčí – v té době útoč naplno. Tlak a Přesná rána letí rovně (dá se uhnout), Obr tě sleduje. Dvojitý náboj se nabíjí a odrazí se jen oslabený na nejvýš 40 – na to potřebuješ dvě úpravy.",
+            "When the game offers a hack (F), you can rewrite the intercepted boss spell in a separate editor. You can edit anything as long as it fits your Hack Points. The Type Guardian has a Type Shield: your spells deal only a fifth of their damage. A spell with 0 damage or a missed target still flies but won't hurt you, and an overflow breaks it in mid-air – yet the shield holds. Only a reflection stuns a boss: change s.target = t to s.target = strazce. The spell flies back, deals its own damage and stuns him for 3.5 s – attack at full power then. Pressure and Precise Strike fly straight (dodge them), Giant tracks you. The Twin Charge winds up and only reflects when weakened to 40 or less – that takes two edits.")),
     chapter("Elementy", "Elements",
         section("Se kterými elementy začínáš", "Your starting elements",
             "Arkánu umíš vždy. Na začátku ovládáš ještě Oheň a Led. Dalších šest elementů odemkneš Svitkem elementu (bedny, vzácně nestvůry, vždy boss) nebo uzlem Elementální brány ve Stromu dovedností (klávesa N). Kouzlo s neznámým elementem nejde seslat.",
             "You always know Arcane, and you start with Fire and Ice. Unlock the other six with an Element scroll (chests, rarely monsters, always bosses) or an Elemental gate node in the Skill tree (N key). A spell using an unknown element cannot be cast."),
+        section("Síla roste s každým elementem", "Power grows with every element",
+            "Elementy jsou čím dál silnější v pořadí, v jakém se je učíš: Blesk má základ o 5 % silnější než Oheň a Led, Země o 10 %, Jed o 15 %, Vítr o 20 %, Světlo o 25 % a Stín o 30 %. Každý nově naučený element navíc přidá 3 % síly úplně všem tvým kouzlům, i Arkáně, Ohni a Ledu. Aktuální sílu vidíš ve Stromu dovedností (N) u názvu větve.",
+            "Elements get stronger in the order you learn them: Lightning starts 5 % above Fire and Ice, Earth 10 %, Poison 15 %, Wind 20 %, Light 25 % and Shadow 30 %. Every newly learned element also adds 3 % power to all of your spells, even Arcane, Fire and Ice. The Skill tree (N) shows the current power next to the branch name."),
         section("Arcane · Arkána", "Arcane", "Čistá magie bez vedlejšího účinku. Hodí se proti nepřátelům se slabinou na Arkánu.", "Pure magic without side effects. Use it against enemies weak to Arcane."),
         section("Fire · Oheň", "Fire", "Zasažený nepřítel hoří. Ve Stromu dovedností se naučíš Hořící zem a Výbuch.", "The target burns. The Skill tree teaches Burning ground and Explosion."),
         section("Ice · Led", "Ice", "Zasažený nepřítel se zpomalí. Dovednosti přidají zmrazení a roztříštění.", "The target slows down. Skills add freezing and shattering."),
@@ -175,8 +180,8 @@ CONTROLS = ("Ovládání", "Controls", [
      "V pauze (Esc) zvol Ovládání. Klikni na klávesu u akce a stiskni novou. Kouzla jde dát i na boční tlačítka myši. Když je klávesa už obsazená, hra napíše čím. Esc zruší zachytávání a zavře panel. Obnovit výchozí klávesy vrátí původní nastavení. Šipky a gamepad fungují dál.",
      "Pause (Esc) and choose Controls. Click the key next to an action and press a new one. Spells can also go on the side mouse buttons. If the key is taken, the game says by what. Esc cancels and closes the panel. Reset restores the defaults. Arrows and the gamepad keep working."),
     ("Nastavení a přístupnost", "Settings and accessibility",
-     "V pauze v Nastavení najdeš obtížnost, hlasitost hudby a zvuků, celou obrazovku, VSync, kvalitu grafiky (Výkon, Vyvážená, Vysoká), vzdálenost a výšku kamery, jazyk, čas na hack a velikost písma editoru, kódu v grimoáru a textu dialogů od 12 do 80 px. Dialogy mohou běžet okamžitě nebo postupně. Pomoct může čitelné písmo, syntaxe pro barvoslepé a kontrastní téma. Kompilátor C++ pro 2. dějství vybereš tamtéž, tlačítko Hledat najde nainstalované.",
-     "Pause and open Settings for difficulty, music and sound volume, fullscreen, VSync, graphics quality (Performance, Balanced, High), camera distance and height, language, hack time and font size of the editor, grimoire code and dialogue text from 12 to 80 px. Dialogue can appear instantly or gradually. The readable font, colourblind syntax and high-contrast theme can help. Choose the C++ compiler for Act 2 there too; Scan finds installed ones."),
+     "V pauze v Nastavení najdeš obtížnost, hlasitost hudby a zvuků, celou obrazovku, VSync, kvalitu grafiky (Výkon, Vyvážená, Vysoká), vzdálenost a výšku kamery, jazyk a velikost písma editoru, kódu v grimoáru a textu dialogů od 12 do 80 px. Dialogy mohou běžet okamžitě nebo postupně. Pomoct může čitelné písmo, syntaxe pro barvoslepé a kontrastní téma. Kompilátor C++ pro 2. dějství vybereš tamtéž, tlačítko Hledat najde nainstalované.",
+     "Pause and open Settings for difficulty, music and sound volume, fullscreen, VSync, graphics quality (Performance, Balanced, High), camera distance and height, language and font size of the editor, grimoire code and dialogue text from 12 to 80 px. Dialogue can appear instantly or gradually. The readable font, colourblind syntax and high-contrast theme can help. Choose the C++ compiler for Act 2 there too; Scan finds installed ones."),
 ])
 
 LEARNING = ("Úkoly a učení", "Tasks and learning", [
@@ -193,8 +198,8 @@ LEARNING = ("Úkoly a učení", "Tasks and learning", [
      "Každý úkol má 3 nápovědy. První ukáže, kde hledat, druhá vysvětlí princip a třetí ukáže vzorový řádek. V Kouzelníkovi je zdarma první, druhá stojí 1 runu a třetí 2 runy. V Učni jsou zdarma první dvě. V Arcimágovi je jen první. Po 3 neúspěšných pokusech hra sama nabídne nápovědu, po 5 i příklad.",
      "Each task has 3 hints. The first shows where to look, the second explains the principle and the third shows a sample line. In Mage mode the first is free, the second costs 1 rune and the third 2 runes. Apprentice gets the first two free. Archmage only has the first. After 3 failed attempts the game offers a hint, after 5 an example too."),
     ("Obtížnost", "Difficulty",
-     "Učeň (doporučeno pro začátek): při hackování se čas zastaví, nápovědy 1 a 2 zdarma a Ada pomůže po 90 sekundách váhání. Kouzelník: hackování má časový limit, zdarma je jen 1. nápověda. Arcimág: kratší limit (×0,6), o 1 Hack Point méně, jen 1. nápověda a skryté testy bez kategorie. Obtížnost změníš kdykoli v pauze v Nastavení.",
-     "Apprentice (recommended at first): time stops while hacking, hints 1 and 2 are free and Ada helps after 90 seconds of hesitation. Mage: hacking has a time limit and only hint 1 is free. Archmage: a shorter limit (×0.6), one Hack Point less, only hint 1 and hidden tests without categories. Change the difficulty any time in Settings in the pause menu."),
+     "Učeň (doporučeno pro začátek): hackování ti ukáže, které řádky upravit, nápovědy 1 a 2 zdarma a Ada pomůže po 90 sekundách váhání. Kouzelník: místo k úpravě si při hackování najdeš sám, zdarma je jen 1. nápověda. Arcimág: hackování bez rady, o 1 Hack Point méně, jen 1. nápověda a skryté testy bez kategorie. Obtížnost změníš kdykoli v pauze v Nastavení.",
+     "Apprentice (recommended at first): hacking shows which lines to edit, hints 1 and 2 are free and Ada helps after 90 seconds of hesitation. Mage: you find the lines to hack yourself and only hint 1 is free. Archmage: hacking without help, one Hack Point less, only hint 1 and hidden tests without categories. Change the difficulty any time in Settings in the pause menu."),
     ("Pomůcky v editoru", "Editor helpers",
      "Najeď myší na libovolné slovo v kódu a uvidíš, co znamená. Vysvětli řádek popíše vybraný řádek česky. Panel krabiček ukazuje hodnoty proměnných a jak se měnily. Paleta dílků nabízí příkazy, které už znáš. Při psaní se nabízí doplňování s popisem. Chyba ukáže řádek, vysvětlení, jak ji opravit, a odkaz do Kodexu. Historie pokusů vrátí dřívější verzi. Krokování (od Smyčkových hor) přehraje kód řádek po řádku.",
      "Hover over any word in the code to see what it means. Explain line describes the selected line. The variable box panel shows values and how they changed. The piece palette offers commands you already know. Autocomplete suggests with a description. An error shows the line, how to fix it and a Codex link. Attempt history restores an earlier version. Stepping (from the Loop Mountains) replays the code line by line."),
@@ -228,8 +233,8 @@ SPELLS_EXTRA = [
      "Střela 2 many + síla. Léčení stojí polovinu vyléčeného, štít polovinu své síly, úskok z kódu 5 many a přivolání pomocníka 10 many. K tomu 1 mana za každých započatých 100 kroků kódu. Doba obnovení = základ typu + délka všech akcí s wait() + 0,1 s za 100 kroků.",
      "A shot costs 2 mana + power. Healing costs half the amount healed, a shield half its strength, a dash from code 5 mana and summoning 10 mana. Add 1 mana per started 100 code steps. Cooldown = type base + length of all actions including wait() + 0.1 s per 100 steps."),
     ("Hackování", "Hacking",
-     "Když na tebe boss vyšle kouzlo a jsi blízko, objeví se výzva k hacku (F). Čas se zpomalí a otevře se kód kouzla. Měnit smíš jen řádky označené [EDIT] a jen tolik změn, kolik máš Hack Points. Na úpravu máš časový limit (v Učni se čas zastaví). Kouzlo můžeš zeslabit, zkazit, nebo ho otočit proti bossovi. Nápověda u hacku prozradí, co zkusit.",
-     "When a boss casts at you and you are close, a hack prompt (F) appears. Time slows and the spell code opens. You may only change lines marked [EDIT] and only as many changes as you have Hack Points. There is a time limit (Apprentice stops time). Weaken the spell, break it or turn it against the boss. The hack hint tells you what to try."),
+     "Když na tebe boss nebo monstrum vyšle kouzlo a jsi blízko, objeví se výzva k hacku (F). Hra se zastaví a otevře se kód kouzla. Učeň vidí zvýrazněné řádky, které stojí za úpravu, a nápovědu. V ostatních obtížnostech si místo najdeš sám. Upravit můžeš cokoliv, jen se musíš vejít do Hack Points. Kouzlo můžeš zeslabit, zkazit, nebo ho otočit proti tomu, kdo ho seslal. Pozor: kód s chybou se nepřeloží, hackování selže a kouzlo ti vybuchne v rukou. Když mu jen vezmeš sílu, doletí, ale nic ti neudělá. Omráčí jenom odraz: vrácená střela navíc zasáhne monstrum trojnásobně.",
+     "When a boss or a monster casts at you and you are close, a hack prompt (F) appears. The game stops and the spell code opens. An Apprentice sees the lines worth editing highlighted, with a hint. On other difficulties you find the place yourself. You can edit anything as long as it fits your Hack Points. Weaken the spell, break it or turn it against its caster. Careful: code with an error does not compile, the hack fails and the spell explodes in your hands. A bolt with no power still arrives but does nothing. Only a reflection stuns: a returned bolt also hits the monster three times as hard."),
 ]
 
 WORLD = ("Svět a průzkum", "World and exploration", [
@@ -341,8 +346,49 @@ GEAR = ("Programování výbavy", "Programming gear", [
 
 
 def _sec(row):
-    extra = row[4] if len(row) > 4 else {}
+    extra = dict(row[4]) if len(row) > 4 else {}
+    if "spell" in extra:      # ostatní jazyky si ukázku podle klíče „spell“ vymění za svou
+        extra["code"] = (DATA / "boss_spells" / (extra["spell"] + ".cpp")).read_text(encoding="utf-8").strip()
     return section(row[0], row[1], row[2], row[3], **extra)
+
+
+# Kapitola o hackování (D-276). Ukázku "spell" doplní každému jazyku generátor z jeho vlastního kouzla bosse.
+HACKING = ("Hackování", "Hacking", [
+    ("Co hackování je", "What hacking is",
+     "Nepřátelské kouzlo je taky jen kód. Když letí na tebe, můžeš ho zachytit, přepsat a poslat dál po svém. Jde to u všech bossů a taky u monster, která střílejí z dálky, takže si to můžeš v divočině v klidu procvičit.",
+     "An enemy spell is just code too. While it flies at you, you can catch it, rewrite it and let it go on your own terms. It works on every boss and also on monsters that shoot from a distance, so you can practise in the wild."),
+    ("Jak hack spustit", "How to start a hack",
+     "1. Počkej, až na tebe letí nepřátelské kouzlo.\n2. Jakmile je dost blízko, rozzáří se kolem něj kruh a objeví se výzva. Stiskni F.\n3. Hra se úplně zastaví a otevře se kód kouzla. Žádný časový limit neběží, v klidu si ho přečti.\n4. Uprav kód a potvrď ho tlačítkem Potvrdit hack nebo Ctrl+Enter. Esc hack vzdá a kouzlo poletí beze změny.\nKaždé kouzlo jde hacknout jen jednou.",
+     "1. Wait for an enemy spell to fly at you.\n2. As soon as it is close enough, a glowing ring lights up around it and a prompt appears. Press F.\n3. The game stops completely and the spell code opens. There is no time limit, so read it calmly.\n4. Edit the code and confirm with Confirm hack or Ctrl+Enter. Esc gives up and the spell flies on unchanged.\nEach spell can be hacked only once."),
+    ("Začátečník a pokročilý", "Beginner and advanced",
+     "Na obtížnost Učeň ti hra ukáže, kde upravovat: řádky, které stojí za změnu, jsou podbarvené a mají značku [EDIT]. Pod kódem je nápověda k danému kouzlu. Na obtížnostech Kouzelník a Arcimág značky ani nápovědu neuvidíš a místo si najdeš sám. Pravidla jsou ale stejná: změnit smíš jakýkoliv řádek. Obtížnost přepneš v Nastavení.",
+     "On Apprentice the game shows where to edit: lines worth changing are highlighted and marked [EDIT], with a hint for the spell below the code. On Mage and Archmage there are no marks and no hint, so you find the place yourself. The rules are the same: you may change any line. Switch the difficulty in Settings."),
+    ("Hack Points", "Hack Points",
+     "Hack Points říkají, kolik toho smíš změnit. Jeden bod stojí každé změněné, přidané nebo smazané slovo, číslo či znaménko. Přepsat 3 na 200 stojí jeden bod, komentáře a mezery nic. Počítadlo nahoře ukazuje, kolik jsi utratil. Když zčervená, úpravu zkrať, jinak ji nejde potvrdit. Arcimág má o bod méně.",
+     "Hack Points say how much you may change. Each changed, added or removed word, number or symbol costs one point. Turning 3 into 200 costs one point; comments and spaces are free. The counter at the top shows what you have spent. When it turns red, shorten the edit, otherwise you cannot confirm it. An Archmage has one point less."),
+    ("Příklad krok za krokem", "A worked example",
+     "Takhle vypadá kouzlo Tlak od Strážce Typů. Nejdřív najdi tři věci: zásah (trefí se?), sílu (kolik ubere) a cíl (na koho letí). Síla se tu počítá jako 100 děleno trojkou, tedy 33.\n• Místo 3 napiš 200: celočíselně vyjde 0 a kouzlo ti nic neudělá.\n• U cíle vyměň hráče za strazce: kouzlo se otočí a zasáhne toho, kdo ho seslal.\n• Zapomeň středník, závorku nebo překlep v názvu: kouzlo ti vybuchne v rukou.",
+     "This is the Type Guardian's Pressure spell. First find three things: the hit (does it connect?), the power (how much it hurts) and the target (who it flies at). The power here is 100 divided by 3, which is 33.\n• Write 200 instead of 3: integer division gives 0 and the spell does nothing to you.\n• Swap the player for strazce in the target: the spell turns around and hits its caster.\n• Forget a semicolon, a bracket or misspell a name: the spell explodes in your hands.",
+     dict(spell="r1_tlak")),
+    ("Zneškodnění: síla 0 nebo vedle", "Defusing: zero power or a miss",
+     "Když kód pořád dává smysl, kouzlo poletí dál přesně podle něj. Se silou 0 do tebe narazí a neubere nic. Když změníš podmínku zásahu tak, že neplatí, proletí kolem. Stejně funguje i jiná síla: s menší tě zraní míň, s větší víc. Hledej dělitele, násobky, meze cyklů a podmínky.",
+     "When the code still makes sense, the spell flies on exactly as written. With power 0 it bumps into you and takes nothing. If you change the hit condition so that it is false, it flies past. Other powers work the same way: less power hurts less, more hurts more. Look for divisors, multipliers, loop bounds and conditions."),
+    ("Rozpad za běhu", "Breaking it at run time",
+     "Kód se může přeložit a zhroutit se až při běhu: třeba dělením nulou, sáhnutím mimo pole, přetečením čísla nebo cyklem, který nikdy neskončí. Takové kouzlo se rozletí ve vzduchu dřív, než k tobě dorazí. Neublíží ti, ale nikoho ani neomráčí.",
+     "Code can compile and still collapse while running: by dividing by zero, reading outside an array, overflowing a number or looping forever. Such a spell bursts in mid-air before it reaches you. It does not hurt you, but it stuns nobody either."),
+    ("Odraz a omráčení", "Reflecting and stunning",
+     "Odraz je nejsilnější hack a jediný, který omráčí. Na řádku s cílem vyměň hráče za sesílatele: u bossů se jmenuje strazce, u střel monster monstrum (v SQL vždy 'guardian'). Stojí to jeden bod. Kouzlo se otočí, zasáhne sesílatele jeho vlastní silou a na 3 až 3,5 sekundy ho omráčí. Bossovi tím spadne štít, tak hned sesílej svoje nejsilnější kouzla. Sílu odraženého kouzla můžeš zvýšit nejvýš na dvojnásobek.",
+     "Reflecting is the strongest hack and the only one that stuns. On the target line swap the player for the caster, named strazce for bosses and monstrum for monster bolts (always 'guardian' in SQL). It costs one point. The spell turns around, hits its caster with its own power and stuns them for 3 to 3.5 seconds. A boss drops its shield, so cast your strongest spells right away. A reflected spell can be boosted to twice its power at most."),
+    ("Když se hack nepovede", "When a hack fails",
+     "Kód, který nejde přeložit nebo nevrátí kouzlo, vybuchne hned u tebe a ubere ti plnou sílu původního kouzla. Hra napíše, že hackování selhalo, a na kterém řádku je chyba. Výbuch vypadá podle elementu: oheň plane, led se tříští, blesk srší a stín všechno vtáhne. Před potvrzením se proto podívej na chyby pod kódem.",
+     "Code that does not compile or returns no spell explodes right next to you and takes the full power of the original spell. The game says the hack failed and which line is wrong. The explosion depends on the element: fire blazes, ice shatters, lightning crackles and shadow pulls everything in. So check the errors below the code before you confirm."),
+    ("Střely monster", "Monster bolts",
+     "Monstra, která střílejí, posílají střely rovně, takže jim můžeš i uhnout. Hacknout jde zhruba každá druhá salva, poznáš ji podle zářícího kruhu. Některá, třeba drak, vystřelí tři najednou a hackuješ jednu z nich. Odražená střela zasáhne monstrum trojnásobnou silou a na 3 sekundy ho omráčí. Čím dál v příběhu jsi, tím zajímavější kód střely mají.",
+     "Monsters that shoot fire straight, so you can also dodge. About every second volley can be hacked; look for the glowing ring. Some, such as the dragon, fire three bolts at once and you hack one of them. A reflected bolt hits the monster with triple power and stuns it for 3 seconds. The further you are in the story, the more interesting the bolt code gets."),
+    ("Nabité útoky", "Charged attacks",
+     "Některá kouzla boss nejdřív nabíjí a země pod ním září. Hacknout je můžeš už během nabíjení. Dvojitý náboj Strážce Typů se odrazí jen oslabený nejvýš na 40, potřebuješ tedy dvě úpravy: zvětšit dělitel a změnit cíl. Když to nestihneš, po výstřelu uskoč stranou nebo střelu přeskoč.",
+     "Some spells are charged first while the ground glows under the boss. You can hack them during the charge. The Type Guardian's Twin Charge only reflects when weakened to 40 or less, so it takes two edits: raise a divisor and change the target. If you are too late, dodge sideways or jump over the shot."),
+])
 
 
 def _extend():
@@ -359,10 +405,10 @@ def _extend():
     gear_at = [c["title_cs"] for c in CHAPTERS].index("Výbava")
     CHAPTERS.insert(gear_at + 1, mk(GEAR))
     CHAPTERS.append(mk(ADVANCED))
+    CHAPTERS.insert(next(i for i, c in enumerate(CHAPTERS) if c["title_en"] == "Elements"), mk(HACKING))
 
 
 _extend()
 
 if __name__ == "__main__":
-    target = Path(__file__).resolve().parents[2] / "game/data/guidebook.json"
-    target.write_text(json.dumps(CHAPTERS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (DATA / "guidebook.json").write_text(json.dumps(CHAPTERS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

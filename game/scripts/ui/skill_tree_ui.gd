@@ -147,8 +147,8 @@ func _set_branch(index: int) -> void:
 	# V širokém okně nahrazuje rozbalovací seznam: co větev umí, ne jen jak se jmenuje.
 	var element := Skills.element_index(_branch.get_item_metadata(index))
 	_branch_title.visible = not _branch.visible
-	_branch_title.text = _branch.get_item_text(index) if element < 0 else "%s – %s" % [
-		_branch.get_item_text(index), Skills.txt(Skills.element_info(element).effect)]
+	_branch_title.text = _branch.get_item_text(index) if element < 0 else "%s (%s %s) – %s" % [_branch.get_item_text(index),
+		"síla" if Loc.language == "cs" else "power", Skills.element_power_text(element), Skills.txt(Skills.element_info(element).effect)]
 	_branch_title.tooltip_text = _branch_title.text
 
 
@@ -230,6 +230,10 @@ func select(id: String) -> void:
 	if not n.requires.is_empty():
 		lines.append(("Vyžaduje: " if cs else "Requires: ") + ", ".join(n.requires.map(func(r): return Skills.txt(Skills.by_id[r].name))))
 	if n.branch == "gate":
+		var rank := Skills.element_rank(Skills.element_index(str(n.params.element)))
+		var growth: Dictionary = Balance.elements.growth
+		lines.append(("Základní síla elementu +%d %%. Naučením navíc zesílí všechna tvoje kouzla o %d %%." if cs else
+			"Base element power +%d %%. Learning it also makes all your spells %d %% stronger.") % [roundi(rank * float(growth.step) * 100), roundi(float(growth.mastery) * 100)])
 		var e := Skills.element_info(Skills.element_index(str(n.params.element)))
 		lines.append("[color=%s]%s – %s[/color]" % [e.color, Skills.element_code(e.enum), Skills.txt(e.effect)])
 	var learned: bool = Skills.has(id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)

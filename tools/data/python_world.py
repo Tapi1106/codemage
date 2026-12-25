@@ -37,8 +37,8 @@ GUIDE = {
     "Regions and bosses": ("Strom Znalostí (K) ukazuje témata všech 17 oblastí. V prvním dějství zpracováváš kouzla a bojuješ, ve druhém řešíš pokročilé Pythonové zkoušky.", "The Knowledge Tree (K) lists topics in all 17 regions. Act One teaches through spellcasting and battles. Act Two adds advanced Python trials."),
     "Exploration and both acts": ("Na cestách hledej zadavatele úkolů a opevněné tábory. Čtyři místní strážci mají vlastní slabiny a hlídají truhlu. Druhé dějství přidává konzoli a testy Pythonových programů.", "Look for quest givers and fortified camps. Four local guards have their own weaknesses and guard a chest. Act Two adds a console and tests for Python programs."),
     "Where to find more help": ("K úkolům najdeš nápovědy, minilekce a příklady v Kodexu v deníku. Nejdřív si vždy vyzkoušej viditelné testy.", "Tasks have hints, mini-lessons and examples in the journal's Codex. Try the visible tests first."),
-    "Settings and accessibility": ("V pauze upravíš obtížnost, zvuk, kameru, FOV, grafiku, jazyk rozhraní, čas na hack i velikost písma. Pythonové úkoly spouští hra přímo.", "Pause to change difficulty, audio, camera, FOV, graphics, interface language, hack time and font sizes. Python exercises run inside the game."),
-    "Kinds of tasks": ("Předpovíš výstup, seřadíš odsazené řádky, doplníš výraz, opravíš chybu nebo napíšeš celou funkci. Při hacku upravuj jen označené řádky.", "Predict output, arrange indented lines, complete an expression, debug code or write a whole function. For hacks, change only marked lines."),
+    "Settings and accessibility": ("V pauze upravíš obtížnost, zvuk, kameru, FOV, grafiku, jazyk rozhraní i velikost písma. Pythonové úkoly spouští hra přímo.", "Pause to change difficulty, audio, camera, FOV, graphics, interface language and font sizes. Python exercises run inside the game."),
+    "Kinds of tasks": ("Předpovíš výstup, seřadíš odsazené řádky, doplníš výraz, opravíš chybu nebo napíšeš celou funkci. Při hacku můžeš upravit cokoliv, na co ti stačí Hack Points.", "Predict output, arrange indented lines, complete an expression, debug code or write a whole function. In a hack you can edit anything your Hack Points allow."),
     "Codex and Tree of Knowledge": ("Kodex v deníku ukazuje Pythonové příklady. Strom Znalostí (K) sleduje pojmy. Tři úlohy bez nejsilnější nápovědy zvládnou téma. Nástěnka ti nabídne opakování.", "The journal's Codex shows Python examples. The Knowledge Tree (K) tracks topics. Master a topic with three tasks without the strongest hint. The board offers review."),
     "How gear code works": ("Hra volá funkci výbavy při události. Akce stojí manu a příliš dlouhý běh výbavu dočasně přehřeje.", "The game calls a gear function on a matching event. Actions cost mana and code that runs too long briefly overheats the item."),
     "The variables you get": ("Argument me představuje mága. Róba a kápě dostanou také slovník s popisem zásahu nebo kouzla.", "The me argument represents the mage. Robes and hoods also receive a dictionary describing the hit or spell."),
@@ -72,6 +72,8 @@ def guide_data():
     for chapter in chapters:
         for section in chapter["sections"]:
             heading = section["heading_en"]
+            if "spell" in section:
+                section["code"] = json.loads((DATA / "boss_spells/python.json").read_text(encoding="utf-8"))[section["spell"]]["source"].strip()
             for language in ("cs", "en"):
                 key = "text_" + language
                 section[key] = section[key].replace("e->weakness()", "e.weakness()")

@@ -15,5 +15,6 @@
     "scale": 1.6
   },
   "hint": "oslab má poškození vynulovat, ale dostane jen kopii. Co když parametr předáš referencí (&)?",
-  "codex": "references"
+  "codex": "references",
+  "reflectable": true
 }

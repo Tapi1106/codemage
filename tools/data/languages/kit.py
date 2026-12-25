@@ -16,10 +16,14 @@ třídy Language. Tady jsou jen tvary dat a jejich kontrola, žádné texty.
 """
 import json
 import re
+import sys
 import textwrap
 from pathlib import Path
 
 import errands
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from reflect import reflectable  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "game" / "data"
@@ -285,7 +289,7 @@ class Language:
 
     def boss_spell(self, spell_id, entry, source, hint):
         """Kouzlo bosse nebo cvičné kouzlo Ady. Upravit jde řádek s [EDIT]."""
-        self.boss_spells[spell_id] = {"entry": entry, "source": source, "hint": pair(hint)}
+        self.boss_spells[spell_id] = {"entry": entry, "source": reflectable(spell_id, source, self.id), "hint": pair(hint)}
 
     def challenge(self, challenge_id, entry, story, starter, solution, samples, inputs=None):
         """Výzva Tabule Mistrů (m_primes, m_run, m_brackets, m_pairs, m_islands, m_maze, m_knapsack, m_lis)."""
@@ -340,6 +344,8 @@ class Language:
             self.errors.append("příručka: oddíl „%s“ v guidebook.json není" % unknown)
         for chapter in chapters:
             for section in chapter["sections"]:
+                if "spell" in section:
+                    section["code"] = self.boss_spells[section["spell"]]["source"].strip()
                 if section["heading_en"] not in self.guide:
                     continue
                 text, source, heading = self.guide[section["heading_en"]]

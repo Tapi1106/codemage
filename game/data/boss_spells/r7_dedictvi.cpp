@@ -12,13 +12,13 @@ public:
     }
 };
 
-Spell dedictvi(Target& t) {
+Spell dedictvi(Target& t, Target& strazce) {
     Dedic rytir;
     const Predek& p = rytir;
     Spell s;
     s.hit = true;
     s.damage = p.rana();
     s.element = Element::Fire;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

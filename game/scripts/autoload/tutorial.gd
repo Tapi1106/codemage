@@ -481,8 +481,8 @@ func _cast_training_spell() -> void:
 	game.root3d.add_child(p)
 	p.resolved.connect(_on_training_resolved)
 	_hack_projectile = p
-	# čas se zastaví úplně, bez limitu (DESIGN_ONBOARDING §3 krok 10)
-	game.hack_system.start(p, true)
+	p.practice = true      # ani nepovedený hack tady nebolí
+	game.hack_system.start(p)
 
 
 func _ada_node() -> Node3D:

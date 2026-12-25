@@ -41,7 +41,7 @@
  },
  "r2_kousnuti": {
   "entry": "kousnuti",
-  "source": "Spell kousnuti(Target t) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    boolean zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    int sila = 20;\n    return new Spell(zasah, sila, Element.EARTH, t);\n}\n",
+  "source": "Spell kousnuti(Target t, Target strazce) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    boolean zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    int sila = 20;\n    Target cil = t; // [EDIT]\n    return new Spell(zasah, sila, Element.EARTH, cil);\n}\n",
   "hint": {
    "cs": "Stačí jeden pravdivý důvod a vlk kousne.",
    "en": "A single true condition makes the wolf bite."
@@ -49,7 +49,7 @@
  },
  "r2_obe_hlavy": {
   "entry": "skok",
-  "source": "Spell skok(Target t) {\n    boolean stit = false;\n    boolean blizko = true;\n    boolean zasah = !(stit && blizko); // [EDIT]\n    int sila = 25;\n    return new Spell(zasah, sila, Element.LIGHTNING, t);\n}\n",
+  "source": "Spell skok(Target t, Target strazce) {\n    boolean stit = false;\n    boolean blizko = true;\n    boolean zasah = !(stit && blizko); // [EDIT]\n    int sila = 25;\n    Target cil = t; // [EDIT]\n    return new Spell(zasah, sila, Element.LIGHTNING, cil);\n}\n",
   "hint": {
    "cs": "Vnější vykřičník obrací výsledek podmínky.",
    "en": "The outer exclamation mark reverses the condition."
@@ -57,7 +57,7 @@
  },
  "r2_vyti": {
   "entry": "vyti",
-  "source": "Spell vyti(Target t) {\n    int mesic = 2;\n    int sila = switch (mesic) {\n        case 0 -> 5;\n        case 1 -> 10;\n        case 2 -> 35; // [EDIT]\n        default -> 5;\n    };\n    return new Spell(true, sila, Element.ICE, t);\n}\n",
+  "source": "Spell vyti(Target t, Target strazce) {\n    int mesic = 2;\n    int sila = switch (mesic) {\n        case 0 -> 5;\n        case 1 -> 10;\n        case 2 -> 35; // [EDIT]\n        default -> 5;\n    };\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.ICE, cil);\n}\n",
   "hint": {
    "cs": "Uprav větev, kterou vybere úplněk.",
    "en": "Adjust the branch selected at full moon."
@@ -65,7 +65,7 @@
  },
  "r3_lavina": {
   "entry": "lavina",
-  "source": "Spell lavina(Target t) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT]\n        sila += 6;\n    }\n    return new Spell(true, sila, Element.EARTH, t);\n}\n",
+  "source": "Spell lavina(Target t, Target strazce) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT]\n        sila += 6;\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.EARTH, cil);\n}\n",
   "hint": {
    "cs": "Počítá se i průchod na horní mezi.",
    "en": "The iteration at the upper bound also counts."
@@ -73,7 +73,7 @@
  },
  "r3_otresy": {
   "entry": "otresy",
-  "source": "Spell otresy(Target t) {\n    int sila = 0;\n    for (int radek = 0; radek < 3; radek++) {\n        for (int sloup = 0; sloup < 3; sloup++) { // [EDIT]\n            sila += 3;\n        }\n    }\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n",
+  "source": "Spell otresy(Target t, Target strazce) {\n    int sila = 0;\n    for (int radek = 0; radek < 3; radek++) {\n        for (int sloup = 0; sloup < 3; sloup++) { // [EDIT]\n            sila += 3;\n        }\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n",
   "hint": {
    "cs": "Vnitřní cyklus běží znovu pro každou řadu.",
    "en": "The inner loop starts again for each row."
@@ -81,7 +81,7 @@
  },
  "r3_valouny": {
   "entry": "valouny",
-  "source": "Spell valouny(Target t) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n    return new Spell(true, sila, Element.EARTH, t);\n}\n",
+  "source": "Spell valouny(Target t, Target strazce) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.EARTH, cil);\n}\n",
   "hint": {
    "cs": "Čím rychleji výška klesne k nule, tím méně ran vznikne.",
    "en": "The faster the height falls to zero, the fewer blows land."
@@ -89,7 +89,7 @@
  },
  "r4_katalog": {
   "entry": "katalog",
-  "source": "Spell katalog(Target t) {\n    int sila = svazky(6); // [EDIT]\n    return new Spell(true, sila, Element.ARCANE, t);\n}\n\nint svazky(int police) {\n    if (police <= 0) {\n        return 0;\n    }\n    return 4 + svazky(police - 1);\n}\n",
+  "source": "Spell katalog(Target t, Target strazce) {\n    int sila = svazky(6); // [EDIT]\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.ARCANE, cil);\n}\n\nint svazky(int police) {\n    if (police <= 0) {\n        return 0;\n    }\n    return 4 + svazky(police - 1);\n}\n",
   "hint": {
    "cs": "Počet polic rozhoduje, jak hluboko metoda sestoupí.",
    "en": "The shelf count determines the recursion depth."
@@ -97,7 +97,7 @@
  },
  "r4_odkaz": {
   "entry": "odkaz",
-  "source": "Spell odkaz(Target t) {\n    int sila = 24;\n    sila = oslab(sila); // [EDIT]\n    return new Spell(true, sila, Element.FIRE, t);\n}\n\nint oslab(int sila) {\n    return sila;\n}\n",
+  "source": "Spell odkaz(Target t, Target strazce) {\n    int sila = 24;\n    sila = oslab(sila); // [EDIT]\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.FIRE, cil);\n}\n\nint oslab(int sila) {\n    return sila;\n}\n",
   "hint": {
    "cs": "Změna parametru se projeví venku teprve přes návrat.",
    "en": "A parameter change needs a return value to affect the caller."
@@ -105,7 +105,7 @@
  },
  "r4_pretizeni": {
   "entry": "pretizeni",
-  "source": "Spell pretizeni(Target t) {\n    int sila = uder(10); // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n\nint uder(int sila) {\n    return sila * 3;\n}\n\nint uder(double sila) {\n    return 0;\n}\n",
+  "source": "Spell pretizeni(Target t, Target strazce) {\n    int sila = uder(10); // [EDIT]\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n\nint uder(int sila) {\n    return sila * 3;\n}\n\nint uder(double sila) {\n    return 0;\n}\n",
   "hint": {
    "cs": "Celé a desetinné číslo vyberou jinou metodu.",
    "en": "An integer and a decimal select different methods."
@@ -113,7 +113,7 @@
  },
  "r5_hlavy": {
   "entry": "hlavy",
-  "source": "Spell hlavy(Target t) {\n    int[] kousnuti = {6, 8, 10};\n    int sila = 0;\n    for (int i = 0; i < kousnuti.length; i++) { // [EDIT]\n        sila += kousnuti[i];\n    }\n    return new Spell(true, sila, Element.ICE, t);\n}\n",
+  "source": "Spell hlavy(Target t, Target strazce) {\n    int[] kousnuti = {6, 8, 10};\n    int sila = 0;\n    for (int i = 0; i < kousnuti.length; i++) { // [EDIT]\n        sila += kousnuti[i];\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.ICE, cil);\n}\n",
   "hint": {
    "cs": "Každý průchod přidá sílu jedné hlavy.",
    "en": "Each iteration adds the force from one head."
@@ -121,7 +121,7 @@
  },
  "r5_jed": {
   "entry": "jed",
-  "source": "Spell jed(Target t) {\n    String dech = \"sssss\"; // [EDIT]\n    int sila = dech.length() * 5;\n    return new Spell(true, sila, Element.EARTH, t);\n}\n",
+  "source": "Spell jed(Target t, Target strazce) {\n    String dech = \"sssss\"; // [EDIT]\n    int sila = dech.length() * 5;\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.EARTH, cil);\n}\n",
   "hint": {
    "cs": "Jed se počítá podle délky dechu.",
    "en": "The poison depends on the length of the hiss."
@@ -129,7 +129,7 @@
  },
  "r5_utoky": {
   "entry": "utoky",
-  "source": "Spell utoky(Target t) {\n    ArrayList<Integer> udery = new ArrayList<>();\n    udery.add(7);\n    udery.add(9); // [EDIT]\n    int sila = udery.get(0) + udery.get(1);\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n",
+  "source": "Spell utoky(Target t, Target strazce) {\n    ArrayList<Integer> udery = new ArrayList<>();\n    udery.add(7);\n    udery.add(9); // [EDIT]\n    int sila = udery.get(0) + udery.get(1);\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n",
   "hint": {
    "cs": "Druhou hodnotu můžeš zmenšit a seznam ponechat stejně dlouhý.",
    "en": "You can weaken the second value while keeping the list the same size."
@@ -137,7 +137,7 @@
  },
  "r6_halda": {
   "entry": "halda",
-  "source": "Spell halda(Target t) {\n    int[] rany = {5, 7, 9}; // [EDIT]\n    int[] odkaz = rany;\n    int sila = 0;\n    for (int rana : odkaz) {\n        sila += rana;\n    }\n    return new Spell(true, sila, Element.FIRE, t);\n}\n",
+  "source": "Spell halda(Target t, Target strazce) {\n    int[] rany = {5, 7, 9}; // [EDIT]\n    int[] odkaz = rany;\n    int sila = 0;\n    for (int rana : odkaz) {\n        sila += rana;\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.FIRE, cil);\n}\n",
   "hint": {
    "cs": "Obě jména ukazují na stejné pole.",
    "en": "Both names point to the same array."
@@ -145,7 +145,7 @@
  },
  "r6_presun": {
   "entry": "presun",
-  "source": "Spell presun(Target t) {\n    int[] uder = {25};\n    int[] zbytek = {0};\n    int[] odkaz = uder; // [EDIT]\n    int sila = odkaz[0];\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n",
+  "source": "Spell presun(Target t, Target strazce) {\n    int[] uder = {25};\n    int[] zbytek = {0};\n    int[] odkaz = uder; // [EDIT]\n    int sila = odkaz[0];\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n",
   "hint": {
    "cs": "Odkaz může převzít jedno ze dvou připravených polí.",
    "en": "The reference can take either of the prepared arrays."
@@ -153,7 +153,7 @@
  },
  "r6_stin": {
   "entry": "stin",
-  "source": "Spell stin(Target t) {\n    String znamenko = new String(\"rana\");\n    boolean zasah = znamenko.equals(\"rana\"); // [EDIT]\n    int sila = 18;\n    return new Spell(zasah, sila, Element.ARCANE, t);\n}\n",
+  "source": "Spell stin(Target t, Target strazce) {\n    String znamenko = new String(\"rana\");\n    boolean zasah = znamenko.equals(\"rana\"); // [EDIT]\n    int sila = 18;\n    Target cil = t; // [EDIT]\n    return new Spell(zasah, sila, Element.ARCANE, cil);\n}\n",
   "hint": {
    "cs": "Zaměř se na rozdíl mezi shodným textem a shodným odkazem.",
    "en": "Consider the difference between equal text and identical references."
@@ -161,7 +161,7 @@
  },
  "r7_dedictvi": {
   "entry": "dedictvi",
-  "source": "Spell dedictvi(Target t) {\n    Predek bojovnik = new Dedic();\n    int sila = bojovnik.rana();\n    return new Spell(true, sila, Element.FIRE, t);\n}\n\nclass Predek {\n    int zaklad() { return 6; }\n    int rana() { return zaklad(); }\n}\n\nclass Dedic extends Predek {\n    @Override\n    int rana() {\n        return zaklad() * 3; // [EDIT]\n    }\n}\n",
+  "source": "Spell dedictvi(Target t, Target strazce) {\n    Predek bojovnik = new Dedic();\n    int sila = bojovnik.rana();\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.FIRE, cil);\n}\n\nclass Predek {\n    int zaklad() { return 6; }\n    int rana() { return zaklad(); }\n}\n\nclass Dedic extends Predek {\n    @Override\n    int rana() {\n        return zaklad() * 3; // [EDIT]\n    }\n}\n",
   "hint": {
    "cs": "Potomek přepisuje metodu předka.",
    "en": "The subclass overrides the ancestor's method."
@@ -169,7 +169,7 @@
  },
  "r7_pancir": {
   "entry": "pancir",
-  "source": "Spell pancir(Target t) {\n    Pancir pancir = new Pancir(9); // [EDIT]\n    int sila = pancir.naraz();\n    return new Spell(true, sila, Element.EARTH, t);\n}\n\nclass Pancir {\n    private int platy;\n\n    Pancir(int platy) { this.platy = platy; }\n\n    int naraz() { return platy * 2; }\n}\n",
+  "source": "Spell pancir(Target t, Target strazce) {\n    Pancir pancir = new Pancir(9); // [EDIT]\n    int sila = pancir.naraz();\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.EARTH, cil);\n}\n\nclass Pancir {\n    private int platy;\n\n    Pancir(int platy) { this.platy = platy; }\n\n    int naraz() { return platy * 2; }\n}\n",
   "hint": {
    "cs": "Konstruktor dostává počet plátů.",
    "en": "The constructor receives the number of plates."
@@ -177,7 +177,7 @@
  },
  "r7_uder": {
   "entry": "uder",
-  "source": "Spell uder(Target t) {\n    Utok zbran = new Kopi(); // [EDIT]\n    int sila = zbran.sila();\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n\ninterface Utok {\n    int sila();\n}\n\nclass Kopi implements Utok {\n    public int sila() { return 20; }\n}\n\nclass Hole implements Utok {\n    public int sila() { return 0; }\n}\n",
+  "source": "Spell uder(Target t, Target strazce) {\n    Utok zbran = new Kopi(); // [EDIT]\n    int sila = zbran.sila();\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n\ninterface Utok {\n    int sila();\n}\n\nclass Kopi implements Utok {\n    public int sila() { return 20; }\n}\n\nclass Hole implements Utok {\n    public int sila() { return 0; }\n}\n",
   "hint": {
    "cs": "Připravené zbraně plní stejnou smlouvu, ale dávají jiný úder.",
    "en": "The available weapons follow the same contract but strike differently."
@@ -185,7 +185,7 @@
  },
  "r8_lambda": {
   "entry": "lambda",
-  "source": "Spell lambda(Target t) {\n    int nasobek = 5; // [EDIT]\n    Function<Integer, Integer> uder = x -> x * nasobek;\n    int sila = uder.apply(4);\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n",
+  "source": "Spell lambda(Target t, Target strazce) {\n    int nasobek = 5; // [EDIT]\n    Function<Integer, Integer> uder = x -> x * nasobek;\n    int sila = uder.apply(4);\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n",
   "hint": {
    "cs": "Lambda používá násobek, který se po deklaraci nemění.",
    "en": "The lambda captures a multiplier that stays fixed after its declaration."
@@ -193,7 +193,7 @@
  },
  "r8_mapa": {
   "entry": "mapa",
-  "source": "Spell mapa(Target t) {\n    List<Integer> runy = List.of(12, 9);\n    int sila = runy.stream().filter(x -> x > 0).mapToInt(x -> x).sum(); // [EDIT]\n    return new Spell(true, sila, Element.FIRE, t);\n}\n",
+  "source": "Spell mapa(Target t, Target strazce) {\n    List<Integer> runy = List.of(12, 9);\n    int sila = runy.stream().filter(x -> x > 0).mapToInt(x -> x).sum(); // [EDIT]\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.FIRE, cil);\n}\n",
   "hint": {
    "cs": "Změň, které runy projdou filtrem proudu.",
    "en": "Change which runes pass the stream filter."
@@ -201,7 +201,7 @@
  },
  "r8_sablona": {
   "entry": "sablona",
-  "source": "Spell sablona(Target t) {\n    CelaRunka<Integer> runa = new CelaRunka<>(19); // [EDIT]\n    int sila = runa.hodnota();\n    return new Spell(true, sila, Element.ARCANE, t);\n}\n\nclass CelaRunka<T> {\n    T sila;\n\n    CelaRunka(T sila) {\n        this.sila = sila;\n    }\n\n    T hodnota() {\n        return sila;\n    }\n}\n",
+  "source": "Spell sablona(Target t, Target strazce) {\n    CelaRunka<Integer> runa = new CelaRunka<>(19); // [EDIT]\n    int sila = runa.hodnota();\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.ARCANE, cil);\n}\n\nclass CelaRunka<T> {\n    T sila;\n\n    CelaRunka(T sila) {\n        this.sila = sila;\n    }\n\n    T hodnota() {\n        return sila;\n    }\n}\n",
   "hint": {
    "cs": "Typový parametr určuje typ uložené hodnoty.",
    "en": "The type parameter determines the type of the stored value."
@@ -209,7 +209,7 @@
  },
  "r9_nahoda": {
   "entry": "nahoda",
-  "source": "Spell nahoda(Target t) {\n    int sila;\n    try {\n        sila = zdroj(14); // [EDIT]\n    } catch (IllegalArgumentException chyba) {\n        sila = 0;\n    }\n    return new Spell(true, sila, Element.ARCANE, t);\n}\n\nint zdroj(int sila) {\n    if (sila < 0) {\n        throw new IllegalArgumentException(\"sila\");\n    }\n    return sila * 2;\n}\n",
+  "source": "Spell nahoda(Target t, Target strazce) {\n    int sila;\n    try {\n        sila = zdroj(14); // [EDIT]\n    } catch (IllegalArgumentException chyba) {\n        sila = 0;\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.ARCANE, cil);\n}\n\nint zdroj(int sila) {\n    if (sila < 0) {\n        throw new IllegalArgumentException(\"sila\");\n    }\n    return sila * 2;\n}\n",
   "hint": {
    "cs": "Zdroj odmítá zápornou sílu výjimkou.",
    "en": "The source rejects negative power with an exception."
@@ -217,7 +217,7 @@
  },
  "r9_preteceni": {
   "entry": "preteceni",
-  "source": "Spell preteceni(Target t) {\n    int[] rany = {5, 6, 7};\n    int sila;\n    try {\n        sila = rany[2] * 3; // [EDIT]\n    } catch (ArrayIndexOutOfBoundsException chyba) {\n        sila = 0;\n    }\n    return new Spell(true, sila, Element.LIGHTNING, t);\n}\n",
+  "source": "Spell preteceni(Target t, Target strazce) {\n    int[] rany = {5, 6, 7};\n    int sila;\n    try {\n        sila = rany[2] * 3; // [EDIT]\n    } catch (ArrayIndexOutOfBoundsException chyba) {\n        sila = 0;\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.LIGHTNING, cil);\n}\n",
   "hint": {
    "cs": "Přístup mimo pole má připravený blok catch.",
    "en": "The catch block handles an out-of-bounds access."
@@ -225,7 +225,7 @@
  },
  "r9_vyjimka": {
   "entry": "vyjimka",
-  "source": "Spell vyjimka(Target t) {\n    int sila;\n    try {\n        sila = utok(9); // [EDIT]\n    } catch (IllegalArgumentException chyba) {\n        sila = 0;\n    }\n    return new Spell(true, sila, Element.FIRE, t);\n}\n\nint utok(int pokus) {\n    if (pokus > 10) {\n        throw new IllegalArgumentException(\"pokus\");\n    }\n    return pokus * 3;\n}\n",
+  "source": "Spell vyjimka(Target t, Target strazce) {\n    int sila;\n    try {\n        sila = utok(9); // [EDIT]\n    } catch (IllegalArgumentException chyba) {\n        sila = 0;\n    }\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.FIRE, cil);\n}\n\nint utok(int pokus) {\n    if (pokus > 10) {\n        throw new IllegalArgumentException(\"pokus\");\n    }\n    return pokus * 3;\n}\n",
   "hint": {
    "cs": "Metoda vyhodí výjimku, jakmile argument překročí deset.",
    "en": "The method throws an exception when the argument exceeds ten."

@@ -12,5 +12,6 @@
     "scale": 1.8
   },
   "hint": "Každá police přidá 4. Kolik vrátí svazky(0)? A co svazky(-1) – dojde rekurze někdy k nule?",
-  "codex": "recursion"
+  "codex": "recursion",
+  "reflectable": true
 }

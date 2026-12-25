@@ -12,5 +12,6 @@
     "scale": 1.9
   },
   "hint": "Dědic přepsal ránu: vezme předkovu a ztrojnásobí ji. Co když ji vynásobí něčím menším?",
-  "codex": "inheritance"
+  "codex": "inheritance",
+  "reflectable": true
 }

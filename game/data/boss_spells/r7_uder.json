@@ -12,5 +12,6 @@
     "scale": 1.8
   },
   "hint": "u je reference na předka, ale ukazuje na kopí – virtuální volání najde kopí. Co když u nebude reference, ale kopie typu Utok?",
-  "codex": "virtual"
+  "codex": "virtual",
+  "reflectable": true
 }

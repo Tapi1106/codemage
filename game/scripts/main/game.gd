@@ -376,7 +376,6 @@ func _ready() -> void:
 	ui.add_child(hack_editor)
 	hack_system.editor = hack_editor
 	hack_system.session_ended.connect(func(r): if r.has("message") and r.get("outcome", "") != "broken": hud.log_message(str(r.message), "warning"))
-	hack_system.difficulty_time_scale = Settings.hack_time
 	_build_windows()
 	_build_death_screen()
 	player.died.connect(_show_death_screen)

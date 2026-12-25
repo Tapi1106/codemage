@@ -4,7 +4,7 @@ int utok(int x) {
     return x * 3;
 }
 
-Spell vyjimka(Target& t) {
+Spell vyjimka(Target& t, Target& strazce) {
     Spell s;
     s.hit = true;
     try {
@@ -13,6 +13,6 @@ Spell vyjimka(Target& t) {
         s.damage = 0;
     }
     s.element = Element::Fire;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

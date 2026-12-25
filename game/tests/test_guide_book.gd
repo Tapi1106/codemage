@@ -95,7 +95,7 @@ func test_guide_code_examples_compile() -> void:
 			var code := str(s.get("code", ""))
 			if code == "":
 				continue
-			var body := code if code.contains("Mage& me") else "void cast(Mage& me, World& world) {\n%s\n}\n" % code
+			var body := code if code.contains("Mage& me") or code.contains("Spell tlak") else "void cast(Mage& me, World& world) {\n%s\n}\n" % code
 			var rt := CppLiteRuntime.new()
 			var flags := GameState.feature_flags()
 			flags.api = flags.api.duplicate()

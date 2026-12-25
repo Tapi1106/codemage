@@ -12,5 +12,6 @@
     "scale": 1.7
   },
   "hint": "Cyklus skončí, až vyska klesne na 0. Co když bude vyska místo klesání růst? Nekonečnou smyčku hra zastaví a kouzlo se rozpadne.",
-  "codex": "infinite_loop"
+  "codex": "infinite_loop",
+  "reflectable": true
 }

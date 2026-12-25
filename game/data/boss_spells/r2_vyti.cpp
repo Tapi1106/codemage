@@ -1,5 +1,5 @@
 // Dvouhlavý Vlk – pravá hlava: Vytí za úplňku
-Spell vyti(Target& t) {
+Spell vyti(Target& t, Target& strazce) {
     Spell s;
     s.hit = true;
     int mesic = 2;   // 0 nov, 1 čtvrť, 2 úplněk
@@ -10,6 +10,6 @@ Spell vyti(Target& t) {
         default: s.damage += 5;
     }
     s.element = Element::Ice;
-    s.target = t;
+    s.target = t;   // [EDIT]
     return s;
 }

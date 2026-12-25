@@ -1,5 +1,5 @@
 {
-  "_comment": "Bossové: omráčení po rozbitém kouzle (DESIGN 2). Strážce Typů: omráčí ho jen odražené kouzlo (stun_only_on_reflect), rozbité se jen zruší.",
+  "_comment": "Bossové: omráčí je jen odražené kouzlo (D-276). Zneškodněné kouzlo ubere broken_spell_damage všem kromě Strážce Typů.",
   "stun_seconds": 3.5,
   "stunned_damage_multiplier": 1.0,
   "broken_spell_damage": 10,
@@ -12,8 +12,7 @@
       "r1_obr",
       "r1_presnost",
       "r1_naboj"
-    ],
-    "stun_only_on_reflect": true
+    ]
   },
   "simulation": {
     "max_kill_seconds": 240,

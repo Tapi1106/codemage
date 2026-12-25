@@ -12,5 +12,6 @@
     "scale": 1.7
   },
   "hint": "Lambda si násobek jen půjčila (&) – vidí každou jeho pozdější změnu.",
-  "codex": "lambdas"
+  "codex": "lambdas",
+  "reflectable": true
 }

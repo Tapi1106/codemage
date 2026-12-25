@@ -12,5 +12,6 @@
     "scale": 2.0
   },
   "hint": "Úder vlastní unique_ptr uder. Co se s ním stane, když ho přesuneš (std::move) do zbytku?",
-  "codex": "smart_pointers"
+  "codex": "smart_pointers",
+  "reflectable": true
 }
