@@ -45,9 +45,9 @@ static func zone(parent: Node, pos: Vector3, kind: String, radius: float, second
 
 
 ## Plovoucí text nad cílem (reakce, kritický zásah, svitek).
-static func float_text(parent: Node, pos: Vector3, text: String, color: Color, size := 64, seconds := 1.1) -> void:
+static func float_text(parent: Node, pos: Vector3, text: String, color: Color, size := 64, seconds := 1.1) -> Label3D:
 	if parent == null:
-		return
+		return null
 	var l := Label3D.new()
 	l.text = text
 	l.modulate = color
@@ -64,6 +64,7 @@ static func float_text(parent: Node, pos: Vector3, text: String, color: Color, s
 	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 1.1, 0), seconds).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, minf(1.1, seconds)).set_delay(maxf(0.45, seconds - 0.8))
 	tw.tween_callback(l.queue_free)
+	return l
 
 
 ## Epický zásah: jiskry v barvě elementu, rozpínající se prstenec rázové vlny a krátký záblesk světla.
@@ -369,14 +370,14 @@ static func reaction_shape(parent: Node, pos: Vector3, shape: String, color: Col
 			mi.mesh = mesh
 			mi.material_override = _additive(color.lerp(Color.WHITE, 0.4))
 			root.add_child(mi)
-			var flash := OmniLight3D.new()
-			flash.visible = Settings.graphics_quality != Settings.Graphics.PERFORMANCE and Settings.spell_flashes > 0.0
-			flash.light_color = color
-			flash.light_energy = 4.0 * Settings.spell_flashes
-			flash.omni_range = 5.0
-			flash.position.y = 1.5
-			root.add_child(flash)
-			root.create_tween().tween_property(flash, "light_energy", 0.0, life)
+			if Settings.graphics_quality != Settings.Graphics.PERFORMANCE and Settings.spell_flashes > 0.0:
+				var flash := OmniLight3D.new()
+				flash.light_color = color
+				flash.light_energy = 4.0 * Settings.spell_flashes
+				flash.omni_range = 5.0
+				flash.position.y = 1.5
+				root.add_child(flash)
+				root.create_tween().tween_property(flash, "light_energy", 0.0, life)
 		"pillar":
 			var col := MeshInstance3D.new()
 			var cyl := CylinderMesh.new()

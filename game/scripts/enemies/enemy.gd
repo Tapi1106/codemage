@@ -498,8 +498,12 @@ func _shoot(dir: Vector3) -> void:
 	for i in shots:
 		if i == shots / 2 and _cast_hackable(from, aim):
 			continue
-		Projectile.spawn(get_parent(), self, from, aim.rotated(Vector3.UP, (i - (shots - 1) * 0.5) * 0.3), int(config.damage),
+		var shot := Projectile.spawn(get_parent(), self, from, aim.rotated(Vector3.UP, (i - (shots - 1) * 0.5) * 0.3), int(config.damage),
 			int(config.ranged), "enemy", float(config.range) * 1.7)
+		if story >= 0:
+			shot.leaves_zone = i == shots / 2
+			shot.mix = int(config.get("mix", -1))
+			MonsterMagic.decorate(shot, shot.mix)
 
 
 ## Každá druhá salva nese střelu, která se dá hacknout jako kouzlo bosse (D-275). Naráz letí nejvýš HACKABLE_LIMIT
@@ -519,6 +523,10 @@ func _cast_hackable(from: Vector3, aim: Vector3) -> bool:
 	bolt._direction = aim.normalized()
 	get_parent().add_child(bolt)
 	bolt.global_position = from
+	if story >= 0:
+		bolt.leaves_zone = true
+		bolt.mix = int(config.get("mix", -1))
+		MonsterMagic.decorate(bolt, bolt.mix)
 	return true
 
 
