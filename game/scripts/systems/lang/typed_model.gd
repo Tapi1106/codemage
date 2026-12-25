@@ -56,6 +56,7 @@ class Info extends RefCounted:
 	var layout: Array = []          ## [Field, inicializace nebo null, Code] v pořadí zápisu
 	var static_layout: Array = []
 	var start: Code = null          ## statická inicializace
+	var wakes := false              ## první použití třídy spustí statickou inicializaci její nebo (Java) předka
 	var setup: Code = null          ## počáteční hodnoty polí objektu
 	var captured: Array = []        ## [Local, slot pole] zachycené proměnné místní třídy
 	var prefix := ""                ## začátek jmen funkcí, které knihovní třídu provádějí

@@ -57,6 +57,8 @@ static func str_newChars(rt, _o, a: Array) -> Variant:
 		if rt.java:
 			rt.null_error()
 		return "" if not rt.java else null
+	if a.size() > 1 and (a[1] < 0 or a[2] < 0 or a[1] + a[2] > a[0].a.size()):
+		return _outside(rt, "Range [%d, %d + %d) out of bounds for length %d" % [a[1], a[1], a[2], a[0].a.size()] if rt.java else "startIndex ('%d') must be less than or equal to '%d'. (Parameter 'startIndex')\nActual value was %d." % [a[1], a[0].a.size() - a[2], a[1]], a[1] + a[2], a[0].a.size())
 	var data: Array = a[0].a if a.size() == 1 else a[0].a.slice(a[1], a[1] + a[2])
 	rt.spend(data.size() >> 6)
 	return "".join(data.map(func(c): return rt.char_text(c.x)))

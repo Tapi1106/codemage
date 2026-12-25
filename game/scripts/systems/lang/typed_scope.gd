@@ -62,6 +62,8 @@ var short := {}                 ## import java.util.Map.Entry: Entry -> Info
 var with_imports := false       ## Java: knihovní třídy se musí importovat
 var summons := false            ## program vyvolává pomocníka
 var spaces := {}                ## načtené jmenné prostory C#
+var homes := {}                 ## jmenné prostory, které program sám zakládá
+var named := {}                 ## using Jmeno = Typ;
 var imported: Array = []        ## třídy z using static
 var trash: Array = []           ## objekty s kruhovými odkazy, které se po použití programu rozpojí
 var u: Variant = {}             ## nepřiřazené proměnné; false = možná přiřazená, null = sem se program nedostane
@@ -507,6 +509,12 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 		var v := _type_variable(name)
 		if v != null:
 			return v
+		if named.has(name):
+			var alias: Dictionary = named[name]
+			named.erase(name)                    # typ se může jmenovat stejně jako jeho zkratka
+			var t := type_of(alias)
+			named[name] = alias
+			return t
 	var args := []
 	for x in a.args:
 		var t := type_of(x)
@@ -590,7 +598,14 @@ func _class_variable(name: String, info: Info) -> Type:
 
 ## Třída podle jména: místní, vnořená, z programu, z knihovny.
 func find_type(name: String, count := 0) -> Info:
+	if named.has(name) and count == 0:
+		return L.info_of(type_of({"k": "ty", "s": name, "args": [], "l": 1, "c": 1, "n": 1}))
 	if "." in name:
+		var before := name.get_basename()
+		while before != "":
+			if homes.has(before):
+				return find_type(name.substr(before.length() + 1), count)
+			before = before.get_basename() if "." in before else ""
 		var outer := find_type(name.get_slice(".", 0))
 		var rest := name.substr(name.find(".") + 1)
 		if outer != null:

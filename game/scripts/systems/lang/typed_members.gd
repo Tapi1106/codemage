@@ -357,7 +357,7 @@ var subscribing := false       ## vlevo od += nebo -=: k události smí i cizí 
 
 func member_node(a: Dictionary, reading := true, call := false) -> Expr:
 	var path := _path(a.a)
-	if path.get_slice(".", 0) in (["java", "javax"] if java else ["System", "CodeMageGame"]):
+	if path.get_slice(".", 0) in (["java", "javax"] if java else ["System", "CodeMageGame"]) or homes.has(path):
 		var whole := find_type(path + "." + a.s, a.get("targs", []).size()) if not call else null
 		if whole != null:
 			var named := TypeName.new()

@@ -12,6 +12,7 @@ static func is_negative(v: Variant) -> bool:
 		return v < 0
 	if v is Decimal.Big:
 		return v.neg
+	v = _as_float(v)
 	return v < 0.0 or v == 0.0 and 1.0 / v < 0.0
 
 
@@ -167,28 +168,45 @@ static func sharp_number(v: Variant, spec: String, type: String) -> Variant:
 			var out := based(n, 16 if letter == "X" else 2)
 			return (out.to_upper() if spec[0] == "X" else out).lpad(places, "0")
 		"F":
-			return start + _joined(split_at(exact(v), 2 if places < 0 else places))
+			return start + _joined(_places(v, 0, places))
 		"N":
-			var parts := split_at(exact(v), 2 if places < 0 else places)
+			var parts := _places(v, 0, places)
 			return _signed(start, _joined([grouped(parts[0]), parts[1]]))
 		"C":
-			var parts := split_at(exact(v), 2 if places < 0 else places)
+			var parts := _places(v, 0, places)
 			var out := "¤" + _joined([grouped(parts[0]), parts[1]])
 			return "(" + out + ")" if negative else out
 		"P":
-			var number := exact(v)
-			var parts := split_at([number[0], number[1] + 2] if number[0] != "0" else number, 2 if places < 0 else places)
+			var parts := _places(v, 2, places)
 			return _signed(start, _joined([grouped(parts[0]), parts[1]])) + " %"
 		"E":
-			return start + _scientific(exact(v), 6 if places < 0 else places, spec[0], 3)
+			places = 6 if places < 0 else places
+			return start + _scientific(_half_even(exact(v), places + 1, v), places, spec[0], 3)
 		"G", "R":
 			if places <= 0 or letter == "R":
 				if v is int:
 					return str(v)
 				return Decimal.big_text(v) if v is Decimal.Big else sharp_text(v)
-			var number := Num.round_digits(exact(v), places)
+			var number := Num.round_digits(_half_even(exact(v), places, v), places)
 			return start + general(number, places, "E" if spec[0] == "G" else "e")
 	return null
+
+
+static func _places(v: Variant, shift: int, places: int) -> Array:
+	var number := exact(v)
+	places = 2 if places < 0 else places
+	if number[0] != "0":
+		number[1] += shift
+	return split_at(_half_even(number, number[1] + places, v), places)
+
+
+## .NET zaokrouhlí double a float, které leží přesně v půlce, k sudé číslici: 2.5 na 2, 23.25 na 23.2.
+static func _half_even(number: Array, count: int, v: Variant) -> Array:
+	var digits: String = number[0]
+	if not (v is float or v is Vector3) or count < 0 or digits.length() != count + 1 or digits[-1] != "5" or count > 0 and digits[-2] in "13579":
+		return number
+	digits = digits.left(-1).rstrip("0")
+	return [digits, number[1]] if digits != "" else ["0", 1]
 
 
 static func _signed(start: String, text: String) -> String:

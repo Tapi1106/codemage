@@ -106,7 +106,10 @@ delegate EventHandler
 	!Invoke(Object, EventArgs)
 delegate EventHandler<E>
 	!Invoke(Object, E)
-class Delegate = obj
+class Delegate = fn
+	GetInvocationList(): Delegate[]; Method: MethodInfo; Target: Object
+class MethodInfo = method @System.Reflection
+	Name: String
 class EventArgs = obj
 	new() = obj_new; .Empty: EventArgs = obj_emptyArgs
 class Attribute = obj
@@ -255,10 +258,12 @@ class SortedSet<T> : ISet<T>, IReadOnlySet<T> = set @System.Collections.Generic
 	new() = set_newSorted; new(IEnumerable<T>) = set_newSorted; new(IComparer<T>) = set_newSorted; new(IEnumerable<T>, IComparer<T>) = set_newSorted; Count: int; Min: T; Max: T; Add(T): bool; Remove(T): bool; Contains(T): bool; Clear(); UnionWith(IEnumerable<T>); IntersectWith(IEnumerable<T>); ExceptWith(IEnumerable<T>); IsSubsetOf(IEnumerable<T>): bool; IsSupersetOf(IEnumerable<T>): bool; Overlaps(IEnumerable<T>): bool; SetEquals(IEnumerable<T>): bool; RemoveWhere(Predicate<T>): int; GetViewBetween(T, T): SortedSet<T>; Reverse(): IEnumerable<T>
 class Lazy<T> = lazy
 	new(Func<T>); Value: T; IsValueCreated: bool
-struct Index = obj
+struct Index = index
+	new(int); new(int, bool); Value: int; IsFromEnd: bool; GetOffset(int): int; .operator implicit(int): Index = index_new
 class HashCode = hashcode
 	new(); Add<T>(T); ToHashCode(): int; .Combine<A>(A): int; .Combine<A,B>(A, B): int; .Combine<A,B,C>(A, B, C): int; .Combine<A,B,C,D>(A, B, C, D): int; .Combine<A,B,C,D,E>(A, B, C, D, E): int; .Combine<A,B,C,D,E,F>(A, B, C, D, E, F): int
-struct Range = obj
+struct Range = range
+	new(Index, Index); Start: Index; End: Index
 class Stopwatch = watch @System.Diagnostics
 	.StartNew(): Stopwatch; new(); Start() = console_nothing; Stop() = console_nothing; Restart() = console_nothing; Reset() = console_nothing; ElapsedMilliseconds: long; ElapsedTicks: long = watch_elapsedMilliseconds
 static Debug = debug
@@ -311,7 +316,7 @@ static Enumerable = seq
 	Average(this IEnumerable<int>): double; Average(this IEnumerable<long>): double; Average(this IEnumerable<double>): double; Average(this IEnumerable<float>): float; Average(this IEnumerable<decimal>): decimal; Average<T>(this IEnumerable<T>, Func<T,int>): double; Average<T>(this IEnumerable<T>, Func<T,long>): double; Average<T>(this IEnumerable<T>, Func<T,double>): double; Average<T>(this IEnumerable<T>, Func<T,float>): float; Average<T>(this IEnumerable<T>, Func<T,decimal>): decimal
 	Count<T>(this IEnumerable<T>): int; Count<T>(this IEnumerable<T>, Func<T,bool>): int; LongCount<T>(this IEnumerable<T>): long = seq_count; Any<T>(this IEnumerable<T>): bool; Any<T>(this IEnumerable<T>, Func<T,bool>): bool; All<T>(this IEnumerable<T>, Func<T,bool>): bool
 	Min<T>(this IEnumerable<T>): T; Min<T,R>(this IEnumerable<T>, Func<T,R>): R; Max<T>(this IEnumerable<T>): T; Max<T,R>(this IEnumerable<T>, Func<T,R>): R; MinBy<T,K>(this IEnumerable<T>, Func<T,K>): T; MaxBy<T,K>(this IEnumerable<T>, Func<T,K>): T
-	First<T>(this IEnumerable<T>): T; First<T>(this IEnumerable<T>, Func<T,bool>): T; FirstOrDefault<T>(this IEnumerable<T>): T; FirstOrDefault<T>(this IEnumerable<T>, T): T = seq_firstOr; FirstOrDefault<T>(this IEnumerable<T>, Func<T,bool>): T; FirstOrDefault<T>(this IEnumerable<T>, Func<T,bool>, T): T = seq_firstOr; Last<T>(this IEnumerable<T>): T; Last<T>(this IEnumerable<T>, Func<T,bool>): T; LastOrDefault<T>(this IEnumerable<T>): T; LastOrDefault<T>(this IEnumerable<T>, Func<T,bool>): T; Single<T>(this IEnumerable<T>): T; Single<T>(this IEnumerable<T>, Func<T,bool>): T; SingleOrDefault<T>(this IEnumerable<T>): T; SingleOrDefault<T>(this IEnumerable<T>, Func<T,bool>): T; ElementAt<T>(this IEnumerable<T>, int): T; ElementAtOrDefault<T>(this IEnumerable<T>, int): T; DefaultIfEmpty<T>(this IEnumerable<T>): IEnumerable<T>; DefaultIfEmpty<T>(this IEnumerable<T>, T): IEnumerable<T>
+	First<T>(this IEnumerable<T>): T; First<T>(this IEnumerable<T>, Func<T,bool>): T; FirstOrDefault<T>(this IEnumerable<T>): T; FirstOrDefault<T>(this IEnumerable<T>, T): T = seq_firstOr; FirstOrDefault<T>(this IEnumerable<T>, Func<T,bool>): T; FirstOrDefault<T>(this IEnumerable<T>, Func<T,bool>, T): T = seq_firstOr; Last<T>(this IEnumerable<T>): T; Last<T>(this IEnumerable<T>, Func<T,bool>): T; LastOrDefault<T>(this IEnumerable<T>): T; LastOrDefault<T>(this IEnumerable<T>, Func<T,bool>): T; Single<T>(this IEnumerable<T>): T; Single<T>(this IEnumerable<T>, Func<T,bool>): T; SingleOrDefault<T>(this IEnumerable<T>): T; SingleOrDefault<T>(this IEnumerable<T>, Func<T,bool>): T; ElementAt<T>(this IEnumerable<T>, int): T; ElementAt<T>(this IEnumerable<T>, Index): T = seq_elementAtIndex; ElementAtOrDefault<T>(this IEnumerable<T>, int): T; DefaultIfEmpty<T>(this IEnumerable<T>): IEnumerable<T>; DefaultIfEmpty<T>(this IEnumerable<T>, T): IEnumerable<T>
 	OrderBy<T,K>(this IEnumerable<T>, Func<T,K>): IOrderedEnumerable<T>; OrderBy<T,K>(this IEnumerable<T>, Func<T,K>, IComparer<K>): IOrderedEnumerable<T>; OrderByDescending<T,K>(this IEnumerable<T>, Func<T,K>): IOrderedEnumerable<T>; OrderByDescending<T,K>(this IEnumerable<T>, Func<T,K>, IComparer<K>): IOrderedEnumerable<T>; ThenBy<T,K>(this IOrderedEnumerable<T>, Func<T,K>): IOrderedEnumerable<T>; ThenBy<T,K>(this IOrderedEnumerable<T>, Func<T,K>, IComparer<K>): IOrderedEnumerable<T>; ThenByDescending<T,K>(this IOrderedEnumerable<T>, Func<T,K>): IOrderedEnumerable<T>; Order<T>(this IEnumerable<T>): IOrderedEnumerable<T>; OrderDescending<T>(this IEnumerable<T>): IOrderedEnumerable<T>; Reverse<T>(this IEnumerable<T>): IEnumerable<T>
 	Take<T>(this IEnumerable<T>, int): IEnumerable<T>; Take<T>(this IEnumerable<T>, Range): IEnumerable<T> = seq_takeRange; Skip<T>(this IEnumerable<T>, int): IEnumerable<T>; TakeLast<T>(this IEnumerable<T>, int): IEnumerable<T>; SkipLast<T>(this IEnumerable<T>, int): IEnumerable<T>; TakeWhile<T>(this IEnumerable<T>, Func<T,bool>): IEnumerable<T>; SkipWhile<T>(this IEnumerable<T>, Func<T,bool>): IEnumerable<T>; Distinct<T>(this IEnumerable<T>): IEnumerable<T>; Distinct<T>(this IEnumerable<T>, IEqualityComparer<T>): IEnumerable<T>; DistinctBy<T,K>(this IEnumerable<T>, Func<T,K>): IEnumerable<T>
 	Concat<T>(this IEnumerable<T>, IEnumerable<T>): IEnumerable<T>; Append<T>(this IEnumerable<T>, T): IEnumerable<T>; Prepend<T>(this IEnumerable<T>, T): IEnumerable<T>; Union<T>(this IEnumerable<T>, IEnumerable<T>): IEnumerable<T>; Intersect<T>(this IEnumerable<T>, IEnumerable<T>): IEnumerable<T>; Except<T>(this IEnumerable<T>, IEnumerable<T>): IEnumerable<T>

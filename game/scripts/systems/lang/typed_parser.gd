@@ -11,7 +11,9 @@ var types: Array = []           ## deklarace tříd na nejvyšší úrovni
 var members: Array = []         ## metody a pole mimo třídu (Java)
 var top: Array = []             ## příkazy mimo funkce (C#), i s místními funkcemi
 var packages: Array = []        ## using a import
+var spaces := {}                ## jmenné prostory programu
 var statements := 0
+var _space := ""                ## jmenný prostor, ve kterém se právě čte
 var _mixed := false           ## za třídou už stála funkce
 
 
@@ -39,7 +41,11 @@ func _headers() -> void:
 	while not bad:
 		if peek() == ("package" if java else "namespace"):
 			take()
-			_path()
+			var around := _space
+			_space += _path()
+			for i in _space.get_slice_count("."):
+				spaces[".".join(_space.split(".").slice(0, i + 1))] = true
+			_space += "."
 			if java or peek() == ";":
 				need(";")
 			else:
@@ -49,8 +55,10 @@ func _headers() -> void:
 					if here().kind == END:
 						missing("}")
 						return
-					types.append(declaration(modifiers()))
+					types.append(declaration(annotations() + modifiers()))
+					_headers()
 				need("}")
+				_space = around
 		elif java and peek() == "import":
 			var t := take()
 			eat("static")
@@ -64,10 +72,9 @@ func _headers() -> void:
 			var t := take()
 			var start := "static " if eat("static") else ""
 			if here(1).s == "=":
+				var name := ident()
 				take()
-				take()
-				packages.append([t, "="])
-				type()
+				packages.append([t, "=", name, type()])
 			else:
 				packages.append([t, start + _path()])
 			need(";")
@@ -261,6 +268,7 @@ func declaration(mods: Array) -> Dictionary:
 		fail(here(-1), "Tady má začínat třída.", "A class should start here.")
 		return {}
 	var d := node("class", here())
+	d.space = _space
 	d.kind = kind
 	d.mods = mods
 	d.name = ident()

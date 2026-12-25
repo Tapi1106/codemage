@@ -1378,6 +1378,7 @@ func _pattern_simple() -> Dictionary:
 				if not eat(","):
 					break
 			need(")")
+			n.name = ""
 			return n
 		var n := node("p_var", here())
 		n.name = ident()

@@ -138,7 +138,7 @@ func _operand(a: Dictionary, want: Type) -> Expr:
 		"decl_e":
 			err(a, "Proměnnou tady založit nejde.", "A variable cannot be declared here.")
 		"from_end":
-			err(a, "Znak ^ patří do hranatých závorek.", "The sign ^ belongs inside square brackets.", "Napiš pole[^1].", "Write array[^1].")
+			return coerce(_range_end(a), L.make(L.info("Index")), a)
 		_:
 			trouble = true
 	return bad()
@@ -251,10 +251,11 @@ func _range_end(e: Dictionary) -> Expr:
 	if e.is_empty():
 		return null
 	if e.k != "from_end":
-		return coerce(expr(e), L.int_t, e)
+		var x := expr(e)
+		return x if x.t.key == "Index" else coerce(x, L.int_t, e)
 	var n := FromEnd.new()
 	n.a = coerce(expr(e.a), L.int_t, e)
-	return made(n, e, L.int_t, [n.a])
+	return made(n, e, L.make(L.info("Index")), [n.a])
 
 
 ## $"…{hodnota,šířka:formát}…"
@@ -723,6 +724,10 @@ func indexer(o: Expr, t: Type, args: Array, a: Dictionary) -> Expr:
 	var found := _indexers(t)
 	if found.is_empty():
 		return _no_index(t, a)
+	if last.k == "name" and args.size() == 1 and not find_name(last.s).is_empty():
+		var by := expr(last)
+		if by.t.key == "Index" and found[0].parameters[0].type.key == "int" or by.t.key == "Range" and t.key == "String":
+			return _index_by(o, t, by, last, a)
 	if last.k == "from_end":
 		var slot := new_slot()
 		var keep := Remember.new()
@@ -808,12 +813,39 @@ func _element(o: Expr, t: Type, args: Array, a: Dictionary) -> Expr:
 	else:
 		n.a = o
 		n.i = _whole_index(e)
+		if not java and n.i.t.key in ["Index", "Range"]:
+			return _index_by(o, t, n.i, e, a)
 		if n.i.t.kind == ERR:
 			return bad()
 		if n.i.cv is int and n.i.cv < 0:
 			if not java:
 				warn(e, "Index nesmí být záporný.", "The index must not be negative.", "První prvek má index 0.", "The first element has the index 0.")
 	return made(n, a, t.args[0], [n.a, n.i])
+
+
+## pole[i], kde i je hodnota typu Index nebo Range
+func _index_by(o: Expr, t: Type, by: Expr, e: Dictionary, a: Dictionary) -> Expr:
+	if by.t.key == "Range":
+		var cut := Slice.new()
+		cut.a = o
+		cut.whole = by
+		return made(cut, a, t, [o, by])
+	var slot := new_slot()
+	var keep := Remember.new()
+	keep.slot = slot
+	keep.a = o
+	made(keep, a, t, [o])
+	var at := IndexFromEnd.new()
+	at.slot = slot
+	at.a = by
+	at.stored = true
+	made(at, e, L.int_t, [by])
+	if t.kind != ARRAY:
+		return _property(_indexers(t)[0], keep, [at], t, a)
+	var n := ElementAt.new()
+	n.a = keep
+	n.i = at
+	return made(n, a, t.args[0], [keep, at])
 
 
 func _from_end(e: Dictionary, slot: int) -> Expr:

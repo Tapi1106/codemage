@@ -20,7 +20,7 @@ func declare_type(d: Dictionary, outer: Info, home: Context) -> Info:
 	info.ast = d
 	info.outer = outer
 	info.home = home
-	info.full = d.name if outer == null or outer.has_meta("program") else outer.full + ("$" if java else "+") + d.name
+	info.full = d.get("space", "") + d.name if outer == null or outer.has_meta("program") else outer.full + ("$" if java else "+") + d.name
 	if java and outer != null and outer.has_meta("program"):
 		info.full = "Main$" + d.name
 	info.set_meta("access", _access_of(info.mods, "public" if java or outer == null or outer.kind == "interface" else "private"))
@@ -189,7 +189,7 @@ func _add_parent(info: Info, t: Type, at: Dictionary, first: bool) -> void:
 
 
 func _delegate_method(info: Info) -> void:
-	info.base = L.object_t
+	info.base = L.make(L.info("Delegate"))
 	var m := Method.new()
 	trash.append(m)
 	m.name = "Invoke"

@@ -411,6 +411,8 @@ func construct_node(t: Type, args: Array, at: Dictionary, want: Type, open: bool
 			var made_new := NewObject.new()
 			made_new.kind = actual(t, at)
 			return made(made_new, at, t)
+		if t.kind == TUPLE and args.size() == t.args.size():
+			return coerce(expr({"k": "tuple", "items": args.map(func(x): return x.e), "names": t.names, "l": at.l, "c": at.c, "n": at.n}, t), t, at)
 		if t.kind != ERR:
 			err(at, "Typ %s nejde vytvořit přes new." % show(t), "The type %s cannot be created with new." % show(t))
 		return bad()

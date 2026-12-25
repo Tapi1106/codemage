@@ -580,9 +580,12 @@ func lub(a: Type, b: Type) -> Type:
 	if sub(b, a):
 		return a
 	var base := a
+	var weak: Type = null           # záznamy se společným rozhraním jsou spíš to rozhraní než Record
 	while base != null and base.kind == CLASS and base.info.kind != "interface" and base.key != object_t.key:
 		var other := as_super(b, base.info)
-		if other != null:
+		if other != null and base.info.lib and base.info.name in ["Record", "Enum"]:
+			weak = base
+		elif other != null:
 			return base if other.key == base.key else make(base.info, base.args.map(func(_x): return any_t))
 		base = subst(base.info.base, mapping(base)) if base.info.base != null else null
 	var queue := [a]
@@ -593,7 +596,7 @@ func lub(a: Type, b: Type) -> Type:
 			if other != null:
 				return t if other.key == t.key else make(t.info, t.args.map(func(_x): return any_t))
 		queue.append_array(parents(t))
-	return object_t
+	return weak if weak != null else object_t
 
 
 # ---------------------------------------------------------------- odvození typových argumentů

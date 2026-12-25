@@ -173,6 +173,7 @@ func _enum_constants(info: Info, b: Block) -> void:
 		if e.has("body"):
 			n.sub = _nameless(e.body, info, null, e)
 			n.sub.base = info.self_type
+			n.sub.set_meta("forwarding", true)
 			_finish_type(n.sub)
 			n.method = _forwarding(n.sub, c, e)
 		b.list.append(n)

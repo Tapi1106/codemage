@@ -225,7 +225,7 @@ static func out_print(rt, o, a: Array) -> Variant:
 
 
 static func out_printf(rt, o, a: Array) -> Variant:
-	var s: String = Text.formatter(rt, a[0], a[1].a)
+	var s: Variant = Text.formatter(rt, a[0], a[1].a)
 	if not rt._failed and o.d == "out":
 		rt.write(s)
 	return o

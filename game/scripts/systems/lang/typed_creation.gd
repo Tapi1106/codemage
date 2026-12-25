@@ -486,7 +486,7 @@ func _whole_index(e: Dictionary) -> Expr:
 	var n := expr(e)
 	if n.t.kind == ERR:
 		return n
-	if not java and (L.is_integer(n.t)):
+	if not java and (L.is_integer(n.t) or n.t.key in ["Index", "Range"]):
 		return n
 	if n.t.key == "double" or n.t.key == "String" or n.t.key == "bool":
 		err(e, "Tady musí být celé číslo, ne %s." % show(n.t), "A whole number belongs here, not %s." % show(n.t), "Použij int, nebo hodnotu přetypuj: (int)x.", "Use int or cast the value: (int)x.")

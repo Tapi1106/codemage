@@ -779,6 +779,18 @@ static func seq_elementAt(rt, _o, a: Array) -> Variant:
 	return s[1] if s[0] or rt._failed else Lists.outside(rt, "ArgumentOutOfRangeException", Lists.NOT_IN, a[1], rt.size_of(a[0]))
 
 
+static func seq_elementAtIndex(rt, o, a: Array) -> Variant:
+	if Lists.missing(rt, a[0], "source"):
+		return null
+	if not a[1].d[1]:
+		return seq_elementAt(rt, o, [a[0], a[1].d[0]])
+	var data: Array = rt.all(a[0])
+	var at: int = data.size() - a[1].d[0]
+	if rt._failed:
+		return null
+	return data[at] if at >= 0 and at < data.size() else Lists.outside(rt, "ArgumentOutOfRangeException", "Specified argument was out of the range of valid values. (Parameter 'index')", at, data.size())
+
+
 static func seq_elementAtOrDefault(rt, _o, a: Array) -> Variant:
 	var type: Type = rt._want
 	var s := _at(rt, a)

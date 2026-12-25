@@ -502,7 +502,9 @@ func holder_text(v: V.Holder, quiet: bool) -> String:
 			return ("interface " if v.d.kind == V.CLASS and v.d.info.kind == "interface" else ("" if v.d.kind == V.PRIM else "class ")) + type_name(v.d)
 		"Type":
 			return type_name(v.d)
-		"Index", "Range":
+		"Index":
+			return ("^" if v.d[1] else "") + str(v.d[0])
+		"Range":
 			return ("^" if v.d[1] else "") + str(v.d[0]) + ".." + ("^" if v.d[3] else "") + str(v.d[2])
 		"Tuple":
 			return "(" + ", ".join(v.d.map(func(x): return text(x, quiet))) + ")"

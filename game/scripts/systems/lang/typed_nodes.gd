@@ -644,6 +644,7 @@ class Lift extends Expr:
 	var right := 0
 	var missing: Variant = null
 	var equality := 0               ## 1 ==, 2 !=
+	var decides: Variant = null     ## bool? & a |: false (true) rozhodne, i když druhá hodnota chybí
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -656,6 +657,8 @@ class Lift extends Expr:
 		if x == null or y == null:
 			if equality != 0:
 				return (x == null and y == null) == (equality == 1)
+			if decides != null and (is_same(x, decides) or is_same(y, decides)):
+				return decides
 			return missing
 		f[left] = x
 		f[right] = y
@@ -1252,7 +1255,7 @@ class CallStatic extends Call:
 		var given := values(rt, f)
 		if rt._failed:
 			return null
-		if method.owner != null and method.owner.start != null:
+		if method.owner != null and method.owner.wakes:
 			rt.statics_of(method.owner)
 		rt._line = l
 		var v: Variant = rt.invoke(method.code, null, given)
@@ -1544,6 +1547,10 @@ class Chain extends Call:
 		if type != null:
 			rt._want = type.eval(rt, f)
 		if info != null:
+			if info.wakes and not rt.java:
+				rt.statics_of(info)
+				if rt._failed:
+					return null
 			rt.construct(info, method, f[0], given)
 		finish(rt, f)
 		if setup != null and rt.java and setup.setup != null and not rt._failed:
@@ -1673,12 +1680,14 @@ class Sequence extends Expr:
 
 class Slice extends Expr:               ## text[1..^1]
 	var a: Expr
-	var from: Expr = null           ## FromEnd nebo výraz
+	var from: Expr = null           ## výraz s číslem, nebo hodnota Index
 	var to: Expr = null
+	var whole: Expr = null          ## hodnota typu Range
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var o: Variant = a.eval(rt, f)
+		var all: Variant = whole.eval(rt, f) if whole != null and not rt._failed else null
 		if rt._failed:
 			return null
 		if o == null:
@@ -1688,37 +1697,46 @@ class Slice extends Expr:               ## text[1..^1]
 		var size: int = o.length() if o is String else o.a.size()
 		var x: Variant = 0
 		var y: Variant = size
+		if all != null:
+			x = size - all.d[0] if all.d[1] else all.d[0]
+			y = size - all.d[2] if all.d[3] else all.d[2]
 		if from != null:
 			x = from.eval(rt, f)
-			if from is FromEnd and not rt._failed:
-				x = size - x
+			if x is Holder and not rt._failed:
+				x = size - x.d[0] if x.d[1] else x.d[0]
 		if to != null and not rt._failed:
 			y = to.eval(rt, f)
-			if to is FromEnd and not rt._failed:
-				y = size - y
+			if y is Holder and not rt._failed:
+				y = size - y.d[0] if y.d[1] else y.d[0]
 		if rt._failed:
 			return null
 		rt._line = l
 		return rt.sliced(o, x, y, size)
 
 
-class FromEnd extends Expr:
+class FromEnd extends Expr:             ## ^1 jako hodnota typu Index
 	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
-		return a.eval(rt, f)
+		var n: Variant = a.eval(rt, f)
+		return null if rt._failed else rt.end_index(n, true, t)
 
 
 ## a[^1]: index od konce potřebuje délku toho, co je před závorkou.
 class IndexFromEnd extends Expr:
 	var slot := 0
 	var a: Expr
+	var stored := false             ## a je hodnota typu Index
 
 	func eval(rt, f: Array) -> Variant:
 		var o: Variant = f[slot]
 		var n: Variant = a.eval(rt, f)
 		if rt._failed or o == null:
 			return 0
+		if stored:
+			if not n.d[1]:
+				return n.d[0]
+			n = n.d[0]
 		return (o.length() if o is String else o.a.size()) - n
 
 
@@ -1736,9 +1754,13 @@ class RangeValue extends Expr:          ## 1..3 jako hodnota typu Range
 	var to: Expr = null
 
 	func eval(rt, f: Array) -> Variant:
+		var x: Variant = from.eval(rt, f) if from != null else 0
+		var y: Variant = to.eval(rt, f) if to != null and not rt._failed else null
+		if rt._failed:
+			return null
 		var out := Holder.new()
 		out.t = t
-		out.d = [from.eval(rt, f) if from != null else 0, from is FromEnd, to.eval(rt, f) if to != null else 0, to is FromEnd or to == null]
+		out.d = (x.d if x is Holder else [x, false]) + (y.d if y is Holder else [0 if y == null else y, y == null])
 		return out
 
 

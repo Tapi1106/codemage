@@ -117,7 +117,7 @@ func _run_entry(m: V.Method, name: String, args: Array, top_frame: Variant) -> V
 		home = _main_object(m.owner)
 		if _failed:
 			return null
-	elif m.owner != null and m.owner.start != null:
+	elif m.owner != null and m.owner.wakes:
 		statics_of(m.owner)
 	var out: Variant = null if _failed else invoke(m.code, home, values, top_frame if m.local != null else null)
 	for i in values.size():

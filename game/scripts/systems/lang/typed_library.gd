@@ -154,7 +154,7 @@ func info(name: String) -> Info:
 	elif _eat("@"):
 		out.full = _s.substr(_p).strip_edges() + "." + out.name
 	if out.base == null and name != "Object" and out.kind != "interface":
-		out.base = object_t
+		out.base = make(info("Delegate")) if out.kind == "delegate" else object_t
 	if "." in name:
 		out.outer = info(name.get_slice(".", 0))
 	_s = saved[0]
@@ -351,7 +351,9 @@ static func _constant(text: String, t: Type) -> Variant:
 		return Vector2i(text.to_int(), 1)
 	if t.name == "float":
 		return Vector3(text.to_float(), 0, 0)
-	return Num.parse(text.to_lower()) if t.name == "double" else text.to_int()
+	if t.name == "double":
+		return -Num.parse(text.substr(1)) if text[0] == "-" else Num.parse(text)
+	return text.to_int()
 
 
 static func _lower(name: String) -> String:

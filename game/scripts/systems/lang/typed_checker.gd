@@ -34,6 +34,7 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 	var out := Program.new()
 	out.own = L.own
 	with_imports = java and parser.members.is_empty() and parser.types.any(func(d): return d.members.any(func(m): return m.k == "method" and m.name == "main"))
+	homes = parser.spaces
 	_packages(parser.packages)
 	var members: Array = parser.members
 	var top: Array = parser.top
@@ -71,6 +72,11 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 	for info: Info in roots:
 		compile_class(info)
 	out.main = main
+	for info: Info in infos:
+		var from := info
+		while from != null and not info.wakes:
+			info.wakes = from.start != null
+			from = from.base.info if java and from.base != null else null
 	_find_entries(out, roots)
 	if summons:
 		_check_familiar(out)
@@ -203,7 +209,7 @@ func _packages(list: Array) -> void:
 		if java:
 			_import(path, at)
 		elif path == "=":
-			err(at, "Přejmenování typu přes using hra neumí.", "A using alias is not supported.", "Použij celé jméno typu.", "Use the full type name.")
+			named[entry[2]] = entry[3]
 		elif path.begins_with("static "):
 			var name := path.trim_prefix("static ")
 			var info: Info = L.info(name.get_slice(".", name.get_slice_count(".") - 1))
@@ -211,7 +217,7 @@ func _packages(list: Array) -> void:
 				imported.append(info)
 			else:
 				_statics.append([name, at])
-		elif path in SPACES:
+		elif path in SPACES or homes.has(path):
 			spaces[path] = true
 		else:
 			_unknown_space(path, at, SPACES, "using")

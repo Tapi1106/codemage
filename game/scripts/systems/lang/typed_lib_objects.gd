@@ -77,6 +77,10 @@ static func obj_memberwiseClone(rt, o, _a: Array) -> Variant:
 	return out
 
 
+static func obj_itself(_rt, o, _a: Array) -> Variant:
+	return o
+
+
 static func obj_culture(rt, _o, _a: Array) -> Variant:
 	return rt.new_holder("Locale" if rt.java else "CultureInfo")
 
@@ -766,3 +770,52 @@ static func hashcode_combine(rt, _o, a: Array) -> Variant:
 	for x in a:
 		out = (out * 31 + rt.hash_of(x)) & 0x7FFFFFFF
 	return out
+
+
+# ---------------------------------------------------------------- Index, Range a delegáti v C#
+
+static func index_new(rt, _o, a: Array) -> Variant:
+	return rt.end_index(a[0], a.size() > 1 and a[1], rt.L.make(rt.L.info("Index")))
+
+
+static func index_value(_rt, o, _a: Array) -> Variant:
+	return o.d[0]
+
+
+static func index_isFromEnd(_rt, o, _a: Array) -> Variant:
+	return o.d[1]
+
+
+static func index_getOffset(_rt, o, a: Array) -> Variant:
+	return a[0] - o.d[0] if o.d[1] else o.d[0]
+
+
+static func range_new(rt, _o, a: Array) -> Variant:
+	return rt.new_holder("Range", a[0].d + a[1].d)
+
+
+static func range_start(rt, o, _a: Array) -> Variant:
+	return rt.end_index(o.d[0], o.d[1], rt.L.make(rt.L.info("Index")))
+
+
+static func range_end(rt, o, _a: Array) -> Variant:
+	return rt.end_index(o.d[2], o.d[3], rt.L.make(rt.L.info("Index")))
+
+
+static func fn_getInvocationList(rt, o, _a: Array) -> Variant:
+	var list: Array = [o] if o.many.is_empty() else o.many
+	return rt.new_array(rt._want, list.duplicate()) if rt.reserve(list.size()) else null
+
+
+static func fn_method(rt, o, _a: Array) -> Variant:
+	var one = o if o.many.is_empty() else o.many[-1]
+	return rt.new_holder("MethodInfo", one.key[0].name if one.key != null else "<Main>b__0")
+
+
+static func fn_target(_rt, o, _a: Array) -> Variant:
+	var one = o if o.many.is_empty() else o.many[-1]
+	return one.key[1] if one.key != null else null
+
+
+static func method_name(_rt, o, _a: Array) -> Variant:
+	return o.d

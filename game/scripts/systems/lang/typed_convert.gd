@@ -48,7 +48,7 @@ func convertible(n: Expr, to: Type, assigned := true) -> int:
 
 ## Typ knihovny C# s vlastními operátory a převody.
 func _has_operators(info: Info) -> bool:
-	return not java and info.name == "BigInteger" and L.members(info) != null
+	return not java and info.name in ["BigInteger", "Index"] and L.members(info) != null
 
 
 ## Uživatelský převod C# (implicit operator, s explicit i explicit operator).
@@ -477,6 +477,8 @@ func _lifted(op: String, x: Expr, y: Expr, at: Dictionary) -> Expr:
 	n.right = right
 	var compares := op in ["<", ">", "<=", ">="]
 	n.missing = false if compares else null
+	if inner.t.key == "bool" and op in ["&", "|"]:
+		n.decides = op == "|"
 	return made(n, at, L.bool_t if compares else L.nullable(inner.t), [x, y, inner])
 
 

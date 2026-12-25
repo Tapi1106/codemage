@@ -467,7 +467,7 @@ func new_object(type: V.Type) -> V.Obj:
 	if not reserve(1):
 		return null
 	var info := type.info
-	if info.start != null and not _statics.has(info):
+	if info.wakes and not _statics.has(info):
 		statics_of(info)
 		if _failed:
 			return null
@@ -671,6 +671,17 @@ func make_array(type: V.Type, sizes: Array, rank: int) -> V.Arr:
 	var out := new_array(type, data)
 	if rank > 1:
 		out.dims = sizes
+	return out
+
+
+## ^1 a Index: [číslo, od konce]
+func end_index(n: int, from_end: bool, type: V.Type) -> V.Holder:
+	if n < 0:
+		fail("ArgumentOutOfRangeException", "value ('%d') must be a non-negative value. (Parameter 'value')\nActual value was %d." % [n, n], "Index nesmí být záporný.", "The index must not be negative.")
+		return null
+	var out := V.Holder.new()
+	out.t = type
+	out.d = [n, from_end]
 	return out
 
 
