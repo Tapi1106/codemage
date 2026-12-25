@@ -554,15 +554,15 @@ func _is_struct(x: Variant) -> bool:
 
 
 ## Hodnoty záznamu v pořadí jeho hlavičky.
-func components(o: Variant) -> Array:
+func components(o: Variant, info: V.Info) -> Array:
 	var out := []
 	if o is V.Obj:
-		var info: V.Info = o.t.info
-		while info.primary.is_empty() and info.base != null and not info.base.info.lib:
-			info = info.base.info
 		for p: V.Param in info.primary:
 			var m: V.Method = method_named(o, p.name, 0) if java else null
-			out.append(o.f[info.fields[p.name].slot] if m == null or m.code == null else invoke(m.code, o, []))
+			var from := info
+			while not from.fields.has(p.name):
+				from = from.base.info
+			out.append(o.f[from.fields[p.name].slot] if m == null or m.code == null else invoke(m.code, o, []))
 			if _failed:
 				break
 	elif "key" in o:

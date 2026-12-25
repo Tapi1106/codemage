@@ -343,10 +343,8 @@ func equal(x: Variant, y: Variant) -> bool:
 		x = x.s
 	if y is V.JStr:
 		y = y.s
-	if x is V.Boxed:
-		x = x.v
-	if y is V.Boxed:
-		y = y.v
+	if x is V.Boxed or y is V.Boxed:
+		return x is V.Boxed and y is V.Boxed and x.v == y.v and x.t.key == y.t.key
 	if x == null or y == null:
 		return x == null and y == null
 	if typeof(x) != typeof(y):
@@ -481,7 +479,7 @@ func hash_of(v: Variant) -> int:
 			bytes.encode_float(0, v.x)
 			return bytes.decode_s32(0)
 	if v is V.Boxed:
-		return long_hash(v.v)
+		return long_hash(v.v) if v.t.key in ["Long", "long", "ulong"] else v.v
 	if v is Big:
 		return _big_hash(v)
 	if v is V.EnumVal:

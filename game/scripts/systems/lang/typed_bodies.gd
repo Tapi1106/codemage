@@ -192,7 +192,6 @@ func _declare_parameters(m: Method) -> Array:
 		v.by_ref = p.mode in ["ref", "out"]
 		if p.mode == "in":
 			v.fixed = "in"
-			v.by_ref = true
 		elif "final" in at.get("mods", []):
 			v.fixed = "final"
 		if p.mode == "out":

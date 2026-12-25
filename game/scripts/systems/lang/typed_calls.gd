@@ -10,6 +10,9 @@ class Part extends RefCounted:
 	var i := 0
 
 
+## Metody Javy, které hledají Object mezi prvky -> pořadí typového argumentu kolekce nebo mapy.
+const SOUGHT := {"contains": 0, "indexOf": 0, "lastIndexOf": 0, "remove": 0, "containsKey": 0, "get": 0, "getOrDefault": 0, "containsValue": 1, "removeFirstOccurrence": 0, "removeLastOccurrence": 0, "search": 0}
+
 var waiting: Array = []         ## nové objekty místních tříd, kterým se ještě doplní zachycené proměnné
 var _given_outer: Expr = null   ## objekt před tečkou v objekt.new Vnitrni()
 var captures: Array = []        ## [Local, místo, kde ji čte lambda nebo místní třída]
@@ -86,7 +89,7 @@ func _lambda_body(e: Dictionary, inputs: Array, ret: Type, out: Dictionary) -> v
 		seen[p.name] = true
 		var v := declare("" if repeated else p.name, t, p)
 		v.parameter = true
-		v.by_ref = p.has("mode")
+		v.by_ref = p.has("mode") and p.mode != "in"
 		for k in p.get("parts", []).size():
 			var part := Part.new()
 			part.v = v
@@ -320,6 +323,10 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 	if m.owner != null and m.owner.name == "Object" and m.name == "getClass" and target != null and java:
 		ret = L.make(L.info("Class"), [L.wild("+", L.boxed(L.erase(target.t)))])
 	var nodes := placed(c, args, at)
+	if target != null and not m.is_static and m.owner != null and m.owner.name == "Object" and m.name in ["GetType", "getClass", "Equals", "equals"]:
+		target = _tag(target, L.object_t, at)
+	if java and target != null and m.owner != null and m.owner.lib and SOUGHT.has(m.name) and not nodes.is_empty() and m.params[0].type.key == "Object":
+		nodes[0] = _sought(nodes[0], target.t, SOUGHT[m.name], at)
 	for t in m.throws:
 		raises(L.subst(t, c.map), at)
 	var n: Call
@@ -363,6 +370,17 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 		if has_hole(shape):
 			n.shape = shape
 	return n
+
+
+func _sought(n: Expr, holder: Type, which: int, at: Dictionary) -> Expr:
+	var home := L.as_super(holder, L.info("Map" if L.as_super(holder, L.info("Map")) != null else "Collection"))
+	if home == null or which >= home.args.size() or home.args[which].key not in ["Long", "Short", "Byte"]:
+		return n
+	var s := Sought.new()
+	s.a = n
+	s.element = home.args[which]
+	s.int_box = L.boxed(L.int_t)
+	return made(s, at, n.t, [n])
 
 
 func _is_virtual(m: Method) -> bool:
@@ -493,10 +511,13 @@ func _not_creatable(t: Type, at: Dictionary) -> void:
 ## Místní třída si při vzniku objektu uloží proměnné okolní metody. Které to jsou, se ví až po přeložení třídy.
 func _capture_class(n: NewObject, info: Info) -> void:
 	waiting.append([info, n, ctx])
+	if info.complete:
+		finish_captures(info)
 
 
 ## Uzly zachycených proměnných místní třídy, jakmile je celá přeložená.
 func finish_captures(info: Info) -> void:
+	info.complete = true
 	for entry in waiting:
 		if entry[0] == info:
 			for v: Local in info.captured:

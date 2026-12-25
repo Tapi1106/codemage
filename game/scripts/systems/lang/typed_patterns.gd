@@ -54,8 +54,8 @@ func _joined_pattern(p: Dictionary, t: Type, bound: Array, nested: bool) -> Arra
 	var count := bound.size()
 	var x := pattern(p.a, t, bound, nested)
 	var narrowed := t
-	if not either and x[0] is Matches and x[1].k == "type":
-		narrowed = x[1].t
+	if not either and x[0] != null:
+		narrowed = _narrowed(x[1], t)
 	var y := pattern(p.b, narrowed, bound, nested)
 	if x[0] == null or y[0] == null:
 		return [null, {}]
@@ -67,6 +67,16 @@ func _joined_pattern(p: Dictionary, t: Type, bound: Array, nested: bool) -> Arra
 	n.b = y[0]
 	n.either = either
 	return [n, {"k": "or" if either else "and", "a": x[1], "b": y[1]}]
+
+
+## Typ, který hodnota má, když vzor sedí: o is Obd and { A: 2 }.
+func _narrowed(about: Dictionary, t: Type) -> Type:
+	match about.k:
+		"type", "rec":
+			return about.t
+		"and":
+			return _narrowed(about.b, _narrowed(about.a, t))
+	return t
 
 
 func _constant_pattern(p: Dictionary, t: Type, bound: Array, nested: bool) -> Array:
@@ -241,10 +251,11 @@ func _positions(p: Dictionary, goal: Type, n: Matches, out: Dictionary, bound: A
 	if goal.kind == TUPLE:
 		types = goal.args
 		names = range(types.size()).map(func(i): return "#%d" % i)
-	elif goal.kind == CLASS and goal.info.kind in ["record", "record struct"] and goal.info.primary.size() == p.pos.size():
-		var map := member_map(goal.info, goal)
-		types = goal.info.primary.map(func(x): return L.upper(L.subst(x.type, map)))
-		names = goal.info.primary.map(func(x): return x.name)
+	elif record_of(goal, p.pos.size()) != null:
+		n.record = record_of(goal, p.pos.size())
+		var map := member_map(n.record, goal)
+		types = n.record.primary.map(func(x): return L.upper(L.subst(x.type, map)))
+		names = n.record.primary.map(func(x): return x.name)
 	else:
 		n.method = _deconstruct(goal, p.pos.size()) if not java else null
 		if n.method == null:

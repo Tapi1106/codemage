@@ -439,7 +439,7 @@ static func jnum_hashLong(rt, o, a: Array) -> Variant:
 
 
 static func jnum_equalsLong(_rt, o, a: Array) -> Variant:
-	return a[0] is Boxed and a[0].t.name == "long" and a[0].v == (o.v if o is Boxed else o)
+	return a[0] is Boxed and a[0].t.key == "Long" and a[0].v == (o.v if o is Boxed else o)
 
 
 static func jnum_difference(_rt, o, a: Array) -> Variant:

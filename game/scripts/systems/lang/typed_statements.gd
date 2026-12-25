@@ -699,6 +699,7 @@ class Matches extends Pattern:
 	var parts: Array = []           ## [Expr čtoucí slot temp, Pattern]
 	var positions: Array = []       ## Pattern pro prvky n-tice nebo Deconstruct
 	var method: Method = null
+	var record: Info = null         ## záznam, jehož hlavička dá hodnoty
 	var nulls := false              ## var x bere i null
 
 	func test(rt, f: Array, v: Variant) -> bool:
@@ -719,7 +720,7 @@ class Matches extends Pattern:
 					return false
 				items = cells.map(func(c): return c[0])
 			elif v is Obj:
-				items = rt.components(v)
+				items = rt.components(v, record)
 				if rt._failed:
 					return false
 			else:
@@ -736,6 +737,7 @@ class Matches extends Pattern:
 
 	func wipe() -> void:
 		method = null
+		record = null
 
 
 class IsList extends Pattern:

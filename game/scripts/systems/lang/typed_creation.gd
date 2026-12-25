@@ -185,16 +185,17 @@ func unpack_into(target: Dictionary, t: Type, at: Dictionary) -> Unpack:
 		types = t.args
 	else:
 		n.method = _deconstruct(t, count)
-		if n.method == null and not (t.kind == CLASS and t.info.kind in ["record", "record struct"] and t.info.primary.size() == count):
+		n.record = record_of(t, count)
+		if n.method == null and n.record == null:
 			err(at, "Typ %s nejde rozložit na %d hodnot." % [show(t), count], "The type %s cannot be deconstructed into %d values." % [show(t), count], "Přečti jeho vlastnosti zvlášť.", "Read its properties one by one.")
 			declare_lost(target)
 			return null
-		var map := member_map(n.method.owner if n.method != null else t.info, t)
+		var map := member_map(n.method.owner if n.method != null else n.record, t)
 		if n.method != null:
 			for p: Param in n.method.params.slice(n.method.params.size() - count):
 				types.append(L.subst(p.type, map))
 		else:
-			for p: Param in t.info.primary:
+			for p: Param in n.record.primary:
 				types.append(L.subst(p.type, map))
 	n.temp = new_slot()
 	for i in count:
@@ -212,6 +213,14 @@ func unpack_into(target: Dictionary, t: Type, at: Dictionary) -> Unpack:
 	n.l = at.l
 	n.h = 4
 	return n
+
+
+## Záznam, jehož hlavička má daný počet hodnot: typ sám, nebo jeho předek.
+func record_of(t: Type, count: int) -> Info:
+	var info: Info = t.info if t.kind == CLASS and t.info.kind in ["record", "record struct"] else null
+	while info != null and info.primary.size() != count and not java:
+		info = info.base.info if info.base != null and not info.base.info.lib else null
+	return info if info != null and info.primary.size() == count else null
 
 
 func _unpack_target(item: Dictionary, t: Type) -> Expr:

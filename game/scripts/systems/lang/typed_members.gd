@@ -137,8 +137,8 @@ func _local_node(v: Variant, a: Dictionary, reading: bool) -> Expr:
 	if v.home != ctx:
 		if java:
 			captures.append([v, a])
-		elif v.by_ref and ctx.kind == "lambda":
-			err(a, "Parametr %s s ref nebo out nejde použít v lambdě." % v.name, "The ref or out parameter %s cannot be used in a lambda." % v.name, "Ulož ho nejdřív do obyčejné proměnné.", "Store it in an ordinary variable first.")
+		elif (v.by_ref or v.fixed == "in") and ctx.kind == "lambda":
+			err(a, "Parametr %s s ref, in nebo out nejde použít v lambdě." % v.name, "The ref, in or out parameter %s cannot be used in a lambda." % v.name, "Ulož ho nejdřív do obyčejné proměnné.", "Store it in an ordinary variable first.")
 			return bad()
 	if reading:
 		check_read(v, a)

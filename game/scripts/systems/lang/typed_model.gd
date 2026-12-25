@@ -61,6 +61,7 @@ class Info extends RefCounted:
 	var wakes := false              ## první použití třídy spustí statickou inicializaci její nebo (Java) předka
 	var setup: Code = null          ## počáteční hodnoty polí objektu
 	var captured: Array = []        ## [Local, slot pole] zachycené proměnné místní třídy
+	var complete := false           ## místní třída je celá přeložená, captured už se nezmění
 	var prefix := ""                ## začátek jmen funkcí, které knihovní třídu provádějí
 	var full := ""                  ## celé jméno, jak ho vypíše GetType() nebo výjimka
 	var self_type: Type = null

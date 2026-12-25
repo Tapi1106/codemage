@@ -229,7 +229,7 @@ func key_of(k: Variant) -> Variant:
 	if k == null or not k is Object:
 		return k + 0.0 if k is float else k
 	if k is V.Boxed:
-		return k.v
+		return ["box", k.t.key, k.v]
 	if k is V.EnumVal or k is V.Fn:
 		return k
 	if k is Big:

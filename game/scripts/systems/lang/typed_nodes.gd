@@ -482,6 +482,7 @@ class Unpack extends Expr:
 	var convert: Array = []         ## převody prvků, čtou slot temp
 	var temp := 0
 	var method: Method = null       ## Deconstruct
+	var record: Info = null         ## záznam, jehož hlavička dá hodnoty
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -507,7 +508,7 @@ class Unpack extends Expr:
 		elif v is Tup:
 			items = v.a.duplicate()
 		else:
-			items = rt.components(v)
+			items = rt.components(v, record)
 			if rt._failed:
 				return
 		for i in to.size():
@@ -525,6 +526,7 @@ class Unpack extends Expr:
 
 	func wipe() -> void:
 		method = null
+		record = null
 
 
 ## Deklarace uvnitř výrazu: out int x nebo proměnná vzoru.
@@ -1067,6 +1069,19 @@ class Box extends Expr:                 ## long do Object
 	func eval(rt, f: Array) -> Variant:
 		var v: Variant = a.eval(rt, f)
 		return Boxed.new(v, as_type) if v is int else v
+
+
+## Object, který se v Javě hledá v kolekci Long, Short nebo Byte: ta drží holá čísla.
+class Sought extends Expr:
+	var a: Expr
+	var element: Type
+	var int_box: Type
+
+	func eval(rt, f: Array) -> Variant:
+		var v: Variant = a.eval(rt, f)
+		if v is Boxed and v.t.key == element.key:
+			return v.v
+		return Boxed.new(v, int_box) if v is int else v
 
 
 ## Rozbalení obalu Javy, u C# hodnota z int?.
