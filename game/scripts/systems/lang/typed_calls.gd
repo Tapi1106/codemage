@@ -478,6 +478,8 @@ func _not_creatable(t: Type, at: Dictionary) -> void:
 		if twins.has(name) and t.info.lib:
 			hint = ["Napiš new %s<>()." % twins[name] if java else "Napiš new %s<…>()." % twins[name], "Write new %s<>()." % twins[name] if java else "Write new %s<…>()." % twins[name]]
 		err(at, "%s je rozhraní, objekt z něj vytvořit nejde." % name, "%s is an interface and cannot be created." % name, hint[0], hint[1])
+	elif t.info.lib and absent(at, name):
+		pass
 	elif t.info.is_static():
 		err(at, "Statickou třídu %s vytvořit nejde." % name, "The static class %s cannot be created." % name, "Volej rovnou %s.Metoda()." % name, "Call %s.Method() directly." % name)
 	elif t.info.kind == "enum":

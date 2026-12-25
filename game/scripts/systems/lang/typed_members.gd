@@ -184,6 +184,8 @@ func unknown_name(a: Dictionary, name: String, call := false) -> void:
 	if silent > 0:
 		trouble = true
 		return
+	if absent(a, name):
+		return
 	var twins := {"System": "Console.WriteLine(…)", "Scanner": "Console.ReadLine()", "Integer": "int.Parse(…)", "String": "string", "True": "true", "False": "false", "None": "null", "nullptr": "null", "NULL": "null", "nil": "null",
 		"println": "Console.WriteLine(…)", "printf": "Console.WriteLine(…)", "self": "this", "ArrayList": "List<…>"} if not java else {"Console": "System.out.println(…)", "True": "true", "False": "false", "None": "null", "NULL": "null", "nullptr": "null",
 		"string": "String", "self": "this", "cout": "System.out.println(…)", "println": "System.out.println(…)", "printf": "System.out.printf(…)", "Int": "Integer", "base": "super", "Convert": "Integer.parseInt(…)"}

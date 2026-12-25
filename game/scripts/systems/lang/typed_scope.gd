@@ -10,6 +10,12 @@ const JAVA_TWINS := {"string": "String", "bool": "boolean", "Bool": "boolean", "
 const CSHARP_TWINS := {"boolean": "bool", "Boolean": "bool", "Integer": "int", "integer": "int", "Int": "int", "ArrayList": "List", "HashMap": "Dictionary",
 	"Map": "Dictionary", "list": "List", "dictionary": "Dictionary", "Str": "string", "str": "string", "Bool": "bool", "Set": "HashSet", "Scanner": "Console",
 	"RuntimeException": "Exception", "IllegalArgumentException": "ArgumentException"}
+## Skutečné třídy, které hra vědomě nemá: hráč se to má dozvědět, a ne hledat překlep.
+const ABSENT := ["DateTime", "DateOnly", "TimeOnly", "DateTimeOffset", "TimeSpan", "Regex", "Task", "ValueTask", "Thread", "Timer", "Parallel", "Mutex", "Semaphore",
+	"ConcurrentDictionary", "File", "Directory", "Path", "StreamReader", "StreamWriter", "FileStream", "HttpClient", "JsonSerializer", "BitArray", "Span", "Memory", "Process",
+	"LocalDate", "LocalTime", "LocalDateTime", "Duration", "Period", "Instant", "ZonedDateTime", "DateTimeFormatter", "Date", "Calendar", "SimpleDateFormat", "Pattern", "Matcher",
+	"ExecutorService", "Executors", "CompletableFuture", "Future", "ConcurrentHashMap", "CountDownLatch", "ReentrantLock", "BufferedReader", "InputStreamReader", "FileReader",
+	"FileWriter", "PrintWriter", "Files", "Paths", "ProcessBuilder", "NumberFormat", "DecimalFormat"]
 
 
 ## Jedna metoda, lambda nebo místní funkce, jak ji vidí překlad.
@@ -664,7 +670,17 @@ func _nested(info: Info, name: String) -> Info:
 	return null
 
 
+## Třída, která v jazyce je, ale hra ji nemá.
+func absent(a: Dictionary, name: String) -> bool:
+	if not name in ABSENT:
+		return false
+	err(a, "Třídu %s hra nemá." % name, "The game does not support the class %s." % name, "Vystač si s kolekcemi, texty a čísly.", "Use collections, strings and numbers instead.", "name")
+	return true
+
+
 func _unknown_type(a: Dictionary, name: String) -> void:
+	if absent(a, name):
+		return
 	var twins: Dictionary = JAVA_TWINS if java else CSHARP_TWINS
 	if twins.has(name):
 		err(a, "Typ %s v %s není." % [name, "Javě" if java else "C#"], "%s has no type %s." % ["Java" if java else "C#", name],

@@ -346,6 +346,13 @@ func _binary(least: int) -> Dictionary:
 
 
 func _unary() -> Dictionary:
+	return _range(_prefixed())
+
+
+## Znaménka a přetypování vážou víc než rozsah .., switch a with.
+func _prefixed() -> Dictionary:
+	if not java and peek() == "await" and is_word(1):
+		take()
 	var t := here()
 	var s := peek()
 	if t.kind in [MARK, KEYWORD]:
@@ -359,24 +366,19 @@ func _unary() -> Dictionary:
 					return _postfix(_literal())
 				var n := node("pre" if s in ["++", "--"] else "un", t)
 				n.s = s
-				n.a = _unary()
+				n.a = _prefixed()
 				_depth -= 1
-				return _range(n)
+				return n
 			"^":
 				if not java:
 					var n := node("from_end", take())
-					n.a = _unary()
-					if n.a.k == "range":                 # ^3.. začíná třetím prvkem od konce
-						var all: Dictionary = n.a
-						n.a = all.a
-						all.a = n
-						return all
-					return _range(n)
+					n.a = _prefixed()
+					return n
 			"..":
 				if not java:
 					var n := node("range", take())
 					if peek() not in ["]", ")", ",", ";"]:
-						n.b = _unary()
+						n.b = _prefixed()
 					return n
 			"(":
 				if _is_cast():
@@ -386,13 +388,10 @@ func _unary() -> Dictionary:
 						type()
 					need(")")
 					_deeper()
-					n.a = _lambda() if not _no_lambda and _is_lambda() else _unary()
+					n.a = _lambda() if not _no_lambda and _is_lambda() else _prefixed()
 					_depth -= 1
 					return n
-			"await":
-				take()
-				return _unary()
-	return _range(_postfix(_primary()))
+	return _postfix(_primary())
 
 
 func _range(left: Dictionary) -> Dictionary:
@@ -403,7 +402,7 @@ func _range(left: Dictionary) -> Dictionary:
 			var n := node("range", take())
 			n.a = left
 			if peek() not in ["]", ")", ",", ";"]:
-				n.b = _unary()
+				n.b = _prefixed()
 			left = n
 		elif peek() == "switch" and here(1).s == "{":
 			left = switch_expression(left)

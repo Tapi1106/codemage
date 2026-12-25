@@ -44,7 +44,11 @@ func assign(a: Dictionary) -> Expr:
 
 
 func _plain_assign(a: Dictionary) -> Expr:
+	var early := ctx.early
+	if java and (a.a.k == "name" or a.a.k == "member" and a.a.a.k == "this"):
+		ctx.early = false                        # Java 25: pole smí dostat hodnotu už před super(…)
 	var to := place(a.a, false)
+	ctx.early = early
 	if to.t.kind == ERR:
 		expr(a.b)
 		return bad()
@@ -120,7 +124,8 @@ func compound(e: Dictionary, op: String, b: Dictionary, at: Dictionary, post: bo
 	n.post = post
 	n.name = to.name
 	var x := get_slot(n.left, to.t)
-	n.op = _compound_result(binary(op, x, y if y.cv != null else get_slot(n.right, y.t), at), to.t, y, "<<" if b.is_empty() else op, at)      # ++ převádí zpátky vždycky, jako posun
+	var own := _user_operator(op + op, [x], at) if b.is_empty() and not java and to.t.kind == CLASS else null
+	n.op = own if own != null else _compound_result(binary(op, x, y if y.cv != null else get_slot(n.right, y.t), at), to.t, y, "<<" if b.is_empty() else op, at)      # ++ převádí zpátky vždycky, jako posun
 	if n.op.t.kind == ERR:
 		return bad()
 	written(to, e)

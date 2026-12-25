@@ -811,7 +811,10 @@ func test(a: Dictionary, cs := "", en := "") -> Expr:
 	if java and n.t.key == "Boolean":
 		n = coerce(n, L.bool_t, a)
 	elif n.t.key != "bool":
-		if n.t.kind == NULLABLE and n.t.args[0].key == "bool":
+		var own := _user_operator("true", [n], a) if not java and n.t.kind == CLASS else null
+		if own != null:
+			n = own
+		elif n.t.kind == NULLABLE and n.t.args[0].key == "bool":
 			err(a, "Podmínka může být null.", "The condition may be null.", "Napiš podmínku == true.", "Write condition == true.")
 		elif a.k == "set" and a.s == "=":
 			err(a, "Podmínka přiřazuje, místo aby porovnávala.", "The condition assigns instead of comparing.", "Rovnost se píše dvěma rovnítky: ==.", "Equality uses two equal signs: ==.")

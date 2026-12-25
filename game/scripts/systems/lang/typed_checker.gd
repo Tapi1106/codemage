@@ -247,6 +247,8 @@ func _import(path: String, at: Dictionary) -> void:
 			err(at, "Za import patří třída, nebo hvězdička.", "import needs a class or a star.", "Napiš import %s.*;" % path, "Write import %s.*;" % path)
 		return
 	var info: Info = L.info(classes[0])
+	if info == null and absent(at, classes[0]):
+		return
 	if info == null:
 		_unknown_space(path, at, type_names().map(func(n): return space + "." + n), "import")
 		return

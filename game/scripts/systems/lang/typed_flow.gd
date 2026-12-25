@@ -211,7 +211,7 @@ func declared_variable(s: Dictionary, v: Dictionary, fixed := "") -> Declare:
 		t = type_of(s.ty)
 		for i in v.dims:
 			t = L.array(t) if t.kind != ERR else t
-		if t.info != null and t.info.is_static() and t.kind == CLASS:
+		if t.info != null and t.info.is_static() and t.kind == CLASS and not (t.info.lib and absent(s.ty, t.info.name)):
 			err(s.ty, "Statická třída %s nemůže být typ proměnné." % show(t), "The static class %s cannot be the type of a variable." % show(t))
 	if fixed == "":
 		fixed = "const" if "const" in s.mods else ("final" if "final" in s.mods else "")

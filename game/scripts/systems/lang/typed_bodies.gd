@@ -230,6 +230,7 @@ func _constructor_code(info: Info, m: Method) -> void:
 		var explicit := _explicit_chain(d.get("body", []))
 		if explicit != "this":
 			u = info.get_meta("open", {}).duplicate()
+		c.early = explicit != ""
 		if info.kind == "record" and explicit != "this" and not m.has_meta("canonical"):
 			err(d, "Další konstruktor záznamu musí začít voláním this(…).", "Another record constructor must start by calling this(…).", "Předej v něm všechny hodnoty.", "Pass all the values in it.")
 		if explicit == "":

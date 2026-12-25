@@ -10,6 +10,7 @@ class Entry extends V.Thing:
 	var id: Variant                 ## klíč, podle kterého se hledá
 	var gone := false
 	var at := 0
+	var ahead := 0                  ## Java: záporné pořadí položky vložené na začátek přihrádky
 
 	func drop() -> void:
 		key = null
@@ -28,6 +29,7 @@ class Table extends RefCounted:
 	var twins := {}
 	var version := 0
 	var cap := 16
+	var heads := 0
 	var loose := false              ## klíče nemají pevný hash, zůstává pořadí vložení
 	var owner: WeakRef = null
 	var by_use := false             ## LinkedHashMap podle posledního použití
@@ -106,11 +108,14 @@ class Table extends RefCounted:
 		elif mode == HASH:
 			while grow and rows.size() * 4 > cap * 3:
 				cap *= 2
+			if not grow:
+				heads += 1
+				e.ahead = -heads
 			loose = loose or rt.has_loose_hash(k)
 		changed()
 		return null
 
-	## compute, computeIfAbsent a merge v Javě zvětšují tabulku až před dalším vložením.
+	## compute, computeIfAbsent a merge v Javě zvětšují tabulku až před dalším vložením a novou položku dávají v přihrádce první.
 	func widen(size := -1) -> void:
 		while mode == HASH and maxi(rows.size(), size) * 4 > cap * 3:
 			cap *= 2
@@ -192,9 +197,9 @@ class Table extends RefCounted:
 		var places := []
 		for i in all.size():
 			var h: int = rt.hash_of(all[i].key) & 4294967295
-			places.append(((h ^ (h >> 16)) & (cap - 1)) << 24 | i)
+			places.append(((h ^ (h >> 16)) & (cap - 1)) << 43 | (all[i].ahead + 524288) << 23 | i)
 		places.sort()
-		return places.map(func(p): return all[p & 16777215])
+		return places.map(func(p): return all[p & 8388607])
 
 
 class MapOf extends V.Thing:

@@ -41,17 +41,21 @@ func declare_type(d: Dictionary, outer: Info, home: Context) -> Info:
 		info.tparams.append(t)
 		trash.append(t)
 	info.self_type = L.make(info, info.tparams)
-	for m in d.members:
+	_declare_nested(info, d.members)
+	return info
+
+
+func _declare_nested(info: Info, members: Array) -> void:
+	for m in members:
 		if m.k == "class":
 			_statement_failed = false
 			if info.nested.has(m.name):
 				if _is_partial(info.nested[m.name], m):
 					continue
 				_twice(m, "Třída", "class")
-			elif m.name == d.name:
+			elif m.name == info.name:
 				err(m, "Vnořená třída se nesmí jmenovat stejně jako vnější.", "A nested class cannot have the same name as the outer one.", "Zvol jiné jméno.", "Choose another name.")
 			info.nested[m.name] = declare_type(m, info, null)
-	return info
 
 
 func _access_of(mods: Array, fallback: String) -> String:
@@ -70,6 +74,7 @@ func _is_partial(first: Info, d: Dictionary) -> bool:
 	for m in d.mods:
 		if not m in first.mods:
 			first.mods.append(m)
+	_declare_nested(first, d.members)
 	return true
 
 
@@ -261,6 +266,16 @@ func declare_members(info: Info) -> void:
 		declare_members(inner)
 
 
+## Metoda partial: oznámení bez těla patří k metodě s tělem, samotné oznámení nic nedělá.
+func _join_partial(d: Dictionary) -> void:
+	var loose: Array = d.members.filter(func(m): return m.k == "method" and "partial" in m.mods and not m.has("body") and not m.has("arrow"))
+	for m in loose:
+		if d.members.any(func(x): return x.k == "method" and x.name == m.name and "partial" in x.mods and (x.has("body") or x.has("arrow")) and x.params.size() == m.params.size()):
+			d.members.erase(m)
+		else:
+			m.body = []
+
+
 func _members_of(info: Info) -> void:
 	var d := info.ast
 	if d.has("params") and info.kind != "delegate":
@@ -268,6 +283,8 @@ func _members_of(info: Info) -> void:
 		_primary(info, d)
 	if d.has("constants"):
 		_enum_members(info, d)
+	if "partial" in d.mods:
+		_join_partial(d)
 	for m in d.members:
 		_statement_failed = false
 		match m.k:
@@ -761,7 +778,7 @@ func _operator(info: Info, d: Dictionary) -> void:
 
 ## Operátory, které C# chce ve dvojicích.
 func check_operators(info: Info) -> void:
-	for pair_of in [["==", "!="], ["<", ">"], ["<=", ">="]]:
+	for pair_of in [["==", "!="], ["<", ">"], ["<=", ">="], ["true", "false"]]:
 		for i in 2:
 			var name: String = pair_of[i]
 			if info.methods.has("op_" + name) and not info.methods.has("op_" + pair_of[1 - i]):

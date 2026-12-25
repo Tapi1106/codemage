@@ -516,7 +516,7 @@ func member(mods: Array, out: Array, d: Dictionary) -> void:
 			need("]")
 		_throws(n)
 		_constraints(n.tparams)
-		_method_body(n, d.get("kind", "") == "interface" or "abstract" in mods or "extern" in mods or "native" in mods)
+		_method_body(n, d.get("kind", "") == "interface" or "abstract" in mods or "extern" in mods or "native" in mods or not java and "partial" in mods)
 		out.append(n)
 		return
 	if ty.k == "ty" and ty.s == "void":
@@ -755,6 +755,8 @@ func statement() -> Dictionary:
 
 
 func _statement() -> Dictionary:
+	if not java and peek() == "await" and is_word(1) and here(2).s in [".", "("]:
+		take()
 	var t := here()
 	var s := peek()
 	if t.kind == MARK:

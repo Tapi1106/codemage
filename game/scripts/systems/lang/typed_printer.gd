@@ -586,6 +586,8 @@ func _compare_objects(x: Variant, y: Variant) -> int:
 		if m != null and m.code != null:
 			var c: Variant = invoke(m.code, x, [y])
 			return c if c is int else 0
+	if x is V.Holder and x.t.info.name == "StringBuilder" and java:
+		return compare(V.JStr.new(x.d), V.JStr.new(y.d))
 	not_comparable(x)
 	return 0
 

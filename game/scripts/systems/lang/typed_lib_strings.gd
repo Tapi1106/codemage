@@ -64,6 +64,13 @@ static func str_newChars(rt, _o, a: Array) -> Variant:
 	return "".join(data.map(func(c): return rt.char_text(c.x)))
 
 
+static func jstr_contentEquals(rt, o, a: Array) -> Variant:
+	if a[0] == null:
+		rt.null_error()
+		return null
+	return rt.text(o) == rt.text(a[0])
+
+
 static func str_ofChars(rt, o, a: Array) -> Variant:
 	return str_newChars(rt, o, a)
 
