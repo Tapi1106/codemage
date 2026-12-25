@@ -90,14 +90,14 @@ class JsArray extends JsObject:
 class JsMap extends JsObject:
 	var entries := {}
 	var stamps := {}                ## klíč -> kolikátý byl přidaný, aby průchod poznal nové a znovu přidané klíče
-	var added := 0
+	var order: Array = []           ## klíče, jak přicházely, i ty mezitím smazané
 
 	func put(key: Variant, value: Variant) -> void:
 		if key is float and key == 0.0:
 			key = 0.0  # -0 a 0 je tentýž klíč a zapisuje se jako 0
 		if not entries.has(key):
-			added += 1
-			stamps[key] = added
+			order.append(key)
+			stamps[key] = order.size()
 		entries[key] = value
 
 	func remove(key: Variant) -> bool:
@@ -108,6 +108,7 @@ class JsMap extends JsObject:
 		super()
 		entries = {}
 		stamps = {}
+		order = []
 
 
 class JsIterator extends JsObject:
@@ -235,8 +236,6 @@ class Cursor extends RefCounted:
 	var mode: String                ## values, keys nebo entries
 	var current: Variant = null
 	var _index := 0
-	var _keys: Array = []
-	var _added := 0
 
 	func _init(value: Variant, what: String) -> void:
 		source = value
@@ -261,18 +260,12 @@ class Cursor extends RefCounted:
 			current = item if mode == "values" else (float(_index - 1) if mode == "keys" else rt.new_array([float(_index - 1), item]))
 			return true
 		if source is JsMap:
-			while true:
-				if _index >= _keys.size():
-					if _added == source.added:
-						break
-					var from := _added
-					_added = source.added
-					_keys = source.entries.keys().filter(func(key): return source.stamps[key] > from)
-					_index = 0
-					continue
-				var key: Variant = _keys[_index]
+			while _index < source.order.size():
+				var key: Variant = source.order[_index]
 				_index += 1
-				if _waits(key):
+				if source.stamps.get(key) != _index:
+					rt.charge(16)  # klíč už nikdo nemá, nebo ho přidal znovu na konec
+				else:
 					current = key if mode == "keys" else (source.entries[key] if mode == "values" else rt.new_array([key, source.entries[key]]))
 					return true
 			source = ""
@@ -283,10 +276,11 @@ class Cursor extends RefCounted:
 	func close(_rt) -> void:
 		pass
 
-	## Klíč z připravené várky, který mezitím nikdo nesmazal ani nepřidal znovu.
-	func _waits(key: Variant) -> bool:
-		return source.stamps.has(key) and source.stamps[key] <= _added
-
 	## Klíče kolekce, které průchod teprve čekají.
 	func remaining() -> Array:
-		return [] if not source is JsMap else _keys.slice(_index).filter(_waits) + source.entries.keys().filter(func(key): return source.stamps[key] > _added)
+		return source.entries.keys().filter(func(key): return source.stamps[key] > _index) if source is JsMap else []
+
+	## Po běhu; paměť pomocníka drží i průchody, které program neměl kam dát.
+	func clear() -> void:
+		source = null
+		current = null

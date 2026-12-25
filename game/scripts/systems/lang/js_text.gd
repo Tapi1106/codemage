@@ -1,10 +1,24 @@
 extends RefCounted
 ## Metody textů. JavaScript počítá znaky po 16 bitech, takže obrázek 😀 má délku 2; Godot ho bere jako jeden znak.
 ## Texty jen z běžných znaků (skoro všechny) proto jdou rychlou cestou a ostatní přes pole kódů.
+## Půlku rozděleného znaku a znak 0 Godot v textu neudrží. Zastupují je znaky ze soukromé oblasti Unicode: půlka D800–DFFF
+## je uložená jako E800–EFFF a znak 0 jako E7FF, takže mají délku 1 a dají se zase spojit. Kdo je chce napsat doopravdy, dostane chybu.
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Locale := preload("res://scripts/systems/lang/js_locale.gd")
-const BLANK := " \t\n\r\u000b\u000c ﻿"
+const BLANK := " \t\n\r\u000b\u000c\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+const HALF := 0x1000                ## o kolik je zástupný znak dál než půlka, kterou zastupuje
+const ZERO := 0xE7FF
+
+static var halves := false          ## už někde vznikla samotná půlka; do té doby se spojovat nemusí
+static var _reserved := RegEx.create_from_string("[\\x{e0f0}\\x{e0f1}\\x{e7ff}-\\x{efff}]")
+static var _stand_ins := RegEx.create_from_string("[\\x{e7ff}-\\x{efff}]")
+static var _escaped := RegEx.create_from_string("[\\x01-\\x1f\\x{e7ff}-\\x{efff}]")
+static var _escaped_all := RegEx.create_from_string("[\\x01-\\x1f\\x7f-\\x{9f}\\x{e7ff}-\\x{efff}]")
+static var _pairs := RegEx.create_from_string("[\\x{e800}-\\x{ebff}][\\x{ec00}-\\x{efff}]")
+static var _lone := RegEx.create_from_string("[\\x{e800}-\\x{efff}]")
+static var _high := RegEx.create_from_string("[\\x{e000}-\\x{10ffff}]")
+static var _last_sigma := RegEx.create_from_string("(?<=\\p{L})Σ(?!\\p{L})")
 
 const METHODS := {"at": 1, "charAt": 1, "charCodeAt": 1, "codePointAt": 1, "concat": 1, "endsWith": 1, "includes": 1, "indexOf": 1,
 	"lastIndexOf": 1, "padEnd": 2, "padStart": 2, "repeat": 1, "replace": 2, "replaceAll": 2, "slice": 2, "split": 2, "startsWith": 1, "substr": 2,
@@ -18,33 +32,39 @@ static func length(text: String) -> int:
 	return text.to_utf16_buffer().size() / 2
 
 
-## Úsek podle 16bitových pozic. Půlka rozděleného znaku se ukáže jako �, stejně jako při výpisu v Node.
+## Úsek podle 16bitových pozic. Z rozděleného znaku zůstane půlka.
 static func part(text: String, from: int, to: int) -> String:
-	var size := text.length()
 	from = maxi(from, 0)
 	if to <= from:
 		return ""
 	var units := text.to_utf16_buffer()
-	if units.size() == size * 2:
+	var size := units.size() / 2
+	if size == text.length():
 		return text.substr(from, to - from)
-	var out := ""
-	to = mini(to, units.size() / 2)
-	var i := from
-	while i < to:
-		var code := units.decode_u16(i * 2)
-		if code >= 0xD800 and code < 0xDC00 and i + 1 < to:
-			code = 0x10000 + ((code - 0xD800) << 10) + units.decode_u16(i * 2 + 2) - 0xDC00
-			i += 1
-		elif code >= 0xD800 and code < 0xE000:
-			code = 0xFFFD
-		out += String.chr(code)
-		i += 1
-	return out
+	to = mini(to, size)
+	if to <= from:
+		return ""
+	units = units.slice(from * 2, to * 2)
+	var first := units.decode_u16(0)
+	if first & 0xFC00 == 0xDC00:
+		units.encode_u16(0, first + HALF)
+		halves = true
+	var last := units.decode_u16(units.size() - 2)
+	if last & 0xFC00 == 0xD800:
+		units.encode_u16(units.size() - 2, last + HALF)
+		halves = true
+	return units.get_string_from_utf16()
+
+
+## Skutečný 16bitový kód na dané pozici.
+static func unit(units: PackedByteArray, at: int) -> int:
+	var code := units.decode_u16(at * 2)
+	return code if code < ZERO or code >= 0xF000 else (code - HALF if code > ZERO else 0)
 
 
 ## Text z 16bitových kódů nebo čísel znaků; dvojice půlek spojí do jednoho znaku.
 static func from_codes(codes: Array) -> String:
-	var out := ""
+	var out := PackedStringArray()
 	var i := 0
 	while i < codes.size():
 		var code: int = codes[i]
@@ -52,14 +72,128 @@ static func from_codes(codes: Array) -> String:
 		if code >= 0xD800 and code < 0xDC00 and next >= 0xDC00 and next < 0xE000:
 			code = 0x10000 + ((code - 0xD800) << 10) + next - 0xDC00
 			i += 1
-		# Znak 0 a samotnou půlku Godot v textu neudrží.
-		out += String.chr(code if code > 0 and (code < 0xD800 or code >= 0xE000) else 0xFFFD)
+		out.append(from_code(code))
 		i += 1
+	return "".join(out)
+
+
+static func from_code(code: int) -> String:
+	halves = halves or code == 0 or (code >= 0xD800 and code < 0xE000)
+	return String.chr(stored(code))
+
+
+## Kód, pod kterým je znak uložený.
+static func stored(code: int) -> int:
+	return code + HALF if code >= 0xD800 and code < 0xE000 else (code if code > 0 else ZERO)
+
+
+## Znak, který už zastupuje půlku nebo znak 0 nebo začíná symbol (viz V.SYMBOL), takže ho program použít nesmí.
+static func is_reserved(code: int) -> bool:
+	return (code >= ZERO and code < 0xF000) or code == 0xE0F0 or code == 0xE0F1
+
+
+static func find_reserved(text: String) -> int:
+	var found := _reserved.search(text)
+	return found.get_start() if found != null else -1
+
+
+static func refuse_reserved(rt) -> void:
+	rt.abort("Zvláštní znaky od U+E0F0 do U+EFFF tady nejdou použít.", "The special characters U+E0F0 to U+EFFF cannot be used here.")
+
+
+## Po spojení textů: půlky, které se dostaly k sobě, zase tvoří jeden znak.
+static func mend(rt, text: String) -> String:
+	if halves:
+		rt.charge(text.length() >> 2)
+	return mended(text)
+
+
+static func mended(text: String) -> String:
+	return join_halves(text) if halves and _pairs.search(text) != null else text
+
+
+static func join_halves(text: String) -> String:
+	var units := text.to_utf16_buffer()
+	var i := 0
+	while i < units.size():
+		var code := units.decode_u16(i)
+		i += 2
+		if code < 0xE800 or code > 0xEFFF:
+			continue
+		var next := units.decode_u16(i) if i < units.size() else 0
+		if code < 0xEC00 and next >= 0xEC00 and next <= 0xEFFF:
+			units.encode_u16(i - 2, code - HALF)
+			units.encode_u16(i, next - HALF)
+			i += 2
+		else:
+			halves = true
+	return units.get_string_from_utf16()
+
+
+## Opak: každý znak nad U+FFFF jako dvě půlky. Pozice v takovém textu jsou pozice JavaScriptu.
+static func split_halves(rt, text: String) -> String:
+	var out := split_units(text)
+	if out.length() != text.length():
+		rt.charge(out.length() >> 1)
 	return out
 
 
+static func split_units(text: String) -> String:
+	var units := text.to_utf16_buffer()
+	if units.size() == text.length() * 2:
+		return text
+	for i in range(0, units.size(), 2):
+		var code := units.decode_u16(i)
+		if code & 0xF800 == 0xD800:
+			units.encode_u16(i, code + HALF)
+	return units.get_string_from_utf16()
+
+
+## Nahradí řídicí znaky a samotné půlky jejich zápisem; shape je tvar řídicích znaků, upper k nim přidá i ty od 7F do 9F. Půlka je vždy \ud83d.
+static func escape_controls(text: String, shape: String, upper: bool) -> String:
+	var wanted := _escaped_all if upper else _escaped
+	var found := wanted.search(text)
+	if found == null:
+		return text
+	var out := PackedStringArray()
+	var done := 0
+	while found != null:
+		var at_index := found.get_start()
+		var code := text.unicode_at(at_index)
+		out.append(text.substr(done, at_index - done) + ("\\u%x" % (code - HALF) if code > ZERO else shape % (code if code < ZERO else 0)))
+		done = at_index + 1
+		found = wanted.search(text, done)
+	out.append(text.substr(done))
+	return "".join(out)
+
+
+## Texty, které se v Godotu porovnají stejně jako v JavaScriptu. Ten řadí podle 16bitových kódů, takže 😀 je před ～ (U+FF5E).
+static func sortable(rt, texts: Array) -> Array:
+	if texts.all(func(text: String) -> bool: return not rt.charge(text.length()) or _high.search(text) == null):
+		return texts
+	return texts.map(func(text: String) -> String:
+		if not rt.charge(text.length() * 4):
+			return ""
+		var codes := split_units(text).to_utf32_buffer().to_int32_array()
+		for i in codes.size():
+			var code := codes[i]
+			# Půlky zůstanou na svém místě mezi U+D7FF a U+E000, znak 0 jde před všechny.
+			codes[i] = 1 if code == ZERO else (code + 0x10000 if code >= 0xF000 or (code >= 0xE000 and code < ZERO) else (code if code > ZERO else mini(code + 1, 0xD7FF)))
+		return codes.to_byte_array().get_string_from_utf32())
+
+
+## Text pro výpis a pro hru, která půlky nezná.
+static func shown(text: String) -> String:
+	return _stand_ins.sub(text, "\ufffd", true) if halves else text
+
+
 static func char_at(text: String, at: int) -> Variant:
-	return part(text, at, at + 1) if at >= 0 and at < length(text) else null
+	if at < 0 or at >= text.length() * 2:
+		return null
+	var units := text.to_utf16_buffer()
+	if units.size() == text.length() * 2:
+		return text[at] if at < text.length() else null
+	return part(text, at, at + 1) if at * 2 < units.size() else null
 
 
 ## Převod pozice mezi počítáním Godotu a JavaScriptu.
@@ -103,7 +237,7 @@ static func charAt(rt, text: String, args: Array) -> Variant:
 static func charCodeAt(rt, text: String, args: Array) -> Variant:
 	var units := text.to_utf16_buffer()
 	var position: int = rt.to_whole(arg(args, 0))
-	return float(units.decode_u16(position * 2)) if position >= 0 and position * 2 < units.size() else NAN
+	return float(unit(units, position)) if position >= 0 and position * 2 < units.size() else NAN
 
 
 static func codePointAt(rt, text: String, args: Array) -> Variant:
@@ -111,58 +245,74 @@ static func codePointAt(rt, text: String, args: Array) -> Variant:
 	var units := text.to_utf16_buffer()
 	if position < 0 or position * 2 >= units.size():
 		return null
-	var unit := units.decode_u16(position * 2)
+	var code := unit(units, position)
 	var next := units.decode_u16(position * 2 + 2) if position * 2 + 2 < units.size() else 0
-	if unit & 0xFC00 == 0xD800 and next & 0xFC00 == 0xDC00:
-		unit = 0x10000 + ((unit & 0x3FF) << 10) + (next & 0x3FF)
-	return float(unit)
+	if code & 0xFC00 == 0xD800 and next & 0xFC00 == 0xDC00:
+		code = 0x10000 + ((code & 0x3FF) << 10) + (next & 0x3FF)
+	return float(code)
 
 
 static func concat(rt, text: String, args: Array) -> Variant:
 	for value in args:
 		text += rt.to_text(value)
-		if rt._failed or not rt.fits_text(text):
+		if not rt.charge_text(text.length()) or not rt.fits_text(text):
 			return null
-	return text
+	return mend(rt, text)
+
+
+## Text a hledaný text ve tvaru, ve kterém jde najít i polovina znaku.
+static func _forms(rt, text: String, wanted: String) -> Array:
+	return [split_halves(rt, text), split_halves(rt, wanted)] if halves and _stand_ins.search(wanted) != null else [text, wanted]
 
 
 static func endsWith(rt, text: String, args: Array) -> Variant:
-	return part(text, 0, bound(rt, arg(args, 1), length(text), length(text))).ends_with(_wanted(rt, args))
+	var size := length(text)
+	var forms := _forms(rt, part(text, 0, clampi(rt.to_whole(arg(args, 1), size), 0, size)), _wanted(rt, args))
+	return forms[0].ends_with(forms[1])
 
 
 static func includes(rt, text: String, args: Array) -> Variant:
-	return indexOf(rt, text, args) >= 0.0
+	return _index(rt, text, _wanted(rt, args), arg(args, 1)) >= 0.0
 
 
 static func indexOf(rt, text: String, args: Array) -> Variant:
-	rt.charge(text.length())
-	var from := from_units(text, clampi(rt.to_whole(arg(args, 1)), 0, length(text)))
-	var wanted := _wanted(rt, args)
-	return float(to_units(text, text.find(wanted, from) if not wanted.is_empty() else from))
+	return _index(rt, text, rt.to_text(arg(args, 0)), arg(args, 1))
+
+
+static func _index(rt, text: String, wanted: String, start: Variant) -> float:
+	var from := clampi(rt.to_whole(start), 0, length(text))
+	if wanted.is_empty():
+		return float(from)
+	rt.charge(text.length() >> 2)
+	var forms := _forms(rt, text, wanted)
+	return float(to_units(forms[0], forms[0].find(forms[1], from_units(forms[0], from))))
 
 
 static func lastIndexOf(rt, text: String, args: Array) -> Variant:
-	rt.charge(text.length())
-	var wanted := _wanted(rt, args)
-	var from := from_units(text, clampi(rt.to_whole(arg(args, 1), length(text)), 0, length(text)))
-	return float(to_units(text, text.left(from + wanted.length()).rfind(wanted) if not wanted.is_empty() else from))
+	rt.charge(text.length() >> 2)
+	var wanted: String = rt.to_text(arg(args, 0))
+	var size := length(text)
+	var limit: float = rt.to_number(arg(args, 1))
+	var from := size if is_nan(limit) else int(clampf(limit, 0.0, size))
+	if wanted.is_empty():
+		return float(from)
+	var forms := _forms(rt, text, wanted)
+	return float(to_units(forms[0], forms[0].left(from_units(forms[0], from) + forms[1].length()).rfind(forms[1])))
 
 
 static func padEnd(rt, text: String, args: Array) -> Variant:
-	return text + _padding(rt, text, args)
+	return mend(rt, text + _padding(rt, text, args))
 
 
 static func padStart(rt, text: String, args: Array) -> Variant:
-	return _padding(rt, text, args) + text
+	return mend(rt, _padding(rt, text, args) + text)
 
 
 static func _padding(rt, text: String, args: Array) -> String:
-	var missing: int = rt.to_whole(arg(args, 0)) - length(text)
+	var wanted: int = rt.to_whole(arg(args, 0))
+	var missing := wanted - length(text)
 	var filler: String = " " if arg(args, 1) == null else rt.to_text(args[1])
-	if missing <= 0 or filler.is_empty() or rt._failed:
-		return ""
-	if missing > rt.MAX_TEXT:
-		rt.fits_text(" ".repeat(rt.MAX_TEXT + 1))
+	if missing <= 0 or filler.is_empty() or rt._failed or not rt.fits_length(wanted) or not rt.charge_text(wanted):
 		return ""
 	return part(filler.repeat(missing / length(filler) + 1), 0, missing)
 
@@ -174,10 +324,9 @@ static func repeat(rt, text: String, args: Array) -> Variant:
 		return null
 	if is_nan(count) or text.is_empty():
 		return ""
-	if count * text.length() > rt.MAX_TEXT:
-		rt.fits_text(" ".repeat(rt.MAX_TEXT + 1))
+	if not rt.fits_length(count * text.length()) or not rt.charge_text(int(count) * text.length()):
 		return null
-	return text.repeat(int(count))
+	return mend(rt, text.repeat(int(count)))
 
 
 static func replace(rt, text: String, args: Array) -> Variant:
@@ -196,43 +345,71 @@ static func replaceAll(rt, text: String, args: Array) -> Variant:
 
 
 static func _replace(rt, text: String, args: Array, all: bool) -> Variant:
-	var wanted := _wanted(rt, args)
 	var by: Variant = arg(args, 1)
 	var pattern: String = "" if by is V.JsFunction else rt.to_text(by)
-	rt.charge(text.length())
-	if all and not by is V.JsFunction and not pattern.contains("$") and not wanted.is_empty() and not rt._failed:
-		var quick := text.replace(wanted, pattern) if text.length() * (pattern.length() + 1) < 4000000 else " ".repeat(rt.MAX_TEXT + 1)
-		return quick if rt.fits_text(quick) else null
+	var given := text
+	var forms := _forms(rt, text, rt.to_text(arg(args, 0)))
+	var wanted: String = forms[1]
+	text = forms[0] if not (all and wanted.is_empty()) else split_halves(rt, text)
+	halves = halves or text != given
+	if rt._failed or not rt.charge(text.length() >> 2):
+		return null
+	if all and not by is V.JsFunction and not pattern.contains("$") and not wanted.is_empty():
+		if not rt.fits_length(text.length() + text.count(wanted) * (pattern.length() - wanted.length())):
+			return null
+		return mend(rt, text.replace(wanted, pattern))
 	var out := ""
 	var done := 0
 	var found := text.find(wanted) if not wanted.is_empty() else 0
-	while found >= 0 and not rt._failed:
+	while found >= 0:
 		var piece := pattern
 		if by is V.JsFunction:
-			piece = rt.to_text(rt.call_function(by, null, [wanted, float(to_units(text, found)), text]))
+			piece = rt.to_text(rt.call_function(by, null, [mend(rt, wanted), float(to_units(text, found)), given]))
 		elif pattern.contains("$"):
-			piece = _expand(pattern, wanted, text.left(found), text.substr(found + wanted.length()))
+			piece = expand(rt, pattern, func(mark: String) -> Variant: return _mark(text, wanted, found, mark))
 		out += text.substr(done, found - done) + piece
 		done = found + wanted.length()
-		if not all or not rt.tick() or not rt.fits_text(out):
+		if rt._failed or not rt.fits_text(out):
+			return null
+		if not all or not rt.charge_text(text.length() + out.length()) or not rt.tick():
 			break
 		if wanted.is_empty():
 			found = found + 1 if found < text.length() else -1
 		else:
 			found = text.find(wanted, done)
-	return out + text.substr(done) if not rt._failed else null
+	out += text.substr(done)
+	return mend(rt, out) if not rt._failed and rt.fits_text(out) else null
 
 
-## $& je nalezený text, $` část před ním, $' část za ním a $$ samotný dolar.
-static func _expand(pattern: String, found: String, before: String, after: String) -> String:
-	var out := ""
-	var i := 0
-	while i < pattern.length():
-		var pair := pattern.substr(i, 2)
-		var values := {"$$": "$", "$&": found, "$`": before, "$'": after}
-		out += values.get(pair, pattern[i])
-		i += 2 if values.has(pair) else 1
-	return out
+## Znak za $ v náhradě: $& je nalezený text, $` část před ním, $' část za ním a $$ samotný dolar.
+static func _mark(text: String, wanted: String, found: int, mark: String) -> Variant:
+	match mark[0]:
+		"$": return ["$", 1]
+		"&": return [wanted, 1]
+		"`": return [text.left(found), 1]
+		"'": return [text.substr(found + wanted.length()), 1]
+	return null
+
+
+## Náhrada s dosazenými značkami. mark dostane zbytek zápisu za $ (nejvýš tolik znaků, kolik značka může mít) a vrátí
+## [text, kolik znaků přečetla], nebo null, když $ nic neznamená.
+static func expand(rt, pattern: String, mark: Callable) -> String:
+	var out := PackedStringArray()
+	var size := 0
+	var from := 0
+	rt.charge(pattern.length())
+	while true:
+		var at_index := pattern.find("$", from)
+		if at_index < 0 or at_index + 1 >= pattern.length():
+			break
+		var made: Variant = mark.call(pattern.substr(at_index + 1, 100))
+		out.append(pattern.substr(from, at_index - from) + (made[0] if made != null else "$"))
+		from = at_index + 1 + (made[1] if made != null else 0)
+		size += out[-1].length()
+		if not rt.charge(32) or not rt.fits_length(size):
+			return ""
+	out.append(pattern.substr(from))
+	return "".join(out)
 
 
 static func slice(rt, text: String, args: Array) -> Variant:
@@ -254,35 +431,45 @@ static func substr(rt, text: String, args: Array) -> Variant:
 
 
 static func split(rt, text: String, args: Array) -> Variant:
-	var limit: int = rt.to_whole(arg(args, 1), rt.MAX_ITEMS + 1)
+	var limit: int = rt.to_whole(arg(args, 1), -1)
+	limit = limit if limit >= 0 and limit <= rt.MAX_ITEMS else rt.MAX_ITEMS + 1
 	var out := []
-	if arg(args, 0) == null:
-		out = [text]
-	elif args[0] is V.JsRegExp:
+	if arg(args, 0) is V.JsRegExp:
 		out = rt.Builtins.Regex.split(rt, args[0], text, limit)
+	elif arg(args, 0) == null:
+		out = [text]
 	else:
-		var by := _wanted(rt, args)
+		var by: String = rt.to_text(args[0])
 		if by.is_empty():
-			var size := length(text)
-			for i in mini(size, rt.MAX_ITEMS + 1):
-				out.append(text[i] if size == text.length() else part(text, i, i + 1))
-		else:
-			out = Array(text.split(by))
-	rt.charge(out.size() + text.length())
-	if limit >= 0:
-		out = out.slice(0, limit)
+			var units := split_halves(rt, text)
+			halves = halves or units != text
+			rt.charge(mini(units.length(), limit))
+			for i in mini(units.length(), limit):
+				out.append(units[i])
+		elif rt.charge(text.length()):
+			var forms := _forms(rt, text, by)
+			var parts: PackedStringArray = forms[0].split(forms[1])
+			for i in mini(parts.size(), limit):
+				out.append(parts[i])
+			if forms[0] != text:
+				out = out.map(func(piece): return mend(rt, piece))
+	if limit < out.size():
+		out.resize(limit)
 	return rt.new_array(out) if rt.fits_items(out.size()) else null
 
 
 static func startsWith(rt, text: String, args: Array) -> Variant:
-	return part(text, clampi(rt.to_whole(arg(args, 1)), 0, length(text)), length(text)).begins_with(_wanted(rt, args))
+	var forms := _forms(rt, part(text, clampi(rt.to_whole(arg(args, 1)), 0, length(text)), length(text)), _wanted(rt, args))
+	return forms[0].begins_with(forms[1])
 
 
-static func toLowerCase(_rt, text: String, _args: Array) -> Variant:
-	return text.to_lower()
+static func toLowerCase(rt, text: String, _args: Array) -> Variant:
+	rt.charge(text.length() >> 2)
+	return (_last_sigma.sub(text, "ς", true) if text.contains("Σ") else text).to_lower()
 
 
-static func toUpperCase(_rt, text: String, _args: Array) -> Variant:
+static func toUpperCase(rt, text: String, _args: Array) -> Variant:
+	rt.charge(text.length() >> 2)
 	return text.to_upper().replace("ß", "SS")
 
 
@@ -294,16 +481,20 @@ static func valueOf(_rt, text: String, _args: Array) -> Variant:
 	return text
 
 
-static func trim(_rt, text: String, _args: Array) -> Variant:
-	return text.lstrip(BLANK).rstrip(BLANK)
+static func trim(rt, text: String, args: Array) -> Variant:
+	return trimEnd(rt, trimStart(rt, text, args), args)
 
 
-static func trimStart(_rt, text: String, _args: Array) -> Variant:
-	return text.lstrip(BLANK)
+static func trimStart(rt, text: String, _args: Array) -> Variant:
+	var out := text.lstrip(BLANK)
+	rt.charge(text.length() - out.length())
+	return out
 
 
-static func trimEnd(_rt, text: String, _args: Array) -> Variant:
-	return text.rstrip(BLANK)
+static func trimEnd(rt, text: String, _args: Array) -> Variant:
+	var out := text.rstrip(BLANK)
+	rt.charge(text.length() - out.length())
+	return out
 
 
 # ---------------------------------------------------------------- regulární výrazy a zvyklosti jazyků
@@ -346,17 +537,19 @@ static func normalize(rt, text: String, args: Array) -> Variant:
 	return Locale.normalize(text, form)
 
 
-static func toLocaleLowerCase(_rt, text: String, _args: Array) -> Variant:
-	return text.to_lower()
+static func toLocaleLowerCase(rt, text: String, args: Array) -> Variant:
+	return toLowerCase(rt, text, args)
 
 
 static func toLocaleUpperCase(rt, text: String, args: Array) -> Variant:
 	return toUpperCase(rt, text, args)
 
 
-static func isWellFormed(_rt, _text: String, _args: Array) -> Variant:
-	return true
+static func isWellFormed(rt, text: String, _args: Array) -> Variant:
+	rt.charge(text.length() >> 2)
+	return not halves or _lone.search(text) == null
 
 
-static func toWellFormed(_rt, text: String, _args: Array) -> Variant:
-	return text
+static func toWellFormed(rt, text: String, _args: Array) -> Variant:
+	rt.charge(text.length() >> 2)
+	return _lone.sub(text, "\ufffd", true) if halves else text

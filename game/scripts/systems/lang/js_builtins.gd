@@ -265,6 +265,8 @@ static func accepts(rt, function: V.JsFunction, receiver: Variant) -> bool:
 	match function.owner:
 		Needs.TEXT:
 			fits = receiver is String
+			if fits:
+				rt.charge_text(receiver.length())  # skoro každá metoda text projde nebo zkopíruje
 		Needs.NUMBER:
 			fits = receiver is float
 		Needs.BOOLEAN:
@@ -478,7 +480,7 @@ static func _math_one(rt, _this: Variant, args: Array, function: Callable) -> Va
 
 
 static func _math_many(rt, _this: Variant, args: Array, function: Callable) -> Variant:
-	rt.charge(args.size())
+	rt.charge(args.size() * 4)
 	return function.call(args.map(func(item): return rt.to_number(item)))
 
 

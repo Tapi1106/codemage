@@ -3,11 +3,12 @@ extends "res://scripts/systems/lang/js_promises.gd"
 ## běhu projde znovu: nejdřív příkazy mimo funkce, pak vstupní funkce hry a nakonec fronta setTimeout a queueMicrotask.
 
 const Parser := preload("res://scripts/systems/lang/js_parser.gd")
-const MAX_CONVERTED := 100000       ## hodnot při převodu do hry; jedno pole vložené mnohokrát by jinak narostlo bez mezí
+const MAX_CONVERTED := 50000       ## hodnot při převodu do hry; jedno pole vložené mnohokrát by jinak narostlo bez mezí
 
 var _program: Defs.FunctionNode = null
 var _functions := {}                ## funkce na nejvyšší úrovni: jméno -> FunctionNode
 var _converted := 0
+var _quiet := false                ## převod nesmí nic zavolat, vlastnost s getterem se vynechá
 var _group := 0                     ## vnoření console.group
 var _counts := {}                   ## console.count
 var _clocks := {}                   ## console.time
@@ -64,10 +65,13 @@ func _begin(opts: Dictionary) -> void:
 	_unplaced = false
 	_frames = 0
 	_structure = 0
+	_hints = 0
+	_spare = 0
 	_joining.clear()
 	_now = 0
 	_queued = 0
 	_converted = 0
+	_quiet = false
 	_label = ""
 	_group = 0
 	_counts = {}
@@ -82,7 +86,11 @@ func _call(name: String, args: Array, _opts: Dictionary) -> Variant:
 		out = out.result if out.state == V.JsPromise.DONE else null
 	var value: Variant = to_game(out)
 	if not _failed:
-		_ref_args = given.map(to_game)
+		# Paměť pomocníka zůstává v interpretu, převádět ji netřeba a mohla by obsahovat sama sebe.
+		_quiet = true
+		for i in args.size():
+			_ref_args.append(to_game(given[i]) if not args[i] is V.JsObject else null)
+		_quiet = false
 	_release()
 	_steps = mini(_steps, _limit)
 	return value
@@ -235,6 +243,8 @@ func to_game(value: Variant) -> Variant:
 	if value is PackedInt32Array:
 		var small: Variant = Big.to_int(value)
 		return small if small != null else Big.to_float(value)
+	if value is String:
+		return Builtins.Texts.shown(value)
 	if value is StringName:
 		return symbol_text(value)
 	if value is V.JsDate:
@@ -259,7 +269,9 @@ func _structure_to_game(value: V.JsObject) -> Variant:
 			out[to_game(key)] = to_game(value.entries[key])
 	else:
 		for key in own_keys(value):
-			out[key] = to_game(get_member(value, key))
+			var item: Variant = value.props[key] if _quiet else get_member(value, key)
+			if not item is V.Accessor:
+				out[key] = to_game(item)
 	return out
 
 
@@ -267,8 +279,8 @@ func _structure_to_game(value: V.JsObject) -> Variant:
 func _vector_of(value: Variant) -> Variant:
 	if not value is V.JsObject:
 		return null
-	var x: Variant = get_member(value, "x")
-	var y: Variant = get_member(value, "y")
+	var x: Variant = value.props.get("x") if _quiet else get_member(value, "x")
+	var y: Variant = value.props.get("y") if _quiet else get_member(value, "y")
 	return Vector2(x, y) if x is float and y is float else null
 
 

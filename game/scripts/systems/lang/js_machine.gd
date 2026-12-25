@@ -14,6 +14,7 @@ const Hints := preload("res://scripts/systems/lang/js_hints.gd")
 
 const MAX_TEXT := 65536
 const MAX_ITEMS := 20000
+const MAX_HINTS := 20               ## hledání podobného jména trvá milisekundy a chyby jde v cyklu zachytávat
 const MAX_FRAMES := 800             ## vnořená volání GDScriptu; ten jich snese 1024 i s těmi, která už drží hra
 const MAX_STRUCTURE := 1000           ## vnoření polí a objektů při převodu na text nebo hodnotu hry
 const Big := preload("res://scripts/systems/lang/js_bigint.gd")
@@ -28,7 +29,9 @@ var _label := ""                    ## jméno cyklu, který hledá break nebo co
 var _built: Variant = null          ## this po konstruktoru potomka
 var _frames := 0
 var _structure := 0
-var _joining: Array = []             ## pole, která se právě převádějí na text
+var _spare := 0                     ## nedoúčtovaný zlomek kroku, viz charge
+var _hints := 0                     ## kolik podobných jmen už běh hledal
+var _joining := {}                  ## pole, která se právě převádějí na text
 var _heap: Array = []               ## vše, co se může držet navzájem; po běhu se rozpojí
 var _source := ""
 static var _decimal := RegEx.create_from_string("^[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
@@ -96,6 +99,7 @@ func throw_value(value: Variant) -> void:
 	else:
 		message = inspect(value)
 	_thrown = value
+	message = Builtins.Texts.shown(message)
 	throw_error(name if not name.is_empty() else "Error", message, message, "Chybu vyhodil příkaz throw a nezachytil ji žádný catch.", "This error was thrown and no catch handled it.")
 
 
@@ -125,6 +129,15 @@ func is_error(object: V.JsObject) -> bool:
 	return object.kind == "Error"
 
 
+func closest(name: String, object: V.JsObject) -> String:
+	_hints += 1
+	return Hints.closest(name, Builtins.keys(object)) if _hints <= MAX_HINTS else ""
+
+
+func has_room_for_reports() -> bool:
+	return _diagnostics.size() < MAX_DIAGNOSTICS
+
+
 func not_a_function(call: Nodes.Call, receiver: Variant) -> void:
 	var what := call.callee.describe()
 	var hint_cs := "Zkontroluj jméno funkce."
@@ -133,7 +146,7 @@ func not_a_function(call: Nodes.Call, receiver: Variant) -> void:
 	if target is Nodes.Chain:
 		target = target.value
 	if target is Nodes.Member:
-		var near := Hints.closest(target.key, Builtins.keys(prototype_for(receiver)))
+		var near := closest(target.key, prototype_for(receiver))
 		if target.key == "length" or target.key == "size":
 			hint_cs = "%s je vlastnost, napiš ji bez závorek." % target.key
 			hint_en = "%s is a property, write it without brackets." % target.key
@@ -150,10 +163,8 @@ func not_a_function(call: Nodes.Call, receiver: Variant) -> void:
 func need_function(value: Variant) -> bool:
 	if value is V.JsFunction:
 		return true
-	var shown := inspect(value)
-	if value is V.JsObject:
-		shown = "#<Object>"
-	elif value is String:
+	var shown := inspect(value) if not value is V.JsObject else "#<Object>"
+	if value is String:
 		shown = "string \"%s\"" % value
 	elif value is float:
 		shown = "number " + shown
@@ -163,7 +174,11 @@ func need_function(value: Variant) -> bool:
 
 
 func fits_text(text: String) -> bool:
-	if text.length() > MAX_TEXT:
+	return fits_length(text.length())
+
+
+func fits_length(length: float) -> bool:
+	if length > MAX_TEXT:
 		abort("Text je příliš dlouhý.", "The text is too long.")
 		return false
 	return true
@@ -176,9 +191,19 @@ func fits_items(count: int) -> bool:
 	return true
 
 
-## Práce s velkým polem nebo textem stojí kroky, aby cyklus nad ním nezdržel hru.
-func charge(count: int) -> void:
-	_steps += count >> 5
+## Práce s velkým polem nebo textem stojí kroky, aby cyklus nad ním nezdržel hru. count jsou průchody cyklu v knihovně, jeden
+## trvá desetiny mikrosekundy. Vrací false, když kroky došly; dlouhá práce pak nemá vůbec začít.
+func charge(count: int) -> bool:
+	_spare += count
+	if _spare >= 32:
+		_steps += _spare >> 5
+		_spare &= 31
+	return _steps < _limit or tick()
+
+
+## Totéž pro count znaků, které Godot najednou zkopíruje nebo porovná. Krátké texty jsou zadarmo.
+func charge_text(count: int) -> bool:
+	return charge(count >> 5)
 
 
 ## Vstup do vnořeného pole nebo objektu; po něm vždy leave_structure().
@@ -196,7 +221,12 @@ func leave_structure() -> void:
 func trace_value(name: String, value: Variant, declaration: bool) -> void:
 	if _trace.size() < _trace_limit:
 		var type := "null" if value is Vector2i else ("array" if value is V.JsArray else type_name(value))
+		# Krokování nesmí programu ubrat kroky.
+		var steps := _steps
+		_limit += 1 << 40
 		trace_variable(name, type, Inspect.line(self, value), declaration)
+		_limit -= 1 << 40
+		_steps = steps
 
 
 # ---------------------------------------------------------------- nové hodnoty
@@ -331,6 +361,7 @@ func to_primitive(value: Variant, as_text := false, hint := "number") -> Variant
 		return "[object %s]" % value.kind
 	if value is V.JsFunction and _uncalled(value):
 		return null
+	charge(24)
 	var own: Variant = get_member(value, V.TO_PRIMITIVE)
 	if own is V.JsFunction:
 		var made: Variant = call_function(own, value, ["string" if as_text else hint])
@@ -363,7 +394,10 @@ func to_number(value: Variant) -> float:
 		TYPE_BOOL:
 			return 1.0 if value else 0.0
 		TYPE_STRING:
-			return text_to_number(value)
+			charge(value.length() * 4)
+			var number := text_to_number(value)
+			charge(Num.effort(number))
+			return number
 		TYPE_VECTOR2I:
 			return 0.0
 		TYPE_NIL:
@@ -380,7 +414,7 @@ func to_number(value: Variant) -> float:
 
 
 static func text_to_number(source: String) -> float:
-	var text := source.replace(String.chr(0xA0), " ").strip_edges()
+	var text := source.lstrip(Builtins.Texts.BLANK).rstrip(Builtins.Texts.BLANK)
 	if text.is_empty():
 		return 0.0
 	if text.length() < 16 and text.is_valid_int() and text != "-0":
@@ -426,6 +460,8 @@ func to_text(value: Variant) -> String:
 		TYPE_STRING:
 			return value
 		TYPE_FLOAT:
+			if value != floorf(value) or absf(value) >= 1e15:
+				charge(Num.effort(value))
 			return Num.to_text(value)
 		TYPE_BOOL:
 			return "true" if value else "false"
@@ -434,6 +470,7 @@ func to_text(value: Variant) -> String:
 		TYPE_VECTOR2I:
 			return "null"
 		TYPE_PACKED_INT32_ARRAY:
+			charge(value.size() * 4)
 			return Big.to_text(value)
 		TYPE_STRING_NAME:
 			throw_js("TypeError", "Cannot convert a Symbol value to a string", "Symbol se na text sám nepřevede.", "A symbol is not converted to a text automatically.",
@@ -514,17 +551,30 @@ func binary(op: int, a: Variant, b: Variant) -> Variant:
 	if _failed:
 		return null
 	if a is String and b is String:
+		if op in [V.Op.LESS, V.Op.GREATER, V.Op.LESS_EQUAL, V.Op.GREATER_EQUAL]:
+			var both := Builtins.Texts.sortable(self, [a, b])
+			a = both[0]
+			b = both[1]
 		match op:
 			V.Op.LESS: return a < b
 			V.Op.GREATER: return a > b
 			V.Op.LESS_EQUAL: return a <= b
 			V.Op.GREATER_EQUAL: return a >= b
 	if op == V.Op.ADD and (a is String or b is String):
-		var joined := to_text(a) + to_text(b)
-		return joined if fits_text(joined) and not _failed else null
+		return join_texts(to_text(a), to_text(b))
 	if a is PackedInt32Array or b is PackedInt32Array:
 		return _binary_big(op, a, b)
 	return _calculate(op, to_number(a), to_number(b))
+
+
+func join_texts(a: String, b: String) -> Variant:
+	var out := a + b
+	_steps += out.length() >> 10
+	if out.length() > MAX_TEXT:
+		fits_text(out)
+	if _failed:
+		return null
+	return out if not Builtins.Texts.halves or a.is_empty() or b.is_empty() else Builtins.Texts.mend(self, out)
 
 
 func _calculate(op: int, a: float, b: float) -> Variant:
@@ -584,7 +634,11 @@ func _binary_big(op: int, a: Variant, b: Variant) -> Variant:
 		throw_js("TypeError", "Cannot mix BigInt and other types, use explicit conversions", "BigInt a obyčejné číslo nejdou počítat dohromady.", "A BigInt and a normal number cannot be mixed.",
 			"Převeď jedno z nich: BigInt(x), nebo Number(x).", "Convert one of them: BigInt(x) or Number(x).")
 		return null
-	charge(a.size() * b.size())
+	if op == V.Op.MUL and a.size() + b.size() > Big.MAX_LIMBS + 2:
+		return _fits_big(PackedInt32Array())
+	var adds := op == V.Op.ADD or op == V.Op.SUB
+	if not charge((a.size() + b.size()) * 2 if adds or op == V.Op.POW else a.size() * b.size()):
+		return null
 	var out: Variant = null
 	match op:
 		V.Op.ADD: out = Big.add(a, b)
@@ -603,8 +657,10 @@ func _binary_big(op: int, a: Variant, b: Variant) -> Variant:
 			var small: bool = a.size() == 1 or (a.size() == 2 and a[1] == 1)
 			if small and exponent != null:
 				exponent = exponent % 2 + 2 if exponent > 1 else exponent
-			out = Big.power(a, exponent if exponent != null else 1 << 40)
-			charge(out.size() * out.size())
+			var size := Big.power_size(a, exponent if exponent != null else 1 << 40)
+			if size > Big.MAX_LIMBS:
+				return _fits_big(PackedInt32Array())
+			out = Big.power(a, exponent) if charge(size * size / 3) else a
 		V.Op.SHIFT_UNSIGNED:
 			throw_js("TypeError", "BigInts have no unsigned right shift, use >> instead", ">>> pro BigInt neexistuje.", "There is no >>> for BigInt.", "Použij >>.", "Use >>.")
 			return null
@@ -623,8 +679,14 @@ func _fits_big(value: PackedInt32Array) -> Variant:
 func _bits_big(op: int, a: PackedInt32Array, b: PackedInt32Array) -> Variant:
 	var y: Variant = Big.to_int(b)
 	if op == V.Op.SHIFT_LEFT or op == V.Op.SHIFT_RIGHT:
-		if y == null or absi(y) > 40000:
+		var left: bool = (b[0] > 0) == (op == V.Op.SHIFT_LEFT)
+		var size := Big.power_size(Big.from_int(2), absi(y) if y != null and absi(y) < 1 << 40 else 1 << 40)
+		if a.size() == 1 or (not left and size > a.size() + 1):
+			return Big.ZERO if a[0] >= 0 else Big.from_int(-1)
+		if size > Big.MAX_LIMBS:
 			return _fits_big(PackedInt32Array())
+		if not charge(size * size / 8 + size * a.size()):
+			return null
 		var by := Big.power(Big.from_int(2), absi(y))
 		return _fits_big(Big.mul(a, by) if (y > 0) == (op == V.Op.SHIFT_LEFT) else Big.floor_divide(a, by))
 	var x: Variant = Big.to_int(a)
@@ -655,4 +717,5 @@ func _instance_of(value: Variant, cls: Variant) -> bool:
 		if is_same(at, wanted):
 			return true
 		at = parent_of(at)
+		charge(16)
 	return false

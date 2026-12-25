@@ -203,6 +203,9 @@ func _declaration(in_loop := false) -> St.Declaration:
 		var target := _pattern(keyword.text)
 		var declared := _names.current.bindings.keys().slice(before)
 		if in_loop and (_is("in") or (_token.type == Lexer.WORD and _token.text == "of")):
+			if not parts.is_empty():
+				_fail(token, "syntax", "Cyklus for (… of …) a for (… in …) má jen jednu proměnnou.", "A for (… of …) or for (… in …) loop has only one variable.",
+					"Víc hodnot najednou vezmeš rozkladem: for (const [a, b] of pole).", "Take several values with a pattern: for (const [a, b] of list).")
 			return St.Declaration.new([[target, null]])
 		var value: Nodes.Expr = null
 		if _accept("="):
@@ -224,14 +227,16 @@ func _declaration(in_loop := false) -> St.Declaration:
 			break
 	if not functions_only and not _broken:
 		_count()
-	return St.Declaration.new(parts if not _broken else [])
+	var out := St.Declaration.new(parts if not _broken else [])
+	out.is_var = keyword.text == "var"
+	return out
 
 
 ## const f = () => … je pro hráče funkce f stejně jako function f.
 func _declared_function(name: String, node: Defs.FunctionNode) -> void:
 	var binding: Names.Binding = _names.current.bindings.get(name)
 	if binding == null:
-		binding = _contexts.back().names.bindings.get(name)
+		binding = _contexts.back().home.bindings.get(name)
 	if binding == null:
 		return
 	if binding.kind != "var":
@@ -560,7 +565,7 @@ func _unknown_name(node: Nodes.Name, visible: Array) -> void:
 		return
 	var hints := ["Vytvoř ji přes let %s = …, nebo zkontroluj, jestli není v jiném bloku { }." % name,
 		"Create it with let %s = …, or check that it is not inside another block { }." % name]
-	var near := Hints.closest(name, visible + Builtins.names())
+	var near := _closest(name, visible + Builtins.names())
 	if Hints.FOREIGN.has(name) and not near in visible:
 		hints = Hints.FOREIGN[name]
 	elif not near.is_empty():
@@ -590,7 +595,7 @@ func _check_members() -> void:
 			var hint: Array = Builtins.INSTEAD.get(node.key, ["", ""])
 			_unsupported(item[1], "%s.%s" % [base.name, node.key], "%s.%s" % [base.name, node.key], hint[0], hint[1])
 			continue
-		var near := Hints.closest(node.key, Builtins.keys(base.constant))
+		var near := _closest(node.key, Builtins.keys(base.constant))
 		_error(item[1], "unknown_member", "%s.%s neznám." % [base.name, node.key], "%s.%s is unknown." % [base.name, node.key],
 			"Nemyslíš %s.%s?" % [base.name, near] if not near.is_empty() else "", "Did you mean %s.%s?" % [base.name, near] if not near.is_empty() else "")
 
