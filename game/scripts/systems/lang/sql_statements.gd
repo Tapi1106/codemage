@@ -255,7 +255,7 @@ func _run_change(plan: ChangePlan) -> Array:
 		_run_insert(plan, policy, returned)
 	else:
 		_run_update(plan, policy, returned)
-	db.changes = _count
+	db.run.changes = _count
 	_count = outer_count
 	_policy = outer
 	return returned

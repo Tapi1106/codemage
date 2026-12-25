@@ -1,6 +1,7 @@
 extends "res://scripts/systems/lang/lang_runtime.gd"
 ## Interpret SQL v nářečí SQLite (docs/LANGUAGES.md). Skript pracuje s tabulkami v paměti; co je v nich a co z nich hra přečte, řeší sql_game.gd.
 
+const Profile = preload("res://scripts/systems/lang/profile_sql.gd").DATA
 const Lexer = preload("res://scripts/systems/lang/sql_lexer.gd")
 const Parser = preload("res://scripts/systems/lang/sql_parser.gd")
 const Values = preload("res://scripts/systems/lang/sql_values.gd")
@@ -41,6 +42,10 @@ func _arity(name: String) -> int:
 		"update": return 3 if _has_trigger("ticks") else -1
 		"on_finish": return 1 if _has_trigger("finish") else -1
 	return 0 if not _program.is_empty() else -1
+
+
+func _missing_entry(entry: String) -> Array:
+	return [Profile.no_entry_cs, Profile.no_entry_en] if _program.is_empty() else super(entry)
 
 
 func _has_trigger(table: String) -> bool:

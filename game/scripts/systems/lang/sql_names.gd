@@ -243,7 +243,7 @@ func _no_column(node: Dictionary, names: Names, wanted: String) -> void:
 			if wanted.is_empty() or visible.key == wanted:
 				var columns := visible.columns.map(func(c): return c.name)
 				known.append_array(columns)
-				lines.append("%s: %s" % [visible.name, ", ".join(columns)])
+				lines.append(("%s: " % visible.name if not visible.name.is_empty() else "") + ", ".join(columns))
 		here = here.parent
 	if not wanted.is_empty() and lines.is_empty():
 		_no_source(node, tables)
@@ -256,6 +256,9 @@ func _no_column(node: Dictionary, names: Names, wanted: String) -> void:
 		hint = ["Nemyslíš %s? " % near, "Did you mean %s? " % near]
 	elif known.is_empty():
 		hint = ["Dopiš FROM a tabulku. Text patří do apostrofů.", "Add FROM and a table. Text belongs in apostrophes."]
+	if node.has("as_value") and not node.quoted and not known.is_empty():
+		hint[0] += "Text patří do apostrofů: '%s'. " % node.name
+		hint[1] += "Text belongs in apostrophes: '%s'. " % node.name
 	if not lines.is_empty():
 		hint[0] += "Sloupce – %s." % "; ".join(lines)
 		hint[1] += "Columns – %s." % "; ".join(lines)
@@ -271,6 +274,13 @@ func _no_column(node: Dictionary, names: Names, wanted: String) -> void:
 
 ## Před tečkou je jméno, které v dotazu nikdo nemá.
 func _no_source(node: Dictionary, tables: Array) -> void:
+	var named := tables.filter(func(table): return not table.is_empty())
+	if named.is_empty() and not tables.is_empty():
+		Errors.at(rt, node, "no such column", "V dotazu není tabulka %s." % node.table, "The query has no table %s." % node.table,
+			"Vnořený dotaz nemá jméno. Dej mu ho za závorku: FROM (SELECT …) AS %s." % node.table,
+			"The subquery has no name. Give it one after the parenthesis: FROM (SELECT …) AS %s." % node.table)
+		return
+	tables = named
 	var near := Errors.nearest(node.table, tables)
 	var list := ", ".join(tables)
 	if Values.lower_ascii(node.table) in ["new", "old"]:

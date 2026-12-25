@@ -11,6 +11,8 @@ const FOREIGN_STATEMENTS := {
 	"TRUNCATE": ["TRUNCATE SQLite nemá. Všechny řádky smaže DELETE FROM tabulka.", "SQLite has no TRUNCATE. DELETE FROM table removes all rows."],
 	"MERGE": ["MERGE SQLite nemá. Použij INSERT … ON CONFLICT DO UPDATE.", "SQLite has no MERGE. Use INSERT … ON CONFLICT DO UPDATE."],
 }
+## Části dotazu, kterými příkaz začínat nemůže.
+const QUERY_PARTS := ["FROM", "WHERE", "GROUP", "HAVING", "ORDER", "LIMIT", "JOIN", "ON", "DISTINCT", "UNION"]
 ## Na připravené tabulce s jedním řádkem je UPDATE bez WHERE v pořádku.
 const SINGLE_ROW_TABLES := ["spell", "incoming", "stats"]
 const COLUMN_STOPS := ["CONSTRAINT", "GENERATED", "AUTO_INCREMENT", "IDENTITY"]
@@ -123,9 +125,14 @@ func _unknown_statement(word: String) -> void:
 		error(token, FOREIGN_STATEMENTS[word][0], FOREIGN_STATEMENTS[word][1])
 	elif is_operator(")"):
 		error(token, "Zavírací závorka ) nemá k sobě otevírací.", "The closing parenthesis ) has no opening one.")
+	elif word in QUERY_PARTS:
+		var extra := previous.text == ";"
+		error(token, "Příkaz nemůže začínat %s." % word, "A statement cannot start with %s." % word,
+			"Dotaz začíná slovem SELECT: SELECT jmeno FROM tabulka …" + (" Není před %s středník navíc?" % word if extra else ""),
+			"A query starts with SELECT: SELECT name FROM table …" + (" Is there an extra semicolon before %s?" % word if extra else ""))
 	else:
 		var hint := Errors.maybe(token.text, STATEMENTS)
-		if hint[0].is_empty():
+		if hint[0].is_empty() or Errors.nearest(token.text, STATEMENTS) in DESTRUCTIVE:
 			hint = ["Příkaz začíná slovem SELECT, INSERT, UPDATE, DELETE nebo CREATE.",
 				"A statement starts with SELECT, INSERT, UPDATE, DELETE or CREATE."]
 		error(token, "Příkaz nemůže začínat „%s“." % token.text.left(24), "A statement cannot start with \"%s\"." % token.text.left(24), hint[0], hint[1])
@@ -236,9 +243,10 @@ func _assignments() -> Array:
 			item.names = name_list()
 		else:
 			item = named_place()
-		if not accept_operator("="):
+		if not accept_operator("=") and not accept_operator("=="):
 			expected("=", "=")
 		item.value = expression("SET")
+		_value_place(item.value)
 		_check_row(item)
 		if item.value.k == "logic":
 			warning(item.value, "set_and", "V SET se sloupce oddělují čárkou, ne %s." % ("AND" if item.value["and"] else "OR"),

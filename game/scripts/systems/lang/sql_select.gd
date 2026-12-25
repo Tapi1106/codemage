@@ -233,6 +233,8 @@ class Core extends RefCounted:
 				return
 			_seen[key] = true
 		if not _order.is_empty():
+			if not Errors.charge(rt, _order.size() * 2):
+				return
 			_keys.append(_order.map(func(term): return row[term.index] if term.index >= 0 else term.expr.eval(rt)))
 		_out.append(row)
 		if _limit >= 0 and _out.size() >= _limit:
@@ -349,7 +351,7 @@ class Select extends RefCounted:
 				for row: Array in out:
 					if row[index] is int:
 						row[index] = float(row[index])
-			if not order.is_empty() and not rt._failed:
+			if not order.is_empty() and Errors.charge(rt, out.size() * order.size() * 2):
 				var keys := out.map(func(row): return order.map(func(term): return row[term.index]))
 				out = Sorting.indexes(rt, keys, order).map(func(i): return out[i])
 		if rt._failed:
@@ -459,7 +461,7 @@ class Recursive extends RefCounted:
 		_widest = 0
 		_terms = order.map(func(term): return term.without_collation())
 		for row: Array in Select.combine(rt, first, first_ops, columns):
-			_push(row, 1)
+			_push(rt, row, 1)
 		return _out
 
 	## Další řádek, až když je potřeba: nekonečnou rekurzi tak může ukončit i LIMIT v okolním dotazu. false = konec.
@@ -469,7 +471,7 @@ class Recursive extends RefCounted:
 				turn.row = _last[0]
 				for step: Core in steps:
 					for row: Array in step.run(rt, [], -1):
-						_push(row, _last[1] + 1)
+						_push(rt, row, _last[1] + 1)
 				_last = null
 			if _at >= _queue.size() or _out.size() == _count or rt._failed:
 				return false
@@ -484,7 +486,9 @@ class Recursive extends RefCounted:
 			_skip -= 1
 		return false
 
-	func _push(row: Array, round_number: int) -> void:
+	func _push(rt: Runtime, row: Array, round_number: int) -> void:
+		if not Errors.charge(rt, order.size() * 2):
+			return
 		if distinct:
 			var key := Sorting.row_key(row, columns)
 			if _seen.has(key):

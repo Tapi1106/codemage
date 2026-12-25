@@ -183,7 +183,7 @@ func _check_missing_from() -> void:
 	var column: Dictionary = _loose[0]
 	if column.quoted:
 		_text_expected(column)
-	elif token.kind == Lexer.END or is_operator(";") or token.upper in RESERVED:
+	elif token.kind == Lexer.END or is_operator(";") or (token.upper in RESERVED and not is_word("DISTINCT")):
 		error_at(column, "Dotaz neříká, ze které tabulky je %s." % column.name, "The query does not say which table %s comes from." % column.name,
 			"Dopiš FROM a jméno tabulky. Text patří do apostrofů.", "Add FROM and a table name. Text belongs in apostrophes.")
 

@@ -198,6 +198,16 @@ func test_compile_errors_have_place_and_hint() -> void:
 		["VALUES (1), (2)\nORDER BY 1;", 2, 1, "SELECT * FROM (VALUES"],
 		["VALUES (1), (2) LIMIT 1;", 1, 17, "SELECT * FROM (VALUES"],
 		["SELECT sum(rank() OVER ()) OVER () FROM a;", 1, 0, "vnořeném"],
+		["SELECT CASE WHEN a THEN 1\nELSE IF b THEN 2 END FROM t;", 2, 1, "WHEN podmínka THEN"],
+		["SELECT CASE WHEN a THEN 1 ELSE IF (b > 1) THEN 2 ELSE 3 END FROM t;", 1, 27, "WHEN podmínka THEN"],
+		["SELECT CASE WHEN a THEN 1 ELSIF b THEN 2 END FROM t;", 1, 27, "WHEN podmínka THEN"],
+		["FROM zaci SELECT jmeno;", 1, 1, "Dotaz začíná slovem SELECT"],
+		["SELECT * FROM a; WHERE x = 1;", 1, 18, "středník navíc"],
+		["SELECT * FROM a WHERE x =! 12;", 1, 25, "!="],
+		["SELECT * FROM a WHERE x => 12;", 1, 25, ">="],
+		["SELECT jmeno, DISTINCT mesto FROM a;", 1, 15, "hned za SELECT"],
+		["SELECT jmeno DISTINCT mesto FROM a;", 1, 14, "hned za SELECT"],
+		["SELECT CASE (1, 2) WHEN 1 THEN 2 END;", 1, 20, "stejně hodnot"],
 		["SELECT id FROM a WHERE rank() OVER (ORDER BY id) = 1;", 1, 24, "vnořeného"],
 		["SELECT (1, 2);", 1, 0, "porovnat"],
 		["SELECT (1, 2) = (1, 2, 3);", 1, 0, "stejně"],
@@ -209,6 +219,34 @@ func test_compile_errors_have_place_and_hint() -> void:
 			assert_eq(error.col, case[2], "%s %s" % [case[0], error])
 		assert_ne(error.message, "", case[0])
 		assert_string_contains(error.message + " " + error.hint, case[3])
+
+
+## Podobnost slov nikdy nenavrhne příkaz, který maže.
+func test_typo_never_suggests_deleting() -> void:
+	for code in ["DROB a;", "ROP TABLE a;", "FROP a;", "DELET FROM a;", "DELTE FROM a;", "CREATE TRIGGER g AFTER INSERT ON a BEGIN DELET FROM a; END;"]:
+		for language in ["cs", "en"]:
+			var hint: String = _broken(code, language).hint
+			assert_false(hint.contains("Nemyslíš") or hint.contains("Did you mean") or hint.contains("Piš") or hint.contains("DROP"), "%s: %s" % [code, hint])
+
+
+## SQL nemá funkce, takže prázdnému skriptu chybí příkaz. Ostatní jazyky mluví dál o funkci.
+func test_empty_script() -> void:
+	for code in ["", "-- jen poznámka", ";;"]:
+		assert_eq(_error(code).message, "Skript nemá žádný příkaz. Začni třeba slovem SELECT.")
+		assert_eq(_error(code, {"tables": {}}, "en").message, "The script has no statement. Start with SELECT, for example.")
+		var quest := {"type": "function", "code_language": "sql", "entry": "query", "tests": [{"args": [], "expect": []}]}
+		assert_eq(Quests.evaluate_def(quest, code).violations, [CodeLanguage.of("sql").missing_entry("query")], code)
+	assert_string_contains(CodeLanguage.of("sql").missing_entry("query"), "SELECT")
+	var kept := Loc.language
+	Loc.language = "cs"
+	for language in ["python", "javascript", "csharp", "java", "c"]:
+		assert_eq(CodeLanguage.of(language).missing_entry("soucet"), "Chybí funkce soucet.")
+	Loc.language = "en"
+	assert_eq(CodeLanguage.of("javascript").missing_entry("soucet"), "Function soucet is missing.")
+	Loc.language = kept
+	var script: RefCounted = CodeLanguage.of("javascript").runtime()
+	assert_true(script.compile("let a = 1;").ok)
+	assert_eq(script.run("soucet", []).errors[0].message, "Program nemá funkci soucet.")
 
 
 func test_messages_follow_language() -> void:
@@ -273,6 +311,16 @@ func test_unknown_names_are_suggested() -> void:
 	error = _error("INSERT INTO heroes (id, jmeno) VALUES (5, 'x');", {"tables": HEROES})
 	assert_eq(error.col, 25)
 	assert_string_contains(error.hint, "name")
+	# Jméno na místě hodnoty je nejspíš text bez apostrofů.
+	for code in ["SELECT * FROM heroes WHERE name = Praha;", "SELECT * FROM heroes WHERE name IN ('Ema', Praha);", "UPDATE heroes SET name = Praha;",
+			"SELECT * FROM heroes WHERE name LIKE Praha;", "SELECT CASE name WHEN Praha THEN 1 END FROM heroes;"]:
+		assert_string_contains(_error(code, {"tables": HEROES}).hint, "Text patří do apostrofů: 'Praha'. Sloupce")
+	assert_string_contains(_error("SELECT * FROM heroes WHERE name = Praha;", {"tables": HEROES}, "en").hint, "Text belongs in apostrophes: 'Praha'.")
+	assert_false("apostrof" in _error("SELECT Praha FROM heroes;", {"tables": HEROES}).hint)
+	# Vnořený dotaz beze jména v seznamu tabulek nechybí ani nezůstane prázdný.
+	assert_string_contains(_error("SELECT x.a FROM (SELECT 1 AS a);").hint, "FROM (SELECT …) AS x.")
+	assert_string_contains(_error("SELECT x.a FROM (SELECT 1 AS a), heroes h;", {"tables": HEROES}).hint, "Použít jde: h.")
+	assert_eq(_error("SELECT b FROM (SELECT 1 AS a);").hint, "Sloupce – a.")
 
 
 func test_runtime_errors() -> void:
@@ -397,6 +445,25 @@ func test_heavy_scripts_stop_in_time() -> void:
 		"mnoho triggerů": "CREATE TABLE c (a);" + "".join(range(200).map(func(i): return "CREATE TRIGGER t%d AFTER DELETE ON c BEGIN SELECT 1; END;" % i)) + NUMBERS % 5000 + "INSERT INTO c SELECT i FROM n;",
 		"rostoucí tabulka": "CREATE TABLE t (a);" + NUMBERS % 1000 + "INSERT INTO t SELECT i FROM n;" + "".join(range(500).map(func(i): return "ALTER TABLE t ADD c%d;" % i)),
 	}
+	# Tisíce klíčů řazení: účtují se dřív, než se připraví.
+	var ones := ", ".join(range(5000).map(func(_i): return "1"))
+	var folded := ", ".join(range(600).map(func(_i): return "'a' COLLATE NOCASE"))
+	var different := ", ".join(range(500).map(func(i): return "'a%d' COLLATE NOCASE" % i))
+	var wide := ", ".join(range(1000).map(func(i): return "0 AS a%d" % i))
+	var positions := ", ".join(range(1, 1001).map(func(i): return str(i)))
+	var numbers := NUMBERS % 1000
+	for item in [["1", ones], ["'a'", folded], ["různé", different]]:
+		cases["ORDER BY " + item[0]] = numbers + "SELECT i FROM n ORDER BY %s;" % item[1]
+		cases["GROUP BY " + item[0]] = numbers + "SELECT count(*) FROM n GROUP BY %s;" % item[1] if item[0] != "1" else numbers + "SELECT i FROM n GROUP BY %s;" % ones
+		cases["PARTITION BY " + item[0]] = numbers + "SELECT count(*) OVER (PARTITION BY %s) FROM n;" % item[1]
+		cases["okno ORDER BY " + item[0]] = numbers + "SELECT rank() OVER (ORDER BY %s) FROM n;" % item[1]
+		cases["agregace ORDER BY " + item[0]] = numbers + "SELECT group_concat(i, '' ORDER BY %s) FROM n;" % item[1]
+	cases["ORDER BY všech sloupců"] = numbers + "SELECT %s FROM n ORDER BY %s;" % [wide, positions]
+	cases["ORDER BY všech sloupců NOCASE"] = numbers + "SELECT %s FROM n ORDER BY %s;" % [wide.replace("0 AS", "'A' AS").left(9000).rsplit(",", true, 1)[0], ", ".join(range(1, 301).map(func(i): return "%d COLLATE NOCASE" % i))]
+	cases["složený dotaz ORDER BY 1"] = numbers + "SELECT i FROM n UNION ALL SELECT i FROM n ORDER BY %s;" % ones
+	cases["složený dotaz ORDER BY sloupců"] = numbers + "SELECT %s FROM n UNION ALL SELECT %s FROM n ORDER BY %s;" % [wide.left(5000).rsplit(",", true, 1)[0], wide.left(5000).rsplit(",", true, 1)[0], ", ".join(range(1, 401).map(func(i): return str(i)))]
+	cases["rekurze ORDER BY 1"] = "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n ORDER BY %s LIMIT 1000) SELECT count(*) FROM n;" % ones
+	cases["rekurze ORDER BY sloupců"] = "WITH RECURSIVE n AS (SELECT %s UNION ALL SELECT * FROM n ORDER BY %s LIMIT 1000) SELECT count(*) FROM n;" % [wide, positions]
 	var slowest := [0, ""]
 	for name: String in cases:
 		var r := _compiled(cases[name])
@@ -406,7 +473,8 @@ func test_heavy_scripts_stop_in_time() -> void:
 		if time > slowest[0]:
 			slowest = [time, name]
 		assert_true(run.ok or run.error_kind in ["step_limit", "runtime"], name)
-		assert_lt(run.steps, LIMIT + 200, name)
+		# Limit se pozná až po dopočítání řádku, který může mít tisíce klíčů.
+		assert_lt(run.steps, LIMIT + 5000, name)
 		# Na vývojovém počítači nejvýš třetina sekundy, zbytek je rezerva pro pomalejší.
 		assert_lt(time, 1500000, name)
 	gut.p("nejpomalejší skript SQL: %s, %d us" % [slowest[1], slowest[0]])
@@ -673,3 +741,46 @@ func test_runtime_is_freed() -> void:
 	r = null
 	for reference: WeakRef in watched:
 		assert_null(reference.get_ref())
+
+
+## Uložený plán triggeru nesmí držet databázi, která drží trigger: po běhu nezbude žádný objekt navíc.
+func test_nothing_is_left_after_run() -> void:
+	const TABLES := "CREATE TABLE t (a); CREATE TABLE l (n); "
+	const BODIES := {"changes": "INSERT INTO l VALUES (changes());", "rowid": "INSERT INTO l VALUES (last_insert_rowid());",
+		"dotaz": "INSERT INTO l SELECT changes() + n FROM (SELECT last_insert_rowid() AS n) WHERE changes() >= 0;", "sloupec": "INSERT INTO l VALUES (NEW.a);"}
+	var scripts := {
+		"nespuštěný": TABLES + "CREATE TRIGGER g AFTER INSERT ON t BEGIN INSERT INTO l VALUES (changes()); END;",
+		"WHEN": TABLES + "CREATE TRIGGER g AFTER INSERT ON t WHEN last_insert_rowid() >= changes() BEGIN SELECT 1; END; INSERT INTO t VALUES (1), (2);",
+		"bez triggeru": TABLES + "INSERT INTO t VALUES (1); SELECT changes(), last_insert_rowid();",
+		"pohled a CHECK": TABLES + "CREATE VIEW v AS SELECT changes() AS c; SELECT * FROM v; CREATE TABLE c (a CHECK (a > 0) DEFAULT 1, b REFERENCES c); INSERT INTO c DEFAULT VALUES;",
+		"chyba": TABLES + "CREATE TRIGGER g AFTER INSERT ON t BEGIN SELECT changes(), RAISE(ABORT, 'dost'); END; INSERT INTO t VALUES (1);",
+	}
+	for name: String in BODIES:
+		scripts[name] = TABLES + "CREATE TRIGGER g AFTER INSERT ON t BEGIN %s END; INSERT INTO t VALUES (1), (2); SELECT * FROM l;" % BODIES[name]
+	for name: String in scripts:
+		_run_and_forget(scripts[name])
+		var before := Performance.get_monitor(Performance.OBJECT_COUNT)
+		for i in 3:
+			_run_and_forget(scripts[name])
+		assert_eq(Performance.get_monitor(Performance.OBJECT_COUNT), before, name)
+	for familiar in ["changes() >= 0", "last_insert_rowid() + changes() >= 0", "NEW.n > 0"]:
+		var code := HELPER.replace("AFTER INSERT ON ticks BEGIN", "AFTER INSERT ON ticks WHEN %s BEGIN INSERT INTO state VALUES (NEW.n, changes() + last_insert_rowid());" % familiar)
+		_summon_and_forget(code)
+		var before := Performance.get_monitor(Performance.OBJECT_COUNT)
+		_summon_and_forget(code)
+		assert_eq(Performance.get_monitor(Performance.OBJECT_COUNT), before, familiar)
+
+
+func _run_and_forget(code: String) -> void:
+	_compiled(code).run("query", [], {"tables": {}})
+
+
+func _summon_and_forget(code: String) -> void:
+	var r := _compiled(code)
+	r.set_host(_host)
+	var run := r.run("cast", [3, 5], {"keep_familiar": true})
+	assert_true(run.ok, str(run.errors))
+	for last in [false, false, false, true]:
+		var step: Dictionary = run.familiar.familiar_step(_host, last)
+		assert_true(step.ok, str(step.errors))
+	calls = []

@@ -126,16 +126,19 @@ func _finish_core(core: Plans.Core, names: Names) -> void:
 
 ## Sloupce mimo agregaci bere MIN a MAX z vybraného řádku, výraz za GROUP BY ale zůstává z prvního řádku skupiny.
 static func _keep_keys(core: Plans.Core) -> void:
+	var by_sig := {}               ## podpis výrazu -> kolikátý je za GROUP BY
+	for at in core.group.size():
+		var term: Expr.Expr = core.group[at]
+		if not by_sig.has(term.sig) and not (term is Expr.Column or (term is Expr.Wrap and term.inner is Expr.Column)):
+			by_sig[term.sig] = at
 	for i in core.outputs.size():
-		for at in core.group.size():
-			var term: Expr.Expr = core.group[at]
-			if term.sig == core.outputs[i].sig and not (term is Expr.Column or (term is Expr.Wrap and term.inner is Expr.Column)):
-				var kept := Expr.Aggregate.new()
-				kept.scope = core.scope
-				kept.index = core.aggregates.size() + at
-				kept.sig = term.sig
-				core.outputs[i] = kept
-				break
+		var sig: String = core.outputs[i].sig
+		if by_sig.has(sig):
+			var kept := Expr.Aggregate.new()
+			kept.scope = core.scope
+			kept.index = core.aggregates.size() + int(by_sig[sig])
+			kept.sig = sig
+			core.outputs[i] = kept
 
 
 func _core(node: Dictionary, parent: Names, with: Array) -> Array:
@@ -542,6 +545,7 @@ func _group_term(node: Dictionary, items: Array, names: Names) -> Expr.Expr:
 
 func _simple_order(terms: Array, core: Plans.Core, names: Names) -> Array:
 	var out: Array = []
+	var seen := {}
 	var by_sig := {}               ## podpis výrazu -> první sloupec výsledku se stejným
 	for i in core.outputs.size() if not terms.is_empty() else 0:
 		if not by_sig.has(core.outputs[i].sig):
@@ -570,13 +574,27 @@ func _simple_order(terms: Array, core: Plans.Core, names: Names) -> Array:
 			order.coll = core.columns[index].coll
 		if not forced.is_empty():
 			order.coll = forced
-		out.append(order)
+		_add_order(out, seen, order)
 	return out
+
+
+## Druhé řazení podle téhož už pořadí nezmění, tak ho dotaz nepočítá.
+static func _add_order(out: Array, seen: Dictionary, order: Sorting.Order) -> void:
+	var key := [order.index, order.coll, order.expr.sig if order.index < 0 else ""]
+	if not seen.has(key):
+		seen[key] = true
+		out.append(order)
 
 
 ## Spojené dotazy jde řadit jen podle sloupců výsledku.
 func _compound_order(terms: Array, bound: Array, columns: Array) -> Array:
 	var out: Array = []
+	var seen := {}
+	var by_key := {}               ## jméno -> sloupec; přednost mají jména z prvního dotazu
+	for list: Array in [columns] + bound.map(func(pair): return pair[0].columns):
+		for i in list.size() if not terms.is_empty() else 0:
+			if not by_key.has(list[i].key):
+				by_key[list[i].key] = i
 	for term in terms:
 		if rt._failed:
 			break
@@ -589,12 +607,7 @@ func _compound_order(terms: Array, bound: Array, columns: Array) -> Array:
 		if rt._failed:
 			break
 		if index < 0 and node.k == "col" and node.table.is_empty():
-			var key := Values.lower_ascii(node.name)
-			var lists := [columns] + bound.map(func(pair): return pair[0].columns)
-			for list: Array in lists:
-				for i in list.size():
-					if index < 0 and list[i].key == key:
-						index = i
+			index = by_key.get(Values.lower_ascii(node.name), -1)
 		if index < 0:
 			Errors.at(rt, term, "ORDER BY term does not match any column in the result set", "Spojené dotazy jde řadit jen podle sloupce výsledku.",
 				"Combined queries can only be sorted by a result column.", "Sloupce: %s." % ", ".join(columns.map(func(c): return c.name)),
@@ -602,7 +615,7 @@ func _compound_order(terms: Array, bound: Array, columns: Array) -> Array:
 			break
 		var order := _order_term(term, null, index)
 		order.coll = columns[index].coll if forced.is_empty() else forced
-		out.append(order)
+		_add_order(out, seen, order)
 	return out
 
 

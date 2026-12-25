@@ -159,6 +159,12 @@ func missing(entry: String) -> String:
 	return ("chybí %s" if Loc.language == "cs" else "missing %s") % signature
 
 
+## Hláška k úkolu, jehož kód nemá vstupní funkci. Jazyk bez funkcí má v profilu vlastní.
+func missing_entry(entry: String) -> String:
+	var cs := Loc.language == "cs"
+	return profile.get("no_entry_cs" if cs else "no_entry_en", ("Chybí funkce %s." if cs else "Function %s is missing.") % entry)
+
+
 ## Háček výbavy {signature, sample, empty}; prázdný slovník = slot kód nemá nebo platí šablona C++.
 func hook(slot: String) -> Dictionary:
 	return profile.get("hooks", {}).get(slot, {})

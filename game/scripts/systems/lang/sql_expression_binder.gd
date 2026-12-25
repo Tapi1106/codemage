@@ -317,7 +317,7 @@ func _function(node: Dictionary, names: Names) -> Expr.Expr:
 	var args: Array = node.args.map(func(arg): return expr(arg, names))
 	if Functions.STATE.has(node.name):
 		var state := Expr.State.new()
-		state.source = db
+		state.run = db.run
 		state.property = Functions.STATE[node.name]
 		return _signed(state, node.name, [])
 	if node.name in ["COALESCE", "IFNULL"]:

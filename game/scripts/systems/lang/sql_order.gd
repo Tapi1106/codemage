@@ -47,21 +47,25 @@ static func indexes(rt: Runtime, keys: Array, order: Array) -> Array:
 	if count < 2 or width == 0:
 		return out
 	# Text s NOCASE a RTRIM se upraví předem, ne při každém porovnání.
+	var folded: Array = order.map(func(term): return term.coll == "NOCASE" or term.coll == "RTRIM")
+	var folds := folded.has(true)
+	if not Errors.charge(rt, count * width * (5 if folds else 2)):
+		return []
+	if folds:
+		keys = keys.map(func(key): return key.duplicate())
 	var terms := order.duplicate()
 	var longest := 0
 	for i in width:
-		var term: Order = order[i]
-		var folds := term.coll == "NOCASE" or term.coll == "RTRIM"
-		if folds:
-			keys = keys.map(func(key): return key.duplicate())
 		for at in count:
 			if keys[at][i] is String:
 				longest = maxi(longest, keys[at][i].length())
-				if folds:
-					keys[at][i] = Values.collate(keys[at][i], term.coll)
-		if folds:
-			terms[i] = term.without_collation()
-	if not Errors.charge(rt, count * width * 2 + int(count * log(count) / log(2.0)) * compare_cost(width, longest)):
+				if folded[i]:
+					keys[at][i] = Values.collate(Errors.weigh(rt, keys[at][i]), order[i].coll)
+					if rt._failed:
+						return []
+		if folded[i]:
+			terms[i] = order[i].without_collation()
+	if not Errors.charge(rt, int(count * log(count) / log(2.0)) * compare_cost(width, longest)):
 		return []
 	out.sort_custom(func(a: int, b: int) -> bool:
 		var left: Array = keys[a]

@@ -147,12 +147,21 @@ func _binary(minimum: int) -> Dictionary:
 
 ## Porovnání dvou hodnot nebo dvou dvojic.
 func _compared(operator: Token, op: String, left: Dictionary, right: Dictionary) -> Dictionary:
+	_value_place(right)
 	if left.k != "row" and right.k != "row":
 		return _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
 	for side in [left, right]:
 		if not side.k in ["row", "sub"] or (side.k == "row" and left.k == right.k and left.items.size() != right.items.size()):
 			error(operator, "Na obou stranách musí být stejně hodnot.", "Both sides need the same number of values.", "Piš třeba (a, b) = (1, 2).", "Write for example (a, b) = (1, 2).")
 	return _node("rowcompare", operator, {"op": op, "a": left, "b": right}, [left, right])
+
+
+## Na místě hodnoty bývá jméno bez apostrofů omylem. Když takový sloupec není, rada je připomene.
+func _value_place(node: Dictionary) -> void:
+	while node.k == "collate":
+		node = node.a
+	if node.k == "col" and node.table.is_empty():
+		node.as_value = true
 
 
 func _logic(left: Dictionary, minimum: int) -> Dictionary:
@@ -207,6 +216,7 @@ func _word_operator(left: Dictionary) -> Dictionary:
 			var is_glob := token.upper == "GLOB"
 			advance()
 			var pattern := _binary(EQUALITY + 1)
+			_value_place(pattern)
 			var escape: Variant = null
 			if accept("ESCAPE"):
 				if is_glob:
@@ -256,6 +266,8 @@ func _in_operator(operator: Token, left: Dictionary, negated: bool) -> Dictionar
 		return _node("in" if left.k != "row" else "rowin", operator, {"a": left, "select": query, "neg": negated}, [left, query])
 	var items: Array = [] if is_operator(")") else _list(left.k == "row")
 	close(")")
+	for item in items:
+		_value_place(item)
 	if left.k == "row":
 		for item in items:
 			if item.k != "row" or item.items.size() != left.items.size():
@@ -312,6 +324,9 @@ func _prefix() -> Dictionary:
 		"SELECT":
 			error(token, "Vnořený dotaz patří do závorek.", "A subquery belongs in parentheses.", "Piš (SELECT …).", "Write (SELECT …).")
 			return _none()
+	if token.upper == "DISTINCT":
+		_misplaced_distinct()
+		return _none()
 	if token.upper in RESERVED:
 		if previous.kind == Lexer.OPERATOR and previous.text == ",":
 			error(previous, "Před %s je čárka navíc." % token.upper, "There is an extra comma before %s." % token.upper)
@@ -387,27 +402,57 @@ func _text_expected(node: Dictionary) -> void:
 func _case() -> Dictionary:
 	var first := token
 	advance()
-	var children: Array = []
 	var base: Variant = null
 	if not is_word("WHEN"):
 		base = _binary(OR)
-		children.append(base)
 	var whens: Array = []
+	var places: Array = []
 	if not is_word("WHEN"):
 		expected("WHEN", "WHEN")
-	while not failed and accept("WHEN"):
+	while not failed and is_word("WHEN"):
+		places.append(token)
+		advance()
 		var condition := _binary(OR)
+		if base != null:
+			_value_place(condition)
 		expect("THEN")
-		var result := _binary(OR)
-		whens.append([condition, result])
-		children.append_array([condition, result])
+		whens.append([condition, _binary(OR)])
 	var otherwise: Variant = null
-	if accept("ELSE"):
+	if is_word("ELSE") or token.upper in ["ELSEIF", "ELSIF", "ELIF"]:
+		_check_else_if()
+		advance()
 		otherwise = _binary(OR)
-		children.append(otherwise)
 	if not accept("END") and not failed:
 		error(first, "CASE nemá konec.", "CASE has no end.", "Ukonči ho slovem END.", "Close it with END.")
+	# CASE (a, b) WHEN (1, 2) je porovnání dvojic v každé větvi.
+	if base != null and (base.k == "row" or whens.any(func(pair): return pair[0].k == "row")):
+		for i in whens.size():
+			whens[i][0] = _compared(places[i], "=", base, whens[i][0])
+		base = null
+	var children: Array = [base, otherwise]
+	for pair in whens:
+		children.append_array(pair)
 	return _node("case", first, {"base": base, "whens": whens, "else": otherwise}, children)
+
+
+## ELSE IF podmínka THEN z jiných jazyků. ELSE IF(a, b, c) je volání funkce.
+func _check_else_if() -> void:
+	var found := token.upper != "ELSE"
+	if not found and peek_word() == "IF":
+		var nested := 0
+		var count := 2
+		while ahead(count).kind != Lexer.END and not found:
+			var next := ahead(count)
+			if next.kind == Lexer.OPERATOR:
+				nested += int(next.text == "(") - int(next.text == ")")
+			if nested < 0 or next.text == ";" or next.upper in ["CASE", "WHEN", "END"]:
+				break
+			found = next.upper == "THEN"
+			count += 1
+	if found:
+		var shown := "ELSE IF" if token.upper == "ELSE" else token.upper
+		error(token, "%s v CASE není." % shown, "CASE has no %s." % shown, "Přidej další větev WHEN podmínka THEN hodnota. ELSE je až poslední.",
+			"Add another WHEN condition THEN value branch. ELSE comes last.")
 
 
 func _cast() -> Dictionary:

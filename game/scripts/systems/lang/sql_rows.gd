@@ -85,7 +85,7 @@ func insert_row(table: Table, row: Array, policy: String, upsert: Dictionary = {
 	if _check(table, guard, row, policy, null, upsert) != FITS:
 		return []
 	db.insert(table, row)
-	db.last_rowid = id
+	db.run.last_rowid = id
 	_trace_row(table, row)
 	fire(table, "INSERT", "AFTER", [row])
 	return row if not rt._failed else []
@@ -505,10 +505,10 @@ func _run_trigger(trigger: Dictionary, table: Table, rows: Array) -> bool:
 	if not rt.enter_function("trigger " + trigger.name):
 		return false
 	_active.append(trigger.key)
-	var kept := [db.changes, db.last_rowid]
+	var kept := [db.run.changes, db.run.last_rowid]
 	_nested(_run_body.bind(trigger, plan))
-	db.changes = kept[0]
-	db.last_rowid = kept[1]
+	db.run.changes = kept[0]
+	db.run.last_rowid = kept[1]
 	_active.pop_back()
 	rt.leave_function()
 	if rt._failed:

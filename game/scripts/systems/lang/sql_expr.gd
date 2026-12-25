@@ -17,6 +17,8 @@ class Scope extends RefCounted:
 ## Pořadové číslo právě běžícího příkazu. Nezávislý vnořený dotaz se v jednom příkazu počítá jen jednou.
 class Run extends RefCounted:
 	var serial := 0
+	var changes := 0               ## kolik řádků změnil poslední INSERT, UPDATE nebo DELETE
+	var last_rowid := 0
 	var _last := 0
 
 	## Začne další příkaz a vrátí číslo okolního, které se po něm zase nastaví (příkaz uvnitř triggeru).
@@ -541,12 +543,12 @@ class RowIn extends Expr:
 
 ## CHANGES() a LAST_INSERT_ROWID().
 class State extends Expr:
-	var source: RefCounted         ## sql_database.gd
+	var run: Run                   ## databáze by tu tvořila kruh: drží triggery a ty svůj plán
 	var property: String
 
 	func eval(rt: Runtime) -> Variant:
 		rt.tick()
-		return source.get(property)
+		return run.get(property)
 
 
 ## RAISE uvnitř triggeru. IGNORE se zachytí tam, kde se trigger spouští.
