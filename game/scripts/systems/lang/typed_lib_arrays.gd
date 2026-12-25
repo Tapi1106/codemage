@@ -368,7 +368,7 @@ static func arrays_asList(rt, _o, a: Array) -> Variant:
 
 
 static func arrays_binarySearch(rt, _o, a: Array) -> Variant:
-	return Lists.search(rt, a[0].a, a[1]) if not Lists.missing(rt, a[0]) else null
+	return Lists.search(rt, a[0].a, a[1], a[2] if a.size() > 2 else null) if not Lists.missing(rt, a[0]) else null
 
 
 static func arrays_setAll(rt, _o, a: Array) -> Variant:
@@ -540,7 +540,7 @@ static func colls_addAll(rt, _o, a: Array) -> Variant:
 
 
 static func colls_binarySearch(rt, _o, a: Array) -> Variant:
-	return Lists.search(rt, a[0].a, a[1]) if not Lists.missing(rt, a[0]) else null
+	return Lists.search(rt, a[0].a, a[1], a[2] if a.size() > 2 else null) if not Lists.missing(rt, a[0]) else null
 
 
 static func colls_disjoint(rt, _o, a: Array) -> Variant:

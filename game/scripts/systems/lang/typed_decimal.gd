@@ -210,7 +210,7 @@ static func parse(s: String, kind := 0, strip := false) -> Big:
 		if ch < "0" or ch > "9":
 			return null
 	scale -= exponent
-	if scale < 0:
+	if scale < 0 and kind != 2:
 		s += "0".repeat(-scale)
 		scale = 0
 	while strip and scale > 0 and s.ends_with("0"):
@@ -331,6 +331,10 @@ static func compare_big(a: Big, b: Big) -> int:
 
 static func big_text(b: Big) -> String:
 	var s := _digits(b.m)
+	if b.scale < 0 and b.kind != 2:
+		s += "0".repeat(-b.scale) if s != "0" else ""
+	elif b.scale < 0:                                                # new BigDecimal("100").stripTrailingZeros() je 1E+2
+		return ("-" if b.neg else "") + (s if s.length() == 1 else s[0] + "." + s.substr(1)) + "E+" + str(s.length() - b.scale - 1)
 	if b.scale > 0:
 		if b.kind == 2 and s.length() - b.scale < -5:                 # BigDecimal píše malá čísla s exponentem
 			var shown := s if s.length() == 1 else s[0] + "." + s.substr(1)
@@ -341,12 +345,13 @@ static func big_text(b: Big) -> String:
 
 
 static func to_float(b: Big) -> float:
-	return Num.parse(big_text(big(b.m, b.scale, b.neg, 0)))
+	var out: float = Num.parse(big_text(big(b.m, b.scale, false, 0)))
+	return -out if b.neg else out
 
 
 ## Celá část jako int, nebo null mimo rozsah long.
 static func to_whole(b: Big) -> Variant:
-	var whole := rounded(b, 0, 2) if b.scale > 0 else b
+	var whole := rounded(b, 0, 2) if b.scale > 0 else big(rescaled(b, 0), 0, b.neg, b.kind)
 	var s := _digits(whole.m)
 	if s.length() > 19 or s.length() == 19 and s > ("9223372036854775808" if b.neg else "9223372036854775807"):
 		return null

@@ -511,8 +511,8 @@ func holder_text(v: V.Holder, quiet: bool) -> String:
 		"Damage", "Spell", "Stats":
 			if quiet:
 				return "%s {%s}" % [name, ", ".join(v.d.map(func(x): return text(x, true)))]
-		"IntSummaryStatistics":
-			return "IntSummaryStatistics{count=%d, sum=%s, min=%s, average=%.6f, max=%s}" % [v.d.size(), text(v.e[0]), text(v.e[1]), v.e[3], text(v.e[2])]
+		"IntSummaryStatistics", "LongSummaryStatistics":
+			return v.t.info.name + "{count=%d, sum=%s, min=%s, average=%.6f, max=%s}" % [v.d.size(), text(v.e[0]), text(v.e[1]), v.e[3], text(v.e[2])]
 		"DoubleSummaryStatistics":
 			return "DoubleSummaryStatistics{count=%d, sum=%.6f, min=%.6f, average=%.6f, max=%.6f}" % [v.d.size(), v.e[0], v.e[1], v.e[3], v.e[2]]
 	return name if quiet else type_name(v.t) + ("@%x" % identity_of(v) if java else "")

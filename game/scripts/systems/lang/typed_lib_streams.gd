@@ -286,11 +286,12 @@ static func jseq_average(rt, o, _a: Array) -> Variant:
 
 static func _stats(rt, data: Array, name: String) -> Variant:
 	var out: Holder = rt.new_holder(name, data)
-	if name == "IntSummaryStatistics":
+	if name != "DoubleSummaryStatistics":
 		var sum := 0
 		for x in data:
 			sum += x
-		out.e = [sum, data.min() if not data.is_empty() else 2147483647, data.max() if not data.is_empty() else -2147483648, float(sum) / data.size() if not data.is_empty() else 0.0]
+		var top := 2147483647 if name == "IntSummaryStatistics" else 9223372036854775807
+		out.e = [sum, data.min() if not data.is_empty() else top, data.max() if not data.is_empty() else -top - 1, float(sum) / data.size() if not data.is_empty() else 0.0]
 		return out
 	var state := [0.0, 0.0, 0.0, 0]
 	for x in data:
