@@ -622,7 +622,9 @@ func _return(s: Dictionary) -> Stmt:
 		var value := expr(s.e, ctx.ret)
 		split = null
 		if ctx.ret != null:
+			_answer = "Lambda" if ctx.kind == "lambda" else ""
 			value = copied(coerce(value, ctx.ret, s.e))
+			_answer = ""
 		ctx.rets.append(value)
 		n.a = value
 		n.h = value.h + 1

@@ -179,7 +179,7 @@ func unpack_into(target: Dictionary, t: Type, at: Dictionary) -> Unpack:
 	var count: int = target.items.size()
 	if t.kind == TUPLE:
 		if t.args.size() != count:
-			err(at, "N-tice má %d hodnot, ale proměnných je %d." % [t.args.size(), count], "The tuple has %d values but there are %d variables." % [t.args.size(), count], "Doplň proměnné, nebo dej místo nich _.", "Add variables or use _ in their place.")
+			err(at, "N-tice má %s, ale proměnných je %d." % [counted(t.args.size(), "hodnotu", "hodnoty", "hodnot"), count], "The tuple has %d values but there are %d variables." % [t.args.size(), count], "Doplň proměnné, nebo dej místo nich _.", "Add variables or use _ in their place.")
 			declare_lost(target)
 			return null
 		types = t.args
@@ -187,7 +187,7 @@ func unpack_into(target: Dictionary, t: Type, at: Dictionary) -> Unpack:
 		n.method = _deconstruct(t, count)
 		n.record = record_of(t, count)
 		if n.method == null and n.record == null:
-			err(at, "Typ %s nejde rozložit na %d hodnot." % [show(t), count], "The type %s cannot be deconstructed into %d values." % [show(t), count], "Přečti jeho vlastnosti zvlášť.", "Read its properties one by one.")
+			err(at, "Typ %s nejde rozložit na %s." % [show(t), counted(count, "hodnotu", "hodnoty", "hodnot")], "The type %s cannot be deconstructed into %s." % [show(t), counted_en(count, "value")], "Přečti jeho vlastnosti zvlášť.", "Read its properties one by one.")
 			declare_lost(target)
 			return null
 		var map := member_map(n.method.owner if n.method != null else n.record, t)

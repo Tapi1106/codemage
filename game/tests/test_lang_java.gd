@@ -312,7 +312,16 @@ func test_beginner_messages() -> void:
 			["void main() {\n system.out.println(1);\n}",2,"System","System"],
 			["void main() {\n int x;\n IO.println(x);\n}",3,"nemá hodnotu","value"],
 			["void main() {\n String s = \"a\";\n IO.println(s.length);\n}",3,"length()","length()"],
-			["void main() {\n int[] p = {1};\n IO.println(p.length());\n}",3,"length","length"]]:
+			["void main() {\n int[] p = {1};\n IO.println(p.length());\n}",3,"length","length"],
+			["void main() {\n var a = List.of(\"a\").stream().map(String::lenght).toList(); }",2,"lenght. Nemyslíš length?","lenght. Did you mean length?"],
+			["void main() {\n var a = List.of(\"a\").stream().map(x -> x.lenght()).toList(); }",2,"lenght. Nemyslíš length?","lenght. Did you mean length?"],
+			["void main() {\n var a = List.of(\"a\").stream().filter(x -> x.length()).toList(); }",2,"Lambda tu má vracet boolean, ale vrací int","must return boolean here but returns int"],
+			["void main() { var a = List.of(1);\n foreach (int x : a) { } }",2,"Java slovo foreach nemá","Java has no foreach"],
+			["void main() {\n String s = List.of(\"a\").stream().findFirst(); }",2,"orElse","orElse"],
+			["record Bod(int x) { void f() {\n this.x = 5; } }\nvoid main() { }",2,"new Bod(…)","new Bod(…)"],
+			["interface I { void f(); }\nclass A implements I {\n void f() { } }\nvoid main() { }",3,"musí být public","must be public"],
+			["void main() { List<String> a = null;\n List<Object> b = a; }",2,"new ArrayList<>(…)","new ArrayList<>(…)"],
+			["void main() { Function<Integer, Integer> f = (a, b) -> a; }",1,"má mít 1 parametr.","needs 1 parameter here"]]:
 		var cs := r.compile(case[0],{},"cs")
 		var en := r.compile(case[0],{},"en")
 		assert_false(cs.ok or en.ok,case[0])
@@ -365,3 +374,33 @@ func test_objects_are_freed() -> void:
 		result = {}
 		left.append(Performance.get_monitor(Performance.OBJECT_COUNT))
 	assert_eq(left[5],left[2],str(left))
+
+
+## Vnořená volání a lambdy se nepřekládají pro každou úroveň znovu. Výraz s příliš mnoha možnostmi se odmítne.
+func test_nested_calls_compile_fast() -> void:
+	var r := Runtime.new()
+	r.compile("void main() { }")
+	for case in [["List.of(@)",100,"1","void main() { var q = @; }",true],
+			["Map.of(\"a\", @)",100,"1","void main() { var q = @; }",true],
+			["List.of(@, #)",100,"1","void main() { List<Object> q = @; }",true],
+			["new ArrayList<>(@)",100,"List.of(1)","void main() { var q = @; }",true],
+			["Optional.of(@).map(x# -> x#)",100,"1","void main() { var q = @; }",true],
+			["z.stream().map(a# -> @)",50,"a0","void main() { var z = List.of(1); var q = @; }",true]]:
+		var code: String = case[2]
+		for i in range(case[1] - 1,-1,-1):
+			code = case[0].replace("#",str(i)).replace("@",code)
+		code = case[3].replace("@",code)
+		var start := Time.get_ticks_msec()
+		var result := r.compile(code)
+		assert_lt(Time.get_ticks_msec() - start,1500,case[0])      # cíl je 500 ms, zbytek je rezerva pro pomalý stroj
+		assert_eq(result.ok,case[4],case[0] + str(result.diagnostics))
+
+
+## Zápis a čtení čísel s velkým exponentem je dlouhá práce, a tak stojí víc kroků.
+func test_extreme_exponents_cost_steps() -> void:
+	var r := Runtime.new()
+	var steps := []
+	for x in ["1.5","1.5e-300"]:
+		assert_true(r.compile("void main() { double x = %s; int n = 0; for (int i = 0; i < 100; i++) n += (\"\" + x * i).length(); }" % x).ok)
+		steps.append(r.run("main",[],{"max_steps": 20000}).steps)
+	assert_gt(steps[1],steps[0] + 5000)

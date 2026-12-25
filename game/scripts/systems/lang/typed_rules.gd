@@ -367,6 +367,8 @@ func _find_body(info: Info, base: Method, t: Type, family: Array, open: bool, mi
 		return
 	var at: Variant = null
 	for m: Method in info.methods.get(base.name, []):
+		if java and _access_of(m.mods, "") != "public" and matches(base, t, m):
+			return                                   # chybějící public ohlásí kontrola přepsané metody
 		if m.access != "public" and not java and matches(base, t, m):
 			_statement_failed = false
 			err(m.ast, "Metoda %s musí být public, slibuje ji %s." % [m.name, show(t)], "The method %s must be public because %s declares it." % [m.name, show(t)], "Napiš před ni public.", "Write public before it.")

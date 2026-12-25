@@ -834,6 +834,12 @@
    "code": "using System;\nenum E { A, B } class P { static void Main() { E e = 1; Console.WriteLine(e); } }\n",
    "line": 2,
    "real": "CS0266: Cannot implicitly convert type 'int' to 'E'. An explicit conversion exists (are you missing a cast?)  « enum E { A, B } class P { static void Main() { E"
+  },
+  {
+   "name": "kontrola_d_listcast",
+   "code": "List<string> a = new List<string>(); List<object> b = (List<object>)a;",
+   "line": 1,
+   "real": "CS0030: Cannot convert type 'System.Collections.Generic.List<string>' to 'System.Collections.Generic.List<object>'  « List<string> a = new List<string>(); List<object> b = (List<object>)a; »"
   }
  ]
 }

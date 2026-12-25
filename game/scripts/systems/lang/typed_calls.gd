@@ -141,7 +141,9 @@ func _finish_value(n: Expr, ret: Type, at: Dictionary, out: Dictionary) -> void:
 		ctx.code.body = run
 		ctx.code.height = run.h + 1
 		return
+	_answer = "" if n is Group else "Lambda" if at.k != "mref" else "Metoda"
 	var value := copied(coerce(n, ret, at))
+	_answer = ""
 	ctx.code.value = value
 	ctx.code.height = value.h + 1
 
@@ -249,7 +251,7 @@ func _given_now(x: Arg, p: Type) -> Expr:
 			if x.kind == "lambda":
 				loosen(x.e, sig[0].size())
 			if x.kind == "lambda" and x.e.params.size() != sig[0].size():
-				err(x.a, "Lambda tu má mít %d parametrů." % sig[0].size(), "The lambda needs %d parameter(s) here." % sig[0].size(), "Uprav závorku před šipkou.", "Change the brackets before the arrow.")
+				lambda_size(x, sig[0].size())
 				return bad()
 			return closure(x, sig[0], sig[1], p, sig[2]).node
 		"declared":

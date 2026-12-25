@@ -230,6 +230,9 @@ func copied(n: Expr) -> Expr:
 	return c
 
 
+var _answer := ""               ## "Lambda" nebo "Metoda", když se převádí její výsledek
+
+
 ## Hlášky k převodu, který nejde.
 func cannot(n: Expr, to: Type, at: Dictionary) -> void:
 	var from := n.t
@@ -244,12 +247,20 @@ func cannot(n: Expr, to: Type, at: Dictionary) -> void:
 	var b := show(to)
 	var cs := "Hodnota typu %s se nedá uložit jako %s." % [a, b]
 	var en := "A value of type %s cannot be used as %s." % [a, b]
+	if _answer != "":
+		cs = "%s tu má vracet %s, ale vrací %s." % [_answer, b, a]
+		en = "The %s must return %s here but returns %s." % ["lambda" if _answer == "Lambda" else "method", b, a]
 	var hint := _conversion_hint(n, from, to)
 	err(at, cs, en, hint[0], hint[1])
 
 
 func _conversion_hint(n: Expr, from: Type, to: Type) -> Array:
 	var text := from.key == "String"
+	if java and from.kind == CLASS and from.info.lib and from.info.name.begins_with("Optional") and not (to.kind == CLASS and to.info.name.begins_with("Optional")):
+		return ["Hodnota tam nemusí být. Vytáhni ji přes orElse(…).", "The value may be missing. Get it with orElse(…)."]
+	if from.kind == CLASS and to.kind == CLASS and from.info == to.info and from.info.lib and L.as_super(from, L.info("Collection" if java else "IEnumerable")) != null:
+		return ["Kolekce s jinými prvky je jiný typ. Vytvoř novou: new ArrayList<>(…).", "A collection with other elements is a different type. Create a new one: new ArrayList<>(…)."] if java else \
+			["Kolekce s jinými prvky je jiný typ. Vytvoř novou: new %s(…)." % show(to), "A collection with other elements is a different type. Create a new one: new %s(…)." % show(to)]
 	if to.key == "String":
 		if from.key == "char":
 			return ["Text piš do uvozovek \"…\".", "Write text in double quotes \"…\"."] if n.cv != null else \
@@ -423,10 +434,11 @@ func _wrong_operands(op: String, x: Expr, y: Expr, at: Dictionary) -> Expr:
 		return bad()
 	var cs := "Hodnoty %s a %s nejde %s." % [a, b, OPERATOR_NAMES.get(op, "spojit operátorem " + op)]
 	var en := "The operator %s cannot be used with %s and %s." % [op, a, b]
-	if java and "String" in [x.t.key, y.t.key] and op in ["<", ">", "<=", ">="]:
-		err(at, cs, en, "Texty porovnej přes a.compareTo(b) < 0.", "Compare texts with a.compareTo(b) < 0.")
-	elif not java and "String" in [x.t.key, y.t.key] and op in ["<", ">", "<=", ">="]:
-		err(at, cs, en, "Texty porovnej přes string.Compare(a, b) < 0.", "Compare texts with string.Compare(a, b) < 0.")
+	if "String" in [x.t.key, y.t.key] and op in ["<", ">", "<=", ">="] and (L.is_number(x.t) or L.is_number(y.t)):
+		err(at, cs, en, "Text nejdřív převeď na číslo přes %s." % PARSERS.int[int(java)], "Convert the text to a number first with %s." % PARSERS.int[int(java)])
+	elif x.t.key == "String" and y.t.key == "String" and op in ["<", ">", "<=", ">="]:
+		var way := ("a.compareTo(b) %s 0" if java else "string.Compare(a, b) %s 0") % op
+		err(at, cs, en, "Texty porovnej přes %s." % way, "Compare texts with %s." % way)
 	elif "decimal" in [a, b] and ("double" in [a, b] or "float" in [a, b]):
 		err(at, cs, en, "Číslu decimal napiš na konec m, nebo jednu stranu přetypuj.", "Add m to the decimal number or cast one side.")
 	elif "String" in [x.t.key, y.t.key] and op in ["-", "*", "/", "%"]:

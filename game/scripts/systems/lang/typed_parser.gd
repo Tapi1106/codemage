@@ -782,6 +782,9 @@ func _statement() -> Dictionary:
 			return _yield(t)
 		if java and s == "yield" and here(1).s == "(":
 			return _yield(t)
+		if java and s == "foreach" and here(1).s == "(" and is_word(skip_type(2)):
+			fail(t, "Java slovo foreach nemá.", "Java has no foreach.", "Napiš for (int x : pole).", "Write for (int x : array).")
+			return {}
 	elif t.kind == KEYWORD:
 		var made := _keyword_statement(t, s)
 		if not made.is_empty() or bad:

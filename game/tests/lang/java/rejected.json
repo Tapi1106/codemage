@@ -810,6 +810,18 @@
    "code": "class A { A(int x) { } }\nclass B extends A { }\npublic class Main { public static void main(String[] args) { new B(); } }\n",
    "line": 2,
    "real": "2: constructor A in class A cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in leng"
+  },
+  {
+   "name": "kontrola_a_overload1",
+   "code": "static String f(int x) { return \"int\"; } static String f(long x) { return \"long\"; } static String f(double x) { return \"double\"; } static String f(Object x) { return \"Object\"; } static String f(Integer x) { return \"Integer\"; }\nstatic String g(Object o) { return \"o\"; } static String g(String s) { return \"s\"; }\nstatic String h(int... a) { return \"v\" + a.length; } static String h(int a) { return \"1\"; } static String h(int a, Object... o) { return \"o\" + o.length; }\nstatic String k(long a, int b) { return \"li\"; } static String k(double a, double b) { return \"dd\"; }\nstatic String m(char c) { return \"c\"; } static String m(int c) { return \"i\"; }\nstatic <T> String t(T x) { return \"T\"; } static String t(Number x) { return \"N\"; }\nvoid main() {\n    byte b = 1; short s = 2; char c = 'a'; float fl = 1; Integer i = 5; Long l = 5L;\n    IO.println(f(b) + f(s) + f(c) + f(fl) + f(i) + f(l) + f(\"x\") + f(1L) + f('a' + 1)); IO.println(g(null) + g(\"a\") + g(1) + g((Object) \"a\"));\n    IO.println(h() + h(1) + h(1, 2, 3).length()); IO.println(k(1, 2) + k(1, 2.0) + k(1L, 2)); IO.println(m('a') + m('a' + 1) + m((char) 98)); IO.println(t(\"a\") + t(1) + t(2.5));\n}",
+   "line": 10,
+   "real": "10: reference to h is ambiguous"
+  },
+  {
+   "name": "kontrola_b_ambig1",
+   "code": "static String h(int... a) { return \"v\"; } static String h(int a, Object... o) { return \"o\"; } void main() { IO.println(h(1, 2, 3)); }",
+   "line": 1,
+   "real": "1: reference to h is ambiguous"
   }
  ]
 }

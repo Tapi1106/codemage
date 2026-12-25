@@ -745,6 +745,171 @@
       "name": "5_objekty_tostring",
       "code": "using System;\nusing System.Collections.Generic;\nclass Prazdna { } struct Bod { public int X; } class Ven { public class Uvnitr { } } record R(int[] P, List<int> L); enum E { A }\nclass Program { static void Main() { Console.WriteLine(new Prazdna()); Console.WriteLine(new Bod()); Console.WriteLine(new Ven.Uvnitr()); Console.WriteLine(new int[2]); Console.WriteLine(new List<string>()); Console.WriteLine(new Dictionary<int, E>()); Console.WriteLine(new R(new int[1], null)); object o = 5; Console.WriteLine(o.GetType() + \" \" + typeof(string).Name + \" \" + o.Equals(5) + \" \" + 5.Equals(5L) + \" \" + 5L.Equals(5)); Console.WriteLine(new int[2, 2] + \" \" + new E[1][] + \" \" + (int?)5 + \" \" + new object().ToString()); Console.WriteLine($\"{E.A} {typeof(E)} {nameof(E.A)} {typeof(int[])} {typeof(Dictionary<,>).Name}\"); } }",
       "output": "Prazdna\nBod\nVen+Uvnitr\nSystem.Int32[]\nSystem.Collections.Generic.List`1[System.String]\nSystem.Collections.Generic.Dictionary`2[System.Int32,E]\nR { P = System.Int32[], L =  }\nSystem.Int32 String True False True\nSystem.Int32[,] E[][] 5 System.Object\nA E A System.Int32[] Dictionary`2\n"
+    },
+    {
+      "name": "kontrola_a_overload_lambda",
+      "code": "class P {\n    static string A(Func<int> f) => \"func \" + f(); static string A(Action f) { f(); return \"action\"; }\n    static string B(Func<int, int> f) => \"ii\" + f(3); static string B(Func<string, int> f) => \"si\" + f(\"abcd\");\n    static string C(Func<int, double> f) => \"d\"; static string C(Func<int, int> f) => \"i\";\n    static void Main() {\n        int x = 0;\n        Console.WriteLine(A(() => 5)); Console.WriteLine(A(() => { x++; })); Console.WriteLine(A(() => x++));\n        Console.WriteLine(B(s => s.Length)); Console.WriteLine(B((int i) => i * 2));\n        Console.WriteLine(C(i => i) + C(i => i / 2.0) + C(i => { return 3; }));\n        Console.WriteLine(x);\n    }\n}",
+      "output": "func 5\naction\nfunc 1\nsi4\nii6\nidi\n2\n"
+    },
+    {
+      "name": "kontrola_a_ctororder",
+      "code": "new D(3);\nclass B { int a = L(\"B.a\"); static int s = L(\"B.s\"); public B(int x) { L(\"B()\" + x); V(); } protected virtual void V() => L(\"B.V\"); protected static int L(string s) { Console.WriteLine(s); return 1; } }\nclass D : B { int d = L(\"D.d\"); static int s2 = L(\"D.s\"); int z; public D() : base(1) { L(\"D()\"); } public D(int k) : this() { z = k; L(\"D(k)\" + z); } protected override void V() => L(\"D.V\" + z + d); }",
+      "output": "D.d\nB.a\nB()1\nD.V01\nD()\nD(k)3\n"
+    },
+    {
+      "name": "kontrola_a_props",
+      "code": "var t = new Teplota(); t.C = 100; Console.WriteLine(t.F); try { t.C = -300; } catch (ArgumentOutOfRangeException e) { Console.WriteLine(e.ParamName + \"|\" + e.Message.Replace(\"\\r\", \"\").Replace(\"\\n\", \"/\")); } var m = new Matice(2) { [0, 1] = 5 }; Console.WriteLine(m[0, 1] + m[1, 1]); Console.WriteLine(Teplota.Pocet); var x = new Hr { J = \"a\", B = { 1, 2 } }; Console.WriteLine(x.B.Count + (x?.J?.Length ?? 9)); x.J ??= \"z\"; x.K ??= \"z\"; Console.WriteLine(x.J + x.K);\nclass Teplota { double c; public static int Pocet { get; private set; } public Teplota() => Pocet++; public double C { get => c; set { if (value < -273.15) throw new ArgumentOutOfRangeException(nameof(value), \"moc zima\"); c = value; } } public double F => C * 9 / 5 + 32; } class Matice(int n) { int[,] d = new int[n, n]; public int this[int i, int j] { get => d[i, j]; set => d[i, j] = value; } } class Hr { public required string J { get; set; } public string K { get; set; } public List<int> B { get; } = new(); }",
+      "output": "212\nvalue|moc zima (Parameter 'value')\n5\n1\n3\naz\n"
+    },
+    {
+      "name": "kontrola_a_nullable",
+      "code": "int? a = null, b = 5; Console.WriteLine((a + b) + \"|\" + (a ?? 7) + (a > b) + (a == null) + b.Value + a.HasValue + a.GetValueOrDefault() + (a < 1 || b > 1)); try { int c = a.Value; } catch (InvalidOperationException e) { Console.WriteLine(e.Message); } bool? t = null; Console.WriteLine((t | true) + \"\" + (t & false) + \"|\" + (t & true) + \"|\"); object o = b; Console.WriteLine(o is int); int?[] p = { 1, null, 3 }; Console.WriteLine(p.Sum() + \" \" + p.Average() + \" \" + p.Max() + p.Count(x => x is null)); string s = null; Console.WriteLine(s + \"x\" + s?.Length + (s?.Length ?? -1) + (s == null ? \"N\" : \"Y\"));",
+      "output": "|7FalseTrue5False0True\nNullable object must have a value.\nTrueFalse||\nTrue\n4 2 31\nx-1N\n"
+    },
+    {
+      "name": "kontrola_b_ctor2",
+      "code": "new D();\nclass B { static int s = L(\"B.s\"); public B() { L(\"B()\"); } public static int L(string s) { Console.WriteLine(s); return 1; } }\nclass D : B { static int s2 = L(\"D.s\"); int d = L(\"D.d\"); public D() { L(\"D()\"); } }",
+      "output": "D.d\nB()\nD()\n"
+    },
+    {
+      "name": "kontrola_b_lam1",
+      "code": "class P { static string B(Func<int, int> f) => \"ii\" + f(3); static string B(Func<string, int> f) => \"si\" + f(\"abcd\"); static void Main() { Console.WriteLine(B(s => s.Length)); } }",
+      "output": "si4\n"
+    },
+    {
+      "name": "kontrola_b_lam2",
+      "code": "class P { static int B(Func<int, int> f) => f(3); static int B(Func<string, int> f) => f(\"abcd\"); static void Main() { Console.WriteLine(B(s => s.Substring(1).Length)); } }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_b_avg",
+      "code": "int?[] p = { 1, null, 3 }; Console.WriteLine(p.Average()); var l = new List<double?> { 1.5, null }; Console.WriteLine(l.Average() + l.Min()); var z = new[] { \"a\", \"bb\" }; Console.WriteLine(z.Average(x => (int?)x.Length));",
+      "output": "2\n3\n1.5\n"
+    },
+    {
+      "name": "kontrola_b_recdec2",
+      "code": "abstract record T(string N); record K(string N, double R) : T(N); \nclass P { static void Main() { T t = new K(\"k\", 2); Console.WriteLine(t); foreach (var u in new T[] { t }) { var s = u switch { K(var n, var r) => n + r, _ => \"?\" }; Console.WriteLine(s); } if (t is T { N: \"k\" }) Console.WriteLine(\"ok\"); } }\n",
+      "output": "K { N = k, R = 2 }\nk2\nok\n"
+    },
+    {
+      "name": "kontrola_c_multicastover",
+      "code": "class Zver { public virtual string Jidlo(Zver z) => \"zz\"; public virtual string Jidlo(Pes p) => \"zp\"; } class Pes : Zver { public override string Jidlo(Zver z) => \"pz\"; public string Jidlo(object o) => \"po\"; }\nclass P { static string F(Zver z) => \"Z\"; static string F(Pes p) => \"P\"; static string N(string s, int n = 0) => \"sn\"; static string N(string s, params object[] o) => \"so\" + o.Length; static string N(object s) => \"o\"; static string L(IEnumerable<object> e) => \"eo\"; static string L(IEnumerable<int> e) => \"ei\"; static string Q(int? x) => \"q\"; static string Q(object x) => \"o\"; static string R(ref int x) => \"ref\"; static string R(int x) => \"val\"; static string D(decimal d) => \"m\"; static string D(double d) => \"d\"; static string U(uint u) => \"u\"; static string U(long l) => \"l\";\nstatic void Main() { Zver z = new Pes(); Console.WriteLine(z.Jidlo(new Pes()) + ((Pes)z).Jidlo(new Pes()) + F(z) + F((Pes)z)); Console.WriteLine(N(\"a\") + N(\"a\", 1) + N(\"a\", \"b\") + N(\"a\", 1, 2) + N(5)); Console.WriteLine(L(new[] { 1 }) + L(new[] { \"a\" }) + L(new List<string>())); Console.WriteLine(Q(1) + Q(null) + Q(\"a\") + Q(1L)); int i = 1; Console.WriteLine(R(ref i) + R(i) + D(1.5) + D(1.5m) + U(1) + U(-1)); } }",
+      "output": "zppoZP\nsnsnso1so2o\neieoeo\nqqoo\nrefvaldmul\n"
+    },
+    {
+      "name": "kontrola_c_linq2",
+      "code": "int[] a = { 5, 1, 4, 2, 3 }; Console.WriteLine(string.Join(\",\", a.OrderBy(x => x % 2).ThenBy(x => x)) + \" \" + a.Skip(1).Take(2).Sum() + \" \" + a.TakeLast(2).First() + \" \" + a.SkipLast(3).Count() + \" \" + a.ElementAt(2) + \" \" + a.ElementAtOrDefault(9) + \" \" + a.Contains(3) + \" \" + a.LastOrDefault(x => x > 9, -1)); Console.WriteLine(string.Join(\",\", a.Append(9).Prepend(0).Concat([7]).Where((x, i) => i % 2 == 0))); var (min, max) = (a.Min(), a.Max()); Console.WriteLine(min + max); Console.WriteLine(a.Select(x => (double)x).Average() + \" \" + a.All(x => x > 0) + \" \" + a.Count(x => x > 2)); Console.WriteLine(string.Join(\"|\", a.GroupBy(x => x > 2 ? \"v\" : \"m\", x => x * 10).Select(g => g.Key + string.Join(\"\", g)))); Console.WriteLine(string.Join(\",\", Enumerable.Repeat(\"a\", 3)) + a.Aggregate((x, y) => x * y)); var pairs = from x in a from y in a where x < y && x + y == 6 select (x, y); Console.WriteLine(string.Join(\" \", pairs)); Console.WriteLine(new[] { \"b\", \"a\", \"B\" }.Distinct(StringComparer.OrdinalIgnoreCase).Count()); Console.WriteLine(string.Join(\",\", a.DistinctBy(x => x % 3)) + string.Join(\",\", a.Intersect(new[] { 1, 2, 9 })) + a.Order().First() + a.OrderDescending().First()); Console.WriteLine(a.ToList().IndexOf(4) + a.ToHashSet().Count + string.Join(\"\", a.Index().Select(t => t.Index * t.Item))); Console.WriteLine(new List<object> { 1, \"a\", 2 }.OfType<int>().Sum()); Console.WriteLine(a.CountBy(x => x % 2).First());",
+      "output": "2,4,1,3,5 5 2 2 4 0 True -1\n0,1,2,9\n6\n3 True 3\nv504030|m1020\na,a,a120\n(1, 5) (2, 4)\n2\n5,1,31,215\n7018612\n3\n[1, 3]\n"
+    },
+    {
+      "name": "kontrola_c_interfaces",
+      "code": "IEnumerable<IZbran> l = new IZbran[] { new Mec(), new Luk { Sipy = 2 } }; foreach (IZbran z in l) { Console.WriteLine(z.Utok() + z.Popis()); if (z is INabijeci n) { n.Nabij(5); Console.WriteLine(n.Sipy); } } IZbran m = new Mec(); Console.WriteLine(((ICena)m).Cena + (m as INabijeci == null ? \" x\" : \" y\") + IZbran.Pocet); Console.WriteLine(m.GetType() + \" \" + (m is Mec) + typeof(Mec).Name + nameof(INabijeci.Nabij));\ninterface IZbran { static int Pocet = 3; int Utok(); string Popis() => \"zbran \" + Utok(); } interface INabijeci : IZbran { int Sipy { get; set; } void Nabij(int k); } interface ICena { decimal Cena { get; } } class Mec : IZbran, ICena { public int Utok() => 10; decimal ICena.Cena => 9.90m; } class Luk : INabijeci { public int Sipy { get; set; } public int Utok() => Sipy > 0 ? 7 : 0; public void Nabij(int k) => Sipy += k; public string Popis() => \"luk\"; }",
+      "output": "10zbran 10\n7luk\n7\n9.90 x3\nMec TrueMecNabij\n"
+    },
+    {
+      "name": "kontrola_d_n1",
+      "code": "class P { static string N(string s, int n = 0) => \"sn\"; static string N(string s, params object[] o) => \"so\" + o.Length; static void Main() { Console.WriteLine(N(\"a\")); } }",
+      "output": "sn\n"
+    },
+    {
+      "name": "kontrola_d_rest",
+      "code": "class Zver { public virtual string Jidlo(Zver z) => \"zz\"; public virtual string Jidlo(Pes p) => \"zp\"; } class Pes : Zver { public override string Jidlo(Zver z) => \"pz\"; public string Jidlo(object o) => \"po\"; }\nclass P { static string F(Zver z) => \"Z\"; static string F(Pes p) => \"P\"; static string L(IEnumerable<object> e) => \"eo\"; static string L(IEnumerable<int> e) => \"ei\"; static string Q(int? x) => \"q\"; static string Q(object x) => \"o\"; static string R(ref int x) => \"ref\"; static string R(int x) => \"val\"; static string D(decimal d) => \"m\"; static string D(double d) => \"d\"; static string U(uint u) => \"u\"; static string U(long l) => \"l\";\nstatic void Main() { Zver z = new Pes(); Console.WriteLine(z.Jidlo(new Pes()) + ((Pes)z).Jidlo(new Pes()) + F(z) + F((Pes)z)); Console.WriteLine(L(new[] { 1 }) + L(new[] { \"a\" }) + L(new List<string>())); Console.WriteLine(Q(1) + Q(\"a\") + Q(1L)); int i = 1; Console.WriteLine(R(ref i) + R(i) + D(1.5) + D(1.5m) + U(1) + U(-1)); } }",
+      "output": "zppoZP\neieoeo\nqoo\nrefvaldmul\n"
+    },
+    {
+      "name": "kontrola_d_div0",
+      "code": "int n = 5; try { Console.WriteLine(n / 0); } catch (DivideByZeroException) { Console.WriteLine(\"x\"); }",
+      "output": "x\n"
+    },
+    {
+      "name": "kontrola_d_mod0",
+      "code": "int n = 5; try { n %= 0; } catch (DivideByZeroException) { Console.WriteLine(\"x\"); }",
+      "output": "x\n"
+    },
+    {
+      "name": "kontrola_d_firstdef",
+      "code": "int[] a = { 5, 1, 4 }; Console.WriteLine(a.FirstOrDefault(-1) + a.LastOrDefault(-1)); Console.WriteLine(a.FirstOrDefault(x => x > 9, -1));",
+      "output": "9\n-1\n"
+    },
+    {
+      "name": "kontrola_d_ifield",
+      "code": "Console.WriteLine(I.Pocet + I.F()); interface I { static int Pocet = 3; const int K = 2; static int F() => K; }",
+      "output": "5\n"
+    },
+    {
+      "name": "kontrola_d_dbl",
+      "code": "double[] d = { 1e14, 1e15, 1e16, 1e17, 123456789012345.0, 1234567890123456.0, 12345678901234567.0, 9999999999999998.0, 2e15 + 1, 1.5e15, 1e15 / 3, -1e15, 999999999999999.9 }; foreach (var x in d) Console.WriteLine(x); Console.WriteLine($\"{1e15} {1e16}\"); Console.WriteLine(1e15.ToString()); float[] f = { 1e6f, 1e7f, 1e8f, 1e9f, 1e10f, 123456789f, 12345678f, 1.5e8f }; foreach (var x in f) Console.WriteLine(x); ",
+      "output": "100000000000000\n1000000000000000\n10000000000000000\n1E+17\n123456789012345\n1234567890123456\n12345678901234568\n9999999999999998\n2000000000000001\n1500000000000000\n333333333333333.3\n-1000000000000000\n999999999999999.9\n1000000000000000 10000000000000000\n1000000000000000\n1000000\n10000000\n100000000\n1E+09\n1E+10\n123456790\n12345678\n150000000\n"
+    },
+    {
+      "name": "kontrola_d_matinit",
+      "code": "var m = new M { [0, 1] = 5, [1, 1] = 2 }; Console.WriteLine(m[0, 1]); class M { int[,] d = new int[2, 2]; public int this[int i, int j] { get => d[i, j]; set => d[i, j] = value; } }",
+      "output": "5\n"
+    },
+    {
+      "name": "kontrola_h_in2",
+      "code": "class P { static int D(in int x) => x * 2; static int E(in int x) => x + 1; static void Main() { int a = 3; Console.WriteLine(D(a)); Console.WriteLine(D(in a)); Console.WriteLine(E(a + 1)); } }",
+      "output": "6\n6\n5\n"
+    },
+    {
+      "name": "kontrola_h_in3",
+      "code": "class P { static double D(in V a, in V b) => a.X + b.X; static void Main() { Console.WriteLine(D(new V(1), new V(2))); } } struct V { public double X; public V(double x) { X = x; } }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_h_rec3",
+      "code": "Zver z = new Pes(\"Rek\", 5); Console.WriteLine(z switch { Pes(var j, var v) => j + v, Kocka(var j) => j, _ => \"?\" }); if (z is Pes(_, > 3) p) Console.WriteLine(p.Jm); var (a, b) = (Pes)z; Console.WriteLine(a + b);\nrecord Zver(string Jm); record Pes(string Jm, int Vek) : Zver(Jm); record Kocka(string Jm) : Zver(Jm);",
+      "output": "Rek5\nRek\nRek5\n"
+    },
+    {
+      "name": "kontrola_h_objlong",
+      "code": "object a = 5L; long b = (long)a; Console.WriteLine(b); try { int c = (int)a; Console.WriteLine(\"bad\" + c); } catch (InvalidCastException) { Console.WriteLine(\"ice\"); } object s = (short)3; Console.WriteLine(s is short); Console.WriteLine(s is int); Console.WriteLine(s.GetType().Name + a.GetType().Name); Console.WriteLine(a switch { int => \"int\", long => \"long\", _ => \"?\" }); object x = 1, y = 1L; Console.WriteLine(x.Equals(y)); Console.WriteLine(object.Equals(x, y)); var d = new Dictionary<object, string> { [1] = \"a\" }; Console.WriteLine(d.ContainsKey(1L)); Console.WriteLine(new List<object> { 1, 2 }.Contains(2L)); long q = 5; Console.WriteLine(q.Equals((object)5)); Console.WriteLine(5.Equals((object)5L));",
+      "output": "5\nice\nTrue\nFalse\nInt16Int64\nlong\nFalse\nFalse\nFalse\nFalse\nFalse\nFalse\n"
+    },
+    {
+      "name": "kontrola_h_avg3",
+      "code": "var l = new List<decimal> { 1.5m, 2m }; Console.WriteLine(l.Average()); Console.WriteLine(new float[] { 1, 2 }.Average()); Console.WriteLine(new List<int?> { 1, null }.Sum()); Console.WriteLine(new[] { \"a\" }.Sum(s => (int?)s.Length));",
+      "output": "1.75\n1.5\n1\n1\n"
+    },
+    {
+      "name": "kontrola_h_firstdef",
+      "code": "int[] a = { 5, 1 }; Console.WriteLine(a.FirstOrDefault(-1)); Console.WriteLine(a.FirstOrDefault(x => x > 9, -1)); Console.WriteLine(a.SingleOrDefault(x => x > 9, -2));",
+      "output": "5\n-1\n-2\n"
+    },
+    {
+      "name": "kontrola_h_lastdef2",
+      "code": "int[] a = { 5, 1 }; Console.WriteLine(a.LastOrDefault(x => x > 9, -1));",
+      "output": "-1\n"
+    },
+    {
+      "name": "kontrola_h_partprog",
+      "code": "Console.WriteLine(x); F(); partial class Program { static int x = 5; static void F() => Console.WriteLine(x + 1); }",
+      "output": "5\n6\n"
+    },
+    {
+      "name": "kontrola_h_dbl2",
+      "code": "Console.WriteLine(Math.Pow(10, 15)); Console.WriteLine(Math.Pow(2, 53)); double g = 1; for (int i = 1; i <= 20; i++) { g *= i; Console.WriteLine(g); }",
+      "output": "1000000000000000\n9007199254740992\n1\n2\n6\n24\n120\n720\n5040\n40320\n362880\n3628800\n39916800\n479001600\n6227020800\n87178291200\n1307674368000\n20922789888000\n355687428096000\n6402373705728000\n1.21645100408832E+17\n2.43290200817664E+18\n"
+    },
+    {
+      "name": "kontrola_h_overbase",
+      "code": "class A { public string F(object o) => \"Ao\"; public virtual string F(int i) => \"Ai\"; } class B : A { public string F(double d) => \"Bd\"; public override string F(int i) => \"Bi\"; } class P { static void Main() { Console.WriteLine(new B().F(5)); Console.WriteLine(((A)new B()).F(5)); Console.WriteLine(new B().F(\"x\")); } }",
+      "output": "Bd\nBi\nAo\n"
+    },
+    {
+      "name": "kontrola_q_if1",
+      "code": "Console.WriteLine(I.N); interface I { static int N = 3; }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_q_if2",
+      "code": "Console.WriteLine(I.N); interface I { const int N = 3; }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_q_opt2",
+      "code": "Log(\"start\"); Log(\"cislo\", 5); class_(); void class_() { } static partial class X { } partial class Program { static void Log(string s, bool cas = false) => Console.WriteLine(\"1\" + s); static void Log(string s, params object[] a) => Console.WriteLine(\"2\" + s + a.Length); }",
+      "output": "1start\n2cislo1\n"
     }
   ]
 }

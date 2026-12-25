@@ -555,6 +555,161 @@
       "name": "5_zavodnici",
       "code": "import java.util.*;\n\nabstract class Zavodnik {\n    private static int dalsi = 1;\n    protected final int cislo;\n    protected int ujel;\n    Zavodnik() { cislo = dalsi++; }\n    abstract int rychlost(int kolo);\n    final void jed(int kolo) { ujel += rychlost(kolo); }\n    public String toString() { return getClass().getSimpleName() + \"#\" + cislo + \" \" + \"*\".repeat(ujel / 10); }\n}\nclass Sprinter extends Zavodnik { int rychlost(int kolo) { return Math.max(5, 30 - kolo * 6); } }\nclass Vytrvalec extends Zavodnik { int rychlost(int kolo) { return 14; } }\nclass Nahodny extends Zavodnik {\n    private final Random r = new Random(42);\n    int rychlost(int kolo) { return r.nextInt(5, 25); }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Zavodnik[] z = { new Sprinter(), new Vytrvalec(), new Nahodny(), new Sprinter() {\n            @Override int rychlost(int kolo) { return super.rychlost(kolo) + 1; }\n        } };\n        for (int kolo = 0; kolo < 6; kolo++) for (Zavodnik x : z) x.jed(kolo);\n        Arrays.sort(z, (a, b) -> b.ujel - a.ujel);\n        for (Zavodnik x : z) System.out.println(x + \" \" + x.ujel);\n    }\n}",
       "output": "#4 ********** 101\nSprinter#1 ********* 95\nVytrvalec#2 ******** 84\nNahodny#3 ******* 70\n"
+    },
+    {
+      "name": "kontrola_a_bank",
+      "code": "abstract class Ucet {\n    private static int dalsi = 100; protected double zustatek; private final int cislo; final String jmeno;\n    Ucet(String jmeno, double z) { this.jmeno = jmeno; zustatek = z; cislo = dalsi++; }\n    void vyber(double k) throws MaloPenez { if (k > limit()) throw new MaloPenez(jmeno, k - limit()); zustatek -= k; }\n    protected double limit() { return zustatek; }\n    abstract void mesic();\n    @Override public String toString() { return String.format(\"%s #%d %-6s|%10.2f|\", getClass().getSimpleName(), cislo, jmeno, zustatek); }\n}\nclass Sporici extends Ucet { double u; Sporici(String j, double z, double u) { super(j, z); this.u = u; } void mesic() { zustatek *= 1 + u; } }\nclass Bezny extends Ucet { Bezny(String j, double z) { super(j, z); } @Override protected double limit() { return super.limit() + 300; } void mesic() { if (zustatek < 0) zustatek -= 10; } }\nclass MaloPenez extends Exception { final double chybi; MaloPenez(String m, double c) { super(m + \" nema\"); chybi = c; } }\nvoid main() {\n    List<Ucet> l = new ArrayList<>(List.of(new Sporici(\"Eva\", 1000, 0.05), new Bezny(\"Petr\", 200)));\n    for (Ucet u : l) { try { u.vyber(450.5); u.mesic(); IO.println(u); u.vyber(9999); } catch (MaloPenez e) { IO.println(e.getMessage() + \" \" + e.chybi + \" \" + e); } }\n    IO.println(l.stream().mapToDouble(u -> u.zustatek).sum());\n}",
+      "output": "Sporici #100 Eva   |    576.98|\nEva nema 9422.025 Main$MaloPenez: Eva nema\nBezny #101 Petr  |   -260.50|\nPetr nema 9959.5 Main$MaloPenez: Petr nema\n316.475\n"
+    },
+    {
+      "name": "kontrola_a_switches",
+      "code": "enum Den { PO, UT, ST; Den dalsi() { return values()[(ordinal() + 1) % values().length]; } }\nstatic int f(String s) { switch (s) { case \"a\": return 1; case \"b\": case \"c\": { return 2; } default: throw new IllegalArgumentException(s); } }\nstatic String g(Den d) { return switch (d) { case PO, UT -> { var x = d.name().toLowerCase(); yield x + d.dalsi(); } case ST -> \"streda\"; }; }\nvoid main() { IO.println(f(\"a\") + f(\"c\")); try { f(\"z\"); } catch (IllegalArgumentException e) { IO.println(e); } for (Den d : Den.values()) IO.println(g(d)); int n = 2; switch (n) { case 1: IO.println(\"1\"); case 2: IO.println(\"2\"); case 3: IO.println(\"3\"); break; case 4: IO.println(\"4\"); } int k = switch (n) { case 1: yield 5; case 2: { int t = n * 10; yield t; } default: yield 0; }; IO.println(k); char c = 'x'; switch (c) { case 'x' -> IO.println(\"iks\"); case 'y' -> IO.println(\"y\"); } IO.println(Den.valueOf(\"ST\").compareTo(Den.PO)); try { Den.valueOf(\"XX\"); } catch (IllegalArgumentException e) { IO.println(e.getMessage()); } EnumMap<Den, Integer> m = new EnumMap<>(Den.class); m.put(Den.ST, 1); m.put(Den.PO, 2); IO.println(m); }",
+      "output": "3\njava.lang.IllegalArgumentException: z\npoUT\nutST\nstreda\n2\n3\n20\niks\n2\nNo enum constant Main.Den.XX\n{PO=2, ST=1}\n"
+    },
+    {
+      "name": "kontrola_a_enums",
+      "code": "enum Op implements java.util.function.IntBinaryOperator { PLUS(\"+\") { public int applyAsInt(int a, int b) { return a + b; } }, KRAT(\"*\") { public int applyAsInt(int a, int b) { return a * b; } }; final String zn; private static final Map<String, Op> M = new HashMap<>(); static { for (Op o : values()) M.put(o.zn, o); } Op(String z) { zn = z; } static Op najdi(String z) { return M.get(z); } @Override public String toString() { return \"Op\" + zn; } }\nvoid main() { for (Op o : Op.values()) IO.println(o + \" \" + o.name() + o.ordinal() + \" \" + o.applyAsInt(3, 4)); IO.println(Op.najdi(\"*\") == Op.KRAT); IO.println(EnumSet.allOf(Op.class) + \" \" + Op.PLUS.equals(Op.KRAT) + Op.valueOf(\"PLUS\").zn); }",
+      "output": "Op+ PLUS0 7\nOp* KRAT1 12\ntrue\n[Op+, Op*] false+\n"
+    },
+    {
+      "name": "kontrola_a_overflow",
+      "code": "void main() { int m = Integer.MAX_VALUE; m++; IO.println(m); byte b = (byte) 250; b += 10; IO.println(b); short s = (short) 40000; IO.println(s); long l = Integer.MAX_VALUE + 1; IO.println(l); l = Integer.MAX_VALUE + 1L; IO.println(l); try { Math.addExact(m, -1); } catch (ArithmeticException e) { IO.println(e.getMessage()); } IO.println((byte) 200 + (char) 66 + \"\" + (char) ('a' + 2)); IO.println(1 << 33); IO.println(-17 >> 2); IO.println(-17 >>> 28); IO.println(~5 & 0xF ^ 3); int f = 1; for (int i = 1; i <= 15; i++) f *= i; IO.println(f); IO.println((int) 3000000000L + \" \" + Long.MIN_VALUE); try { int z = 0; IO.println(5 / z); } catch (ArithmeticException e) { IO.println(e); } char c = 'a'; c++; c += 1; IO.println(c); IO.println(c + 1); IO.println(\"kouzlo\".hashCode() + \" \" + \"a\".compareTo(\"c\") + \" \" + Objects.hash(1, \"a\", null) + \" \" + Arrays.hashCode(new int[]{1, 2}) + \" \" + List.of(1, 2).hashCode() + \" \" + Double.hashCode(1.5) + \" \" + Boolean.hashCode(true) + \" \" + Long.hashCode(1L << 40)); IO.println(Math.abs(Integer.MIN_VALUE) + \" \" + Integer.MIN_VALUE / -1 + Integer.toBinaryString(-8).length() + Integer.toHexString(255) + Integer.parseInt(\"-101\", 2) + Integer.bitCount(255)); }",
+      "output": "-2147483648\n4\n-25536\n-2147483648\n2147483648\ninteger overflow\n10c\n2\n-5\n15\n9\n2004310016\n-1294967296 -9223372036854775808\njava.lang.ArithmeticException: / by zero\nc\n100\n-1125531060 -2 33759 994 994 1073217536 1231 256\n-2147483648 -214748364832ff-58\n"
+    },
+    {
+      "name": "kontrola_a_equalsboxed",
+      "code": "record Bod(int x, int y) {} static class C { int v; C(int v) { this.v = v; } @Override public boolean equals(Object o) { if (this == o) return true; if (o == null || getClass() != o.getClass()) return false; C c = (C) o; return v == c.v; } @Override public int hashCode() { return Objects.hash(v); } } static class N { }\nvoid main() { Integer a = 127, b = 127, c = 1000, d = 1000; IO.println((a == b) + \" \" + c.equals(d) + \" \" + (c == d) + (c <= d && c >= d)); String s = \"ab\", t = \"a\"; t += \"b\"; IO.println((s == t) + \" \" + s.equals(t) + (s == t.intern()) + (\"a\" + \"b\" == s)); IO.println(new Bod(1, 2).equals(new Bod(1, 2)) + \"\" + (new Bod(1, 2) == new Bod(1, 2)) + new Bod(1, 2) + new Bod(1, 2).hashCode()); Set<Object> h = new HashSet<>(); h.add(new C(1)); h.add(new C(1)); h.add(new N()); h.add(new N()); h.add(1); h.add(1L); IO.println(h.size() + \" \" + h.contains(new C(1))); IO.println(new int[]{1}.equals(new int[]{1}) + \"\" + Arrays.equals(new int[]{1}, new int[]{1}) + List.of(1, 2).equals(Arrays.asList(1, 2)) + Arrays.deepEquals(new int[][]{{1}}, new int[][]{{1}})); Long L = 5L; IO.println(L.equals(5) + \"\" + L.equals(5L) + (L == 5)); Object o = true ? 1 : 2.0; IO.println(o); }",
+      "output": "true true falsetrue\nfalse truetruetrue\ntruefalseBod[x=1, y=2]33\n5 true\nfalsetruetruetrue\nfalsetruetrue\n1.0\n"
+    },
+    {
+      "name": "kontrola_a_exceptions",
+      "code": "static class Moje extends RuntimeException { final int kod; Moje(String m, int k, Throwable p) { super(m, p); kod = k; } } static class Zdroj implements AutoCloseable { final String n; Zdroj(String n) { this.n = n; IO.println(\"+\" + n); } public void close() { IO.println(\"-\" + n); } }\n@SuppressWarnings(\"finally\") static int f(int n) { try { if (n == 0) throw new IllegalStateException(\"nula\"); if (n == 1) return 1; Object o = \"s\"; return (Integer) o; } catch (IllegalStateException | ClassCastException e) { IO.println(e.getClass().getSimpleName()); return 3; } finally { IO.println(\"f\"); if (n == 5) return 9; } }\nvoid main() { IO.println(f(0) + f(1) + f(2) + f(5)); try (var a = new Zdroj(\"a\"); var b = new Zdroj(\"b\")) { IO.println(\"telo\"); throw new Moje(\"m\", 5, new Exception(\"pricina\")); } catch (Moje e) { IO.println(e.kod + e.getCause().getMessage() + e); } finally { IO.println(\"fin\"); } try { Integer.parseInt(\"x1\"); } catch (NumberFormatException e) { IO.println(e.getMessage()); } try { List.of(1).add(2); } catch (UnsupportedOperationException e) { IO.println(e.getMessage()); } try { new ArrayList<>(List.of(1)).get(3); } catch (IndexOutOfBoundsException e) { IO.println(e.getMessage()); } try { var l = new ArrayList<>(List.of(1, 2, 3)); for (var x : l) if (x == 1) l.remove(x); } catch (ConcurrentModificationException e) { IO.println(e); } try { Object o = 5; String s = (String) o; } catch (ClassCastException e) { IO.println(\"cce\"); } try { Objects.requireNonNull(null, \"chybi\"); } catch (NullPointerException e) { IO.println(e.getMessage()); } try { throw new Error(\"err\"); } catch (Throwable t) { IO.println(t); } }",
+      "output": "IllegalStateException\nf\nf\nClassCastException\nf\nClassCastException\nf\n16\n+a\n+b\ntelo\n-b\n-a\n5pricinaMain$Moje: m\nfin\nFor input string: \"x1\"\nnull\nIndex 3 out of bounds for length 1\njava.util.ConcurrentModificationException\ncce\nchybi\njava.lang.Error: err\n"
+    },
+    {
+      "name": "kontrola_a_inner",
+      "code": "class Dum { int patra = 2; private static int pocet; class Byt { int c; Byt(int c) { this.c = c; pocet++; } int vse() { return c * patra + Dum.this.patra; } } static class Klic { String k = \"K\"; } Byt novy(int c) { return new Byt(c); } static int pocet() { return pocet; } }\ninterface Zvire { String zvuk(); default Zvire dvakrat() { String z = zvuk(); return () -> z + z; } }\nvoid main() { Dum d = new Dum(); Dum.Byt b = d.novy(5); d.patra = 10; IO.println(b.vse() + new Dum.Klic().k + d.new Byt(1).vse() + Dum.pocet()); Zvire z = new Zvire() { int n = 0; public String zvuk() { n++; return \"haf\" + n; } }; IO.println(z.zvuk() + z.dvakrat().zvuk()); class Lok { static int X = 3; int y = X + d.patra; } IO.println(new Lok().y); record R(int a) { R { if (a < 0) a = 0; } R() { this(7); } static R of() { return new R(-5); } } IO.println(new R() + \"\" + R.of()); }",
+      "output": "60K202\nhaf1haf2haf2\n13\nR[a=7]R[a=0]\n"
+    },
+    {
+      "name": "kontrola_a_bigs",
+      "code": "import java.math.*;\nvoid main() { BigInteger f = BigInteger.ONE; for (int i = 2; i <= 30; i++) f = f.multiply(BigInteger.valueOf(i)); IO.println(f); IO.println(f.mod(BigInteger.valueOf(97)) + \" \" + new BigInteger(\"123456789012345678901234567890\").pow(2) + \" \" + f.compareTo(BigInteger.TEN) + BigInteger.TWO.shiftLeft(70)); BigDecimal a = new BigDecimal(\"1.10\"), b = new BigDecimal(\"3\"); IO.println(a.add(b) + \" \" + a.multiply(b) + \" \" + a.divide(b, 5, RoundingMode.HALF_UP) + \" \" + a.setScale(1) + \" \" + a.equals(new BigDecimal(\"1.1\")) + a.compareTo(new BigDecimal(\"1.1\")) + a.negate().stripTrailingZeros()); try { a.divide(b); } catch (ArithmeticException e) { IO.println(e.getMessage()); } IO.println(new BigDecimal(0.1).toString().length() + \" \" + BigDecimal.valueOf(0.1)); }",
+      "output": "265252859812191058636308480000000\n23 15241578753238836750495351562536198787501905199875019052100 12361183241434822606848\n4.10 3.30 0.36667 1.1 false0-1.1\nNon-terminating decimal expansion; no exact representable decimal result.\n57 0.1\n"
+    },
+    {
+      "name": "kontrola_b_enum1",
+      "code": "interface Op { int ap(int a, int b); } enum E implements Op { PLUS { public int ap(int a, int b) { return a + b; } }, KRAT { @Override public int ap(int a, int b) { return a * b; } } } void main() { for (E e : E.values()) IO.println(e + \"\" + e.ap(3, 4)); }",
+      "output": "PLUS7\nKRAT12\n"
+    },
+    {
+      "name": "kontrola_b_hash2",
+      "code": "void main() { IO.println(Boolean.hashCode(true) + \" \" + Long.hashCode(1L << 40)); }",
+      "output": "1231 256\n"
+    },
+    {
+      "name": "kontrola_b_bigd",
+      "code": "import java.math.*; void main() { IO.println(new BigDecimal(0.5)); }",
+      "output": "0.5\n"
+    },
+    {
+      "name": "kontrola_b_enumsw",
+      "code": "enum Op { PLUS(\"+\") { int ap(int a, int b) { return a + b; } }, KRAT(\"*\") { int ap(int a, int b) { return a * b; } }; final String zn; private static final Map<String, Op> M = new HashMap<>(); static { for (Op o : values()) M.put(o.zn, o); } Op(String z) { zn = z; } static Op najdi(String z) { return M.get(z); } abstract int ap(int a, int b); @Override public String toString() { return \"Op\" + zn; } } void main() { for (Op o : Op.values()) IO.println(o + \" \" + o.name() + o.ordinal() + \" \" + o.ap(3, 4)); IO.println(Op.najdi(\"*\") == Op.KRAT); IO.println(EnumSet.allOf(Op.class) + \" \" + Op.PLUS.equals(Op.KRAT) + Op.valueOf(\"PLUS\").zn); }\n",
+      "output": "Op+ PLUS0 7\nOp* KRAT1 12\ntrue\n[Op+, Op*] false+\n"
+    },
+    {
+      "name": "kontrola_d_da",
+      "code": "void main() { int d; switch (2) { case 1: d = 5; break; default: throw new IllegalStateException(); case 2: d = 6; } IO.println(d); int e; int q = switch (d) { case 6 -> e = 7; default -> e = 0; }; IO.println(e + q); int m; if (d > 0 && (m = 3) > 2) IO.println(m); boolean b; int z; if (!(b = d > 3) || d < 100) z = 1; else z = 2; IO.println(z); int k; try { k = Integer.parseInt(\"z\"); } catch (NumberFormatException x) { k = -1; } finally { IO.println(\"f\"); } IO.println(k); int w; do { w = 1; } while (w < 0); IO.println(w); final int u; u = 5; IO.println(u); int r; for (;;) { r = 9; break; } IO.println(r); String s; if (d == 6) { s = \"a\"; } else { return; } IO.println(s); Object o = \"abc\"; if (!(o instanceof String t)) { return; } IO.println(t.length()); while (!(o instanceof Integer n)) { o = 5; } IO.println(n + 1); }",
+      "output": "6\n14\n3\n1\nf\n-1\n1\n5\n9\na\n3\n6\n"
+    },
+    {
+      "name": "kontrola_d_numeric",
+      "code": "void main() { int a = 7, b = 2; double c = a / b; IO.println(c + \" \" + (double) a / b + \" \" + a % b + \" \" + 7.5 % 2 + \" \" + (a + b) / 2.0f); long l = (long) a * Integer.MAX_VALUE; IO.println(l); a += 'a'; IO.println(a); a -= 3 * 2; a <<= 2; a |= 1; a ^= 5; IO.println(a); int x = 5; IO.println(x++ + ++x + x-- - --x); short s = 5; s++; s += 3; IO.println(s); a = (int) 3.99 + (int) '0'; IO.println(a); IO.println(Math.max(1, 2.5) + Math.pow(2, 10) + Math.abs(-3) + Math.sqrt(2)); IO.println(Math.signum(-4.2) + \" \" + Math.log10(1000) + \" \" + Math.hypot(3, 4) + \" \" + Math.clamp(15, 0, 10) + \" \" + Math.ceilDiv(7, 2) + \" \" + Math.toDegrees(Math.PI) + \" \" + Math.round(2.4f)); IO.println(1e15 + \" \" + 1e6 + \" \" + 123456789012345678.0 + \" \" + 0.0001 + \" \" + 1.5f + \" \" + 16777217f + \" \" + Float.MAX_VALUE + \" \" + Double.MIN_VALUE + \" \" + -0.0 + \" \" + 1234567.0f + \" \" + 1.0E10f); int big = 1_000_000; IO.println(big * big + \" \" + (long) big * big + \" \" + 0x1F + \" \" + 0b101 + \" \" + 017 + \" \" + 'a' / 2 + \" \" + (char) ('a' + 1) + (5 & 6 | 1)); i: for (int i = 0; ; i++) for (int j = 0; j < 3; j++) if (i * j == 4) { IO.println(i + \"\" + j); break i; } IO.println(5 / 2 * 2.0 + \" \" + 1 / 3.0f + \" \" + (float) 0.1 + \" \" + (double) 0.1f + \" \" + 3.0 * 0.1); }",
+      "output": "3.0 3.5 1 1.5 4.5\n15032385529\n104\n396\n14\n9\n51\n1030.914213562373\n-1.0 3.0 5.0 10 4 180.0 2\n1.0E15 1000000.0 1.2345678901234568E17 1.0E-4 1.5 1.6777216E7 3.4028235E38 4.9E-324 -0.0 1234567.0 1.0E10\n-727379968 1000000000000 31 5 15 48 b5\n22\n4.0 0.33333334 0.1 0.10000000149011612 0.30000000000000004\n"
+    },
+    {
+      "name": "kontrola_d_initshadow",
+      "code": "static class A { String n = \"A\"; String jm() { return n; } static String s() { return \"As\"; } } static class B extends A { String n = \"B\"; @Override String jm() { return n + super.n + super.jm(); } static String s() { return \"Bs\"; } } void main() { A a = new B(); IO.println(a.n + ((B) a).n + a.jm() + A.s() + B.s()); int x = 1; { int y = x; x = y + 1; } { int y = 9; x += y; } IO.println(x); String s = null; s += \"a\"; IO.println(s + null + 1 + 2 + 'c' + 1.0f); IO.println(1 + 2 + \"a\" + 1 + 2); char c = 'a'; IO.println(c + 1 + \"x\" + (char) (c + 1)); String t = \"\" + c + 1; IO.println(t); IO.println(new int[0].length + \"\" + new String(\"a\").equals(\"a\") + (new String(\"a\") == \"a\")); var o = new Object() { int z = 5; int d() { return z * 2; } }; IO.println(o.d() + o.z); }",
+      "output": "ABBAAAsBs\n11\nnullanull12c1.0\n3a12\n98xb\na1\n0truefalse\n15\n"
+    },
+    {
+      "name": "kontrola_h_loc4",
+      "code": "void main() { int n = 3; List<String> v = new ArrayList<>(); class Pocitadlo { int stav = n; void dalsi() { v.add(\"x\" + stav++); } } var p = new Pocitadlo(); p.dalsi(); IO.println(v); }",
+      "output": "[x3]\n"
+    },
+    {
+      "name": "kontrola_h_loc5",
+      "code": "static void beh(String jm) { class Uloha implements Runnable { final String popis = jm.toUpperCase(); public void run() { IO.println(popis + jm); } } new Uloha().run(); } void main() { beh(\"a\"); }",
+      "output": "Aa\n"
+    },
+    {
+      "name": "kontrola_h_loc6",
+      "code": "void main() { int n = 3; class L { int x; L() { x = n; } } IO.println(new L().x); }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_h_loc7",
+      "code": "void main() { int n = 3; class L { int x() { return n; } } IO.println(new L().x()); }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_h_loc8",
+      "code": "static class Z { int x; Z(int x) { this.x = x; } } void main() { int n = 3; class L extends Z { L() { super(n + 1); } } IO.println(new L().x); }",
+      "output": "4\n"
+    },
+    {
+      "name": "kontrola_h_loc9",
+      "code": "static class Z { int x; Z(int x) { this.x = x; } } void main() { int n = 3; IO.println(new Z(n) { int y = n * 2; int s() { return x + y; } }.s()); }",
+      "output": "9\n"
+    },
+    {
+      "name": "kontrola_h_longeq2",
+      "code": "record P(Long id) {} void main() { Long a = 1000L, b = 1000L; IO.println(a.equals(b)); IO.println(new P(5L).equals(new P(5L))); IO.println(new P(5L).id().equals(5L)); long c = 5; IO.println(Long.valueOf(5).equals(c)); IO.println(Objects.equals(a, 1000L)); Character ch = 'a'; IO.println(ch.equals('a')); Double d = 1.0; IO.println(d.equals(1.0)); Integer i = 5; IO.println(i.equals(5)); Object o = 5; IO.println(o.equals(5L)); }",
+      "output": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nfalse\n"
+    },
+    {
+      "name": "kontrola_h_while_scope",
+      "code": "void main() { Object o = \"a\"; while (!(o instanceof Integer n)) { o = 5; } IO.println(n + 1); }",
+      "output": "6\n"
+    },
+    {
+      "name": "kontrola_h_anonvar",
+      "code": "void main() { var o = new Object() { int n = 0; void inc() { n++; } }; o.inc(); IO.println(o.n); }",
+      "output": "1\n"
+    },
+    {
+      "name": "kontrola_h_bigsrest",
+      "code": "void main() { IO.println(new java.math.BigDecimal(0.1).toString().length()); }\n",
+      "output": "57\n"
+    },
+    {
+      "name": "kontrola_k_a",
+      "code": "void main() { int n = 3; class L { int x() { return n; } } L l = new L(); IO.println(l.x()); }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_k_b",
+      "code": "class M { static void f() { int n = 3; class L { int x() { return n; } } L l = new L(); IO.println(l.x()); } } void main() { M.f(); }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_k_c",
+      "code": "interface X { int x(); } void main() { int n = 3; List<X> v = new ArrayList<>(); for (int i = 0; i < 3; i++) { int j = i; class L implements X { public int x() { return n + j; } } v.add(new L()); } for (X x : v) IO.println(x.x()); }",
+      "output": "3\n4\n5\n"
+    },
+    {
+      "name": "kontrola_k_d",
+      "code": "public class Main { public static void main(String[] args) { int n = 3; class L { int x() { return n; } } IO.println(new L().x()); } }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_q_rek",
+      "code": "void main() { int n = 3; class L { int x(int k) { return k == 0 ? n : new L().x(k - 1); } } IO.println(new L().x(2)); }",
+      "output": "3\n"
+    },
+    {
+      "name": "kontrola_q_f1",
+      "code": "void main() { int n = 3; final int k = 4; class L { int x() { return n + k; } } IO.println(new L().x()); }\n\n",
+      "output": "7\n"
     }
   ]
 }

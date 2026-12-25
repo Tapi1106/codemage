@@ -314,7 +314,18 @@ func test_beginner_messages() -> void:
 			["int x;\nConsole.WriteLine(x);",2,"nemá hodnotu","value"],
 			["var l = new List<int>();\nConsole.WriteLine(l.Length);",2,"Count","Count"],
 			["string s = \"a\";\nConsole.WriteLine(s.length);",2,"Length","Length"],
-			["string s = \"a\";\nConsole.WriteLine(s.Length());",2,"Length","Length"]]:
+			["string s = \"a\";\nConsole.WriteLine(s.Length());",2,"Length","Length"],
+			["var a = new List<string>();\nvar b = a.Select(x => x.Leng).ToList();",2,"Leng. Nemyslíš Length?","Leng. Did you mean Length?"],
+			["var a = new List<string>();\nvar b = a.OrderBy(x => y).ToList();",2,"Neznámé jméno y","Unknown name y"],
+			["var a = new List<int>();\nvar b = a.Where(x => x + 1).ToList();",2,"Lambda tu má vracet bool, ale vrací int","must return bool here but returns int"],
+			["Func<int, int> f = (a, b) => a;",1,"má mít 1 parametr.","needs 1 parameter here"],
+			["Dictionary<string> d = null;",1,"Dictionary chce v <> 2 typy","Dictionary needs 2 types"],
+			["var a = new List<string>();\nList<object> b = a;",2,"new List<object>(…)","new List<object>(…)"],
+			["string x = \"b\";\nif (x > \"a\") { }",2,"string.Compare(a, b) > 0","string.Compare(a, b) > 0"],
+			["int x = 5;\nif (x > \"a\") { }",2,"int.Parse","int.Parse"],
+			["record Bod(int X) { void F() { this.X = 5; } }",1,"with { X = … }","with { X = … }"],
+			["void F(int a) { }\nF(1, 2);",2,"F dostalo 2 hodnoty, ale chce 1","F got 2 values but needs 1"],
+			["Console.WriteLine(1);\nclass Program { }",2,"partial class Program","partial class Program"]]:
 		var cs := r.compile(case[0],{},"cs")
 		var en := r.compile(case[0],{},"en")
 		assert_false(cs.ok or en.ok,case[0])
@@ -367,3 +378,42 @@ func test_objects_are_freed() -> void:
 		result = {}
 		left.append(Performance.get_monitor(Performance.OBJECT_COUNT))
 	assert_eq(left[5],left[2],str(left))
+
+
+## Vnořená volání a lambdy se nepřekládají pro každou úroveň znovu. Výraz s příliš mnoha možnostmi se odmítne.
+func test_nested_calls_compile_fast() -> void:
+	var r := Runtime.new()
+	var overloads := "int q = P.F(b => 1); class P { static int G() => @; public static int F(Func<int, int> f) => f(1); public static int F(Func<int, double> f) => 2; public static int F(Func<string, int> f) => 3; }"
+	r.compile("int a = 1;")
+	for case in [["z.Select(a# => @)",50,"a0","var z = new[] { 1, 2 }; var q = @;",true],
+			["z.SelectMany(a# => @)",50,"new[] { a0 }","var z = new[] { 1, 2 }; var q = @;",true],
+			["Math.Max(#, @)",100,"1","int q = @;",true],
+			["Tuple.Create(@, #)",100,"1","var q = @;",true],
+			["F(a# => @)",50,"a0 + 1",overloads,true],
+			["F(a# => a# + @)",50,"a0",overloads,true]]:
+		var code: String = case[2]
+		for i in range(case[1] - 1,-1,-1):
+			code = case[0].replace("#",str(i)).replace("@",code)
+		code = case[3].replace("@",code)
+		var start := Time.get_ticks_msec()
+		var result := r.compile(code)
+		assert_lt(Time.get_ticks_msec() - start,1500,case[0])      # cíl je 500 ms, zbytek je rezerva pro pomalý stroj
+		assert_eq(result.ok,case[4],case[0] + str(result.diagnostics))
+	var many := "a0"
+	for i in range(1,20):
+		many += " + a%d" % i
+	for i in range(19,-1,-1):
+		many = "F(a%d => %s)" % [i,many]
+	var refused := r.compile(overloads.replace("@",many))
+	assert_false(refused.ok)
+	assert_string_contains(refused.diagnostics[0].message,"moc složitý")
+
+
+## Zápis a čtení čísel s velkým exponentem je dlouhá práce, a tak stojí víc kroků.
+func test_extreme_exponents_cost_steps() -> void:
+	var r := Runtime.new()
+	var steps := []
+	for x in ["1.5","1.5e-300"]:
+		assert_true(r.compile("double x = %s; int n = 0; for (int i = 0; i < 100; i++) n += (x * i).ToString().Length;" % x).ok)
+		steps.append(r.run("main",[],{"max_steps": 20000}).steps)
+	assert_gt(steps[1],steps[0] + 5000)

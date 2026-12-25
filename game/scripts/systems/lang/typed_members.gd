@@ -706,6 +706,8 @@ func _check_property_write(f: Field, at: Dictionary, inside: bool) -> void:
 	if f.setter == null:
 		if not (f.auto and inside):
 			err(at, "Vlastnost %s jde jen číst." % f.name, "The property %s is read-only." % f.name, "Přidej jí set;" if not f.owner.lib else "Změň ji metodou.", "Add set; to it." if not f.owner.lib else "Change it with a method.")
+	elif f.init_only and not inside and not _creating and f.owner.kind == "record" and f.ast.get("k", "") != "prop":
+		err(at, "Záznam se po vytvoření nemění, takže %s nastavit nejde." % f.name, "A record cannot be changed after it is created, so %s cannot be set." % f.name, "Vytvoř změněnou kopii: objekt with { %s = … }." % f.name, "Create a changed copy: object with { %s = … }." % f.name)
 	elif f.init_only and not inside and not _creating:
 		err(at, "Vlastnost %s jde nastavit jen při vytvoření objektu." % f.name, "The property %s can only be set when the object is created." % f.name, "Nastav ji ve složených závorkách za new, nebo změň init na set.", "Set it in the braces after new or change init to set.")
 	elif not can_access(f.setter.access, f.owner, null):
@@ -718,6 +720,8 @@ func _check_final_write(f: Field, at: Dictionary, inside: bool) -> void:
 		if f.given or u != null and u.get(f, false) != true:
 			err(at, "Pole %s je final a hodnotu už má." % f.name, "The field %s is final and already has a value." % f.name, "Nastav ho jen jednou.", "Assign it only once.")
 		mark_set(f)
+	elif not inside and java and f.owner.kind == "record":
+		err(at, "Záznam se po vytvoření nemění, takže %s nastavit nejde." % f.name, "A record cannot be changed after it is created, so %s cannot be set." % f.name, "Vytvoř nový: new %s(…). Nebo místo záznamu napiš třídu." % f.owner.name, "Create a new one: new %s(…). Or write a class instead of a record." % f.owner.name)
 	elif not inside:
 		err(at, "Pole %s je %s, mění se jen v konstruktoru." % [f.name, word], "The field %s is %s and can only be set in a constructor." % [f.name, word], "Smaž %s, pokud se má hodnota měnit." % word, "Remove %s if the value should change." % word)
 

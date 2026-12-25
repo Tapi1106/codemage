@@ -22,6 +22,7 @@ class Choice extends RefCounted:
 	var order: Array = []           ## argument -> parametr
 	var types: Array = []           ## argument -> typ parametru po dosazení
 	var missing := ""               ## proč metoda nesedí
+	var given: Array = []           ## argumenty, se kterými se zkoušela
 	var sick := false               ## tělo lambdy s těmihle typy parametrů nejde přeložit
 	var weak: Array = []            ## [typ parametru, typ argumentu] odhady, které platí, až když nic lepšího není
 
@@ -301,6 +302,8 @@ func body_info(x: Arg, inputs: Array) -> Dictionary:
 		var out := attempt(func(): return closure(x, inputs, null, null, null))
 		var info: Dictionary = out[0]
 		info.wrong = out[1]
+		info.inputs = inputs
+		info.key = _types_key(x.e)
 		memo[key] = info
 	return memo[key]
 
@@ -662,7 +665,9 @@ func _applicable(m: Method, from: Type, args: Array, targs: Array, want: Type, p
 		c.types.append(p)
 		_sick = false
 		if not _fits(args[i], p, phase):
-			_last_try = c
+			c.given = args
+			if args[i].kind != "lambda" or _last_try == null or not is_same(_last_try.given, args) or signature(p).is_empty() or signature(p)[0].size() == args[i].e.params.size():
+				_last_try = c
 			return null
 		c.sick = c.sick or _sick
 	for v: Type in vars:
@@ -832,9 +837,18 @@ func _no_match(methods: Array, from: Type, args: Array, targs: Array, failed: Ch
 	if args.any(func(x): return x.n != null and x.n.t.kind == ERR):
 		trouble = true
 		return
+	if _report_body(args):
+		return
 	var name: String = methods[0].name
 	var label := name if not methods[0].ctor else "new " + name
 	var n := args.size()
+	if targs.is_empty() and failed == null and _last_try != null and is_same(_last_try.given, args) and _last_try.m in methods and not _last_try.types.is_empty() and methods.all(func(m): return m == _last_try.m or _takes_other_lambda(m, args, from)):
+		var at_fault: int = _last_try.types.size() - 1
+		if args[at_fault].kind in ["lambda", "group"] and not has_hole(_last_try.types[at_fault]):
+			_report_argument(args[at_fault], _last_try.types[at_fault])
+			if _statement_failed or silent > 0:
+				trouble = true
+				return
 	var close := methods.filter(func(m): return n >= m.least and (n <= m.params.size() or m.variadic()))
 	if failed != null and close.size() <= 1:
 		if failed.missing.begins_with("!"):
@@ -880,6 +894,44 @@ func _no_match(methods: Array, from: Type, args: Array, targs: Array, failed: Ch
 	err(at, "Metoda %s neumí vzít hodnoty (%s)." % [label, shown], "The method %s cannot take the values (%s)." % [label, shown], "Umí: %s." % offer, "It can take: %s." % offer)
 
 
+## Chyba uvnitř lambdy nebo za :: je skutečný důvod, proč žádná metoda nesedí. Vrátí, jestli nějakou ohlásil.
+func _report_body(args: Array) -> bool:
+	for x: Arg in args:
+		if not x.kind in ["lambda", "group"]:
+			continue
+		var key := _types_key(x.e)
+		var tried: Array = x.e.get("memo", {}).values().filter(func(info): return info.key == key)
+		if tried.is_empty() or not tried.all(func(info): return info.wrong):
+			continue
+		if silent > 0:
+			trouble = true
+			return true
+		tried.sort_custom(func(a, b): return a.inputs.count(L.object_t) < b.inputs.count(L.object_t))
+		closure(x, tried[0].inputs, null, null, null)
+		if _statement_failed:
+			return true
+	return false
+
+
+## Metoda, do které se lambdy nehodí už počtem parametrů.
+func _takes_other_lambda(m: Method, args: Array, from: Type) -> bool:
+	if args.size() < m.least or args.size() > m.params.size():
+		return true
+	var c := Choice.new()
+	c.map = _receiver_map(m, from)
+	c.order = range(args.size())
+	for i in args.size():
+		if args[i].kind == "lambda":
+			var sig := signature(_parameter_type(m, c, i))
+			if sig.is_empty() or sig[0].size() != args[i].e.params.size():
+				return true
+	return false
+
+
+func lambda_size(x: Arg, count: int) -> void:
+	err(x.a, "Lambda tu má mít %s." % counted(count, "parametr", "parametry", "parametrů"), "The lambda needs %s here." % counted_en(count, "parameter"), "Uprav závorku před šipkou.", "Change the brackets before the arrow.")
+
+
 func _header(m: Method) -> String:
 	return "%s(%s)" % [m.name, ", ".join(m.params.map(func(p): return (p.mode + " " if p.mode != "" else "") + show(p.type)))]
 
@@ -889,11 +941,13 @@ func _report_argument(x: Arg, p: Type) -> void:
 		if signature(p).is_empty():
 			err(x.a, "Sem patří %s, ne lambda." % show(p), "%s belongs here, not a lambda." % show(p))
 		elif signature(p)[0].size() != x.e.params.size():
-			err(x.a, "Lambda tu má mít %d parametrů." % signature(p)[0].size(), "The lambda needs %d parameter(s) here." % signature(p)[0].size(), "Uprav závorku před šipkou.", "Change the brackets before the arrow.")
+			lambda_size(x, signature(p)[0].size())
 		else:
 			closure(x, signature(p)[0], signature(p)[1], p, signature(p)[2])
 	elif x.n != null and x.kind == "" and x.mode == "":
 		coerce(x.n, p, x.a, not java)
+	elif x.kind == "group" and not signature(p).is_empty():
+		closure(x, signature(p)[0], signature(p)[1], p, signature(p)[2])
 	elif x.mode != "" and x.n != null and x.n.t.key != p.key:
 		err(x.a, "Proměnná musí mít přesně typ %s." % show(p), "The variable must have exactly the type %s." % show(p))
 
@@ -906,10 +960,10 @@ func _wrong_count(methods: Array, args: Array, label: String, at: Dictionary) ->
 	shown.sort()
 	var n := args.size()
 	var cs := "%s dostalo %s, ale chce %s." % [label, _values(n), " nebo ".join(shown.map(str))]
-	var en := "%s got %d value(s) but needs %s." % [label, n, " or ".join(shown.map(str))]
+	var en := "%s got %s but needs %s." % [label, counted_en(n, "value"), " or ".join(shown.map(str))]
 	var offer := ", ".join(methods.slice(0, 3).map(_header))
 	err(at, cs, en, "Zavolej %s." % offer, "Call %s." % offer)
 
 
 func _values(n: int) -> String:
-	return "%d %s" % [n, "hodnotu" if n == 1 else ("hodnoty" if n > 1 and n < 5 else "hodnot")]
+	return counted(n, "hodnotu", "hodnoty", "hodnot")

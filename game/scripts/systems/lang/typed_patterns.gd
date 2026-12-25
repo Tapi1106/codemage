@@ -260,8 +260,8 @@ func _positions(p: Dictionary, goal: Type, n: Matches, out: Dictionary, bound: A
 		n.method = _deconstruct(goal, p.pos.size()) if not java else null
 		if n.method == null:
 			var record: bool = goal.kind == CLASS and goal.info.kind == "record"
-			err(p, "Záznam %s má %d hodnot, ve vzoru jich je %d." % [show(goal), goal.info.primary.size(), p.pos.size()] if record else "Typ %s nejde ve vzoru rozložit." % show(goal),
-				"The record %s has %d values but the pattern has %d." % [show(goal), goal.info.primary.size(), p.pos.size()] if record else "The type %s cannot be deconstructed in a pattern." % show(goal))
+			err(p, "Záznam %s má %s, ve vzoru jich je %d." % [show(goal), counted(goal.info.primary.size(), "hodnotu", "hodnoty", "hodnot"), p.pos.size()] if record else "Typ %s nejde ve vzoru rozložit." % show(goal),
+				"The record %s has %s but the pattern has %d." % [show(goal), counted_en(goal.info.primary.size(), "value"), p.pos.size()] if record else "The type %s cannot be deconstructed in a pattern." % show(goal))
 			return false
 		var map := member_map(n.method.owner, goal)
 		for x: Param in n.method.params.slice(n.method.params.size() - p.pos.size()):

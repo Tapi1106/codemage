@@ -757,7 +757,7 @@ func indexer(o: Expr, t: Type, args: Array, a: Dictionary) -> Expr:
 	if found.size() == 1:
 		var f: Field = found[0]
 		if f.parameters.size() != args.size():
-			err(a, "Do hranatých závorek patří %d hodnot." % f.parameters.size(), "The square brackets need %d value(s)." % f.parameters.size())
+			err(a, "Do hranatých závorek patří %s." % counted(f.parameters.size(), "hodnota", "hodnoty", "hodnot"), "The square brackets need %s." % counted_en(f.parameters.size(), "value"))
 			return bad()
 		var map := member_map(f.owner, t)
 		var nodes := []
@@ -809,7 +809,7 @@ func _property(f: Field, o: Expr, args: Array, from: Type, a: Dictionary) -> Exp
 
 func _element(o: Expr, t: Type, args: Array, a: Dictionary) -> Expr:
 	if args.size() != t.rank:
-		err(a, "Pole má %d rozměrů, ale indexů je %d." % [t.rank, args.size()] if t.rank > 1 else "Pole má jen jeden rozměr.", "The array has %d dimension(s) but %d index(es) are used." % [t.rank, args.size()],
+		err(a, "Pole má %s, ale indexů je %d." % [counted(t.rank, "rozměr", "rozměry", "rozměrů"), args.size()] if t.rank > 1 else "Pole má jen jeden rozměr.", "The array has %s, but the number of indexes is %d." % [counted_en(t.rank, "dimension"), args.size()],
 			"Napiš %s." % ("pole[radek, sloupec]" if t.rank > 1 else "pole[radek][sloupec]"), "Write %s." % ("array[row, column]" if t.rank > 1 else "array[row][column]"))
 		return bad()
 	if t.rank > 1:

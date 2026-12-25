@@ -134,6 +134,15 @@ func err(at: Dictionary, cs: String, en: String, hint_cs := "", hint_en := "", c
 	errors.append([at.get("l", 1), at.get("c", 1), at.get("n", 1), code, cs, en, hint_cs, hint_en, severity])
 
 
+## Počet se správným tvarem slova: 1 parametr, 2 parametry, 5 parametrů.
+func counted(n: int, one: String, few: String, many: String) -> String:
+	return "%d %s" % [n, one if n == 1 else (few if n > 1 and n < 5 else many)]
+
+
+func counted_en(n: int, word: String) -> String:
+	return "%d %s%s" % [n, word, "" if n == 1 else "s"]
+
+
 func warn(at: Dictionary, cs: String, en: String, hint_cs: String, hint_en: String) -> void:
 	err(at, cs, en, hint_cs, hint_en, "warning", "warning")
 
@@ -535,6 +544,8 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 	var info := find_type(name, a.get("unbound", args.size()))
 	if info != null and a.has("generic_open") and info.tparams.size() == a.unbound:
 		return L.make(info, info.tparams)
+	if info == null and not java and not args.is_empty():
+		info = L.generic(name, 0)                    # Dictionary<string>: jméno sedí, jen počet typů ne
 	if info == null:
 		_unknown_type(a, name)
 		return L.err_t
@@ -547,7 +558,7 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 		if count == 0:
 			err(a, "Typ %s nemá typové parametry." % info.name, "The type %s takes no type arguments." % info.name, "Smaž <…>.", "Remove <…>.")
 		else:
-			err(a, "Typ %s chce v <> %d %s." % [info.name, count, "typ" if count == 1 else "typy"], "The type %s needs %d type argument(s) in <>." % [info.name, count],
+			err(a, "Typ %s chce v <> %s." % [info.name, counted(count, "typ", "typy", "typů")], "The type %s needs %s in <>." % [info.name, counted_en(count, "type")],
 				"Napiš například %s<%s>." % [info.name, ", ".join(["string", "int", "int", "int"].slice(0, count)) if not java else ", ".join(["String", "Integer", "Integer", "Integer"].slice(0, count))],
 				"Write for example %s<%s>." % [info.name, ", ".join(["string", "int", "int", "int"].slice(0, count)) if not java else ", ".join(["String", "Integer", "Integer", "Integer"].slice(0, count))])
 		return L.err_t
