@@ -78,6 +78,7 @@ func declaration(global := false) -> Dictionary:
 		var d := declarator(base)
 		if words.has("typedef"):
 			_type_name(d)
+			_keep_lengths(node,node.items.size())
 		elif d.t in signatures:
 			if _function(d,words,global):
 				return node
@@ -117,6 +118,18 @@ func _type_name(d: Dictionary) -> void:
 		error(d.token,"Typ %s už znamená něco jiného." % d.name,"The type %s already means something else." % d.name)
 	scopes.back()["typedef "+d.name] = t
 	remember(aliases,d.name,t)
+
+
+## Délky polí se počítají v pořadí deklarací: int n=3,a[n]; before je pořadí proměnné, před kterou délka patří.
+func _keep_lengths(node: Dictionary, before: int) -> void:
+	if lengths.is_empty():
+		return
+	_wide.append(lengths[0].slot)
+	_most_wide = maxi(_most_wide,_wide.size())
+	for item in lengths:
+		item.before = before
+	node.lengths = node.get("lengths",[])+lengths
+	lengths = []
 
 
 func _variable_declaration(d: Dictionary, words: Dictionary, global: bool, node: Dictionary) -> void:
@@ -163,11 +176,7 @@ func _variable_declaration(d: Dictionary, words: Dictionary, global: bool, node:
 	else:
 		bind(d,persistent)
 		node.items.append(d)
-	if lengths:
-		_wide.append(d.slot)
-		_most_wide = maxi(_most_wide,_wide.size())
-		node.lengths = node.get("lengths",[])+lengths
-		lengths = []
+	_keep_lengths(node,maxi(0,node.items.size()-1))
 	if eat("="):
 		if is_vla(d.t) and not pointer(d.t):
 			error(d.token,"Pole proměnné délky nejde inicializovat.","A variable length array cannot be initialized.",

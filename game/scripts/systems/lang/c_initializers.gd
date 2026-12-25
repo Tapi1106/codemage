@@ -2,12 +2,41 @@ extends "res://scripts/systems/lang/c_expressions.gd"
 ## Počáteční hodnoty. Složená se rozepíše na jednotlivé zápisy: {"offset", "t", "e"}, zbytek paměti je nula.
 
 
+var _reach := 0                   ## kam až sahají dosud zapsané hodnoty
+var _chosen := {}                 ## kterému členu unionu poslední hodnota patří
+
+
 func initializer(t: String) -> Dictionary:
 	if not enter():
 		return literal(0,tok())
+	var before := [_reach,_chosen]
+	_reach = 0
+	_chosen = {}
 	var n := _initializer(t)
+	_reach = before[0]
+	_chosen = before[1]
 	depth -= 1
 	return n
+
+
+## Nová hodnota celého objektu zahodí všechno, co v něm bylo. count objektů leží vedle sebe po stride bajtech.
+func _forget(items: Array, offset: int, bytes: int, count := 1, stride := 1) -> void:
+	if offset >= _reach:
+		return
+	@warning_ignore("integer_division")
+	if toil(items.size()/4,tok()):
+		items.assign(items.filter(func(item):
+			var apart: int = item.offset-offset
+			return apart < 0 or apart >= stride*(count-1)+bytes or apart%stride >= bytes and count > 1))
+
+
+## Union drží jen jeden člen: hodnota jiného členu tu předchozí zahodí.
+func _choose(a: String, offset: int, i: int, items: Array) -> void:
+	if a in records and records[a].union:
+		var key := [a,offset]
+		if _chosen.get(key,i) != i:
+			_forget(items,offset,size(a))
+		_chosen[key] = i
 
 
 func _initializer(t: String) -> Dictionary:
@@ -79,6 +108,7 @@ func _element(t: String, offset: int, items: Array, given: Dictionary, f := {}) 
 	if given.is_empty():
 		if peek() == "{":
 			if whole and not (_text_array(a) and tok(1).k == TEXT):
+				_forget(items,offset,size(a))
 				_braced(a,offset,items)
 			else:
 				at += 1
@@ -94,6 +124,8 @@ func _element(t: String, offset: int, items: Array, given: Dictionary, f := {}) 
 		if room and room < given.bytes.size()-1:
 			warn(token,"Text se do pole nevejde, konec se ztratí.","The string does not fit in the array, its end is lost.",
 				"Pole potřebuje místo i pro koncovou nulu.","The array also needs room for the final zero.")
+		_forget(items,offset,size(a))
+		_reach = maxi(_reach,offset+maxi(size(a),given.bytes.size()))
 		items.append({"offset":offset,"t":t,"e":{"k":"text","t":t,"line":token.line,"bytes":given.bytes.slice(0,room) if room else given.bytes}})
 	elif whole and not (a in records and bare(given.t) == a):
 		if a in arrays and plain(given.t) in arrays and plain(given.t) != "":
@@ -105,6 +137,7 @@ func _element(t: String, offset: int, items: Array, given: Dictionary, f := {}) 
 				at += 1
 				given = {}
 			var child := _child(a,i,false)
+			_choose(a,offset,i,items)
 			_element(child.t,offset+child.offset,items,given,child)
 	else:
 		compatible(t,given,token)
@@ -112,6 +145,7 @@ func _element(t: String, offset: int, items: Array, given: Dictionary, f := {}) 
 		if f.has("bits"):
 			item.merge({"bits":f.bits,"shift":f.shift})
 		items.append(item)
+		_reach = maxi(_reach,offset+size(t))
 	depth -= 1
 
 
@@ -131,6 +165,7 @@ func _braced(a: String, offset: int, items: Array) -> int:
 			_element("int" if peek() != "{" else a,0,[],{})
 		else:
 			var child := _child(a,i,false)
+			_choose(a,offset,i,items)
 			_element(child.t,offset+child.offset,items,{},child)
 		i += 1
 		most = maxi(most,i)
@@ -156,6 +191,7 @@ func _designated(a: String, offset: int, items: Array) -> int:
 			while true:
 				var i := _member_place(a,key.s)
 				path.append([a,offset,i])
+				_choose(a,offset,i,items)
 				field = records[a].members[i]
 				if field.name:
 					break
@@ -181,18 +217,21 @@ func _designated(a: String, offset: int, items: Array) -> int:
 	expect("=")
 	if bad:
 		return 0
+	if last > path[0][2] and (peek() == "{" or tok().k == TEXT):
+		_forget(items,offset,size(field.t),last-path[0][2]+1,size(sub(path[0][0])))
 	var from := items.size()
 	_element(field.t,offset,items,{},field)
 	var first: int = path[0][2]
 	if last > first:
 		var pattern := items.slice(from)
-		if not toil(2*pattern.size()*(last-first),tok()):
+		if not toil(4*pattern.size()*(last-first),tok()):
 			return 0
 		for i in range(first+1,last+1):
 			for item in pattern:
 				var copy: Dictionary = item.duplicate()
 				copy.offset += (i-first)*size(sub(path[0][0]))
 				items.append(copy)
+		_reach = maxi(_reach,offset+(last-first)*size(sub(path[0][0]))+size(field.t))
 		return last
 	# Další hodnoty bez označení pokračují za tímhle členem, nejdřív uvnitř nejmenšího celku.
 	while path.size() > 1 and not bad:
