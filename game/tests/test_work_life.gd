@@ -119,9 +119,11 @@ func test_swimmer_is_in_the_water_up_to_the_waist() -> void:
 	assert_true(p.is_swimming())
 	var soaked: float = w.water_surface(p.position.x, p.position.z) - p.position.y - p._visual_root.position.y
 	assert_almost_eq(soaked, Player.WAIST, 0.05, "voda sahá do půli těla")
+	assert_true(str(p.sprite.animation).begins_with("swim_"), "a plave")
 	p.direction = Vector2.UP
 	for i in 400:
 		await wait_physics_frames(1)
 		if p.position.z < 1.2:
 			break
 	assert_almost_eq(p._visual_root.position.y, 0.0, 0.01, "na břehu zase stojí na zemi")
+	assert_true(str(p.sprite.animation).begins_with("walk_"), "a jde")

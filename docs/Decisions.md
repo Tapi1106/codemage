@@ -1726,4 +1726,4 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Pracují u cest a ne za domem, který by je kameře zakryl. Městem chodí dvakrát víc lidí než dřív a chodci jsou nově i ve 12 osadách.
 - Ve hře stojí jen lidé kolem hráče: nejvýš 8, 14 nebo 22 pracujících a 12, 24 nebo 36 chodců podle kvality grafiky. Pracující je jeden sprite bez kolize a bez výpočtu ve snímku.
 - Po řekách a jezerech pluje 14 veslic s lodníkem. Trasa vede jen po volné vodě mimo mosty, mola a jiné lodě. Poloha závisí jen na čase, hráč se může svézt. Plachetnice mají posádku.
-- Plavec je ve vodě po pás. Klesá jen obrázek (`Player._sink`), fyzika plavání (D-255) se nemění, takže u břehu i pod mosty platí totéž co dřív.
+- Plavec je ve vodě po pás a kraulem plave, hůl má na zádech (řada `swim`, jen hráč, i se všemi vrstvami výstroje). Klesá jen obrázek (`Player._sink`), fyzika plavání (D-255) se nemění, takže u břehu i pod mosty platí totéž co dřív.

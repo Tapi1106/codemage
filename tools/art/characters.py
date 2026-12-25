@@ -7,6 +7,7 @@ transformacemi těchto parametrů; vše jen v barvách palety + černý obrys.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field, replace
 
 from PIL import Image, ImageChops, ImageDraw
@@ -64,6 +65,7 @@ class Pose:
     blink: bool = False   # mrknutí
     squint: bool = False  # bolestivý výraz (zásah)
     hands: bool = True    # False = ruce kreslí někdo jiný (workers.py)
+    swim: float = -1.0    # fáze plaveckého záběru 0..1; −1 = neplave
 
 
 def _rect(d, x0: int, y0: int, x1: int, y1: int, color: str) -> None:
@@ -263,12 +265,34 @@ def _hand(d, look: Look, x: int, y: int, width: int, ring: str | None) -> None:
         _rect(d, x, y + 1, x + 1, y + 2, ring)
 
 
+def _stroke(d, look: Look, direction: str, pose: Pose, cx: int, sh: int, near: bool) -> None:
+    """Jedna paže při kraulu: zepředu nahoru a před tělo, z boku celý kruh. Ruce se střídají."""
+    turn = math.tau * (pose.swim + (0.0 if near else 0.5))
+    if direction == "side":
+        x, y = cx, sh + 3
+        hx, hy = x + 12 * math.cos(turn), y + 10 * math.sin(turn)
+    else:
+        way = 1 if near else -1
+        x, y = cx + 7 * way, sh + 3
+        hx, hy = x + way * (6 + 3 * math.cos(turn)), y + 3 - 14 * max(0.0, math.sin(turn))
+    long = math.hypot(hx - x, hy - y) or 1.0
+    px, py = -(hy - y) / long * 2, (hx - x) / long * 2
+    _poly(d, [(x + px, y + py), (hx + px, hy + py), (hx - px, hy - py), (x - px, y - py)], look.robe_light if near else look.robe_shade)
+    _hand(d, look, round(hx) - 1, round(hy) - 1, 3, look.right_ring if near else look.left_ring)
+
+
 def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     img = blank(FRAME, FRAME)
     d = ScaledDraw(img, K)
     cx = 24 + pose.lean
     b = pose.bob
     feet = 45
+
+    if pose.swim >= 0.0:                    # hůl má na zádech a vzdálenější paže je za tělem
+        if direction != "up":
+            _draw_weapon(img, d, look, cx - 8 if direction == "side" else cx + 9, 33 + b, pose)
+        if direction == "side":
+            _stroke(d, look, direction, pose, cx, 27 + b, False)
 
     # --- nohy / boty
     if direction == "side":
@@ -407,7 +431,13 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
 
     # --- ruce a hůl
     hand = 37 + b
-    if not pose.hands:
+    if pose.swim >= 0.0:
+        _stroke(d, look, direction, pose, cx, sh, True)
+        if direction != "side":
+            _stroke(d, look, direction, pose, cx, sh, False)
+        if direction == "up":
+            _draw_weapon(img, d, look, cx + 9, 33 + b, pose)
+    elif not pose.hands:
         pass
     elif direction == "side":
         ax = cx + 3 + (3 if pose.cast >= 2 else 0) + pose.arm * 2
@@ -464,13 +494,14 @@ ANIMS = {
     "hit": (3, 12.0, False),
     "death": (4, 7.0, False),
 }
+SWIM = {"swim": (8, 9.0, True)}      # umí jen hráč (D-277)
 
 
-def character_sheet(look: Look) -> tuple[Image.Image, dict]:
+def character_sheet(look: Look, swims: bool = False) -> tuple[Image.Image, dict]:
     rows: list[list[Image.Image]] = []
     meta = {"frame_size": [FRAME, FRAME], "directions": DIRECTIONS, "animations": {}}
     row = 0
-    for anim, (count, fps, loop) in ANIMS.items():
+    for anim, (count, fps, loop) in {**ANIMS, **(SWIM if swims else {})}.items():
         meta["animations"][anim] = {"row": row, "frames": count, "fps": fps, "loop": loop}
         for direction in DIRECTIONS:
             if anim == "idle":
@@ -486,6 +517,8 @@ def character_sheet(look: Look) -> tuple[Image.Image, dict]:
             elif anim == "cast":
                 frames = [draw(look, direction, Pose(cast=1, bob=1)), draw(look, direction, Pose(cast=2)),
                           draw(look, direction, Pose(cast=3, lean=1)), draw(look, direction, Pose(cast=1))]
+            elif anim == "swim":
+                frames = [draw(look, direction, Pose(swim=i / count, bob=int(i % 4 > 1))) for i in range(count)]
             elif anim == "hit":
                 hurt = draw(look, direction, Pose(lean=-2, squint=True))
                 frames = [flash(hurt, "white"), recolor(hurt, {look.robe: "red", look.robe_shade: "wine"}),
@@ -498,7 +531,7 @@ def character_sheet(look: Look) -> tuple[Image.Image, dict]:
 
 
 def build_character(name: str, look: Look) -> None:
-    img, meta = character_sheet(look)
+    img, meta = character_sheet(look, name == "player")
     img.save(out(f"sprites/characters/{name}.png"))
     out(f"sprites/characters/{name}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
 
@@ -582,7 +615,7 @@ ROBE_COLORS = [
 def equipment_sheets() -> list[str]:
     """Pack independent changes for each equipment slot, including erasure masks."""
     look = LOOKS["player"]
-    base, _ = character_sheet(look)
+    base, _ = character_sheet(look, True)
     width, height = base.size
     tiers = list(TIER_COLORS)
     outputs = []
@@ -614,7 +647,7 @@ def equipment_sheets() -> list[str]:
                         key = {"boots": "boots", "gloves": "cuffs", "amulet": "amulet",
                                "ring1": "right_ring", "ring2": "left_ring"}[slot]
                         variant = replace(look, **{key: color})
-                image, _ = character_sheet(variant)
+                image, _ = character_sheet(variant, True)
                 difference = ImageChops.difference(base, image)
                 mask = difference.getchannel(0)
                 for channel in difference.split()[1:]:

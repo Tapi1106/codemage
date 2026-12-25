@@ -315,13 +315,16 @@ func is_swimming() -> bool:
 
 
 ## D-277: ve vodě je postava po pás, i když tělo ve hře drží mělčeji (dno u břehu, vztlak). Klesá jen obrázek.
-const WAIST := 1.2
+const WAIST := 0.72
+var _soaked := false      ## je po pás ve vodě a plave
 
 func _sink(delta: float) -> void:
 	var goal := 0.0
+	_soaked = false
 	if is_wading():
 		var depth := world.water_surface(global_position.x, global_position.z) - global_position.y
 		goal = minf(0.0, depth - WAIST * smoothstep(-0.05, 0.35, depth)) if depth > -0.05 else 0.0
+		_soaked = depth > 0.25
 	_visual_root.position.y = move_toward(_visual_root.position.y, goal, 3.0 * delta)
 
 
@@ -354,6 +357,11 @@ func _update_facing(input: Vector2) -> void:
 func _update_animation() -> void:
 	if _action_anim != "":
 		return
+	if _soaked and sprite.sprite_frames.has_animation("swim_down"):
+		play_anim("swim")
+		sprite.speed_scale = 1.0 if move_input.length() > 0.1 else 0.45      # na místě jen šlape vodu
+		return
+	sprite.speed_scale = 1.0
 	play_anim("walk" if move_input.length() > 0.1 else "idle")
 
 
@@ -367,6 +375,7 @@ func play_anim(anim: String) -> void:
 ## Jednorázová animace (cast, hit, death).
 func play_action(anim: String) -> void:
 	_action_anim = anim
+	sprite.speed_scale = 1.0
 	sprite.flip_h = facing == "side" and facing_left
 	sprite.play("%s_%s" % [anim, facing])
 
