@@ -4,6 +4,7 @@ extends "res://scripts/systems/lang/c_declarator.gd"
 const MAX_OPERATORS := 200        ## v jednom výrazu, drží na uzdě výšku stromu
 const BUILTIN_WORDS := ["offsetof","va_start","va_arg","va_end","va_copy","__builtin_inff","__builtin_inf","__builtin_nanf"]
 var current := {}                 ## právě překládaná funkce
+var summons := false              ## program volá world_summon
 var _operators := 0
 var _in_expression := 0
 
@@ -80,18 +81,48 @@ func prefix() -> Dictionary:
 	var a: Dictionary
 	if peek() == "(" and type_start(peek(1)):
 		at += 1
+		var before := lengths
+		lengths = []
 		var t: String = declarator(base_type(),true).t
+		var own := lengths
+		lengths = before
 		expect(")")
 		if peek() != "{":
-			return _cast(t,expr(14),token)
+			return _measured(_cast(t,expr(14),token),own,token)
 		if is_vla(t):
 			error(token,"Pole proměnné délky nejde takhle vytvořit.","A variable length array cannot be created this way.")
-		a = initializer(t)
-		if a.k != "init":
-			a = {"k":"init","line":token.line,"t":t,"items":[{"offset":0,"t":t,"e":a}]}
-		a.lv = true
+		a = _compound(t,token)
 	else:
 		a = primary()
+	return _postfix(a)
+
+
+## Složený literál: (struct Bod){1,2}.
+func _compound(t: String, token: Dictionary) -> Dictionary:
+	var a := initializer(t)
+	if a.k != "init":
+		a = {"k":"init","line":token.line,"t":t,"items":[{"offset":0,"t":t,"e":a}]}
+	a.lv = true
+	return a
+
+
+## Typ s polem proměnné délky uvnitř výrazu: délky se spočítají těsně před výrazem.
+func _measured(e: Dictionary, own: Array, token: Dictionary) -> Dictionary:
+	return {"k":"measure","t":e.t,"a":e,"lengths":own,"line":token.line} if own else e
+
+
+## Typ na místě, kde pole proměnné délky nedává smysl.
+func _fixed_type(token: Dictionary) -> String:
+	var before := lengths
+	lengths = []
+	var t: String = declarator(base_type(),true).t
+	if lengths:
+		error(token,"Tady musí mít pole konstantní délku.","The array needs a constant size here.")
+	lengths = before
+	return t
+
+
+func _postfix(a: Dictionary) -> Dictionary:
 	while not bad:
 		var op := tok()
 		if op.s in ["(","[",".","->","++","--"] and not _count_operator(op):
@@ -119,23 +150,32 @@ func prefix() -> Dictionary:
 
 func _sizeof(token: Dictionary) -> Dictionary:
 	var t: String
+	var own := []
+	var e := {}
 	if peek() == "(" and type_start(peek(1)):
 		at += 1
+		var before := lengths
+		lengths = []
 		var named := declarator(base_type(),true)
+		own = lengths
+		lengths = before
 		if named.name or named.has("args"):
 			error(named.token,"V sizeof napiš jen typ nebo výraz.","Use just a type or an expression in sizeof.")
 		t = named.t
 		expect(")")
 		if peek() == "{":
-			t = initializer(t).t
+			e = _postfix(_compound(t,token))
 	else:
-		var e := expr(14)
+		e = expr(14)
+	if e:
 		t = e.t
+		if token.s == "_Alignof":
+			warn(token,"_Alignof má dostat typ, ne výraz.","_Alignof expects a type, not an expression.","Napiš _Alignof(int).","Write _Alignof(int).")
 		if e.has("bits"):
 			error(token,"Bitové pole nemá velikost v bajtech.","A bit-field has no size in bytes.")
 	if t in signatures or not size(t):
 		error(token,"Velikost typu %s není známá." % label(t),"The size of %s is not known." % label(t))
-	return literal(alignment(t),token,"ulong") if token.s == "_Alignof" else size_expr(t,token)
+	return literal(alignment(t),token,"ulong") if token.s == "_Alignof" else _measured(size_expr(t,token),own,token)
 
 
 func _cast(t: String, value: Dictionary, token: Dictionary) -> Dictionary:
@@ -257,14 +297,12 @@ func primary() -> Dictionary:
 		return _generic(token)
 	if s in BUILTIN_WORDS and not _declared(s):
 		return _builtin_word(token)
-	var names := []
 	for i in range(scopes.size()-1,-1,-1):
 		if s in scopes[i]:
 			return _variable(scopes[i][s],token)
-		names.append_array(scopes[i].keys().filter(func(key): return not " " in key))
 	if s in constants:
 		in_game = in_game or s.begins_with("ELEMENT_") or s.begins_with("EVENT_")
-		return literal(constants[s],token)
+		return literal(constants[s],token,"int" if constants[s] == fit(constants[s],"int") else "long")
 	if s == "NULL" and in_game:
 		return {"k":"cast","a":literal(0,token),"line":token.line,"t":"void*"}
 	if s == "errno":
@@ -280,6 +318,9 @@ func primary() -> Dictionary:
 		name.append(0)
 		return {"k":"str","t":array_type("char!",name.size(),token),"bytes":name,"line":token.line,"lv":true}
 	if ident(s):
+		var names := []
+		for scope in scopes:
+			names.append_array(scope.keys().filter(func(key): return not " " in key))
 		unknown(token,names+_reachable_functions()+constants.keys())
 	else:
 		error(token,"Tady čekám výraz.","Expected an expression here.")
@@ -304,6 +345,7 @@ func _function_name(token: Dictionary) -> Dictionary:
 	var fn: Dictionary = functions[s]
 	if fn.has("header"):
 		require_header(token,[fn.header])
+		summons = summons or s == "world_summon"
 		if fn.header == "codemage.h":
 			in_game = true
 			if s in api_names and not rt.api_available(api_names[s]):
@@ -354,15 +396,24 @@ func _builtin_word(token: Dictionary) -> Dictionary:
 		"offsetof":
 			require_header(token,["stddef.h"])
 			expect("(")
-			var t := declarator(base_type(),true).t as String
+			var t := _fixed_type(token)
 			expect(",")
 			var fake := {"k":"deref","t":t,"line":token.line,"lv":true,"a":literal(0,token)}
 			var offset := 0
 			var member := _member({"s":".","line":token.line,"col":token.col},fake)
 			offset += member.get("offset",0)
-			while peek() == "." and not bad:
-				member = _member(take(),member)
-				offset += member.get("offset",0)
+			while peek() in [".","["] and not bad:
+				var op := take()
+				if op.s == ".":
+					member = _member(op,member)
+					offset += member.get("offset",0)
+					continue
+				var i := const_int(expr(),op)
+				expect("]")
+				member = _index(op,member,literal(i,op))
+				if absi(i) > MAX_BYTES:
+					error(op,"Index %d je mimo pole." % i,"Index %d is outside the array." % i)
+				offset += i*size(member.t)
 			expect(")")
 			return literal(offset,token,"ulong")
 	require_header(token,["stdarg.h"])
@@ -381,7 +432,7 @@ func _builtin_word(token: Dictionary) -> Dictionary:
 		"va_copy":
 			n.b = expr()
 		"va_arg":
-			n.t = declarator(base_type(),true).t
+			n.t = _fixed_type(token)
 			if plain(n.t) != "bool" and not size(n.t) or promote(n.t) != plain(n.t) or plain(n.t) == "float":
 				error(token,"Menší čísla se předávají jako int nebo double.","Smaller numbers are passed as int or double.")
 	expect(")")
@@ -393,12 +444,21 @@ func _generic(token: Dictionary) -> Dictionary:
 	var t := decay(expr().t)
 	var chosen := {}
 	var fallback := {}
+	var options := []
 	while eat(","):
 		if eat("default"):
+			if fallback:
+				error(tok(-1),"_Generic má dvě větve default.","_Generic has two default branches.")
 			expect(":")
 			fallback = expr()
 			continue
-		var option: String = declarator(base_type(),true).t
+		var option := _fixed_type(token)
+		if not toil(2*options.size(),token):
+			break
+		for other in options:
+			if same_type(option,other):
+				error(tok(-1),"Typ %s je v _Generic dvakrát." % label(option),"The type %s appears twice in _Generic." % label(option))
+		options.append(option)
 		expect(":")
 		var e := expr()
 		if chosen.is_empty() and same_type(t,option):
@@ -413,78 +473,107 @@ func _generic(token: Dictionary) -> Dictionary:
 # ---------------------------------------------------------------- konstantní výrazy
 
 func const_int(e: Dictionary, token: Dictionary) -> int:
+	_overflowed = false
 	var v: Variant = fold(e) if not bad and integer(e.t) else null
 	if v is int:
+		if _overflowed:
+			warn(token,"Výpočet konstanty přetekl.","The constant expression overflows.","Výsledek se nevejde do typu int.","The result does not fit in int.")
 		return v
 	error(token,"Použij celočíselnou konstantu.","Use an integer constant.")
 	return 0
 
 
+var _overflowed := false
+
+
 ## Hodnota konstantního výrazu, nebo null.
 func fold(e: Dictionary) -> Variant:
+	if bad:
+		return null
 	match e.k:
 		"num": return e.v
-		"cast":
-			if not arithmetic_type(e.t):
-				return null
-			var v: Variant = fold(e.a)
-			if v == null:
-				return null
-			if integer(e.t):
-				return int(v != 0) if e.t == "bool" else fit(int(v),e.t)
-			return float(v)
+		"cast": return _fold_as(e.a,e.t)
 		"cond":
 			var c: Variant = fold(e.a)
-			return null if c == null else fold(e.yes if c else e.no)
+			return null if c == null else _fold_as(e.yes if c else e.no,e.t)
 		"unary":
-			var a: Variant = fold(e.a)
+			if e.op == "!":
+				var c: Variant = fold(e.a)
+				return null if c == null else int(not c)
+			var a: Variant = _fold_as(e.a,e.t)
 			if a == null:
 				return null
 			match e.op:
 				"-": return -a if a is float else fit(-a,e.t)
 				"+": return a
-				"!": return int(not a)
 				"~": return fit(~a,e.t)
 		"binary": return _fold_binary(e)
 	return null
 
 
+## Hodnota převedená na typ t. null = není konstantní, nebo se do typu nevejde.
+func _fold_as(e: Dictionary, t: String) -> Variant:
+	var v: Variant = fold(e) if arithmetic_type(t) and arithmetic_type(decay(e.t)) else null
+	if v == null:
+		return null
+	if integer(t):
+		if v is float:
+			if plain(t) == "bool":
+				return int(v != 0.0)
+			if not absf(v) < 9.2e18:
+				return null
+		return fit(int(v),plain(t))
+	var x := float(v)
+	if v is int and v < 0 and plain(e.t).begins_with("u"):
+		x = float((v >> 1) & 0x7fffffffffffffff | (v & 1))*2.0
+	return PackedFloat32Array([x])[0] if plain(t) == "float" else x
+
+
 func _fold_binary(e: Dictionary) -> Variant:
-	if not arithmetic_type(decay(e.a.t)) or not arithmetic_type(decay(e.b.t)) or e.op == ",":
+	var op: String = e.op
+	if not arithmetic_type(decay(e.a.t)) or not arithmetic_type(decay(e.b.t)) or op == ",":
 		return null
-	var x: Variant = fold(e.a)
-	if x == null:
+	if op in ["&&","||"]:
+		var a: Variant = fold(e.a)
+		if a == null or bool(a) == (op == "||"):
+			return null if a == null else int(op == "||")
+		var b: Variant = fold(e.b)
+		return null if b == null else int(bool(b))
+	var x: Variant = _fold_as(e.a,e.calc)
+	var y: Variant = fold(e.b) if op in ["<<",">>"] else _fold_as(e.b,e.calc)
+	if x == null or y == null:
 		return null
-	if (e.op == "&&" and not x) or (e.op == "||" and x):
-		return int(e.op == "||")
-	var y: Variant = fold(e.b)
-	if y == null:
+	if (op in ["/","%"] and y == 0) or (op in ["<<",">>"] and (y < 0 or y >= size(e.calc)*8)):
 		return null
-	if e.op in ["&&","||"]:
-		return int(bool(y))
-	if (e.op in ["/","%"] and y == 0) or (e.op in ["<<",">>"] and (y < 0 or y > 63)):
-		return null
-	if not integer(e.calc):
-		x = float(x)
-		y = float(y)
-	elif e.op in ["/","%",">>"] and plain(e.calc).begins_with("u") and (x < 0 or y < 0):
-		return null
+	var unsigned: bool = plain(e.calc).begins_with("u")
+	if op in CMP and unsigned and x is int:
+		x ^= 1 << 63
+		y ^= 1 << 63
 	var v: Variant = 0
-	match e.op:
+	match op:
 		"+": v = x+y
 		"-": v = x-y
 		"*": v = x*y
-		"/": v = x/y
-		"%": v = x%y
+		"/": v = x/y if x is float else (unsigned_div(x,y) if unsigned else signed_div(x,y))
+		"%": v = x-(unsigned_div(x,y) if unsigned else signed_div(x,y))*y
 		"&": v = x & y
 		"|": v = x | y
 		"^": v = x ^ y
 		"<<": v = x << y
-		">>": v = x >> y
+		">>": v = x >> y if not unsigned or x >= 0 or y == 0 else (x >> y) & (0x7fffffffffffffff >> (y-1))
 		"==": return int(x == y)
 		"!=": return int(x != y)
 		"<": return int(x < y)
 		">": return int(x > y)
 		"<=": return int(x <= y)
 		">=": return int(x >= y)
-	return v if v is float else fit(v,e.t)
+	if v is float:
+		return PackedFloat32Array([v])[0] if plain(e.calc) == "float" else v
+	var kept := fit(v,plain(e.calc))
+	if not unsigned and (kept != v or (op in ["+","-","*"] and size(e.calc) == 8 and absf(_real_result(op,x,y)) > 9.3e18)):
+		_overflowed = true
+	return kept
+
+
+static func _real_result(op: String, x: int, y: int) -> float:
+	return float(x)+float(y) if op == "+" else (float(x)-float(y) if op == "-" else float(x)*float(y))

@@ -15,6 +15,11 @@ func invoke(_id: int, _args: Array, _types := []) -> Variant:
 	return 0
 
 
+## Ověří ukazatel na funkci před voláním, doplní c_execution.gd.
+func checked_target(id: int, _signature_id: String) -> int:
+	return id
+
+
 # ---------------------------------------------------------------- texty
 
 func c_strlen(p: int) -> int:
@@ -24,11 +29,21 @@ func c_strlen(p: int) -> int:
 func _compare(a: int, b: int, limit: int) -> int:
 	var x := c_bytes(a,limit)
 	var y := c_bytes(b,limit)
+	return _order(x,y)
+
+
+func _order(x: PackedByteArray, y: PackedByteArray) -> int:
 	if x == y:
 		return 0
-	for i in mini(x.size(),y.size()):
-		if x[i] != y[i]:
-			return 1 if x[i] > y[i] else -1
+	var n := mini(x.size(),y.size())
+	var i := 0
+	while i+256 <= n and x.slice(i,i+256) == y.slice(i,i+256):
+		i += 256
+	spend(i >> 8)
+	while i < n and x[i] == y[i]:
+		i += 1
+	if i < n:
+		return 1 if x[i] > y[i] else -1
 	return 1 if x.size() > y.size() else -1
 
 
@@ -107,7 +122,7 @@ func c_strstr(a: int, b: int) -> int:
 	if part.is_empty():
 		return _at(a,0)
 	var i := bytes.find(part[0])
-	while i >= 0 and i+part.size() <= bytes.size():
+	while i >= 0 and i+part.size() <= bytes.size() and spend(2+(part.size() >> 9)):
 		if bytes.slice(i,i+part.size()) == part:
 			return _at(a,i)
 		i = bytes.find(part[0],i+1)
@@ -116,8 +131,19 @@ func c_strstr(a: int, b: int) -> int:
 
 ## První místo od start, kde znak je (among) nebo není v set. Jinak konec textu.
 func _span(bytes: PackedByteArray, letters: PackedByteArray, start: int, among: bool) -> int:
-	while start < bytes.size() and letters.has(bytes[start]) != among:
-		start += 1
+	var first := start
+	if letters.size() > 16:
+		var table := PackedByteArray()
+		table.resize(256)
+		for c in letters:
+			table[c] = 1
+		spend(letters.size())
+		while start < bytes.size() and (table[bytes[start]] == 1) != among:
+			start += 1
+	else:
+		while start < bytes.size() and letters.has(bytes[start]) != among:
+			start += 1
+	spend(start-first)
 	return start
 
 
@@ -151,7 +177,7 @@ func c_strtok(p: int, b: int) -> int:
 	if end < bytes.size():
 		write(p+end,CHAR,0)
 		_token_at = p+end+1
-	return p+start
+	return p+start if not halt else 0
 
 
 func c_strerror(n: int) -> int:
@@ -208,12 +234,7 @@ func _ready_bytes(p: int, n: int) -> PackedByteArray:
 func c_memcmp(a: int, b: int, n: int) -> int:
 	var x := _ready_bytes(a,n)
 	var y := _ready_bytes(b,n)
-	if halt or x == y:
-		return 0
-	for i in n:
-		if x[i] != y[i]:
-			return 1 if x[i] > y[i] else -1
-	return 0
+	return _order(x,y) if not halt else 0
 
 
 func c_memchr(p: int, c: int, n: int) -> int:
@@ -256,7 +277,11 @@ func _items_ready(p: int, count: int, stride: int, writing: bool) -> bool:
 
 
 func _ask(compare: int, a: int, b: int) -> int:
-	steps += 1
+	steps += 2
+	if steps >= limit:
+		pause(line)
+	if halt:
+		return 0
 	var result: Variant = invoke(compare,[a,b])
 	return result if result is int and not halt else 0
 
@@ -265,6 +290,7 @@ func _ask(compare: int, a: int, b: int) -> int:
 func c_qsort(p: int, count: int, stride: int, compare: int) -> void:
 	if not _items_ready(p,count,stride,true) or count < 2:
 		return
+	checked_target(compare,"@cmp")
 	frames += LIBRARY_DEPTH
 	var order := range(count)
 	var width := 1
@@ -303,8 +329,9 @@ func c_qsort(p: int, count: int, stride: int, compare: int) -> void:
 
 
 func c_bsearch(key: int, p: int, count: int, stride: int, compare: int) -> int:
-	if not _items_ready(p,count,stride,false):
+	if not _items_ready(p,count,stride,false) or count == 0:
 		return 0
+	checked_target(compare,"@cmp")
 	frames += LIBRARY_DEPTH
 	var low := 0
 	var high := count

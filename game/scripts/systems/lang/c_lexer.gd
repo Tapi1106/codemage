@@ -7,14 +7,25 @@ const RESERVED := ["if","else","while","do","for","switch","case","default","bre
 	"_Bool","_Noreturn","_Static_assert","_Alignof","_Alignas","_Generic","_Atomic","_Complex","_Thread_local"]
 enum {MARK, WORD, NUMBER, TEXT, LETTER}
 const MAX_TOKENS := 20000
+const MAX_EFFORT := 200000        ## makra, rozsahy, návěští a dlouhá čísla: práce, která neroste s délkou programu
 const MAX_NESTING := 100          ## vnořené bloky, závorky a inicializátory
 
 static var _pattern := RegEx.create_from_string(
-	r"""(?s)/\*.*?(?:\*/|\z)|//(?:\\\n|[^\n])*|\\[ \t\r]*\n|\n|[ \t\r\f\v]+|[\p{L}_$][\p{L}\p{N}_$]*|\.?\d(?:[eEpP][+-]|[\w.])*|"(?:\\.|[^"\\\n])*(?:"|(?=\n|\z))|'(?:\\.|[^'\\\n])*(?:'|(?=\n|\z))|\.\.\.|>>=|<<=|##|&&|\|\||->|\+\+|--|<<|>>|[=<>!+*/%&|^-]=|.""")
+	r"""(?s)/\*.*?(?:\*/|\z)|//[^\n]*|\n|[ \t\r\f\v]+|[\p{L}_$][\p{L}\p{N}_$]*|\.?\d(?:[eEpP][+-]|[\w.])*|"(?:\\.|[^"\\\n])*(?:"|(?=\n|\z))|'(?:\\.|[^'\\\n])*(?:'|(?=\n|\z))|\.\.\.|>>=|<<=|##|&&|\|\||->|\+\+|--|<<|>>|[=<>!+*/%&|^-]=|.""")
+static var _splice := RegEx.create_from_string(r"\\[ \t\r]*\n")
+var effort := 0
 var tokens := []
 var at := 0
 var bad := false
 var depth := 0
+
+
+## Započítá práci, která neroste s délkou programu. false = je jí moc a překlad končí.
+func toil(n: int, token: Dictionary) -> bool:
+	effort += n
+	if effort > MAX_EFFORT:
+		error(token,"Překlad programu je příliš náročný. Zjednoduš ho.","The program is too demanding to compile. Simplify it.")
+	return not bad
 
 
 ## Hlásí se jen první chyba překladu, další bývají její následek.
@@ -41,21 +52,34 @@ static func _length(token: Dictionary) -> int:
 func scan_tokens(source: String) -> Array:
 	var out := []
 	var line := 1
-	var col := 1
+	var row := 0                  # kde v textu začíná řádek
 	var space := false
 	var start := true
+	# Zpětné lomítko na konci řádku spojí řádky, i uprostřed slova.
+	var joints := []
+	if source.contains("\\"):
+		var removed := 0
+		for m in _splice.search_all(source):
+			joints.append(m.get_start()-removed)
+			removed += m.get_string().length()
+		if joints:
+			source = _splice.sub(source,"",true)
+	var next := 0
 	for m in _pattern.search_all(source):
 		var s: String = m.get_string()
 		var c := s.unicode_at(0)
-		if c <= 32 or (c == 47 and s.length() > 1 and s[1] in "/*") or (c == 92 and s.ends_with("\n")):
+		var here := m.get_start()
+		while next < joints.size() and joints[next] <= here:
+			line += 1
+			row = maxi(row,joints[next])
+			next += 1
+		if c <= 32 or (c == 47 and s.length() > 1 and s[1] in "/*"):
 			if s.begins_with("/*") and (s.length() < 4 or not s.ends_with("*/")):
-				error({"s":"/*","line":line,"col":col},"Ukonči komentář pomocí */.","End the comment with */.")
+				error({"s":"/*","line":line,"col":here-row+1},"Ukonči komentář pomocí */.","End the comment with */.")
 			if s.contains("\n"):
 				line += s.count("\n")
-				col = s.length()-s.rfind("\n")
+				row = here+s.rfind("\n")+1
 				start = start or c == 10
-			else:
-				col += s.length()
 			space = true
 			continue
 		var kind := MARK
@@ -67,8 +91,7 @@ func scan_tokens(source: String) -> Array:
 			kind = NUMBER
 		elif c == 95 or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c > 127 or c == 36:
 			kind = WORD
-		out.append({"s":s,"k":kind,"line":line,"col":col,"space":space,"start":start})
-		col += s.length()
+		out.append({"s":s,"k":kind,"line":line,"col":here-row+1,"space":space,"start":start})
 		space = false
 		start = false
 		if out.size() > MAX_TOKENS:
@@ -123,10 +146,13 @@ func enter() -> bool:
 
 
 func unescape(token: Dictionary) -> PackedByteArray:
-	var s: String = token.s.replace("\\\n","")
+	var s: String = token.s
 	var bytes := PackedByteArray()
 	if s.length() < 2 or not s.ends_with(s[0]):
 		error(token,"Ukonči text uvozovkou.","Close the quoted literal.")
+		return bytes
+	@warning_ignore("integer_division")
+	if not toil(s.length() if s.contains("\\") else s.length()/16,token):
 		return bytes
 	if not s.contains("\\"):
 		return s.substr(1,s.length()-2).to_utf8_buffer()
@@ -157,6 +183,15 @@ func unescape(token: Dictionary) -> PackedByteArray:
 			if n > 255:
 				warn(token,"Číslo znaku se nevejde do jednoho bajtu.","The character code does not fit in one byte.")
 			bytes.append(n & 255)
+		elif s[i] in "uU":
+			var length := 4 if s[i] == "u" else 8
+			var code := s.substr(i+1,mini(length,s.length()-i-2))
+			i += 1+length
+			var n := code.hex_to_int() if code.length() == length and code.is_valid_hex_number() else -1
+			if n < 0 or n > 0x10ffff or (n >= 0xd800 and n < 0xe000):
+				error(token,"Za \\u patří čtyři šestnáctkové číslice znaku, za \\U osm.","Write four hexadecimal digits of a character after \\u, eight after \\U.")
+				break
+			bytes.append_array(String.chr(n).to_utf8_buffer() if n else PackedByteArray([0]))
 		else:
 			warn(token,"Neznámá úniková sekvence \\%s." % s[i],"Unknown escape sequence \\%s." % s[i],
 				"Zpětné lomítko napiš jako \\\\.","Write a backslash as \\\\.")

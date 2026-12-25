@@ -458,6 +458,30 @@ class Choice extends Expr:
 		return yes.ev(m,f) if v else no.ev(m,f)
 
 
+## Velikost pole proměnné délky v bajtech.
+class Sized extends Binary:
+	func ev(m, f: Array) -> Variant:
+		var x: int = a.ev(m,f)
+		var y: int = b.ev(m,f)
+		if x*y > 1 << 40 and not m.halt:
+			m.line = line
+			m.fail("Příliš velká alokace. Zmenši pole.","Allocation too large. Use a smaller array.")
+			return 0
+		return x*y
+
+
+## Výraz s typem, jehož délky se počítají až za běhu: sizeof(int[n]).
+class Measure extends Expr:
+	var lengths: Array
+	var a: Expr
+
+	func ev(m, f: Array) -> Variant:
+		for s in lengths:
+			if s.run(m,f):
+				return 0
+		return a.ev(m,f)
+
+
 class PointerAdd extends Expr:
 	var a: Expr
 	var b: Expr
@@ -488,7 +512,7 @@ class Distance extends Expr:
 			m.fail("Odečítej jen ukazatele do stejného pole.","Subtract pointers into the same array only.")
 			return 0
 		@warning_ignore("integer_division")
-		return (x-y)/int(stride.ev(m,f))
+		return (x-y)/maxi(1,stride.ev(m,f))
 
 
 # ---------------------------------------------------------------- volání
@@ -500,6 +524,7 @@ class Call extends Expr:
 	var args: Array
 	var types: Array              ## typy hodnot navíc pro ...
 	var signature := ""
+	var open := false             ## typ ukazatele neříká, jaké parametry funkce má
 
 	func ev(m, f: Array) -> Variant:
 		var target: int = id if id else callee.ev(m,f)
@@ -514,6 +539,8 @@ class Call extends Expr:
 			target = m.checked_target(target,signature)
 			if m.halt:
 				return 0
+			if open:
+				return m.open_call(target,values,types)
 		return m.invoke(target,values,types)
 
 

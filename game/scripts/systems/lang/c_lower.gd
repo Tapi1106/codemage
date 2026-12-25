@@ -135,6 +135,13 @@ func _expr(e: Dictionary) -> N.Expr:
 			var node := N.Local.new()
 			node.slot = e.slot
 			return made(node,e,[])
+		"measure":
+			var node := N.Measure.new()
+			var before := spent
+			node.lengths = e.lengths.map(_length)
+			spent = before
+			node.a = expr(e.a)
+			return made(node,e,node.lengths+[node.a])
 		"addr":
 			var place := address(e.a)
 			if place is N.Index and place.count >= 0:
@@ -331,6 +338,11 @@ func _binary(e: Dictionary) -> N.Expr:
 		node.down = e.op == "-"
 		return made(node,e,[node.a,node.b,node.stride])
 	var op: String = e.op
+	if e.has("sized"):
+		var node := N.Sized.new()
+		node.a = expr(e.a)
+		node.b = expr(e.b)
+		return made(node,e,[node.a,node.b])
 	if op in ["&&","||",","]:
 		var node: N.Binary = N.And.new() if op == "&&" else (N.Or.new() if op == "||" else N.Comma.new())
 		node.a = expr(e.a)
@@ -456,6 +468,7 @@ func _call(e: Dictionary) -> N.Expr:
 		return made(node,e,args)
 	node.callee = expr(e.a)
 	node.signature = p.sub(p.decay(e.a.t))
+	node.open = e.has("open")
 	return made(node,e,args+[node.callee])
 
 
@@ -609,6 +622,7 @@ func statement(n: Dictionary) -> S.Statement:
 			node.cost = spent
 			node.cases = n.cases
 			node.body = _block(n.body,true)
+			node.labels = node.body.labels
 			node.height = maxi(node.condition.height,node.body.height+1)+1
 			node.line = n.line
 			return node
@@ -633,7 +647,7 @@ func _block(n: Dictionary, jumps := false) -> S.Block:
 	node.scoped = _allocates
 	_allocates = outside
 	if node is S.LabelBlock:
-		node.marks = n.marks
+		node.labels = n.marks
 		node.direct = n.direct
 		node.height += 2
 	node.line = n.line
@@ -653,11 +667,13 @@ func _if(n: Dictionary) -> S.Statement:
 		var body := statement(n.yes)
 		node.bodies.append(body)
 		node.height = maxi(node.height,maxi(condition.height,body.height)+1)
+		node.adopt(body)
 		if n.no.is_empty():
 			return node
 		n = n.no
 		if n.k != "if":
 			node.otherwise = statement(n)
+			node.adopt(node.otherwise)
 			node.height = maxi(node.height,node.otherwise.height+1)
 			return node
 	return node
@@ -681,12 +697,14 @@ func _loop(n: Dictionary) -> S.Statement:
 		loop.next_cost = spent
 		tallest = maxi(tallest,loop.next.height)
 	loop.body = statement(n.body)
+	loop.labels = loop.body.labels
 	loop.height = maxi(tallest,loop.body.height)+3
 	if not n.has("init"):
 		return loop
 	var node := S.For.new()
 	node.start = statement(n.init)
 	node.loop = loop
+	node.labels = loop.labels
 	node.line = n.line
 	node.height = maxi(node.start.height,loop.height)+1
 	return node

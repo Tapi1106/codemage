@@ -161,6 +161,7 @@ func run(entry: String, args: Array, opts := {}) -> Dictionary:
 		session._compiled = true
 		session._copy_program(self)
 		session._familiar_state = session._new_familiar_state()
+		session._rng.seed = _rng.randi()
 		result.familiar = session
 	return result
 
@@ -168,9 +169,10 @@ func run(entry: String, args: Array, opts := {}) -> Dictionary:
 ## Jeden krok vyvolaného pomocníka; finish = pomocník končí.
 func familiar_step(host: Callable, finish: bool) -> Dictionary:
 	set_host(host)
+	var luck := _rng.randi()   # náhoda pokračuje, jinak by každý krok házel stejně
 	if finish:
-		return run("on_finish", [_familiar_state], {"max_steps": 4000}) if has_function("on_finish") else {"ok": true, "errors": []}
-	return run("update", [Handle.new("Familiar", 0), Handle.new("World", Entities.WORLD_ID), _familiar_state], {"max_steps": 4000})
+		return run("on_finish", [_familiar_state], {"max_steps": 4000, "seed": luck}) if has_function("on_finish") else {"ok": true, "errors": []}
+	return run("update", [Handle.new("Familiar", 0), Handle.new("World", Entities.WORLD_ID), _familiar_state], {"max_steps": 4000, "seed": luck})
 
 
 func _begin(opts: Dictionary) -> void:
