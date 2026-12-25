@@ -1,0 +1,1262 @@
+### r1_q01
+int Mista(int domy)
+{
+    int lide = domy * 4;
+    return 1 + lide;
+}
+
+### r1_q01
+int Mista(int domy)
+{
+    int lide = domy * 4;
+    lide += 1;
+    return lide;
+}
+
+### r1_e3
+int Podkovy(int kone)
+{
+    int zaklad = kone * 4;
+    return zaklad + kone + 2;
+}
+
+### r1_e3
+int Podkovy(int kone)
+{
+    int naKone = 5;
+    int naDvere = 2;
+    return naDvere + naKone * kone;
+}
+
+### r1_e4
+string Tucty(int vejce)
+{
+    int tucty = vejce / 12;
+    int zbytek = vejce % 12;
+    return $"tuctů: {tucty}, navíc: {zbytek}";
+}
+
+### r1_e4
+string Tucty(int vejce)
+{
+    int vTuctu = 12;
+    return "tuctů: " + (vejce / vTuctu) + ", navíc: " + (vejce % vTuctu);
+}
+
+### r1_q02
+int Myto(int vozy, int kone)
+{
+    int zaVozy = 3 * vozy;
+    int zaKone = 2 * kone;
+    return zaVozy + zaKone;
+}
+
+### r1_q02
+int Myto(int vozy, int kone)
+{
+    int myto = kone + kone;
+    myto += vozy + vozy + vozy;
+    return myto;
+}
+
+### r1_q03
+int Hrebiky(int pruty, int delka)
+{
+    int zPrutu = delka / 7;
+    return zPrutu * pruty;
+}
+
+### r1_q03
+int Hrebiky(int pruty, int delka)
+{
+    int pouzitelnaDelka = delka - delka % 7;
+    return (pouzitelnaDelka / 7) * pruty;
+}
+
+### r1_q04
+double Prumer(int zaplaceno, int baliky)
+{
+    double cenaCelkem = zaplaceno;
+    return cenaCelkem / baliky;
+}
+
+### r1_q04
+double Prumer(int zaplaceno, int baliky)
+{
+    return zaplaceno / (double)baliky;
+}
+
+### r1_v2
+int NaHradbach(int prvni, int druha)
+{
+    int posily = prvni + druha;
+    return 4 + posily;
+}
+
+### r1_v2
+int NaHradbach(int prvni, int druha)
+{
+    int muzi = 4;
+    muzi += prvni;
+    return muzi + druha;
+}
+
+### r1_q09
+string Zapis(int grose)
+{
+    int zlataky = grose / 30;
+    int drobne = grose - zlataky * 30;
+    return $"{zlataky} zl {drobne} gr";
+}
+
+### r1_q09
+string Zapis(int grose)
+{
+    return (grose / 30) + " zl " + (grose % 30) + " gr";
+}
+
+### r1_road_lanterns
+string Delka(int kroky)
+{
+    int cm = 75 * kroky;
+    int metry = cm / 100;
+    return $"{metry} m {cm - metry * 100} cm";
+}
+
+### r1_road_lanterns
+string Delka(int kroky)
+{
+    int delka = kroky * 75;
+    return (delka / 100) + " m " + (delka % 100) + " cm";
+}
+
+### r1_shrine_ward
+double Zbyde(double zasoba, int noci)
+{
+    double spotreba = noci / 4.0;
+    return zasoba - spotreba;
+}
+
+### r1_shrine_ward
+double Zbyde(double zasoba, int noci)
+{
+    zasoba -= 0.25 * noci;
+    return zasoba;
+}
+
+### field_01_1
+int Obvod(int a, int b)
+{
+    return a + a + b + b;
+}
+
+### field_01_2
+int OdPulnoci(int hodiny, int minuty)
+{
+    int celeHodiny = hodiny * 60;
+    return minuty + celeHodiny;
+}
+
+### field_01_3
+double Ctvrtina(int a, int b)
+{
+    return (a + (double)b) / 4;
+}
+
+### field_01_4
+int Zbude(int kusy)
+{
+    int petice = kusy / 5;
+    return kusy - petice * 5;
+}
+
+### field_01_5
+string Stitek(int cislo)
+{
+    return "bedna č. " + cislo;
+}
+
+### field_01_6
+int Zasoba(int zasoba, int sber, int snedeno)
+{
+    return zasoba + (sber - snedeno);
+}
+
+### field_01_7
+int Body(int vyhry, int remizy)
+{
+    int body = remizy;
+    body += vyhry * 3;
+    return body;
+}
+
+### field_01_8
+int Podkovy(int kone)
+{
+    return kone + kone + kone + kone + 2;
+}
+
+### r2_q02
+string Nastroj(int sila)
+{
+    if (40 <= sila) { return "pila"; }
+    return "sekera";
+}
+
+### r2_q02
+string Nastroj(int sila)
+{
+    return sila < 40 ? "sekera" : "pila";
+}
+
+### r2_q03
+string Hlaseni(int jezdci)
+{
+    if (jezdci >= 10) { return "vojsko"; }
+    if (jezdci == 0) { return "klid"; }
+    return "hlídka";
+}
+
+### r2_q03
+string Hlaseni(int jezdci)
+{
+    string zprava = "klid";
+    if (jezdci > 0) { zprava = jezdci < 10 ? "hlídka" : "vojsko"; }
+    return zprava;
+}
+
+### r2_q04
+bool Susit(bool prsi, int vlhkost)
+{
+    bool jeSucho = vlhkost < 60;
+    return jeSucho && !prsi;
+}
+
+### r2_q04
+bool Susit(bool prsi, int vlhkost)
+{
+    if (prsi) { return false; }
+    return vlhkost < 60;
+}
+
+### r2_q06
+string Prace(int den)
+{
+    int denVTydnu = (den - 1) % 7 + 1;
+    return denVTydnu switch { 6 => "svoz", 7 => "odpočinek", _ => "kácení" };
+}
+
+### r2_q06
+string Prace(int den)
+{
+    int zbytek = den % 7;
+    if (zbytek == 0) { return "odpočinek"; }
+    if (zbytek == 6) { return "svoz"; }
+    return "kácení";
+}
+
+### r2_q07
+bool Prijima(int hodina)
+{
+    if (hodina < 8) { return false; }
+    return hodina <= 18;
+}
+
+### r2_q07
+bool Prijima(int hodina)
+{
+    bool zavreno = hodina < 8 || hodina > 18;
+    return !zavreno;
+}
+
+### r2_q09
+bool Smime(bool noc, int voda, bool vor)
+{
+    if (noc) { return false; }
+    return vor || voda < 60;
+}
+
+### r2_q09
+bool Smime(bool noc, int voda, bool vor)
+{
+    bool cestaJeMozna = voda < 60 || vor;
+    return cestaJeMozna && !noc;
+}
+
+### r2_q10
+int Davka(int vek)
+{
+    return vek >= 12 && vek < 70 ? 2 : 1;
+}
+
+### r2_q10
+int Davka(int vek)
+{
+    if (vek >= 70) { return 1; }
+    return vek < 12 ? 1 : 2;
+}
+
+### field_02_1
+bool Projde(int mince)
+{
+    return !(mince < 10);
+}
+
+### field_02_2
+bool Odemkne(bool klic, bool heslo)
+{
+    if (klic) { return heslo; }
+    return false;
+}
+
+### field_02_3
+int Vetsi(int a, int b)
+{
+    if (b > a) { return b; }
+    return a;
+}
+
+### field_02_4
+int Znamenko(int x)
+{
+    return x == 0 ? 0 : (x < 0 ? -1 : 1);
+}
+
+### field_02_5
+bool Poplach(int t)
+{
+    bool vRozsahu = t >= 0 && t <= 40;
+    return !vRozsahu;
+}
+
+### field_02_6
+string Runa(int cislo)
+{
+    return cislo == 1 ? "oheň" : cislo == 2 ? "led" : "prach";
+}
+
+### field_02_7
+bool SmiSoutezit(int vek, bool prapor, bool doporuceni)
+{
+    if (vek < 16) { return false; }
+    return prapor || doporuceni;
+}
+
+### field_02_8
+int Straz(int druh)
+{
+    return druh == 1 ? 1 : 0;
+}
+
+### r3_q02
+int Kameny(int pilire)
+{
+    int celkem = 0;
+    for (int i = 1; !(i > pilire); i++) {
+        celkem = celkem + i;
+    }
+    return celkem;
+}
+
+### r3_q02
+int Kameny(int pilire)
+{
+    int celkem = 0;
+    for (int i = pilire; i > 0; i--) {
+        celkem += i;
+    }
+    return celkem;
+}
+
+### r3_q03
+int Jehnata(int[] vahy)
+{
+    int pocet = 0;
+    for (int i = 0; i < vahy.Length; i++) {
+        if (vahy[i] < 20) { pocet++; }
+    }
+    return pocet;
+}
+
+### r3_q03
+int Jehnata(int[] vahy)
+{
+    int pocet = 0;
+    foreach (int vaha in vahy) {
+        if (vaha >= 20) { continue; }
+        pocet += 1;
+    }
+    return pocet;
+}
+
+### r3_q04
+int Hodiny(int olej, int davka)
+{
+    return olej / davka;
+}
+
+### r3_q04
+int Hodiny(int olej, int davka)
+{
+    int hodiny = 0;
+    for (; olej >= davka; olej -= davka) {
+        hodiny++;
+    }
+    return hodiny;
+}
+
+### r3_q05
+int Dny(int delka, int tempo)
+{
+    int dny = 0;
+    while (delka > 0) {
+        delka -= tempo > 1 ? tempo : 1;
+        tempo--;
+        dny++;
+    }
+    return dny;
+}
+
+### r3_q05
+int Dny(int delka, int tempo)
+{
+    int vykop = 0;
+    int dny = 0;
+    for (; vykop < delka; dny++) {
+        if (tempo < 1) { tempo = 1; }
+        vykop += tempo;
+        tempo--;
+    }
+    return dny;
+}
+
+### r3_q07
+int Mleko(int[] davky, int vedro)
+{
+    int celkem = 0;
+    foreach (int davka in davky) {
+        if (davka >= vedro - celkem) { return vedro; }
+        celkem += davka;
+    }
+    return celkem;
+}
+
+### r3_q07
+int Mleko(int[] davky, int vedro)
+{
+    int zbyva = vedro;
+    for (int i = 0; i < davky.Length; i++)
+    {
+        zbyva -= davky[i];
+        if (zbyva <= 0)
+        {
+            zbyva = 0;
+            break;
+        }
+    }
+    return vedro - zbyva;
+}
+
+### r3_q09
+int Schody(int kameny)
+{
+    int schod = 1;
+    while (kameny >= schod) {
+        kameny -= schod;
+        schod++;
+    }
+    return schod - 1;
+}
+
+### r3_q09
+int Schody(int kameny)
+{
+    int pouzito = 0;
+    for (int schod = 1; ; schod++) {
+        pouzito += schod;
+        if (pouzito > kameny) { return schod - 1; }
+    }
+}
+
+### r3_q10
+int Dvojice(int[] hodiny)
+{
+    int pocet = 0;
+    for (int druhy = 1; druhy < hodiny.Length; druhy++) {
+        for (int prvni = 0; prvni < druhy; prvni++) {
+            if (hodiny[prvni] == 8 - hodiny[druhy]) { pocet++; }
+        }
+    }
+    return pocet;
+}
+
+### r3_q10
+int Dvojice(int[] hodiny)
+{
+    int pocet = 0;
+    for (int i = hodiny.Length - 1; i > 0; i--) {
+        for (int j = i - 1; j >= 0; j--) {
+            if (hodiny[i] + hodiny[j] != 8) { continue; }
+            pocet++;
+        }
+    }
+    return pocet;
+}
+
+### r3_grand_ritual
+string Runy(int[] delky)
+{
+    string text = "";
+    for (int i = 0; i < delky.Length; i++) {
+        for (int j = 1; j <= delky[i]; j++) {
+            text += j % 3 == 0 ? "*" : "o";
+        }
+        if (i + 1 < delky.Length) { text += "\n"; }
+    }
+    return text;
+}
+
+### r3_grand_ritual
+string Runy(int[] delky)
+{
+    string text = "";
+    bool prvni = true;
+    foreach (int delka in delky) {
+        if (!prvni) { text += "\n"; }
+        prvni = false;
+        int pozice = 1;
+        while (pozice <= delka) {
+            if (pozice % 3 == 0) { text += "*"; } else { text += "o"; }
+            pozice++;
+        }
+    }
+    return text;
+}
+
+### field_03_1
+int Soucet(int n)
+{
+    int s = 0;
+    while (n >= 1) {
+        s += n;
+        n--;
+    }
+    return s;
+}
+
+### field_03_2
+int Celkem(int[] cisla)
+{
+    int s = 0;
+    for (int i = 0; i < cisla.Length; i++) {
+        s += cisla[i];
+    }
+    return s;
+}
+
+### field_03_3
+int Suda(int[] cisla)
+{
+    int pocet = 0;
+    foreach (int cislo in cisla) {
+        if (cislo % 2 != 0) { continue; }
+        pocet++;
+    }
+    return pocet;
+}
+
+### field_03_4
+int Puleni(int n)
+{
+    int kroky = 0;
+    for (; n > 1; n /= 2) {
+        kroky++;
+    }
+    return kroky;
+}
+
+### field_03_5
+int Kladna(int[] cisla)
+{
+    int s = 0;
+    foreach (int cislo in cisla) {
+        if (cislo >= 0) { s += cislo; }
+    }
+    return s;
+}
+
+### field_03_6
+int Pulzy(int pocet)
+{
+    int s = 0;
+    while (pocet > 0) {
+        s += pocet;
+        pocet--;
+    }
+    return s;
+}
+
+### field_03_7
+int Delka(int[] kusy)
+{
+    int celkem = 0;
+    foreach (int kus in kusy) {
+        celkem += kus;
+    }
+    return celkem;
+}
+
+### r4_program
+string prvni = Console.ReadLine();
+string druhy = Console.ReadLine();
+Console.WriteLine(int.Parse(prvni) * int.Parse(druhy));
+
+### r4_program
+int Celkem(int police, int kapacita)
+{
+    return kapacita * police;
+}
+int police = int.Parse(Console.ReadLine());
+int kapacita = int.Parse(Console.ReadLine());
+Console.WriteLine(Celkem(police, kapacita));
+
+### r4_q02
+int Plocha(int sirka, int delka, int nahradni = 0) => nahradni + delka * sirka;
+int Dlazdice(int s1, int d1, int s2, int d2)
+{
+    return Plocha(s2, d2, nahradni: 10) + Plocha(s1, d1);
+}
+
+### r4_q02
+int Plocha(int sirka, int delka, int nahradni = 0)
+{
+    int podlaha = sirka * delka;
+    podlaha += nahradni;
+    return podlaha;
+}
+int Dlazdice(int s1, int d1, int s2, int d2)
+{
+    int prvni = Plocha(s1, d1);
+    int druha = Plocha(s2, d2, nahradni: 5 + 5);
+    return prvni + druha;
+}
+
+### r4_q03
+void Odlij(ref int banka, int davka)
+{
+    banka = banka - davka;
+}
+int Zbude(int banka, int davka)
+{
+    for (int i = 0; i < 2; i++) { Odlij(ref banka, davka); }
+    return banka;
+}
+
+### r4_q03
+int Odlij(int banka, int davka) => banka - davka;
+int Zbude(int banka, int davka)
+{
+    int poPrvnim = Odlij(banka, davka);
+    return Odlij(poPrvnim, davka);
+}
+
+### r4_q05
+void Prohod(ref int a, ref int b)
+{
+    int puvodniB = b;
+    b = a;
+    a = puvodniB;
+}
+string Zasilky(int prvni, int druha)
+{
+    Prohod(ref prvni, ref druha);
+    return prvni + " " + druha;
+}
+
+### r4_q05
+void Prohod(ref int a, ref int b)
+{
+    int puvodniA = a;
+    a = b;
+    b = puvodniA;
+}
+string Zasilky(int prvni, int druha)
+{
+    Prohod(ref druha, ref prvni);
+    return $"{prvni} {druha}";
+}
+
+### r4_q06
+void Rozdel(int stranky, out int svazky, out int zbytek)
+{
+    svazky = stranky / 32;
+    zbytek = stranky - 32 * svazky;
+}
+string Vazba(int stranky)
+{
+    int s = 0;
+    int z = 0;
+    Rozdel(stranky, out s, out z);
+    return "svazky: " + s + ", listy: " + z;
+}
+
+### r4_q06
+void Rozdel(int stranky, out int svazky, out int zbytek)
+{
+    zbytek = stranky % 32;
+    svazky = (stranky - zbytek) / 32;
+}
+string Vazba(int stranky)
+{
+    Rozdel(stranky, out int s, out int z);
+    return $"svazky: {s}" + $", listy: {z}";
+}
+
+### r4_q07
+int Kapky(int kapky) => kapky;
+int Kapky(int lzice, int kapky) => Kapky(20 * lzice + kapky);
+int Recept(int stare, int lzice, int kapky) => Kapky(lzice, kapky) + Kapky(stare);
+
+### r4_q07
+int Kapky(int kapky) => Kapky(0, kapky);
+int Kapky(int lzice, int kapky)
+{
+    int zLzic = lzice * 20;
+    return zLzic + kapky;
+}
+int Recept(int stare, int lzice, int kapky)
+{
+    int davka = Kapky(stare);
+    davka += Kapky(lzice, kapky);
+    return davka;
+}
+
+### r4_q09
+int Cislice(int cislo)
+{
+    return cislo < 10 ? cislo : cislo % 10 + Cislice(cislo / 10);
+}
+
+### r4_q09
+int Cislice(int cislo)
+{
+    if (cislo == 0) { return 0; }
+    int bezPosledni = cislo / 10;
+    return Cislice(bezPosledni) + cislo - bezPosledni * 10;
+}
+
+### r4_q10
+int Vyber(int vesnice)
+{
+    return vesnice > 0 ? vesnice + Vyber(vesnice - 1) : 0;
+}
+
+### r4_q10
+int Vyber(int vesnice)
+{
+    int grose = 0;
+    while (vesnice > 0) {
+        grose += vesnice;
+        vesnice--;
+    }
+    return grose;
+}
+
+### r4_q11
+int Odmerka(int a, int b)
+{
+    return b != 0 ? Odmerka(b, a % b) : a;
+}
+
+### r4_q11
+int Odmerka(int a, int b)
+{
+    if (b != 0) {
+        int zbytek = a % b;
+        return Odmerka(b, zbytek);
+    }
+    return a;
+}
+
+### r4_q12
+bool Plat(ref int mince, int myto)
+{
+    if (myto > mince) { return false; }
+    mince -= myto;
+    return true;
+}
+int Cesta(int mince, int[] myta)
+{
+    int bran = 0;
+    while (bran < myta.Length && Plat(ref mince, myta[bran])) { bran++; }
+    return bran;
+}
+
+### r4_q12
+bool Plat(ref int mince, int myto)
+{
+    if (mince >= myto) {
+        mince -= myto;
+        return true;
+    }
+    return false;
+}
+int Cesta(int mince, int[] myta)
+{
+    for (int i = 0; i < myta.Length; i++) {
+        if (!Plat(ref mince, myta[i])) { return i; }
+    }
+    return myta.Length;
+}
+
+### field_04_1
+int Dvakrat(int x)
+{
+    return x + x;
+}
+int Ctyrikrat(int x) => Dvakrat(Dvakrat(x));
+
+### field_04_2
+void Pridej(ref int x)
+{
+    x = 5 + x;
+}
+int Po(int n)
+{
+    Pridej(ref n);
+    return n;
+}
+
+### field_04_3
+int Faktorial(int n)
+{
+    return n > 1 ? Faktorial(n - 1) * n : 1;
+}
+
+### field_04_4
+int Rozdil(int a, int b) => a - b;
+int Zbyva(int zasoba, int spotreba) => Rozdil(b: spotreba, a: zasoba);
+
+### field_04_5
+void Minmax(int a, int b, out int mensi, out int vetsi)
+{
+    mensi = a < b ? a : b;
+    vetsi = a < b ? b : a;
+}
+int Rozpeti(int a, int b)
+{
+    Minmax(a, b, out int m, out int v);
+    return v - m;
+}
+
+### field_04_6
+int Tah(int prvni, int druhy)
+{
+    int sila = druhy;
+    sila += prvni;
+    return sila;
+}
+
+### r5_q02
+int[] Strany(int[] pytle)
+{
+    int[] vahy = new int[2];
+    for (int i = 0; i < pytle.Length; i++) {
+        vahy[i % 2] += pytle[i];
+    }
+    return vahy;
+}
+
+### r5_q02
+int[] Strany(int[] pytle)
+{
+    int leva = 0;
+    int prava = 0;
+    bool vlevo = true;
+    foreach (int vaha in pytle) {
+        if (vlevo) { leva += vaha; } else { prava += vaha; }
+        vlevo = !vlevo;
+    }
+    return new int[] { leva, prava };
+}
+
+### r5_q03
+int Nejmene(int[] zasoby)
+{
+    if (zasoby.Length == 0) { return -1; }
+    int nej = 0;
+    for (int i = 1; i < zasoby.Length; i++) {
+        if (zasoby[i] < zasoby[nej]) { nej = i; }
+    }
+    return nej;
+}
+
+### r5_q03
+int Nejmene(int[] zasoby)
+{
+    int nej = -1;
+    for (int i = zasoby.Length - 1; i >= 0; i--) {
+        if (nej < 0 || zasoby[i] <= zasoby[nej]) { nej = i; }
+    }
+    return nej;
+}
+
+### r5_q04
+int Ulovek(int[] ryby)
+{
+    int soucet = 0;
+    foreach (int vaha in ryby) { soucet += vaha; }
+    return soucet;
+}
+
+### r5_q04
+int Ulovek(int[] ryby)
+{
+    int soucet = 0;
+    int i = ryby.Length;
+    while (i > 0) {
+        i--;
+        soucet += ryby[i];
+    }
+    return soucet;
+}
+
+### r5_q05
+int Samohlasky(string slovo)
+{
+    int pocet = 0;
+    foreach (char znak in slovo) {
+        if ("aeiouy".Contains(znak)) { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q05
+int Samohlasky(string slovo)
+{
+    int pocet = 0;
+    for (int i = 0; i < slovo.Length; i++) {
+        char c = slovo[i];
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y') { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q07
+List<string> Dlouhe(List<string> ryby)
+{
+    var vyber = new List<string>();
+    for (int i = 0; i < ryby.Count; i++) {
+        if (ryby[i].Length > 4) { vyber.Add(ryby[i]); }
+    }
+    return vyber;
+}
+
+### r5_q07
+List<string> Dlouhe(List<string> ryby)
+{
+    var vyber = new List<string>();
+    foreach (string ryba in ryby) {
+        if (ryba.Length < 5) { continue; }
+        vyber.Add(ryba);
+    }
+    return vyber;
+}
+
+### r5_q08
+string Vykrik(string runa)
+{
+    return runa.ToUpper() + "!";
+}
+
+### r5_q08
+string Vykrik(string runa)
+{
+    string zvetsena = runa.ToUpper();
+    return $"{zvetsena}!";
+}
+
+### r5_q10
+int Pruh(int[][] reka)
+{
+    for (int i = 0; i < reka.Length; i++) {
+        bool vhodny = true;
+        foreach (int hloubka in reka[i]) {
+            if (hloubka > 9) { vhodny = false; break; }
+        }
+        if (vhodny) { return i; }
+    }
+    return -1;
+}
+
+### r5_q10
+int Pruh(int[][] reka)
+{
+    int cisloPruhu = 0;
+    foreach (int[] pruh in reka) {
+        int j = 0;
+        while (j < pruh.Length && pruh[j] <= 9) { j++; }
+        if (j == pruh.Length) { return cisloPruhu; }
+        cisloPruhu++;
+    }
+    return -1;
+}
+
+### r5_q11
+string Napis(string[] slova)
+{
+    var hotova = new List<string>();
+    foreach (string slovo in slova) {
+        hotova.Add(slovo.Substring(0, 1).ToUpper() + slovo.Substring(1));
+    }
+    return string.Join("*", hotova);
+}
+
+### r5_q11
+string Napis(string[] slova)
+{
+    string text = "";
+    for (int i = 0; i < slova.Length; i++) {
+        string slovo = slova[i];
+        if (i > 0) { text += "*"; }
+        text += char.ToUpper(slovo[0]) + slovo.Substring(1);
+    }
+    return text;
+}
+
+### field_05_1
+int Kraje(int[] a)
+{
+    int posledni = a.Length - 1;
+    return a[posledni] + a[0];
+}
+
+### field_05_2
+int Kolikrat(int[] a, int x)
+{
+    int pocet = 0;
+    for (int i = a.Length - 1; i >= 0; i--) {
+        if (a[i] == x) { pocet++; }
+    }
+    return pocet;
+}
+
+### field_05_3
+string Pozpatku(string s)
+{
+    string vysledek = "";
+    foreach (char c in s) { vysledek = c + vysledek; }
+    return vysledek;
+}
+
+### field_05_4
+List<int> Zdvoj(List<int> a)
+{
+    var dvojice = new List<int>();
+    for (int i = 0; i < a.Count; i++) {
+        dvojice.Add(a[i] + a[i]);
+    }
+    return dvojice;
+}
+
+### field_05_5
+string Inicialy(string jmeno, string prijmeni)
+{
+    return jmeno.Substring(0, 1) + "." + prijmeni.Substring(0, 1) + ".";
+}
+
+### field_05_6
+int Cele(int[] skody)
+{
+    int cele = 0;
+    foreach (int skoda in skody) {
+        cele += skoda == 0 ? 1 : 0;
+    }
+    return cele;
+}
+
+### r6_q02
+List<int> SPridanim(List<int> bedny, int nova)
+{
+    var kopie = new List<int>(bedny);
+    kopie.Add(nova);
+    return kopie;
+}
+
+### r6_q02
+List<int> SPridanim(List<int> bedny, int nova)
+{
+    var kopie = new List<int>();
+    foreach (int bedna in bedny) { kopie.Add(bedna); }
+    kopie.Add(nova);
+    return kopie;
+}
+
+### r6_q03
+string Zaznam(string majitel, int? olej)
+{
+    return $"{majitel ?? "nikdo"}: {olej ?? 0}";
+}
+
+### r6_q03
+string Zaznam(string majitel, int? olej)
+{
+    majitel = majitel ?? "nikdo";
+    int litry = olej ?? 0;
+    return majitel + ": " + litry;
+}
+
+### r6_q04
+int Znaky(string[] nalepky)
+{
+    int celkem = 0;
+    foreach (string nalepka in nalepky) {
+        celkem += nalepka?.Length ?? 0;
+    }
+    return celkem;
+}
+
+### r6_q04
+int Znaky(string[] nalepky)
+{
+    int celkem = 0;
+    for (int i = 0; i < nalepky.Length; i++) {
+        if (nalepky[i] != null) { celkem += nalepky[i].Length; }
+    }
+    return celkem;
+}
+
+### r6_q05
+string Prvni(string[] lampy)
+{
+    int i = 0;
+    while (i < lampy.Length && lampy[i] == null) { i++; }
+    return i < lampy.Length ? lampy[i] : "tma";
+}
+
+### r6_q05
+string Prvni(string[] lampy)
+{
+    foreach (string strazce in lampy) {
+        if (strazce == null) { continue; }
+        return strazce;
+    }
+    return "tma";
+}
+
+### r6_q07
+int PoProdeji(List<string> soupis)
+{
+    var zaloha = new List<string>(soupis);
+    zaloha.RemoveAt(0);
+    return zaloha.Count;
+}
+
+### r6_q07
+int PoProdeji(List<string> soupis)
+{
+    var zaloha = new List<string>();
+    for (int i = 1; i < soupis.Count; i++) { zaloha.Add(soupis[i]); }
+    return zaloha.Count;
+}
+
+### r6_q08
+int? Nejhlubsi(int[] sondy)
+{
+    int nej = -1;
+    foreach (int hloubka in sondy) {
+        if (hloubka > nej) { nej = hloubka; }
+    }
+    if (nej < 0) { return null; }
+    return nej;
+}
+
+### r6_q08
+int? Nejhlubsi(int[] sondy)
+{
+    int? nej = null;
+    foreach (int hloubka in sondy) {
+        if (hloubka < 0) { continue; }
+        if (nej == null || hloubka > nej) { nej = hloubka; }
+    }
+    return nej;
+}
+
+### r6_q09
+List<string> Serazene(List<string> rudy)
+{
+    var kopie = new List<string>(rudy);
+    kopie.Sort();
+    return kopie;
+}
+
+### r6_q09
+List<string> Serazene(List<string> rudy)
+{
+    var kopie = new List<string>();
+    for (int i = 0; i < rudy.Count; i++) { kopie.Add(rudy[i]); }
+    kopie.Sort();
+    return kopie;
+}
+
+### r6_q11
+class Lampa { public string Odstin; }
+string Barva(bool visi, string odstin)
+{
+    Lampa lampa = null;
+    if (visi) { lampa = new Lampa { Odstin = odstin }; }
+    string barva = lampa?.Odstin;
+    return barva ?? "tma";
+}
+
+### r6_q11
+class Lampa { public string Odstin; }
+string Barva(bool visi, string odstin)
+{
+    var lampa = visi ? new Lampa { Odstin = odstin } : null;
+    string vychozi = "tma";
+    return lampa?.Odstin ?? vychozi;
+}
+
+### field_06_1
+string Oslovit(string jmeno)
+{
+    return jmeno == null ? "poutník" : jmeno;
+}
+
+### field_06_2
+int Delka(string s)
+{
+    return s?.Length ?? 0;
+}
+
+### field_06_3
+int Dalsi(int[] a)
+{
+    int prvni = a[0];
+    return ++prvni;
+}
+
+### field_06_4
+int Soucet(int? a, int? b)
+{
+    int soucet = a ?? 0;
+    soucet += b ?? 0;
+    return soucet;
+}
+
+### field_06_5
+List<int> SNulou(List<int> a)
+{
+    var kopie = new List<int>();
+    foreach (int x in a) { kopie.Add(x); }
+    kopie.Add(0);
+    return kopie;
+}
+
+### field_06_6
+string Jmeno(string lampa)
+{
+    if (lampa != null) { return lampa; }
+    return "tma";
+}
