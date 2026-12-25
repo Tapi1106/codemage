@@ -36,6 +36,7 @@ var terrain: WorldTerrain
 var _switching_sector := false
 var _arrived_by_road := false
 const WildSpawner = preload("res://scripts/world/wild_spawner.gd")
+const TownLife = preload("res://scripts/world/town_life.gd")
 const LocalMap = preload("res://scripts/ui/local_map.gd")
 const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
@@ -209,6 +210,8 @@ func _ready() -> void:
 			spawn_enemy(sp.kind, spot, sp.get("variant", ""))
 	if not village_before_trial:
 		_place_field_quests()
+	if not village_before_trial:
+		_place_town_life()
 	_place_entrance_landmark()
 	_place_side_encounters(village_before_trial)
 	var adventure_key := map_path.get_file().get_basename()
@@ -678,6 +681,26 @@ func _place_field_quests() -> void:
 		root3d.add_child(site)
 
 
+## D-273: obyvatelé a obchodníci měst.
+func _place_town_life() -> void:
+	var town: Dictionary = TownLife.data().maps.get(map_path.get_file().get_basename(), {})
+	if town.is_empty():
+		return
+	for vendor: Dictionary in town.vendors:
+		var npc := NpcFigure.new()
+		npc.npc_type = Market.PREFIX + str(vendor.kind)
+		npc.sprite_name = Market.KINDS[vendor.kind].sprite
+		npc.display_name = Market.title(npc.npc_type)
+		npc.position = world.grounded(FieldSite.center(vendor.cell))
+		root3d.add_child(npc)
+		world.npcs.append({"pos": npc.position, "sprite": npc.sprite_name, "type": npc.npc_type, "display_name": npc.display_name, "shared_contact": true})
+	var life := TownLife.new()
+	life.name = "TownLife"
+	life.game = self
+	life.homes = town.folk
+	root3d.add_child(life)
+
+
 func field_path_changed(cell: Vector2i) -> void:
 	if is_instance_valid(_quest_navigation):
 		_quest_navigation.update_tile(cell)
@@ -1072,6 +1095,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		skill_tree_ui.open()
 	elif region_map and event.is_action_pressed("toggle_map") and not event.is_echo():
 		region_map.open()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("potion_health") or event.is_action_pressed("potion_mana"):
+		if not player.is_dead:
+			hud.log_message(player.drink("health" if event.is_action_pressed("potion_health") else "mana"))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause"):
 		pause_menu.open()

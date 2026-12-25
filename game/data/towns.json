@@ -1,0 +1,3420 @@
+{
+ "talk": {
+  "any": [
+   {
+    "cs": "Pěkný den! Tedy aspoň zatím.",
+    "en": "Nice day! So far, at least."
+   },
+   {
+    "cs": "Promiň, spěchám. Doma mi stydne polévka.",
+    "en": "Sorry, I'm in a hurry. My soup is getting cold."
+   },
+   {
+    "cs": "Ty jsi ten mág, co? Myslel jsem, že budeš vyšší.",
+    "en": "You're that mage, right? I thought you'd be taller."
+   },
+   {
+    "cs": "Za hradby teď sám nechodím. V trávě se pořád něco hýbe.",
+    "en": "I don't go past the walls alone. Something keeps moving in the grass."
+   },
+   {
+    "cs": "Ceny se mění každou chvíli. Vyplatí se zajít znovu.",
+    "en": "Prices change all the time. It pays to come back."
+   },
+   {
+    "cs": "Sousedka prý viděla v noci strašidlo. Byla to kočka.",
+    "en": "My neighbour says she saw a ghost last night. It was a cat."
+   },
+   {
+    "cs": "Staré boty nevyhazuj, vetešník koupí i ty.",
+    "en": "Don't throw old boots away, the junk dealer buys even those."
+   },
+   {
+    "cs": "Když tě něco pokouše, stav se u alchymisty.",
+    "en": "If something bites you, visit the alchemist."
+   },
+   {
+    "cs": "Slyšel jsem, že v uličkách prodává někdo věci, které jinde nemají.",
+    "en": "I heard someone in the alleys sells things nobody else has."
+   },
+   {
+    "cs": "Dneska už jsem třikrát zapomněl, kam jdu.",
+    "en": "I've forgotten where I'm going three times today."
+   }
+  ],
+  "guard": [
+   {
+    "cs": "Ve městě je klid. A tak to i zůstane.",
+    "en": "The town is quiet. And it will stay that way."
+   },
+   {
+    "cs": "Příšery dovnitř nepustíme, na to máš moje slovo.",
+    "en": "No monster gets inside, you have my word."
+   },
+   {
+    "cs": "Zbraň si nech, ale uvnitř s ní nemávej.",
+    "en": "Keep your weapon, but don't wave it around in here."
+   },
+   {
+    "cs": "Osm hodin stát na jednom místě. To je taky umění.",
+    "en": "Standing in one spot for eight hours. That's an art, too."
+   }
+  ],
+  "monk": [
+   {
+    "cs": "Mír s tebou, poutníku.",
+    "en": "Peace be with you, traveller."
+   },
+   {
+    "cs": "Zvon odbíjí podle paměti. Občas se splete.",
+    "en": "The bell strikes from memory. Sometimes it gets it wrong."
+   },
+   {
+    "cs": "Trpělivost opraví víc než kladivo.",
+    "en": "Patience mends more than a hammer does."
+   }
+  ],
+  "seller": [
+   {
+    "cs": "Jablka, hrušky, čerstvé! Tedy jablka. Hrušky došly.",
+    "en": "Apples, pears, all fresh! Well, apples. We're out of pears."
+   },
+   {
+    "cs": "Ochutnat můžeš, sahat ne.",
+    "en": "You may taste, but no touching."
+   },
+   {
+    "cs": "Tohle je poslední kus. Včera byl taky poslední.",
+    "en": "This is the last one. Yesterday's was the last one, too."
+   },
+   {
+    "cs": "Výstroj nevedu, zkus zbrojíře na náměstí.",
+    "en": "I don't sell gear, try the armourer on the square."
+   }
+  ],
+  "farmer": [
+   {
+    "cs": "Mrkev letos roste křivě. Prý je to v módě.",
+    "en": "The carrots grow crooked this year. They say it's in fashion."
+   },
+   {
+    "cs": "Kanec mi zase rozryl pole.",
+    "en": "A boar dug up my field again."
+   },
+   {
+    "cs": "Nejlíp se spí na seně. Jen se nesmí kýchat.",
+    "en": "Hay makes the best bed. Just don't sneeze."
+   }
+  ],
+  "noble": [
+   {
+    "cs": "Na hradě dnes podávají pečeni. Pozvánku nemáš, viď?",
+    "en": "They're serving a roast at the castle. You have no invitation, do you?"
+   },
+   {
+    "cs": "Tenhle plášť stál víc než tvůj dům.",
+    "en": "This cloak cost more than your house."
+   },
+   {
+    "cs": "U klenotníka mají něco nového. Neříkej to mojí ženě.",
+    "en": "The jeweller has something new. Don't tell my wife."
+   }
+  ],
+  "city": [
+   {
+    "cs": "Tady má cech na všechno. I na zametání.",
+    "en": "There's a guild for everything here. Even for sweeping."
+   },
+   {
+    "cs": "Nejlepší hůlky mají u nás, to ti řekne každý.",
+    "en": "The best wands are made here, everyone will tell you that."
+   },
+   {
+    "cs": "Na dolním náměstí se peče chleba. Jdi za nosem.",
+    "en": "They bake bread on the lower square. Follow your nose."
+   }
+  ],
+  "citadel": [
+   {
+    "cs": "Zbroj z Citadely vydrží i draka. Tedy menšího.",
+    "en": "Armour from the Citadel will stand up to a dragon. A small one."
+   },
+   {
+    "cs": "Hradní pán nemá rád hluk před polednem.",
+    "en": "The lord of the castle hates noise before noon."
+   },
+   {
+    "cs": "Věže počítám každý večer. Zatím vždycky seděly.",
+    "en": "I count the towers every evening. So far they've always added up."
+   }
+  ],
+  "headers_city": [
+   {
+    "cs": "Tady má každý dům svoji cedulku. Bez ní bys nenašel ani dveře.",
+    "en": "Every house here has its sign. Without it you wouldn't find the door."
+   },
+   {
+    "cs": "Naše šperky nosí i Rada. Podle toho taky stojí.",
+    "en": "Even the Council wears our jewels. And you can tell by the price."
+   },
+   {
+    "cs": "Starostka chce všechno dvakrát. Jednou stručně a jednou celé.",
+    "en": "The mayor wants everything twice. Once in brief and once in full."
+   }
+  ]
+ },
+ "maps": {
+  "village": {
+   "vendors": [],
+   "folk": [
+    {
+     "cell": [
+      21,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      44,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      2,
+      13
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      34,
+      16
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      43,
+      16
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      11,
+      17
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      17,
+      17
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      27,
+      17
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      47,
+      21
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      15,
+      22
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      20,
+      23
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      21,
+      28
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      45,
+      29
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      25,
+      35
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      15,
+      36
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      45,
+      81
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      54,
+      81
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      45,
+      90
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "forest": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      20,
+      24
+     ]
+    }
+   ],
+   "folk": []
+  },
+  "mountains": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      17,
+      26
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      32,
+      56
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      34,
+      59
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      37,
+      61
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      40,
+      61
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      47,
+      64
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "city": {
+   "vendors": [
+    {
+     "kind": "armorer",
+     "cell": [
+      86,
+      198
+     ]
+    },
+    {
+     "kind": "wandmaker",
+     "cell": [
+      83,
+      206
+     ]
+    },
+    {
+     "kind": "jeweler",
+     "cell": [
+      80,
+      189
+     ]
+    },
+    {
+     "kind": "cobbler",
+     "cell": [
+      90,
+      198
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      56,
+      222
+     ]
+    },
+    {
+     "kind": "bookseller",
+     "cell": [
+      88,
+      189
+     ]
+    },
+    {
+     "kind": "junk",
+     "cell": [
+      89,
+      159
+     ]
+    },
+    {
+     "kind": "innkeeper",
+     "cell": [
+      40,
+      196
+     ]
+    },
+    {
+     "kind": "miner",
+     "cell": [
+      120,
+      195
+     ]
+    },
+    {
+     "kind": "smuggler",
+     "cell": [
+      102,
+      180
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      18,
+      16
+     ]
+    },
+    {
+     "kind": "junk",
+     "cell": [
+      72,
+      17
+     ]
+    },
+    {
+     "kind": "cobbler",
+     "cell": [
+      63,
+      23
+     ]
+    },
+    {
+     "kind": "innkeeper",
+     "cell": [
+      67,
+      270
+     ]
+    },
+    {
+     "kind": "armorer",
+     "cell": [
+      75,
+      270
+     ]
+    },
+    {
+     "kind": "bookseller",
+     "cell": [
+      210,
+      200
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      49,
+      6
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      76,
+      8
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      85,
+      8
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      59,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      16,
+      13
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      32,
+      14
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      49,
+      15
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      58,
+      20
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      79,
+      20
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      69,
+      21
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      8,
+      22
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      34,
+      23
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      99,
+      23
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      47,
+      26
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      56,
+      30
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      68,
+      30
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      77,
+      30
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      12,
+      33
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      28,
+      34
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      37,
+      36
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      47,
+      37
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      76,
+      39
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      101,
+      39
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      86,
+      40
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      241,
+      68
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      240,
+      77
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      224,
+      80
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      235,
+      94
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      149,
+      115
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      169,
+      118
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      160,
+      119
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      162,
+      130
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      165,
+      143
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      86,
+      145
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      84,
+      155
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      163,
+      161
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      82,
+      165
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      72,
+      166
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      93,
+      166
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      103,
+      168
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      57,
+      172
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      113,
+      173
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      163,
+      176
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      104,
+      177
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      47,
+      178
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      214,
+      180
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      70,
+      182
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      83,
+      182
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      117,
+      184
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      226,
+      184
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      202,
+      185
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      78,
+      192
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      55,
+      193
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      43,
+      194
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      69,
+      194
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      95,
+      194
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      226,
+      194
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      30,
+      196
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      106,
+      200
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      119,
+      200
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      202,
+      200
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      56,
+      204
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      73,
+      204
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      93,
+      205
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      114,
+      212
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      44,
+      214
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      54,
+      214
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      80,
+      214
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      96,
+      214
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      68,
+      216
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      113,
+      222
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      84,
+      223
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      174,
+      223
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      52,
+      224
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      95,
+      224
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      62,
+      225
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      73,
+      232
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      85,
+      232
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      176,
+      237
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      76,
+      244
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      70,
+      257
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      82,
+      257
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      179,
+      259
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      107,
+      261
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      38,
+      262
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      93,
+      262
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      170,
+      262
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      194,
+      263
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      203,
+      263
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      212,
+      263
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      70,
+      266
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      181,
+      268
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      86,
+      271
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      100,
+      271
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      43,
+      272
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      58,
+      272
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      32,
+      273
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      111,
+      273
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      207,
+      273
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      228,
+      274
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      190,
+      277
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      70,
+      278
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      52,
+      281
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      40,
+      282
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      237,
+      282
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      106,
+      283
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      82,
+      285
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      93,
+      285
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      227,
+      287
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      70,
+      288
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "swamp": {
+   "vendors": [],
+   "folk": [
+    {
+     "cell": [
+      46,
+      15
+     ],
+     "job": "noble"
+    }
+   ]
+  },
+  "abyss": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      17,
+      2
+     ]
+    }
+   ],
+   "folk": []
+  },
+  "citadel": {
+   "vendors": [
+    {
+     "kind": "armorer",
+     "cell": [
+      157,
+      150
+     ]
+    },
+    {
+     "kind": "wandmaker",
+     "cell": [
+      170,
+      154
+     ]
+    },
+    {
+     "kind": "jeweler",
+     "cell": [
+      172,
+      158
+     ]
+    },
+    {
+     "kind": "cobbler",
+     "cell": [
+      150,
+      152
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      152,
+      161
+     ]
+    },
+    {
+     "kind": "bookseller",
+     "cell": [
+      96,
+      233
+     ]
+    },
+    {
+     "kind": "junk",
+     "cell": [
+      148,
+      142
+     ]
+    },
+    {
+     "kind": "innkeeper",
+     "cell": [
+      156,
+      242
+     ]
+    },
+    {
+     "kind": "miner",
+     "cell": [
+      77,
+      213
+     ]
+    },
+    {
+     "kind": "smuggler",
+     "cell": [
+      221,
+      206
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      24,
+      16
+     ]
+    },
+    {
+     "kind": "armorer",
+     "cell": [
+      150,
+      206
+     ]
+    },
+    {
+     "kind": "innkeeper",
+     "cell": [
+      143,
+      144
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      90,
+      237
+     ]
+    },
+    {
+     "kind": "cobbler",
+     "cell": [
+      144,
+      239
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      11,
+      4
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      28,
+      5
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      40,
+      11
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      17,
+      15
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      30,
+      16
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      31,
+      25
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      41,
+      25
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      78,
+      25
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      87,
+      26
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      201,
+      42
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      153,
+      132
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      127,
+      144
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      138,
+      144
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      159,
+      144
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      171,
+      144
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      118,
+      152
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      192,
+      152
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      140,
+      153
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      108,
+      154
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      161,
+      156
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      127,
+      160
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      161
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      179,
+      161
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      193,
+      161
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      206,
+      161
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      42,
+      162
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      146,
+      162
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      108,
+      164
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      137,
+      165
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      117,
+      166
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      92,
+      170
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      195,
+      171
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      108,
+      175
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      118,
+      175
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      131,
+      177
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      218,
+      177
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      207,
+      178
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      88,
+      179
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      99,
+      179
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      197,
+      180
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      78,
+      186
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      117,
+      187
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      217,
+      187
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      87,
+      189
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      138,
+      190
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      98,
+      191
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      77,
+      196
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      163,
+      196
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      203,
+      196
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      214,
+      197
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      225,
+      198
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      137,
+      201
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      98,
+      204
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      153,
+      205
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      235,
+      205
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      68,
+      206
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      163,
+      206
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      77,
+      207
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      86,
+      207
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      208,
+      207
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      198,
+      211
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      101,
+      215
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      82,
+      216
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      210,
+      216
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      222,
+      216
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      83,
+      225
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      108,
+      226
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      227
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      193,
+      228
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      218,
+      233
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      206,
+      234
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      83,
+      236
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      107,
+      236
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      138,
+      237
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      182,
+      237
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      197,
+      237
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      150,
+      239
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      116,
+      242
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      125,
+      242
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      93,
+      243
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      208,
+      246
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      173,
+      247
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      138,
+      249
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      109,
+      251
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      118,
+      251
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      99,
+      252
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      160,
+      252
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      183,
+      252
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      127,
+      253
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      197,
+      257
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      113,
+      260
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      151,
+      260
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      169,
+      260
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      141,
+      261
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      183,
+      261
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      127,
+      269
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      152,
+      269
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      171,
+      269
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      137,
+      270
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      152,
+      281
+     ],
+     "job": "guard"
+    }
+   ]
+  },
+  "tower": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      2,
+      12
+     ]
+    }
+   ],
+   "folk": []
+  },
+  "core": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      29,
+      16
+     ]
+    }
+   ],
+   "folk": []
+  },
+  "compiler_gate": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      5,
+      16
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      34,
+      6
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      4,
+      7
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      23,
+      8
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      13,
+      9
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      34,
+      16
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      24,
+      18
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      7,
+      23
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      79,
+      49
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      81,
+      59
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      66,
+      60
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "headers_city": {
+   "vendors": [
+    {
+     "kind": "armorer",
+     "cell": [
+      128,
+      213
+     ]
+    },
+    {
+     "kind": "wandmaker",
+     "cell": [
+      132,
+      211
+     ]
+    },
+    {
+     "kind": "jeweler",
+     "cell": [
+      124,
+      212
+     ]
+    },
+    {
+     "kind": "cobbler",
+     "cell": [
+      88,
+      202
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      109,
+      209
+     ]
+    },
+    {
+     "kind": "bookseller",
+     "cell": [
+      128,
+      199
+     ]
+    },
+    {
+     "kind": "junk",
+     "cell": [
+      124,
+      162
+     ]
+    },
+    {
+     "kind": "innkeeper",
+     "cell": [
+      132,
+      250
+     ]
+    },
+    {
+     "kind": "miner",
+     "cell": [
+      169,
+      210
+     ]
+    },
+    {
+     "kind": "smuggler",
+     "cell": [
+      152,
+      182
+     ]
+    },
+    {
+     "kind": "alchemist",
+     "cell": [
+      17,
+      14
+     ]
+    },
+    {
+     "kind": "jeweler",
+     "cell": [
+      216,
+      230
+     ]
+    },
+    {
+     "kind": "innkeeper",
+     "cell": [
+      152,
+      178
+     ]
+    },
+    {
+     "kind": "wandmaker",
+     "cell": [
+      132,
+      162
+     ]
+    },
+    {
+     "kind": "junk",
+     "cell": [
+      18,
+      10
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      3,
+      7
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      21,
+      8
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      40,
+      11
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      12,
+      13
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      28,
+      14
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      21,
+      16
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      40,
+      20
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      16,
+      23
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      28,
+      30
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      17,
+      32
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      8,
+      33
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      51,
+      43
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      60,
+      43
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      197,
+      57
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      207,
+      59
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      214,
+      60
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      42,
+      151
+     ],
+     "job": "farmer"
+    },
+    {
+     "cell": [
+      128,
+      154
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      115,
+      164
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      134,
+      165
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      144,
+      165
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      151,
+      168
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      124,
+      172
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      101,
+      173
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      114,
+      173
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      133,
+      174
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      146,
+      179
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      87,
+      182
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      182
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      107,
+      182
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      117,
+      182
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      128,
+      186
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      141,
+      189
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      173,
+      189
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      151,
+      190
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      192
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      107,
+      192
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      88,
+      193
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      122,
+      196
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      134,
+      197
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      152,
+      198
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      170,
+      198
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      142,
+      199
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      160,
+      201
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      108,
+      204
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      73,
+      205
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      97,
+      205
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      123,
+      205
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      150,
+      205
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      174,
+      205
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      132,
+      206
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      141,
+      206
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      181,
+      206
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      203,
+      207
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      210,
+      210
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      221,
+      210
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      112,
+      213
+     ],
+     "job": "monk"
+    },
+    {
+     "cell": [
+      142,
+      213
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      169,
+      213
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      87,
+      214
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      160,
+      214
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      151,
+      215
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      216
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      133,
+      217
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      204,
+      219
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      228,
+      219
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      88,
+      223
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      142,
+      223
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      167,
+      223
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      115,
+      224
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      225
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      151,
+      228
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      106,
+      229
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      130,
+      229
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      159,
+      229
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      142,
+      230
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      167,
+      230
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      208,
+      231
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      222,
+      231
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      88,
+      232
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      115,
+      233
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      97,
+      237
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      152,
+      237
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      161,
+      237
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      124,
+      238
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      133,
+      238
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      142,
+      240
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      115,
+      241
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      106,
+      246
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      152,
+      246
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      124,
+      247
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      133,
+      247
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      115,
+      250
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      129,
+      259
+     ],
+     "job": "guard"
+    },
+    {
+     "cell": [
+      58,
+      283
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "warehouses": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      2,
+      20
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      21,
+      4
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      17,
+      9
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      40,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      33,
+      13
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      26,
+      14
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      17,
+      15
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      38,
+      15
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      39,
+      20
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      21,
+      25
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      31,
+      31
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      24,
+      32
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      18,
+      34
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "memory_forge": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      20,
+      5
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      24,
+      5
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      5,
+      6
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      15,
+      7
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      33,
+      14
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      24,
+      18
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      35,
+      24
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      14,
+      25
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      29,
+      34
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "court": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      20,
+      5
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      27,
+      5
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      12,
+      6
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      88,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      21,
+      14
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      43,
+      22
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      65,
+      29
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      34,
+      31
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      50,
+      36
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "tool_workshop": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      3,
+      20
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      3,
+      3
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      21,
+      3
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      12,
+      4
+     ],
+     "job": "seller"
+    },
+    {
+     "cell": [
+      36,
+      5
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      28,
+      6
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      37,
+      14
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      29,
+      15
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      17,
+      17
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      9,
+      20
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      27,
+      25
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      6,
+      27
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      18,
+      27
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      37,
+      32
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      29,
+      33
+     ],
+     "job": "noble"
+    }
+   ]
+  },
+  "academy": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      2,
+      11
+     ]
+    }
+   ],
+   "folk": [
+    {
+     "cell": [
+      8,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      39,
+      10
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      16,
+      14
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      23,
+      14
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      32,
+      14
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      7,
+      19
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      2,
+      20
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      39,
+      20
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      25,
+      30
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      13,
+      31
+     ],
+     "job": "noble"
+    },
+    {
+     "cell": [
+      27,
+      51
+     ],
+     "job": "folk"
+    },
+    {
+     "cell": [
+      27,
+      61
+     ],
+     "job": "folk"
+    }
+   ]
+  },
+  "council_hall": {
+   "vendors": [
+    {
+     "kind": "pedlar",
+     "cell": [
+      3,
+      10
+     ]
+    }
+   ],
+   "folk": []
+  }
+ }
+}

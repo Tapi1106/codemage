@@ -81,7 +81,7 @@ func _add_name_label() -> void:
 func prompt() -> String:
 	if npc_type == "ada":
 		return Loc.t("ui.interact_talk") if Tutorial.active else ""
-	return Loc.t("ui.interact_talk") if npc_type in GearShop.VENDORS or not Quests.pick_node(npc_type).is_empty() else ""
+	return Loc.t("ui.interact_talk") if Market.is_vendor(npc_type) or not Quests.pick_node(npc_type).is_empty() else ""
 
 
 func interact(game: Node) -> void:

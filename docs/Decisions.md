@@ -1689,3 +1689,13 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Zástavba je okolí obytných domů do 9 m a dlažba do 22 m od nich (`GridWorld.is_settled`). Monstrum z mapy, které by tam stálo, se při načtení postaví na nejbližší volné místo venku. Mapy se kvůli tomu nemění.
 - Monstrum do zástavby nevejde ani při pronásledování, a když je hráč uvnitř, nechá ho být. Odhozené dovnitř jde zpátky ven.
 - Výjimka jsou souboje, které hráč nebo úkol vyvolá přímo ve městě (prokletá truhla, poplašný zvon). Jinak by nešly dohrát.
+
+## D-273 – Živá města a obchodníci
+
+- Velká města měla stovky domů, ale postavy jen v původním rohu mapy. Obyvatele, obchodníky a městské úkoly rozmístí `tools/data/town_life.py` podle hotových map a obsahu v `town_content.py`. Píše `game/data/towns.json` a `town_quests.json`, mapy ani příběhové postavy se nemění.
+- Městské úkoly (28, `town: true`) jsou bez kódu a stejné ve všech jazycích. Jdou plnit hned po příchodu, i když hráč do města došel rovnou z Vesnice. Lov je vždy za hradbami, ve městě monstra nejsou (D-272).
+- Každý obchodník má vlastní zboží a vlastní výhodu (`Market`). Město dál v příběhu vede silnější a dražší výstroj: Město Funkcí neobvyklou až epickou, Citadela vzácnou až legendární, Hlavičkové město epickou až mýtickou. Jinde stojí jeden potulný kupec.
+- Epickou, legendární a mýtickou výstroj je v obchodě vidět hned, ale prodají ji až po dokončení 4., 7. a 11. oblasti. Bohatý začátečník tak nepřeskočí bosse.
+- Nabídka se mění po 20 minutách hraní a počítá se ze jména obchodníka, oblasti a času, do uložené hry jde jen to, co si hráč vzal. Nic se nedá koupit a jinde prodat dráž, hlídá to test.
+- Lektvary jsou nové: klávesy H a G, nejvýš pět od každého a 8 sekund mezi nimi, aby nenahradily obranu u bossů.
+- Lidé ve městech jsou jen kolem hráče (nejvýš 10, 18 nebo 26 podle kvality grafiky), nemají kolizi a nic neukládají.

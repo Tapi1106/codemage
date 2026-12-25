@@ -1,0 +1,1289 @@
+[
+ {
+  "id": "town_04_1_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_1",
+  "giver_cs": "Pekařka Hedvika",
+  "giver_en": "Hedy the Baker",
+  "sprite": "npc_baker",
+  "contact": [
+   84,
+   202
+  ],
+  "site": [
+   101,
+   176
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 45,
+   "gold": 30
+  },
+  "title_cs": "Rozsypané koláče",
+  "title_en": "Spilled Pies",
+  "story_cs": "Učedník zakopl a koláče se rozkutálely kolem sochy. Kdo rychle zvedá, zachraňuje. Přines mi je, než je najdou holubi.",
+  "story_en": "My apprentice tripped and the pies rolled all around the statue. Quick hands save pies. Bring them to me before the pigeons find them.",
+  "thanks": {
+   "cs": "Tři jsou skoro celé a jeden je na zkoušku. Ten sis nechal, viď? Dobře jsi udělal.",
+   "en": "Three are nearly whole and one was for tasting. You kept that one, didn't you? Quite right."
+  },
+  "prompt": {
+   "cs": "Zvednout koláč",
+   "en": "Pick up the pie"
+  },
+  "goal_name": {
+   "cs": "Rozsypané koláče",
+   "en": "Spilled pies"
+  },
+  "object": "find_food",
+  "count": 4
+ },
+ {
+  "id": "town_04_1_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_1",
+  "giver_cs": "Pekařka Hedvika",
+  "giver_en": "Hedy the Baker",
+  "sprite": "npc_baker",
+  "contact": [
+   84,
+   202
+  ],
+  "site": [
+   67,
+   223
+  ],
+  "prerequisites": [
+   "town_04_1_1"
+  ],
+  "rewards": {
+   "xp": 54,
+   "gold": 42
+  },
+  "title_cs": "Večeře pro zvoníka",
+  "title_en": "Supper for the Bell-Ringer",
+  "story_cs": "Zvoník Blažej nesmí od provazu, dokud neodbije večer. Dones mu bochník, nebo nám zazvoní na poplach z hladu.",
+  "story_en": "Blaise the bell-ringer can't leave his rope until evening. Take him a loaf, or he'll ring the alarm out of sheer hunger.",
+  "prompt": {
+   "cs": "Předat bochník",
+   "en": "Hand over the loaf"
+  },
+  "goal_name": {
+   "cs": "Zvoník",
+   "en": "Bell-ringer"
+  },
+  "found": {
+   "cs": "Blažej: Ještě teplý! Dnes odbiju o jednu ránu navíc, na počest Hedviky.",
+   "en": "Blaise: Still warm! I'll strike one extra tonight in Hedy's honour."
+  },
+  "person": {
+   "cs": "Zvoník Blažej",
+   "en": "Blaise the Bell-Ringer",
+   "sprite": "npc_monk"
+  }
+ },
+ {
+  "id": "town_04_2_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_2",
+  "giver_cs": "Písařka z radnice",
+  "giver_en": "Town Hall Clerk",
+  "sprite": "town_scholar",
+  "contact": [
+   81,
+   193
+  ],
+  "site": [
+   80,
+   197
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 45,
+   "gold": 30
+  },
+  "title_cs": "Ulétlé listiny",
+  "title_en": "Runaway Papers",
+  "story_cs": "Otevřela jsem okno a vítr mi odnesl půlku městských účtů na náměstí. Ta druhá půlka bez nich nedává smysl.",
+  "story_en": "I opened a window and the wind carried half the town accounts to the square. The other half makes no sense without them.",
+  "thanks": {
+   "cs": "Všechny listy, a dokonce ve správném pořadí. Kdybys někdy hledal klidnou práci, máme volnou židli.",
+   "en": "All the pages, and in the right order, too. If you ever want a quiet job, we have a spare chair."
+  },
+  "prompt": {
+   "cs": "Sebrat list",
+   "en": "Pick up the page"
+  },
+  "goal_name": {
+   "cs": "Městské účty",
+   "en": "Town accounts"
+  },
+  "object": "find_papers",
+  "count": 5
+ },
+ {
+  "id": "town_04_2_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_2",
+  "giver_cs": "Písařka z radnice",
+  "giver_en": "Town Hall Clerk",
+  "sprite": "town_scholar",
+  "contact": [
+   81,
+   193
+  ],
+  "site": [
+   214,
+   200
+  ],
+  "prerequisites": [
+   "town_04_2_1"
+  ],
+  "rewards": {
+   "xp": 54,
+   "gold": 42
+  },
+  "title_cs": "Účty na hrad",
+  "title_en": "Accounts for the Castle",
+  "story_cs": "Teď to celé musí na hrad. Přes most a k bráně, správce čeká od rána. Je to dlouhá cesta, proto ji platíme.",
+  "story_en": "Now it all has to go to the castle. Over the bridge and to the gate, the steward has been waiting since morning. It's a long walk, that's why we pay for it.",
+  "prompt": {
+   "cs": "Předat účty",
+   "en": "Hand over the accounts"
+  },
+  "goal_name": {
+   "cs": "Správce hradu",
+   "en": "Castle steward"
+  },
+  "found": {
+   "cs": "Správce: Konečně! A kde je pečeť? Aha, tady. Pod tím flekem od koláče.",
+   "en": "Steward: At last! And where is the seal? Oh, here. Under the pie stain."
+  },
+  "person": {
+   "cs": "Hradní správce",
+   "en": "Castle Steward",
+   "sprite": "town_noble"
+  }
+ },
+ {
+  "id": "town_04_3_1",
+  "type": "field",
+  "town": true,
+  "action": "scout",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_3",
+  "giver_cs": "Velitel brány",
+  "giver_en": "Gate Captain",
+  "sprite": "npc_guard",
+  "contact": [
+   85,
+   158
+  ],
+  "site": [
+   139,
+   196
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 45,
+   "gold": 30
+  },
+  "title_cs": "Kdo stojí u mostu",
+  "title_en": "Who Stands by the Bridge",
+  "story_cs": "Hlídka u mostu nepíše už dva dny. Zajdi se podívat na jejich korouhev. Jestli visí, je klid. Jestli leží, utíkej.",
+  "story_en": "The bridge watch hasn't written for two days. Go and look at their banner. If it's up, all is well. If it's down, run.",
+  "thanks": {
+   "cs": "Visí, a hlídka jen zapomněla psát? Tak ti napíšu já jim. Dlouze.",
+   "en": "It's up, and the watch simply forgot to write? Then I'll write to them. At length."
+  },
+  "prompt": {
+   "cs": "Prohlédnout korouhev",
+   "en": "Inspect the banner"
+  },
+  "goal_name": {
+   "cs": "Korouhev hlídky",
+   "en": "The watch's banner"
+  },
+  "found": {
+   "cs": "Korouhev visí a je pod ní vzkaz: „Došel inkoust.“",
+   "en": "The banner is up, with a note under it: “Out of ink.”"
+  },
+  "object": "banner_2"
+ },
+ {
+  "id": "town_04_3_2",
+  "type": "field",
+  "town": true,
+  "action": "hunt",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_3",
+  "giver_cs": "Velitel brány",
+  "giver_en": "Gate Captain",
+  "sprite": "npc_guard",
+  "contact": [
+   85,
+   158
+  ],
+  "site": [
+   84,
+   128
+  ],
+  "prerequisites": [
+   "town_04_3_1"
+  ],
+  "rewards": {
+   "xp": 68,
+   "gold": 60,
+   "items": [
+    {
+     "slot": "helmet",
+     "tier": "rare"
+    }
+   ]
+  },
+  "title_cs": "Lapkové za hradbami",
+  "title_en": "Bandits beyond the Walls",
+  "story_cs": "Za hradbami se utábořili lapkové a vybírají mýtné, které nikdo neschválil. Do města je nepustíme, ale ven kupci taky chtějí. Vyžeň je.",
+  "story_en": "Bandits have camped beyond the walls and collect a toll nobody approved. They won't get into town, but the merchants need to get out. Drive them off.",
+  "thanks": {
+   "cs": "Cesta je volná a mýtné zase vybíráme jen my. Děkuju.",
+   "en": "The road is clear, and we're the only ones collecting tolls again. Thank you."
+  },
+  "goal_name": {
+   "cs": "Tábor lapků",
+   "en": "Bandit camp"
+  },
+  "object": "banner_1",
+  "enemy": "bandit",
+  "guards": 3,
+  "champion": {
+   "cs": "Mýtný Ludva",
+   "en": "Toll-taker Lou",
+   "strength": 1.6
+  }
+ },
+ {
+  "id": "town_04_4_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_4",
+  "giver_cs": "Hrnčířka Bára",
+  "giver_en": "Barbara the Potter",
+  "sprite": "town_maid",
+  "contact": [
+   70,
+   275
+  ],
+  "site": [
+   79,
+   244
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 45,
+   "gold": 30
+  },
+  "title_cs": "Hrnky na cestě",
+  "title_en": "Cups on the Road",
+  "story_cs": "Vůz nadskočil na dlažbě a moje hrnky leží u brány. Jsou z dobré hlíny, většina to přežila. Posbíráš je?",
+  "story_en": "The cart bounced on the cobbles and my cups are lying by the gate. It's good clay, most of them survived. Will you gather them?",
+  "thanks": {
+   "cs": "Jen jeden má ucho navíc. Počkat, ten jsem tak udělala.",
+   "en": "Only one has an extra handle. Wait, I made it like that."
+  },
+  "prompt": {
+   "cs": "Sebrat hrnek",
+   "en": "Pick up the cup"
+  },
+  "goal_name": {
+   "cs": "Hrnky",
+   "en": "Cups"
+  },
+  "object": "find_cup",
+  "count": 4
+ },
+ {
+  "id": "town_04_4_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_4",
+  "giver_cs": "Hrnčířka Bára",
+  "giver_en": "Barbara the Potter",
+  "sprite": "town_maid",
+  "contact": [
+   70,
+   275
+  ],
+  "site": [
+   232,
+   278
+  ],
+  "prerequisites": [
+   "town_04_4_1"
+  ],
+  "rewards": {
+   "xp": 54,
+   "gold": 42
+  },
+  "title_cs": "Džbán pro mlynáře",
+  "title_en": "A Jug for the Miller",
+  "story_cs": "Tenhle velký džbán si objednal mlynář u řeky. Zaplatil předem, takže ho nerozbij. Teda ani kdyby nezaplatil.",
+  "story_en": "The miller by the river ordered this big jug. He paid in advance, so don't break it. Not that you should if he hadn't.",
+  "prompt": {
+   "cs": "Předat džbán",
+   "en": "Hand over the jug"
+  },
+  "goal_name": {
+   "cs": "Mlynář",
+   "en": "Miller"
+  },
+  "found": {
+   "cs": "Vojta: Celý! Minule došly jen střepy a dopis s omluvou.",
+   "en": "Walt: In one piece! Last time all I got was shards and a letter of apology."
+  },
+  "person": {
+   "cs": "Mlynář Vojta",
+   "en": "Walt the Miller",
+   "sprite": "town_farmer"
+  }
+ },
+ {
+  "id": "town_04_5_1",
+  "type": "field",
+  "town": true,
+  "action": "scout",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_5",
+  "giver_cs": "Poutník od moře",
+  "giver_en": "Traveller from the Coast",
+  "sprite": "town_old",
+  "contact": [
+   130,
+   196
+  ],
+  "site": [
+   61,
+   232
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 45,
+   "gold": 30
+  },
+  "title_cs": "Co je psáno na chrámu",
+  "title_en": "What Is Written on the Church",
+  "story_cs": "Oči už neslouží a já bych rád věděl, co stojí v knize před chrámem. Přečti mi ji a řekni mi to.",
+  "story_en": "My eyes no longer serve me, and I'd love to know what the book in front of the church says. Read it and tell me.",
+  "thanks": {
+   "cs": "„Vejdi a zavři, táhne.“ Přešel jsem půl světa kvůli tomuhle. Ale mají pravdu, táhne.",
+   "en": "“Come in and shut the door, there's a draught.” I crossed half the world for this. They're right, though, there is."
+  },
+  "prompt": {
+   "cs": "Přečíst knihu",
+   "en": "Read the book"
+  },
+  "goal_name": {
+   "cs": "Kniha u chrámu",
+   "en": "The book by the church"
+  },
+  "found": {
+   "cs": "V knize stojí velkými písmeny: „Vejdi a zavři, táhne.“",
+   "en": "The book says in large letters: “Come in and shut the door, there's a draught.”"
+  },
+  "object": "event_lectern"
+ },
+ {
+  "id": "town_04_6_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 4,
+  "map": "city",
+  "giver": "town_04_6",
+  "giver_cs": "Trhovkyně Žofie",
+  "giver_en": "Sophie the Stallkeeper",
+  "sprite": "town_woman",
+  "contact": [
+   66,
+   17
+  ],
+  "site": [
+   62,
+   19
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 45,
+   "gold": 30
+  },
+  "title_cs": "Rozkutálené mince",
+  "title_en": "Rolling Coins",
+  "story_cs": "Praskl mi měšec a denní tržba je po celém tržišti. Najdi mi ji a kousek je tvůj. Počítám pozorně.",
+  "story_en": "My purse burst and the day's takings are all over the market. Find them and a share is yours. I count carefully.",
+  "thanks": {
+   "cs": "Sedí to na měďák. Poctivý mág, to se nevidí každý den.",
+   "en": "Correct to the last copper. An honest mage, you don't see that every day."
+  },
+  "prompt": {
+   "cs": "Sebrat mince",
+   "en": "Pick up the coins"
+  },
+  "goal_name": {
+   "cs": "Rozsypaná tržba",
+   "en": "Scattered takings"
+  },
+  "object": "find_coins",
+  "count": 4
+ },
+ {
+  "id": "town_07_1_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_1",
+  "giver_cs": "Zbrojnoš Matěj",
+  "giver_en": "Matt the Armour-Bearer",
+  "sprite": "town_porter",
+  "contact": [
+   144,
+   149
+  ],
+  "site": [
+   147,
+   158
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 65,
+   "gold": 50
+  },
+  "title_cs": "Přilby po přehlídce",
+  "title_en": "Helmets after the Parade",
+  "story_cs": "Po přehlídce házeli vojáci přilby do vzduchu. Radost měli velkou, mušku malou. Posbírej je, než přijde velitel.",
+  "story_en": "After the parade the soldiers threw their helmets in the air. Great joy, poor aim. Gather them before the captain comes.",
+  "thanks": {
+   "cs": "Všechny! A v jedné bylo ptačí hnízdo? To bylo dřív než přehlídka.",
+   "en": "All of them! And one had a bird's nest in it? That one was there before the parade."
+  },
+  "prompt": {
+   "cs": "Zvednout přilbu",
+   "en": "Pick up the helmet"
+  },
+  "goal_name": {
+   "cs": "Přilby",
+   "en": "Helmets"
+  },
+  "object": "find_helmet",
+  "count": 5
+ },
+ {
+  "id": "town_07_1_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_1",
+  "giver_cs": "Zbrojnoš Matěj",
+  "giver_en": "Matt the Armour-Bearer",
+  "sprite": "town_porter",
+  "contact": [
+   144,
+   149
+  ],
+  "site": [
+   145,
+   208
+  ],
+  "prerequisites": [
+   "town_07_1_1"
+  ],
+  "rewards": {
+   "xp": 78,
+   "gold": 70
+  },
+  "title_cs": "Přilba pro hradního pána",
+  "title_en": "The Lord's Own Helmet",
+  "story_cs": "Tahle je pozlacená, ta nebude naše. Odnes ji na hrad a tvař se, že nikdy neležela v kašně.",
+  "story_en": "This one's gilded, so it isn't ours. Take it to the castle and look as if it had never been in the fountain.",
+  "prompt": {
+   "cs": "Předat přilbu",
+   "en": "Hand over the helmet"
+  },
+  "goal_name": {
+   "cs": "Komorník",
+   "en": "Chamberlain"
+  },
+  "found": {
+   "cs": "Komorník: Proč je mokrá? Ne, neříkej mi to. Děkuji.",
+   "en": "Chamberlain: Why is it wet? No, don't tell me. Thank you."
+  },
+  "person": {
+   "cs": "Komorník",
+   "en": "Chamberlain",
+   "sprite": "town_noble"
+  }
+ },
+ {
+  "id": "town_07_2_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_2",
+  "giver_cs": "Sestra Apolena",
+  "giver_en": "Sister Apolonia",
+  "sprite": "town_lady",
+  "contact": [
+   87,
+   242
+  ],
+  "site": [
+   84,
+   233
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 65,
+   "gold": 50
+  },
+  "title_cs": "Bylinky pro nemocné",
+  "title_en": "Herbs for the Sick",
+  "story_cs": "Půl kasáren kašle a bylinky na zahradě u katedrály dozrály přes noc. Natrhej mi je, já nemůžu od lůžek.",
+  "story_en": "Half the barracks is coughing, and the herbs by the cathedral ripened overnight. Pick them for me, I can't leave the beds.",
+  "thanks": {
+   "cs": "Tohle stačí na celý pluk. Kdybys sám zakašlal, víš, kde jsem.",
+   "en": "That's enough for a whole regiment. If you start coughing yourself, you know where I am."
+  },
+  "prompt": {
+   "cs": "Utrhnout bylinky",
+   "en": "Pick the herbs"
+  },
+  "goal_name": {
+   "cs": "Bylinky",
+   "en": "Herbs"
+  },
+  "object": "find_herbs",
+  "count": 5
+ },
+ {
+  "id": "town_07_2_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_2",
+  "giver_cs": "Sestra Apolena",
+  "giver_en": "Sister Apolonia",
+  "sprite": "town_lady",
+  "contact": [
+   87,
+   242
+  ],
+  "site": [
+   155,
+   144
+  ],
+  "prerequisites": [
+   "town_07_2_1"
+  ],
+  "rewards": {
+   "xp": 78,
+   "gold": 70
+  },
+  "title_cs": "Lék pro stráž",
+  "title_en": "Medicine for the Guard",
+  "story_cs": "Strážný u severní brány kašle tak, že se třese padací mříž. Dones mu tohle. A ať to vypije, ne vylije.",
+  "story_en": "The guard at the north gate coughs so hard the portcullis shakes. Take him this. And make sure he drinks it, not pours it out.",
+  "prompt": {
+   "cs": "Předat lék",
+   "en": "Hand over the medicine"
+  },
+  "goal_name": {
+   "cs": "Nemocný strážný",
+   "en": "Sick guard"
+  },
+  "found": {
+   "cs": "Hynek: Brr! Chutná to jako staré ponožky. Ale už nekašlu.",
+   "en": "Hynek: Brr! Tastes like old socks. But the cough is gone."
+  },
+  "person": {
+   "cs": "Strážný Hynek",
+   "en": "Hynek the Guard",
+   "sprite": "npc_guard"
+  }
+ },
+ {
+  "id": "town_07_3_1",
+  "type": "field",
+  "town": true,
+  "action": "scout",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_3",
+  "giver_cs": "Velitelka jižní brány",
+  "giver_en": "South Gate Captain",
+  "sprite": "npc_knight",
+  "contact": [
+   148,
+   270
+  ],
+  "site": [
+   39,
+   159
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 65,
+   "gold": 50
+  },
+  "title_cs": "Ticho u studny",
+  "title_en": "Silence at the Well",
+  "story_cs": "Ze dvora u staré studny k nám nikdo nedorazil celý týden. Zajdi tam a prohlédni vývěsku, nechávají na ní vzkazy.",
+  "story_en": "Nobody has come from the farm by the old well all week. Go there and check the notice board, they leave messages on it.",
+  "thanks": {
+   "cs": "Mají žně a nemají čas chodit. To je ta nejlepší zpráva za měsíc.",
+   "en": "It's harvest and they've no time to visit. That's the best news in a month."
+  },
+  "prompt": {
+   "cs": "Přečíst vývěsku",
+   "en": "Read the notice board"
+  },
+  "goal_name": {
+   "cs": "Vývěska u studny",
+   "en": "Notice board by the well"
+  },
+  "found": {
+   "cs": "Na vývěsce stojí: „Žně. Přijdeme, až bude čas. Asi v zimě.“",
+   "en": "The board says: “Harvest. We'll come when there's time. Probably in winter.”"
+  },
+  "object": "notice_board"
+ },
+ {
+  "id": "town_07_3_2",
+  "type": "field",
+  "town": true,
+  "action": "hunt",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_3",
+  "giver_cs": "Velitelka jižní brány",
+  "giver_en": "South Gate Captain",
+  "sprite": "npc_knight",
+  "contact": [
+   148,
+   270
+  ],
+  "site": [
+   187,
+   292
+  ],
+  "prerequisites": [
+   "town_07_3_1"
+  ],
+  "rewards": {
+   "xp": 98,
+   "gold": 100,
+   "items": [
+    {
+     "slot": "helmet",
+     "tier": "epic"
+    }
+   ]
+  },
+  "title_cs": "Vlci na polích",
+  "title_en": "Wolves in the Fields",
+  "story_cs": "Ženci se bojí na pole, protože kolem obchází smečka. Hradby je k nám nepustí, ale obilí za hradbami neroste samo do stodoly.",
+  "story_en": "The reapers won't go to the fields because a pack is prowling there. The walls keep it out, but the grain outside won't walk into the barn.",
+  "thanks": {
+   "cs": "Ženci už zpívají. Falešně, ale zpívají.",
+   "en": "The reapers are singing again. Out of tune, but singing."
+  },
+  "goal_name": {
+   "cs": "Vlčí stopy",
+   "en": "Wolf tracks"
+  },
+  "object": "banner_1",
+  "enemy": "wolf",
+  "guards": 4,
+  "champion": {
+   "cs": "Šedý vůdce",
+   "en": "Grey Leader",
+   "strength": 1.7
+  }
+ },
+ {
+  "id": "town_07_4_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_4",
+  "giver_cs": "Archivář Citadely",
+  "giver_en": "Citadel Archivist",
+  "sprite": "town_scholar",
+  "contact": [
+   166,
+   155
+  ],
+  "site": [
+   168,
+   160
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 65,
+   "gold": 50
+  },
+  "title_cs": "Klíče od všeho",
+  "title_en": "Keys to Everything",
+  "story_cs": "Nesl jsem svazek klíčů a svazek už není. Vím jen, že to cinklo někde tady před radnicí. Bez nich neotevřu ani okno.",
+  "story_en": "I was carrying a bundle of keys and it is a bundle no more. I only know it jingled somewhere here by the hall. Without them I can't open a window.",
+  "thanks": {
+   "cs": "Od sklepa, od věže, od… tenhle neznám. Nechme ho být.",
+   "en": "Cellar, tower and… I don't know this one. Let's leave it be."
+  },
+  "prompt": {
+   "cs": "Zvednout klíč",
+   "en": "Pick up the key"
+  },
+  "goal_name": {
+   "cs": "Klíče archivu",
+   "en": "Archive keys"
+  },
+  "object": "find_key",
+  "count": 4
+ },
+ {
+  "id": "town_07_5_1",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_5",
+  "giver_cs": "Trubač Kašpar",
+  "giver_en": "Casper the Bugler",
+  "sprite": "town_man",
+  "contact": [
+   78,
+   204
+  ],
+  "site": [
+   232,
+   206
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 65,
+   "gold": 50
+  },
+  "title_cs": "Vzkaz přes celé město",
+  "title_en": "A Message across Town",
+  "story_cs": "Trubač na východní straně troubí o půl tónu výš než já. Dones mu tohle, je to ladička a omluva předem.",
+  "story_en": "The bugler on the east side plays half a tone higher than I do. Take him this, it's a tuning fork and an apology in advance.",
+  "prompt": {
+   "cs": "Předat ladičku",
+   "en": "Hand over the tuning fork"
+  },
+  "goal_name": {
+   "cs": "Druhý trubač",
+   "en": "The other bugler"
+  },
+  "found": {
+   "cs": "Lída: Já že jsem vysoko? To on je nízko! Ale ladičku si nechám.",
+   "en": "Lida: Me, too high? He's too low! I'm keeping the fork, though."
+  },
+  "person": {
+   "cs": "Trubačka Lída",
+   "en": "Lida the Bugler",
+   "sprite": "town_maid"
+  }
+ },
+ {
+  "id": "town_07_6_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 7,
+  "map": "citadel",
+  "giver": "town_07_6",
+  "giver_cs": "Zahradnice Rozálie",
+  "giver_en": "Rosalie the Gardener",
+  "sprite": "town_farmer",
+  "contact": [
+   152,
+   242
+  ],
+  "site": [
+   153,
+   238
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 65,
+   "gold": 50
+  },
+  "title_cs": "Nářadí po učednících",
+  "title_en": "Tools Left by Apprentices",
+  "story_cs": "Učedníci šli na oběd a nářadí nechali, kde stáli. Už dvakrát jsem šlápla na hrábě. Potřetí to nechci.",
+  "story_en": "The apprentices went to lunch and left their tools where they stood. I've stepped on a rake twice already. I'd rather not do it a third time.",
+  "thanks": {
+   "cs": "Děkuju. Hrábě si dám pod zámek a učedníky taky.",
+   "en": "Thank you. I'll lock up the rake, and the apprentices with it."
+  },
+  "prompt": {
+   "cs": "Sebrat nářadí",
+   "en": "Pick up the tools"
+  },
+  "goal_name": {
+   "cs": "Pohozené nářadí",
+   "en": "Scattered tools"
+  },
+  "object": "find_tools",
+  "count": 4
+ },
+ {
+  "id": "town_11_1_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_1",
+  "giver_cs": "Kreslič cedulí",
+  "giver_en": "Sign Painter",
+  "sprite": "town_man",
+  "contact": [
+   128,
+   209
+  ],
+  "site": [
+   124,
+   208
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 85,
+   "gold": 75
+  },
+  "title_cs": "Brka ve větru",
+  "title_en": "Quills in the Wind",
+  "story_cs": "Maluju cedule pro celé město a vítr mi vzal všechna brka. Bez cedulí tu do večera nikdo nenajde ani vlastní dům.",
+  "story_en": "I paint signs for the whole town and the wind took all my quills. Without signs nobody will find their own house by evening.",
+  "thanks": {
+   "cs": "Výborně. Teď namaluju ceduli „Zavírejte okna“.",
+   "en": "Excellent. Now I'll paint a sign saying “Close your windows”."
+  },
+  "prompt": {
+   "cs": "Sebrat brko",
+   "en": "Pick up the quill"
+  },
+  "goal_name": {
+   "cs": "Ztracená brka",
+   "en": "Lost quills"
+  },
+  "object": "find_quill",
+  "count": 5
+ },
+ {
+  "id": "town_11_1_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_1",
+  "giver_cs": "Kreslič cedulí",
+  "giver_en": "Sign Painter",
+  "sprite": "town_man",
+  "contact": [
+   128,
+   209
+  ],
+  "site": [
+   88,
+   206
+  ],
+  "prerequisites": [
+   "town_11_1_1"
+  ],
+  "rewards": {
+   "xp": 102,
+   "gold": 105
+  },
+  "title_cs": "Cedule pro západní bránu",
+  "title_en": "A Sign for the West Gate",
+  "story_cs": "Tahle patří k západní bráně. Píše se na ní „Západní brána“. Zní to zbytečně, ale loni se tam čtyři lidé hádali, která to je.",
+  "story_en": "This one belongs at the west gate. It says “West Gate”. It may sound pointless, but last year four people there argued about which gate it was.",
+  "prompt": {
+   "cs": "Předat ceduli",
+   "en": "Hand over the sign"
+  },
+  "goal_name": {
+   "cs": "Strážný západní brány",
+   "en": "West gate guard"
+  },
+  "found": {
+   "cs": "Radim: „Západní brána“. Tak přece! Vyhrál jsem sázku.",
+   "en": "Radim: “West Gate”. I knew it! I've won a bet."
+  },
+  "person": {
+   "cs": "Strážný Radim",
+   "en": "Radim the Guard",
+   "sprite": "npc_guard"
+  }
+ },
+ {
+  "id": "town_11_2_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_2",
+  "giver_cs": "Varhaník Prokop",
+  "giver_en": "Proko the Organist",
+  "sprite": "npc_monk",
+  "contact": [
+   115,
+   210
+  ],
+  "site": [
+   115,
+   217
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 85,
+   "gold": 75
+  },
+  "title_cs": "Noty mezi lavicemi",
+  "title_en": "Notes among the Benches",
+  "story_cs": "Noty mi spadly z kůru a průvan je vynesl před katedrálu. Dnes hraju svatbu a zpaměti umím jen pohřeb.",
+  "story_en": "My sheet music fell from the loft and the draught carried it out in front of the cathedral. I'm playing a wedding today, and I only know a funeral by heart.",
+  "thanks": {
+   "cs": "Zachránil jsi svatbu! Nevěsta se to nikdy nedozví, a tak je to nejlepší.",
+   "en": "You've saved a wedding! The bride will never know, and that's for the best."
+  },
+  "prompt": {
+   "cs": "Zvednout noty",
+   "en": "Pick up the sheet"
+  },
+  "goal_name": {
+   "cs": "Noty",
+   "en": "Sheet music"
+  },
+  "object": "find_scroll",
+  "count": 5
+ },
+ {
+  "id": "town_11_2_2",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_2",
+  "giver_cs": "Varhaník Prokop",
+  "giver_en": "Proko the Organist",
+  "sprite": "npc_monk",
+  "contact": [
+   115,
+   210
+  ],
+  "site": [
+   211,
+   231
+  ],
+  "prerequisites": [
+   "town_11_2_1"
+  ],
+  "rewards": {
+   "xp": 102,
+   "gold": 105
+  },
+  "title_cs": "Pozvánka na hrad",
+  "title_en": "An Invitation to the Castle",
+  "story_cs": "Ženich zapomněl pozvat hradní paní. Dones jí pozvánku a řekni, že se zdržela na cestě. Není to lež, zdržela se u ženicha.",
+  "story_en": "The groom forgot to invite the lady of the castle. Take her the invitation and say it was delayed. It's no lie, it was delayed by the groom.",
+  "prompt": {
+   "cs": "Předat pozvánku",
+   "en": "Hand over the invitation"
+  },
+  "goal_name": {
+   "cs": "Hradní paní",
+   "en": "Lady of the castle"
+  },
+  "found": {
+   "cs": "Hradní paní: Zdržela se? Jistě. Přijdu, a s tím nejhlasitějším dárkem.",
+   "en": "Lady of the Castle: Delayed? Of course. I'll come, and with the loudest gift I can find."
+  },
+  "person": {
+   "cs": "Hradní paní",
+   "en": "Lady of the Castle",
+   "sprite": "town_lady"
+  }
+ },
+ {
+  "id": "town_11_3_1",
+  "type": "field",
+  "town": true,
+  "action": "scout",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_3",
+  "giver_cs": "Velitel jižní brány",
+  "giver_en": "South Gate Captain",
+  "sprite": "npc_guard",
+  "contact": [
+   128,
+   248
+  ],
+  "site": [
+   59,
+   279
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 85,
+   "gold": 75
+  },
+  "title_cs": "Světlo na jihu",
+  "title_en": "A Light in the South",
+  "story_cs": "Hlídka viděla v noci na jihu světlo. Buď si tam někdo postavil lucernu, nebo hoří. Zjisti, co z toho.",
+  "story_en": "The watch saw a light in the south last night. Either somebody put up a lantern or something's burning. Find out which.",
+  "thanks": {
+   "cs": "Lucerna, a prý pro poutníky. Tak to je hezké. Zapíšu to jako dobrou zprávu, máme na ně prázdný sešit.",
+   "en": "A lantern, and for travellers, you say. How nice. I'll log it as good news, we have an empty book for that."
+  },
+  "prompt": {
+   "cs": "Prohlédnout lucernu",
+   "en": "Inspect the lantern"
+  },
+  "goal_name": {
+   "cs": "Světlo na jihu",
+   "en": "The light in the south"
+  },
+  "found": {
+   "cs": "Na lucerně visí lístek: „Svítím, ať nikdo nezabloudí.“",
+   "en": "A note hangs on the lantern: “I shine so that nobody gets lost.”"
+  },
+  "object": "event_lantern"
+ },
+ {
+  "id": "town_11_3_2",
+  "type": "field",
+  "town": true,
+  "action": "hunt",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_3",
+  "giver_cs": "Velitel jižní brány",
+  "giver_en": "South Gate Captain",
+  "sprite": "npc_guard",
+  "contact": [
+   128,
+   248
+  ],
+  "site": [
+   128,
+   285
+  ],
+  "prerequisites": [
+   "town_11_3_1"
+  ],
+  "rewards": {
+   "xp": 128,
+   "gold": 150,
+   "items": [
+    {
+     "slot": "helmet",
+     "tier": "legendary"
+    }
+   ]
+  },
+  "title_cs": "Prázdná brnění",
+  "title_en": "Empty Armour",
+  "story_cs": "Za hradbami chodí brnění a uvnitř nikdo není. Kupci se jich bojí a já se jim nedivím. Rozeber je na plech.",
+  "story_en": "There are suits of armour walking beyond the walls with nobody inside. The merchants are scared of them, and I can't blame them. Take them to pieces.",
+  "thanks": {
+   "cs": "Plech už odvezl kovář. Prý z něj budou hrnce. Snad budou stát na místě.",
+   "en": "The smith took the metal away. He'll make pots of it. Let's hope they stay put."
+  },
+  "goal_name": {
+   "cs": "Prázdná brnění",
+   "en": "Empty armour"
+  },
+  "object": "banner_1",
+  "enemy": "armor",
+  "guards": 3,
+  "champion": {
+   "cs": "Plechový kapitán",
+   "en": "Tin Captain",
+   "strength": 1.7
+  }
+ },
+ {
+  "id": "town_11_4_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_4",
+  "giver_cs": "Restaurátorka soch",
+  "giver_en": "Statue Restorer",
+  "sprite": "town_maid",
+  "contact": [
+   160,
+   190
+  ],
+  "site": [
+   169,
+   190
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 85,
+   "gold": 75
+  },
+  "title_cs": "Střípky z mozaiky",
+  "title_en": "Pieces of the Mosaic",
+  "story_cs": "Mozaika pod sochou se vydrolila a děti si z ní udělaly poklad. Poklad zase rozházely. Posbírej mi střípky, prosím.",
+  "story_en": "The mosaic under the statue crumbled, and the children made a treasure of it. Then they scattered the treasure. Please gather the pieces for me.",
+  "thanks": {
+   "cs": "Tenhle modrý patří do oka. Konečně zase uvidí.",
+   "en": "This blue one belongs in the eye. She'll finally see again."
+  },
+  "prompt": {
+   "cs": "Sebrat střípek",
+   "en": "Pick up the shard"
+  },
+  "goal_name": {
+   "cs": "Střípky mozaiky",
+   "en": "Mosaic shards"
+  },
+  "object": "find_shards",
+  "count": 5
+ },
+ {
+  "id": "town_11_5_1",
+  "type": "field",
+  "town": true,
+  "action": "gather",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_5",
+  "giver_cs": "Cestující herec",
+  "giver_en": "Travelling Actor",
+  "sprite": "town_noble",
+  "contact": [
+   169,
+   206
+  ],
+  "site": [
+   169,
+   202
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 85,
+   "gold": 75
+  },
+  "title_cs": "Masky na dlažbě",
+  "title_en": "Masks on the Cobbles",
+  "story_cs": "Vůz s rekvizitami se vysypal u brány. Král je bez tváře, drak taky. Večer hrajeme a já nechci hrát oba bez masky.",
+  "story_en": "The prop cart tipped over by the gate. The king has no face, nor has the dragon. We play tonight and I won't play both without a mask.",
+  "thanks": {
+   "cs": "Král, drak a… to je moje tvář? Aha, zrcátko.",
+   "en": "King, dragon and… is that my face? Oh, a mirror."
+  },
+  "prompt": {
+   "cs": "Zvednout masku",
+   "en": "Pick up the mask"
+  },
+  "goal_name": {
+   "cs": "Masky",
+   "en": "Masks"
+  },
+  "object": "find_mask",
+  "count": 4
+ },
+ {
+  "id": "town_11_6_1",
+  "type": "field",
+  "town": true,
+  "action": "delivery",
+  "region": 11,
+  "map": "headers_city",
+  "giver": "town_11_6",
+  "giver_cs": "Pošťačka Klára",
+  "giver_en": "Clara the Postwoman",
+  "sprite": "npc_messenger",
+  "contact": [
+   128,
+   164
+  ],
+  "site": [
+   195,
+   60
+  ],
+  "prerequisites": [],
+  "rewards": {
+   "xp": 85,
+   "gold": 75
+  },
+  "title_cs": "Dopis na konec světa",
+  "title_en": "A Letter to the End of the World",
+  "story_cs": "Tenhle dopis nosím třetí den. Adresa zní „u studny, kde to voní“. Máš lepší nohy, zkus to.",
+  "story_en": "I've carried this letter for three days. The address says “by the well where it smells nice”. You've better legs, give it a try.",
+  "prompt": {
+   "cs": "Předat dopis",
+   "en": "Hand over the letter"
+  },
+  "goal_name": {
+   "cs": "Adresátka",
+   "en": "Recipient"
+  },
+  "found": {
+   "cs": "Anežka: Od vnuka! Píše, že přijede včera. Tak to jsem ho asi minula.",
+   "en": "Agnes: From my grandson! He says he's arriving yesterday. I must have missed him."
+  },
+  "person": {
+   "cs": "Babička Anežka",
+   "en": "Granny Agnes",
+   "sprite": "town_woman"
+  }
+ }
+]

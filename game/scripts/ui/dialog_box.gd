@@ -187,8 +187,8 @@ func start(p_npc: String, p_sprite: String, speaker := "") -> void:
 	var names: Array = NPC_NAMES.get(npc, [npc, npc])
 	_name.text = speaker if not speaker.is_empty() else str(names[0] if Loc.language == "cs" else names[1])
 	var node := Quests.pick_node(npc)
-	if node.is_empty() and npc in GearShop.VENDORS:
-		node = {"cs": "Podívej se, jakou mám výstroj.", "en": "Have a look at my gear."}
+	if node.is_empty() and Market.is_vendor(npc):
+		node = Market.greeting(npc)
 	show_node(node)
 
 
@@ -224,9 +224,9 @@ func show_node(node: Dictionary) -> void:
 		_add_choice(b)
 		if _first_choice == null:
 			_first_choice = b
-	if npc in GearShop.VENDORS:
+	if Market.is_vendor(npc):
 		var shop := Button.new()
-		shop.text = "Prohlédnout výstroj" if Loc.language == "cs" else "Browse gear"
+		shop.text = "Prohlédnout nabídku" if Loc.language == "cs" else "Browse the offer"
 		shop.pressed.connect(func():
 			close()
 			shop_requested.emit(npc))

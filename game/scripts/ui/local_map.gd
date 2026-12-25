@@ -142,6 +142,8 @@ func refresh() -> void:
 
 ## D-264: minimapa se při pohybu překreslí nejvýš 20× za sekundu (v režimu Výkon 10×), ne v každém snímku.
 var _paint_wait := 0.0
+const VENDOR := Color("#7be08c")      ## obchodníci (D-273)
+const VENDOR_NAMES := 4.0             ## od kolika bodů na metr se u nich píšou jména
 
 
 func _process(delta: float) -> void:
@@ -235,7 +237,10 @@ func _paint() -> void:
 	for npc in world.npcs:
 		var pos := base + Vector2(npc.pos.x, npc.pos.z) * ratio
 		_view.draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)
-		_view.draw_circle(pos, 2.5 if detailed else 1.5, Color("#ead3ad"), true, -1.0, true)
+		var vendor := Market.is_vendor(str(npc.get("type", "")))
+		_view.draw_circle(pos, 2.5 if detailed else 1.5, VENDOR if vendor else Color("#ead3ad"), true, -1.0, true)
+		if vendor and detailed and ratio >= VENDOR_NAMES:
+			_view.draw_string(get_theme_default_font(), pos + Vector2(8, 6), str(npc.display_name), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SIZE, VENDOR)
 	for exit in navigation.portal_markers() if navigation != null else world.portals:
 		var pos := base + Vector2(exit.x, exit.z) * ratio
 		_view.draw_rect(Rect2(pos - Vector2(4, 4), Vector2(8, 8)), INK)

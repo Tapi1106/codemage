@@ -17,6 +17,7 @@ const MARK_BLUE := Color("#8fd8ff")
 var npc_type := ""
 var marker: Label3D
 var mark := ""
+var coin: Sprite3D
 var _check := 0.0
 var _time := 0.0
 
@@ -47,6 +48,15 @@ func _ready() -> void:
 	marker.position = Vector3(0, 0.42, 0)
 	marker.visible = false
 	add_child(marker)
+	if npc_type.begins_with(Market.PREFIX):     # mince nad obchodníkem je vidět z dálky jako značka úkolu
+		coin = Sprite3D.new()
+		coin.texture = Market.goods_icon("coin")
+		coin.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		coin.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		coin.fixed_size = true
+		coin.pixel_size = 0.009 / TYPICAL_DEPTH
+		coin.position = Vector3(0, 0.5, 0)
+		add_child(coin)
 	if not Quests.quest_changed.is_connected(_on_quest_changed):
 		Quests.quest_changed.connect(_on_quest_changed)
 	refresh_mark()
@@ -58,7 +68,7 @@ func _on_quest_changed(_id: String, _state: String) -> void:
 
 ## Znak nad hlavou podle stavu questů (statické, testovatelné bez scény).
 static func mark_for(npc: String) -> String:
-	if npc == "":
+	if npc == "" or npc.begins_with(Market.PREFIX):
 		return ""
 	for id in Quests.order:
 		var q: Dictionary = Quests.defs[id]
@@ -110,5 +120,7 @@ func _process(delta: float) -> void:
 			var mark_alpha := 1.0 - smoothstep(MARK_NEAR, MARK_FAR, distance)
 			marker.modulate.a = mark_alpha
 			marker.outline_modulate.a = mark_alpha
+			if coin:
+				coin.modulate.a = mark_alpha
 	if marker and marker.visible:
 		marker.position.y = 0.42 + sin(_time * 3.0) * 0.06

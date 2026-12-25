@@ -29,6 +29,8 @@ var gold := 0
 var spell_recipes: Dictionary = {}
 var spell_drafts: Dictionary = {}  ## D-175: rozepsaná kouzla v grimoáru – "slot" → {name, code}
 var spellbook: Dictionary = {}    ## D-163: Kniha mých kouzel – jméno → {code, type}; každé funkční uložené kouzlo
+var potions: Dictionary = {"health": 0, "mana": 0}   ## lektvary od alchymistů (D-273)
+var market: Dictionary = {}       ## co už si hráč vzal z nabídky obchodníků (Market.remember)
 var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
 var stars: Dictionary = {}        ## quest → počet hvězd
 var flags: Array = []             ## herní příznaky (např. "grand_ritual")
@@ -125,6 +127,8 @@ func reset() -> void:
 	bonus_skill_points = 0
 	gold = 0
 	hint_runes = 3
+	potions = {"health": 0, "mana": 0}
+	market = {}
 	stars = {}
 	flags = []
 	build_code = default_build()
@@ -355,7 +359,7 @@ func snapshot() -> Dictionary:
 	var data := {
 		"version": 3, "coding_language": coding_language, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
 		"level": level, "level_stat_points": level_stat_points.duplicate(),
-		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "spellbook": spellbook, "spell_drafts": spell_drafts.duplicate(true), "spell_recipes": spell_recipes.duplicate(true), "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
+		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "spellbook": spellbook, "spell_drafts": spell_drafts.duplicate(true), "spell_recipes": spell_recipes.duplicate(true), "hint_runes": hint_runes, "potions": potions.duplicate(), "market": market.duplicate(true), "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"pending_chest_loot": pending_chest_loot,
@@ -681,6 +685,23 @@ static func _valid_saved_item(item: Variant) -> bool:
 		_save_number(item.get("origin_region", 0)) and _save_number(item.get("style_index", 0))
 
 
+## Paměť obchodů z uložené hry; poškozený kus se zahodí, hra se kvůli němu načte dál.
+static func _saved_market(saved: Variant) -> Dictionary:
+	var book := {}
+	if not saved is Dictionary:
+		return book
+	if _save_number(saved.get("rotation")):
+		book.rotation = int(saved.rotation)
+	for part in ["bought", "forever"]:
+		var list = saved.get(part, {})
+		book[part] = {}
+		if list is Dictionary:
+			for key in list:
+				if _save_number(list[key]):
+					book[part][str(key)] = int(list[key])
+	return book
+
+
 static func _save_number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
 
@@ -731,6 +752,11 @@ func load_data(slot: int) -> bool:
 			if key is String and recipes[key] is String and spell_recipes.size() < 40:
 				spell_recipes[key.left(48)] = recipes[key]
 	hint_runes = int(d.get("hint_runes", 3))
+	var saved_potions = d.get("potions", {})
+	for what in potions:
+		var amount = saved_potions.get(what, 0) if saved_potions is Dictionary else 0
+		potions[what] = clampi(int(amount), 0, Market.POTION_LIMIT) if _save_number(amount) else 0
+	market = _saved_market(d.get("market", {}))
 	stars = d.get("stars", {})
 	flags = d.get("flags", [])
 	build_code = d.get("build_code", build_code)

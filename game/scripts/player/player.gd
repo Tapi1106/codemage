@@ -465,6 +465,38 @@ func heal(amount: int) -> void:
 	stats_changed.emit()
 
 
+const POTION_COOLDOWN := 8.0
+var _potion_ready_at := 0
+
+## Vypije lektvar (D-273). Vrací text pro hráče.
+func drink(what: String) -> String:
+	var cs := Loc.language == "cs"
+	if int(GameState.potions[what]) <= 0:
+		return "Tenhle lektvar nemáš. Prodávají ho alchymisté ve městech." if cs else "You don't have that potion. Alchemists in the cities sell it."
+	if (hp >= max_hp) if what == "health" else (mana >= max_mana):
+		return "Teď ho nepotřebuješ." if cs else "You don't need it right now."
+	var wait := _potion_ready_at - Time.get_ticks_msec()
+	if wait > 0:
+		return ("Další lektvar za %d s." if cs else "Next potion in %d s.") % ceili(wait / 1000.0)
+	GameState.potions[what] -= 1
+	_potion_ready_at = Time.get_ticks_msec() + int(POTION_COOLDOWN * 1000.0)
+	if what == "health":
+		heal(roundi(max_hp * 0.45))
+	else:
+		mana = minf(float(max_mana), mana + max_mana * 0.5)
+		stats_changed.emit()
+	Audio.play_sfx("coin", -4.0, 0.7)
+	SpellEffects.float_text(get_parent(), global_position, "+HP" if what == "health" else "+Mana", Color("#ff9a8a") if what == "health" else Color("#8fd8ff"), 48)
+	return ("Lektvar vypitý. Zbývá: %d." if cs else "You drink the potion. Left: %d.") % int(GameState.potions[what])
+
+
+## Nocleh v hostinci.
+func rest() -> void:
+	hp = max_hp
+	mana = float(max_mana)
+	stats_changed.emit()
+
+
 ## Léčení ze zásahu Světlem (D-122). Se Svatozáří se léčení při plném HP změní ve štít.
 func heal_from_light(amount: int) -> void:
 	if hp >= max_hp and Skills.has("light_halo"):

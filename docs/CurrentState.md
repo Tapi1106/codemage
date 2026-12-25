@@ -8,6 +8,10 @@ Ve hře je 30 druhů monster a 162 jejich podob. 22 druhů je nových, brouk, vl
 
 Hra má jeden úsporný vykreslovač, tři kvality grafiky a hlídání plynulosti, bloky světa se staví ve vlákně. Notebook s grafikou v procesoru začíná v kvalitě Výkon. Uložených pozic je libovolně mnoho a mají obrázky, F5 a F9 rychle ukládá a načítá. Všechna okna mají jednotný vzhled podle [UI.md](UI.md). Rozhraní se samo zvětší podle monitoru a hráč si v Nastavení upraví velikost celku i jednotlivých částí obrazovky. Na cílovém notebooku (Latitude 7320 Detachable) zatím neměřeno.
 
+## Živá města (D-273)
+
+Ve třech velkých městech žije 305 obyvatel, stojí v nich 46 obchodníků deseti druhů a je tam 28 městských úkolů. Výstroj je v pozdějších městech silnější a dražší. Obchodníci jsou zeleně na mapě a mají nad hlavou minci. Nové jsou lektvary (H, G), prodej výstroje a nocleh.
+
 ## Modely, základy, lodě a veřejné aktualizace (D-259 až D-262)
 
 Všech 200 modelů je uzavřených ze všech stran a mají detail i zblízka, varianty se liší tvarem. Stavby stojí na základech hluboko v zemi (kontrola 915 813 staveb světa: 0 mezer). Vodu oživují nové lodě a mola na kůlech. Předměty herních událostí jsou skutečné modely. Spouštěč se umí aktualizovat z veřejné adresy bez účtu. Stav každého modelu je v [ModelAudit.md](ModelAudit.md). Repozitář je od 24. 12. 2026 veřejný a hráčům se nabízí v0.1.39-playtest.

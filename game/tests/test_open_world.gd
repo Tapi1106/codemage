@@ -149,7 +149,7 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 	for name in route.MAPS:
 		var world := GridWorld.new()
 		world.load_file("res://data/maps/%s.txt" % name)
-		var quests: Array = Quests.field_by_map.get(name, [])
+		var quests: Array = Quests.field_by_map.get(name, []).filter(func(q): return not q.get("town", false))   # městské hlídá test_towns
 		var count := 21 if name in ["forest", "mountains"] else 20
 		assert_eq(quests.size(), count, name + ": quest count")
 		var contacts := {}
@@ -340,7 +340,7 @@ func test_field_chains_rewards_and_lessons() -> void:
 	var with_items := 0
 	for id in Quests.defs:
 		var q: Dictionary = Quests.defs[id]
-		if q.type != "field":
+		if q.type != "field" or q.get("town", false):
 			continue
 		var chain_giver: String = q.get("chain_giver", q.giver)
 		if not by_giver.has(chain_giver):

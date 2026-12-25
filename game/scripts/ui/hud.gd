@@ -12,6 +12,8 @@ var player: Player
 var map_available := false
 var _hp_bar: ProgressBar
 var _mana_bar: ProgressBar
+var _hp_potions: Label         ## lektvary u ukazatele, jen když nějaké jsou (D-273)
+var _mana_potions: Label
 var _hp_label: Label
 var _mana_label: Label
 var _level_label: Label
@@ -239,6 +241,10 @@ func _build_vitals() -> void:
 
 	_hp_label = _bar_caption(_hp_bar)
 	_mana_label = _bar_caption(_mana_bar)
+	_hp_potions = _bar_caption(_hp_bar)
+	_mana_potions = _bar_caption(_mana_bar)
+	for potions in [_hp_potions, _mana_potions]:
+		potions.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	_footer = HBoxContainer.new()
 	var footer := _footer
@@ -452,7 +458,7 @@ func _fit_layout() -> void:
 	_face.custom_minimum_size.x = 38.0 * maxf(2.0, floorf(status * 2.0))
 	_footer.visible = status >= 0.75
 	_perspective_button.visible = status >= 1.0
-	for label: Control in [_hp_label, _mana_label, _level_label, _perspective_button]:
+	for label: Control in [_hp_label, _mana_label, _hp_potions, _mana_potions, _level_label, _perspective_button]:
 		label.add_theme_font_size_override("font_size", font)
 	_stats_button.icon = UiTheme.section_icon("character", maxi(2, font / UiTheme.FONT_SIZE * 2))
 	for bar in [_hp_ghost, _hp_bar, _mana_bar]:
@@ -635,6 +641,8 @@ func _refresh_stats() -> void:
 	if player.shield_points > 0:
 		var shield := ("  +%d štít" if Loc.language == "cs" else "  +%d shield") % player.shield_points
 		var width := _hp_label.get_theme_font("font").get_string_size(_hp_label.text + shield, HORIZONTAL_ALIGNMENT_LEFT, -1, layout.status_font).x
+		if int(GameState.potions.health) > 0:   # vpravo stojí počet lektvarů
+			width += _hp_potions.get_theme_font("font").get_string_size(_potion_count("health"), HORIZONTAL_ALIGNMENT_LEFT, -1, layout.status_font).x
 		_hp_label.text += shield if width <= _hp_bar.size.x - 8.0 else "  +%d" % player.shield_points
 	var low := player.hp <= player.max_hp * DangerOverlay.LOW
 	if low != _hp_warning:
@@ -644,6 +652,15 @@ func _refresh_stats() -> void:
 	_mana_bar.max_value = player.max_mana
 	_mana_bar.value = player.mana
 	_mana_label.text = "Mana %d/%d" % [int(player.mana), player.max_mana]
+	_hp_potions.text = _potion_count("health")
+	_mana_potions.text = _potion_count("mana")
+	for pair in [[_hp_label, _hp_potions], [_mana_label, _mana_potions]]:
+		pair[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if pair[1].text != "" else HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _potion_count(what: String) -> String:
+	var amount := int(GameState.potions[what])
+	return "%s ×%d" % [Controls.key_caption("potion_" + what), amount] if amount > 0 else ""
 
 
 func _refresh_slots() -> void:

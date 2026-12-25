@@ -111,6 +111,11 @@ func _load_field(language: CodeLanguage) -> Array:
 	return shared
 
 
+## D-273: úkoly velkých měst jsou ve všech jazycích stejné, není v nich kód.
+func _town_quests() -> Array:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/town_quests.json"))
+
+
 func load_defs(code_language := "cpp") -> void:
 	defs.clear()
 	for f in DirAccess.get_files_at(DIR):
@@ -120,7 +125,7 @@ func load_defs(code_language := "cpp") -> void:
 	field_by_map.clear()
 	_world_sites_on = false
 	var language := CodeLanguage.of(code_language)
-	for q in _load_field(language):
+	for q in _load_field(language) + _town_quests():
 		defs[q.id] = q
 		if not field_by_map.has(q.map):
 			field_by_map[q.map] = []
@@ -153,7 +158,7 @@ func _adapted(q: Dictionary) -> bool:
 func _adapt_progression(language: CodeLanguage) -> void:
 	var curriculum := language.curriculum()
 	for q in defs.values():
-		if not _adapted(q) and q.type not in ["field", "boss", "combat"]:
+		if q.get("town", false) or not _adapted(q) and q.type not in ["field", "boss", "combat"]:
 			continue
 		var primary := str(curriculum.primary.get(str(int(q.get("region", 1))), "variables"))
 		var topics := [primary]

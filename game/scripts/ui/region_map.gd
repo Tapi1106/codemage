@@ -73,8 +73,8 @@ func _add_legend(location: VBoxContainer) -> void:
 	legend.add_theme_constant_override("h_separation", 20)
 	legend.add_theme_constant_override("v_separation", 6)
 	location.add_child(legend)
-	var captions := ["Hlavní úkol", "Vedlejší úkol", "Tvoje poloha", "Přechod", "Cestovní kámen", "Postava"] if cs \
-		else ["Main quest", "Side quest", "Your position", "Passage", "Waystone", "Character"]
+	var captions := ["Hlavní úkol", "Vedlejší úkol", "Tvoje poloha", "Přechod", "Cestovní kámen", "Postava", "Obchodník"] if cs \
+		else ["Main quest", "Side quest", "Your position", "Passage", "Waystone", "Character", "Vendor"]
 	for i in captions.size():
 		var line := HBoxContainer.new()
 		var symbol := Control.new()
@@ -114,6 +114,8 @@ func _draw_marker(marker: Control, kind: int) -> void:
 			marker.draw_rect(Rect2(center - Vector2(4, 4), Vector2(8, 8)), Color("#e0a55d"))
 		5:
 			marker.draw_circle(center, 3.5, Color("#ead3ad"))
+		6:
+			marker.draw_circle(center, 3.5, LocalMap.VENDOR)
 
 
 func _add_atlas(tabs: TabContainer, p_region: int) -> void:

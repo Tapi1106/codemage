@@ -16,6 +16,8 @@ const LABELS := {
 	"cast_2": ["Kouzlo 2", "Spell 2"],
 	"cast_3": ["Kouzlo 3", "Spell 3"],
 	"cast_4": ["Kouzlo 4", "Spell 4"],
+	"potion_health": ["Lektvar zdraví", "Health potion"],
+	"potion_mana": ["Lektvar many", "Mana potion"],
 	"pause": ["Pauza", "Pause"],
 	"quest_log": ["Deník", "Journal"],
 	"guide_book": ["Příručka", "Guidebook"],
@@ -30,7 +32,7 @@ const LABELS := {
 
 const ACTION_GROUPS := {
 	"ui.keyboard_movement": ["move_left", "move_right", "move_up", "move_down", "dash", "jump", "toggle_perspective"],
-	"ui.keyboard_combat": ["cast_1", "cast_2", "cast_3", "cast_4", "hack"],
+	"ui.keyboard_combat": ["cast_1", "cast_2", "cast_3", "cast_4", "hack", "potion_health", "potion_mana"],
 	"ui.keyboard_windows": ["pause", "quest_log", "guide_book", "inventory", "character_stats", "knowledge", "skills", "toggle_map"],
 	"ui.keyboard_other": ["interact", "quick_save", "quick_load"],
 }

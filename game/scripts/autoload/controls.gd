@@ -19,6 +19,8 @@ const DEFAULT_BINDINGS := {
 	"cast_2": [KEY_2],
 	"cast_3": [KEY_3],
 	"cast_4": [KEY_4],
+	"potion_health": [KEY_H],
+	"potion_mana": [KEY_G],
 	"camera_left": [],
 	"camera_right": [],
 	"toggle_perspective": [KEY_V],
