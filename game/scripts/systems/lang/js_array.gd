@@ -432,7 +432,8 @@ static func set_length(rt, list: V.JsArray, value: Variant) -> void:
 	if not _open(rt, list, "length", "Cannot assign to read only property 'length' of object '[object Array]'") or not valid_length(rt, size):
 		return
 	var before := list.items.size()
-	rt.charge(int(size) - before)
+	# Zkrácení musí všechny prvky uvolnit, prodloužení je vyplnit.
+	rt.charge(absi(int(size) - before) * 2)
 	list.items.resize(int(size))
 	for i in range(before, int(size)):
 		list.items[i] = V.HOLE

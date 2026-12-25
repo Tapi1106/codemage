@@ -195,7 +195,7 @@ func _set_item(array: V.JsArray, at: int, value: Variant) -> void:
 		items[at] = value
 	elif array.closed:
 		_not_extensible(str(at))
-	elif fits_items(at + 1) and charge(at - items.size()):
+	elif fits_items(at + 1) and charge((at - items.size()) * 2):
 		while items.size() < at:
 			items.append(V.HOLE)
 		items.append(value)

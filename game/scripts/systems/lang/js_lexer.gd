@@ -45,6 +45,7 @@ var _line := 1
 var _line_start := 0
 var _newline := false
 var _open: Array = []               ## čísla tokenů otevřených závorek a šablon
+var _opened := -1                   ## číslo otevírací závorky k té naposledy uzavřené
 var _failed := false
 var _marks := {}                    ## první znak -> operátory
 
@@ -400,6 +401,10 @@ func _regex_here() -> bool:
 	var last := tokens.back() as Token
 	if last.type == KEYWORD:
 		return not last.text in ["this", "super", "null", "true", "false"]
+	if last.text == ")" and last.type == MARK and _opened > 0:
+		# Za if (…), while (…) a for (…) začíná příkaz, dělit tam nejde.
+		var member := _opened > 1 and tokens[_opened - 2].text in [".", "?."]
+		return tokens[_opened - 1].type == KEYWORD and tokens[_opened - 1].text in ["if", "while", "for"] and not member
 	return last.type == MARK and not last.text in [")", "]", "}", "++", "--"]
 
 
@@ -414,7 +419,7 @@ func _close(mark: String) -> void:
 		_unclosed(opening, token)
 		return
 	opening.match = tokens.size() - 1
-	_open.pop_back()
+	_opened = _open.pop_back()
 
 
 ## Neuzavřená závorka; found je jiná závorka, která na jejím místě stojí.
