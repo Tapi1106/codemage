@@ -2629,6 +2629,79 @@
         }
       }
     },
+    "boat_oar": {
+      "close_ratio": 0.0,
+      "counts": {
+        "coplanar": 0,
+        "degenerate": 0,
+        "flipped": 0,
+        "floating": 0,
+        "gaps": 0,
+        "hidden_open_edges": 0,
+        "open_edges": 0,
+        "see_through": 0
+      },
+      "foundation_ratio": 0.0,
+      "grounded": false,
+      "hole_ratio": 0.0,
+      "locations": {},
+      "rays": 12288,
+      "sha256": "5b6fd15e6ccc8cbda2dcb151997ab6753df1abd636fdef1f1407f36803b5d0ff",
+      "sphere_ratio": 0.0,
+      "viewpoints": {
+        "camera_45deg": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "close_underhang": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 200,
+          "worst_direction": null
+        },
+        "eye_0.8m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_10m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_3m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "foundation": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 0,
+          "worst_direction": null
+        },
+        "sphere": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 7290,
+          "vertical": {
+            "above": {
+              "holes": 0,
+              "rays": 81
+            },
+            "below": {
+              "holes": 0,
+              "rays": 81
+            }
+          },
+          "worst_direction": null
+        }
+      }
+    },
     "boat_row_0": {
       "close_ratio": 0.0,
       "counts": {
@@ -2922,6 +2995,354 @@
       },
       "rays": 12288,
       "sha256": "c97dca0377447eabffd3355c1c4a8c340253c452f30eae5037eee5074a7747ca",
+      "sphere_ratio": 0.0,
+      "viewpoints": {
+        "camera_45deg": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "close_underhang": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 2050,
+          "worst_direction": null
+        },
+        "eye_0.8m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_10m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_3m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "foundation": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 0,
+          "worst_direction": null
+        },
+        "sphere": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 8823,
+          "vertical": {
+            "above": {
+              "holes": 0,
+              "rays": 99
+            },
+            "below": {
+              "holes": 0,
+              "rays": 99
+            }
+          },
+          "worst_direction": null
+        }
+      }
+    },
+    "boat_row_3": {
+      "close_ratio": 0.0,
+      "counts": {
+        "coplanar": 0,
+        "degenerate": 0,
+        "flipped": 0,
+        "floating": 0,
+        "gaps": 0,
+        "hidden_open_edges": 190,
+        "open_edges": 0,
+        "see_through": 0
+      },
+      "foundation_ratio": 0.0,
+      "grounded": false,
+      "hole_ratio": 0.0,
+      "locations": {
+        "hidden_open_edges": [
+          {
+            "center": [
+              -0.074,
+              0.165,
+              1.319
+            ],
+            "color": "#5c4d34",
+            "count": 12,
+            "share": 0.06315789
+          },
+          {
+            "center": [
+              0.074,
+              0.165,
+              1.319
+            ],
+            "color": "#5c4d34",
+            "count": 12,
+            "share": 0.06315789
+          },
+          {
+            "center": [
+              -0.167,
+              0.235,
+              -1.43
+            ],
+            "color": "#23232b",
+            "count": 8,
+            "share": 0.04210526
+          },
+          {
+            "center": [
+              -0.167,
+              0.215,
+              -1.27
+            ],
+            "color": "#24242d",
+            "count": 8,
+            "share": 0.04210526
+          }
+        ]
+      },
+      "rays": 12288,
+      "sha256": "ed5c4a00f116ac89d83905eb74e248bbe2e7e016063b595171d96f8cf7eec696",
+      "sphere_ratio": 0.0,
+      "viewpoints": {
+        "camera_45deg": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "close_underhang": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 2025,
+          "worst_direction": null
+        },
+        "eye_0.8m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_10m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_3m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "foundation": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 0,
+          "worst_direction": null
+        },
+        "sphere": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 8741,
+          "vertical": {
+            "above": {
+              "holes": 0,
+              "rays": 99
+            },
+            "below": {
+              "holes": 0,
+              "rays": 99
+            }
+          },
+          "worst_direction": null
+        }
+      }
+    },
+    "boat_row_4": {
+      "close_ratio": 0.0,
+      "counts": {
+        "coplanar": 0,
+        "degenerate": 0,
+        "flipped": 0,
+        "floating": 0,
+        "gaps": 0,
+        "hidden_open_edges": 149,
+        "open_edges": 0,
+        "see_through": 0
+      },
+      "foundation_ratio": 0.0,
+      "grounded": false,
+      "hole_ratio": 0.0,
+      "locations": {
+        "hidden_open_edges": [
+          {
+            "center": [
+              -0.074,
+              0.165,
+              1.319
+            ],
+            "color": "#5c4d34",
+            "count": 12,
+            "share": 0.08053691
+          },
+          {
+            "center": [
+              0.074,
+              0.165,
+              1.319
+            ],
+            "color": "#5c4d34",
+            "count": 12,
+            "share": 0.08053691
+          },
+          {
+            "center": [
+              -0.067,
+              0.18,
+              1.378
+            ],
+            "color": "#715f40",
+            "count": 8,
+            "share": 0.05369128
+          },
+          {
+            "center": [
+              0.067,
+              0.18,
+              1.378
+            ],
+            "color": "#715f40",
+            "count": 8,
+            "share": 0.05369128
+          }
+        ]
+      },
+      "rays": 12288,
+      "sha256": "9d5394498a6a05d5042f10cde51c668480db33e23e187ba6342f0a18d160acf2",
+      "sphere_ratio": 0.0,
+      "viewpoints": {
+        "camera_45deg": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "close_underhang": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 2000,
+          "worst_direction": null
+        },
+        "eye_0.8m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_10m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_3m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "foundation": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 0,
+          "worst_direction": null
+        },
+        "sphere": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 8619,
+          "vertical": {
+            "above": {
+              "holes": 0,
+              "rays": 99
+            },
+            "below": {
+              "holes": 0,
+              "rays": 99
+            }
+          },
+          "worst_direction": null
+        }
+      }
+    },
+    "boat_row_5": {
+      "close_ratio": 0.0,
+      "counts": {
+        "coplanar": 0,
+        "degenerate": 0,
+        "flipped": 0,
+        "floating": 0,
+        "gaps": 0,
+        "hidden_open_edges": 203,
+        "open_edges": 0,
+        "see_through": 0
+      },
+      "foundation_ratio": 0.0,
+      "grounded": false,
+      "hole_ratio": 0.0,
+      "locations": {
+        "hidden_open_edges": [
+          {
+            "center": [
+              -0.074,
+              0.165,
+              1.319
+            ],
+            "color": "#5c4d34",
+            "count": 12,
+            "share": 0.0591133
+          },
+          {
+            "center": [
+              0.074,
+              0.165,
+              1.319
+            ],
+            "color": "#5c4d34",
+            "count": 12,
+            "share": 0.0591133
+          },
+          {
+            "center": [
+              -0.167,
+              0.235,
+              -1.43
+            ],
+            "color": "#23232b",
+            "count": 8,
+            "share": 0.03940887
+          },
+          {
+            "center": [
+              -0.167,
+              0.215,
+              -1.27
+            ],
+            "color": "#24242d",
+            "count": 8,
+            "share": 0.03940887
+          }
+        ]
+      },
+      "rays": 12288,
+      "sha256": "0c164cf8ac3dfa1ac7eaa79d6db659773a147a6b638b9664183d882def676284",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
