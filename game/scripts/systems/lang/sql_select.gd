@@ -301,6 +301,8 @@ class Core extends RefCounted:
 				for next: int in Sorting.indexes(rt, waiting.map(func(entry): return entry[0]), aggregates[i].order):
 					item.states[i].step(rt, waiting[next][1])
 				results.append(item.states[i].result(rt))
+			if bare_from >= 0:
+				results.append_array(item.key)
 			scope.rows = item.rows
 			scope.aggregates = results
 			if having != null and not having.truth(rt):
@@ -317,6 +319,7 @@ class Select extends RefCounted:
 	var cores: Array = []
 	var ops: Array = []            ## "", "UNION", "UNION ALL", "INTERSECT", "EXCEPT"
 	var columns: Array = []        ## Sorting.Output
+	var real_columns: Array = []   ## sloupce typu REAL, které se v dotazu za FROM ukládají desetinně
 	var order: Array = []
 	var limit: Expr.Expr
 	var offset: Expr.Expr
@@ -342,6 +345,10 @@ class Select extends RefCounted:
 			out = cores[0].run(rt, order, count + skip if count >= 0 else -1)
 		else:
 			out = combine(rt, cores, ops, columns)
+			for index: int in real_columns:
+				for row: Array in out:
+					if row[index] is int:
+						row[index] = float(row[index])
 			if not order.is_empty() and not rt._failed:
 				var keys := out.map(func(row): return order.map(func(term): return row[term.index]))
 				out = Sorting.indexes(rt, keys, order).map(func(i): return out[i])
@@ -374,14 +381,9 @@ class Select extends RefCounted:
 				out.append_array(next)
 				continue
 			if kept == null:
-				kept = {}
-				for row: Array in out:
-					var key := Sorting.row_key(row, outputs)
-					if joins[i] == "UNION" or not kept.has(key):
-						kept[key] = row
+				kept = _different(out, outputs)
 			if joins[i] == "UNION":
-				for row: Array in next:
-					kept[Sorting.row_key(row, outputs)] = row
+				kept.merge(_different(next, outputs), true)
 			else:
 				var other := {}
 				for row: Array in next:
@@ -390,6 +392,15 @@ class Select extends RefCounted:
 					if other.has(key) != (joins[i] == "INTERSECT"):
 						kept.erase(key)
 		return out if kept == null else _in_order(rt, kept.values(), outputs)
+
+	## První z řádků, které se podle porovnávání textů neliší. U UNION má pak přednost řádek pozdějšího dotazu.
+	static func _different(rows: Array, outputs: Array) -> Dictionary:
+		var out := {}
+		for row: Array in rows:
+			var key := Sorting.row_key(row, outputs)
+			if not out.has(key):
+				out[key] = row
+		return out
 
 	static func _in_order(rt: Runtime, rows: Array, outputs: Array) -> Array:
 		var by_all := outputs.map(func(output):

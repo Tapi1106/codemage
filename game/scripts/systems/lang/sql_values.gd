@@ -4,6 +4,9 @@ extends RefCounted
 
 const Numbers = preload("res://scripts/systems/lang/sql_numbers.gd")
 
+## Druhy hodnot ve výrazu: 1 číslo, 2 text, 4 data.
+const ANY := 7
+
 enum { AFF_NONE, AFF_BLOB, AFF_TEXT, AFF_NUMERIC, AFF_INTEGER, AFF_REAL }
 
 const MAX_TEXT := 10000

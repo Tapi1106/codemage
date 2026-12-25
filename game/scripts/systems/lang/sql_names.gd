@@ -199,7 +199,6 @@ func _read_first(names: Names, pairs: Array) -> Expr.Expr:
 		return parts[0]
 	var out := Expr.Coalesce.new()
 	out.args = parts
-	out.affinity = parts[0].affinity
 	out.sig = "joined(%s)" % ",".join(parts.map(func(part): return part.sig))
 	return out
 
@@ -212,7 +211,8 @@ func _read(names: Names, source: int, index: int) -> Expr.Column:
 	out.index = index
 	if index < visible.columns.size():
 		out.affinity = visible.columns[index].affinity
-		out.coll = visible.columns[index].coll if not visible.columns[index].coll.is_empty() else "BINARY"
+		if index != visible.rowid_column:
+			out.coll = visible.columns[index].coll if not visible.columns[index].coll.is_empty() else "BINARY"
 		# NEW, OLD a excluded se v SQLite porovnávají, jako by sloupec neměl typ.
 		if visible.qualified_only and visible.key == "excluded":
 			out.affinity = Values.AFF_NONE
@@ -221,7 +221,6 @@ func _read(names: Names, source: int, index: int) -> Expr.Column:
 			out.affinity = Values.AFF_NONE
 	else:
 		out.affinity = Values.AFF_INTEGER
-		out.coll = "BINARY"
 	out.sig = "c%d.%d.%d" % [names.level, source, index]
 	names.touched = maxi(names.touched, source)
 	names.hits += 1

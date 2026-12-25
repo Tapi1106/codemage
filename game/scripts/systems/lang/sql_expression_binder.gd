@@ -162,10 +162,7 @@ func _in(node: Dictionary, names: Names) -> Expr.Expr:
 		_attach(out, node.select, names)
 		if rt._failed or not _one_column(out.plan, node.select):
 			return out
-		var column := Expr.Expr.new()
-		column.affinity = out.plan.columns[0].affinity
-		column.coll = out.plan.columns[0].coll
-		out.rule = Expr.Rule.new(a, column)
+		out.rule = Expr.Rule.new(a, _shapes(out.plan)[0])
 		return out
 	var out := Expr.InList.new()
 	out.a = a
@@ -217,7 +214,7 @@ func _scalar(node: Dictionary, names: Names) -> Expr.Expr:
 	var out := Expr.Scalar.new()
 	_attach(out, node.select, names)
 	if not rt._failed and _one_column(out.plan, node.select):
-		out.affinity = out.plan.columns[0].affinity
+		out.affinity = _shapes(out.plan)[0].affinity
 	return out
 
 
@@ -245,13 +242,13 @@ func _row(node: Dictionary, width: int, names: Names) -> Expr.Row:
 		Errors.at(rt, node, "%d columns assigned %d values" % [width, out.query.plan.columns.size()], "Vnořený dotaz tu musí vrátit sloupců: %d, vrací jich %d." % [width, out.query.plan.columns.size()],
 			"The subquery must return %d columns here, it returns %d." % [width, out.query.plan.columns.size()])
 		return out
-	out.items = _shapes(out.query.plan.columns)
+	out.items = _shapes(out.query.plan)
 	return out
 
 
-## Sloupce dotazu jako výrazy bez hodnoty: určují jen typ a porovnávání textu.
-static func _shapes(columns: Array) -> Array:
-	return columns.map(func(column):
+## Sloupce dotazu jako výrazy bez hodnoty: určují jen typ a porovnávání textu, u spojených dotazů podle posledního.
+static func _shapes(plan: Plans.Select) -> Array:
+	return (plan.columns if plan.cores.is_empty() else plan.cores.back().columns).map(func(column):
 		var out := Expr.Expr.new()
 		out.affinity = column.affinity
 		out.coll = column.coll
@@ -295,12 +292,12 @@ func _row_in(node: Dictionary, names: Names) -> Expr.Expr:
 		out.query = _row(node, width, names).query
 		if not rt._failed:
 			var shape := Expr.Row.new()
-			shape.items = _shapes(out.query.plan.columns)
-			out.rules = [_row_rules(out.a, shape)]
+			shape.items = _shapes(out.query.plan)
+			out.rules = _row_rules(out.a, shape)
 	else:
 		for item in node.list:
 			out.items.append(_row(item, width, names))
-			out.rules.append(_row_rules(out.a, out.items.back()))
+		out.rules = _row_rules(out.a, out.items.back())  # typy určuje poslední řádek
 	return _signed_row(out, "rowin")
 
 

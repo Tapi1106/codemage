@@ -476,6 +476,7 @@ class Accumulator extends RefCounted:
 	var whole := 0
 	var real := 0.0
 	var correction := 0.0
+	var latest := false            ## ze stejných hodnot vrátí MIN a MAX poslední místo první
 	var inexact := false
 	var overflow := false
 	var best: Variant = null
@@ -514,7 +515,8 @@ class Accumulator extends RefCounted:
 				else:
 					_add(Values.to_real(value))
 			"MIN", "MAX":
-				if best != null and Values.compare(value, best, coll) != (-1 if kind == "MIN" else 1):
+				var order := 0 if best == null else Values.compare(value, best, coll) * (-1 if kind == "MIN" else 1)
+				if best != null and (order < 0 or (order == 0 and not latest)):
 					return false
 				best = value
 			"GROUP_CONCAT", "STRING_AGG":

@@ -152,6 +152,7 @@ static func _framed(rt: Runtime, spec: WindowSpec, frame: _Frame, args: Array, i
 		var inexact := frame.state != null and frame.state.inexact
 		frame.state = Functions.Accumulator.new(spec.kind, spec.coll)
 		frame.state.inexact = inexact
+		frame.state.latest = spec.from != "UNBOUNDED PRECEDING"
 		frame.start = start
 		frame.end = start
 	for at in range(frame.end, end):

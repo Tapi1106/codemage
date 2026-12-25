@@ -13,6 +13,7 @@ class Output extends RefCounted:
 	var key: String
 	var affinity := Values.AFF_NONE
 	var coll := ""
+	var kinds := Values.ANY        ## jaké hodnoty v něm mohou být, viz Values.ANY
 
 
 ## Jedno pravidlo řazení: sloupec výsledku (index), nebo výraz.

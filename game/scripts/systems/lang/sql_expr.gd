@@ -531,7 +531,7 @@ class RowIn extends Expr:
 		for i in rows.size():
 			if not rt.tick():
 				return null
-			var same: Variant = Row.compare(rt, "=", x, rows[i] if query != null else rows[i].values(rt), rules[i if query == null else 0])
+			var same: Variant = Row.compare(rt, "=", x, rows[i] if query != null else rows[i].values(rt), rules)
 			if same == null:
 				unknown = true
 			elif same == 1:

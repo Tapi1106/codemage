@@ -53,7 +53,7 @@ func _same_width(first: Plans.Core, next: Plans.Core, place: Dictionary) -> bool
 	return false
 
 
-## Jména a porovnávání spojených dotazů určuje první z nich.
+## Jména spojených dotazů určuje první z nich, porovnávání textů první, který ho má.
 static func _merge_columns(cores: Array) -> Array:
 	if cores.size() == 1:
 		return cores[0].columns
@@ -66,10 +66,49 @@ static func _merge_columns(cores: Array) -> Array:
 		for core: Plans.Core in cores:
 			if column.coll.is_empty():
 				column.coll = core.columns[i].coll
-			if core.columns[i].affinity != column.affinity:
-				column.affinity = Values.AFF_BLOB
 		out.append(column)
 	return out
+
+
+## Sloupce spojených dotazů, jak je vidí okolní dotaz za FROM. Typ určuje první dotaz, který nějaký má,
+## a platí, jen když mu neodporují hodnoty z dalších.
+static func _source_columns(cores: Array) -> Array:
+	if cores.size() == 1:
+		return cores[0].columns
+	var out: Array = []
+	for i in cores[0].columns.size():
+		var column := Sorting.Output.new()
+		column.name = cores[0].columns[i].name
+		column.key = cores[0].columns[i].key
+		column.coll = cores[0].columns[i].coll
+		var kinds := 0
+		for core: Plans.Core in cores:
+			if column.affinity == Values.AFF_NONE:
+				column.affinity = core.columns[i].affinity
+			else:
+				kinds |= core.columns[i].kinds
+		if (column.affinity == Values.AFF_TEXT and kinds & 1) or (column.affinity >= Values.AFF_NUMERIC and kinds & 2):
+			column.affinity = Values.AFF_BLOB
+		out.append(column)
+	return out
+
+
+static func _kinds(value: Expr.Expr) -> int:
+	if value is Expr.Wrap:
+		return _kinds(value.inner)
+	if value is Expr.Literal:
+		return 0 if value.value == null else 2 if value.value is String else 1
+	if value is Expr.Case:
+		var all: Array = value.results + ([value.otherwise] if value.otherwise != null else [])
+		return all.reduce(func(sum, item): return sum | _kinds(item), 0)
+	if value is Expr.Concat:
+		return 6
+	if value.affinity == Values.AFF_TEXT:
+		return 6
+	if value.affinity >= Values.AFF_NUMERIC:
+		return 5
+	var open := value is Expr.Column or value is Expr.Query or value is Expr.Call or value is Expr.Coalesce or value is Expr.Aggregate
+	return Values.ANY if open else 1
 
 
 func _finish_core(core: Plans.Core, names: Names) -> void:
@@ -81,6 +120,22 @@ func _finish_core(core: Plans.Core, names: Names) -> void:
 	for i in core.aggregates.size():
 		if core.aggregates[i].kind in ["MIN", "MAX"]:
 			core.bare_from = i
+	if core.bare_from >= 0:
+		_keep_keys(core)
+
+
+## Sloupce mimo agregaci bere MIN a MAX z vybraného řádku, výraz za GROUP BY ale zůstává z prvního řádku skupiny.
+static func _keep_keys(core: Plans.Core) -> void:
+	for i in core.outputs.size():
+		for at in core.group.size():
+			var term: Expr.Expr = core.group[at]
+			if term.sig == core.outputs[i].sig and not (term is Expr.Column or (term is Expr.Wrap and term.inner is Expr.Column)):
+				var kept := Expr.Aggregate.new()
+				kept.scope = core.scope
+				kept.index = core.aggregates.size() + at
+				kept.sig = term.sig
+				core.outputs[i] = kept
+				break
 
 
 func _core(node: Dictionary, parent: Names, with: Array) -> Array:
@@ -132,6 +187,7 @@ func _output(name: String, value: Expr.Expr) -> Sorting.Output:
 	out.key = Values.lower_ascii(name)
 	out.affinity = value.affinity
 	out.coll = value.coll
+	out.kinds = _kinds(value)
 	return out
 
 
@@ -213,6 +269,7 @@ func _source(core: Plans.Core, names: Names, node: Dictionary, parent: Names, wi
 			visible.table_key = target.key
 			visible.columns = target.columns
 			visible.has_rowid = true
+			visible.rowid_column = target.rowid_column
 		elif not rt._failed and db.views.has(key):
 			var view: Dictionary = db.views[key]
 			if key in _views:
@@ -248,8 +305,13 @@ func _query_source(source: Plans.Source, visible: Visible, node: Dictionary, par
 	_lowest = FAR
 	_attach_source(source, select(node, parent, with), parent)
 	_lowest = mini(outer, source.query.plan.lowest)
-	if not rt._failed:
-		visible.columns = _rename(source.query.plan.columns, renamed, node)
+	if rt._failed:
+		return
+	var plan: Plans.Select = source.query.plan
+	var columns := _source_columns(plan.recursive.first if plan.recursive != null else plan.cores)
+	if plan.cores.size() > 1:
+		plan.real_columns = range(columns.size()).filter(func(i): return columns[i].affinity == Values.AFF_REAL)
+	visible.columns = _rename(columns, renamed, node)
 
 
 func _attach_source(source: Plans.Source, plan: Plans.Select, parent: Names) -> void:
@@ -331,7 +393,7 @@ func _recursive(item: Dictionary, node: Dictionary, first_step: int, with: Array
 		var arm: Dictionary = node.arms[i]
 		if i == first_step:
 			out.columns = _merge_columns(out.first)
-			item.columns = _rename(out.columns, item.node.columns, node)
+			item.columns = _rename(_source_columns(out.first), item.node.columns, node)
 			item.recursive = out
 		item.uses = 0
 		var pair := _core(arm, item.parent, with)
@@ -415,6 +477,10 @@ func _join_condition(core: Plans.Core, names: Names, node: Dictionary, at: int, 
 		var same := Expr.Compare.new()
 		same.op = "="
 		same.a = _read_first(names, left)
+		if left.size() > 1:
+			var first := _read(names, left[0][0], left[0][1])
+			same.a.affinity = first.affinity
+			same.a.coll = first.coll
 		same.b = _read(names, at, right.find(key))
 		same.rule = Expr.Rule.new(same.a, same.b)
 		if source.right:
