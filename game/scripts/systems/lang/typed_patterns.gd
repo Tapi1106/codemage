@@ -722,7 +722,8 @@ func switch_statement(a: Dictionary) -> Stmt:
 		n.arms.append([p[0], guard, body, arm.has("default")])
 		n.h = maxi(n.h, body.h + 1)
 		if n.arrows:
-			jump.state = join(jump.state, u)
+			if dead == 0:
+				jump.state = join(jump.state, u)
 			fall = null
 		elif not java and u != null:
 			_statement_failed = false

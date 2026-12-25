@@ -74,6 +74,7 @@ var named := {}                 ## using Jmeno = Typ;
 var imported: Array = []        ## třídy z using static
 var trash: Array = []           ## objekty s kruhovými odkazy, které se po použití programu rozpojí
 var u: Variant = {}             ## nepřiřazené proměnné; false = možná přiřazená, null = sem se program nedostane
+var dead := 0                  ## překládá se kód, kam se program nedostane; skok z něj nikam nevede
 var split: Variant = null       ## [stav, když poslední výraz platí, stav, když neplatí]
 var yes: Variant = null         ## totéž po test()
 var no: Variant = null

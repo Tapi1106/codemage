@@ -28,7 +28,7 @@ func test_compiler_examples() -> void:
 func test_compile_errors() -> void:
 	var r := Runtime.new()
 	for body in ["int x = 2.5;", "int x; return x;", "if (n) return 2;", "if (n = 1) return 2;",
-			"if(n==0) return 1;", "return 3; n++;", "return f();", "return f(true);",
+			"if(n==0) return 1;", "return f();", "return f(true);",
 			"return n.missing();", "int x = 2\nreturn x;", "if(n > 0 {return 1;}", "const int x=4; x++;",
 			"return " + "(".repeat(500) + "0" + ")".repeat(500) + ";", "return " + "9".repeat(200) + ";"]:
 		var compiled := r.compile("int f(int n) {\n" + body + "\n}")
@@ -38,6 +38,14 @@ func test_compile_errors() -> void:
 			assert_gt(diag.col,0)
 			assert_gt(diag.line,0)
 			assert_ne(diag.hint,"")
+	# kód za return C# jen ohlásí, Java ho odmítne
+	for body in ["return 3; n++;", "return 3; n++; n--; return 4;", "while (true) { } n++;", "return 3; int x; if (n > 0) { x = 1; }", "return 3; while (n > 0) { n--; }", "switch (n) { case 1: return 5; break; default: return 3; break; }", "while (true) { return 3; break; }"]:
+		var late := r.compile("int f(int n) {\n" + body + "\n}")
+		assert_true(late.ok, body + str(late.diagnostics))
+		assert_gt(late.diagnostics.size(), 0, body)
+	assert_true(r.compile("int f(int n) { while (n > 0) { n--; continue; n++; } return n; n = 7; }").ok)
+	assert_eq(r.run("f", [3]).value, 0)
+	assert_false(r.compile("int f(int n) { while (true) { if (n > 1) break; return 3; break; } }").ok, "sem se program dostane a return chybí")
 	var typo := r.compile("int f(int count) {\nreturn coutn;\n}",{},"en")
 	assert_false(typo.ok)
 	assert_eq(typo.diagnostics[0].line,2)

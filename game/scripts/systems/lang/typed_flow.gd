@@ -38,6 +38,7 @@ func body_of(list: Array, own := true) -> Stmt:
 func _fill_block(b: Stmt, list: Array, own: bool) -> void:
 	var saved := _statement_failed
 	var count := errors.size()
+	var warned := false
 	if own:
 		push()
 	if not java:
@@ -56,8 +57,13 @@ func _fill_block(b: Stmt, list: Array, own: bool) -> void:
 			s = s.body
 			if s.is_empty():
 				continue
-		if u == null and s.k not in ["func", "class_s"]:
-			_unreachable(s)
+		var lost: bool = u == null and s.k not in ["func", "class_s"]
+		if lost:
+			if java or not warned:
+				_unreachable(s)
+			warned = true
+			u = {}
+			dead += 1
 			if s.k == "empty":
 				u = null
 		var n: Stmt = _using(s, list.slice(i + 1)) if s.k == "using" else statement(s)
@@ -65,6 +71,10 @@ func _fill_block(b: Stmt, list: Array, own: bool) -> void:
 			n.l = s.l
 			b.list.append(n)
 			b.h = maxi(b.h, n.h + 1)
+		if lost:
+			dead -= 1
+		if lost and not java:
+			u = null   # C# jen varuje a dál se tam program nedostane, takže nechybí ani return
 		if s.k == "using" and s.has("rest"):
 			break
 	if own:
@@ -77,7 +87,6 @@ func _unreachable(s: Dictionary) -> void:
 		err(s, "Sem se program nikdy nedostane.", "The program can never get here.", "Smaž tenhle příkaz, nebo ho přesuň výš.", "Remove this statement or move it up.", "unreachable")
 	else:
 		warn(s, "Sem se program nikdy nedostane.", "The program can never get here.", "Smaž tenhle příkaz, nebo ho přesuň výš.", "Remove this statement or move it up.")
-	u = {}
 
 
 func has_yield(s: Variant) -> bool:
@@ -526,7 +535,8 @@ func _jump(s: Dictionary) -> Stmt:
 			err(s, "%s patří jen do cyklu%s." % [s.k, " nebo switch" if s.k == "break" else ""], "%s belongs only inside a loop%s." % [s.k, " or a switch" if s.k == "break" else ""], "Z metody se vrátíš přes return.", "Use return to leave a method.")
 	else:
 		var key := "state" if s.k == "break" else "next"
-		found[key] = join(found[key], u)
+		if dead == 0:
+			found[key] = join(found[key], u)
 	u = null
 	var n := Jump.new()
 	n.kind = BREAK if s.k == "break" else CONTINUE
@@ -559,7 +569,8 @@ func _goto(s: Dictionary) -> Stmt:
 		if marks.is_empty():
 			err(s, "Návěstí %s tu není." % s.to, "There is no label %s here." % s.to, "Napiš na cílový řádek %s: a příkaz." % s.to, "Write %s: and a statement on the target line." % s.to)
 		else:
-			marks[-1].state = join(marks[-1].state, u)
+			if dead == 0:
+				marks[-1].state = join(marks[-1].state, u)
 		u = null
 		return n
 	if s.has("e"):
@@ -669,7 +680,8 @@ func _yield_value(s: Dictionary) -> Stmt:
 	split = null
 	n.h = n.a.h + 2
 	entry.nodes.append([n, s.e])
-	entry.state = join(entry.state, u)
+	if dead == 0:
+		entry.state = join(entry.state, u)
 	u = null
 	return n
 
