@@ -204,7 +204,9 @@ func _ready() -> void:
 	Audio.play_music(_scene_music())
 
 	for sp in world.spawns:
-		spawn_enemy(sp.kind, away_from_entry(sp.pos), sp.get("variant", ""))
+		var spot := monster_spot(sp.pos) if sp.kind != "dummy" else sp.pos as Vector3
+		if spot != Vector3.INF:
+			spawn_enemy(sp.kind, spot, sp.get("variant", ""))
 	if not village_before_trial:
 		_place_field_quests()
 	_place_entrance_landmark()
@@ -1295,6 +1297,11 @@ func away_from_entry(pos: Vector3) -> Vector3:
 	return pos
 
 
+## Místo pro monstrum z mapy: dál od příchodu a mimo město (D-272). INF = celé okolí je město, nepostaví se.
+func monster_spot(pos: Vector3) -> Vector3:
+	return world.outside_town(away_from_entry(pos))
+
+
 func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:
 	var e := Enemy.new()
 	e.kind = kind
@@ -1453,7 +1460,9 @@ func _place_wild_places() -> void:
 				for k in int(entry.get("count", 3)):
 					var pick: Dictionary = kinds[rnd.randi() % kinds.size()]
 					var offset := Vector3(rnd.randf_range(-2.5, 2.5), 0, rnd.randf_range(-2.5, 2.5))
-					spawn_enemy(pick.kind, away_from_entry(at + offset), pick.get("variant", ""))
+					var spot := monster_spot(at + offset)
+					if spot != Vector3.INF:
+						spawn_enemy(pick.kind, spot, pick.get("variant", ""))
 			"treasure":
 				spawn_chest(str(entry.get("chest", "wood")), at)
 			"npc":

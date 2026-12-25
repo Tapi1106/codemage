@@ -1683,3 +1683,9 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 ## D-271 – Pevné truhly
 
 - Truhla má kolizi jako bedna. Zapne se, až když v ní hráč nestojí, aby ho neuvěznila po načtení staré pozice nebo po porážce bosse. Kontrola map: žádná truhla neuzavírá průchod.
+
+## D-272 – Města a vesnice bez monster
+
+- Zástavba je okolí obytných domů do 9 m a dlažba do 22 m od nich (`GridWorld.is_settled`). Monstrum z mapy, které by tam stálo, se při načtení postaví na nejbližší volné místo venku. Mapy se kvůli tomu nemění.
+- Monstrum do zástavby nevejde ani při pronásledování, a když je hráč uvnitř, nechá ho být. Odhozené dovnitř jde zpátky ven.
+- Výjimka jsou souboje, které hráč nebo úkol vyvolá přímo ve městě (prokletá truhla, poplašný zvon). Jinak by nešly dohrát.

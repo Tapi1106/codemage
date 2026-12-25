@@ -441,6 +441,46 @@ func ground_char(x: int, z: int, depth := 0) -> String:
 var field_blockers: Dictionary = {}
 
 
+## Města a vesnice (D-272): okolí obytných domů a dlážděné náměstí mezi nimi. Monstra tam nežijí ani nevejdou.
+const DWELLINGS := {"H": true, "J": true, "V": true, "F": true, "h": true, "\uE197": true, "\uE198": true, "\uE19B": true, "\uE19C": true,
+	"\uE1A1": true, "\uE1A2": true, "\uE1A3": true, "\uE1A4": true}
+const SETTLED_BLOCK := 3
+const SETTLED_RADIUS := 9
+const PAVED_RADIUS := 22
+var _settled: Dictionary = {}
+
+
+func is_settled(x: float, z: float) -> bool:
+	var block := Vector2i(floori(x / SETTLED_BLOCK), floori(z / SETTLED_BLOCK))
+	if not _settled.has(block):
+		if _settled.size() > 20000:
+			_settled.clear()
+		var middle := block * SETTLED_BLOCK + Vector2i(1, 1)
+		_settled[block] = _dwelling_near(middle, SETTLED_RADIUS, 1) \
+			or (cell_char(middle.x, middle.y) in ["c", "s"] and _dwelling_near(middle, PAVED_RADIUS, 2))
+	return _settled[block]
+
+
+func _dwelling_near(middle: Vector2i, radius: int, step: int) -> bool:
+	for dz in range(-radius, radius + 1, step):
+		for dx in range(-radius, radius + 1, step):
+			if DWELLINGS.has(cell_char(middle.x + dx, middle.y + dz)):
+				return true
+	return false
+
+
+## Nejbližší volné místo mimo město; když žádné blízko není, vrátí INF.
+func outside_town(pos: Vector3) -> Vector3:
+	if not is_settled(pos.x, pos.z):
+		return pos
+	for radius in range(2, 80, 2):
+		for i in 24:
+			var at := Vector2(pos.x, pos.z) + Vector2.from_angle(TAU * i / 24.0) * radius
+			if is_walkable(Vector2i(floori(at.x), floori(at.y))) and not is_settled(at.x, at.y):
+				return Vector3(floorf(at.x) + 0.5, pos.y, floorf(at.y) + 0.5)
+	return Vector3.INF
+
+
 func is_walkable(cell: Vector2i) -> bool:
 	var ch := cell_char(cell.x, cell.y)
 	return ch != " " and not _blocks.has(ch) and not field_blockers.has(cell)

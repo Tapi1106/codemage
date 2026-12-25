@@ -1,8 +1,8 @@
 # CurrentState
 
-## Monstra a divočina (D-270, D-271)
+## Monstra a divočina (D-270 až D-272)
 
-Ve hře je 30 druhů monster a 162 jejich podob. 22 druhů je nových, brouk, vlk, golem, kostlivec a skřet jsou překreslení a nepodobají se bossům. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), v městech, osadách a u domů je klid. Truhly jsou pevné předměty.
+Ve hře je 30 druhů monster a 162 jejich podob. 22 druhů je nových, brouk, vlk, golem, kostlivec a skřet jsou překreslení a nepodobají se bossům. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), ve městech a vesnicích monstra nejsou a ani tam nevejdou. Truhly jsou pevné předměty.
 
 ## Slabší notebooky, uložené hry a nové rozhraní (D-263 až D-267)
 

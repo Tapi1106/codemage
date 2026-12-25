@@ -277,6 +277,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		if stun_time <= 0.0:
 			frozen = false
+		_keep_out_of_town()
 		move_and_slide()
 		return
 	if fear_time > 0.0 and target:
@@ -285,6 +286,7 @@ func _physics_process(delta: float) -> void:
 		away.y = 0
 		velocity = away.normalized() * config.speed * 1.3
 		_play("move")
+		_keep_out_of_town()
 		move_and_slide()
 		return
 	var to_target := Vector3.ZERO
@@ -293,6 +295,8 @@ func _physics_process(delta: float) -> void:
 		to_target = target.global_position - global_position
 		to_target.y = 0
 		dist = to_target.length()
+		if _barred_from_town() and target.world.is_settled(target.global_position.x, target.global_position.z):
+			dist = INF      # hráč je ve městě v bezpečí
 		if dist > maxf(float(config.range) * 1.5, 1.5) and dist < float(config.sight) * 1.5 \
 				and get_tree().has_group("steam_clouds") and _steam_obscures(target.global_position):
 			dist = INF
@@ -333,7 +337,34 @@ func _physics_process(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
 	if target is Player and target.world != null:
 		velocity.y = target.world.buoyancy(global_position, velocity.y)   # v řece plave jako hráč (D-255)
+	_keep_out_of_town()
 	move_and_slide()
+
+
+## Do města ani vesnice monstrum nevejde (D-272). Výjimkou jsou souboje, které úkol vyvolá přímo ve městě.
+var _town_native := -1
+
+func _barred_from_town() -> bool:
+	if not target is Player or target.world == null:
+		return false
+	if _town_native < 0:
+		_town_native = 1 if target.world.is_settled(_home.x, _home.z) else 0
+	return _town_native == 0
+
+
+func _keep_out_of_town() -> void:
+	if Vector2(velocity.x, velocity.z).length_squared() < 0.01 or not _barred_from_town():
+		return
+	var world: GridWorld = target.world
+	if world.is_settled(global_position.x, global_position.z):      # odhodilo ho to dovnitř → jde ven
+		var out := (_home - global_position) * Vector3(1, 0, 1)
+		velocity = out.normalized() * float(config.speed) + Vector3(0, velocity.y, 0)
+		return
+	var step := Vector3(velocity.x, 0, velocity.z).normalized() * 0.7
+	if world.is_settled(global_position.x + step.x, global_position.z + step.z):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_lunge_time = 0.0
 
 
 ## Nápřah: animace útoku začne, sprite zčervená a na zemi se ukáže varování směrem k hráči.
