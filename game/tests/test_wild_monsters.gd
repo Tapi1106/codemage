@@ -77,7 +77,7 @@ func test_wilderness_is_populated_over_the_whole_map() -> void:
 	assert_gt(packs.size(), 2000)
 	assert_lt(float(lonely) / land.size(), 0.01, "z divočiny je do 60 m vždy nějaká smečka")
 	for kind: String in NEW_KINDS:
-		assert_gt(int(kinds.get(kind, 0)), 20, kind + " se v krajině opravdu vyskytuje")
+		assert_gt(int(kinds.get(kind, 0)), 12, kind + " se v krajině opravdu vyskytuje")
 
 
 func test_packs_are_stable_and_weak_near_the_village() -> void:
@@ -165,3 +165,66 @@ func test_ranged_monster_shoots_and_side_view_faces_the_player() -> void:
 		assert_eq(shots[0].team, "enemy")
 		assert_lt(shots[0].direction.x, -0.9)
 		shots[0].free()
+
+
+## D-274: každá oblast má vlastní monstrum, žije jen v ní a s příběhem je silnější.
+func test_every_region_has_its_own_stronger_native() -> void:
+	var known := {}
+	var last := 0.0
+	for sector: Dictionary in WorldTerrain.sectors():
+		assert_true(WildSpawner.NATIVES.has(sector.name), str(sector.name))
+		var kind: String = WildSpawner.NATIVES[sector.name][0]
+		assert_false(known.has(kind), kind + ": patří jen jedné oblasti")
+		known[kind] = sector.name
+		for biome: String in WildSpawner.BIOMES:
+			assert_false(WildSpawner.BIOMES[biome].any(func(e: Array) -> bool: return e[0] == kind), kind)
+		var config: Dictionary = Enemy.KINDS[kind]
+		var power := sqrt(float(config.hp) * float(config.damage))
+		assert_gt(power, last * 0.93, "%s: příběhem síla roste" % kind)
+		last = maxf(last, power)
+		assert_ne(str(config.name_en), "", kind)
+		var frames := Enemy._load_frames(config.sprite)
+		for animation in ["idle_down", "move_down", "attack_down", "death_down"]:
+			assert_eq(frames.get_frame_count(animation), 8, "%s: %s" % [kind, animation])
+		assert_eq(int(frames.get_frame_texture("idle_down", 0).get_width()), int(config.size), kind + ": velikost rámečku")
+		assert_almost_eq(4.0 / frames.get_animation_speed("attack_down"), float(config.windup), 0.01, kind + ": rána padne na snímek úderu")
+	var met := {}
+	for z in range(0, WorldTerrain.size.y / WildSpawner.CELL):
+		for x in range(0, WorldTerrain.size.x / WildSpawner.CELL):
+			for member: Dictionary in WildSpawner.pack_of(Vector2i(x, z)):
+				if known.has(member.kind):
+					met[member.kind] = int(met.get(member.kind, 0)) + 1
+					var pack_cell: Vector2 = Vector2(x + 0.5, z + 0.5) * WildSpawner.CELL
+					if member.id[1] == 0:
+						assert_eq(str(WorldTerrain.sectors()[WorldTerrain.sector_index_at(floori(member.pos.x), floori(member.pos.y))].name), str(known[member.kind]), "%s %s" % [member.kind, pack_cell])
+	gut.p("domácí monstra: %s" % met)
+	for kind: String in known:
+		assert_gt(int(met.get(kind, 0)), 15, kind + " svou oblast opravdu obývá")
+
+
+func test_common_monsters_grow_with_the_story_and_volley_spreads() -> void:
+	var weak := Enemy.new()
+	var strong := Enemy.new()
+	strong.grade = 12
+	for e: Enemy in [weak, strong]:
+		e.kind = "wolf"
+		add_child_autofree(e)
+		e.set_physics_process(false)
+	assert_eq(weak.max_hp, int(Enemy.KINDS.wolf.hp))
+	assert_gt(strong.max_hp, weak.max_hp * 3 / 2)
+	assert_gt(int(strong.config.damage), int(weak.config.damage))
+	var player := Player.new()
+	add_child_autofree(player)
+	player.set_physics_process(false)
+	var wyrm := Enemy.new()
+	wyrm.kind = "triwyrm"
+	add_child_autofree(wyrm)
+	wyrm.set_physics_process(false)
+	wyrm.global_position = Vector3(5, 0, 0)
+	wyrm.target = player
+	wyrm._begin_attack(Vector3(-5, 0, 0))
+	wyrm._strike()
+	var shots := get_children().filter(func(n: Node) -> bool: return n is Projectile and not n.is_queued_for_deletion())
+	assert_eq(shots.size(), 3)
+	for shot: Node in shots:
+		shot.free()

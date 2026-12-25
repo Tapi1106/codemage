@@ -89,7 +89,7 @@ func test_every_language_has_its_own_field_story() -> void:
 			told[original[key]] = "C++"
 	for language in _languages():
 		GameState.new_game(language)
-		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field")
+		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field" and not q.get("town", false))   # úkoly měst jsou společné
 		assert_gt(field.size(), 17 * 12 - 1, language)
 		var sites := {}
 		var contacts := {}
@@ -119,7 +119,7 @@ func test_guild_chapters_follow_each_other() -> void:
 	for language in _languages():
 		GameState.new_game(language)
 		Loc.language = "cs"
-		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field")
+		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field" and not q.get("town", false))   # úkoly měst jsou společné
 		var last: Dictionary = field.filter(func(q): return q.rewards.has("relic"))[0]
 		var chapters: Array[String] = []   # od závěru k začátku
 		var id: String = last.id

@@ -38,6 +38,13 @@ const BIOMES := {
 const MOOD := {"swamp": "swamp", "abyss": "dark", "tower": "dark", "court": "dark", "core": "dark", "council_hall": "dark",
 	"memory_forge": "fire", "tool_workshop": "fire"}
 
+## Domácí monstrum každé oblasti (D-274): [druh, největší smečka]. Jinde ho nepotkáš a s příběhem jsou silnější.
+const NATIVES := {"village": ["mole", 3], "forest": ["stag", 3], "mountains": ["ram", 3], "city": ["rat_king", 3], "swamp": ["croc", 2],
+	"abyss": ["angler", 3], "citadel": ["dark_rider", 2], "tower": ["tome", 3], "core": ["prism", 2], "compiler_gate": ["gear_strider", 2],
+	"headers_city": ["gryphon", 2], "warehouses": ["crate_golem", 2], "memory_forge": ["forge_brute", 2], "court": ["headsman", 2],
+	"tool_workshop": ["saw_hound", 3], "academy": ["jar_brain", 2], "council_hall": ["triwyrm", 1]}
+const NATIVE_CHANCE := 0.42
+
 static var _killed: Dictionary = {}       ## {[políčko, člen]: čas návratu v ms}
 
 var game: Node
@@ -135,6 +142,9 @@ static func pack_of(cell: Vector2i) -> Array:
 	var top := strength(index)
 	var pool: Array = BIOMES[biome].filter(func(entry: Array) -> bool: return int(entry[1]) <= top)
 	var pick: Array = pool[rnd.randi() % pool.size()]
+	var native := rnd.randf() < NATIVE_CHANCE
+	if native:
+		pick = [NATIVES[sector.name][0], 0, NATIVES[sector.name][1]]
 	var pack: Array = []
 	for i in rnd.randi_range(1 if int(pick[2]) < 3 else 2, int(pick[2])):
 		for attempt in 5:
@@ -143,7 +153,7 @@ static func pack_of(cell: Vector2i) -> Array:
 				at += Vector2.from_angle(rnd.randf() * TAU) * rnd.randf_range(1.6, 4.0)
 			if not is_free(floori(at.x), floori(at.y)):
 				continue
-			pack.append({"kind": pick[0], "variant": _variant(str(pick[0]), index, rnd), "pos": at, "id": [cell, i]})
+			pack.append({"kind": pick[0], "variant": "" if native else _variant(str(pick[0]), index, rnd), "grade": 0 if native else index, "pos": at, "id": [cell, i]})
 			break
 	return pack
 
@@ -239,6 +249,7 @@ func _spawn(member: Dictionary) -> void:
 	var e := Enemy.new()
 	e.kind = member.kind
 	e.variant = member.variant
+	e.grade = member.grade
 	e.name = "wild_%d_%d_%d" % [member.id[0].x, member.id[0].y, member.id[1]]
 	e.target = game.player           # ví o hráči hned, takže v dálce rovnou odpočívá
 	var at: Vector3 = Vector3(member.pos.x, 0.0, member.pos.y) - game.sector_origin

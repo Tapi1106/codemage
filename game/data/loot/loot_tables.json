@@ -17,7 +17,10 @@
     "skeleton": "veteran", "slime_blue": "veteran", "bandit": "elite", "golem": "elite",
     "treant": "veteran", "scorpion": "veteran", "wisp": "veteran", "ghost": "veteran", "harpy": "veteran", "imp": "veteran",
     "salamander": "veteran", "mantis": "veteran", "gargoyle": "elite", "yeti": "elite", "ogre": "elite", "mimic": "elite",
-    "armor": "elite", "bear": "elite", "eyeball": "elite"
+    "armor": "elite", "bear": "elite", "eyeball": "elite",
+    "stag": "veteran", "ram": "veteran", "rat_king": "veteran", "croc": "veteran", "angler": "veteran", "dark_rider": "elite",
+    "tome": "elite", "prism": "elite", "gear_strider": "elite", "gryphon": "elite", "crate_golem": "elite", "forge_brute": "elite",
+    "headsman": "elite", "saw_hound": "elite", "jar_brain": "elite", "triwyrm": "elite"
   },
   "slots": {"armor": 20, "helmet": 15, "boots": 15, "gloves": 15, "wand": 15, "ring": 12, "amulet": 8},
   "pity": {"rare_after": 10, "legendary_after": 40},

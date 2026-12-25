@@ -5,17 +5,18 @@ from __future__ import annotations
 import json
 
 import beasts
+import natives
 from common import out, sheet
 from sculpt import Rig, dissolve, flash, tint_hurt
 
 ANIM_SPEC = {"idle": (5.0, True), "move": (9.0, True), "attack": (12.0, False), "hit": (10.0, False), "death": (10.0, False)}
 
 
-def _write(name: str, rows, size: int) -> str:
+def _write(name: str, rows, size: int, rates: dict = {}) -> str:
     meta = {"frame_size": [size, size], "directions": ["down"], "animations": {}}
     for i, anim in enumerate(ANIM_SPEC):
         fps, loop = ANIM_SPEC[anim]
-        meta["animations"][anim] = {"row": i, "frames": len(rows[i]), "fps": fps, "loop": loop}
+        meta["animations"][anim] = {"row": i, "frames": len(rows[i]), "fps": rates.get(anim, fps), "loop": loop}
     sheet(rows).save(out(f"sprites/enemies/{name}.png"))
     out(f"sprites/enemies/{name}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
     return f"sprites/enemies/{name}.png"
@@ -76,6 +77,8 @@ def build_all() -> list[str]:
     ]
     for name, look in beasts.BEASTS.items():
         files.append(_write(name, beasts.rows(*look), look[1]))
+    for name in natives.NATIVES:      # D-274: domácí monstra oblastí
+        files.append(_write(name, *natives.build(name)))
     return files
 
 

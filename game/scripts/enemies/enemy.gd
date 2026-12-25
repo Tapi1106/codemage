@@ -75,13 +75,53 @@ const KINDS := {
 		"cooldown": 1.1, "size": 64, "name": "Kudlanka", "name_en": "Mantis", "xp": 17, "side_view": true, "windup": 0.34, "lunge": 6.0, "slash": "#9bd45c", "body": 0.7},
 	"eyeball": {"sprite": "eyeball", "hp": 40, "speed": 1.6, "weakness": 3, "resist": 8, "damage": 11, "range": 6.0, "sight": 9.0,
 		"cooldown": 2.0, "size": 64, "name": "Zírač", "name_en": "Gazer", "xp": 26, "side_view": true, "windup": 0.6, "lunge": 0.0, "slash": "#e590e6", "body": 0.8, "ranged": 8},
+	# D-274: domácí monstra, každé žije jen ve své oblasti (WildSpawner.NATIVES); kresba i windup v tools/art/natives.py
+	"mole": {"sprite": "mole", "hp": 30, "speed": 2.0, "weakness": 2, "resist": 4, "damage": 8, "range": 1.0, "sight": 6.5,
+		"cooldown": 1.4, "size": 64, "name": "Krtek kopáč", "name_en": "Digger mole", "xp": 13, "side_view": true, "windup": 0.5, "lunge": 5.0, "slash": "#d99a6c", "body": 0.6},
+	"stag": {"sprite": "stag", "hp": 46, "speed": 2.9, "weakness": 1, "resist": 4, "damage": 11, "range": 1.4, "sight": 8.0,
+		"cooldown": 1.6, "size": 80, "name": "Mechový jelen", "name_en": "Moss stag", "xp": 18, "side_view": true, "windup": 0.55, "lunge": 8.0, "slash": "#9bd45c", "body": 0.75},
+	"ram": {"sprite": "ram", "hp": 56, "speed": 2.4, "weakness": 1, "resist": 2, "damage": 12, "range": 2.4, "sight": 8.0,
+		"cooldown": 2.1, "size": 80, "name": "Krystalový beran", "name_en": "Crystal ram", "xp": 22, "side_view": true, "windup": 0.7, "lunge": 12.0, "slash": "#6fd0f0", "body": 0.6},
+	"rat_king": {"sprite": "rat_king", "hp": 50, "speed": 3.1, "weakness": 3, "resist": 5, "damage": 13, "range": 1.1, "sight": 8.0,
+		"cooldown": 1.1, "size": 72, "name": "Krysí zloděj", "name_en": "Rat thief", "xp": 24, "side_view": true, "windup": 0.4, "lunge": 7.0, "slash": "#ffffff", "body": 0.75},
+	"croc": {"sprite": "croc", "hp": 74, "speed": 1.7, "weakness": 2, "resist": 5, "damage": 16, "range": 1.6, "sight": 7.0,
+		"cooldown": 1.8, "size": 80, "name": "Bahnivec", "name_en": "Mire croc", "xp": 28, "side_view": true, "windup": 0.6, "lunge": 8.0, "slash": "#9bd45c", "body": 0.45},
+	"angler": {"sprite": "angler", "hp": 76, "speed": 2.0, "weakness": 3, "resist": 2, "damage": 15, "range": 6.0, "sight": 9.0,
+		"cooldown": 2.0, "size": 80, "name": "Hlubinný ďas", "name_en": "Abyss angler", "xp": 31, "side_view": true, "windup": 0.6, "lunge": 0.0, "slash": "#6fd0f0", "body": 0.75, "ranged": 2},
+	"dark_rider": {"sprite": "dark_rider", "hp": 92, "speed": 3.4, "weakness": 7, "resist": 8, "damage": 18, "range": 2.4, "sight": 9.0,
+		"cooldown": 2.0, "size": 96, "name": "Černý jezdec", "name_en": "Dark rider", "xp": 36, "side_view": true, "windup": 0.65, "lunge": 12.0, "slash": "#f06e3c", "body": 0.8},
+	"tome": {"sprite": "tome", "hp": 86, "speed": 2.4, "weakness": 1, "resist": 0, "damage": 17, "range": 6.0, "sight": 9.0,
+		"cooldown": 1.7, "size": 80, "name": "Kousavá kniha", "name_en": "Biting tome", "xp": 38, "side_view": true, "windup": 0.5, "lunge": 0.0, "slash": "#e590e6", "body": 0.7, "ranged": 0},
+	"prism": {"sprite": "prism", "hp": 104, "speed": 1.6, "weakness": 4, "resist": 0, "damage": 16, "range": 6.0, "sight": 9.0,
+		"cooldown": 2.2, "size": 80, "name": "Hlídač jádra", "name_en": "Core warden", "xp": 42, "side_view": true, "windup": 0.7, "lunge": 0.0, "slash": "#8fe0c8", "body": 0.8, "ranged": 0, "volley": 3},
+	"gear_strider": {"sprite": "gear_strider", "hp": 116, "speed": 1.7, "weakness": 3, "resist": 1, "damage": 21, "range": 1.7, "sight": 8.0,
+		"cooldown": 1.9, "size": 88, "name": "Kráčející stroj", "name_en": "Gear strider", "xp": 46, "side_view": true, "windup": 0.7, "lunge": 5.0, "slash": "#f7a33b", "body": 0.75},
+	"gryphon": {"sprite": "gryphon", "hp": 108, "speed": 3.3, "weakness": 3, "resist": 6, "damage": 20, "range": 1.5, "sight": 9.5,
+		"cooldown": 1.6, "size": 96, "name": "Střešní gryf", "name_en": "Roof gryphon", "xp": 50, "side_view": true, "windup": 0.5, "lunge": 10.0, "slash": "#e8b23a", "body": 0.7},
+	"crate_golem": {"sprite": "crate_golem", "hp": 134, "speed": 1.5, "weakness": 1, "resist": 4, "damage": 21, "range": 5.5, "sight": 8.0,
+		"cooldown": 2.2, "size": 88, "name": "Bednový obr", "name_en": "Crate golem", "xp": 54, "side_view": true, "windup": 0.75, "lunge": 0.0, "slash": "#d99a6c", "body": 0.85, "ranged": 4},
+	"forge_brute": {"sprite": "forge_brute", "hp": 146, "speed": 1.8, "weakness": 2, "resist": 1, "damage": 25, "range": 1.8, "sight": 8.0,
+		"cooldown": 2.0, "size": 96, "name": "Výheň", "name_en": "Forge brute", "xp": 58, "side_view": true, "windup": 0.75, "lunge": 6.0, "slash": "#f7a33b", "body": 0.8},
+	"headsman": {"sprite": "headsman", "hp": 142, "speed": 2.0, "weakness": 7, "resist": 8, "damage": 27, "range": 1.9, "sight": 8.5,
+		"cooldown": 2.0, "size": 96, "name": "Kat bez tváře", "name_en": "Faceless headsman", "xp": 62, "side_view": true, "windup": 0.8, "lunge": 7.0, "slash": "#f06e3c", "body": 0.8},
+	"saw_hound": {"sprite": "saw_hound", "hp": 134, "speed": 3.7, "weakness": 3, "resist": 4, "damage": 26, "range": 1.4, "sight": 9.5,
+		"cooldown": 1.3, "size": 80, "name": "Pilový pes", "name_en": "Saw hound", "xp": 64, "side_view": true, "windup": 0.45, "lunge": 11.0, "slash": "#f7a33b", "body": 0.55},
+	"jar_brain": {"sprite": "jar_brain", "hp": 148, "speed": 2.0, "weakness": 4, "resist": 3, "damage": 24, "range": 6.5, "sight": 9.5,
+		"cooldown": 2.0, "size": 88, "name": "Mozek ve sklenici", "name_en": "Brain in a jar", "xp": 68, "side_view": true, "windup": 0.65, "lunge": 0.0, "slash": "#6fd0f0", "body": 0.85, "ranged": 3},
+	"triwyrm": {"sprite": "triwyrm", "hp": 176, "speed": 1.9, "weakness": 2, "resist": 1, "damage": 22, "range": 5.5, "sight": 9.5,
+		"cooldown": 2.4, "size": 104, "name": "Trojhlavá saň", "name_en": "Three-headed wyrm", "xp": 80, "side_view": true, "windup": 0.8, "lunge": 0.0, "slash": "#f06e3c", "body": 0.7, "ranged": 1, "volley": 3},
 }
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
 const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
 
+const GRADE_HP := 0.06
+const GRADE_DAMAGE := 0.03
+const GRADE_XP := 0.08
+
 @export var kind := "slime"
 
 var variant := ""
+var grade := 0                   ## pořadí oblasti v příběhu: v divočině jsou stejná monstra čím dál silnější (D-274)
 var _variant_label: Label3D
 var hp := 30
 var max_hp := 30
@@ -137,6 +177,11 @@ func _ready() -> void:
 		config.xp = int(config.xp) + 2 + int(variation.rank) * 3
 		config.weakness = int(variation.weakness)
 		config.resist = int(variation.resist)
+	if grade > 0:
+		config = config.duplicate()
+		config.hp = roundi(float(config.hp) * (1.0 + grade * GRADE_HP))
+		config.damage = roundi(float(config.damage) * (1.0 + grade * GRADE_DAMAGE))
+		config.xp = roundi(float(config.xp) * (1.0 + grade * GRADE_XP))
 	max_hp = config.hp
 	hp = max_hp
 	weakness = config.weakness
@@ -436,7 +481,10 @@ func _shoot(dir: Vector3) -> void:
 	var from := global_position + Vector3(0, 0.75, 0) + dir * 0.6
 	var aim := (target.global_position + Vector3(0, 0.6, 0) - from)
 	aim = Vector3(dir.x, clampf(aim.y / maxf(1.0, Vector2(aim.x, aim.z).length()), -0.6, 0.6), dir.z)
-	Projectile.spawn(get_parent(), self, from, aim, int(config.damage), int(config.ranged), "enemy", float(config.range) * 1.7)
+	var shots := int(config.get("volley", 1))      # víc střel letí vějířem, mezi nimi se dá proklouznout
+	for i in shots:
+		Projectile.spawn(get_parent(), self, from, aim.rotated(Vector3.UP, (i - (shots - 1) * 0.5) * 0.3), int(config.damage),
+			int(config.ranged), "enemy", float(config.range) * 1.7)
 
 
 func _steam_obscures(player_pos: Vector3) -> bool:
