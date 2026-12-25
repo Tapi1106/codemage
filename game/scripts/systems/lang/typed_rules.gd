@@ -300,6 +300,12 @@ func _implement(info: Info, family: Array) -> void:
 				if base != null and not base.is_static and not info.table.has(base):
 					_find_accessor(info, base, g, t, open, missing)
 	if java and info.kind == "enum":
+		if info.ast.constants.any(func(e): return e.has("body")):          # metodu rozhraní může dodat až tělo hodnoty
+			for entry in missing:
+				for e in info.ast.constants:
+					if not e.has("body") and not _statement_failed:
+						err(e, "Hodnota %s nemá metodu %s." % [e.name, entry[0].name], "The value %s has no method %s." % [e.name, entry[0].name], "Doplň jí tělo { … } s metodou.", "Give it a body { … } with the method.")
+			missing.clear()
 		if missing.is_empty():
 			for name in info.methods:
 				for m: Method in info.methods[name]:

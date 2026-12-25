@@ -192,6 +192,7 @@ static func _decimal(rt, v: Variant, low: String, spec: Dictionary) -> String:
 	var x: float = 0.0 if v is Decimal.Big else (float(v.x) if v is Vector3 else v)
 	if is_nan(x):
 		return "NaN"
+	rt.spend_exponent(x)
 	var negative := Format.is_negative(v)
 	if is_inf(x):
 		return _signed("Infinity", negative, spec)

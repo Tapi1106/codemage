@@ -187,6 +187,7 @@ static func _float(rt, text: String) -> Variant:
 	if not _is_decimal(body):
 		return null
 	var v := Num.parse(body)
+	rt.spend_exponent(v)
 	return -v if s.begins_with("-") else v
 
 

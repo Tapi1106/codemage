@@ -2,6 +2,8 @@ extends "res://scripts/systems/lang/typed_convert.gd"
 ## Výběr metody podle argumentů a odvození typových argumentů, i z těla lambdy a z místa, kam výsledek patří.
 
 const TARGETED := ["lambda", "mref", "list"]
+const PLAIN := ["arg", "name", "lit", "text", "char", "bool", "null", "call", "member", "index", "bin", "un", "lambda", "param", "tern", "cast", "new", "list", "mref", "this"]     ## výrazy, které nezakládají proměnné
+const MAX_WORK := 10000         ## kolik výrazů smí překlad projít jen na zkoušku, než program odmítne
 
 
 class Arg extends RefCounted:
@@ -20,10 +22,12 @@ class Choice extends RefCounted:
 	var order: Array = []           ## argument -> parametr
 	var types: Array = []           ## argument -> typ parametru po dosazení
 	var missing := ""               ## proč metoda nesedí
+	var sick := false               ## tělo lambdy s těmihle typy parametrů nejde přeložit
 	var weak: Array = []            ## [typ parametru, typ argumentu] odhady, které platí, až když nic lepšího není
 
 
-var _types_key := ""            ## typy parametrů lambd, ve kterých se zrovna překládá
+var _outer: Array = []          ## [jméno, typ, vždy] parametry lambd, ve kterých se zrovna překládá
+var _sick := false
 var _last_try: Choice = null    ## poslední metoda, které argumenty neseděly
 
 
@@ -48,6 +52,11 @@ func arguments(list: Array) -> Array:
 		elif java and _is_poly(x.e):
 			_try_poly(x)
 		else:
+			var known: Dictionary = x.e.get("poly", {}).get(_types_key(x.e) + "#", {}) if java and x.mode == "" and x.e.k in ["call", "new"] else {}
+			if not known.is_empty() and known.shape != null and not known.wrong and not known.moved:
+				_stand_in(x, known)
+				out.append(x)
+				continue
 			x.n = operand(x.e) if x.mode != "out" or x.e.k != "name" else place(x.e, false)
 			if x.mode != "":
 				_check_reference(x)
@@ -64,7 +73,20 @@ func arguments(list: Array) -> Array:
 
 ## Volání obecné metody Javy s lambdou bez typů: Comparator.comparing(x -> x.cena). Typ x může přijít až z okolí.
 func _is_poly(e: Dictionary) -> bool:
-	return e.k in ["call", "new"] and e.has("args") and e.args.any(func(item): return item.e.k == "lambda" and item.e.params.any(func(p): return not p.has("ty")) or item.e.k == "mref" or _is_poly(item.e))
+	if not e.k in ["call", "new"] or not e.has("args"):
+		return false
+	if not e.has("is_poly"):
+		e.is_poly = _call_depth(e) > 3 or e.args.any(func(item): return item.e.k == "lambda" and item.e.params.any(func(p): return not p.has("ty")) or item.e.k == "mref" or _is_poly(item.e))
+	return e.is_poly
+
+
+## Kolik volání je v sobě: hluboká se nejdřív jen zkusí, aby se nepřekládala pro každou úroveň znovu.
+func _call_depth(e: Dictionary) -> int:
+	if not e.k in ["call", "new"] or not e.has("args"):
+		return 0
+	if not e.has("depth"):
+		e.depth = 1 + e.args.reduce(func(most, item): return maxi(most, _call_depth(item.e)), 0)
+	return e.depth
 
 
 func _try_poly(x: Arg) -> void:
@@ -72,24 +94,107 @@ func _try_poly(x: Arg) -> void:
 	if known.wrong:
 		x.kind = "poly"
 		return
-	if known.shape != null:
-		x.kind = "loose"
-		x.n = Expr.new()
-		x.n.t = known.t
-		x.n.shape = known.shape
+	if known.shape != null or silent > 0 and not known.moved:
+		_stand_in(x, known)
 	else:
 		x.n = operand(x.e)
+
+
+## Ve zkoušce a u typu, který ještě upřesní okolí, stačí místo uzlu jeho typ.
+func _stand_in(x: Arg, known: Dictionary) -> void:
+	x.kind = "loose" if known.shape != null else ""
+	x.n = Expr.new()
+	x.n.t = known.t
+	x.n.shape = known.shape
 
 
 ## Typ výrazu pro daný cíl: {t, shape, wrong}. Pamatuje se, aby se vnořená volání nepřekládala pořád dokola.
 func poly_type(e: Dictionary, goal: Type) -> Dictionary:
 	var memo: Dictionary = e.get_or_add("poly", {})
-	var key := _types_key + "#" + (goal.id if goal != null else "")
+	var key := _types_key(e) + "#" + (goal.id if goal != null else "")
 	if not memo.has(key):
-		var out := attempt(func(): return operand(e, goal))
-		var n: Expr = out[0]
-		memo[key] = {"t": n.t, "shape": n.shape, "wrong": out[1] or n is TypeName or n is Group or n.t == null or n.t.kind == ERR}
+		memo[key] = _tested(func(): return operand(e, goal))
 	return memo[key]
+
+
+## Vyzkouší výraz a vrátí {t, shape, wrong, moved}. moved = přiřazuje do proměnných, takže se zkouška nedá přeskočit.
+func _tested(work: Callable) -> Dictionary:
+	var moved := [false]
+	var out := attempt(func():
+		var before: Variant = u.duplicate() if u is Dictionary else u
+		var n: Expr = work.call()
+		moved[0] = u != before
+		return n)
+	var n: Expr = out[0]
+	return {"t": n.t, "shape": n.shape, "moved": moved[0], "wrong": out[1] or n is TypeName or n is Group or n.t == null or n.t.kind == ERR}
+
+
+## Hotový argument pro parametr typu p, ve zkoušce jen jednou pro každý typ.
+func fitted(x: Arg, p: Type) -> Dictionary:
+	var memo: Dictionary = x.e.get_or_add("fitted", {})
+	var key := _types_key(x.e) + "#" + p.id
+	if not memo.has(key):
+		memo[key] = _tested(func(): return _given_now(x, p))
+	return memo[key]
+
+
+## VIRTUAL: uzel argumentu převedený na typ parametru.
+func _given_now(_x: Arg, _p: Type) -> Expr:
+	return null
+
+
+## Typy parametrů okolních lambd, na kterých výraz závisí.
+func _types_key(e: Dictionary) -> String:
+	if _outer.is_empty():
+		return ""
+	var used := _names_in(e)
+	var key := ""
+	for entry in _outer:
+		if entry[2] or used.has(entry[0]):
+			key += entry[0] + ":" + entry[1] + ","
+	return key
+
+
+## Jména použitá ve výrazu. "*" = výraz zakládá i vlastní proměnné.
+func _names_in(e: Dictionary) -> Dictionary:
+	if not e.has("names_in"):
+		var out := {}
+		_gather_names(e, out, true)
+		e.names_in = out
+	return e.names_in
+
+
+func _gather_names(v: Variant, out: Dictionary, first := false) -> void:
+	if v is Array:
+		for item in v:
+			_gather_names(item, out)
+		return
+	if not v is Dictionary:
+		return
+	if not first and v.get("k", "") in ["lambda", "call"]:
+		out.merge(_names_in(v))
+		return
+	if v.has("k") and not v.k in PLAIN:
+		out["*"] = true
+	if v.get("k", "") == "name":
+		out[v.s] = true
+	for key in v:
+		if not key in ["memo", "poly", "fitted", "names_in"]:
+			_gather_names(v[key], out)
+
+
+## Zapíše parametry lambdy mezi okolní, vrátí předchozí počet.
+func enter_types(e: Dictionary, inputs: Array) -> int:
+	var before := _outer.size()
+	var always := _names_in(e).has("*")
+	for i in mini(e.get("params", []).size(), inputs.size()):
+		for name in [e.params[i].name] + e.params[i].get("parts", []):
+			_outer.append([name, inputs[i].id, always])
+	return before
+
+
+func leave_types(before: int) -> void:
+	_outer.resize(before)
 
 
 ## Výraz, který bez typu z okolí nedává smysl.
@@ -189,17 +294,14 @@ func has_hole(t: Type) -> bool:
 ## Co vrací tělo lambdy nebo metoda, když jsou vstupy těchto typů: {type, value, plain, wrong}.
 func body_info(x: Arg, inputs: Array) -> Dictionary:
 	var memo: Dictionary = x.e.get_or_add("memo", {})
-	var key := _types_key + "|"
+	var key := _types_key(x.e) + "|"
 	for t: Type in inputs:
 		key += t.id + ","
 	if not memo.has(key):
-		var saved := _types_key
-		_types_key = key
 		var out := attempt(func(): return closure(x, inputs, null, null, null))
 		var info: Dictionary = out[0]
 		info.wrong = out[1]
 		memo[key] = info
-		_types_key = saved
 	return memo[key]
 
 
@@ -236,6 +338,7 @@ func _function_fits(x: Arg, p: Type) -> bool:
 		return true
 	var info := body_info(x, sig[0])
 	if info.wrong:
+		_sick = true
 		return x.kind == "lambda"
 	if sig[1].kind == VOID:
 		return info.plain
@@ -542,7 +645,7 @@ func _applicable(m: Method, from: Type, args: Array, targs: Array, want: Type, p
 		if m.params[at].mode != args[i].mode and not (m.params[at].mode == "in" and args[i].mode == ""):
 			return null
 	for i in m.params.size():
-		if not i in c.order and not m.params[i].optional and not m.params[i].variadic:
+		if not i in c.order and not m.params[i].optional and (not m.params[i].variadic or not c.spread):
 			return null
 	c.map = _receiver_map(m, from)
 	if not targs.is_empty():
@@ -557,9 +660,11 @@ func _applicable(m: Method, from: Type, args: Array, targs: Array, want: Type, p
 		if java and p.kind == WILD:
 			p = L.lower(p)
 		c.types.append(p)
+		_sick = false
 		if not _fits(args[i], p, phase):
 			_last_try = c
 			return null
+		c.sick = c.sick or _sick
 	for v: Type in vars:
 		var t: Type = c.map[v.key]
 		if not L.allowed(v, t, c.map) and not c.map.has("?" + v.key) or "new" in v.rules and not has_default_constructor(t):
@@ -580,7 +685,7 @@ func _fits(x: Arg, p: Type, phase: int) -> bool:
 			if x.e.k == "list":
 				return p.kind == ARRAY or p.kind in [HOLE, ERR] or p.kind == CLASS and p.info.kind != "enum" and p.key not in ["String", "Object"]
 			if x.e.k == "tern" or x.e.k == "switch_e":
-				return not attempt(func(): return coerce(operand(x.e, p), p, x.e))[1]
+				return not fitted(x, p).wrong
 			return true
 		"poly":
 			return true
@@ -608,12 +713,31 @@ func choose(methods: Array, from: Type, args: Array, targs: Array, want: Type, a
 	if found.is_empty():
 		_no_match(methods, from, args, targs, failed, at, vars)
 		return null
+	if not java and found.size() > 1:
+		found = _nearest(found.filter(func(c): return not c.sick) if found.any(func(c): return not c.sick) else found)
 	if found.size() == 1:
 		return found[0]
 	var best := _best(found, args, at)
 	if not java and best.m.owner.lib and best.m.name in ["Join", "Concat"] and _torn(best, found, args):
 		err(at, "Není jasné, kterou metodu %s zavolat: pole jde vzít jako object[] i jako posloupnost." % best.m.name, "It is not clear which method %s to call: the array fits both object[] and a sequence." % best.m.name, "Převeď prvky na text: pole.Select(x => x.ToString()).", "Turn the items into text: array.Select(x => x.ToString()).")
 	return best
+
+
+## C#: metody napsané v potomkovi mají přednost před metodami předka. Přepsaná metoda patří předkovi.
+func _nearest(found: Array) -> Array:
+	var homes := found.map(func(c): return _declared_in(c.m))
+	var out := []
+	for i in found.size():
+		if homes[i] == null or homes[i].lib or not homes.any(func(h): return h != null and not h.lib and h != homes[i] and L.as_super(h.self_type, homes[i]) != null):
+			out.append(found[i])
+	return out
+
+
+func _declared_in(m: Method) -> Info:
+	for o: Method in m.over:
+		if o.over.is_empty() and o.owner.kind != "interface":
+			return o.owner
+	return m.owner
 
 
 func _best(found: Array, args: Array, at: Dictionary) -> Choice:
@@ -648,7 +772,7 @@ func _better(a: Choice, b: Choice, args: Array) -> int:
 		return 1
 	if losses > 0 and wins == 0:
 		return -1
-	if wins > 0:
+	if wins > 0 or java and a.spread and not a.m.owner.lib and range(args.size()).any(func(i): return a.types[i].key != b.types[i].key):
 		return 0
 	for score in [int(b.spread) - int(a.spread), mini(b.m.tparams.size(), 1) - mini(a.m.tparams.size(), 1), b.m.params.size() - a.m.params.size() if a.spread == b.spread and not a.spread else a.m.params.size() - b.m.params.size()]:
 		if score != 0:
@@ -670,10 +794,12 @@ func _better_type(x: Arg, p: Type, q: Type) -> int:
 		return _better_function(x, p, q)
 	if x.n != null and x.n.t.key in [p.key, q.key] and not java:
 		return 1 if x.n.t.key == p.key else -1
-	var forward := L.conversion(p, q) != NO
-	var back := L.conversion(q, p) != NO
-	if forward != back:
-		return 1 if forward else -1
+	var forward := L.conversion(p, q)
+	var back := L.conversion(q, p)
+	if java and (forward == BOX or back == BOX):
+		return 0
+	if (forward != NO) != (back != NO):
+		return 1 if forward != NO else -1
 	if not java and p.kind == PRIM and q.kind == PRIM:
 		var signed := ["sbyte", "short", "int", "long"]
 		if p.name in signed and q.name in ["byte", "ushort", "uint", "ulong"]:

@@ -350,7 +350,9 @@ func _leave_loop() -> void:
 
 func _while(s: Dictionary, label: String) -> Stmt:
 	var after: bool = s.k == "do"
-	push()
+	var stays: bool = java and not after and s.a.k == "un"      # while (!(o instanceof Integer n)): n platí za cyklem
+	if not stays:
+		push()
 	var c: Expr
 	var exit: Variant = null
 	if not after:
@@ -366,7 +368,8 @@ func _while(s: Dictionary, label: String) -> Stmt:
 		c = test(s.a)
 		exit = no
 	u = join(exit, entry.state)
-	pop()
+	if not stays:
+		pop()
 	return _loop(s, c, body, [], [], after, label)
 
 

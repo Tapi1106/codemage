@@ -43,9 +43,16 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 		top = []
 	var main: Info = null
 	if not members.is_empty() or not top.is_empty():
-		main = _program_class(members)
+		var parts: Array = parser.types.filter(func(d): return not java and d.name == "Program" and d.k == "class")
+		if not top.is_empty() and parts.any(func(d): return not "partial" in d.mods):
+			err(parts[0], "Třída Program už tu je, vznikla z příkazů mimo třídy.", "The class Program already exists, it holds the statements outside classes.", "Napiš partial class Program, nebo třídu přejmenuj.", "Write partial class Program or rename the class.", "name")
+		main = _program_class(members + _loose_parts(parts))
+		if not parts.is_empty():
+			globals["Program"] = main
 	for d in parser.types:
 		_statement_failed = false
+		if main != null and is_same(globals.get(d.name), main):
+			continue
 		if globals.has(d.name):
 			if not _is_partial(globals[d.name], d):
 				_twice(d, "Třída", "class")
@@ -58,7 +65,7 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 	if main != null:
 		if java:
 			roots = [main]
-		else:
+		elif not main in roots:
 			roots.append(main)
 	for entry in _statics:
 		if globals.has(entry[0]):
@@ -75,7 +82,7 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 	for info: Info in infos:
 		var from := info
 		while from != null and not info.wakes:
-			info.wakes = from.start != null
+			info.wakes = from.start != null and (java or info.has_meta("static_ctor"))      # C# bez statického konstruktoru čeká až na první statické pole
 			from = from.base.info if java and from.base != null else null
 	_find_entries(out, roots)
 	if summons:
@@ -88,6 +95,17 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 	return out
 
 
+## Členy z partial class Program. Bez modifikátoru jsou soukromé jako v každé třídě.
+func _loose_parts(parts: Array) -> Array:
+	var out := []
+	for d in parts:
+		for m in d.members:
+			if m.has("mods") and _access_of(m.mods, "") == "":
+				m.mods.append("private")
+			out.append(m)
+	return out
+
+
 func _program_class(members: Array) -> Info:
 	var d := {"k": "class", "kind": "class", "name": "" if java else "Program", "mods": [], "tparams": [], "bases": [], "interfaces": [], "permits": [],
 		"members": members, "l": 1, "c": 1, "n": 1}
@@ -96,7 +114,7 @@ func _program_class(members: Array) -> Info:
 	info.full = "Main" if java else "Program"
 	info.set_meta("program", true)
 	if not java:
-		info.set_meta("static", true)
+		info.set_meta("static", members.all(func(m): return m.k in ["method", "field", "prop"] and ("static" in m.mods or "const" in m.mods)))
 	return info
 
 

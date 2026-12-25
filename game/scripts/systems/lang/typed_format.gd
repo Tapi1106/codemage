@@ -26,7 +26,7 @@ static func shortest(v: Variant) -> Array:
 static func _shortest_float(x: float) -> Array:
 	if x == 0.0:
 		return ["0", 1]
-	for count in range(6, 10):
+	for count in range(6 if x > 1e-37 else 1, 10):
 		var text := Num.precision(x, count)
 		if Vector3(Num.parse(text), 0, 0).x == x:
 			return Num._split(text)
@@ -105,6 +105,8 @@ static func java_text(v: Variant) -> String:
 			return start + "0." + "0".repeat(-point) + digits
 		return start + digits.left(point) + "." + digits.substr(point)
 	var parts := shortest(v)
+	if parts[0].length() == 1 and x < 1e-37:            # Java píše aspoň dvě číslice: 4.9E-324
+		parts = Num.round_digits(exact(v), 2, true)
 	return start + parts[0][0] + "." + (parts[0].substr(1) if parts[0].length() > 1 else "0") + "E" + str(parts[1] - 1)
 
 
@@ -118,7 +120,7 @@ static func sharp_text(v: Variant) -> String:
 	if absf(x) < 1e7 and x == floorf(x):
 		return str(int(x))
 	var parts := shortest(v)
-	return start + general(parts, maxi(parts[0].length(), 7 if v is Vector3 else 15))
+	return start + general(parts, 9 if v is Vector3 else 17)
 
 
 ## Zápis G: obyčejný, a mimo rozsah s exponentem.

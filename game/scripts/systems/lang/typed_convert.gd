@@ -560,7 +560,7 @@ func _arithmetic(op: String, x: Expr, y: Expr, at: Dictionary) -> Expr:
 			var c := Decimal.order(x.cv, y.cv)
 			out = const_node([c == -1, c == -1 or c == 0, c == 1, c == 1 or c == 0][less.op], L.bool_t, at)
 		return out
-	if not java and op in ["/", "%"] and y.cv != null and (L.is_integer(t) or t.name == "decimal") and Decimal.order(y.cv, Decimal.number(0, "int", t.name, false)) == 0:
+	if not java and op in ["/", "%"] and x.cv != null and y.cv != null and (L.is_integer(t) or t.name == "decimal") and Decimal.order(y.cv, Decimal.number(0, "int", t.name, false)) == 0:
 		err(at, "Dělíš nulou.", "This divides by zero.", "Dělitele změň, nebo ho předem zkontroluj.", "Change the divisor or check it first.")
 		return bad()
 	var n := _arithmetic_node(op, t)

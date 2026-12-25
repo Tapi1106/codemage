@@ -562,6 +562,6 @@ func anonymous_object(a: Dictionary, t: Type, want: Type, open: bool) -> Expr:
 	n.kind = actual_kind
 	if info.inner:
 		n.outer = This.new()
-	made(n, a, t, n.args)
+	made(n, a, info.self_type, n.args)
 	n.h += 3
 	return n

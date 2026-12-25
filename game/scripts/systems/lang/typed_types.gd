@@ -419,7 +419,7 @@ func same_args(s: Type, b: Type) -> bool:
 			continue
 		if java:
 			if want.kind != WILD:
-				if want.kind == CLASS and have.kind == CLASS and want.info == have.info and same_args(have, want) and same_args(want, have):
+				if _same_type(have, want):
 					continue
 				return false
 			if want == any_t:
@@ -441,6 +441,20 @@ func same_args(s: Type, b: Type) -> bool:
 
 
 # ---------------------------------------------------------------- implicitní převody
+
+## Stejný typ v <>, neznámá místa se hodí k čemukoli. Jeden průchod, jinak by hluboko vnořené typy trvaly věčnost.
+func _same_type(a: Type, b: Type) -> bool:
+	if a.key == b.key or a.kind in [HOLE, ERR] or b.kind in [HOLE, ERR]:
+		return true
+	if a.kind != b.kind or a.kind not in [CLASS, WILD] or a.info != b.info or a.variance != b.variance:
+		return false
+	if a.args.is_empty() or b.args.is_empty():
+		return a.kind == CLASS
+	for i in a.args.size():
+		if not _same_type(a.args[i], b.args[i]):
+			return false
+	return true
+
 
 func conversion(a: Type, b: Type) -> int:
 	if a == b or a.key == b.key or a.kind in [ERR, HOLE] or b.kind in [ERR, HOLE]:
@@ -524,10 +538,10 @@ func castable(a: Type, b: Type) -> bool:
 		return sub(b, a)
 	var up := as_super(b, a.info)
 	if up != null:
-		return not java or _args_may_match(up, a)
+		return _args_may_match(up, a) if java else a.info.kind == "interface" or a.open or b.open
 	var down := as_super(a, b.info)
 	if down != null:
-		return not java or _args_may_match(down, b)
+		return _args_may_match(down, b) if java else b.info.kind == "interface" and not _is_closed(a.info) or a.open or b.open
 	if a.info.kind == "interface":
 		return b.info.kind == "interface" or not _is_closed(b.info)
 	if b.info.kind == "interface":
@@ -607,6 +621,8 @@ func lub(a: Type, b: Type) -> Type:
 func infer(p: Type, a: Type, way: int, bounds: Dictionary) -> void:
 	if a == null or a.kind in [ERR, HOLE, VOID] or not p.open:
 		return
+	if java and a.kind == CLASS and a.info.name == "" and a.info.base != null:
+		a = a.info.ifaces[0] if not a.info.ifaces.is_empty() else a.info.base       # anonymní třída se ven ukáže jako svůj předek
 	if p.kind == VAR and bounds.has(p.key):
 		if has_hole(a):
 			bounds[p.key].get_or_add("open", a)

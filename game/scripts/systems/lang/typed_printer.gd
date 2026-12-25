@@ -42,6 +42,7 @@ func text(v: Variant, quiet := false) -> String:
 	if v is bool:
 		return ("true" if v else "false") if java else ("True" if v else "False")
 	if v is float or v is Vector3:
+		spend_exponent(v if v is float else v.x)
 		return Format.java_text(v) if java else Format.sharp_text(v)
 	if v is Vector2i:
 		return char_text(v.x)
@@ -288,6 +289,8 @@ func formatted(v: Variant, format: String, type: V.Type = null) -> String:
 			kind = type.name if type.kind == V.PRIM else (type.args[0].name if type.kind == V.NULLABLE else "int")
 		if kind == "ulong" and v < 0 and format[0].to_upper() != "X":
 			v = Decimal.parse(V.unsigned_text(v), 1)
+		if v is float:
+			spend_exponent(v)
 		var out: Variant = Format.sharp_number(v, format, kind)
 		if out == null:
 			fail("FormatException", "Format specifier was invalid.", "Formát „%s“ se k tomuhle číslu nehodí." % format, "The format \"%s\" does not fit this number." % format, "Desetinná čísla formátuje F2, celá D3.", "Use F2 for decimal numbers and D3 for whole numbers.")

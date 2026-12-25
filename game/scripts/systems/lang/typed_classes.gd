@@ -416,13 +416,13 @@ func _fields(info: Info, m: Dictionary) -> void:
 		var f := new_field(info, v.name, t, v, shared)
 		f.mods = m.mods
 		f.event = "event" in m.mods
-		f.access = _access_of(m.mods, "public" if java else "private")
+		f.access = _access_of(m.mods, "public" if java or info.kind == "interface" else "private")
 		f.is_const = "const" in m.mods
 		f.read_only = "readonly" in m.mods or "final" in m.mods or f.is_const or java and info.kind == "interface"
 		f.given = v.has("init")
 		_check_field(info, f, m, v)
 		_add_field(info, f, v)
-		if not (info.kind == "interface" and not java):
+		if info.kind != "interface" or java or f.is_static:
 			_give_slot(info, f)
 
 

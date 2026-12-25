@@ -37,6 +37,7 @@ func closure(x: Arg, inputs: Array, ret: Type, goal: Type, m: Method) -> Diction
 		first.a = before
 		made(first, x.e, before.t, [before])
 	var saved := [u, split, yes, no]
+	var outside := enter_types(x.e, inputs)
 	var c := open_context("lambda", ctx.info, ctx.is_static, ret)
 	c.checked = c.parent.checked
 	c.throws = m.throws if m != null else []
@@ -49,6 +50,7 @@ func closure(x: Arg, inputs: Array, ret: Type, goal: Type, m: Method) -> Diction
 	else:
 		_group_body(x, before, kept, inputs, ret, out)
 	close_context()
+	leave_types(outside)
 	u = saved[0]
 	split = saved[1]
 	yes = saved[2]
@@ -225,6 +227,17 @@ func _java_reference(e: Dictionary, before: Expr, args: Array, ret: Type, out: D
 
 ## Uzel argumentu převedený na typ parametru.
 func given(x: Arg, p: Type) -> Expr:
+	if silent > 0 and x.kind in ["lambda", "loose", "target", "poly"]:
+		var known := fitted(x, p)
+		if not known.moved:
+			trouble = trouble or known.wrong
+			var n := Expr.new()
+			n.t = known.t
+			return n
+	return _given_now(x, p)
+
+
+func _given_now(x: Arg, p: Type) -> Expr:
 	match x.kind:
 		"lambda", "group":
 			if p.kind == ERR:

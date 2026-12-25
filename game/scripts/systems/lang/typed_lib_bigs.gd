@@ -190,6 +190,8 @@ static func big_newDecimal(rt, _o, a: Array) -> Variant:
 	if a[0] == null:
 		rt.null_error()
 		return null
+	if a[0] is float:
+		return _exact_decimal(rt, a[0])
 	if a[0].length() > Decimal.MAX_DIGITS:
 		return too_long(rt)
 	var out: Big = Decimal.parse(a[0], 2)
@@ -198,6 +200,24 @@ static func big_newDecimal(rt, _o, a: Array) -> Variant:
 	if out == null:
 		rt.fail("NumberFormatException", "Character array is missing \"exponent\" mark 'e' or 'E'." if a[0] != "" else "Index 0 out of bounds for length 0", "„%s“ není číslo." % a[0].left(60), "\"%s\" is not a number." % a[0].left(60))
 	return out
+
+
+## new BigDecimal(0.1) je přesná hodnota čísla v paměti, tedy 0.1000000000000000055…
+static func _exact_decimal(rt, x: float) -> Variant:
+	if not is_finite(x):
+		rt.fail("NumberFormatException", "Infinite or NaN", "Tohle číslo do BigDecimal převést nejde.", "This number cannot be converted to BigDecimal.")
+		return null
+	rt.spend_exponent(x)
+	var parts: Array = Format.exact(x)
+	var digits: String = parts[0]
+	var point: int = parts[1]
+	if point <= 0:
+		digits = "0." + "0".repeat(-point) + digits
+	elif point < digits.length():
+		digits = digits.left(point) + "." + digits.substr(point)
+	else:
+		digits = digits.rpad(point, "0")
+	return Decimal.parse(("-" if x < 0 else "") + digits, 2)
 
 
 static func big_ofDouble(rt, _o, a: Array) -> Variant:

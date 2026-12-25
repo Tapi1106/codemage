@@ -1153,6 +1153,8 @@ func initializer() -> Array:
 		elif peek() == "[" and not java and _is_index_start():
 			var n := node("init_at", take())
 			n.args = [expression()]
+			while eat(","):
+				n.args.append(expression())
 			need("]")
 			need("=")
 			n.b = expression()

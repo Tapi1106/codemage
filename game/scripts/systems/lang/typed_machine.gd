@@ -163,6 +163,14 @@ func spend(n := 1) -> bool:
 	return not _failed
 
 
+## Přesný zápis a čtení čísel s velkým exponentem je dlouhá aritmetika: 1e-300 stojí stokrát víc než 1.5.
+func spend_exponent(x: float) -> bool:
+	if x == 0.0 or not is_finite(x) or absf(x) < 1e40 and absf(x) > 1e-40:
+		return true
+	var e := log(absf(x)) / log(10.0)
+	return spend(int(e * e / 1000.0) + 1)
+
+
 ## Hledání textu délky m v textu délky n: nejhůř porovná každý znak s každým.
 func search(n: int, m: int) -> bool:
 	return spend((n >> 10) + (n * m >> 15)) if n > 500 else not _failed

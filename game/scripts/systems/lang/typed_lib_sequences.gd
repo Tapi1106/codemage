@@ -635,7 +635,7 @@ static func seq_average(rt, _o, a: Array) -> Variant:
 	if rt._failed:
 		return null
 	if state[1] == 0:
-		return _nothing(rt)
+		return _nothing(rt) if type == null or type.kind != NULLABLE else null
 	rt._want = type
 	if state[0] is Big:
 		return rt.decimal_op("/", state[0], Decimal.of_int(state[1]))
@@ -771,6 +771,16 @@ static func seq_firstOrDefault(rt, _o, a: Array) -> Variant:
 static func seq_firstOr(rt, _o, a: Array) -> Variant:
 	var s := _search(rt, a.slice(0, -1), false, false)
 	return s[1] if s[0] else a[-1]
+
+
+static func seq_lastOr(rt, _o, a: Array) -> Variant:
+	var s := _search(rt, a.slice(0, -1), true, false)
+	return s[1] if s[0] else a[-1]
+
+
+static func seq_singleOr(rt, _o, a: Array) -> Variant:
+	var s := _search(rt, a.slice(0, -1), false, true)
+	return _or_error(rt, a.slice(0, -1), s) if s[2] else (s[1] if s[0] else a[-1])
 
 
 static func seq_lastOrDefault(rt, _o, a: Array) -> Variant:

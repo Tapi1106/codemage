@@ -7,6 +7,8 @@ const SIZES := {"sbyte": 1, "byte": 1, "short": 2, "ushort": 2, "char": 2, "int"
 const LOGICAL := ["bin", "un", "is"]
 
 var _level := 0
+var _work := 0                  ## kolik výrazů prošel překlad jen na zkoušku
+var _refused := false
 var _deep := 0                  ## totéž bez ohledu na zásobníky
 
 
@@ -26,7 +28,11 @@ func operand(a: Dictionary, want: Type = null) -> Expr:
 	_level += 1
 	_deep += 1
 	var n: Expr
-	if _deep > TOO_HIGH:
+	if silent > 0:
+		_work += 1
+	if _work > MAX_WORK:
+		n = _overworked(a)
+	elif _deep > TOO_HIGH:
 		n = null
 	elif _level > LEVELS:
 		var saved := _level
@@ -43,6 +49,16 @@ func operand(a: Dictionary, want: Type = null) -> Expr:
 		err(a, "Výraz je příliš dlouhý.", "The expression is too long.", "Rozděl ho na víc příkazů.", "Split it into several statements.")
 		return bad()
 	return n
+
+
+## Program, na kterém by překlad strávil příliš mnoho času, se odmítne. Hláška stačí jedna.
+func _overworked(a: Dictionary) -> Expr:
+	if silent == 0 and not _refused:
+		_refused = true
+		_statement_failed = false
+		err(a, "Výraz je na překlad moc složitý.", "The expression is too complex to compile.", "Ulož vnořená volání do proměnných s napsaným typem.", "Store the nested calls in variables with a written type.")
+	trouble = true
+	return bad()
 
 
 func _operand(a: Dictionary, want: Type) -> Expr:
