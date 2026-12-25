@@ -24,6 +24,9 @@ var heap := {}                    ## živé bloky z malloc a řádek, kde vznikl
 var locals: Array = []
 var consumed := 0
 var work := 0
+var effort := 0                   ## práce knihovny, která ještě nevydala na krok
+var steps := 0
+var limit := 0
 var line := 1                     ## řádek pro hlášení chyby
 var halt := false                 ## běh končí: chyba, vyčerpané kroky nebo exit
 var exited := false
@@ -50,6 +53,22 @@ func fail_at(where: int, cs: String, en: String, hint := "", tip := "") -> void:
 
 func stopped() -> bool:
 	return halt
+
+
+## Došly kroky, doplní c_execution.gd.
+func pause(_where: int) -> void:
+	halt = true
+
+
+## Práce uvnitř knihovny, n průchodů cyklem. Šestnáct průchodů trvá zhruba jako krok programu.
+func spend(n: int) -> bool:
+	effort += n
+	if effort >= 16:
+		steps += effort >> 4
+		effort &= 15
+		if steps >= limit:
+			pause(line)
+	return not halt
 
 
 func budget(n: int) -> bool:
@@ -158,10 +177,19 @@ func put_bytes(p: int, bytes: PackedByteArray, init := PackedByteArray()) -> voi
 		b.bytes = bytes.duplicate()
 		b.init = init.duplicate()
 		return
-	if n <= 64:
-		for j in n:
+	if n <= 64 or n < b.n >> 10:
+		if n > 64 and not spend(n >> 2):
+			return
+		var whole := n & ~7
+		for j in range(0,whole,8):
+			b.bytes.encode_s64(i+j,bytes.decode_s64(j))
+			b.init.encode_s64(i+j,init.decode_s64(j))
+		for j in range(whole,n):
 			b.bytes[i+j] = bytes[j]
 			b.init[i+j] = init[j]
+		return
+	# Výměna kusu kopíruje celý blok, u velkého bloku se proto počítá víc.
+	if not budget(b.n >> 4):
 		return
 	b.bytes = b.bytes.slice(0,i)+bytes+b.bytes.slice(i+n)
 	b.init = b.init.slice(0,i)+init+b.init.slice(i+n)
@@ -327,23 +355,26 @@ func store_bits(p: int, shift: int, bits: int, v: int) -> void:
 # ---------------------------------------------------------------- texty
 
 ## Bajty textu bez koncové nuly.
-func c_bytes(p: int, limit := MAX_BYTES+1) -> PackedByteArray:
+func c_bytes(p: int, longest := MAX_BYTES+1) -> PackedByteArray:
 	var empty := PackedByteArray()
-	if limit == 0 or not valid(p,0):
+	if longest == 0 or not valid(p,0):
 		return empty
 	var b: Block = blocks[p >> 32]
 	var start := p & MASK
-	var end := b.bytes.find(0,start) if start < b.n else -1
-	var stop := mini(b.n,start+limit)
+	var stop := mini(b.n,start+longest)
+	var end := -1
+	if start < b.n:
+		end = b.bytes.find(0,start) if stop == b.n else b.bytes.slice(start,stop).find(0)
+		if end >= 0 and stop != b.n:
+			end += start
 	if end >= 0 and end < stop:
 		stop = end
 	if not budget(stop-start+1):
 		return empty
-	var gap := b.init.find(0,start) if start < b.n else -1
-	if gap >= 0 and gap < mini(stop+int(end == stop),b.n):
+	if b.init.slice(start,mini(stop+int(end == stop),b.n)).has(0):
 		fail("Text obsahuje neinicializovaný znak.","String contains an uninitialized character.","Nastav všechny znaky i koncovou nulu.","Set every character and the final zero.")
 		return empty
-	if stop != end and stop-start < limit:
+	if stop != end and stop-start < longest:
 		fail("V poli chybí ukončovací nula.","Missing string terminator.","Za poslední znak patří '\\0'.","Put '\\0' after the last character.")
 		return empty
 	return b.bytes.slice(start,stop)
@@ -430,17 +461,6 @@ func overflow(code: int) -> int:
 	fail("Přetečení typu %s." % label(NAMES[code]),"Overflow of %s." % label(NAMES[code]),
 		"Zkontroluj rozsah hodnot před operací.","Check the range before the operation.")
 	return 0
-
-
-@warning_ignore("integer_division")
-func unsigned_div(x: int, y: int) -> int:
-	if y < 0:
-		return int(x < 0 and x >= y)
-	if x >= 0:
-		return x/y
-	var q := (((x >> 1) & 0x7fffffffffffffff)/y) << 1
-	var remainder := x-q*y
-	return q+int(remainder < 0 or remainder >= y)
 
 
 ## Operace nad hodnotami už převedenými na společný typ code.

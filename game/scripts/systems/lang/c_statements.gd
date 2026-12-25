@@ -10,14 +10,12 @@ enum {NEXT, BREAK, CONTINUE, RETURN, GOTO, HALT}
 class Statement extends RefCounted:
 	var line := 1
 	var cost := 1                 ## kroky, které příkaz stojí
+	var labels := {}              ## návěští uvnitř příkazu a u bloku pořadí příkazu, u kterého stojí
 	var height := 1
 
 	func run(m, _f: Array) -> int:
 		m.steps += cost
 		return NEXT
-
-	func has(_label: String) -> bool:
-		return false
 
 	func seek(m, f: Array, _label: String) -> int:
 		return run(m,f)
@@ -142,17 +140,17 @@ class DeclareMemory extends Statement:
 			m.trace_assign(line,name,type,0 if code >= M.RECORD else m.read(p,code),true)
 		return NEXT
 
-	func place(m, f: Array) -> int:
+	func place(m, f: Array, jumped := false) -> int:
 		if fixed and m.statics[slot] != null:
 			return m.statics[slot]
 		var bytes: int = size if wide == null else wide.ev(m,f)
-		var p: int = m.alloc(bytes,"static" if fixed else "auto",fixed or filled)
+		var p: int = m.alloc(bytes,"static" if fixed else "auto",fixed or (filled and not jumped))
 		(m.statics if fixed else f)[slot] = p
 		return p
 
 	func declare(m, f: Array) -> void:
 		if wide == null:
-			place(m,f)
+			place(m,f,true)
 
 
 ## Statická proměnná uvnitř funkce: připraví se před spuštěním, tady se už nic neděje.
@@ -229,7 +227,6 @@ class Block extends Statement:
 
 ## Blok, do kterého se dá skočit.
 class LabelBlock extends Block:
-	var marks := {}               ## návěští a příkaz, u kterého stojí
 	var direct := {}              ## návěští přímo v tomto bloku, ne ve vnořeném
 	var declared: Array = []      ## pořadí deklarací
 
@@ -237,11 +234,8 @@ class LabelBlock extends Block:
 		m.steps += 1
 		return from(m,f,0,"")
 
-	func has(label: String) -> bool:
-		return label in marks
-
 	func seek(m, f: Array, label: String) -> int:
-		return from(m,f,marks[label],label)
+		return from(m,f,labels[label],label)
 
 	func from(m, f: Array, start: int, label: String) -> int:
 		var mark: int = m.locals.size()
@@ -251,9 +245,9 @@ class LabelBlock extends Block:
 		while i < body.size():
 			flow = body[i].run(m,f) if label.is_empty() or label in direct else body[i].seek(m,f,label)
 			label = ""
-			if flow == GOTO and m.jump in marks:
+			if flow == GOTO and m.jump in labels:
 				label = m.jump
-				var target: int = marks[label]
+				var target: int = labels[label]
 				_declare(m,f,i+1,target)
 				i = target
 				flow = NEXT
@@ -265,9 +259,11 @@ class LabelBlock extends Block:
 		return flow
 
 	func _declare(m, f: Array, first: int, last: int) -> void:
-		for i in declared:
-			if i >= first and i < last:
-				body[i].declare(m,f)
+		if first < last:
+			m.steps += declared.size() >> 4
+			for i in declared:
+				if i >= first and i < last:
+					body[i].declare(m,f)
 
 
 class If extends Statement:
@@ -291,12 +287,14 @@ class If extends Statement:
 				return bodies[i].run(m,f)
 		return otherwise.run(m,f) if otherwise else NEXT
 
-	func has(label: String) -> bool:
-		return bodies.any(func(b): return b.has(label)) or (otherwise != null and otherwise.has(label))
+	func adopt(part: Statement) -> void:
+		if part.labels:
+			labels = labels.merged(part.labels) if labels else part.labels
 
 	func seek(m, f: Array, label: String) -> int:
+		m.steps += bodies.size() >> 4
 		for b: Statement in bodies:
-			if b.has(label):
+			if label in b.labels:
 				return b.seek(m,f,label)
 		return otherwise.seek(m,f,label)
 
@@ -319,9 +317,6 @@ class Switch extends Statement:
 			return NEXT
 		return seek(m,f,label)
 
-	func has(label: String) -> bool:
-		return body.has(label)
-
 	func seek(m, f: Array, label: String) -> int:
 		var flow := body.seek(m,f,label)
 		return NEXT if flow == BREAK else flow
@@ -339,9 +334,6 @@ class Loop extends Statement:
 
 	func run(m, f: Array) -> int:
 		return go(m,f,"")
-
-	func has(label: String) -> bool:
-		return body.has(label)
 
 	func seek(m, f: Array, label: String) -> int:
 		return go(m,f,label)
@@ -398,9 +390,6 @@ class For extends Statement:
 			flow = loop.run(m,f)
 		m.unwind(mark)
 		return flow
-
-	func has(label: String) -> bool:
-		return loop.has(label)
 
 	func seek(m, f: Array, label: String) -> int:
 		var mark: int = m.locals.size()

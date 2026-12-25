@@ -470,3 +470,93 @@ func test_warnings_like_gcc() -> void:
 		assert_true(result.ok,code+str(result.diagnostics))
 		assert_true(result.diagnostics.any(func(d): return d.severity == "warning"),code)
 	compiled("struct a { int x; ; };\nint main(void) { return 0; }")
+
+
+## Hodnoty na hranici hry: pole proměnné délky, ukazatel na ukazatel, struktury a bitová pole. Argumenty se vrací změněné
+## ve stejném tvaru, v jakém přišly.
+func test_changed_arguments() -> void:
+	for item in [
+		["int test(int n,int a[n][n]){a[0][1]=9;return a[1][1];}",[2,[[2,3],[4,5]]],5,[2,[[2,9],[4,5]]]],
+		["int test(int n,int m,int a[][n][m]){return a[1][0][1]++;}",[2,2,[[[1,2],[3,4]],[[5,6],[7,8]]]],6,[2,2,[[[1,2],[3,4]],[[5,7],[7,8]]]]],
+		["int test(int n,int (*a)[n]){return a[1][0];}",[2,[[2,3],[4,5]]],4,[2,[[2,3],[4,5]]]],
+		["int test(int **x){x[0][1]++;return x[0][1];}",[[[2,3],[4,5]]],4,[[[2,4],[4,5]]]],
+		["int test(char **w){w[0][0]='X';w[1]=\"ba\";return 1;}",[["ab","cd"]],1,[["Xb","ba"]]],
+		["struct X{int a;};int test(struct X *x){x->a=5;return x->a;}",[{"a":2}],5,[{"a":5}]],
+		["struct X{int a;char *s;};int test(struct X *x){x[1].a=7;return x[0].a;}",[[{"a":1,"s":"k"},{"a":2,"s":"l"}]],1,[[{"a":1,"s":"k"},{"a":7,"s":"l"}]]],
+		["struct X{unsigned a:2,b:3;int c:3;};int test(struct X *x){x->b=7;return x->c;}",[{"a":2,"b":1,"c":-2}],-2,[{"a":2,"b":7,"c":-2}]],
+		["struct X{unsigned a:2,b:2;int c:3;_Bool d:1;};struct X test(void){return (struct X){2,3,-1,1};}",[],{"a":2,"b":3,"c":-1,"d":true},[]],
+		["struct N{int v;struct N *next;};int test(struct N *n){n->next=n;n->v=4;return 0;}",[{"v":1}],0,[{"v":4,"next":null}]],
+		["int test(int **p){int x=3;p[0]=&x;return *p[0];}",[[[1,2]]],3,[[null]]],
+		["int test(int *p){*p=8;return 0;}",[3],0,[8]],
+	]:
+		var r := compiled(item[0]).run("test",item[1])
+		assert_true(r.ok,item[0]+str(r.errors))
+		assert_eq(r.value,item[2],item[0])
+		assert_eq(r.ref_args,item[3],item[0])
+	var r := compiled("int test(int n,int a[n][n]){return a[1][0];}").run("test",[2,[[2,3],[4]]])
+	assert_eq(r.error_kind,"runtime")
+
+
+## Funkce, které volá hra, se zkontrolují už při překladu. Statická proměnná nesmí nic spustit před kouzlem.
+func test_game_functions() -> void:
+	var cast := "void cast(Mage *m,World *w){world_summon(w);}"
+	for code in ["void update(int x,int y,int z){}","void update(Familiar *f,World *w,int s[8]){}\nvoid on_finish(int a,int b){}",
+			"void update(Familiar *f,World *w,long s[8]){}"]:
+		var c := Runtime.new()
+		assert_false(c.compile(code+"\n"+cast).ok,code)
+	compiled("void update(Familiar *f,World *w,int *s){}\nvoid on_finish(const int s[8]){}\n"+cast)
+	compiled("int update(int x){return x;}\nvoid cast(Mage *m,World *w){update(1);}")
+	assert_false(Runtime.new().compile("int f(void){for(;;);return 1;}int *p=&(int){f()};void cast(Mage *m,World *w){}").ok)
+
+
+func test_print_details() -> void:
+	var r := outcome("""#include <stdio.h>
+int main(void){
+ int a=0;short b=0;signed char c=0;long d=0;
+ printf("ab%ncd%hnef%hhngh%ln|",&a,&b,&c,&d);printf("%d %d %d %ld|",a,b,c,d);
+ printf("%a %a %A %a",0.5,1.0,-10.75,0.0);return 0;}""")
+	assert_eq(r.output,"abcdefgh|2 4 6 8|0x1p-1 0x1p+0 -0X1.58P+3 0x0p+0")
+
+
+## Programy, které dřív zamrzly nebo shodily hru, skončí chybou nebo limitem v rozumném čase.
+func test_demanding_programs() -> void:
+	var many := func(text: String, n: int) -> String: return text.repeat(n)
+	var parts := {
+		"int a%s;int main(void){return 0;}" % many.call("[1]",3000):false,
+		"int %sa%s;int main(void){return 0;}" % [many.call("(",3000),many.call(")",3000)]:false,
+		"int %sf%s;int main(void){return 0;}" % [many.call("(*",1500),many.call(")(int)",1500)]:false,
+		"int main(void){int x=%s1;return x;}" % many.call("- ",5000):false,
+		"int main(void)%s%s" % [many.call("{",5000),many.call("}",5000)]:false,
+		"#if %s1%s\n#endif\nint main(void){return 0;}" % [many.call("(",5000),many.call(")",5000)]:false,
+		"#if %s1\n#endif\nint main(void){return 0;}" % many.call("!",9000):false,
+		"#define S(x) #x\n#define Q(x) S(x)\nchar *s=%s\"a\"%s;int main(void){return 0;}" % [many.call("Q(",20),many.call(")",20)]:false,
+		"#define X(x) x\nint main(void){int x=%s%s;return 0;}" % [many.call("X(",90),many.call(")",90)]:false,
+		"#define C(a,b) a##b\n#define D(a) C(a,a)\n#define E(a) D(a)\nint main(void){int x=%s1%s;return 0;}" % [many.call("E(",25),many.call(")",25)]:false,
+		"int main(void){%sreturn 0;}" % "".join(range(300).map(func(i): return "int a%d[4096]={[0 ... 4095]=1};" % i)):false,
+		"int main(void){switch(1){case -9223372036854775807LL-1 ... 9223372036854775807LL:;}return 0;}":false,
+		"int main(void){struct X{};struct X x={1};return 0;}":false,
+		"int main(void){return _Generic(1,%sint:0);}" % "".join(range(1,900).map(func(i): return "int(*)[%d]:1," % i)):false,
+		"int x%s=1;int main(void){return 0;}" % many.call("\\\n",7000):true,
+		"#if 0 && ((-9223372036854775807LL-1)/-1)\n#endif\n#if (-9223372036854775807LL-1)%-1\n#endif\nint main(void){return 0;}":true,
+		"#include <limits.h>\nenum{A=(int)(LONG_MIN%-1)};int b[(LONG_MIN/-1<0)+1];int main(void){return A;}":true,
+	}
+	for code: String in parts:
+		var c := Runtime.new()
+		var start := Time.get_ticks_msec()
+		var result := c.compile(code)
+		assert_eq(result.ok,parts[code],code.left(60))
+		if result.ok:
+			assert_true(c.run("main",[]).ok,code.left(60))
+		assert_lt(Time.get_ticks_msec()-start,2000,code.left(60))
+
+
+## Knihovna platí kroky i za dlouhé texty.
+func test_library_costs() -> void:
+	var head := "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nchar a[300001],b[50001],c[200];\nint main(void){memset(a,65,300000);memset(b,66,50000);int n=0;double d;for(int i=0;i<9000;i++){"
+	for body in ["n+=strstr(a,b)!=0;","n+=strcspn(a,b)>0;","n+=strspn(a,\"xA\")>0;","n+=strpbrk(a,\"xyz\")!=0;","n+=strlen(a+i)>5;",
+			"n+=strchr(a,'q')!=0;","n+=strcmp(a,a+1)>0;","n+=sscanf(a,\"%*s%d\",&n);","b[0]=' ';n+=atoi(b);","memset(b,'1',50000);d=strtod(b,0);",
+			"sprintf(c,\"%.90e\",1e300);","qsort(b,50000,1,(int(*)(const void*,const void*))strcmp);","memmove(a,a+1,200000);","n+=memcmp(a,a+1,200000);"]:
+		var start := Time.get_ticks_msec()
+		var r := outcome(head+body+"}return 0;}")
+		assert_false(r.ok,body)
+		assert_lt(Time.get_ticks_msec()-start,2000,body)

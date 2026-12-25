@@ -143,15 +143,30 @@ func record(t: String, members: Array, overlay := false) -> void:
 				copy.offset += f.offset
 				fields[key] = copy
 	records[t] = {"size":total+(align-total%align)%align, "align":align, "fields":fields, "union":overlay,
+		"frozen":members.any(func(f): return frozen(f.t)),
 		"members":members.filter(func(f): return f.name or not "bits" in f)}
+
+
+## Hodnota jen pro čtení: const, nebo struktura s členem const.
+func frozen(t: String) -> bool:
+	while t.ends_with("]"):
+		t = sub(t)
+	return t.ends_with("!") or records.get(t,{}).get("frozen",false)
 
 
 ## Typ tak, jak ho hráč píše v C.
 func label(t: String) -> String:
+	_described = 0
 	return _describe(t,"")
 
 
+var _described := 0               ## dlouhý typ se vypíše jen zčásti
+
+
 func _describe(t: String, inner: String) -> String:
+	_described += 1
+	if _described > 60:
+		return "…"
 	var constant := t.ends_with("!")
 	t = plain(t)
 	if t.ends_with("]"):
@@ -160,10 +175,10 @@ func _describe(t: String, inner: String) -> String:
 	if t.ends_with("*"):
 		return _describe(sub(t),"*"+("const"+(" " if inner else "") if constant else "")+inner)
 	if t in signatures:
-		var params: Array = signatures[t].params.map(func(p): return label(p))
+		var params: Array = signatures[t].params.map(func(p): return _describe(p,""))
 		if signatures[t].get("variadic",false):
 			params.append("...")
-		return _describe(signatures[t].t,(("("+inner+")") if inner else "")+"("+(", ".join(params) if params else "void")+")")
+		return _describe(signatures[t].t,(("("+inner+")") if inner else "")+"("+(", ".join(params) if params else ("" if signatures[t].get("open",false) else "void"))+")")
 	const NAMES := {"ull":"unsigned long long","ll":"long long","ulong":"unsigned long","uint":"unsigned int",
 		"uchar":"unsigned char","ushort":"unsigned short"}
 	return ("const " if constant else "")+NAMES.get(t,nicknames.get(t,t))+((" " if not inner.begins_with("[") else "")+inner if inner else "")
@@ -182,6 +197,23 @@ static func fit(n: int, t: String) -> int:
 
 static func api_label(api: String) -> String:
 	return "rand_between" if api == "rand" else api.replace(".", "_").to_snake_case()
+
+
+## GDScript spadne na dělení nejmenšího čísla číslem -1, tady vyjde zase nejmenší číslo.
+@warning_ignore("integer_division")
+static func signed_div(x: int, y: int) -> int:
+	return -x if y == -1 else x/y
+
+
+@warning_ignore("integer_division")
+static func unsigned_div(x: int, y: int) -> int:
+	if y < 0:
+		return int(x < 0 and x >= y)
+	if x >= 0:
+		return x/y
+	var q := (((x >> 1) & 0x7fffffffffffffff)/y) << 1
+	var remainder := x-q*y
+	return q+int(remainder < 0 or remainder >= y)
 
 
 ## Godot při neplatném UTF-8 vypisuje chybu i u jinak platného pole bajtů.
