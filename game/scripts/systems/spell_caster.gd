@@ -65,6 +65,8 @@ func cast_slot(slot: int) -> Dictionary:
 	var result := {"ok": false, "slot": slot, "reason": ""}
 	var spell: SpellData = GameState.grimoire[slot]
 	var types := slot_types()
+	if player.paddling:
+		return _fail(result, "swimming", "Při plavání kouzlit nejde, potřebuješ obě ruce." if Loc.language == "cs" else "You can't cast while swimming, you need both hands.")
 	if slot >= types.size():
 		return _fail(result, "slot_locked", "Tvoje hůlka má jen %d sloty." % types.size())
 	if spell.is_empty():

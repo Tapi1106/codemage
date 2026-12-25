@@ -22,6 +22,8 @@ var _cast_age := 10.0
 var _step := 0.0
 var _stride := 0.0
 var _hud_node: Control
+var _dive := 0.0            ## 0 = drží hůl, 1 = plave (D-277)
+var _paddle := 0.0          ## fáze záběru, celé číslo = jeden cyklus
 
 
 func _ready() -> void:
@@ -95,9 +97,11 @@ func _process(delta: float) -> void:
 	var pace := clampf(Vector2(player.velocity.x, player.velocity.z).length() / 4.0, 0.0, 1.0)
 	_stride = move_toward(_stride, pace, 5.0 * delta)
 	_step += delta * 9.0
+	_dive = move_toward(_dive, 1.0 if player.paddling else 0.0, 2.2 * delta)
+	_paddle += delta * lerpf(0.45, 1.1, _stride)
 	# klidné ruce se nepřekreslují: změní je chůze, kouzlo, velikost okna nebo místo, kam hráč míří (D-264)
 	var pose := [_stride > 0.0, _cast_age - _windup < 0.4, size, player.camera.aim_screen_position().round(), _hud_width()]
-	if pose[0] or pose[1] or pose != _last_pose:
+	if pose[0] or pose[1] or _dive > 0.0 or pose != _last_pose:
 		_last_pose = pose
 		queue_redraw()
 
@@ -117,7 +121,9 @@ func _draw() -> void:
 	var lift := charge if release < 0.0 else maxf(0.0, 1.0 - release / 0.34)
 	var bob := sin(_step) * _stride * 2.0
 	var center := Vector2(size.x * 0.5, size.y)
-	_draw_arm(center + Vector2(-75 + lift * 21, -35 - lift * 13 + bob) * unit, unit, -1.0, false)
+	if _dive > 0.0:
+		_draw_swimming(center + Vector2(0, (1.0 - smoothstep(0.5, 1.0, _dive)) * 110.0 * unit), unit)
+	_draw_arm(center + Vector2(-75 + lift * 21, -35 - lift * 13 + bob + _dive * 110.0) * unit, unit, -1.0, false)
 	var grip := center + Vector2(71 - lift * 18, -36 - lift * 9 - bob) * unit
 	var hud := _hud()
 	if hud:
@@ -128,23 +134,55 @@ func _draw() -> void:
 		# Levá ruka: rukáv v řádcích logu sahá nejvýš 17 jednotek vlevo od úchopu (v klidu).
 		hud.set_log_limit(center.x - (75.0 + 17.0) * unit)
 	var angle := 0.26 - lift * 0.14
+	if _dive > 0.0:                           # hůl jde nad ramenem na záda
+		grip += Vector2(_dive * 95.0, 150.0 * _dive * _dive * _dive - sin(_dive * PI) * 34.0) * unit
+		angle += _dive * 1.5
 	_draw_arm(grip, unit, 1.0, true, angle)
 	if _wand and release < 0.22 and Settings.spell_flashes > 0.0:
 		var intensity := (charge * 0.65 if release < 0.0 else 1.0 - release / 0.22) * Settings.spell_flashes
 		_draw_sparks(grip, unit, angle, intensity)
 	draw_set_transform(Vector2.ZERO)
+	if _dive >= 1.0:
+		return                                # při plavání se nekouzlí, není čím mířit
 	# Střed obrazu odpovídá paprsku, kterým hráč míří i nahoru a dolů.
 	var point := player.camera.aim_screen_position().round()
 	draw_rect(Rect2(point - Vector2.ONE * 3, Vector2.ONE * 6), INK)
 	draw_rect(Rect2(point - Vector2.ONE * 2, Vector2.ONE * 4), Color("#fff1c5"))
 
 
+## Kraul z vlastních očí: ruka se vynoří u boku, natáhne se před tebe, zabere vodu a jde zpátky pod hladinu.
+func _draw_swimming(center: Vector2, unit: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		var t := fposmod(_paddle + (0.5 if side > 0.0 else 0.0), 1.0)
+		var at: Vector2
+		if t < 0.45:                          # vzduchem dopředu
+			var u := smoothstep(0.0, 1.0, t / 0.45)
+			at = Vector2(lerpf(92.0, 30.0, u), lerpf(24.0, -58.0, u) - sin(u * PI) * 22.0)
+		else:                                 # záběr do strany a dolů
+			var u := (t - 0.45) / 0.55
+			at = Vector2(lerpf(30.0, 92.0, u * u), lerpf(-58.0, 24.0, u) + sin(u * PI) * 14.0)
+		var scull := _paddle * TAU            # na místě jen rozhrnuje vodu u hladiny
+		at = Vector2(52.0 + 16.0 * cos(scull), -36.0 + 6.0 * sin(scull)).lerp(at, smoothstep(0.1, 0.6, _stride))
+		var grip := center + Vector2(at.x * side, at.y) * unit
+		_draw_arm(grip, unit, side, false, 0.0, true)
+		if t > 0.4 and t < 0.75 and _stride > 0.5:              # pěna, kde ruka vstoupila do vody
+			draw_set_transform(grip.round(), 0.0, Vector2.ONE * unit)
+			var spread := (t - 0.4) / 0.35
+			for i in 9:
+				var spot := Vector2((i - 4) * (2.5 + spread * 4.0), 2.0 - absf(sin(i * 2.3)) * 12.0 * sin(spread * PI)).round()
+				draw_rect(Rect2(spot, Vector2.ONE * (3.0 if i % 3 == 0 else 2.0)), Color(0.86, 0.96, 1.0, 0.85 * (1.0 - spread)))
+	draw_set_transform(Vector2.ZERO)
 
-func _draw_arm(grip: Vector2, unit: float, side: float, holds_wand: bool, angle := 0.0) -> void:
+
+func _draw_arm(grip: Vector2, unit: float, side: float, holds_wand: bool, angle := 0.0, outstretched := false) -> void:
 	if holds_wand and _wand:
 		draw_set_transform(grip.round(), angle, Vector2.ONE * unit)
 		_draw_staff()
 	draw_set_transform(grip.round(), 0.0, Vector2(side, 1.0) * unit)
+	if outstretched:                          # rukáv pokračuje až za okraj obrazu
+		_poly([9, 46, 44, 46, 88, 128, 40, 128], INK)
+		_poly([11, 45, 41, 45, 84, 128, 42, 128], _sleeve)
+		_poly([26, 45, 41, 45, 84, 128, 64, 128], _sleeve.darkened(0.46))
 	_poly([-7, 3, 10, 0, 17, 7, 38, 35, 44, 49, 9, 49, -1, 21], INK)
 	_poly([-5, 5, 10, 2, 15, 8, 36, 36, 41, 47, 11, 47, 1, 20], _sleeve)
 	_poly([10, 6, 16, 9, 37, 37, 41, 47, 26, 47, 15, 25], _sleeve.darkened(0.46))

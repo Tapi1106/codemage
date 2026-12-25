@@ -66,6 +66,8 @@ class Pose:
     squint: bool = False  # bolestivý výraz (zásah)
     hands: bool = True    # False = ruce kreslí někdo jiný (workers.py)
     swim: float = -1.0    # fáze plaveckého záběru 0..1; −1 = neplave
+    tread: float = -1.0   # fáze šlapání vody na místě
+    stow: float = -1.0    # 0 = hůl v ruce, 1 = hůl na zádech
 
 
 def _rect(d, x0: int, y0: int, x1: int, y1: int, color: str) -> None:
@@ -268,7 +270,12 @@ def _hand(d, look: Look, x: int, y: int, width: int, ring: str | None) -> None:
 def _stroke(d, look: Look, direction: str, pose: Pose, cx: int, sh: int, near: bool) -> None:
     """Jedna paže při kraulu: zepředu nahoru a před tělo, z boku celý kruh. Ruce se střídají."""
     turn = math.tau * (pose.swim + (0.0 if near else 0.5))
-    if direction == "side":
+    if pose.tread >= 0.0:                   # obě ruce u hladiny rozhrnují vodu do stran a zpět
+        wave = math.tau * pose.tread
+        way = 1 if near else -1
+        x, y = (cx, sh + 3) if direction == "side" else (cx + 7 * way, sh + 3)
+        hx, hy = x + way * ((9 if direction == "side" else 6) + 4 * math.cos(wave)), y + 2 + 2 * math.sin(wave)
+    elif direction == "side":
         x, y = cx, sh + 3
         hx, hy = x + 12 * math.cos(turn), y + 10 * math.sin(turn)
     else:
@@ -281,6 +288,31 @@ def _stroke(d, look: Look, direction: str, pose: Pose, cx: int, sh: int, near: b
     _hand(d, look, round(hx) - 1, round(hy) - 1, 3, look.right_ring if near else look.left_ring)
 
 
+BACK = {"down": (2, 26, -38), "up": (1, 27, -38), "side": (-8, 26, 24)}     # hůl na zádech: střed od osy těla, výška, náklon
+
+
+def _slung(img: Image.Image, look: Look, x: float, y: float, angle: float, pose: Pose) -> None:
+    """Hůl natočená kolem svého středu, který leží v bodě x, y."""
+    layer = blank(FRAME, FRAME)
+    _draw_weapon(layer, ScaledDraw(layer, K), look, 24, 34, pose)
+    layer = layer.rotate(angle, Image.NEAREST, translate=(round((x - 24) * K), round((y - 24) * K)))
+    img.alpha_composite(layer)
+
+
+def _stow(img: Image.Image, d, look: Look, direction: str, pose: Pose, cx: int, sh: int) -> None:
+    """Hůl jde z ruky nad ramenem zešikma na záda; ruka ji pustí, až když je na místě."""
+    t = pose.stow
+    start = {"side": 4, "down": 11, "up": -12}[direction]
+    side, height, angle = BACK[direction]
+    x, y = cx + start + (side - start) * t, 27 + (height - 27) * t - 3 * math.sin(math.pi * t)
+    _slung(img, look, x, y, angle * t, pose)
+    if t < 0.85:
+        shoulder = cx if direction == "side" else cx + (7 if start > 0 else -7)
+        gx, gy = round(x), round(y + 10 - 6 * t)
+        _poly(d, [(shoulder - 2, sh + 2), (shoulder + 2, sh + 2), (gx + 2, gy), (gx - 1, gy)], look.robe_light)
+        _hand(d, look, gx - 1, gy - 1, 3, look.right_ring)
+
+
 def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     img = blank(FRAME, FRAME)
     d = ScaledDraw(img, K)
@@ -288,9 +320,13 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     b = pose.bob
     feet = 45
 
-    if pose.swim >= 0.0:                    # hůl má na zádech a vzdálenější paže je za tělem
+    swims = pose.swim >= 0.0 or pose.tread >= 0.0
+    behind = pose.stow > 0.5 and direction != "up"
+    if behind:
+        _stow(img, d, look, direction, pose, cx, 27 + b)
+    if swims:                               # hůl má na zádech a vzdálenější paže je za tělem
         if direction != "up":
-            _draw_weapon(img, d, look, cx - 8 if direction == "side" else cx + 9, 33 + b, pose)
+            _slung(img, look, cx + BACK[direction][0], BACK[direction][1] + b, BACK[direction][2], pose)
         if direction == "side":
             _stroke(d, look, direction, pose, cx, 27 + b, False)
 
@@ -431,12 +467,17 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
 
     # --- ruce a hůl
     hand = 37 + b
-    if pose.swim >= 0.0:
+    if pose.stow >= 0.0:
+        if direction != "side":
+            free = cx - 11 if direction == "down" else cx + 8
+            _rect(d, free, sh + 1, free + 3, hand - 1, look.robe)
+            _hand(d, look, free, hand, 3, look.left_ring)
+        if not behind and direction != "up":
+            _stow(img, d, look, direction, pose, cx, sh)
+    elif swims:
         _stroke(d, look, direction, pose, cx, sh, True)
         if direction != "side":
             _stroke(d, look, direction, pose, cx, sh, False)
-        if direction == "up":
-            _draw_weapon(img, d, look, cx + 9, 33 + b, pose)
     elif not pose.hands:
         pass
     elif direction == "side":
@@ -460,6 +501,10 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         _draw_weapon(img, d, look, sx + (2 if side > 0 else -1), hand - lift, pose)
 
     _draw_hat(img, d, look, direction, ht, cx)
+    if direction == "up" and swims:         # zezadu leží hůl i přes kápi
+        _slung(img, look, cx + BACK["up"][0], BACK["up"][1] + b, BACK["up"][2], pose)
+    elif direction == "up" and pose.stow >= 0.0:
+        _stow(img, d, look, direction, pose, cx, sh)
     return outline(_shade(img, look), "black")
 
 
@@ -494,7 +539,7 @@ ANIMS = {
     "hit": (3, 12.0, False),
     "death": (4, 7.0, False),
 }
-SWIM = {"swim": (8, 9.0, True)}      # umí jen hráč (D-277)
+SWIM = {"swim": (8, 9.0, True), "tread": (8, 7.0, True), "stow": (5, 11.0, False)}      # umí jen hráč (D-277)
 
 
 def character_sheet(look: Look, swims: bool = False) -> tuple[Image.Image, dict]:
@@ -519,6 +564,10 @@ def character_sheet(look: Look, swims: bool = False) -> tuple[Image.Image, dict]
                           draw(look, direction, Pose(cast=3, lean=1)), draw(look, direction, Pose(cast=1))]
             elif anim == "swim":
                 frames = [draw(look, direction, Pose(swim=i / count, bob=int(i % 4 > 1))) for i in range(count)]
+            elif anim == "tread":
+                frames = [draw(look, direction, Pose(tread=i / count, bob=int(2 <= i < 6))) for i in range(count)]
+            elif anim == "stow":
+                frames = [draw(look, direction, Pose(stow=(i + 0.5) / count)) for i in range(count)]
             elif anim == "hit":
                 hurt = draw(look, direction, Pose(lean=-2, squint=True))
                 frames = [flash(hurt, "white"), recolor(hurt, {look.robe: "red", look.robe_shade: "wine"}),

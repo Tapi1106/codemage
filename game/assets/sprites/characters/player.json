@@ -44,6 +44,18 @@
       "frames": 8,
       "fps": 9.0,
       "loop": true
+    },
+    "tread": {
+      "row": 18,
+      "frames": 8,
+      "fps": 7.0,
+      "loop": true
+    },
+    "stow": {
+      "row": 21,
+      "frames": 5,
+      "fps": 11.0,
+      "loop": false
     }
   }
 }
