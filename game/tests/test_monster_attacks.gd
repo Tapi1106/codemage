@@ -19,6 +19,8 @@ func test_enemy_attack_has_windup_and_can_be_dodged() -> void:
 	add_child_autofree(game)
 	await wait_physics_frames(2)
 	var e: Enemy = game.enemies[0]
+	for other: Enemy in game.enemies.slice(1):      # hráč nesmí uhnout do cizího monstra
+		other.free()
 	game.player.global_position = e.global_position + Vector3(0.5, 0, 0)
 	for i in 60:
 		await wait_physics_frames(1)
