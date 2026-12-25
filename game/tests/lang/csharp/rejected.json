@@ -1,0 +1,839 @@
+{
+ "compiler": "mcr.microsoft.com/dotnet/sdk:9.0",
+ "programs": [
+  {
+   "name": "nezname_jmeno_prostoru",
+   "code": "using System;\nConsole.WriteLine(pocet);",
+   "line": 2,
+   "real": "CS0103: The name 'pocet' does not exist in the current context  « Console.WriteLine(pocet); »"
+  },
+  {
+   "name": "out_bez_prirazeni",
+   "code": "using System;\nF(out int a); Console.WriteLine(a);\nstatic void F(out int x) { Console.WriteLine(\"nic\"); }\n",
+   "line": 3,
+   "real": "CS0177: The out parameter 'x' must be assigned to before control leaves the current method  « static void F(out int x) { Console.WriteLine(\"nic\"); } »"
+  },
+  {
+   "name": "preteceni",
+   "code": "int max = int.MaxValue; Console.WriteLine(max + 1); Console.WriteLine(unchecked(max * 2)); long l = max; Console.WriteLine(l + 1);\ntry { checked { max++; } } catch (OverflowException e) { Console.WriteLine(e.Message); }\nbyte b = 250; b += 10; Console.WriteLine(b); b--; Console.WriteLine((sbyte)-129 + \" \" + (byte)300);\nint nula = 0; try { Console.WriteLine(5 / nula); } catch (DivideByZeroException e) { Console.WriteLine(e.Message); }\nConsole.WriteLine(5.0 / nula); Console.WriteLine(1 << 33); Console.WriteLine(-17 >> 2); Console.WriteLine(-17 >>> 28); Console.WriteLine(0xFF ^ 0b1010); Console.WriteLine(~5 & 3 | 8);\nConsole.WriteLine((long)1e18 * 10); Console.WriteLine(uint.MaxValue + 1u); Console.WriteLine(1_000_000 * 3000L); Console.WriteLine((char)('a' + 2)); Console.WriteLine('a' + 2);",
+   "line": 3,
+   "real": "CS0221: Constant value '-129' cannot be converted to a 'sbyte' (use 'unchecked' syntax to override)  « byte b = 250; b += 10; Console.WriteLine(b); b--; Console"
+  },
+  {
+   "name": "e_strednik",
+   "code": "int a = 5\nConsole.WriteLine(a);",
+   "line": 1,
+   "real": "CS1003: Syntax error, ',' expected  « int a = 5 »"
+  },
+  {
+   "name": "e_nezname",
+   "code": "int pocet = 3;\nConsole.WriteLine(Pocet);",
+   "line": 2,
+   "real": "CS0103: The name 'Pocet' does not exist in the current context  « Console.WriteLine(Pocet); »"
+  },
+  {
+   "name": "e_typ",
+   "code": "int x = \"5\";\nConsole.WriteLine(x);",
+   "line": 1,
+   "real": "CS0029: Cannot implicitly convert type 'string' to 'int'  « int x = \"5\"; »"
+  },
+  {
+   "name": "e_return",
+   "code": "int Soucet(int a, int b) { int c = a + b; }\nConsole.WriteLine(Soucet(1, 2));",
+   "line": 1,
+   "real": "CS0161: 'Soucet(int, int)': not all code paths return a value  « int Soucet(int a, int b) { int c = a + b; } »"
+  },
+  {
+   "name": "e_rovna",
+   "code": "int x = 5;\nif (x = 5) Console.WriteLine(\"pět\");",
+   "line": 2,
+   "real": "CS0029: Cannot implicitly convert type 'int' to 'bool'  « if (x = 5) Console.WriteLine(\"pět\"); »"
+  },
+  {
+   "name": "e_velikost",
+   "code": "console.writeline(\"ahoj\");",
+   "line": 1,
+   "real": "CS0103: The name 'console' does not exist in the current context  « console.writeline(\"ahoj\"); »"
+  },
+  {
+   "name": "e_length",
+   "code": "var l = new List<int> { 1, 2 };\nConsole.WriteLine(l.Length);",
+   "line": 2,
+   "real": "CS1061: 'List<int>' does not contain a definition for 'Length' and no accessible extension method 'Length' accepting a first argument of type 'List<int>' could "
+  },
+  {
+   "name": "e_neinic",
+   "code": "int x;\nif (DateTime.Now.Year > 3000) x = 1;\nConsole.WriteLine(x);",
+   "line": 2,
+   "real": "CS0165: Use of unassigned local variable 'x'  « Console.WriteLine(x); »"
+  },
+  {
+   "name": "e_abstract",
+   "code": "abstract class A { public abstract void F(); }\nclass B : A { }\nclass P { static void Main() { new B().F(); } }",
+   "line": 2,
+   "real": "CS0534: 'B' does not implement inherited abstract member 'A.F()'  « class B : A { } »"
+  },
+  {
+   "name": "e_rozhrani",
+   "code": "interface I { int F(int x); }\nclass B : I { public string F(int x) => \"\"; }\nclass P { static void Main() { } }",
+   "line": 2,
+   "real": "CS0738: 'B' does not implement interface member 'I.F(int)'. 'B.F(int)' cannot implement 'I.F(int)' because it does not have the matching return type of 'int'.  "
+  },
+  {
+   "name": "e_private",
+   "code": "class A { private int x = 1; }\nclass P { static void Main() { Console.WriteLine(new A().x); } }",
+   "line": 2,
+   "real": "CS0122: 'A.x' is inaccessible due to its protection level  « class P { static void Main() { Console.WriteLine(new A().x); } } »"
+  },
+  {
+   "name": "e_static",
+   "code": "class P { int n = 1; void F() { } static void Main() { F(); Console.WriteLine(n); } }",
+   "line": 1,
+   "real": "CS0120: An object reference is required for the non-static field, method, or property 'P.F()'  « class P { int n = 1; void F() { } static void Main() { F(); Con"
+  },
+  {
+   "name": "e_double",
+   "code": "int x = 3.5 * 2;\nConsole.WriteLine(x);",
+   "line": 1,
+   "real": "CS0266: Cannot implicitly convert type 'double' to 'int'. An explicit conversion exists (are you missing a cast?)  « int x = 3.5 * 2; »"
+  },
+  {
+   "name": "e_float",
+   "code": "float f = 1.5; decimal d = 2.5;",
+   "line": 1,
+   "real": "CS0664: Literal of type double cannot be implicitly converted to type 'float'; use an 'F' suffix to create a literal of this type  « float f = 1.5; decimal d = "
+  },
+  {
+   "name": "e_zavorka",
+   "code": "Console.WriteLine(\"a\" + (1 + 2);",
+   "line": 1,
+   "real": "CS1026: ) expected  « Console.WriteLine(\"a\" + (1 + 2); »"
+  },
+  {
+   "name": "e_switch",
+   "code": "int x = 1; switch (x) { case 1: Console.WriteLine(\"a\"); case 2: Console.WriteLine(\"b\"); break; }",
+   "line": 1,
+   "real": "CS0163: Control cannot fall through from one case label ('case 1:') to another  « int x = 1; switch (x) { case 1: Console.WriteLine(\"a\"); case 2: Console.WriteL"
+  },
+  {
+   "name": "e_readonly",
+   "code": "class A { public readonly int X = 1; public int Y { get; } } class P { static void Main() { var a = new A(); a.X = 2; a.Y = 3; } }",
+   "line": 1,
+   "real": "CS0191: A readonly field cannot be assigned to (except in a constructor or init-only setter of the type in which the field is defined or a variable initializer)"
+  },
+  {
+   "name": "e_vraci",
+   "code": "void F() { return 1; } int G() { return; }",
+   "line": 1,
+   "real": "CS0127: Since 'F()' returns void, a return keyword must not be followed by an object expression  « void F() { return 1; } int G() { return; } »\nCS0126: An objec"
+  },
+  {
+   "name": "e_param",
+   "code": "int F(int a, string b) => a; F(\"x\", 1); F(1); F(1, \"a\", 2);",
+   "line": 1,
+   "real": "CS1503: Argument 1: cannot convert from 'string' to 'int'  « int F(int a, string b) => a; F(\"x\", 1); F(1); F(1, \"a\", 2); »\nCS1503: Argument 2: cannot convert fr"
+  },
+  {
+   "name": "e_foreach",
+   "code": "foreach (var x in new[] { 1, 2 }) { x = 5; } foreach (int q in 5) { }",
+   "line": 1,
+   "real": "CS1656: Cannot assign to 'x' because it is a 'foreach iteration variable'  « foreach (var x in new[] { 1, 2 }) { x = 5; } foreach (int q in 5) { } »\nCS1579: for"
+  },
+  {
+   "name": "e_dvakrat",
+   "code": "int x = 1; string x = \"a\"; void F(int a) { int a = 2; }",
+   "line": 1,
+   "real": "CS0128: A local variable or function named 'x' is already defined in this scope  « int x = 1; string x = \"a\"; void F(int a) { int a = 2; } »\nCS0136: A local or "
+  },
+  {
+   "name": "e_ctor",
+   "code": "class A { public A(int x) { } } class B : A { public B() { } } class P { static void Main() { new A(); } }",
+   "line": 1,
+   "real": "CS7036: There is no argument given that corresponds to the required parameter 'x' of 'A.A(int)'  « class A { public A(int x) { } } class B : A { public B() { } "
+  },
+  {
+   "name": "e_null",
+   "code": "int x = null; string s = 'ab'; char c = \"a\"; bool b = 1;",
+   "line": 1,
+   "real": "CS1012: Too many characters in character literal  « int x = null; string s = 'ab'; char c = \"a\"; bool b = 1; »\nCS0037: Cannot convert null to 'int' because it i"
+  },
+  {
+   "name": "e_override",
+   "code": "class A { public void F() { } } class B : A { public override void F() { } } class C : A { public override string Tostring() => \"\"; }",
+   "line": 1,
+   "real": "CS0506: 'B.F()': cannot override inherited member 'A.F()' because it is not marked virtual, abstract, or override  « class A { public void F() { } } class B : A"
+  },
+  {
+   "name": "e_catch",
+   "code": "try { int.Parse(\"a\"); } catch (Exception e) { } catch (FormatException e) { }\n",
+   "line": 1,
+   "real": "CS0160: A previous catch clause already catches all exceptions of this or of a super type ('Exception')  « try { int.Parse(\"a\"); } catch (Exception e) { } catch"
+  },
+  {
+   "name": "cisla_prevody",
+   "code": "using System;\nint n = 156;\nstring bin = \"\";\nint t = n;\nwhile (t > 0) { bin = (t % 2) + bin; t /= 2; }\nConsole.WriteLine(bin);\nConsole.WriteLine(Convert.ToString(n, 2) == bin);\nConsole.WriteLine(Convert.ToString(n, 16) + \" \" + n.ToString(\"X\") + \" \" + n.ToString(\"x4\"));\nConsole.WriteLine(Convert.ToInt32(\"9C\", 16));\nConsole.WriteLine(Convert.ToInt32(\"234\", 8));\nbyte b = (byte)300; Console.WriteLine(b);\nsbyte s = unchecked((sbyte)200); Console.WriteLine(s);\nConsole.WriteLine((int)3.99 + \" \" + (int)-3.99 + \" \" + Convert.ToInt32(3.5) + \" \" + Convert.ToInt32(4.5));\nConsole.WriteLine((char)('A' + 2)); Console.WriteLine('A' + 2);\nConsole.WriteLine(5 / 2 + \" \" + 5 / 2.0 + \" \" + 5 % -3 + \" \" + -5 % 3);\nlong big = int.MaxValue; big++; Console.WriteLine(big);\nConsole.WriteLine(0.1 + 0.2); Console.WriteLine(0.1m + 0.2m); Console.WriteLine(1f / 3); Console.WriteLine(1.0 / 3); Console.WriteLine(1m / 3);\nConsole.WriteLine(double.IsNaN(0.0 / 0)); Console.WriteLine(1 / 0.0);",
+   "line": 11,
+   "real": "CS0221: Constant value '300' cannot be converted to a 'byte' (use 'unchecked' syntax to override)  « byte b = (byte)300; Console.WriteLine(b); »"
+  },
+  {
+   "name": "vzory_tvary",
+   "code": "using System;\nabstract record Shape;\nrecord Circle(double R) : Shape;\nrecord Rect(double A, double B) : Shape;\nrecord Tri(double A, double B, double C) : Shape;\nclass Program\n{\n    static double Area(Shape s) => s switch\n    {\n        Circle { R: 0 } => 0,\n        Circle c => Math.PI * c.R * c.R,\n        Rect(var a, var b) when a == b => a * a,\n        Rect(var a, var b) => a * b,\n        Tri t => Math.Sqrt((t.A + t.B + t.C) / 2 * ((t.A + t.B + t.C) / 2 - t.A) * ((t.A + t.B + t.C) / 2 - t.B) * ((t.A + t.B + t.C) / 2 - t.C)),\n        _ => throw new ArgumentException()\n    };\n    static string Kind(object o) => o switch { null => \"nic\", int and > 100 => \"velke\", int i => \"cislo \" + i, string { Length: 0 } => \"prazdny\", string s => s, int[] { Length: > 2 } a => \"pole \" + a.Length, [] => \"?\", _ => o.GetType().Name };\n    static string Grade(int p) => p switch { < 0 or > 100 => \"chyba\", >= 90 => \"A\", >= 75 and < 90 => \"B\", _ => \"F\" };\n    static void Main()\n    {\n        foreach (var s in new Shape[] { new Circle(1), new Rect(2, 2), new Rect(2, 3), new Tri(3, 4, 5), new Circle(0) }) Console.WriteLine($\"{Area(s):F2}\");\n        Console.WriteLine(Grade(95) + Grade(80) + Grade(-1) + Grade(3));\n        int[] q = { 1, 2, 3, 4 }; Console.WriteLine(q is [1, .., var last] ? last : 0); Console.WriteLine(q is [var f, var g, .. var rest] ? f + g + rest.Length : -1);\n    }\n}",
+   "line": 17,
+   "real": "CS8985: List patterns may not be used for a value of type 'object'. No suitable 'Length' or 'Count' property was found.  « static string Kind(object o) => o swi"
+  },
+  {
+   "name": "e2_chybi_uvozovka",
+   "code": "using System;\nConsole.WriteLine(\"Ahoj);\nConsole.WriteLine(\"svete\");",
+   "line": 2,
+   "real": "CS1010: Newline in constant  « Console.WriteLine(\"Ahoj); »\nCS1003: Syntax error, ',' expected  « Console.WriteLine(\"Ahoj); »\nCS1026: ) expected  « Console.Write"
+  },
+  {
+   "name": "e2_console_mala",
+   "code": "using System;\nint x = 5;\nconsole.WriteLine(x);",
+   "line": 3,
+   "real": "CS0103: The name 'console' does not exist in the current context  « console.WriteLine(x); »"
+  },
+  {
+   "name": "e2_writeline",
+   "code": "using System;\nConsole.Writeline(\"Ahoj\");",
+   "line": 2,
+   "real": "CS0117: 'Console' does not contain a definition for 'Writeline'  « Console.Writeline(\"Ahoj\"); »"
+  },
+  {
+   "name": "e2_neprirazeno_if",
+   "code": "using System;\nint x = 3; int y;\nif (x > 5) y = 1;\nConsole.WriteLine(y);",
+   "line": 4,
+   "real": "CS0165: Use of unassigned local variable 'y'  « Console.WriteLine(y); »"
+  },
+  {
+   "name": "e2_chybi_navrat_if",
+   "code": "using System;\nstatic int Sign(int x)\n{\n    if (x > 0) return 1;\n    if (x < 0) return -1;\n}\nConsole.WriteLine(Sign(5));",
+   "line": 2,
+   "real": "CS0161: 'Sign(int)': not all code paths return a value  « static int Sign(int x) »"
+  },
+  {
+   "name": "e2_int_z_vstupu",
+   "code": "using System;\nint x = Console.ReadLine();\nConsole.WriteLine(x + 1);",
+   "line": 2,
+   "real": "CS0029: Cannot implicitly convert type 'string' to 'int'  « int x = Console.ReadLine(); »"
+  },
+  {
+   "name": "e2_count_pole",
+   "code": "using System;\nint[] a = { 1, 2, 3 };\nfor (int i = 0; i < a.Count; i++) Console.WriteLine(a[i]);",
+   "line": 3,
+   "real": "CS0019: Operator '<' cannot be applied to operands of type 'int' and 'method group'  « for (int i = 0; i < a.Count; i++) Console.WriteLine(a[i]); »"
+  },
+  {
+   "name": "e2_length_seznam",
+   "code": "using System; using System.Collections.Generic;\nvar l = new List<int> { 1 };\nConsole.WriteLine(l.Length);",
+   "line": 3,
+   "real": "CS1061: 'List<int>' does not contain a definition for 'Length' and no accessible extension method 'Length' accepting a first argument of type 'List<int>' could "
+  },
+  {
+   "name": "e2_prirazeni_bool",
+   "code": "using System;\nint x = 5;\nwhile (x = 5) { x--; }",
+   "line": 3,
+   "real": "CS0029: Cannot implicitly convert type 'int' to 'bool'  « while (x = 5) { x--; } »"
+  },
+  {
+   "name": "e2_apostrofy",
+   "code": "using System;\nstring s = 'ahoj';\nConsole.WriteLine(s);",
+   "line": 2,
+   "real": "CS1012: Too many characters in character literal  « string s = 'ahoj'; »"
+  },
+  {
+   "name": "e2_chybi_zavorka_if",
+   "code": "using System;\nint x = 5;\nif x > 3\n    Console.WriteLine(\"vetsi\");",
+   "line": 3,
+   "real": "CS1003: Syntax error, '(' expected  « if x > 3 »\nCS1026: ) expected  « if x > 3 »"
+  },
+  {
+   "name": "e2_const",
+   "code": "using System;\nconst int Max = 5;\nMax = 6;\nConsole.WriteLine(Max);",
+   "line": 3,
+   "real": "CS0131: The left-hand side of an assignment must be a variable, property or indexer  « Max = 6; »"
+  },
+  {
+   "name": "e2_oblast",
+   "code": "using System;\nfor (int i = 0; i < 3; i++) { int s = i; }\nConsole.WriteLine(s);",
+   "line": 3,
+   "real": "CS0103: The name 's' does not exist in the current context  « Console.WriteLine(s); »"
+  },
+  {
+   "name": "e2_volani_instance",
+   "code": "using System;\nclass A { public void Hi() { Console.WriteLine(\"hi\"); } static void Main() { Hi(); } }",
+   "line": 2,
+   "real": "CS0120: An object reference is required for the non-static field, method, or property 'A.Hi()'  « class A { public void Hi() { Console.WriteLine(\"hi\"); } static"
+  },
+  {
+   "name": "e2_abstraktni_new",
+   "code": "using System;\nabstract class Animal { public abstract string Sound(); }\nclass Dog : Animal { public override string Sound() => \"haf\"; }\nclass Program { static void Main() { Animal a = new Animal(); Console.WriteLine(a.Sound()); } }",
+   "line": 4,
+   "real": "CS0144: Cannot create an instance of the abstract type or interface 'Animal'  « class Program { static void Main() { Animal a = new Animal(); Console.WriteLine("
+  },
+  {
+   "name": "e2_chybi_implementace",
+   "code": "using System;\nabstract class Animal { public abstract string Sound(); public abstract int Legs { get; } }\nclass Dog : Animal { public override string Sound() => \"haf\"; }\nclass Program { static void Main() { Console.WriteLine(new Dog().Sound()); } }",
+   "line": 3,
+   "real": "CS0534: 'Dog' does not implement inherited abstract member 'Animal.Legs.get'  « class Dog : Animal { public override string Sound() => \"haf\"; } »"
+  },
+  {
+   "name": "e2_init",
+   "code": "using System;\nclass P { public string Name { get; init; } = \"\"; }\nclass Program { static void Main() { var p = new P { Name = \"a\" }; p.Name = \"b\"; } }",
+   "line": 3,
+   "real": "CS8852: Init-only property or indexer 'P.Name' can only be assigned in an object initializer, or on 'this' or 'base' in an instance constructor or an 'init' acc"
+  },
+  {
+   "name": "e2_ternar_typy",
+   "code": "using System;\nint x = 3;\nstring s = x > 2 ? \"ano\" : 0;\nConsole.WriteLine(s);",
+   "line": 3,
+   "real": "CS0029: Cannot implicitly convert type 'int' to 'string'  « string s = x > 2 ? \"ano\" : 0; »"
+  },
+  {
+   "name": "e2_var_null",
+   "code": "using System;\nvar x = null;\nConsole.WriteLine(x);",
+   "line": 2,
+   "real": "CS0815: Cannot assign <null> to an implicitly-typed variable  « var x = null; »"
+  },
+  {
+   "name": "e2_foreach_zmena",
+   "code": "using System;\nint[] a = { 1, 2 };\nforeach (int x in a) x = x * 2;",
+   "line": 3,
+   "real": "CS1656: Cannot assign to 'x' because it is a 'foreach iteration variable'  « foreach (int x in a) x = x * 2; »"
+  },
+  {
+   "name": "e2_duplicitni_case",
+   "code": "using System;\nint x = 2;\nswitch (x) { case 1: Console.WriteLine(\"a\"); break; case 1: Console.WriteLine(\"b\"); break; }",
+   "line": 3,
+   "real": "CS0152: The switch statement contains multiple cases with the label value '1'  « switch (x) { case 1: Console.WriteLine(\"a\"); break; case 1: Console.WriteLine(\""
+  },
+  {
+   "name": "e2_out_neprirazen",
+   "code": "using System;\nstatic void F(out int x) { Console.WriteLine(\"nic\"); }\nF(out int y); Console.WriteLine(y);",
+   "line": 2,
+   "real": "CS0177: The out parameter 'x' must be assigned to before control leaves the current method  « static void F(out int x) { Console.WriteLine(\"nic\"); } »"
+  },
+  {
+   "name": "e2_navrat_z_void",
+   "code": "using System;\nstatic void F() { return 5; }\nF();",
+   "line": 2,
+   "real": "CS0127: Since 'F()' returns void, a return keyword must not be followed by an object expression  « static void F() { return 5; } »"
+  },
+  {
+   "name": "e2_long_na_int",
+   "code": "using System;\nlong a = 10; int b = a * 2; Console.WriteLine(b);\n",
+   "line": 2,
+   "real": "CS0266: Cannot implicitly convert type 'long' to 'int'. An explicit conversion exists (are you missing a cast?)  « long a = 10; int b = a * 2; Console.WriteLine"
+  },
+  {
+   "name": "datove_typy",
+   "code": "using System;\nConsole.WriteLine(int.MaxValue + 1L);\nConsole.WriteLine(unchecked(int.MaxValue + 1));\nbyte b = 250; b += 10; Console.WriteLine(b);\nsbyte sb = (sbyte)200;\nConsole.WriteLine(sb + \" \" + (short)70000 + \" \" + (uint)3_000_000_000 + \" \" + ulong.MaxValue);\nConsole.WriteLine(7 / 2 + \" \" + 7 / 2.0 + \" \" + -7 / 2 + \" \" + -7 % 3 + \" \" + 7.5 % 2);\nConsole.WriteLine(0.1 + 0.2); Console.WriteLine(0.1f + 0.2f); Console.WriteLine(0.1m + 0.2m);\nConsole.WriteLine((int)3.99 + \" \" + (int)-3.99 + \" \" + Convert.ToInt32(3.5) + \" \" + Convert.ToInt32(2.5));\nConsole.WriteLine('a' + 1); Console.WriteLine((char)('a' + 1)); Console.WriteLine(\"a\" + 1);\nConsole.WriteLine(1.0 + \" \" + 1e20 + \" \" + 1.5e-7 + \" \" + 100f + \" \" + 1.10m);\nConsole.WriteLine(sizeof(int) + sizeof(long) + \" \" + typeof(double) + \" \" + 5.GetType());\nConsole.WriteLine(double.PositiveInfinity + \" \" + 1 / 0.0 + \" \" + Math.Sqrt(-1));\ntry { checked { int x = int.MaxValue; x++; } } catch (OverflowException e) { Console.WriteLine(e.Message); }",
+   "line": 5,
+   "real": "CS0221: Constant value '200' cannot be converted to a 'sbyte' (use 'unchecked' syntax to override)  « sbyte sb = (sbyte)200; »\nCS0221: Constant value '70000' ca"
+  },
+  {
+   "name": "e3_strednik_return",
+   "code": "using System;\nclass Program\n{\n    static int Dvojnasobek(int x)\n    {\n        return x * 2\n    }\n    static void Main() { Console.WriteLine(Dvojnasobek(4)); }\n}",
+   "line": 6,
+   "real": "CS1002: ; expected  « return x * 2 »"
+  },
+  {
+   "name": "e3_neuzavrena_trida",
+   "code": "using System;\nclass Program\n{\n    static void Main()\n    {\n        for (int i = 0; i < 3; i++)\n        {\n            Console.WriteLine(i);\n    }\n}",
+   "line": 10,
+   "real": "CS1513: } expected  « } »"
+  },
+  {
+   "name": "e3_text_plus_minus",
+   "code": "using System;\nstring a = \"10\";\nint b = a - 5;\nConsole.WriteLine(b);",
+   "line": 3,
+   "real": "CS0019: Operator '-' cannot be applied to operands of type 'string' and 'int'  « int b = a - 5; »"
+  },
+  {
+   "name": "e3_retezec_do_int",
+   "code": "using System;\nConsole.Write(\"Věk: \");\nint vek = Console.ReadLine();\nConsole.WriteLine(vek + 1);",
+   "line": 3,
+   "real": "CS0029: Cannot implicitly convert type 'string' to 'int'  « int vek = Console.ReadLine(); »"
+  },
+  {
+   "name": "e3_chybi_parametr",
+   "code": "using System;\nclass Program\n{\n    static double Obsah(double a, double b) { return a * b; }\n    static void Main() { Console.WriteLine(Obsah(3)); }\n}",
+   "line": 5,
+   "real": "CS7036: There is no argument given that corresponds to the required parameter 'b' of 'Program.Obsah(double, double)'  « static void Main() { Console.WriteLine(O"
+  },
+  {
+   "name": "e3_nestaticka",
+   "code": "using System;\nclass Program\n{\n    int pocet = 0;\n    void Zvys() { pocet++; }\n    static void Main() { Zvys(); Console.WriteLine(pocet); }\n}",
+   "line": 6,
+   "real": "CS0120: An object reference is required for the non-static field, method, or property 'Program.Zvys()'  « static void Main() { Zvys(); Console.WriteLine(pocet);"
+  },
+  {
+   "name": "e3_private_vlastnost",
+   "code": "using System;\nclass Ucet { public int Stav { get; private set; } }\nclass Program { static void Main() { var u = new Ucet(); u.Stav = 100; Console.WriteLine(u.Stav); } }",
+   "line": 3,
+   "real": "CS0272: The property or indexer 'Ucet.Stav' cannot be used in this context because the set accessor is inaccessible  « class Program { static void Main() { var "
+  },
+  {
+   "name": "e3_base_ctor",
+   "code": "using System;\nclass Zvire { public Zvire(string jmeno) { } }\nclass Pes : Zvire { public Pes() { } }\nclass Program { static void Main() { new Pes(); } }",
+   "line": 3,
+   "real": "CS7036: There is no argument given that corresponds to the required parameter 'jmeno' of 'Zvire.Zvire(string)'  « class Pes : Zvire { public Pes() { } } »"
+  },
+  {
+   "name": "e3_override_chybi_virtual",
+   "code": "using System;\nclass A { public void F() { } }\nclass B : A { public override void F() { } }\nclass Program { static void Main() { new B().F(); } }",
+   "line": 3,
+   "real": "CS0506: 'B.F()': cannot override inherited member 'A.F()' because it is not marked virtual, abstract, or override  « class B : A { public override void F() { } "
+  },
+  {
+   "name": "e3_list_spatny_typ",
+   "code": "using System;\nusing System.Collections.Generic;\nvar l = new List<int> { 1, 2 };\nl.Add(\"tři\");\nConsole.WriteLine(l.Count);",
+   "line": 4,
+   "real": "CS1503: Argument 1: cannot convert from 'string' to 'int'  « l.Add(\"tři\"); »"
+  },
+  {
+   "name": "e3_foreach_index",
+   "code": "using System;\nint[] a = { 1, 2, 3 };\nforeach (int i in a) { a = null; i++; }\nConsole.WriteLine(a);",
+   "line": 3,
+   "real": "CS1656: Cannot assign to 'i' because it is a 'foreach iteration variable'  « foreach (int i in a) { a = null; i++; } »"
+  },
+  {
+   "name": "e3_switch_bez_break",
+   "code": "using System;\nint d = 2;\nswitch (d)\n{\n    case 1: Console.WriteLine(\"po\");\n    case 2: Console.WriteLine(\"út\"); break;\n}",
+   "line": 5,
+   "real": "CS0163: Control cannot fall through from one case label ('case 1:') to another  « case 1: Console.WriteLine(\"po\"); »"
+  },
+  {
+   "name": "e3_if_strednik_else",
+   "code": "using System;\nint a = 5;\nif (a > 3);\n    Console.WriteLine(\"velké\");\nelse\n    Console.WriteLine(\"malé\");",
+   "line": 5,
+   "real": "CS8641: 'else' cannot start a statement.  « Console.WriteLine(\"velké\"); »\nCS1003: Syntax error, '(' expected  « Console.WriteLine(\"velké\"); »\nCS1525: Invalid ex"
+  },
+  {
+   "name": "e3_double_int_param",
+   "code": "using System;\nclass Program\n{\n    static void Kresli(int sirka) => Console.WriteLine(new string('*', sirka));\n    static void Main() { double s = 4.0; Kresli(s); }\n}",
+   "line": 5,
+   "real": "CS1503: Argument 1: cannot convert from 'double' to 'int'  « static void Main() { double s = 4.0; Kresli(s); } »"
+  },
+  {
+   "name": "e3_float_literal",
+   "code": "using System;\nfloat cena = 19.90;\nConsole.WriteLine(cena);",
+   "line": 2,
+   "real": "CS0664: Literal of type double cannot be implicitly converted to type 'float'; use an 'F' suffix to create a literal of this type  « float cena = 19.90; »"
+  },
+  {
+   "name": "e3_decimal_literal",
+   "code": "using System;\ndecimal cena = 19.90;\nConsole.WriteLine(cena * 2);",
+   "line": 2,
+   "real": "CS0664: Literal of type double cannot be implicitly converted to type 'decimal'; use an 'M' suffix to create a literal of this type  « decimal cena = 19.90; »"
+  },
+  {
+   "name": "e3_lambda_bez_navratu",
+   "code": "using System;\nFunc<int, int> f = x => { x * 2; };\nConsole.WriteLine(f(2));",
+   "line": 2,
+   "real": "CS0201: Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement  « Func<int, int> f = x => { x * 2; }; »\nCS164"
+  },
+  {
+   "name": "e3_mimo_oblast_for",
+   "code": "using System;\nfor (int i = 0; i < 5; i++) { }\nConsole.WriteLine(i);",
+   "line": 3,
+   "real": "CS0103: The name 'i' does not exist in the current context  « Console.WriteLine(i); »"
+  },
+  {
+   "name": "e3_stejne_jmeno_v_bloku",
+   "code": "using System;\nint x = 1;\nfor (int x = 0; x < 3; x++) Console.WriteLine(x);",
+   "line": 3,
+   "real": "CS0136: A local or parameter named 'x' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter  « "
+  },
+  {
+   "name": "e3_metoda_jako_vlastnost",
+   "code": "using System;\nstring s = \"ahoj\";\nConsole.WriteLine(s.ToUpper);",
+   "line": 3,
+   "real": "CS1503: Argument 1: cannot convert from 'method group' to 'bool'  « Console.WriteLine(s.ToUpper); »"
+  },
+  {
+   "name": "e3_vlastnost_jako_metoda",
+   "code": "using System;\nstring s = \"ahoj\";\nConsole.WriteLine(s.Length());",
+   "line": 3,
+   "real": "CS1955: Non-invocable member 'string.Length' cannot be used like a method.  « Console.WriteLine(s.Length()); »"
+  },
+  {
+   "name": "e3_generika_omezeni",
+   "code": "using System;\nclass Program\n{\n    static T Vetsi<T>(T a, T b) { return a > b ? a : b; }\n    static void Main() { Console.WriteLine(Vetsi(1, 2)); }\n}",
+   "line": 4,
+   "real": "CS0019: Operator '>' cannot be applied to operands of type 'T' and 'T'  « static T Vetsi<T>(T a, T b) { return a > b ? a : b; } »"
+  },
+  {
+   "name": "e3_interface_instance",
+   "code": "using System;\ninterface ITvar { double Obsah(); }\nclass Program { static void Main() { ITvar t = new ITvar(); Console.WriteLine(t.Obsah()); } }",
+   "line": 3,
+   "real": "CS0144: Cannot create an instance of the abstract type or interface 'ITvar'  « class Program { static void Main() { ITvar t = new ITvar(); Console.WriteLine(t.O"
+  },
+  {
+   "name": "e3_navrat_ruzny",
+   "code": "using System;\nstatic string Znamka(int body)\n{\n    if (body > 50) return \"splnil\";\n    else return 0;\n}\nConsole.WriteLine(Znamka(60));\n",
+   "line": 5,
+   "real": "CS0029: Cannot implicitly convert type 'int' to 'string'  « else return 0; »"
+  },
+  {
+   "name": "gps_vzdalenost",
+   "code": "using System;\npublic struct Souradnice\n{\n    public double Sirka { get; set; }\n    public double Delka { get; set; }\n    public Souradnice(double s, double d) : this() { Sirka = s; Delka = d; }\n    public static double Vzdalenost(in Souradnice a, in Souradnice b)\n    {\n        const double R = 6371;\n        double f1 = a.Sirka * Math.PI / 180, f2 = b.Sirka * Math.PI / 180;\n        double df = f2 - f1, dl = (b.Delka - a.Delka) * Math.PI / 180;\n        double h = Math.Pow(Math.Sin(df / 2), 2) + Math.Cos(f1) * Math.Cos(f2) * Math.Pow(Math.Sin(dl / 2), 2);\n        return 2 * R * Math.Atan2(Math.Sqrt(h), Math.Sqrt(1 - h));\n    }\n    public override readonly string ToString() => $\"{Sirka:F4}° s. š., {Delka:F4}° v. d.\";\n}\nclass Program\n{\n    static void Main()\n    {\n        var praha = new Souradnice(50.0755, 14.4378);\n        var brno = new Souradnice { Sirka = 49.1951, Delka = 16.6068 };\n        Console.WriteLine(praha);\n        Console.WriteLine($\"{Souradnice.Vzdalenost(praha, brno):N1} km\");\n        Console.WriteLine(Math.Round(Souradnice.Vzdalenost(praha, praha), 3));\n        Console.WriteLine($\"{Math.Truncate(-2.7)} {Math.Sign(-3)} {Math.Cbrt(27)} {Math.Log10(1000)} {Math.Log(8, 2)} {Math.Abs(-4)} {Math.Clamp(15, 0, 10)} {Math.Hypot(3, 4)}\");\n    }\n}",
+   "line": 6,
+   "real": "CS0117: 'Math' does not contain a definition for 'Hypot'  « Console.WriteLine($\"{Math.Truncate(-2.7)} {Math.Sign(-3)} {Math.Cbrt(27)} {Math.Log10(1000)} {Math.L"
+  },
+  {
+   "name": "gps_oprava",
+   "code": "using System;\nConsole.WriteLine($\"{Math.Truncate(-2.7)} {Math.Sign(-3)} {Math.Cbrt(27)} {Math.Log10(1000)} {Math.Log(8, 2)} {Math.Abs(-4)} {Math.Clamp(15, 0, 10)}\");\nConsole.WriteLine(Math.DivRem(17, 5, out int zb) + \" \" + zb + \" \" + Math.DivRem(17, 5));\nConsole.WriteLine(Math.Max(3, 7.5) + \" \" + Math.Min(3L, 2) + \" \" + Math.Round(1234.5678, 2) + \" \" + Math.Round(-2.5) + \" \" + Math.Floor(-2.5m));\nConsole.WriteLine(Math.E.ToString(\"F5\") + \" \" + Math.Tau.ToString(\"F3\") + \" \" + Math.Exp(1).ToString(\"F4\") + \" \" + Math.IEEERemainder(10, 3));\nConsole.WriteLine(double.IsNaN(0.0 / 0) + \" \" + double.IsInfinity(1 / 0.0) + \" \" + int.IsEven(4) + \" \" + int.Max(3, 9) + \" \" + double.Round(2.345, 2) + \" \" + int.Sign(-9) + \" \" + int.Abs(-3));",
+   "line": 5,
+   "real": "CS0117: 'int' does not contain a definition for 'IsEven'  « Console.WriteLine(double.IsNaN(0.0 / 0) + \" \" + double.IsInfinity(1 / 0.0) + \" \" + int.IsEven(4) + \""
+  },
+  {
+   "name": "pole_uprava",
+   "code": "using System;\nint[] a = new int[5]; for (int i = 0; i < a.Length; i++) a[i] = i * i;\nArray.Reverse(a); Console.WriteLine(string.Join(\" \", a));\nint[] b = (int[])a.Clone(); b[0] = -1; Console.WriteLine(a[0]);\nArray.Copy(a, 1, b, 2, 2); Console.WriteLine(string.Join(\" \", b));\nArray.Fill(b, 7, 0, 2); Array.Clear(b, 3, 1); Console.WriteLine(string.Join(\" \", b));\nConsole.WriteLine(Array.IndexOf(a, 4) + \" \" + Array.Exists(a, x => x > 10) + \" \" + Array.TrueForAll(a, x => x >= 0) + \" \" + string.Join(\",\", Array.FindAll(a, x => x % 2 == 0)) + \" \" + string.Join(\",\", Array.ConvertAll(a, x => x / 2.0)));\nint[,] m = new int[2, 3] { { 1, 2, 3 }, { 4, 5, 6 } }; int s = 0; foreach (int x in m) s += x; Console.WriteLine(s);\nint[][] j = { new[] { 1 }, new[] { 2, 3 }, new int[0] }; foreach (var r in j) Console.Write(r.Length); Console.WriteLine();\nfor (int i = 0, k = a.Length - 1; i < k; i++, k--) (a[i], a[k]) = (a[k], a[i]); Console.WriteLine(string.Join(\" \", a));\nint[] c = { 1, 2, 3 }, d = { 1, 2, 3 }; Console.WriteLine((c == d) + \" \" + c.Equals(d));\ntry { a[5] = 1; } catch (IndexOutOfRangeException) { Console.WriteLine(\"mimo\"); }\nstring[] jm = new string[2]; Console.WriteLine(jm[0] == null ? \"null\" : jm[0]); Console.WriteLine(new bool[1][0] + \" \" + new char[1][0].Equals('\\0'));\nvar (min, max) = (int.MaxValue, int.MinValue); foreach (var x in a) { if (x < min) min = x; if (x > max) max = x; } Console.WriteLine($\"{min}..{max}\");",
+   "line": 13,
+   "real": "CS0178: Invalid rank specifier: expected ',' or ']'  « string[] jm = new string[2]; Console.WriteLine(jm[0] == null ? \"null\" : jm[0]); Console.WriteLine(new boo"
+  },
+  {
+   "name": "konverze_vstup",
+   "code": "using System;\nusing System.Globalization;\nforeach (string t in new[] { \"12\", \"-7\", \"3.5\", \"abc\", \"\", \" 8 \", \"1e3\", \"2147483648\", null })\n{\n    bool i = int.TryParse(t, out int n);\n    bool d = double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out double x);\n    Console.WriteLine($\"'{t}': {i} {n} | {d} {x}\");\n}\nConsole.WriteLine(Convert.ToInt32(\"15\") + Convert.ToInt32(true) + Convert.ToInt32('A') + \" \" + Convert.ToDouble(\"2.5\") + \" \" + Convert.ToString(12.5) + \" \" + Convert.ToBoolean(\"true\") + \" \" + Convert.ToBoolean(0) + \" \" + Convert.ToChar(66));\nConsole.WriteLine((int)'0' + \" \" + (char)65 + \" \" + ('5' - '0') + \" \" + char.GetNumericValue('8') + \" \" + int.Parse(\"-15\") + \" \" + long.Parse(\"99999999999\") + \" \" + bool.Parse(\"False\") + \" \" + char.Parse(\"q\"));\nforeach (string t in new[] { \"x\", null, \"99999999999\" })\n    try { Console.WriteLine(int.Parse(t)); } catch (Exception e) { Console.WriteLine(e.GetType().Name + \": \" + e.Message); }\ndouble velke = 1e10; Console.WriteLine((int)(velke / 1e5) + \" \" + (long)velke + \" \" + (byte)300.5 + \" \" + (int)'€' + \" \" + (decimal)1.1 + \" \" + (double)1.10m + \" \" + (float)1.1);",
+   "line": 13,
+   "real": "CS0221: Constant value '300.5' cannot be converted to a 'byte' (use 'unchecked' syntax to override)  « double velke = 1e10; Console.WriteLine((int)(velke / 1e5)"
+  },
+  {
+   "name": "e4_chybi_using",
+   "code": "class Program\n{\n    static void Main()\n    {\n        var sb = new StringBuilder();\n        System.Console.WriteLine(sb);\n    }\n}",
+   "line": 5,
+   "real": "CS0246: The type or namespace name 'StringBuilder' could not be found (are you missing a using directive or an assembly reference?)  « var sb = new StringBuilde"
+  },
+  {
+   "name": "e4_neznama_vlastnost",
+   "code": "using System;\nclass Pes { public string Jmeno { get; set; } }\nclass Program { static void Main() { var p = new Pes(); p.jmeno = \"Rek\"; Console.WriteLine(p.Jmeno); } }",
+   "line": 3,
+   "real": "CS1061: 'Pes' does not contain a definition for 'jmeno' and no accessible extension method 'jmeno' accepting a first argument of type 'Pes' could be found (are "
+  },
+  {
+   "name": "e4_dva_stejne_parametry",
+   "code": "using System;\nclass A { public void F(int x, int x) { } }\nclass Program { static void Main() { new A().F(1, 2); } }",
+   "line": 2,
+   "real": "CS0100: The parameter name 'x' is a duplicate  « class A { public void F(int x, int x) { } } »"
+  },
+  {
+   "name": "e4_dve_stejne_metody",
+   "code": "using System;\nclass A { public int F(int x) => x; public double F(int y) => y; }\nclass Program { static void Main() { Console.WriteLine(new A().F(1)); } }",
+   "line": 2,
+   "real": "CS0111: Type 'A' already defines a member called 'F' with the same parameter types  « class A { public int F(int x) => x; public double F(int y) => y; } »\nCS012"
+  },
+  {
+   "name": "e4_break_mimo",
+   "code": "using System;\nint x = 3;\nif (x > 2) { break; }\nConsole.WriteLine(x);",
+   "line": 3,
+   "real": "CS0139: No enclosing loop out of which to break or continue  « if (x > 2) { break; } »"
+  },
+  {
+   "name": "e4_navrat_void_do_promenne",
+   "code": "using System;\nstatic void Pozdrav() { Console.WriteLine(\"ahoj\"); }\nvar v = Pozdrav();",
+   "line": 3,
+   "real": "CS0815: Cannot assign void to an implicitly-typed variable  « var v = Pozdrav(); »"
+  },
+  {
+   "name": "e4_string_index_zapis",
+   "code": "using System;\nstring s = \"pes\";\ns[0] = 'l';\nConsole.WriteLine(s);",
+   "line": 3,
+   "real": "CS0200: Property or indexer 'string.this[int]' cannot be assigned to -- it is read only  « s[0] = 'l'; »"
+  },
+  {
+   "name": "e4_neuplny_switch_vyraz",
+   "code": "using System;\nint x = 2;\nstring s = x switch { 1 => \"a\", 2 => \"b\" _ => \"c\" };\nConsole.WriteLine(s);",
+   "line": 3,
+   "real": "CS1003: Syntax error, ',' expected  « string s = x switch { 1 => \"a\", 2 => \"b\" _ => \"c\" }; »"
+  },
+  {
+   "name": "e4_ternar_prikaz",
+   "code": "using System;\nint x = 2;\nx > 1 ? Console.WriteLine(\"a\") : Console.WriteLine(\"b\");",
+   "line": 3,
+   "real": "CS0201: Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement  « x > 1 ? Console.WriteLine(\"a\") : Console.Wr"
+  },
+  {
+   "name": "e4_vyraz_jako_prikaz",
+   "code": "using System;\nint x = 2;\nx + 1;\nConsole.WriteLine(x);",
+   "line": 3,
+   "real": "CS0201: Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement  « x + 1; »"
+  },
+  {
+   "name": "e4_neprirazena_v_if",
+   "code": "using System;\nint cena;\nint vek = 20;\nif (vek < 18) cena = 50;\nelse if (vek > 60) cena = 70;\nConsole.WriteLine(cena);",
+   "line": 6,
+   "real": "CS0165: Use of unassigned local variable 'cena'  « Console.WriteLine(cena); »"
+  },
+  {
+   "name": "e4_struct_null",
+   "code": "using System;\nstruct Bod { public int X; }\nclass Program { static void Main() { Bod b = null; Console.WriteLine(b.X); } }",
+   "line": 3,
+   "real": "CS0037: Cannot convert null to 'Bod' because it is a non-nullable value type  « class Program { static void Main() { Bod b = null; Console.WriteLine(b.X); } } »"
+  },
+  {
+   "name": "e4_int_null",
+   "code": "using System;\nint x = null;\nConsole.WriteLine(x);",
+   "line": 2,
+   "real": "CS0037: Cannot convert null to 'int' because it is a non-nullable value type  « int x = null; »"
+  },
+  {
+   "name": "e4_list_pole",
+   "code": "using System;\nusing System.Collections.Generic;\nList<int> l = { 1, 2, 3 };\nConsole.WriteLine(l.Count);",
+   "line": 3,
+   "real": "CS0622: Can only use array initializer expressions to assign to array types. Try using a new expression instead.  « List<int> l = { 1, 2, 3 }; »"
+  },
+  {
+   "name": "e4_velikost_pole",
+   "code": "using System;\nint[3] a;\nConsole.WriteLine(1);",
+   "line": 2,
+   "real": "CS0270: Array size cannot be specified in a variable declaration (try initializing with a 'new' expression)  « int[3] a; »"
+  },
+  {
+   "name": "e4_mnoho_prvku",
+   "code": "using System;\nint[] a = new int[2] { 1, 2, 3 };\nConsole.WriteLine(a.Length);",
+   "line": 2,
+   "real": "CS0847: An array initializer of length '2' is expected  « int[] a = new int[2] { 1, 2, 3 }; »"
+  },
+  {
+   "name": "e4_sealed",
+   "code": "using System;\nsealed class A { } class B : A { }\nclass Program { static void Main() { Console.WriteLine(new B()); } }",
+   "line": 2,
+   "real": "CS0509: 'B': cannot derive from sealed type 'A'  « sealed class A { } class B : A { } »"
+  },
+  {
+   "name": "e4_dve_tridy",
+   "code": "using System;\nclass A { } class B { } class C : A, B { }\nclass Program { static void Main() { Console.WriteLine(new C()); } }",
+   "line": 2,
+   "real": "CS1721: Class 'C' cannot have multiple base classes: 'A' and 'B'  « class A { } class B { } class C : A, B { } »"
+  },
+  {
+   "name": "e4_rozhrani_pristup",
+   "code": "using System;\ninterface I { void F(); }\nclass A : I { void F() { } }\nclass Program { static void Main() { new A().F(); } }",
+   "line": 3,
+   "real": "CS0737: 'A' does not implement interface member 'I.F()'. 'A.F()' cannot implement an interface member because it is not public.  « class A : I { void F() { } } "
+  },
+  {
+   "name": "e4_while_bez_zavorek",
+   "code": "using System;\nint i = 0;\nwhile i < 3\n{\n    i++;\n}\nConsole.WriteLine(i);",
+   "line": 3,
+   "real": "CS1003: Syntax error, '(' expected  « while i < 3 »\nCS1026: ) expected  « while i < 3 »"
+  },
+  {
+   "name": "e4_else_if",
+   "code": "using System;\nint i = 0;\nif (i == 0) Console.WriteLine(\"a\");\nelseif (i == 1) Console.WriteLine(\"b\");",
+   "line": 4,
+   "real": "CS1002: ; expected  « elseif (i == 1) Console.WriteLine(\"b\"); »\nCS0103: The name 'elseif' does not exist in the current context  « elseif (i == 1) Console.Write"
+  },
+  {
+   "name": "e4_retezec_nezavreny",
+   "code": "using System;\nConsole.WriteLine(\"Ahoj);\nConsole.WriteLine(\"Svět\");",
+   "line": 2,
+   "real": "CS1010: Newline in constant  « Console.WriteLine(\"Ahoj); »\nCS1003: Syntax error, ',' expected  « Console.WriteLine(\"Ahoj); »\nCS1026: ) expected  « Console.Write"
+  },
+  {
+   "name": "e4_porovnani_ruzne",
+   "code": "using System;\nstring s = \"5\";\nif (s == 5) Console.WriteLine(\"ano\");",
+   "line": 3,
+   "real": "CS0019: Operator '==' cannot be applied to operands of type 'string' and 'int'  « if (s == 5) Console.WriteLine(\"ano\"); »"
+  },
+  {
+   "name": "e4_nedosazitelna_vyjimka",
+   "code": "using System;\ntry { int.Parse(\"a\"); }\ncatch (Exception e) { Console.WriteLine(\"vše\"); }\ncatch (FormatException e) { Console.WriteLine(\"formát\"); }",
+   "line": 4,
+   "real": "CS0160: A previous catch clause already catches all exceptions of this or of a super type ('Exception')  « catch (FormatException e) { Console.WriteLine(\"formát"
+  },
+  {
+   "name": "e4_ref_chybi",
+   "code": "using System;\nstatic void Zvys(ref int x) { x++; }\nint a = 1;\nZvys(a);\nConsole.WriteLine(a);",
+   "line": 4,
+   "real": "CS1620: Argument 1 must be passed with the 'ref' keyword  « Zvys(a); »"
+  },
+  {
+   "name": "e4_const_zmena",
+   "code": "using System;\nclass K { public const int Max = 3; }\nclass Program { static void Main() { K.Max = 4; Console.WriteLine(K.Max); } }\n",
+   "line": 3,
+   "real": "CS0131: The left-hand side of an assignment must be a variable, property or indexer  « class Program { static void Main() { K.Max = 4; Console.WriteLine(K.Max);"
+  },
+  {
+   "name": "e5_pretypovani",
+   "code": "using System;\ndouble d = 3.7;\nint i = d;\nConsole.WriteLine(i);",
+   "line": 3,
+   "real": "CS0266: Cannot implicitly convert type 'double' to 'int'. An explicit conversion exists (are you missing a cast?)  « int i = d; »"
+  },
+  {
+   "name": "e5_long_int",
+   "code": "using System;\nlong l = 5;\nint i = l * 2;\nConsole.WriteLine(i);",
+   "line": 3,
+   "real": "CS0266: Cannot implicitly convert type 'long' to 'int'. An explicit conversion exists (are you missing a cast?)  « int i = l * 2; »"
+  },
+  {
+   "name": "e5_pred_deklaraci",
+   "code": "using System;\nConsole.WriteLine(x);\nint x = 5;",
+   "line": 2,
+   "real": "CS0841: Cannot use local variable 'x' before it is declared  « Console.WriteLine(x); »"
+  },
+  {
+   "name": "e5_argument_typ",
+   "code": "using System;\nclass P { static int F(int a, string b) => a; static void Main() { Console.WriteLine(F(\"a\", 1)); } }",
+   "line": 2,
+   "real": "CS1503: Argument 1: cannot convert from 'string' to 'int'  « class P { static int F(int a, string b) => a; static void Main() { Console.WriteLine(F(\"a\", 1)); } "
+  },
+  {
+   "name": "e5_abstraktni_v_obycejne",
+   "code": "using System;\nclass A { public abstract void F(); }\nclass P { static void Main() { } }",
+   "line": 2,
+   "real": "CS0513: 'A.F()' is abstract but it is contained in non-abstract type 'A'  « class A { public abstract void F(); } »"
+  },
+  {
+   "name": "e5_override_navrat",
+   "code": "using System;\nclass A { public virtual int F() => 1; } class B : A { public override string F() => \"a\"; }\nclass P { static void Main() { Console.WriteLine(new B().F()); } }",
+   "line": 2,
+   "real": "CS0508: 'B.F()': return type must be 'int' to match overridden member 'A.F()'  « class A { public virtual int F() => 1; } class B : A { public override string F"
+  },
+  {
+   "name": "e5_foreach_prirazeni",
+   "code": "using System;\nint[] a = { 1, 2 };\nforeach (int x in a) x = 5;\nConsole.WriteLine(a[0]);",
+   "line": 3,
+   "real": "CS1656: Cannot assign to 'x' because it is a 'foreach iteration variable'  « foreach (int x in a) x = 5; »"
+  },
+  {
+   "name": "e5_get_only",
+   "code": "using System;\nclass A { public int X { get; } = 1; } class P { static void Main() { var a = new A(); a.X = 2; Console.WriteLine(a.X); } }",
+   "line": 2,
+   "real": "CS0200: Property or indexer 'A.X' cannot be assigned to -- it is read only  « class A { public int X { get; } = 1; } class P { static void Main() { var a = new "
+  },
+  {
+   "name": "e5_protected",
+   "code": "using System;\nclass A { protected int x = 1; } class P { static void Main() { Console.WriteLine(new A().x); } }",
+   "line": 2,
+   "real": "CS0122: 'A.x' is inaccessible due to its protection level  « class A { protected int x = 1; } class P { static void Main() { Console.WriteLine(new A().x); } } »"
+  },
+  {
+   "name": "e5_bool_int",
+   "code": "using System;\nbool b = 1;\nConsole.WriteLine(b);",
+   "line": 2,
+   "real": "CS0029: Cannot implicitly convert type 'int' to 'bool'  « bool b = 1; »"
+  },
+  {
+   "name": "e5_if_int",
+   "code": "using System;\nint x = 1;\nif (x) Console.WriteLine(\"ano\");",
+   "line": 3,
+   "real": "CS0029: Cannot implicitly convert type 'int' to 'bool'  « if (x) Console.WriteLine(\"ano\"); »"
+  },
+  {
+   "name": "e5_var_bez_hodnoty",
+   "code": "using System;\nvar x;\nx = 5;\nConsole.WriteLine(x);",
+   "line": 2,
+   "real": "CS0818: Implicitly-typed variables must be initialized  « var x; »"
+  },
+  {
+   "name": "e5_console_writeline",
+   "code": "using System;\nConsole.Writeline(\"ahoj\");",
+   "line": 2,
+   "real": "CS0117: 'Console' does not contain a definition for 'Writeline'  « Console.Writeline(\"ahoj\"); »"
+  },
+  {
+   "name": "e5_bez_zavorek",
+   "code": "using System;\nConsole.WriteLine;",
+   "line": 2,
+   "real": "CS0201: Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement  « Console.WriteLine; »"
+  },
+  {
+   "name": "e5_pole_add",
+   "code": "using System;\nint[] a = { 1, 2 };\na.Add(3);\nConsole.WriteLine(a.Length);",
+   "line": 3,
+   "real": "CS1061: 'int[]' does not contain a definition for 'Add' and no accessible extension method 'Add' accepting a first argument of type 'int[]' could be found (are "
+  },
+  {
+   "name": "e5_list_length",
+   "code": "using System;\nusing System.Collections.Generic;\nvar l = new List<int>();\nfor (int i = 0; i < l.Length; i++) { }",
+   "line": 4,
+   "real": "CS1061: 'List<int>' does not contain a definition for 'Length' and no accessible extension method 'Length' accepting a first argument of type 'List<int>' could "
+  },
+  {
+   "name": "e5_readonly",
+   "code": "using System;\nclass A { readonly int x = 1; public void F() { x = 2; } } class P { static void Main() { new A().F(); } }",
+   "line": 2,
+   "real": "CS0191: A readonly field cannot be assigned to (except in a constructor or init-only setter of the type in which the field is defined or a variable initializer)"
+  },
+  {
+   "name": "e5_init",
+   "code": "using System;\nclass A { public int X { get; init; } } class P { static void Main() { var a = new A { X = 1 }; a.X = 2; } }",
+   "line": 2,
+   "real": "CS8852: Init-only property or indexer 'A.X' can only be assigned in an object initializer, or on 'this' or 'base' in an instance constructor or an 'init' access"
+  },
+  {
+   "name": "e5_required",
+   "code": "using System;\nclass A { public required int X { get; set; } } class P { static void Main() { var a = new A(); Console.WriteLine(a.X); } }",
+   "line": 2,
+   "real": "CS9035: Required member 'A.X' must be set in the object initializer or attribute constructor.  « class A { public required int X { get; set; } } class P { stati"
+  },
+  {
+   "name": "e5_else_bez_if",
+   "code": "using System;\nint x = 1;\nelse { Console.WriteLine(x); }",
+   "line": 3,
+   "real": "CS8641: 'else' cannot start a statement.  « int x = 1; »\nCS1003: Syntax error, '(' expected  « int x = 1; »\nCS1525: Invalid expression term 'else'  « int x = 1;"
+  },
+  {
+   "name": "e5_chybi_uvozovky",
+   "code": "using System;\nstring s = Ahoj;\nConsole.WriteLine(s);",
+   "line": 2,
+   "real": "CS0103: The name 'Ahoj' does not exist in the current context  « string s = Ahoj; »"
+  },
+  {
+   "name": "e5_vice_hodnot",
+   "code": "using System;\nint x = 5, 6;\nConsole.WriteLine(x);",
+   "line": 2,
+   "real": "CS1001: Identifier expected  « int x = 5, 6; »\nCS1003: Syntax error, ',' expected  « int x = 5, 6; »"
+  },
+  {
+   "name": "e5_interface_metoda",
+   "code": "using System;\ninterface I { int F(int x); } class A : I { public int F() => 1; }\nclass P { static void Main() { Console.WriteLine(new A().F()); } }",
+   "line": 2,
+   "real": "CS0535: 'A' does not implement interface member 'I.F(int)'  « interface I { int F(int x); } class A : I { public int F() => 1; } »"
+  },
+  {
+   "name": "e5_static_pres_objekt",
+   "code": "using System;\nclass A { public static int F() => 1; } class P { static void Main() { var a = new A(); Console.WriteLine(a.F()); } }",
+   "line": 2,
+   "real": "CS0176: Member 'A.F()' cannot be accessed with an instance reference; qualify it with a type name instead  « class A { public static int F() => 1; } class P { s"
+  },
+  {
+   "name": "e5_case_duplicitni_promenna",
+   "code": "using System;\nswitch (1) { case 1: int a = 1; Console.WriteLine(a); break; case 2: int a = 2; break; }",
+   "line": 2,
+   "real": "CS0128: A local variable or function named 'a' is already defined in this scope  « switch (1) { case 1: int a = 1; Console.WriteLine(a); break; case 2: int a = "
+  },
+  {
+   "name": "e5_nullable_do_int",
+   "code": "using System;\nint? a = 5; int b = a; Console.WriteLine(b);",
+   "line": 2,
+   "real": "CS0266: Cannot implicitly convert type 'int?' to 'int'. An explicit conversion exists (are you missing a cast?)  « int? a = 5; int b = a; Console.WriteLine(b); "
+  },
+  {
+   "name": "e5_linq_bez_using_metoda",
+   "code": "using System;\nint[] a = { 1, 2 }; Console.WriteLine(a.Summ());",
+   "line": 2,
+   "real": "CS1061: 'int[]' does not contain a definition for 'Summ' and no accessible extension method 'Summ' accepting a first argument of type 'int[]' could be found (ar"
+  },
+  {
+   "name": "e5_try_bez_catch",
+   "code": "using System;\ntry { Console.WriteLine(1); }\nConsole.WriteLine(2);",
+   "line": 2,
+   "real": "CS1524: Expected catch or finally  « try { Console.WriteLine(1); } »"
+  },
+  {
+   "name": "e5_struct_ctor",
+   "code": "using System;\nclass A { public A(int x) { } } class P { static void Main() { var a = new A(); } }",
+   "line": 2,
+   "real": "CS7036: There is no argument given that corresponds to the required parameter 'x' of 'A.A(int)'  « class A { public A(int x) { } } class P { static void Main() "
+  },
+  {
+   "name": "e5_enum_int",
+   "code": "using System;\nenum E { A, B } class P { static void Main() { E e = 1; Console.WriteLine(e); } }\n",
+   "line": 2,
+   "real": "CS0266: Cannot implicitly convert type 'int' to 'E'. An explicit conversion exists (are you missing a cast?)  « enum E { A, B } class P { static void Main() { E"
+  }
+ ]
+}

@@ -277,3 +277,85 @@ func test_reference_programs() -> void:
 			var run := r.run("main",[],{"max_steps":20000})
 			assert_true(run.ok,example.name + str(run.errors))
 			assert_eq(run.output,example.output,example.name)
+
+
+## Programy z porovnání se skutečným překladačem: co odmítl on, musí odmítnout i hra, s radou a v obou jazycích.
+func test_rejected_programs() -> void:
+	var cases = JSON.parse_string(FileAccess.get_file_as_string("res://tests/lang/csharp/rejected.json"))
+	assert_gte(cases.programs.size(),100)
+	var r := Runtime.new()
+	for example in cases.programs:
+		for lang in ["cs","en"]:
+			var result := r.compile(example.code,{},lang)
+			assert_false(result.ok,example.name)
+			if not result.ok:
+				assert_eq(result.diagnostics[0].line,int(example.line),example.name)
+				assert_ne(result.diagnostics[0].hint,"",example.name)
+
+
+## Časté chyby začátečníků: řádek, zpráva a rada česky i anglicky.
+func test_beginner_messages() -> void:
+	var r := Runtime.new()
+	for case in [["int x = 5\nConsole.WriteLine(x);",1,"Chybí „;“","Missing"],
+			["Console.WriteLine((1 + 2);",1,"Chybí „)“","Missing"],
+			["int pocet = 3;\nConsole.WriteLine(Pocet);",2,"pocet","pocet"],
+			["int x = \"5\";",1,"int.Parse","int.Parse"],
+			["int F(int a)\n{\n if (a > 0) return 1;\n}\nConsole.WriteLine(F(1));",1,"všech cestách","return"],
+			["int a = 1;\nif (a = 2) Console.WriteLine(a);",2,"==","=="],
+			["console.WriteLine(1);",1,"Console","Console"],
+			["int x;\nConsole.WriteLine(x);",2,"nemá hodnotu","value"],
+			["var l = new List<int>();\nConsole.WriteLine(l.Length);",2,"Count","Count"],
+			["string s = \"a\";\nConsole.WriteLine(s.length);",2,"Length","Length"],
+			["string s = \"a\";\nConsole.WriteLine(s.Length());",2,"Length","Length"]]:
+		var cs := r.compile(case[0],{},"cs")
+		var en := r.compile(case[0],{},"en")
+		assert_false(cs.ok or en.ok,case[0])
+		if not cs.ok and not en.ok:
+			assert_eq(cs.diagnostics[0].line,case[1],case[0])
+			assert_string_contains(cs.diagnostics[0].message + " " + cs.diagnostics[0].hint,case[2])
+			assert_string_contains(en.diagnostics[0].message + " " + en.diagnostics[0].hint,case[3])
+
+
+## Hluboké volání přes knihovnu, při řazení i z převodu na text hru neshodí, hluboko vnořený výraz se přeloží.
+func test_deep_recursion() -> void:
+	var r := Runtime.new()
+	for code in ["int F(int n) => n == 0 ? 0 : 1 + new[] { n - 1 }.Select(x => F(x)).First();\nConsole.WriteLine(F(150));",
+			"class U : IComparable<U> { public int N; public int CompareTo(U o) { if (N == 0) return 0; var l = new List<U> { new U { N = N - 1 }, new U { N = N - 1 } }; l.Sort(); return 0; } }\nvoid Main() { new U { N = 150 }.CompareTo(null); }",
+			"class U { public U D; public override string ToString() => \"\" + string.Join(\",\", new List<U> { D }); }\nvoid Main() { U u = new U(); for (int i = 0; i < 150; i++) u = new U { D = u }; Console.WriteLine(u.ToString().Length); }"]:
+		var result := r.compile(code)
+		assert_true(result.ok,code.left(60) + str(result.diagnostics))
+		var run := r.run("main",[],{"max_steps":20000})
+		assert_true(run.ok or run.error_kind in ["runtime","step_limit","memory_limit"],str(run.errors))
+	var nested := r.compile("int f(int n) { return %s; }" % ("(1 + ".repeat(60) + "n" + ")".repeat(60)))
+	assert_true(nested.ok,str(nested.diagnostics))
+	assert_eq(r.run("f",[1]).value,61)
+
+
+## Práce knihovny ubírá kroky, takže žádný běh nezamrzne.
+func test_library_costs_steps() -> void:
+	var r := Runtime.new()
+	for code in ["string s = \"ab\"; while (true) { s = s + s; }",
+			"Console.WriteLine(Enumerable.Range(0, 2000000000).Where(x => x < 0).Count());",
+			"IEnumerable<int> Bez() { int i = 0; while (true) yield return i++; }\nConsole.WriteLine(Bez().Max());",
+			"var l = new List<string>(); for (int i = 0; i < 500; i++) l.Add(new string('a', 20000) + i); while (true) l.Sort();",
+			"var b = System.Numerics.BigInteger.One; while (true) b = b * 1000003 * b;"]:
+		var result := r.compile(code)
+		assert_true(result.ok,code.left(60) + str(result.diagnostics))
+		var start := Time.get_ticks_msec()
+		var run := r.run("main",[])
+		assert_false(run.ok,code.left(60))
+		assert_lt(Time.get_ticks_msec() - start,3000,code.left(60))
+
+
+## Po skončení programu nezůstanou objekty, které na sebe ukazují.
+func test_objects_are_freed() -> void:
+	var left := []
+	for i in 6:
+		var r := Runtime.new()
+		var result := r.compile("class U { public U Dalsi; public Func<int> F; }\nvoid Main() { var a = new U(); var b = new U { Dalsi = a }; a.Dalsi = b; a.F = () => a.Dalsi == b ? 1 : 0; Console.WriteLine(a.F()); }")
+		assert_true(result.ok,str(result.diagnostics))
+		assert_true(r.run("main",[]).ok)
+		r = null
+		result = {}
+		left.append(Performance.get_monitor(Performance.OBJECT_COUNT))
+	assert_eq(left[5],left[2],str(left))

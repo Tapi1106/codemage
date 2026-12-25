@@ -283,3 +283,85 @@ func test_reference_programs() -> void:
 			var run := r.run("main",[],{"max_steps":20000})
 			assert_true(run.ok,example.name + str(run.errors))
 			assert_eq(run.output,example.output,example.name)
+
+
+## Programy z porovnání se skutečným překladačem: co odmítl on, musí odmítnout i hra, s radou a v obou jazycích.
+func test_rejected_programs() -> void:
+	var cases = JSON.parse_string(FileAccess.get_file_as_string("res://tests/lang/java/rejected.json"))
+	assert_gte(cases.programs.size(),100)
+	var r := Runtime.new()
+	for example in cases.programs:
+		for lang in ["cs","en"]:
+			var result := r.compile(example.code,{},lang)
+			assert_false(result.ok,example.name)
+			if not result.ok:
+				assert_eq(result.diagnostics[0].line,int(example.line),example.name)
+				assert_ne(result.diagnostics[0].hint,"",example.name)
+
+
+## Časté chyby začátečníků: řádek, zpráva a rada česky i anglicky.
+func test_beginner_messages() -> void:
+	var r := Runtime.new()
+	for case in [["void main() {\n int x = 5\n IO.println(x);\n}",2,"Chybí „;“","Missing"],
+			["void main() {\n IO.println((1 + 2);\n}",2,"Chybí „)“","Missing"],
+			["void main() {\n int pocet = 3;\n IO.println(Pocet);\n}",3,"pocet","pocet"],
+			["void main() {\n String s = 5;\n}",2,"String.valueOf","String.valueOf"],
+			["int f(int a) {\n if (a > 0) return 1;\n}",3,"všech cestách","return"],
+			["void main() {\n int a = 1;\n if (a = 2) IO.println(a);\n}",3,"==","=="],
+			["void main() {\n string s = \"a\";\n}",2,"String","String"],
+			["void main() {\n system.out.println(1);\n}",2,"System","System"],
+			["void main() {\n int x;\n IO.println(x);\n}",3,"nemá hodnotu","value"],
+			["void main() {\n String s = \"a\";\n IO.println(s.length);\n}",3,"length()","length()"],
+			["void main() {\n int[] p = {1};\n IO.println(p.length());\n}",3,"length","length"]]:
+		var cs := r.compile(case[0],{},"cs")
+		var en := r.compile(case[0],{},"en")
+		assert_false(cs.ok or en.ok,case[0])
+		if not cs.ok and not en.ok:
+			assert_eq(cs.diagnostics[0].line,case[1],case[0])
+			assert_string_contains(cs.diagnostics[0].message + " " + cs.diagnostics[0].hint,case[2])
+			assert_string_contains(en.diagnostics[0].message + " " + en.diagnostics[0].hint,case[3])
+
+
+## Hluboké volání přes knihovnu, při řazení i z převodu na text hru neshodí, hluboko vnořený výraz se přeloží.
+func test_deep_recursion() -> void:
+	var r := Runtime.new()
+	for code in ["int f(int n) { return n == 0 ? 0 : 1 + Stream.of(n - 1).map(x -> f(x)).findFirst().get(); }\nvoid main() { IO.println(f(150)); }",
+			"class U implements Comparable<U> { int n; U(int n) { this.n = n; } public int compareTo(U o) { if (n == 0) return 0; List<U> l = new ArrayList<>(); l.add(new U(n - 1)); l.add(new U(n - 1)); Collections.sort(l); return 0; } }\nvoid main() { new U(150).compareTo(null); }",
+			"class U { U d; U(U d) { this.d = d; } public String toString() { return \"\" + List.of(d == null ? \"\" : d); } }\nvoid main() { U u = null; for (int i = 0; i < 150; i++) u = new U(u); IO.println(u.toString().length()); }"]:
+		var result := r.compile(code)
+		assert_true(result.ok,code.left(60) + str(result.diagnostics))
+		var run := r.run("main",[],{"max_steps":20000})
+		assert_true(run.ok or run.error_kind in ["runtime","step_limit","memory_limit"],str(run.errors))
+	var nested := r.compile("int f(int n) { return %s; }" % ("(1 + ".repeat(60) + "n" + ")".repeat(60)))
+	assert_true(nested.ok,str(nested.diagnostics))
+	assert_eq(r.run("f",[1]).value,61)
+
+
+## Práce knihovny ubírá kroky, takže žádný běh nezamrzne.
+func test_library_costs_steps() -> void:
+	var r := Runtime.new()
+	for code in ["void main() { String s = \"ab\"; while (true) { s = s + s; } }",
+			"void main() { IO.println(Stream.iterate(1, x -> x + 1).filter(x -> x < 0).count()); }",
+			"void main() { IO.println(IntStream.range(0, 2000000000).filter(x -> x < 0).count()); }",
+			"void main() { List<String> l = new ArrayList<>(); for (int i = 0; i < 500; i++) l.add(\"a\".repeat(20000) + i); while (true) Collections.shuffle(l); }",
+			"void main() { var b = java.math.BigInteger.TWO; while (true) b = b.multiply(b); }"]:
+		var result := r.compile(code)
+		assert_true(result.ok,code.left(60) + str(result.diagnostics))
+		var start := Time.get_ticks_msec()
+		var run := r.run("main",[])
+		assert_false(run.ok,code.left(60))
+		assert_lt(Time.get_ticks_msec() - start,3000,code.left(60))
+
+
+## Po skončení programu nezůstanou objekty, které na sebe ukazují.
+func test_objects_are_freed() -> void:
+	var left := []
+	for i in 6:
+		var r := Runtime.new()
+		var result := r.compile("class U { U dalsi; Supplier<Integer> f; }\nvoid main() { U a = new U(); U b = new U(); b.dalsi = a; a.dalsi = b; a.f = () -> a.dalsi == b ? 1 : 0; IO.println(a.f.get()); }")
+		assert_true(result.ok,str(result.diagnostics))
+		assert_true(r.run("main",[]).ok)
+		r = null
+		result = {}
+		left.append(Performance.get_monitor(Performance.OBJECT_COUNT))
+	assert_eq(left[5],left[2],str(left))

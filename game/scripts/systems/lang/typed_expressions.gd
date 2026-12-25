@@ -120,9 +120,12 @@ func _operand(a: Dictionary, want: Type) -> Expr:
 			return n
 		"checked":
 			var saved: bool = ctx.checked
+			var free: bool = ctx.wraps
 			ctx.checked = a.on
+			ctx.wraps = not a.on
 			var n := expr(a.a, want)
 			ctx.checked = saved
+			ctx.wraps = free
 			return n
 		"class_e", "typeof":
 			return _type_object(a)

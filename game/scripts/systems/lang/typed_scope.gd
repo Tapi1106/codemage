@@ -37,6 +37,7 @@ class Context extends RefCounted:
 	var tparams := {}               ## jméno -> Type
 	var types: Local = null         ## skrytý parametr s typy generické metody C#
 	var checked := false
+	var wraps := false              ## uvnitř unchecked: konstanta smí přetéct
 	var iterator := false
 	var ctor := false
 	var early := false              ## objekt ještě není hotový: počáteční hodnota pole C#, argumenty super(…)

@@ -283,7 +283,7 @@ func cast_to(n: Expr, to: Type, at: Dictionary) -> Expr:
 		cannot(n, to, at)
 		return bad()
 	if n.t.kind == PRIM and to.kind == PRIM and L.is_number(n.t) and L.is_number(to):
-		if n.cv != null and not java and L.is_integer(to) and not Decimal.in_range(n.cv, to.name):
+		if n.cv != null and not java and not ctx.wraps and L.is_integer(to) and not Decimal.in_range(n.cv, to.name):
 			err(at, "Číslo se do typu %s nevejde." % show(to), "The constant does not fit in %s." % show(to), "Použij menší číslo nebo větší typ.", "Use a smaller number or a larger type.")
 			return bad()
 		var out := _number(n, to, at) if n.t.key != to.key else n
@@ -603,7 +603,7 @@ func _folded(op: String, n: Pair, x: Expr, y: Expr, at: Dictionary) -> Expr:
 	var out: Variant = Decimal.fold(op, x.cv, y.cv, n.t.name)
 	if out == null:
 		return n
-	if out is int and not java and op in ["+", "-", "*", "/"] and (not Decimal.in_range(out, n.t.name) or n.t.name == "long" and Decimal.long_overflow(op, x.cv, y.cv, out)):
+	if out is int and not java and not ctx.wraps and op in ["+", "-", "*", "/"] and (not Decimal.in_range(out, n.t.name) or n.t.name == "long" and Decimal.long_overflow(op, x.cv, y.cv, out)):
 		err(at, "Výsledek se do typu %s nevejde." % show(n.t), "The result does not fit in %s." % show(n.t), "Počítej s long: jednomu číslu přidej na konec L.", "Use long: add L to one of the numbers.")
 		return bad()
 	if out is int:

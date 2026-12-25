@@ -610,7 +610,10 @@ func choose(methods: Array, from: Type, args: Array, targs: Array, want: Type, a
 		return null
 	if found.size() == 1:
 		return found[0]
-	return _best(found, args, at)
+	var best := _best(found, args, at)
+	if not java and best.m.owner.lib and best.m.name in ["Join", "Concat"] and _torn(best, found, args):
+		err(at, "Není jasné, kterou metodu %s zavolat: pole jde vzít jako object[] i jako posloupnost." % best.m.name, "It is not clear which method %s to call: the array fits both object[] and a sequence." % best.m.name, "Převeď prvky na text: pole.Select(x => x.ToString()).", "Turn the items into text: array.Select(x => x.ToString()).")
+	return best
 
 
 func _best(found: Array, args: Array, at: Dictionary) -> Choice:
@@ -625,6 +628,12 @@ func _best(found: Array, args: Array, at: Dictionary) -> Choice:
 	if not rivals.is_empty() and not best.m.owner.lib and args.all(func(x): return x.kind == ""):
 		err(at, "Není jasné, kterou metodu %s zavolat." % best.m.name, "It is not clear which method %s to call." % best.m.name, "Přetypuj argument na typ, který chceš.", "Cast the argument to the type you want.")
 	return best
+
+
+## Pole objektů v string.Join a Concat: C# nerozhodne mezi params object[] a IEnumerable<T>.
+func _torn(best: Choice, found: Array, args: Array) -> bool:
+	return args.back().n != null and args.back().n.t.kind == ARRAY and found.any(func(o):
+		return not is_same(o, best) and not o.spread and not best.spread and o.types.size() == best.types.size() and o.types[-1].key != best.types[-1].key and _better_type(args.back(), best.types[-1], o.types[-1]) == 0)
 
 
 ## 1 = a je lepší, -1 = b je lepší, 0 = nerozhodně.

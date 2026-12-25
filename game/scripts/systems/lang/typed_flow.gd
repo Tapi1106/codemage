@@ -146,9 +146,12 @@ func statement(s: Dictionary) -> Stmt:
 			return b
 		"checked_s":
 			var saved: bool = ctx.checked
+			var free: bool = ctx.wraps
 			ctx.checked = s.on
+			ctx.wraps = not s.on
 			var b := body_of(s.body)
 			ctx.checked = saved
+			ctx.wraps = free
 			return b
 		"func":
 			compile_function(s.m)

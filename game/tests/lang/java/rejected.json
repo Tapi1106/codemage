@@ -1,0 +1,815 @@
+{
+ "compiler": "eclipse-temurin:25-jdk",
+ "programs": [
+  {
+   "name": "neznama_promenna",
+   "code": "public class Main { public static void main(String[] args) { System.out.println(pocet); } }",
+   "line": 1,
+   "real": "1: cannot find symbol\n  symbol:   variable pocet\n  location: class Main\n"
+  },
+  {
+   "name": "nebezpecny_instanceof",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) { Object o = new ArrayList<String>(); if (o instanceof List<String> l) System.out.println(l); } }\n",
+   "line": 2,
+   "real": "2: java.lang.Object cannot be safely cast to java.util.List<java.lang.String>\n"
+  },
+  {
+   "name": "e_stred",
+   "code": "void main() { int x = 5; int y = 6 System.out.println(x + y); }",
+   "line": 1,
+   "real": "1: ';' expected\n"
+  },
+  {
+   "name": "e_typ",
+   "code": "void main() { int x = 5; String s = x; System.out.println(s); }",
+   "line": 1,
+   "real": "1: incompatible types: int cannot be converted to java.lang.String\n"
+  },
+  {
+   "name": "e_double_int",
+   "code": "void main() { double d = 3.7; int i = d * 2; System.out.println(i); }",
+   "line": 1,
+   "real": "1: incompatible types: possible lossy conversion from double to int\n"
+  },
+  {
+   "name": "e_neznam",
+   "code": "void main() { int pocet = 3; System.out.println(Pocet); }",
+   "line": 1,
+   "real": "1: cannot find symbol\n  symbol:   variable Pocet\n  location: class Main\n"
+  },
+  {
+   "name": "e_return",
+   "code": "static int max(int a, int b) { if (a > b) return a; else if (b > a) return b; } void main() { System.out.println(max(1, 2)); }",
+   "line": 1,
+   "real": "1: missing return statement\n"
+  },
+  {
+   "name": "e_neinic",
+   "code": "void main() { int x; if (Math.random() > 2) x = 1; System.out.println(x); }",
+   "line": 1,
+   "real": "1: variable x might not have been initialized\n"
+  },
+  {
+   "name": "e_prirazeni",
+   "code": "void main() { int x = 3; if (x = 3) System.out.println(\"tri\"); }",
+   "line": 1,
+   "real": "1: incompatible types: int cannot be converted to boolean\n"
+  },
+  {
+   "name": "e_final",
+   "code": "void main() { final int x = 3; x = 4; System.out.println(x); }",
+   "line": 1,
+   "real": "1: cannot assign a value to final variable x\n"
+  },
+  {
+   "name": "e_length",
+   "code": "void main() { String s = \"abc\"; System.out.println(s.length); }",
+   "line": 1,
+   "real": "1: cannot find symbol\n  symbol:   variable length\n  location: variable s of type java.lang.String\n"
+  },
+  {
+   "name": "e_length2",
+   "code": "void main() { int[] p = {1, 2}; System.out.println(p.length()); }",
+   "line": 1,
+   "real": "1: cannot find symbol\n  symbol:   method length()\n  location: variable p of type int[]\n"
+  },
+  {
+   "name": "e_abstract",
+   "code": "static abstract class A { abstract void m(); } static class B extends A { } void main() { new B(); }",
+   "line": 1,
+   "real": "1: Main.B is not abstract and does not override abstract method m() in Main.A\n"
+  },
+  {
+   "name": "e_private",
+   "code": "static class A { private int x; } void main() { } class C extends A { int g() { return x; } }",
+   "line": 1,
+   "real": "1: x has private access in Main.A\n"
+  },
+  {
+   "name": "e_vyjimka",
+   "code": "static void m() throws Exception { throw new Exception(\"x\"); } void main() { m(); }",
+   "line": 1,
+   "real": "1: unreported exception java.lang.Exception; must be caught or declared to be thrown\n"
+  },
+  {
+   "name": "e_lambda_final",
+   "code": "void main() { int n = 0; List.of(1, 2).forEach(x -> n += x); System.out.println(n); }",
+   "line": 1,
+   "real": "1: local variables referenced from a lambda expression must be final or effectively final\n"
+  },
+  {
+   "name": "e_string_char",
+   "code": "void main() { char c = \"a\"; String s = 'b'; System.out.println(c + s); }",
+   "line": 1,
+   "real": "1: incompatible types: java.lang.String cannot be converted to char\n1: incompatible types: char cannot be converted to java.lang.String\n"
+  },
+  {
+   "name": "e_nedosazitelne",
+   "code": "static int f() { return 1; System.out.println(\"x\"); } void main() { f(); while (true) { } }",
+   "line": 1,
+   "real": "1: unreachable statement\n"
+  },
+  {
+   "name": "e_konstruktor",
+   "code": "static class A { A(int x) { } } static class B extends A { B() { System.out.println(\"b\"); } } void main() { new B(); }",
+   "line": 1,
+   "real": "1: constructor A in class Main.A cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in"
+  },
+  {
+   "name": "e_static",
+   "code": "class A { int x; static int g() { return x; } } void main() { System.out.println(A.g()); }",
+   "line": 1,
+   "real": "1: non-static variable x cannot be referenced from a static context\n"
+  },
+  {
+   "name": "e_switch",
+   "code": "enum E { A, B, C } void main() { E e = E.A; String s = switch (e) { case A -> \"a\"; case B -> \"b\"; }; System.out.println(s); }",
+   "line": 1,
+   "real": "1: the switch expression does not cover all possible input values\n"
+  },
+  {
+   "name": "e_generika",
+   "code": "void main() { List<int> l = new ArrayList<>(); l.add(1); System.out.println(l); }",
+   "line": 1,
+   "real": "1: unexpected type\n  required: reference\n  found:    int\n"
+  },
+  {
+   "name": "e_list_typ",
+   "code": "void main() { List<String> l = new ArrayList<>(); l.add(5); for (int s : l) System.out.println(s); }",
+   "line": 1,
+   "real": "1: incompatible types: int cannot be converted to java.lang.String\n1: incompatible types: java.lang.String cannot be converted to int\n"
+  },
+  {
+   "name": "e_rozhrani",
+   "code": "interface I { void m(); } static class A implements I { void m() { } } void main() { new A().m(); }",
+   "line": 1,
+   "real": "1: m() in Main.A cannot implement m() in Main.I\n  attempting to assign weaker access privileges; was public\n"
+  },
+  {
+   "name": "e_catch",
+   "code": "void main() { try { System.out.println(1); } catch (Exception e) { } catch (RuntimeException e) { } }",
+   "line": 1,
+   "real": "1: exception java.lang.RuntimeException has already been caught\n"
+  },
+  {
+   "name": "e_void",
+   "code": "static void f() { return 5; } void main() { int x = f(); }",
+   "line": 1,
+   "real": "1: incompatible types: unexpected return value\n1: incompatible types: void cannot be converted to int\n"
+  },
+  {
+   "name": "e_dup",
+   "code": "void main() { int x = 1; for (int x = 0; x < 3; x++) System.out.println(x); }\n",
+   "line": 1,
+   "real": "1: variable x is already defined in method main()\n"
+  },
+  {
+   "name": "e2_uvozovka",
+   "code": "public class Main { public static void main(String[] args) {\n        System.out.println(\"Ahoj);\n        System.out.println(\"svete\");\n    } }",
+   "line": 2,
+   "real": "2: unclosed string literal\n"
+  },
+  {
+   "name": "e2_system_mala",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = 5;\n        system.out.println(x);\n    } }",
+   "line": 3,
+   "real": "3: package system does not exist\n"
+  },
+  {
+   "name": "e2_printline",
+   "code": "public class Main { public static void main(String[] args) {\n        System.out.printline(\"Ahoj\");\n    } }",
+   "line": 2,
+   "real": "2: cannot find symbol\n  symbol:   method printline(java.lang.String)\n  location: variable out of type java.io.PrintStream\n"
+  },
+  {
+   "name": "e2_string_mala",
+   "code": "public class Main { public static void main(String[] args) {\n        string s = \"a\";\n        System.out.println(s);\n    } }",
+   "line": 2,
+   "real": "2: cannot find symbol\n  symbol:   class string\n  location: class Main\n"
+  },
+  {
+   "name": "e2_if_init",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = 3; int y;\n        if (x > 5) y = 1;\n        System.out.println(y);\n    } }",
+   "line": 4,
+   "real": "4: variable y might not have been initialized\n"
+  },
+  {
+   "name": "e2_navrat_if",
+   "code": "public class Main {\n    static int sign(int x) {\n        if (x > 0) return 1;\n        if (x < 0) return -1;\n    }\n    public static void main(String[] args) { System.out.println(sign(5)); }\n}",
+   "line": 5,
+   "real": "5: missing return statement\n"
+  },
+  {
+   "name": "e2_size_pole",
+   "code": "public class Main { public static void main(String[] args) {\n        int[] a = {1, 2, 3};\n        for (int i = 0; i < a.size(); i++) System.out.println(a[i]);\n    } }",
+   "line": 3,
+   "real": "3: cannot find symbol\n  symbol:   method size()\n  location: variable a of type int[]\n"
+  },
+  {
+   "name": "e2_index_seznam",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) {\n        List<Integer> l = new ArrayList<>(); l.add(1);\n        System.out.println(l[0]);\n    } }",
+   "line": 4,
+   "real": "4: array required, but java.util.List<java.lang.Integer> found\n"
+  },
+  {
+   "name": "e2_bool",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = 5;\n        while (x = 5) { x--; }\n    } }",
+   "line": 3,
+   "real": "3: incompatible types: int cannot be converted to boolean\n"
+  },
+  {
+   "name": "e2_int_podminka",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = 5;\n        if (x) System.out.println(\"ano\");\n    } }",
+   "line": 3,
+   "real": "3: incompatible types: int cannot be converted to boolean\n"
+  },
+  {
+   "name": "e2_apostrofy",
+   "code": "public class Main { public static void main(String[] args) {\n        String s = 'ahoj';\n        System.out.println(s);\n    } }",
+   "line": 2,
+   "real": "2: unclosed character literal\n2: unclosed character literal\n2: not a statement\n"
+  },
+  {
+   "name": "e2_zavorka_if",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = 5;\n        if x > 3\n            System.out.println(\"vetsi\");\n    } }",
+   "line": 3,
+   "real": "3: '(' expected\n3: ')' expected\n"
+  },
+  {
+   "name": "e2_final_pole",
+   "code": "public class Main { static final int MAX = 5; public static void main(String[] args) {\n        MAX = 6;\n        System.out.println(MAX);\n    } }",
+   "line": 2,
+   "real": "2: cannot assign a value to static final variable MAX\n"
+  },
+  {
+   "name": "e2_instance_ze_static",
+   "code": "public class Main {\n    void hi() { System.out.println(\"hi\"); }\n    public static void main(String[] args) {\n        hi();\n    }\n}",
+   "line": 4,
+   "real": "4: non-static method hi() cannot be referenced from a static context\n"
+  },
+  {
+   "name": "e2_chybi_import",
+   "code": "public class Main { public static void main(String[] args) {\n        List<String> l = new ArrayList<>();\n        System.out.println(l.size());\n    } }",
+   "line": 2,
+   "real": "2: cannot find symbol\n  symbol:   class List\n  location: class Main\n2: cannot find symbol\n  symbol:   class ArrayList\n  location: class Main\n"
+  },
+  {
+   "name": "e2_abstraktni",
+   "code": "abstract class Animal { abstract String sound(); abstract int legs(); }\nclass Dog extends Animal { String sound() { return \"haf\"; } }\npublic class Main { public static void main(String[] args) { System.out.println(new Dog().sound()); } }",
+   "line": 2,
+   "real": "2: Dog is not abstract and does not override abstract method legs() in Animal\n"
+  },
+  {
+   "name": "e2_override",
+   "code": "class Animal { String sound() { return \"?\"; } }\nclass Dog extends Animal { @Override String Sound() { return \"haf\"; } }\npublic class Main { public static void main(String[] args) { System.out.println(new Dog().sound()); } }",
+   "line": 2,
+   "real": "2: method does not override or implement a method from a supertype\n"
+  },
+  {
+   "name": "e2_slabsi_pristup",
+   "code": "interface Speaker { void speak(); }\nclass Dog implements Speaker { void speak() { System.out.println(\"haf\"); } }\npublic class Main { public static void main(String[] args) { new Dog().speak(); } }",
+   "line": 2,
+   "real": "2: speak() in Dog cannot implement speak() in Speaker\n  attempting to assign weaker access privileges; was public\n"
+  },
+  {
+   "name": "e2_double_na_int",
+   "code": "public class Main { public static void main(String[] args) {\n        double d = 3.7; int x = d * 2;\n        System.out.println(x);\n    } }",
+   "line": 2,
+   "real": "2: incompatible types: possible lossy conversion from double to int\n"
+  },
+  {
+   "name": "e2_float",
+   "code": "public class Main { public static void main(String[] args) {\n        float f = 3.14;\n        System.out.println(f);\n    } }",
+   "line": 2,
+   "real": "2: incompatible types: possible lossy conversion from double to float\n"
+  },
+  {
+   "name": "e2_kontrolovana",
+   "code": "public class Main {\n    static void risky() throws Exception { throw new Exception(\"x\"); }\n    public static void main(String[] args) {\n        risky();\n    }\n}",
+   "line": 4,
+   "real": "4: unreported exception java.lang.Exception; must be caught or declared to be thrown\n"
+  },
+  {
+   "name": "e2_else_bez_if",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = 5;\n        if (x > 3);\n        { System.out.println(\"a\"); }\n        else { System.out.println(\"b\"); }\n    } }",
+   "line": 5,
+   "real": "5: 'else' without 'if'\n"
+  },
+  {
+   "name": "e2_generika_int",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) {\n        List<int> l = new ArrayList<>();\n        l.add(5);\n    } }",
+   "line": 3,
+   "real": "3: unexpected type\n  required: reference\n  found:    int\n"
+  },
+  {
+   "name": "e2_null_prim",
+   "code": "public class Main { public static void main(String[] args) {\n        int x = null;\n        System.out.println(x);\n    } }\n",
+   "line": 2,
+   "real": "2: incompatible types: <nulltype> cannot be converted to int\n"
+  },
+  {
+   "name": "rozhrani_vicenasobne",
+   "code": "import java.util.*;\ninterface Letajici { default String pohyb() { return \"letí\"; } int rychlost(); }\ninterface Plavajici { default String pohyb() { return \"plave\"; } }\ninterface Zvire { String zvuk(); default String popis() { return getClass().getSimpleName() + \": \" + zvuk(); } }\nabstract class Ptak implements Zvire, Letajici { public int rychlost() { return 40; } }\nclass Kachna extends Ptak implements Plavajici {\n    public String zvuk() { return \"kvák\"; }\n    @Override public String pohyb() { return Letajici.super.pohyb() + \" i \" + Plavajici.super.pohyb(); }\n}\nclass Pes implements Zvire { public String zvuk() { return \"haf\"; } }\nclass Sokol extends Ptak { public String zvuk() { return \"kvíí\"; } @Override public int rychlost() { return super.rychlost() * 8; } }\npublic class Main {\n    public static void main(String[] args) {\n        List<Zvire> z = List.of(new Kachna(), new Pes(), new Sokol());\n        for (Zvire x : z) {\n            System.out.print(x.popis());\n            if (x instanceof Letajici l && l.rychlost() > 30) System.out.print(\" \" + l.pohyb() + \" \" + l.rychlost());\n            if (!(x instanceof Plavajici)) { System.out.println(\" neplave\"); continue; }\n            System.out.println();\n        }\n        Zvire anon = () -> \"ššš\"; System.out.println(anon.zvuk());\n    }\n}",
+   "line": 8,
+   "real": "8: not an enclosing class: Letajici\n"
+  },
+  {
+   "name": "e3_strednik_return",
+   "code": "public class Main {\n    static int dvojnasobek(int x) {\n        return x * 2\n    }\n    public static void main(String[] args) { System.out.println(dvojnasobek(4)); }\n}",
+   "line": 3,
+   "real": "3: ';' expected\n"
+  },
+  {
+   "name": "e3_neuzavrena",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 0; i < 3; i++) {\n            System.out.println(i);\n    }\n}",
+   "line": 6,
+   "real": "6: reached end of file while parsing\n"
+  },
+  {
+   "name": "e3_text_minus",
+   "code": "public class Main { public static void main(String[] args) { String a = \"10\"; int b = a - 5; System.out.println(b); } }",
+   "line": 1,
+   "real": "1: bad operand types for binary operator '-'\n  first type:  java.lang.String\n  second type: int\n"
+  },
+  {
+   "name": "e3_string_do_int",
+   "code": "import java.util.Scanner;\npublic class Main { public static void main(String[] args) { int vek = new Scanner(System.in).nextLine(); System.out.println(vek + 1); } }",
+   "line": 2,
+   "real": "2: incompatible types: java.lang.String cannot be converted to int\n"
+  },
+  {
+   "name": "e3_chybi_parametr",
+   "code": "public class Main {\n    static double obsah(double a, double b) { return a * b; }\n    public static void main(String[] args) { System.out.println(obsah(3)); }\n}",
+   "line": 3,
+   "real": "3: method obsah in class Main cannot be applied to given types;\n  required: double,double\n  found:    int\n  reason: actual and formal argument lists differ in l"
+  },
+  {
+   "name": "e3_nestaticka",
+   "code": "public class Main {\n    int pocet = 0;\n    void zvys() { pocet++; }\n    public static void main(String[] args) { zvys(); System.out.println(pocet); }\n}",
+   "line": 4,
+   "real": "4: non-static method zvys() cannot be referenced from a static context\n4: non-static variable pocet cannot be referenced from a static context\n"
+  },
+  {
+   "name": "e3_private",
+   "code": "class Ucet { private int stav; }\npublic class Main { public static void main(String[] args) { Ucet u = new Ucet(); u.stav = 100; System.out.println(u.stav); } }",
+   "line": 2,
+   "real": "2: stav has private access in Ucet\n2: stav has private access in Ucet\n"
+  },
+  {
+   "name": "e3_super_ctor",
+   "code": "class Zvire { Zvire(String jmeno) { } }\nclass Pes extends Zvire { Pes() { } }\npublic class Main { public static void main(String[] args) { new Pes(); } }",
+   "line": 2,
+   "real": "2: constructor Zvire in class Zvire cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument"
+  },
+  {
+   "name": "e3_override_preklep",
+   "code": "class A { public String toString() { return \"A\"; } }\nclass B extends A { @Override public String tostring() { return \"B\"; } }\npublic class Main { public static void main(String[] args) { System.out.println(new B()); } }",
+   "line": 2,
+   "real": "2: method does not override or implement a method from a supertype\n"
+  },
+  {
+   "name": "e3_list_typ",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) { List<Integer> l = new ArrayList<>(); l.add(\"tři\"); System.out.println(l); } }",
+   "line": 2,
+   "real": "2: incompatible types: java.lang.String cannot be converted to java.lang.Integer\n"
+  },
+  {
+   "name": "e3_return_void",
+   "code": "public class Main {\n    static void f() { return 5; }\n    public static void main(String[] args) { f(); }\n}",
+   "line": 2,
+   "real": "2: incompatible types: unexpected return value\n"
+  },
+  {
+   "name": "e3_if_strednik",
+   "code": "public class Main { public static void main(String[] args) { int a = 5; if (a > 3); System.out.println(\"velké\"); else System.out.println(\"malé\"); } }",
+   "line": 1,
+   "real": "1: 'else' without 'if'\n"
+  },
+  {
+   "name": "e3_double_int",
+   "code": "public class Main {\n    static void kresli(int sirka) { System.out.println(\"*\".repeat(sirka)); }\n    public static void main(String[] args) { double s = 4.0; kresli(s); }\n}",
+   "line": 3,
+   "real": "3: incompatible types: possible lossy conversion from double to int\n"
+  },
+  {
+   "name": "e3_long_literal",
+   "code": "public class Main { public static void main(String[] args) { long x = 5000000000; System.out.println(x); } }",
+   "line": 1,
+   "real": "1: integer number too large\n"
+  },
+  {
+   "name": "e3_switch_chybi_default",
+   "code": "public class Main { enum B { X, Y } public static void main(String[] args) { B b = B.X; int r = switch (b) { case X -> 1; }; System.out.println(r); } }",
+   "line": 1,
+   "real": "1: the switch expression does not cover all possible input values\n"
+  },
+  {
+   "name": "e3_lambda_navrat",
+   "code": "import java.util.function.*;\npublic class Main { public static void main(String[] args) { Function<Integer, Integer> f = x -> { x * 2; }; System.out.println(f.apply(2)); } }",
+   "line": 2,
+   "real": "2: not a statement\n"
+  },
+  {
+   "name": "e3_mimo_for",
+   "code": "public class Main { public static void main(String[] args) { for (int i = 0; i < 5; i++) { } System.out.println(i); } }",
+   "line": 1,
+   "real": "1: cannot find symbol\n  symbol:   variable i\n  location: class Main\n"
+  },
+  {
+   "name": "e3_stejne_jmeno",
+   "code": "public class Main { public static void main(String[] args) { int x = 1; for (int x = 0; x < 3; x++) System.out.println(x); } }",
+   "line": 1,
+   "real": "1: variable x is already defined in method main(java.lang.String[])\n"
+  },
+  {
+   "name": "e3_metoda_bez_zavorek",
+   "code": "public class Main { public static void main(String[] args) { String s = \"ahoj\"; System.out.println(s.toUpperCase); } }",
+   "line": 1,
+   "real": "1: cannot find symbol\n  symbol:   variable toUpperCase\n  location: variable s of type java.lang.String\n"
+  },
+  {
+   "name": "e3_final_pole",
+   "code": "public class Main { static final int MAX = 5; public static void main(String[] args) { MAX = 6; System.out.println(MAX); } }",
+   "line": 1,
+   "real": "1: cannot assign a value to static final variable MAX\n"
+  },
+  {
+   "name": "e3_interface_instance",
+   "code": "interface Tvar { double obsah(); int pocet(); }\npublic class Main { public static void main(String[] args) { Tvar t = new Tvar(); System.out.println(t.obsah()); } }",
+   "line": 2,
+   "real": "2: Tvar is abstract; cannot be instantiated\n"
+  },
+  {
+   "name": "e3_generika_primitiv",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) { Map<String, int> m = new HashMap<>(); System.out.println(m); } }",
+   "line": 2,
+   "real": "2: unexpected type\n  required: reference\n  found:    int\n"
+  },
+  {
+   "name": "e3_nezachycena",
+   "code": "import java.io.*;\npublic class Main { static void f() throws IOException { throw new IOException(\"x\"); } public static void main(String[] args) { f(); } }",
+   "line": 2,
+   "real": "2: unreported exception java.io.IOException; must be caught or declared to be thrown\n"
+  },
+  {
+   "name": "e3_porovnani_typu",
+   "code": "public class Main { public static void main(String[] args) { String s = \"5\"; if (s == 5) System.out.println(\"ano\"); } }",
+   "line": 1,
+   "real": "1: bad operand types for binary operator '=='\n  first type:  java.lang.String\n  second type: int\n"
+  },
+  {
+   "name": "e3_char_string",
+   "code": "public class Main { public static void main(String[] args) { char c = \"a\"; String s = 'b'; System.out.println(c + s); } }",
+   "line": 1,
+   "real": "1: incompatible types: java.lang.String cannot be converted to char\n1: incompatible types: char cannot be converted to java.lang.String\n"
+  },
+  {
+   "name": "e3_dosazeni_podminka",
+   "code": "public class Main { public static void main(String[] args) { int x = 5; if (x = 5) System.out.println(\"ano\"); } }",
+   "line": 1,
+   "real": "1: incompatible types: int cannot be converted to boolean\n"
+  },
+  {
+   "name": "e3_navrat_vetev",
+   "code": "public class Main { static int znak(int x) { if (x > 0) return 1; else if (x < 0) return -1; } public static void main(String[] args) { System.out.println(znak(3)); } }\n",
+   "line": 1,
+   "real": "1: missing return statement\n"
+  },
+  {
+   "name": "pole_uprava",
+   "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        int[] a = new int[5]; for (int i = 0; i < a.length; i++) a[i] = i * i;\n        for (int i = 0, k = a.length - 1; i < k; i++, k--) { int t = a[i]; a[i] = a[k]; a[k] = t; } System.out.println(Arrays.toString(a));\n        int[] b = a.clone(); b[0] = -1; System.arraycopy(a, 1, b, 2, 2); System.out.println(a[0] + \" \" + Arrays.toString(b));\n        Arrays.fill(b, 0, 2, 7); System.out.println(Arrays.toString(b)); Arrays.sort(b, 1, 4); System.out.println(Arrays.toString(b)); Arrays.setAll(b, i -> i * 10); System.out.println(Arrays.stream(b, 1, 3).sum());\n        int[][] m = {{1, 2, 3}, {4, 5, 6}}; int s = 0; for (int[] r : m) for (int x : r) s += x; System.out.println(s + \" \" + m[1].length + \" \" + Arrays.deepToString(m));\n        String[] jm = new String[2]; System.out.println(jm[0] + \" \" + new boolean[1][0] + \" \" + (int) new char[1][0] + \" \" + new double[1][0]);\n        try { a[5] = 1; } catch (ArrayIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }\n        Integer[] o = {3, 1, 2}; Arrays.sort(o, Collections.reverseOrder()); System.out.println(Arrays.toString(o)); List<Integer> l = Arrays.asList(o); l.set(0, 99); System.out.println(o[0]);\n        List<int[]> dv = new ArrayList<>(); dv.add(new int[] {1, 2}); System.out.println(dv.get(0)[1]); String[] z = List.of(\"a\", \"b\").toArray(new String[0]); System.out.println(z.length + z[1]); int[] zl = List.of(4, 5).stream().mapToInt(Integer::intValue).toArray(); System.out.println(zl[1]);\n        char[] zn = {'c', 'a'}; Arrays.sort(zn); System.out.println(zn); long[] lo = {1, 2}; double[] d = {1, 2.5}; System.out.println(Arrays.stream(d).max().getAsDouble() + lo[1]); System.out.println(Arrays.equals(new int[][] {{1}}, new int[][] {{1}}) + \" \" + Arrays.deepEquals(new int[][] {{1}}, new int[][] {{1}}) + \" \" + IntStream.of(a).boxed().collect(Collectors.toList()).indexOf(4));\n    }\n}",
+   "line": 10,
+   "real": "10: incompatible types: char[][] cannot be converted to int\n"
+  },
+  {
+   "name": "e4_bez_static_main",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        Pes p = new Pes();\n        p.jmeno = \"Rek\";\n        System.out.println(p.Jmeno);\n    }\n}\nclass Pes { String jmeno; }",
+   "line": 5,
+   "real": "5: cannot find symbol\n  symbol:   variable Jmeno\n  location: variable p of type Pes\n"
+  },
+  {
+   "name": "e4_dva_parametry",
+   "code": "class A { void f(int x, int x) { } }\npublic class Main { public static void main(String[] args) { new A().f(1, 2); } }",
+   "line": 1,
+   "real": "1: variable x is already defined in method f(int,int)\n"
+  },
+  {
+   "name": "e4_dve_metody",
+   "code": "class A { int f(int x) { return x; } double f(int y) { return y; } }\npublic class Main { public static void main(String[] args) { System.out.println(new A().f(1)); } }",
+   "line": 1,
+   "real": "1: method f(int) is already defined in class A\n"
+  },
+  {
+   "name": "e4_break_mimo",
+   "code": "public class Main { public static void main(String[] args) { int x = 3; if (x > 2) { break; } System.out.println(x); } }",
+   "line": 1,
+   "real": "1: break outside switch or loop\n"
+  },
+  {
+   "name": "e4_void_do_promenne",
+   "code": "public class Main { static void pozdrav() { } public static void main(String[] args) { int v = pozdrav(); } }",
+   "line": 1,
+   "real": "1: incompatible types: void cannot be converted to int\n"
+  },
+  {
+   "name": "e4_string_index",
+   "code": "public class Main { public static void main(String[] args) { String s = \"pes\"; System.out.println(s[0]); } }",
+   "line": 1,
+   "real": "1: array required, but java.lang.String found\n"
+  },
+  {
+   "name": "e4_switch_vyraz_typ",
+   "code": "public class Main { public static void main(String[] args) { int x = 2; int s = switch (x) { case 1 -> \"a\"; default -> 2; }; System.out.println(s); } }",
+   "line": 1,
+   "real": "1: incompatible types: bad type in switch expression\n    java.lang.String cannot be converted to int\n"
+  },
+  {
+   "name": "e4_ternar_prikaz",
+   "code": "public class Main { public static void main(String[] args) { int x = 2; x > 1 ? System.out.println(\"a\") : System.out.println(\"b\"); } }",
+   "line": 1,
+   "real": "1: not a statement\n"
+  },
+  {
+   "name": "e4_vyraz_prikaz",
+   "code": "public class Main { public static void main(String[] args) { int x = 2; x + 1; System.out.println(x); } }",
+   "line": 1,
+   "real": "1: not a statement\n"
+  },
+  {
+   "name": "e4_neprirazena",
+   "code": "public class Main { public static void main(String[] args) { int cena; int vek = 20; if (vek < 18) cena = 50; else if (vek > 60) cena = 70; System.out.println(cena); } }",
+   "line": 1,
+   "real": "1: variable cena might not have been initialized\n"
+  },
+  {
+   "name": "e4_int_null",
+   "code": "public class Main { public static void main(String[] args) { int x = null; System.out.println(x); } }",
+   "line": 1,
+   "real": "1: incompatible types: <nulltype> cannot be converted to int\n"
+  },
+  {
+   "name": "e4_list_init",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) { List<Integer> l = {1, 2, 3}; System.out.println(l); } }",
+   "line": 2,
+   "real": "2: illegal initializer for java.util.List<java.lang.Integer>\n"
+  },
+  {
+   "name": "e4_velikost_pole",
+   "code": "public class Main { public static void main(String[] args) { int[] a = new int[3] {1, 2, 3}; System.out.println(a.length); } }",
+   "line": 1,
+   "real": "1: array creation with both dimension expression and initialization is illegal\n"
+  },
+  {
+   "name": "e4_final_trida",
+   "code": "final class A { } class B extends A { }\npublic class Main { public static void main(String[] args) { System.out.println(new B()); } }",
+   "line": 1,
+   "real": "1: cannot inherit from final A\n"
+  },
+  {
+   "name": "e4_dve_tridy",
+   "code": "class A { } class B { } class C extends A, B { }\npublic class Main { public static void main(String[] args) { System.out.println(new C()); } }",
+   "line": 1,
+   "real": "1: '{' expected\n"
+  },
+  {
+   "name": "e4_extends_rozhrani",
+   "code": "interface I { } class A extends I { }\npublic class Main { public static void main(String[] args) { System.out.println(new A()); } }",
+   "line": 1,
+   "real": "1: no interface expected here\n"
+  },
+  {
+   "name": "e4_while_zavorky",
+   "code": "public class Main { public static void main(String[] args) { int i = 0; while i < 3 { i++; } System.out.println(i); } }",
+   "line": 1,
+   "real": "1: '(' expected\n1: ')' expected\n"
+  },
+  {
+   "name": "e4_elseif",
+   "code": "public class Main { public static void main(String[] args) { int i = 0; if (i == 0) System.out.println(\"a\"); elseif (i == 1) System.out.println(\"b\"); } }",
+   "line": 1,
+   "real": "1: ';' expected\n"
+  },
+  {
+   "name": "e4_retezec",
+   "code": "public class Main { public static void main(String[] args) {\n System.out.println(\"Ahoj);\n System.out.println(\"Svět\"); } }",
+   "line": 2,
+   "real": "2: unclosed string literal\n"
+  },
+  {
+   "name": "e4_poradi_catch",
+   "code": "public class Main { public static void main(String[] args) { try { Integer.parseInt(\"a\"); } catch (Exception e) { System.out.println(\"vše\"); } catch (NumberFormatException e) { System.out.println(\"formát\"); } } }",
+   "line": 1,
+   "real": "1: exception java.lang.NumberFormatException has already been caught\n"
+  },
+  {
+   "name": "e4_nadarmo_catch",
+   "code": "public class Main { public static void main(String[] args) { try { int x = 1; } catch (java.io.IOException e) { System.out.println(\"x\"); } } }",
+   "line": 1,
+   "real": "1: exception java.io.IOException is never thrown in body of corresponding try statement\n"
+  },
+  {
+   "name": "e4_record_zmena",
+   "code": "record Bod(int x, int y) { }\npublic class Main { public static void main(String[] args) { Bod b = new Bod(1, 2); b.x = 5; System.out.println(b); } }",
+   "line": 2,
+   "real": "2: x has private access in Bod\n"
+  },
+  {
+   "name": "e4_lambda_zmena",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) { int s = 0; List.of(1, 2).forEach(x -> s += x); System.out.println(s); } }",
+   "line": 2,
+   "real": "2: local variables referenced from a lambda expression must be final or effectively final\n"
+  },
+  {
+   "name": "e4_long_int_index",
+   "code": "public class Main { public static void main(String[] args) { int[] a = {1, 2}; long i = 1; System.out.println(a[i]); } }",
+   "line": 1,
+   "real": "1: incompatible types: possible lossy conversion from long to int\n"
+  },
+  {
+   "name": "e4_chybi_new",
+   "code": "import java.util.*;\npublic class Main { public static void main(String[] args) { List<String> l = ArrayList<>(); l.add(\"a\"); System.out.println(l); } }",
+   "line": 2,
+   "real": "2: illegal start of expression\n2: -> expected\n"
+  },
+  {
+   "name": "e4_this_static",
+   "code": "public class Main { int x = 1; public static void main(String[] args) { System.out.println(this.x); } }",
+   "line": 1,
+   "real": "1: non-static variable this cannot be referenced from a static context\n"
+  },
+  {
+   "name": "e4_super_poradi",
+   "code": "class A { A(int x) { } } class B extends A { B() { System.out.println(this); super(1); } }\npublic class Main { public static void main(String[] args) { new B(); } }",
+   "line": 1,
+   "real": "1: cannot reference this before supertype constructor has been called\n"
+  },
+  {
+   "name": "e4_genericke_dedeni",
+   "code": "import java.util.*;\npublic class Main { static void f(List<Object> l) { } public static void main(String[] args) { List<String> s = new ArrayList<>(); f(s); } }",
+   "line": 2,
+   "real": "2: incompatible types: java.util.List<java.lang.String> cannot be converted to java.util.List<java.lang.Object>\n"
+  },
+  {
+   "name": "e4_rozhrani_verejne",
+   "code": "interface I { void f(); } class A implements I { void f() { } }\npublic class Main { public static void main(String[] args) { new A().f(); } }\n",
+   "line": 1,
+   "real": "1: f() in A cannot implement f() in I\n  attempting to assign weaker access privileges; was public\n"
+  },
+  {
+   "name": "proudy_cisla",
+   "code": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(IntStream.rangeClosed(1, 5).map(x -> x * x).boxed().collect(Collectors.toList()));\n        System.out.println(Stream.iterate(new int[] {0, 1}, f -> new int[] {f[1], f[0] + f[1]}).limit(10).map(f -> f[0]).toList());\n        System.out.println(IntStream.range(2, 40).filter(n -> IntStream.rangeClosed(2, (int) Math.sqrt(n)).noneMatch(d -> n % d == 0)).sum());\n        System.out.println(Stream.of(\"a\", \"bb\", \"ccc\").collect(Collectors.toMap(s -> s, String::length)));\n        System.out.println(Stream.of(5, 3, 8).reduce(0, (a, b) -> a * 10 + b) + \" \" + Stream.of(5, 3, 8).reduce(Integer::max).get());\n        System.out.println(IntStream.of(3, 1, 2).sorted().mapToObj(Integer::toString).collect(Collectors.joining(\"<\", \"[\", \"]\")));\n        System.out.println(Stream.of(1, 2, 3, 4, 5, 6).skip(1).takeWhile(x -> x < 5).peek(x -> System.out.print(x + \";\")).count());\n        System.out.println(DoubleStream.of(1, 2, 4).average().getAsDouble() + \" \" + IntStream.empty().average() + \" \" + IntStream.empty().max().isPresent());\n        System.out.println(Arrays.stream(new int[][] {{1, 2}, {3}}).flatMapToInt(Arrays::stream).sum());\n        System.out.println(\"programovani\".chars().mapToObj(c -> (char) c).distinct().sorted(Comparator.reverseOrder()).map(String::valueOf).collect(Collectors.joining()));\n        System.out.println(Stream.of(\"x\", \"y\", \"z\").collect(Collectors.collectingAndThen(Collectors.toList(), l -> { Collections.reverse(l); return l; })));\n        System.out.println(IntStream.iterate(1, i -> i <= 100, i -> i * 3).boxed().map(String::valueOf).toList());\n        try { Stream.of(\"a\", \"a\").collect(Collectors.toMap(s -> s, s -> 1)); } catch (IllegalStateException e) { System.out.println(e.getMessage()); }\n        Stream<Integer> s = Stream.of(1); s.count(); try { s.count(); } catch (IllegalStateException e) { System.out.println(e.getMessage()); }\n    }\n}",
+   "line": 16,
+   "real": "16: reference to println is ambiguous\n  both method println(char[]) in java.io.PrintStream and method println(java.lang.String) in java.io.PrintStream match\n16:"
+  },
+  {
+   "name": "e5_chybi_strednik",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int x = 5\n        System.out.println(x);\n    }\n}",
+   "line": 3,
+   "real": "3: ';' expected\n"
+  },
+  {
+   "name": "e5_neuzavreny_retezec",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Ahoj);\n    }\n}",
+   "line": 3,
+   "real": "3: unclosed string literal\n"
+  },
+  {
+   "name": "e5_scanner_import",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(sc.nextInt());\n    }\n}",
+   "line": 3,
+   "real": "3: cannot find symbol\n  symbol:   class Scanner\n  location: class Main\n3: cannot find symbol\n  symbol:   class Scanner\n  location: class Main\n"
+  },
+  {
+   "name": "e5_konstruktor_navrat",
+   "code": "class Pes {\n    String jmeno;\n    public void Pes(String jmeno) { this.jmeno = jmeno; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Pes p = new Pes(\"Rek\");\n        System.out.println(p.jmeno);\n    }\n}",
+   "line": 7,
+   "real": "7: constructor Pes in class Pes cannot be applied to given types;\n  required: no arguments\n  found:    java.lang.String\n  reason: actual and formal argument lis"
+  },
+  {
+   "name": "e5_get_misto_zavorek",
+   "code": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> l = new ArrayList<>();\n        l.add(1);\n        System.out.println(l[0]);\n    }\n}",
+   "line": 6,
+   "real": "6: array required, but java.util.List<java.lang.Integer> found\n"
+  },
+  {
+   "name": "e5_pole_size",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int[] p = {1, 2, 3};\n        for (int i = 0; i < p.size(); i++) System.out.println(p[i]);\n    }\n}",
+   "line": 4,
+   "real": "4: cannot find symbol\n  symbol:   method size()\n  location: variable p of type int[]\n"
+  },
+  {
+   "name": "e5_pole_length_zavorky",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int[] p = {1, 2, 3};\n        System.out.println(p.length());\n    }\n}",
+   "line": 4,
+   "real": "4: cannot find symbol\n  symbol:   method length()\n  location: variable p of type int[]\n"
+  },
+  {
+   "name": "e5_return_chybi_vetev",
+   "code": "public class Main {\n    static String znamka(int b) {\n        if (b > 90) return \"A\";\n        else if (b > 50) return \"B\";\n    }\n    public static void main(String[] args) { System.out.println(znamka(60)); }\n}",
+   "line": 5,
+   "real": "5: missing return statement\n"
+  },
+  {
+   "name": "e5_nedefinovana_v_bloku",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 0; i < 3; i++) { int soucet = 0; soucet += i; }\n        System.out.println(soucet);\n    }\n}",
+   "line": 4,
+   "real": "4: cannot find symbol\n  symbol:   variable soucet\n  location: class Main\n"
+  },
+  {
+   "name": "e5_long_do_int",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        long a = 5_000_000_000L;\n        int b = a / 1000;\n        System.out.println(b);\n    }\n}",
+   "line": 4,
+   "real": "4: incompatible types: possible lossy conversion from long to int\n"
+  },
+  {
+   "name": "e5_boolean_prirazeni",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int x = 3;\n        if (x = 3) System.out.println(\"tři\");\n    }\n}",
+   "line": 4,
+   "real": "4: incompatible types: int cannot be converted to boolean\n"
+  },
+  {
+   "name": "e5_nezavolana_metoda",
+   "code": "public class Main {\n    static int pet() { return 5; }\n    public static void main(String[] args) {\n        int x = pet;\n        System.out.println(x);\n    }\n}",
+   "line": 4,
+   "real": "4: cannot find symbol\n  symbol:   variable pet\n  location: class Main\n"
+  },
+  {
+   "name": "e5_chybi_cast_object",
+   "code": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List l = new ArrayList();\n        l.add(\"a\");\n        String s = l.get(0);\n        System.out.println(s);\n    }\n}",
+   "line": 6,
+   "real": "6: incompatible types: java.lang.Object cannot be converted to java.lang.String\n"
+  },
+  {
+   "name": "e5_dvojite_rovna_se",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int x == 5;\n        System.out.println(x);\n    }\n}",
+   "line": 3,
+   "real": "3: ';' expected\n"
+  },
+  {
+   "name": "e5_record_nastaveni",
+   "code": "record Bod(int x, int y) {}\npublic class Main {\n    public static void main(String[] args) {\n        Bod b = new Bod(1, 2);\n        System.out.println(b.getX());\n    }\n}",
+   "line": 5,
+   "real": "5: cannot find symbol\n  symbol:   method getX()\n  location: variable b of type Bod\n"
+  },
+  {
+   "name": "e5_checked_v_lambda",
+   "code": "import java.util.*;\npublic class Main {\n    static void uloz(String s) throws Exception { if (s.isEmpty()) throw new Exception(\"prázdný\"); }\n    public static void main(String[] args) throws Exception {\n        List.of(\"a\", \"\").forEach(s -> uloz(s));\n    }\n}",
+   "line": 5,
+   "real": "5: unreported exception java.lang.Exception; must be caught or declared to be thrown\n"
+  },
+  {
+   "name": "e5_sealed",
+   "code": "sealed interface Tvar permits Kruh {}\nfinal class Kruh implements Tvar {}\nfinal class Ctverec implements Tvar {}\npublic class Main { public static void main(String[] args) { System.out.println(new Kruh() instanceof Tvar); } }",
+   "line": 3,
+   "real": "3: class is not allowed to extend sealed class: Tvar (as it is not listed in its 'permits' clause)\n"
+  },
+  {
+   "name": "e5_enum_case",
+   "code": "enum Den { PO, UT }\npublic class Main {\n    public static void main(String[] args) {\n        Den d = Den.PO;\n        String s = switch (d) { case PO -> \"pondělí\"; };\n        System.out.println(s);\n    }\n}",
+   "line": 5,
+   "real": "5: the switch expression does not cover all possible input values\n"
+  },
+  {
+   "name": "e5_int_retezec_parametr",
+   "code": "public class Main {\n    static int dvakrat(int x) { return 2 * x; }\n    public static void main(String[] args) { System.out.println(dvakrat(\"5\")); }\n}",
+   "line": 3,
+   "real": "3: incompatible types: java.lang.String cannot be converted to int\n"
+  },
+  {
+   "name": "e5_static_pole",
+   "code": "public class Main {\n    int pocet = 0;\n    public static void main(String[] args) { pocet++; System.out.println(pocet); }\n}",
+   "line": 3,
+   "real": "3: non-static variable pocet cannot be referenced from a static context\n3: non-static variable pocet cannot be referenced from a static context\n"
+  },
+  {
+   "name": "e5_while_nekonecny_za",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        while (true) { System.out.println(\"x\"); }\n        System.out.println(\"konec\");\n    }\n}",
+   "line": 4,
+   "real": "4: unreachable statement\n"
+  },
+  {
+   "name": "e5_for_carky",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 0, i < 5, i++) { System.out.println(i); }\n    }\n}",
+   "line": 3,
+   "real": "3: ';' expected\n3: illegal start of type\n"
+  },
+  {
+   "name": "e5_porovnani_retezec_cislo",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        String s = \"5\";\n        if (s == 5) System.out.println(\"ano\");\n    }\n}",
+   "line": 4,
+   "real": "4: bad operand types for binary operator '=='\n  first type:  java.lang.String\n  second type: int\n"
+  },
+  {
+   "name": "e5_trida_chybi_zavorka",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"a\");\n    }",
+   "line": 4,
+   "real": "4: reached end of file while parsing\n"
+  },
+  {
+   "name": "e5_super_neni",
+   "code": "class A { A(int x) { } }\nclass B extends A { }\npublic class Main { public static void main(String[] args) { new B(); } }\n",
+   "line": 2,
+   "real": "2: constructor A in class A cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in leng"
+  }
+ ]
+}
