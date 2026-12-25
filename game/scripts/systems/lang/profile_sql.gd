@@ -11,6 +11,7 @@ VALUES ('shoot', 'fire', 5);
 """,
 	"empty_spell": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'arcane', 1);\n",
 	"build": "UPDATE stats\nSET hp = 0, speed = 0, magic = 0, mana = 0, regen = 0;\n",
+	"no_entry_cs": "Skript nemá žádný příkaz. Začni třeba slovem SELECT.", "no_entry_en": "The script has no statement. Start with SELECT, for example.",
 	"signatures": {"cast": "INSERT INTO actions …", "build": "UPDATE stats SET …"},
 	"hooks": {
 		"armor": {"signature": "incoming (amount, element, critical, pierce)", "empty": "UPDATE incoming SET amount = amount;\n",

@@ -598,12 +598,24 @@ func _calculate(op: int, a: float, b: float) -> Variant:
 	return null
 
 
+## Text jako v BigInt("…"). Převod stojí kroky podle délky. Null, když to číslo není nebo když kroky došly.
+func text_to_big(text: String) -> Variant:
+	var digits := text.length()
+	if text.strip_edges().left(2).to_lower() in ["0x", "0b", "0o"]:
+		digits = mini(digits, 24000)
+		if not charge(digits * digits / 60):
+			return null
+	if not charge(digits * 4):
+		return null
+	return Big.from_text(text) if text.length() <= 24000 else null
+
+
 ## -1, 0 nebo 1; 2 znamená, že se hodnoty porovnat nedají (NaN).
 func _compare_big(a: Variant, b: Variant) -> int:
 	if a is String:
-		a = Big.from_text(a)
+		a = text_to_big(a)
 	if b is String:
-		b = Big.from_text(b)
+		b = text_to_big(b)
 	if a == null or b == null:
 		return 2
 	if a is PackedInt32Array and b is PackedInt32Array:

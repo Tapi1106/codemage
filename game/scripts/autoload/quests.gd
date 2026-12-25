@@ -385,7 +385,7 @@ func _evaluate_adapted(q: Dictionary, code: String, out: Dictionary) -> Dictiona
 	if not compiled.ok:
 		return out
 	if not rt.has_function(q.entry):
-		out.violations.append(("Chybí funkce %s." if Loc.language == "cs" else "Function %s is missing.") % q.entry)
+		out.violations.append(language.missing_entry(q.entry))
 		return out
 	out.violations.append_array(_rule_violations(q, code, language))
 	if q.type == "program":

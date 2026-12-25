@@ -542,6 +542,7 @@ func parse_whole(s: String, base: int, unsigned := false) -> Dictionary:
 			over = v < (MIN_LONG+d+int(not negative))/base
 			if not over:
 				v = v*base-d
+	spend(2*i)
 	if unsigned:
 		v = -1 if over else (-v if negative else v)
 	elif over:
@@ -579,10 +580,9 @@ func parse_real(s: String) -> Dictionary:
 		return {"value":0.0,"end":0}
 	if s.substr(i,1).to_lower() == "e":
 		var j := i+1+int(s.substr(i+1,1) in ["+","-"])
-		if j < s.length() and s[j] >= "0" and s[j] <= "9":
-			while j < s.length() and s[j] >= "0" and s[j] <= "9":
-				j += 1
-			i = j
+		var end := _digits_end(s,j)
+		if end > j:
+			i = end
 	var text := s.substr(start,i-start)
 	return {"value":Format.real(text) if spend(Format.real_work(text.to_lower())) else 0.0,"end":i}
 
@@ -590,19 +590,24 @@ func parse_real(s: String) -> Dictionary:
 ## Zbytek čísla 0x1.8p3 od místa i. Prázdný slovník = za 0x žádná číslice není.
 func _hexa_real(s: String, i: int) -> Dictionary:
 	var start := i
-	while i < s.length() and i-start < 4096 and (digit(s.unicode_at(i)) < 16 or (s[i] == "." and not s.substr(start,i-start).contains("."))):
+	while i < s.length() and (i & 1023 < 1023 or spend(4096)) and (digit(s.unicode_at(i)) < 16 or (s[i] == "." and not s.substr(start,i-start).contains("."))):
 		i += 1
-	spend(4*(i-start))
 	var digits := s.substr(start,i-start)
 	if digits.is_empty() or digits == ".":
 		return {}
 	var power := ""
 	if s.substr(i,1).to_lower() == "p":
 		var j := i+1+int(s.substr(i+1,1) in ["+","-"])
-		var from := j
-		while j < s.length() and s[j] >= "0" and s[j] <= "9":
-			j += 1
-		if j > from:
-			power = s.substr(i+1,mini(j-i-1,8))
-			i = j
-	return {"value":Format.hexa(digits,power.to_int()),"end":i}
+		var end := _digits_end(s,j)
+		if end > j:
+			power = s.substr(i+1,end-i-1)
+			i = end
+	spend(4*(i-start))
+	return {"value":Format.hexa(digits,Format.power_of(power)),"end":i}
+
+
+## Kde končí desítkové číslice od místa i. Dlouhé číslo stojí kroky.
+func _digits_end(s: String, i: int) -> int:
+	while i < s.length() and (i & 1023 < 1023 or spend(4096)) and s[i] >= "0" and s[i] <= "9":
+		i += 1
+	return i

@@ -11,6 +11,8 @@ const FOREIGN_STATEMENTS := {
 	"TRUNCATE": ["TRUNCATE SQLite nemá. Všechny řádky smaže DELETE FROM tabulka.", "SQLite has no TRUNCATE. DELETE FROM table removes all rows."],
 	"MERGE": ["MERGE SQLite nemá. Použij INSERT … ON CONFLICT DO UPDATE.", "SQLite has no MERGE. Use INSERT … ON CONFLICT DO UPDATE."],
 }
+## Části dotazu, kterými příkaz začínat nemůže.
+const QUERY_PARTS := ["FROM", "WHERE", "GROUP", "HAVING", "ORDER", "LIMIT", "JOIN", "ON", "DISTINCT", "UNION"]
 ## Na připravené tabulce s jedním řádkem je UPDATE bez WHERE v pořádku.
 const SINGLE_ROW_TABLES := ["spell", "incoming", "stats"]
 const COLUMN_STOPS := ["CONSTRAINT", "GENERATED", "AUTO_INCREMENT", "IDENTITY"]
@@ -20,7 +22,7 @@ var count := 0                     ## příkazy skriptu včetně těl triggerů
 
 func parse() -> Array:
 	var out: Array = []
-	while token.kind != Lexer.END and rt._diagnostics.size() < Runtime.MAX_DIAGNOSTICS:
+	while token.kind != Lexer.END and errors < Runtime.MAX_DIAGNOSTICS:
 		if accept_operator(";"):
 			continue
 		reset_statement()
@@ -123,9 +125,14 @@ func _unknown_statement(word: String) -> void:
 		error(token, FOREIGN_STATEMENTS[word][0], FOREIGN_STATEMENTS[word][1])
 	elif is_operator(")"):
 		error(token, "Zavírací závorka ) nemá k sobě otevírací.", "The closing parenthesis ) has no opening one.")
+	elif word in QUERY_PARTS:
+		var extra := previous.text == ";"
+		error(token, "Příkaz nemůže začínat %s." % word, "A statement cannot start with %s." % word,
+			"Dotaz začíná slovem SELECT: SELECT jmeno FROM tabulka …" + (" Není před %s středník navíc?" % word if extra else ""),
+			"A query starts with SELECT: SELECT name FROM table …" + (" Is there an extra semicolon before %s?" % word if extra else ""))
 	else:
 		var hint := Errors.maybe(token.text, STATEMENTS)
-		if hint[0].is_empty():
+		if hint[0].is_empty() or Errors.nearest(token.text, STATEMENTS) in DESTRUCTIVE:
 			hint = ["Příkaz začíná slovem SELECT, INSERT, UPDATE, DELETE nebo CREATE.",
 				"A statement starts with SELECT, INSERT, UPDATE, DELETE or CREATE."]
 		error(token, "Příkaz nemůže začínat „%s“." % token.text.left(24), "A statement cannot start with \"%s\"." % token.text.left(24), hint[0], hint[1])
@@ -220,9 +227,6 @@ func _upsert() -> Dictionary:
 	else:
 		expect("UPDATE")
 		expect("SET")
-		if node.target.is_empty():
-			error_at(node, "Za ON CONFLICT chybí sloupec v závorce.", "The column in parentheses is missing after ON CONFLICT.",
-				"Piš ON CONFLICT (sloupec) DO UPDATE SET …", "Write ON CONFLICT (column) DO UPDATE SET …")
 		node.sets = _assignments()
 		if accept("WHERE"):
 			node.where = expression("WHERE")
@@ -234,12 +238,16 @@ func _upsert() -> Dictionary:
 func _assignments() -> Array:
 	var out: Array = []
 	while not failed:
+		var item := token.place()
 		if is_operator("("):
-			unsupported("SET (a, b) = …", "SET (a, b) = …", "Piš SET a = 1, b = 2.", "Write SET a = 1, b = 2.")
-		var item := named_place()
-		if not accept_operator("="):
+			item.names = name_list()
+		else:
+			item = named_place()
+		if not accept_operator("=") and not accept_operator("=="):
 			expected("=", "=")
 		item.value = expression("SET")
+		_value_place(item.value)
+		_check_row(item)
 		if item.value.k == "logic":
 			warning(item.value, "set_and", "V SET se sloupce oddělují čárkou, ne %s." % ("AND" if item.value["and"] else "OR"),
 				"SET separates columns with a comma, not %s." % ("AND" if item.value["and"] else "OR"), "Piš SET a = 1, b = 2.", "Write SET a = 1, b = 2.")
@@ -251,6 +259,14 @@ func _assignments() -> Array:
 	return out
 
 
+## SET (a, b) = (1, 2) nebo (SELECT …): vpravo musí být stejně hodnot.
+func _check_row(item: Dictionary) -> void:
+	var given: int = item.value.items.size() if item.value.k == "row" else 1
+	var wanted: int = item.names.size() if item.has("names") else 1
+	if given != wanted and (given > 1 or item.value.k != "sub"):
+		error_at(item.value, "Sloupců je %d, ale hodnot %d." % [wanted, given], "There are %d columns but %d values." % [wanted, given])
+
+
 func _update() -> Dictionary:
 	var node := {"k": "update"}
 	advance()
@@ -259,9 +275,7 @@ func _update() -> Dictionary:
 	node.alias = optional_alias(["SET"])
 	expect("SET")
 	node.sets = _assignments()
-	if is_word("FROM"):
-		unsupported("UPDATE … FROM", "UPDATE … FROM", "Hodnotu z jiné tabulky vezmi vnořeným dotazem: SET a = (SELECT …).",
-			"Take the value from another table with a subquery: SET a = (SELECT …).")
+	node.from = sources() if accept("FROM") else []
 	return _change_tail(node, "UPDATE")
 
 

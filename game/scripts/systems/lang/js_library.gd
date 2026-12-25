@@ -337,14 +337,9 @@ static func bigint_new(rt, _this: Variant, args: Array) -> Variant:
 		return null
 	var out: Variant = null
 	if value is String:
-		var digits: int = value.length()
-		if value.left(3).strip_edges().left(2).to_lower() in ["0x", "0b", "0o"]:
-			digits = mini(digits, 24000)
-			if not rt.charge(digits * digits / 60):
-				return null
-		if not rt.charge(digits * 4):
+		out = rt.text_to_big(value)
+		if rt._failed:
 			return null
-		out = Big.from_text(value) if value.length() <= 24000 else null
 		if out != null:
 			return rt._fits_big(out)
 	if out == null:

@@ -465,7 +465,7 @@ static func startsWith(rt, text: String, args: Array) -> Variant:
 
 static func toLowerCase(rt, text: String, _args: Array) -> Variant:
 	rt.charge(text.length() >> 2)
-	return (_last_sigma.sub(text, "ς", true) if text.contains("Σ") else text).to_lower()
+	return (_last_sigma.sub(text, "ς", true) if text.contains("Σ") else text).replace("İ", "i\u0307").to_lower()
 
 
 static func toUpperCase(rt, text: String, _args: Array) -> Variant:

@@ -4,6 +4,12 @@ extends RefCounted
 
 const Numbers = preload("res://scripts/systems/lang/sql_numbers.gd")
 
+## Od této velikosti nechá CAST AS NUMERIC číslo s exponentem nebo tečkou desetinné.
+const MAX_CAST_WHOLE := 2251799813685248.0
+
+## Druhy hodnot ve výrazu: 1 číslo, 2 text, 4 data.
+const ANY := 7
+
 enum { AFF_NONE, AFF_BLOB, AFF_TEXT, AFF_NUMERIC, AFF_INTEGER, AFF_REAL }
 
 const MAX_TEXT := 10000
@@ -135,7 +141,7 @@ static func cast(value: Variant, affinity: int) -> Variant:
 		var whole := Numbers.parse_int(value)
 		if whole.state <= 1:
 			return whole.value
-	return _whole(parsed.value)
+	return _whole(parsed.value) if absf(parsed.value) < MAX_CAST_WHOLE else parsed.value
 
 
 # ---------------------------------------------------------------- pravdivost a porovnání
@@ -166,8 +172,8 @@ static func upper_ascii(text: String) -> String:
 
 ## SQLite mění jen písmena bez háčků a čárek: UPPER('čaj') je 'čAJ'.
 static func _ascii_case(text: String, changed: String) -> String:
-	if text == changed:
-		return text
+	if text == changed or text.to_utf8_buffer().size() == text.length():
+		return changed
 	if changed.length() != text.length():
 		changed = text
 	for i in text.length():
@@ -303,99 +309,3 @@ static func bits(op: String, a: Variant, b: Variant) -> Variant:
 	if y <= -64:
 		return -1 if x < 0 else 0
 	return x >> -y
-
-
-# ---------------------------------------------------------------- hledání podle vzoru
-
-## LIKE (% a _, na velikosti písmen bez diakritiky nezáleží). Vrací -1 při překročení počtu porovnání.
-static func like(text: String, pattern: String, escape := "") -> int:
-	text = lower_ascii(text)
-	var parts: Array = []      ## -1 je %, -2 je _, jinak kód znaku
-	var at := 0
-	var escape_code := lower_ascii(escape).unicode_at(0) if not escape.is_empty() else -1
-	var folded := lower_ascii(pattern)
-	while at < pattern.length():
-		var c := folded.unicode_at(at)
-		if c == escape_code:
-			at += 1
-			if at >= pattern.length():
-				return 0
-			parts.append(folded.unicode_at(at))
-		elif c == 37:
-			if parts.is_empty() or parts.back() != -1:
-				parts.append(-1)
-		else:
-			parts.append(-2 if c == 95 else c)
-		at += 1
-	return _match(text, parts)
-
-
-## Zachytává poslední %, takže čas roste nejvýš s délkou textu krát délkou vzoru.
-static func _match(text: String, parts: Array) -> int:
-	var t := 0
-	var p := 0
-	var star := -1
-	var mark := 0
-	var budget := 200000
-	while t < text.length():
-		budget -= 1
-		if budget < 0:
-			return -1
-		if p < parts.size() and _fits(parts[p], text.unicode_at(t)):
-			t += 1
-			p += 1
-		elif p < parts.size() and parts[p] is int and parts[p] == -1:
-			star = p
-			mark = t
-			p += 1
-		elif star >= 0:
-			p = star + 1
-			mark += 1
-			t = mark
-		else:
-			return 0
-	while p < parts.size() and parts[p] is int and parts[p] == -1:
-		p += 1
-	return int(p == parts.size())
-
-
-static func _fits(part: Variant, c: int) -> bool:
-	if part is int:
-		return part == c or part == -2
-	var inside: bool = part.ranges.any(func(r): return c >= r[0] and c <= r[1])
-	return inside != part.inverted
-
-
-## GLOB (* a ?, [a-z]), záleží na velikosti písmen.
-static func glob(text: String, pattern: String) -> int:
-	var parts: Array = []
-	var at := 0
-	while at < pattern.length():
-		var c := pattern.unicode_at(at)
-		if c == 42:
-			if parts.is_empty() or not parts.back() is int or parts.back() != -1:
-				parts.append(-1)
-		elif c == 63:
-			parts.append(-2)
-		elif c == 91:
-			var part := {"inverted": false, "ranges": []}
-			at += 1
-			if at < pattern.length() and pattern[at] == "^":
-				part.inverted = true
-				at += 1
-			var first := at
-			while at < pattern.length() and (pattern[at] != "]" or at == first):
-				var from := pattern.unicode_at(at)
-				if at + 2 < pattern.length() and pattern[at + 1] == "-" and pattern[at + 2] != "]":
-					part.ranges.append([from, pattern.unicode_at(at + 2)])
-					at += 2
-				else:
-					part.ranges.append([from, from])
-				at += 1
-			if at >= pattern.length():
-				return 0
-			parts.append(part)
-		else:
-			parts.append(c)
-		at += 1
-	return _match(text, parts)

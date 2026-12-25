@@ -30,6 +30,7 @@ const HEAVY := [
 	# čísla
 	"for (;;) 1n << 20000n;", "const a = 9n ** 7000n; for (;;) a.toString(2);", "const a = 9n ** 7000n; for (;;) a.toLocaleString();", "let a = 3n; for (;;) a = a * a % (9n ** 6000n);",
 	"for (;;) String(1e-300 / 3);", "for (;;) (1e-300 / 3).toExponential();", "for (;;) parseFloat('2.2250738585072011e-308');", "for (;;) BigInt('9'.repeat(6000));",
+	"for (;;) 0n < '0x' + 'f'.repeat(4000);", "0n < '0x' + 'f'.repeat(60000);", "0n == ' '.repeat(300) + '0x' + 'f'.repeat(20000);", "const a = '9'.repeat(60000); for (;;) 0n < a;",
 	# chyby zachytávané v cyklu
 	"const a = Array(100).fill('a\\n'.repeat(300)); for (;;) try { Object.fromEntries(a); } catch (e) {}", "for (;;) try { new Date(0).intersection(1); } catch (e) {}",
 	"for (;;) try { ({}).hasOwnPropertx(1); } catch (e) {}", "for (;;) try { null.x; } catch (e) { e.stack; }", "for (;;) try { throw new Error('x'.repeat(65000)); } catch (e) {}",

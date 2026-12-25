@@ -1,0 +1,30 @@
+-- RIGHT a FULL JOIN: řádky bez protějšku na obou stranách, společný sloupec z USING a NATURAL
+CREATE TABLE mage (id INTEGER PRIMARY KEY, name TEXT, clan INTEGER);
+CREATE TABLE clan (clan INTEGER, title TEXT);
+CREATE TABLE score (clan TEXT, points INTEGER);
+INSERT INTO mage VALUES (1, 'Ela', 10), (2, 'Bor', 20), (3, 'Cyr', NULL), (4, 'Dan', 10);
+INSERT INTO clan VALUES (10, 'Oheň'), (30, 'Led'), (NULL, 'Nikdo');
+INSERT INTO score VALUES ('10', 5), ('20', 6), ('40', 7);
+SELECT m.name, c.title FROM mage m RIGHT JOIN clan c ON m.clan = c.clan;
+SELECT m.name, c.title FROM mage m FULL JOIN clan c ON m.clan = c.clan;
+SELECT m.name, c.title FROM mage m FULL OUTER JOIN clan c ON m.clan = c.clan AND m.id > 1;
+SELECT * FROM mage RIGHT JOIN clan USING (clan);
+SELECT * FROM mage FULL JOIN clan USING (clan);
+SELECT * FROM mage NATURAL FULL JOIN clan;
+SELECT clan, mage.clan, clan.clan FROM mage FULL JOIN clan USING (clan);
+SELECT clan, name, title, points FROM mage FULL JOIN clan USING (clan) FULL JOIN score USING (clan);
+SELECT clan, name, title FROM mage FULL JOIN clan USING (clan) WHERE name IS NULL ORDER BY title;
+SELECT clan, count(name), count(*) FROM mage FULL JOIN clan USING (clan) GROUP BY clan ORDER BY clan;
+SELECT m.name, c.title, s.points FROM mage m LEFT JOIN clan c ON m.clan = c.clan RIGHT JOIN score s ON s.clan = m.clan;
+SELECT m.name, c.title FROM mage m JOIN score s ON s.clan = m.clan RIGHT JOIN clan c ON c.clan = m.clan WHERE c.title <> 'Led';
+SELECT c.title, (SELECT count(*) FROM mage m FULL JOIN score s ON s.points = c.clan / 2) FROM clan c;
+SELECT count(*) FROM mage FULL JOIN clan ON 0;
+SELECT x.n, y.n FROM (SELECT 1 AS n UNION SELECT 2) x FULL JOIN (SELECT 2 AS n UNION SELECT 3) y ON x.n = y.n;
+-- NATURAL JOIN nesmí měnit program: v triggeru a pohledu běží víckrát
+CREATE VIEW members AS SELECT name, title FROM mage NATURAL JOIN clan;
+SELECT * FROM members;
+SELECT * FROM members a JOIN members b USING (name);
+CREATE TABLE log (what TEXT);
+CREATE TRIGGER t AFTER INSERT ON mage BEGIN INSERT INTO log SELECT name || title FROM mage NATURAL JOIN clan; END;
+INSERT INTO mage VALUES (5, 'Eva', 30), (6, 'Fil', 30);
+SELECT what, count(*) FROM log GROUP BY what;

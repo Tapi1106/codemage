@@ -42,7 +42,8 @@ func select(with: Array = []) -> Dictionary:
 	node.merge({"k": "select", "with": with, "arms": [], "order": [], "limit": null, "offset": null, "depth": 1})
 	if not enter():
 		return node
-	var outer := [_peak, _aggregates, _clause, _loose, _in_values]
+	var outer := [_peak, _aggregates, _clause, _loose, _in_values, _windows, _in_window]
+	_in_window = false
 	_peak = 0
 	_loose = []
 	_in_values = false
@@ -52,6 +53,9 @@ func select(with: Array = []) -> Dictionary:
 	for item in node.with:
 		_peak = maxi(_peak, item.select.depth)
 	_arms(node, outer[4])
+	if not failed and node.arms.back().k == "values" and (is_word("ORDER") or is_word("LIMIT")):
+		error(token, "Za VALUES nemůže být %s." % token.upper, "%s cannot follow VALUES." % token.upper,
+			"Piš SELECT * FROM (VALUES …) %s." % ("ORDER BY 1" if is_word("ORDER") else "LIMIT 1"), "Write SELECT * FROM (VALUES …) %s." % ("ORDER BY 1" if is_word("ORDER") else "LIMIT 1"))
 	if is_word("ORDER"):
 		node.order = order_by()
 		if is_word("UNION") or is_word("INTERSECT") or is_word("EXCEPT"):
@@ -66,6 +70,8 @@ func select(with: Array = []) -> Dictionary:
 	_clause = outer[2]
 	_loose = outer[3]
 	_in_values = outer[4]
+	_windows = outer[5]
+	_in_window = outer[6]
 	_nest -= 1
 	return node
 
@@ -148,7 +154,7 @@ func _core() -> Dictionary:
 		unsupported("SELECT TOP", "SELECT TOP", "Na konec dotazu napiš LIMIT %s." % ahead().text, "Write LIMIT %s at the end of the query." % ahead().text)
 	node.columns = result_columns()
 	if accept("FROM"):
-		node.from = _from()
+		node.from = sources()
 	else:
 		_check_missing_from()
 	if accept("WHERE"):
@@ -177,7 +183,7 @@ func _check_missing_from() -> void:
 	var column: Dictionary = _loose[0]
 	if column.quoted:
 		_text_expected(column)
-	elif token.kind == Lexer.END or is_operator(";") or token.upper in RESERVED:
+	elif token.kind == Lexer.END or is_operator(";") or (token.upper in RESERVED and not is_word("DISTINCT")):
 		error_at(column, "Dotaz neříká, ze které tabulky je %s." % column.name, "The query does not say which table %s comes from." % column.name,
 			"Dopiš FROM a jméno tabulky. Text patří do apostrofů.", "Add FROM and a table name. Text belongs in apostrophes.")
 
@@ -213,7 +219,8 @@ func result_columns() -> Array:
 	return out
 
 
-func _from() -> Array:
+## Tabulky a spojení za FROM.
+func sources() -> Array:
 	var out: Array = [_source("")]
 	while not failed:
 		var join := token
@@ -229,7 +236,7 @@ func _from() -> Array:
 			source.on = expression("ON")
 		elif accept("USING"):
 			source.using = name_list()
-		elif not natural and kind in ["INNER", "LEFT"]:
+		elif not natural and kind in ["INNER", "LEFT", "RIGHT", "FULL"]:
 			warning(join.place(), "join_without_on", "JOIN bez podmínky spojí každý řádek s každým.", "JOIN without a condition pairs every row with every row.",
 				"Dopiš ON s podmínkou, nebo napiš CROSS JOIN.", "Add ON with a condition, or write CROSS JOIN.")
 		if natural and (source.on != null or not source.using.is_empty()):
@@ -245,11 +252,10 @@ func _join_kind(natural: bool) -> String:
 	if not natural and accept_operator(","):
 		return ","
 	var kind := ""
-	if is_word("RIGHT") or is_word("FULL"):
-		unsupported("%s JOIN" % token.upper, "%s JOIN" % token.upper, "Prohoď tabulky a použij LEFT JOIN.", "Swap the tables and use LEFT JOIN.")
-	elif accept("LEFT"):
+	if is_word("LEFT") or is_word("RIGHT") or is_word("FULL"):
+		kind = token.upper
+		advance()
 		accept("OUTER")
-		kind = "LEFT"
 	elif accept("CROSS"):
 		kind = "CROSS"
 	elif accept("INNER") or is_word("JOIN") or natural:

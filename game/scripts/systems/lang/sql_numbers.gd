@@ -5,6 +5,8 @@ extends RefCounted
 const INT_MAX := 9223372036854775807
 const INT_MIN := -9223372036854775807 - 1
 const LOW := 0xFFFFFFFF
+const DIGITS := "0123456789"
+const SPACES := " \t\n\u000b\u000c\r"
 const DIGIT_LIMIT := 922337203685477579      ## (INT_MAX - 9) / 10: víc číslic se do mantisy nevejde
 
 ## Nejvyšších 64 bitů mocnin deseti, vždy po dvou 32bitových polovinách: 10^0 až 10^26 a 10^-351 až 10^324 po 27.
@@ -218,17 +220,20 @@ static func format(value: float, kind: String, precision: int, exact := false, s
 
 # ---------------------------------------------------------------- text na číslo
 
-static func _is_space(c: int) -> bool:
-	return c == 32 or (c >= 9 and c <= 13)
+## Přeskočí číslice nebo mezery od místa at. Dlouhý text projde Godot, znak po znaku by to trvalo milisekundy.
+static func _skip(text: String, at: int, chars: String) -> int:
+	if text.length() - at > 40:
+		return text.length() - text.substr(at).lstrip(chars).length()
+	while at < text.length() and text[at] in chars:
+		at += 1
+	return at
 
 
 ## Začátek textu jako číslo. "form": 1 celé číslo, 2 a víc desetinné, -1 a 0 za číslem je něco navíc nebo číslo chybí
 ## (stejné návratové hodnoty jako sqlite3AtoF).
 static func parse_float(text: String) -> Dictionary:
-	var at := 0
 	var end := text.length()
-	while at < end and _is_space(text.unicode_at(at)):
-		at += 1
+	var at := _skip(text, 0, SPACES)
 	var negative := false
 	if at < end and text[at] in ["-", "+"]:
 		negative = text[at] == "-"
@@ -237,21 +242,33 @@ static func parse_float(text: String) -> Dictionary:
 	var exponent := 0
 	var digits := 0
 	var form := 1
+	if at < end and text[at] == "0":
+		at = _skip(text, at, "0")
+		digits = 1
 	while at < end and _digit(text, at) >= 0:
-		if mantissa < DIGIT_LIMIT:
-			mantissa = mantissa * 10 + _digit(text, at)
-			digits += 1
-		else:
-			exponent += 1
+		if mantissa >= DIGIT_LIMIT:
+			var from := at
+			at = _skip(text, at, DIGITS)
+			exponent += at - from
+			break
+		mantissa = mantissa * 10 + _digit(text, at)
+		digits += 1
 		at += 1
 	if at < end and text[at] == ".":
 		at += 1
 		form += 1
+		if mantissa == 0 and at < end and text[at] == "0":
+			var from := at
+			at = _skip(text, at, "0")
+			exponent -= at - from
+			digits += 1
 		while at < end and _digit(text, at) >= 0:
-			if mantissa < DIGIT_LIMIT:
-				mantissa = mantissa * 10 + _digit(text, at)
-				exponent -= 1
-				digits += 1
+			if mantissa >= DIGIT_LIMIT:
+				at = _skip(text, at, DIGITS)
+				break
+			mantissa = mantissa * 10 + _digit(text, at)
+			exponent -= 1
+			digits += 1
 			at += 1
 	if at < end and text[at] in ["e", "E"]:
 		at += 1
@@ -261,15 +278,14 @@ static func parse_float(text: String) -> Dictionary:
 			sign_of_exponent = -1 if text[at] == "-" else 1
 			at += 1
 		if at < end and _digit(text, at) >= 0:
-			var e := 0
-			while at < end and _digit(text, at) >= 0:
-				e = e * 10 + _digit(text, at) if e < 10000 else 10000
-				at += 1
+			var from := at
+			at = _skip(text, at, DIGITS)
+			var power := text.substr(from, at - from).lstrip("0")
+			var e := int(power) if power.length() < 6 else 10000
 			exponent += sign_of_exponent * e
 		else:
 			form = -1
-	while at < end and _is_space(text.unicode_at(at)):
-		at += 1
+	at = _skip(text, at, SPACES)
 	var value := 0.0 if mantissa == 0 else _scale(mantissa, exponent)
 	if at < end or digits == 0:
 		form = -1 if form >= 2 and digits > 0 else 0
@@ -283,26 +299,18 @@ static func _digit(text: String, at: int) -> int:
 
 ## Začátek textu jako celé číslo. "state": 0 celý text je číslo, 1 za ním něco je, 2 nevejde se do 64 bitů, -1 žádné číslo.
 static func parse_int(text: String) -> Dictionary:
-	var at := 0
 	var end := text.length()
-	while at < end and _is_space(text.unicode_at(at)):
-		at += 1
+	var at := _skip(text, 0, SPACES)
 	var negative := false
 	if at < end and text[at] in ["-", "+"]:
 		negative = text[at] == "-"
 		at += 1
 	var first := at
-	while at < end and _digit(text, at) >= 0:
-		at += 1
+	at = _skip(text, at, DIGITS)
 	if at == first:
 		return {"value": 0, "state": -1}
 	var digits := text.substr(first, at - first).lstrip("0")
-	var state := 0
-	while at < end:
-		if not _is_space(text.unicode_at(at)):
-			state = 1
-			break
-		at += 1
+	var state := int(_skip(text, at, SPACES) < end)
 	if digits.length() > 19 or (digits.length() == 19 and digits > ("9223372036854775808" if negative else "9223372036854775807")):
 		return {"value": INT_MIN if negative else INT_MAX, "state": 2}
 	if digits == "9223372036854775808":

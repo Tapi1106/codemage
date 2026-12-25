@@ -190,30 +190,34 @@ static func bits(n: float) -> int:
 	return bytes.decode_s64(0)
 
 
+## Mocnina za písmenem e nebo p. Může mít libovolně mnoho číslic i nul na začátku.
+static func power_of(text: String) -> int:
+	var size := text.trim_prefix("-").trim_prefix("+").lstrip("0").left(8).to_int()
+	return -size if text.begins_with("-") else size
+
+
 ## Číslo z platného desetinného zápisu. String.to_float je u dlouhých zápisů a velkých mocnin o kousek vedle.
 static func real(text: String) -> float:
-	var rough := text.to_float()
+	var sign := -1.0 if text.begins_with("-") else 1.0
 	var number := text.to_lower().trim_prefix("-").trim_prefix("+")
 	var mantissa := number.get_slice("e",0)
-	var power := number.get_slice("e",1).to_int() if number.contains("e") else 0
+	var power := power_of(number.get_slice("e",1)) if number.contains("e") else 0
 	var digits := mantissa.replace(".","").lstrip("0").rstrip("0")
-	if digits.is_empty() or (digits.length() <= 15 and absi(power) <= 15 and mantissa.length() < 22):
-		return rough
-	var whole := mantissa.get_slice(".",0).lstrip("0")
-	var first := whole.length()-1
-	if whole.is_empty():
-		var part := mantissa.get_slice(".",1)
-		first = part.lstrip("0").length()-part.length()-1
-	power += first                ## mocnina deseti u první číslice
-	if power > 308 or power < -324:
-		return rough if power > 0 else 0.0
+	if digits.is_empty():
+		return sign*0.0
+	if digits.length() <= 15 and absi(power) <= 15 and mantissa.length() < 22:
+		return text.to_float()
+	power += _first_place(mantissa)
 	digits = digits.left(34)
+	# Nad polovinou mezi největším číslem a dalším krokem už je nekonečno.
+	if power > 308 or power < -324 or (power == 308 and digits > "1797693134862315807937289714053034"):
+		return sign*(INF if power > 0 else 0.0)
 	var head := digits.left(17)
 	var scale := power-head.length()+1
 	var half := clampi(scale,-290,290)
 	var guess := head.to_int()*pow(10.0,half)*pow(10.0,scale-half)
 	if not is_finite(guess):
-		return rough
+		guess = _from_bits(0x7fefffffffffffff)
 	# Z několika sousedních čísel vybere to nejbližší zápisu.
 	var best := guess
 	var least := INF
@@ -230,6 +234,15 @@ static func real(text: String) -> float:
 	return -best if text.begins_with("-") else best
 
 
+## Mocnina deseti u první nenulové číslice zápisu bez exponentu.
+static func _first_place(mantissa: String) -> int:
+	var whole := mantissa.get_slice(".",0).lstrip("0")
+	if whole:
+		return whole.length()-1
+	var part := mantissa.get_slice(".",1)
+	return part.lstrip("0").length()-part.length()-1
+
+
 ## Odhad práce s přesným rozvojem čísla, které má mocninu dvou exponent: počet průchodů vnitřního cyklu v exact().
 @warning_ignore("integer_division")
 static func exact_work(exponent: int) -> int:
@@ -242,8 +255,11 @@ static func exact_work(exponent: int) -> int:
 static func real_work(text: String) -> int:
 	if text.length() < 16 and not text.contains("e"):
 		return 1
-	var power := text.get_slice("e",1).left(6).to_int() if text.contains("e") else 0
-	return text.length()+(9*exact_work(clampi(power,-340,310)*10/3) if text.length() > 15 or absi(power) > 15 else 0)
+	var power := power_of(text.get_slice("e",1)) if text.contains("e") else 0
+	if text.length() < 16 and absi(power) <= 15:
+		return text.length()
+	power += _first_place(text.get_slice("e",0).trim_prefix("-").trim_prefix("+"))
+	return text.length()+(9*exact_work(power*10/3) if power >= -324 and power <= 308 else 0)
 
 
 ## Číslo zapsané šestnáctkově, digits může obsahovat tečku, power je mocnina dvou.
@@ -259,10 +275,12 @@ static func hexa(digits: String, power: int) -> float:
 	return mantissa*pow(2.0,half)*pow(2.0,power-half) if mantissa else 0.0
 
 
-## Rozdíl dvou čísel zapsaných číslicemi a mocninou první z nich.
+## Rozdíl dvou čísel zapsaných číslicemi a mocninou první z nich, v jednotkách podle b.
 static func _distance(a: String, a_power: int, b: String, b_power: int) -> float:
-	var top := maxi(a_power,b_power)
-	if top-mini(a_power,b_power) > 2:
+	var top := b_power+1
+	if a == "0":
+		a_power = b_power
+	if a_power > top or a_power < b_power-2:
 		return INF
 	a = ("0".repeat(top-a_power)+a).left(36).rpad(36,"0")
 	b = ("0".repeat(top-b_power)+b).left(36).rpad(36,"0")

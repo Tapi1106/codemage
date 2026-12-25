@@ -5,6 +5,8 @@ const Runtime = preload("res://scripts/systems/lang/lang_runtime.gd")
 const Values = preload("res://scripts/systems/lang/sql_values.gd")
 const Functions = preload("res://scripts/systems/lang/sql_functions.gd")
 const Expr = preload("res://scripts/systems/lang/sql_expr.gd")
+const Errors = preload("res://scripts/systems/lang/sql_errors.gd")
+const Sorting = preload("res://scripts/systems/lang/sql_order.gd")
 
 
 class WindowSpec extends RefCounted:
@@ -29,11 +31,11 @@ static func compute(rt: Runtime, scope: Expr.Scope, specs: Array, contexts: Arra
 		for context: Array in contexts:
 			_enter(scope, context)
 			keys.append(terms.map(func(term): return term.expr.eval(rt)))
-		var width := terms.size()
-		var order: Array = range(contexts.size())
-		order.sort_custom(func(a: int, b: int) -> bool:
-			var result := _compare(terms, keys[a], keys[b], 0, width)
-			return result < 0 if result != 0 else a < b)
+			if rt._failed:
+				return contexts
+		var order := Sorting.indexes(rt, keys, terms)
+		if rt._failed or not Errors.charge(rt, contexts.size() * (8 + terms.size() * 6)):
+			return contexts
 		contexts = order.map(func(i): return contexts[i])
 		keys = order.map(func(i): return keys[i])
 		var start := 0
@@ -75,6 +77,8 @@ static func _partition(rt: Runtime, scope: Expr.Scope, spec: WindowSpec, context
 		peer_end[i] = peer_end[i + 1] if i + 1 < size and peer_start[i + 1] == peer_start[i] else i + 1
 	var args: Array = []
 	for context: Array in contexts:
+		if rt._failed:
+			return
 		_enter(scope, context)
 		args.append(spec.args.map(func(arg): return arg.eval(rt)) if spec.filter == null or spec.filter.truth(rt) else null)
 	if rt._failed:
@@ -97,6 +101,8 @@ static func _partition(rt: Runtime, scope: Expr.Scope, spec: WindowSpec, context
 			"NTILE": value = _ntile(rt, args[0][0], i, size)
 			"LAG", "LEAD": value = _shifted(spec.kind, args, i)
 			_: value = _framed(rt, spec, frame, args, i, peer_start[i], peer_end[i])
+		if rt._failed:
+			return
 		contexts[i][2].append(value)
 
 
@@ -146,12 +152,14 @@ static func _framed(rt: Runtime, spec: WindowSpec, frame: _Frame, args: Array, i
 		var inexact := frame.state != null and frame.state.inexact
 		frame.state = Functions.Accumulator.new(spec.kind, spec.coll)
 		frame.state.inexact = inexact
+		frame.state.latest = spec.from != "UNBOUNDED PRECEDING"
 		frame.start = start
 		frame.end = start
 	for at in range(frame.end, end):
 		if not rt.tick():
 			return null
 		if args[at] != null:
+			Errors.weigh(rt, args[at][0] if not args[at].is_empty() else null)
 			frame.state.step(rt, args[at])
 	frame.end = maxi(end, start)
 	return frame.state.result(rt)

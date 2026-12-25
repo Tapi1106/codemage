@@ -396,7 +396,7 @@ func compile_now() -> Dictionary:
 		_diags = last_result.diagnostics.duplicate()
 		if last_result.ok and entry_function != "" and not runtime.has_function(entry_function):
 			_diags.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry",
-				"message": "chybí funkce %s(…)" % entry_function, "hint": ""})
+				"message": code_language.missing_entry("%s(…)" % entry_function), "hint": ""})
 			last_result.ok = false
 		if check_elements and code_language.is_cpp():
 			for d in element_locks(editor.text):

@@ -18,7 +18,7 @@ def fill(c):
              "In a box among the trees lie two moulds for one sword, one good and one poor. A golem guards it and the lock wants proof that changing the copy leaves the original alone. Open it."),
             ("Dvě formy. Jedna má prasklinu přesně tam, kde se meč láme. To není chyba kovářská, to je objednávka.",
              "Two moulds. One is cracked just where a sword would break. That is no smith's mistake, that is an order."),
-            enemy="golem", guards=1, goal=("Tajná skříň", "The secret box"), own=task(("Vrať kopii meče s ostřím o 1 ostřejším, původní meč se nesmí změnit.", "Return a copy of the sword with its edge one sharper, leaving the original unchanged."),
+            enemy="golem", guards=1, goal=("Tajná skříň", "The secret box"), own=task(("Vyrob kopii meče a naostři ji o 1. Pak vrať ostří původního meče: to se nesmí změnit.", "Make a copy of the sword and sharpen it by 1. Then return the edge of the original sword: it must not change."),
                 entry="Ostrejsi",
                 starter=code("""
                     int Ostrejsi(int ostri)

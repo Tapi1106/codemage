@@ -19,6 +19,8 @@ const FOREIGN := {
 	"$": ["Parametry $ tu nejsou. Napiš přímo hodnotu.", "Parameters $ are not available. Write the value itself."],
 	"{": ["Bloky se v SQL nepíšou do složených závorek.", "SQL does not use braces for blocks."],
 }
+## Operátory s prohozenými znaky, které jinak v SQL vedle sebe být nemohou.
+const SWAPPED := {"=!": "!=", "=<": "<=", "=>": ">="}
 
 
 ## Slovo skriptu. upper je klíčové slovo velkými písmeny, start a end jsou místa v textu.
@@ -127,6 +129,10 @@ func _token(c: String) -> bool:
 			return _quoted(c, NAME)
 		"[":
 			return _quoted("]", NAME)
+	var pair := _code.substr(_at, 2)
+	if SWAPPED.has(pair):
+		_fail(2, "Operátor %s SQL nemá." % pair, "SQL has no operator %s." % pair, "Piš %s." % SWAPPED[pair], "Write %s." % SWAPPED[pair])
+		return false
 	for operator: String in OPERATORS:
 		if _code.substr(_at, operator.length()) == operator and not _code.substr(_at, 2) in ["->"]:
 			_add(OPERATOR, _at + operator.length(), null)

@@ -4,6 +4,8 @@ extends RefCounted
 const Runtime = preload("res://scripts/systems/lang/lang_runtime.gd")
 const Values = preload("res://scripts/systems/lang/sql_values.gd")
 
+const MAX_CANDIDATES := 200        ## kolik jmen se porovnává, když se hledá překlep
+
 
 ## Chyba běhu u uzlu nebo tokenu s položkami line, col a len. exception je hláška skutečného SQLite.
 static func at(rt: Runtime, place: Dictionary, exception: String, cs: String, en: String, hint_cs := "", hint_en := "") -> void:
@@ -15,11 +17,29 @@ static func at(rt: Runtime, place: Dictionary, exception: String, cs: String, en
 	rt._error.length = place.get("len", 1)
 
 
-## Práce úměrná délce textu nebo počtu řádků se počítá jako víc kroků.
+## Práce úměrná délce textu nebo počtu řádků stojí krok za každých 64 jednotek (jednotka je asi 0,2 µs). Volá se před prací;
+## false = kroky došly a práce se nesmí začít.
 static func charge(rt: Runtime, amount: int) -> bool:
-	@warning_ignore("integer_division")
-	rt._steps += amount / 64
+	if amount >= 64:
+		@warning_ignore("integer_division")
+		rt._steps += amount / 64
+		if rt._steps >= rt._limit:
+			rt._steps = rt._limit - 1
+			rt.tick()
 	return not rt._failed
+
+
+## Dlouhý text platí za každé přečtení, protože ho hned nato někdo prochází.
+static func weigh(rt: Runtime, value: Variant) -> Variant:
+	if value is String and value.length() >= 64:
+		charge(rt, value.length())
+	return value
+
+
+## Hledání textu v textu a ořezávání: Godot v nejhorším případě porovná každý znak s každým.
+static func charge_search(rt: Runtime, text: String, what: String) -> bool:
+	@warning_ignore("integer_division")
+	return charge(rt, text.length() + text.length() * what.length() / 256)
 
 
 static func too_long(rt: Runtime) -> Variant:
@@ -32,7 +52,7 @@ static func nearest(name: String, candidates: Array) -> String:
 	var wanted := name.to_lower().left(40)
 	var best := ""
 	var best_distance := 1 if wanted.length() <= 3 else (2 if wanted.length() <= 7 else 3)
-	for candidate: String in candidates:
+	for candidate: String in candidates.slice(0, MAX_CANDIDATES):
 		var distance := _distance(wanted, candidate.to_lower().left(40))
 		if distance < best_distance or (distance == best_distance and best.is_empty()):
 			best = candidate

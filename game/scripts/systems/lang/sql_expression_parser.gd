@@ -15,6 +15,8 @@ const MAX_DEPTH := 150             ## hloubka stromu, třeba délka řetězu a +
 var _nest := 0
 var _clause := ""                  ## kde výraz stojí; podle toho smí obsahovat agregace a okna
 var _aggregates := 0               ## kolik agregací už je v právě čteném dotazu
+var _windows := 0                  ## kolik okenních funkcí už je v právě čteném dotazu
+var _in_window := false            ## uvnitř popisu okna
 var _peak := 0                     ## nejhlubší výraz právě čteného dotazu
 var _in_values := false            ## seznam VALUES příkazu INSERT, kde žádné sloupce nejsou
 var _in_trigger := false
@@ -32,6 +34,8 @@ func reset_statement() -> void:
 	_nest = 0
 	_clause = ""
 	_aggregates = 0
+	_windows = 0
+	_in_window = false
 	_peak = 0
 	_in_values = false
 	_in_trigger = false
@@ -43,6 +47,8 @@ func _node(kind: String, place: Token, fields: Dictionary, children: Array = [])
 	for child: Variant in children:
 		if child != null:
 			depth = maxi(depth, child.depth)
+			if child.k == "row" and not kind.begins_with("row"):
+				row_misused(child)
 	var node := place.place()
 	node.k = kind
 	node.depth = depth + 1
@@ -50,6 +56,12 @@ func _node(kind: String, place: Token, fields: Dictionary, children: Array = [])
 	if depth >= MAX_DEPTH:
 		error(place, "Výraz je příliš složitý.", "The expression is too complex.", "Rozděl ho na víc dotazů.", "Split it into several queries.")
 	return node
+
+
+## Dvojice (a, b) smí jen do porovnání, IN a SET.
+func row_misused(node: Dictionary) -> void:
+	error_at(node, "Dvojice hodnot (a, b) tu být nemůže.", "A pair of values (a, b) cannot be used here.",
+		"Jde jen porovnat: (a, b) = (1, 2) nebo (a, b) IN (SELECT …).", "It can only be compared: (a, b) = (1, 2) or (a, b) IN (SELECT …).")
 
 
 func _none() -> Dictionary:
@@ -69,6 +81,8 @@ func expression(clause: String, minimum := OR) -> Dictionary:
 	var node := _binary(minimum)
 	_clause = outer
 	_peak = maxi(_peak, node.depth)
+	if node.k == "row" and clause != "SET":
+		row_misused(node)
 	return node
 
 
@@ -82,10 +96,12 @@ func expression_list(clause: String) -> Array:
 	return out
 
 
-func _list() -> Array:
+func _list(with_rows := false) -> Array:
 	var out: Array = []
 	while not failed:
 		out.append(_binary(OR))
+		if out.back().k == "row" and not with_rows:
+			row_misused(out.back())
 		if not accept_operator(","):
 			break
 		if is_operator(")"):
@@ -110,7 +126,7 @@ func _binary(minimum: int) -> Dictionary:
 			var right := _binary(level + 1)
 			_check_comparison(operator, left, right)
 			var op: String = {"==": "=", "!=": "<>"}.get(operator.text, operator.text)
-			next = _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
+			next = _compared(operator, op, left, right) if level in [EQUALITY, ORDERING] else _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
 		elif token.kind == Lexer.WORD:
 			match token.upper:
 				"AND", "OR":
@@ -127,6 +143,25 @@ func _binary(minimum: int) -> Dictionary:
 		left = next
 	_nest -= 1
 	return left
+
+
+## Porovnání dvou hodnot nebo dvou dvojic.
+func _compared(operator: Token, op: String, left: Dictionary, right: Dictionary) -> Dictionary:
+	_value_place(right)
+	if left.k != "row" and right.k != "row":
+		return _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
+	for side in [left, right]:
+		if not side.k in ["row", "sub"] or (side.k == "row" and left.k == right.k and left.items.size() != right.items.size()):
+			error(operator, "Na obou stranách musí být stejně hodnot.", "Both sides need the same number of values.", "Piš třeba (a, b) = (1, 2).", "Write for example (a, b) = (1, 2).")
+	return _node("rowcompare", operator, {"op": op, "a": left, "b": right}, [left, right])
+
+
+## Na místě hodnoty bývá jméno bez apostrofů omylem. Když takový sloupec není, rada je připomene.
+func _value_place(node: Dictionary) -> void:
+	while node.k == "collate":
+		node = node.a
+	if node.k == "col" and node.table.is_empty():
+		node.as_value = true
 
 
 func _logic(left: Dictionary, minimum: int) -> Dictionary:
@@ -181,6 +216,7 @@ func _word_operator(left: Dictionary) -> Dictionary:
 			var is_glob := token.upper == "GLOB"
 			advance()
 			var pattern := _binary(EQUALITY + 1)
+			_value_place(pattern)
 			var escape: Variant = null
 			if accept("ESCAPE"):
 				if is_glob:
@@ -194,6 +230,10 @@ func _word_operator(left: Dictionary) -> Dictionary:
 				error(token, "BETWEEN spojuje hranice slovem AND.", "BETWEEN joins its limits with AND.", "Piš a BETWEEN 1 AND 5.", "Write a BETWEEN 1 AND 5.")
 			expect("AND")
 			var high := _binary(EQUALITY + 1)
+			if left.k == "row":
+				var inside := _node("logic", operator, {"and": true, "a": _compared(operator, ">=", left, low), "b": _compared(operator, "<=", left, high)})
+				inside.depth = maxi(left.depth, maxi(low.depth, high.depth)) + 3
+				return _node("un", operator, {"op": "not", "a": inside}, [inside]) if negated else inside
 			return _node("between", operator, {"a": left, "low": low, "high": high, "neg": negated}, [left, low, high])
 		"REGEXP", "MATCH":
 			unsupported(token.upper, token.upper, "Použij LIKE.", "Use LIKE.")
@@ -212,7 +252,7 @@ func _is_operator(operator: Token, left: Dictionary) -> Dictionary:
 	var right := _binary(EQUALITY + 1)
 	if _is_null(right):
 		return _node("isnull", operator, {"a": left, "neg": negated}, [left])
-	return _node("bin", operator, {"op": "isnot" if negated else "is", "a": left, "b": right}, [left, right])
+	return _compared(operator, "isnot" if negated else "is", left, right)
 
 
 func _in_operator(operator: Token, left: Dictionary, negated: bool) -> Dictionary:
@@ -223,9 +263,16 @@ func _in_operator(operator: Token, left: Dictionary, negated: bool) -> Dictionar
 	if _starts_query():
 		var query := select()
 		close(")")
-		return _node("in", operator, {"a": left, "select": query, "neg": negated}, [left, query])
-	var items: Array = [] if is_operator(")") else _list()
+		return _node("in" if left.k != "row" else "rowin", operator, {"a": left, "select": query, "neg": negated}, [left, query])
+	var items: Array = [] if is_operator(")") else _list(left.k == "row")
 	close(")")
+	for item in items:
+		_value_place(item)
+	if left.k == "row":
+		for item in items:
+			if item.k != "row" or item.items.size() != left.items.size():
+				error_at(item, "Za IN tu patří dvojice se stejným počtem hodnot.", "IN needs pairs with the same number of values here.", "Piš (a, b) IN ((1, 2), (3, 4)).", "Write (a, b) IN ((1, 2), (3, 4)).")
+		return _node("rowin", operator, {"a": left, "list": items, "neg": negated}, [left] + items)
 	return _node("in", operator, {"a": left, "list": items, "neg": negated}, [left] + items)
 
 
@@ -255,7 +302,7 @@ func _prefix() -> Dictionary:
 		"TRUE", "FALSE":
 			if not peek_operator("."):
 				advance()
-				return _node("lit", first, {"v": int(first.upper == "TRUE")})
+				return _node("lit", first, {"v": int(first.upper == "TRUE"), "word": true})
 		"NOT":
 			advance()
 			var inner := _binary(NOT)
@@ -277,6 +324,9 @@ func _prefix() -> Dictionary:
 		"SELECT":
 			error(token, "Vnořený dotaz patří do závorek.", "A subquery belongs in parentheses.", "Piš (SELECT …).", "Write (SELECT …).")
 			return _none()
+	if token.upper == "DISTINCT":
+		_misplaced_distinct()
+		return _none()
 	if token.upper in RESERVED:
 		if previous.kind == Lexer.OPERATOR and previous.text == ",":
 			error(previous, "Před %s je čárka navíc." % token.upper, "There is an extra comma before %s." % token.upper)
@@ -307,8 +357,10 @@ func _operator_prefix() -> Dictionary:
 			close(")")
 			return _node("sub", first, {"select": query}, [query])
 		var inner := _binary(OR)
-		if is_operator(","):
-			unsupported("Dvojice hodnot (a, b)", "A pair of values (a, b)", "Porovnej sloupce zvlášť a spoj je přes AND.", "Compare the columns one by one and join them with AND.")
+		if accept_operator(","):
+			var items: Array = [inner] + _list()
+			close(")")
+			return _node("row", first, {"items": items}, items)
 		close(")")
 		return inner
 	if token.text == "*":
@@ -350,27 +402,57 @@ func _text_expected(node: Dictionary) -> void:
 func _case() -> Dictionary:
 	var first := token
 	advance()
-	var children: Array = []
 	var base: Variant = null
 	if not is_word("WHEN"):
 		base = _binary(OR)
-		children.append(base)
 	var whens: Array = []
+	var places: Array = []
 	if not is_word("WHEN"):
 		expected("WHEN", "WHEN")
-	while not failed and accept("WHEN"):
+	while not failed and is_word("WHEN"):
+		places.append(token)
+		advance()
 		var condition := _binary(OR)
+		if base != null:
+			_value_place(condition)
 		expect("THEN")
-		var result := _binary(OR)
-		whens.append([condition, result])
-		children.append_array([condition, result])
+		whens.append([condition, _binary(OR)])
 	var otherwise: Variant = null
-	if accept("ELSE"):
+	if is_word("ELSE") or token.upper in ["ELSEIF", "ELSIF", "ELIF"]:
+		_check_else_if()
+		advance()
 		otherwise = _binary(OR)
-		children.append(otherwise)
 	if not accept("END") and not failed:
 		error(first, "CASE nemá konec.", "CASE has no end.", "Ukonči ho slovem END.", "Close it with END.")
+	# CASE (a, b) WHEN (1, 2) je porovnání dvojic v každé větvi.
+	if base != null and (base.k == "row" or whens.any(func(pair): return pair[0].k == "row")):
+		for i in whens.size():
+			whens[i][0] = _compared(places[i], "=", base, whens[i][0])
+		base = null
+	var children: Array = [base, otherwise]
+	for pair in whens:
+		children.append_array(pair)
 	return _node("case", first, {"base": base, "whens": whens, "else": otherwise}, children)
+
+
+## ELSE IF podmínka THEN z jiných jazyků. ELSE IF(a, b, c) je volání funkce.
+func _check_else_if() -> void:
+	var found := token.upper != "ELSE"
+	if not found and peek_word() == "IF":
+		var nested := 0
+		var count := 2
+		while ahead(count).kind != Lexer.END and not found:
+			var next := ahead(count)
+			if next.kind == Lexer.OPERATOR:
+				nested += int(next.text == "(") - int(next.text == ")")
+			if nested < 0 or next.text == ";" or next.upper in ["CASE", "WHEN", "END"]:
+				break
+			found = next.upper == "THEN"
+			count += 1
+	if found:
+		var shown := "ELSE IF" if token.upper == "ELSE" else token.upper
+		error(token, "%s v CASE není." % shown, "CASE has no %s." % shown, "Přidej další větev WHEN podmínka THEN hodnota. ELSE je až poslední.",
+			"Add another WHEN condition THEN value branch. ELSE comes last.")
 
 
 func _cast() -> Dictionary:
@@ -422,6 +504,7 @@ func _call() -> Dictionary:
 	advance()
 	open("(")
 	var before := _aggregates
+	var windows_before := _windows
 	var fields := {"name": word, "star": false, "distinct": false, "order": [], "filter": null, "over": null}
 	var args: Array = []
 	var aggregate := Functions.AGGREGATE.has(word)
@@ -436,6 +519,8 @@ func _call() -> Dictionary:
 				error(token, "DISTINCT patří jen do agregací jako COUNT.", "DISTINCT only belongs in aggregates such as COUNT.")
 			advance()
 			fields.distinct = true
+		else:
+			accept("ALL")
 		args = _list()
 		if is_word("ORDER") and aggregate:
 			fields.order = order_by()
@@ -454,6 +539,9 @@ func _call() -> Dictionary:
 		expect("WHERE")
 		fields.filter = expression("FILTER")
 		close(")")
+	if _windows > windows_before and (aggregate or Functions.WINDOW.has(word)):
+		error(first, "%s nemůže mít uvnitř okenní funkci." % word, "%s cannot contain a window function." % word,
+			"Vnitřní spočítej ve vnořeném dotazu za FROM.", "Compute the inner one in a subquery after FROM.")
 	if accept("OVER"):
 		fields.over = _over()
 		_check_window(first, word, fields)
@@ -512,10 +600,14 @@ func _check_aggregate(place: Token, word: String, before: int) -> void:
 
 
 func _check_window(place: Token, word: String, fields: Dictionary) -> void:
+	_windows += 1
 	if not fields.aggregate and not Functions.WINDOW.has(word):
 		error(place, "%s není agregace ani okenní funkce, OVER za ni nepatří." % word, "%s is neither an aggregate nor a window function, OVER does not belong after it." % word)
 	elif fields.distinct or not fields.order.is_empty():
 		error(place, "S OVER nejde použít DISTINCT ani ORDER BY v závorce funkce.", "OVER cannot be combined with DISTINCT or ORDER BY inside the function's parentheses.")
+	elif _in_window:
+		error(place, "Okno nemůže mít uvnitř další okenní funkci %s." % word, "A window cannot contain another window function %s." % word,
+			"Vnitřní spočítej ve vnořeném dotazu za FROM.", "Compute the inner one in a subquery after FROM.")
 	elif not _clause in ["SELECT", "ORDER BY"]:
 		error(place, "Okenní funkce %s smí být jen za SELECT a v ORDER BY." % word, "The window function %s can only follow SELECT and ORDER BY." % word,
 			"Dej ji do vnořeného dotazu a podmínku napiš ven.", "Put it in a subquery and write the condition outside.")
@@ -532,6 +624,8 @@ func _over() -> Dictionary:
 func window() -> Dictionary:
 	var node := token.place()
 	node.merge({"partition": [], "order": [], "frame": null})
+	var outer := _in_window
+	_in_window = true
 	open("(")
 	if token.kind == Lexer.NAME or (token.kind == Lexer.WORD and not token.upper in ["PARTITION", "ORDER", "ROWS", "RANGE", "GROUPS"]):
 		expected("PARTITION BY, ORDER BY nebo ROWS", "PARTITION BY, ORDER BY or ROWS", ["PARTITION", "ORDER", "ROWS"])
@@ -543,6 +637,7 @@ func window() -> Dictionary:
 	if is_word("ROWS") or is_word("RANGE") or is_word("GROUPS"):
 		node.frame = _frame()
 	close(")")
+	_in_window = outer
 	return node
 
 

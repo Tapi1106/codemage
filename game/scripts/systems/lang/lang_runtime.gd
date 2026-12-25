@@ -86,6 +86,11 @@ func _entry_name(entry: String) -> String:
 	return entry
 
 
+## Hláška [česky, anglicky], že program nemá vstupní bod.
+func _missing_entry(entry: String) -> Array:
+	return ["Program nemá funkci %s." % _entry_name(entry), "The program has no function %s." % _entry_name(entry)]
+
+
 ## Volání hry tak, jak ho píše hráč, například "me.shoot".
 func _api_label(api: String) -> String:
 	return api
@@ -144,7 +149,8 @@ func run(entry: String, args: Array, opts := {}) -> Dictionary:
 	_begin(opts)
 	var value: Variant = null
 	if not has_function(entry):
-		abort("Program nemá funkci %s." % _entry_name(entry), "The program has no function %s." % _entry_name(entry))
+		var missing_text := _missing_entry(entry)
+		abort(missing_text[0], missing_text[1])
 	else:
 		var values := _game_arguments(entry, args, opts)
 		if not _failed:

@@ -17,12 +17,15 @@ const NOT_ALIAS := ["LEFT", "RIGHT", "FULL", "INNER", "CROSS", "NATURAL", "OUTER
 const CLAUSES := ["SELECT", "FROM", "WHERE", "GROUP", "HAVING", "ORDER", "LIMIT", "JOIN", "VALUES", "SET", "UNION", "BETWEEN", "LIKE", "OFFSET"]
 const CLAUSE_ORDER := ["Pořadí je SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.",
 	"The order is SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT."]
+## Příkazy, které mažou. Podle podobnosti jmen je rada nikdy nenabídne.
+const DESTRUCTIVE := ["DROP", "DELETE"]
 const COLLATIONS := ["BINARY", "NOCASE", "RTRIM"]
 
 var rt: Runtime
 var token: Token
 var previous: Token
 var failed := false                ## v tomto příkazu už je chyba
+var errors := 0                    ## chyby v celém skriptu
 var _code := ""
 var _tokens: Array[Token] = []
 var _at := 0
@@ -46,7 +49,19 @@ func error(where: Token, cs: String, en: String, hint_cs := "", hint_en := "") -
 func error_at(place: Dictionary, cs: String, en: String, hint_cs := "", hint_en := "") -> void:
 	if not failed:
 		failed = true
+		errors += 1
+		_make_room()
 		rt.report(place.line, place.col, place.len, "syntax", cs, en, hint_cs, hint_en)
+
+
+## Hlášení je nejvýš MAX_DIAGNOSTICS. Chyba se tam vejde vždy, protože vytlačí poslední varování.
+func _make_room() -> void:
+	if rt._diagnostics.size() < Runtime.MAX_DIAGNOSTICS:
+		return
+	for i in range(rt._diagnostics.size() - 1, -1, -1):
+		if rt._diagnostics[i].severity == "warning":
+			rt._diagnostics.remove_at(i)
+			return
 
 
 func warning(place: Dictionary, code: String, cs: String, en: String, hint_cs := "", hint_en := "") -> void:
@@ -76,7 +91,7 @@ func _misspelled(words: Array) -> bool:
 	if token.kind != Lexer.WORD or token.upper in RESERVED:
 		return false
 	var best := Errors.nearest(token.text, words.filter(func(w): return w == w.to_upper() and not " " in w))
-	if best.is_empty() or best == token.upper:
+	if best.is_empty() or best == token.upper or best in DESTRUCTIVE:
 		return false
 	_typo(token, best)
 	return true
@@ -108,13 +123,21 @@ func unexpected() -> void:
 				_typo(word, best)
 				return
 	var shown := _shown()
-	if token.kind == Lexer.WORD and token.upper in RESERVED:
+	if is_word("DISTINCT"):
+		_misplaced_distinct()
+	elif token.kind == Lexer.WORD and token.upper in RESERVED:
 		error(token, "Tady nemá být %s." % token.upper, "%s does not belong here." % token.upper, CLAUSE_ORDER[0], CLAUSE_ORDER[1])
 	elif token.kind == Lexer.OPERATOR or token.kind == Lexer.END:
 		error(token, "Příkaz měl skončit, ale %s." % shown[0], "The statement should have ended but %s." % shown[1])
 	else:
 		error(token, "Před „%s“ něco chybí." % token.text.left(24), "Something is missing before \"%s\"." % token.text.left(24),
 			"Chybí čárka, AND, nebo středník?", "Is a comma, AND or a semicolon missing?")
+
+
+func _misplaced_distinct() -> void:
+	error(token, "DISTINCT patří hned za SELECT.", "DISTINCT belongs right after SELECT.",
+		"Piš SELECT DISTINCT a, b – platí pro celý řádek. V agregaci stojí první v závorce: COUNT(DISTINCT a).",
+		"Write SELECT DISTINCT a, b – it applies to the whole row. In an aggregate it comes first in the parentheses: COUNT(DISTINCT a).")
 
 
 # ---------------------------------------------------------------- slova
