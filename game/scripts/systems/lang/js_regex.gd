@@ -517,8 +517,7 @@ static func _find(rt, re: V.JsRegExp, text: String, from: int, sticky := false) 
 		var found: RegExMatch = engine.regex(maxi(tries / weight, 1000), sticky).search(text, from)
 		if found != null:
 			var missing := found.get_start(engine.groups + 1) >= 0
-			if engine.plain:
-				rt.charge((left if missing else found.get_start() - from) >> 2)
+			rt.charge((left if missing else found.get_end() - from) >> 1)
 			return found if not missing else null
 	rt.abort("Regulární výraz /%s/ zkouší příliš mnoho možností." % re.source, "The regular expression /%s/ tries too many possibilities." % re.source,
 		"Vyhni se opakování v opakování, třeba (a+)+.", "Avoid a repetition inside a repetition, such as (a+)+.")
