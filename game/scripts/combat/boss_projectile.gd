@@ -1,6 +1,6 @@
 class_name BossProjectile
 extends Area3D
-## Kouzlo bosse letící na cíl. Je hackovatelné: hráč ho může zpomalit (F) a přepsat jeho kód.
+## Kouzlo bosse nebo střela monstra (D-275) letící na cíl. Je hackovatelné: hráč ho může zpomalit (F) a přepsat jeho kód.
 ## Rozbité kouzlo (chyba za běhu, poškození ≤ 0 nebo hit == false) se rozpadne a bosse omráčí.
 
 signal resolved(projectile: BossProjectile, outcome: String)
@@ -100,10 +100,15 @@ func _refresh_combat_signs() -> void:
 	toward.y = 0.0
 	_aim.visible = (goal == player or goal == boss) and not _missed and not is_charging() and toward.length_squared() > 0.04
 	if _aim.visible:
-		_aim.global_position = Vector3(global_position.x, 0.07, global_position.z)
+		_aim.global_position = Vector3(global_position.x, _ground() + 0.07, global_position.z)
 		_aim.rotation.y = atan2(-toward.x, -toward.z)
 		_aim.scale.z = clampf(toward.length(), 1.35, 3.0)
 		(_aim.material_override as StandardMaterial3D).albedo_color = Color("#aef9a0") if _returning else (Color("#8deeff") if hackable else Color("#ffc276"))
+
+
+## Výška země pod hráčem: aréna je v nule, krajina ne.
+func _ground() -> float:
+	return player.global_position.y - (player.jump_height() if player is Player else 0.0) if is_instance_valid(player) else 0.0
 
 
 func is_charging() -> bool:
@@ -204,7 +209,7 @@ func _break(reason: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	_life -= delta
-	if _life <= 0.0:
+	if _life <= 0.0 or not is_instance_valid(boss):      # padlé monstrum bere svou střelu s sebou
 		queue_free()
 		return
 	aura.frame = int(Time.get_ticks_msec() / 90) % 4
@@ -242,7 +247,7 @@ func _physics_process(delta: float) -> void:
 		_refresh_combat_signs()
 	var goal := _target_node.global_position + Vector3(0, 0.6 if _target_node == player else 1.4, 0)
 	if _target_node == player:
-		goal.y = 0.6     # D-164: kouzlo letí nízko nad zemí – skokem ho přeskočíš
+		goal.y = _ground() + 0.6     # D-164: kouzlo letí nízko nad zemí – skokem ho přeskočíš
 	if _returning and _windup > 0.0 and boss is Boss:
 		goal = boss.reflected_charge_goal()
 	if not def.meta.projectile.get("homing", true) and not _returning:

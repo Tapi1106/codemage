@@ -483,8 +483,45 @@ func _shoot(dir: Vector3) -> void:
 	aim = Vector3(dir.x, clampf(aim.y / maxf(1.0, Vector2(aim.x, aim.z).length()), -0.6, 0.6), dir.z)
 	var shots := int(config.get("volley", 1))      # víc střel letí vějířem, mezi nimi se dá proklouznout
 	for i in shots:
+		if i == shots / 2 and _cast_hackable(from, aim):
+			continue
 		Projectile.spawn(get_parent(), self, from, aim.rotated(Vector3.UP, (i - (shots - 1) * 0.5) * 0.3), int(config.damage),
 			int(config.ranged), "enemy", float(config.range) * 1.7)
+
+
+## Každá druhá salva nese střelu, která se dá hacknout jako kouzlo bosse (D-275). Naráz letí nejvýš HACKABLE_LIMIT
+## takových od všech monster, aby se v boji se smečkou dalo vyznat a překlad kouzel nezdržoval.
+const HACKABLE_LIMIT := 2
+const HACK_STUN := 3.0
+const REFLECT_POWER := 3          ## vrácená střela zasáhne monstrum trojnásobkem
+var _salvo := 0
+
+func _cast_hackable(from: Vector3, aim: Vector3) -> bool:
+	_salvo += 1
+	if _salvo % 2 == 0 or not target is Player or get_tree().get_node_count_in_group("hackable") >= HACKABLE_LIMIT:
+		return false
+	var known := BossSpellDef.monster_spells(maxi(1, GameState.region))
+	var bolt := BossProjectile.new()
+	bolt.setup(BossSpellDef.for_monster(known[_rng.randi() % known.size()], int(config.damage), int(config.ranged)), self, target)
+	bolt._direction = aim.normalized()
+	get_parent().add_child(bolt)
+	bolt.global_position = from
+	return true
+
+
+## Hráč střelu hackem zrušil: monstru vybuchne v rukou a na chvíli ho omráčí.
+func on_spell_broken(_reason: String) -> void:
+	stun(HACK_STUN)
+	SpellEffects.float_text(get_parent(), global_position + Vector3(0, 1.6, 0), "Hacknuto!" if Loc.language == "cs" else "Hacked!", Color("#96fbff"), 52)
+
+
+## Hráč střelu hackem obrátil a ta se vrátila.
+func on_spell_reflected(amount: int, element: int) -> void:
+	if state == State.DEAD:
+		return
+	SpellEffects.float_text(get_parent(), global_position + Vector3(0, 1.6, 0), "Odraz!" if Loc.language == "cs" else "Reflected!", Color("#aef9a0"), 52)
+	take_hit(amount * REFLECT_POWER, element, target)
+	stun(HACK_STUN)
 
 
 func _steam_obscures(player_pos: Vector3) -> bool:

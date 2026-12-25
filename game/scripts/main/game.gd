@@ -1059,8 +1059,9 @@ func _process(_delta: float) -> void:
 			hud.set_combat_tip(hint)
 		else:
 			hud.set_combat_tip(("[%s] Úskok" if cs else "[%s] Dodge") % Controls.key_caption("dash"))
-	elif is_instance_valid(boss):
-		hud.set_combat_tip("")
+	elif is_instance_valid(hack_system):      # hacknutelná střela monstra (D-275)
+		var bolt := hack_system.nearest_hackable()
+		hud.set_combat_tip("" if bolt == null else ("[%s] Hacknout střelu" if Loc.language == "cs" else "[%s] Hack projectile") % Controls.key_caption("hack"))
 	var n := nearest_interactable() if not any_window_open() else null
 	hud.set_prompt(n.prompt() if n else "")
 

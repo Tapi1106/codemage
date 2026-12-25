@@ -157,6 +157,7 @@ func test_ranged_monster_shoots_and_side_view_faces_the_player() -> void:
 		shooter.set_physics_process(false)
 		shooter.global_position = Vector3(4, 0, 0)
 		shooter.target = player
+		shooter._salvo = 1          # tahle salva je obyčejná, hacknutelnou zkouší jiný test
 		shooter._begin_attack(Vector3(-4, 0, 0))
 		assert_true(shooter.sprite.flip_h, kind + " se otočí k hráči")
 		shooter._strike()
@@ -202,7 +203,7 @@ func test_every_region_has_its_own_stronger_native() -> void:
 		assert_gt(int(met.get(kind, 0)), 15, kind + " svou oblast opravdu obývá")
 
 
-func test_common_monsters_grow_with_the_story_and_volley_spreads() -> void:
+func test_common_monsters_grow_with_the_story_and_bolts_can_be_hacked() -> void:
 	var weak := Enemy.new()
 	var strong := Enemy.new()
 	strong.grade = 12
@@ -216,12 +217,75 @@ func test_common_monsters_grow_with_the_story_and_volley_spreads() -> void:
 	var player := Player.new()
 	add_child_autofree(player)
 	player.set_physics_process(false)
-	var wyrm := Enemy.new()
-	wyrm.kind = "triwyrm"
-	add_child_autofree(wyrm)
-	wyrm.set_physics_process(false)
-	wyrm.global_position = Vector3(5, 0, 0)
-	wyrm.target = player
+	GameState.reset()
+	var hack := HackSystem.new()
+	hack.player = player
+	var shooter := _shooter("tome", player)
+	shooter._salvo = 0
+	shooter._begin_attack(Vector3(-5, 0, 0))
+	shooter._strike()
+	var bolts := get_children().filter(func(n: Node) -> bool: return n is BossProjectile)
+	assert_eq(bolts.size(), 1, "první střela jde hacknout")
+	var bolt: BossProjectile = bolts[0]
+	assert_true(bolt.is_hackable())
+	assert_eq(bolt.target_node(), player)
+	assert_almost_eq(float(bolt.spell.damage), float(shooter.config.damage), 1.0)
+	hack.free()
+	var before := shooter.hp
+	var turned := bolt.code.replace("s.target = t;", "s.target = monstrum;")
+	assert_true(bolt.def.respects_locks(turned))
+	assert_lte(bolt.def.hack_points_used(turned), int(bolt.def.meta.hack_points))
+	assert_eq(bolt.apply_hack(turned).outcome, "reflected")
+	bolt.set_physics_process(false)
+	for i in 200:
+		if is_instance_valid(bolt) and not bolt.is_queued_for_deletion():
+			bolt._physics_process(0.02)
+	assert_lt(shooter.hp, before, "vrácená střela monstrum zraní")
+	assert_gt(shooter.stun_time, 0.0)
+	shooter.stun_time = 0.0
+	shooter.on_spell_broken("")
+	assert_gt(shooter.stun_time, 0.0, "zrušená střela monstrum omráčí")
+
+
+func _shooter(kind: String, player: Player) -> Enemy:
+	var e := Enemy.new()
+	e.kind = kind
+	add_child_autofree(e)
+	e.set_physics_process(false)
+	e.global_position = Vector3(5, 0, 0)
+	e.target = player
+	return e
+
+
+## Každá střela monster ve všech jazycích: neupravená zasáhne naplno a úprava cíle ji vrátí.
+func test_monster_bolts_work_in_every_language() -> void:
+	var host := func(_name, _args): return null
+	for language: String in ["cpp", "c", "csharp", "java", "javascript", "python", "sql"]:
+		GameState.new_game(language)
+		for id: String in BossSpellDef.monster_spells(99):
+			var def := BossSpellDef.for_monster(id, 21, 3)
+			var plain := def.evaluate(def.source, 80, host, 81)
+			assert_true(plain.ok, "%s %s: %s" % [language, id, plain])
+			if not plain.ok:
+				continue
+			assert_eq([plain.spell.hit, int(plain.spell.damage), int(plain.spell.element), int(plain.spell.target)], [true, 21, 3, 80], "%s %s" % [language, id])
+			assert_gte(def.editable_lines.size(), 2, "%s %s: jde zrušit i odrazit" % [language, id])
+			var turned: String = def.source
+			for change: Array in [["s.target = t;", "s.target = monstrum;"], ["Target cil = t;", "Target cil = monstrum;"], ["target: t,", "target: monstrum,"],
+					["cil = t  #", "cil = monstrum  #"], ["target = 'player'", "target = 'guardian'"]]:
+				turned = turned.replace(change[0], change[1])
+			var back := def.evaluate(turned, 80, host, 81)
+			assert_true(back.ok and int(back.spell.target) == 81, "%s %s: odraz %s" % [language, id, back])
+			assert_lte(def.hack_points_used(turned), 3, "%s %s" % [language, id])
+	GameState.new_game()
+
+
+func test_volley_spreads() -> void:
+	var player := Player.new()
+	add_child_autofree(player)
+	player.set_physics_process(false)
+	var wyrm := _shooter("triwyrm", player)
+	wyrm._salvo = 1
 	wyrm._begin_attack(Vector3(-5, 0, 0))
 	wyrm._strike()
 	var shots := get_children().filter(func(n: Node) -> bool: return n is Projectile and not n.is_queued_for_deletion())

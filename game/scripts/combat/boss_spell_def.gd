@@ -29,11 +29,48 @@ static func load_def(spell_id: String) -> BossSpellDef:
 			d.source = version.source
 			d.entry = version.entry
 			d.meta.hint = Loc.pick(version.hint, "text")
-	var lines := d.source.split("\n")
+	d._find_editable()
+	return d
+
+
+const MONSTER_SPELLS := "res://data/monster_spells.json"
+const ELEMENTS := ["Arcane", "Fire", "Ice", "Lightning", "Earth", "Poison", "Wind", "Light", "Shadow"]
+static var _monster_spells: Dictionary = {}
+
+
+## Střely monster (D-275), které se hráč už mohl naučit číst: id kouzel do dané oblasti příběhu.
+static func monster_spells(region: int) -> Array:
+	if _monster_spells.is_empty():
+		_monster_spells = JSON.parse_string(FileAccess.get_file_as_string(MONSTER_SPELLS))
+	return _monster_spells.keys().filter(func(key: String) -> bool: return int(_monster_spells[key].region) <= region)
+
+
+## Střela monstra v jazyce hráče. Neupravená ubere (až na zaokrouhlení třetin) právě damage.
+static func for_monster(spell_id: String, damage: int, element: int) -> BossSpellDef:
+	monster_spells(99)
+	var entry_data: Dictionary = _monster_spells[spell_id]
+	var d := BossSpellDef.new()
+	d.id = spell_id
+	d.language = CodeLanguage.current()
+	if not d.language.is_cpp():
+		d._runtime = d.language.runtime()
+	var name_of: String = ELEMENTS[element]
+	match d.language.id:
+		"c", "java", "javascript", "python": name_of = name_of.to_upper()
+		"sql": name_of = name_of.to_lower()
+	d.source = str(entry_data.source[d.language.id]).replace("@D", str(damage)).replace("@T", str(maxi(1, roundi(damage / 3.0)))).replace("@E", name_of)
+	d.entry = spell_id.capitalize() if d.language.id == "csharp" else spell_id
+	d.meta = {"name": Loc.pick(entry_data, "name"), "hint": Loc.pick(entry_data, "hint"), "phase": int(entry_data.phase), "reflectable": true,
+		"hack_points": 3, "time_limit": 20, "projectile": {"homing": false, "speed": 5.2, "element": element, "scale": 1.5}}
+	d._find_editable()
+	return d
+
+
+func _find_editable() -> void:
+	var lines := source.split("\n")
 	for i in lines.size():
 		if lines[i].contains("[EDIT]"):
-			d.editable_lines.append(i)
-	return d
+			editable_lines.append(i)
 
 
 func display_name() -> String:

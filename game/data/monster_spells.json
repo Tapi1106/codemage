@@ -1,0 +1,104 @@
+{
+ "sila": {
+  "name_cs": "Syrová střela",
+  "name_en": "Raw bolt",
+  "region": 1,
+  "phase": 1,
+  "hint_cs": "Střela ublíží tím, co je v proměnné sila. Co když bude 0? Nebo ji pošli zpátky na monstrum.",
+  "hint_en": "The bolt hurts by the value in sila. What if it is 0? Or send it back at the monster.",
+  "source": {
+   "cpp": "Spell sila(Target& t, Target& monstrum) {\n    Spell s;\n    int sila = @D;  // [EDIT]\n    s.hit = true;\n    s.damage = sila;\n    s.element = Element::@E;\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "c": "Spell sila(Target *t, Target *monstrum) {\n    (void)monstrum;\n    int sila = @D;  // [EDIT]\n    Spell s = {1, sila, ELEMENT_@E, t, 0, 0};\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "csharp": "Spell Sila(Target t, Target monstrum) {\n    int sila = @D;  // [EDIT]\n    Target cil = t;  // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.@E, Target = cil };\n}\n",
+   "java": "Spell sila(Target t, Target monstrum) {\n    int sila = @D;  // [EDIT]\n    Target cil = t;  // [EDIT]\n    return new Spell(true, sila, Element.@E, cil);\n}\n",
+   "javascript": "function sila(t, monstrum) {\n    const sila = @D;  // [EDIT]\n    return {\n        hit: true,\n        damage: sila,\n        element: Element.@E,\n        target: t,  // [EDIT]\n    };\n}\n",
+   "python": "def sila(t, monstrum):\n    sila = @D  # [EDIT]\n    cil = t  # [EDIT]\n    return {\"hit\": True, \"damage\": sila, \"element\": Element.@E, \"target\": cil}\n",
+   "sql": "UPDATE spell SET element = '@E';\nUPDATE spell SET damage = @D;  -- [EDIT]\nUPDATE spell SET target = 'player';  -- [EDIT]\n"
+  }
+ },
+ "dosah": {
+  "name_cs": "Mířená střela",
+  "name_en": "Aimed bolt",
+  "region": 1,
+  "phase": 1,
+  "hint_cs": "Zásah rozhoduje podmínka. Uprav ji, aby neplatila, nebo změň cíl na monstrum.",
+  "hint_en": "A condition decides the hit. Edit it so that it is false, or aim at the monster.",
+  "source": {
+   "cpp": "Spell dosah(Target& t, Target& monstrum) {\n    Spell s;\n    int dosah = 6;\n    bool zasah = dosah > 3;  // [EDIT]\n    s.hit = zasah;\n    s.damage = @D;\n    s.element = Element::@E;\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "c": "Spell dosah(Target *t, Target *monstrum) {\n    (void)monstrum;\n    int dosah = 6;\n    int zasah = dosah > 3;  // [EDIT]\n    Spell s = {zasah, @D, ELEMENT_@E, t, 0, 0};\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "csharp": "Spell Dosah(Target t, Target monstrum) {\n    int dosah = 6;\n    bool zasah = dosah > 3;  // [EDIT]\n    Target cil = t;  // [EDIT]\n    return new Spell { Hit = zasah, Damage = @D, Element = Element.@E, Target = cil };\n}\n",
+   "java": "Spell dosah(Target t, Target monstrum) {\n    int dosah = 6;\n    boolean zasah = dosah > 3;  // [EDIT]\n    Target cil = t;  // [EDIT]\n    return new Spell(zasah, @D, Element.@E, cil);\n}\n",
+   "javascript": "function dosah(t, monstrum) {\n    const dosah = 6;\n    const zasah = dosah > 3;  // [EDIT]\n    return {\n        hit: zasah,\n        damage: @D,\n        element: Element.@E,\n        target: t,  // [EDIT]\n    };\n}\n",
+   "python": "def dosah(t, monstrum):\n    dosah = 6\n    zasah = dosah > 3  # [EDIT]\n    cil = t  # [EDIT]\n    return {\"hit\": zasah, \"damage\": @D, \"element\": Element.@E, \"target\": cil}\n",
+   "sql": "UPDATE spell SET element = '@E';\nUPDATE spell SET damage = @D;\nUPDATE spell SET hit = 6 > 3;  -- [EDIT]\nUPDATE spell SET target = 'player';  -- [EDIT]\n"
+  }
+ },
+ "delitel": {
+  "name_cs": "Dělená střela",
+  "name_en": "Divided bolt",
+  "region": 2,
+  "phase": 2,
+  "hint_cs": "Celočíselné dělení zahodí zbytek: velký dělitel dá 0. Nebo změň cíl na monstrum.",
+  "hint_en": "Integer division drops the remainder: a large divisor gives 0. Or aim at the monster.",
+  "source": {
+   "cpp": "Spell delitel(Target& t, Target& monstrum) {\n    Spell s;\n    int delitel = 2;  // [EDIT]\n    int sila = @D * 2 / delitel;\n    s.hit = true;\n    s.damage = sila;\n    s.element = Element::@E;\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "c": "Spell delitel(Target *t, Target *monstrum) {\n    (void)monstrum;\n    int delitel = 2;  // [EDIT]\n    int sila = @D * 2 / delitel;\n    Spell s = {1, sila, ELEMENT_@E, t, 0, 0};\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "csharp": "Spell Delitel(Target t, Target monstrum) {\n    int delitel = 2;  // [EDIT]\n    int sila = @D * 2 / delitel;\n    Target cil = t;  // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.@E, Target = cil };\n}\n",
+   "java": "Spell delitel(Target t, Target monstrum) {\n    int delitel = 2;  // [EDIT]\n    int sila = @D * 2 / delitel;\n    Target cil = t;  // [EDIT]\n    return new Spell(true, sila, Element.@E, cil);\n}\n",
+   "javascript": "function delitel(t, monstrum) {\n    const delitel = 2;  // [EDIT]\n    const sila = Math.trunc(@D * 2 / delitel);\n    return {\n        hit: true,\n        damage: sila,\n        element: Element.@E,\n        target: t,  // [EDIT]\n    };\n}\n",
+   "python": "def delitel(t, monstrum):\n    delitel = 2  # [EDIT]\n    sila = @D * 2 // delitel\n    cil = t  # [EDIT]\n    return {\"hit\": True, \"damage\": sila, \"element\": Element.@E, \"target\": cil}\n",
+   "sql": "UPDATE spell SET element = '@E';\nUPDATE spell SET damage = @D * 2;\nUPDATE spell SET damage = damage / 2;  -- [EDIT]\nUPDATE spell SET target = 'player';  -- [EDIT]\n"
+  }
+ },
+ "mana": {
+  "name_cs": "Nabitá střela",
+  "name_en": "Charged bolt",
+  "region": 3,
+  "phase": 2,
+  "hint_cs": "Bez dost many střela neublíží. Kolik many podmínka chce?",
+  "hint_en": "Without enough mana the bolt does no harm. How much does the condition want?",
+  "source": {
+   "cpp": "Spell mana(Target& t, Target& monstrum) {\n    Spell s;\n    int mana = 30;  // [EDIT]\n    int sila = 0;\n    if (mana > 20) sila = @D;\n    s.hit = true;\n    s.damage = sila;\n    s.element = Element::@E;\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "c": "Spell mana(Target *t, Target *monstrum) {\n    (void)monstrum;\n    int mana = 30;  // [EDIT]\n    int sila = 0;\n    if (mana > 20) sila = @D;\n    Spell s = {1, sila, ELEMENT_@E, t, 0, 0};\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "csharp": "Spell Mana(Target t, Target monstrum) {\n    int mana = 30;  // [EDIT]\n    int sila = 0;\n    if (mana > 20) sila = @D;\n    Target cil = t;  // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.@E, Target = cil };\n}\n",
+   "java": "Spell mana(Target t, Target monstrum) {\n    int mana = 30;  // [EDIT]\n    int sila = 0;\n    if (mana > 20) sila = @D;\n    Target cil = t;  // [EDIT]\n    return new Spell(true, sila, Element.@E, cil);\n}\n",
+   "javascript": "function mana(t, monstrum) {\n    const mana = 30;  // [EDIT]\n    let sila = 0;\n    if (mana > 20) sila = @D;\n    return {\n        hit: true,\n        damage: sila,\n        element: Element.@E,\n        target: t,  // [EDIT]\n    };\n}\n",
+   "python": "def mana(t, monstrum):\n    mana = 30  # [EDIT]\n    sila = 0\n    if mana > 20:\n        sila = @D\n    cil = t  # [EDIT]\n    return {\"hit\": True, \"damage\": sila, \"element\": Element.@E, \"target\": cil}\n",
+   "sql": "UPDATE spell SET element = '@E';\nUPDATE spell SET damage = 0;\nUPDATE spell SET damage = @D WHERE 30 > 20;  -- [EDIT]\nUPDATE spell SET target = 'player';  -- [EDIT]\n"
+  }
+ },
+ "davka": {
+  "name_cs": "Trojitá dávka",
+  "name_en": "Triple burst",
+  "region": 4,
+  "phase": 3,
+  "hint_cs": "Cyklus přidává sílu v každém kole. Kolikrát má proběhnout, aby síla zůstala 0?",
+  "hint_en": "The loop adds power every round. How many rounds keep the power at 0?",
+  "source": {
+   "cpp": "Spell davka(Target& t, Target& monstrum) {\n    Spell s;\n    int sila = 0;\n    for (int i = 0; i < 3; i++) {  // [EDIT]\n        sila += @T;\n    }\n    s.hit = true;\n    s.damage = sila;\n    s.element = Element::@E;\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "c": "Spell davka(Target *t, Target *monstrum) {\n    (void)monstrum;\n    int sila = 0;\n    for (int i = 0; i < 3; i++) {  // [EDIT]\n        sila += @T;\n    }\n    Spell s = {1, sila, ELEMENT_@E, t, 0, 0};\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "csharp": "Spell Davka(Target t, Target monstrum) {\n    int sila = 0;\n    for (int i = 0; i < 3; i++) {  // [EDIT]\n        sila += @T;\n    }\n    Target cil = t;  // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.@E, Target = cil };\n}\n",
+   "java": "Spell davka(Target t, Target monstrum) {\n    int sila = 0;\n    for (int i = 0; i < 3; i++) {  // [EDIT]\n        sila += @T;\n    }\n    Target cil = t;  // [EDIT]\n    return new Spell(true, sila, Element.@E, cil);\n}\n",
+   "javascript": "function davka(t, monstrum) {\n    let sila = 0;\n    for (let i = 0; i < 3; i++) {  // [EDIT]\n        sila += @T;\n    }\n    return {\n        hit: true,\n        damage: sila,\n        element: Element.@E,\n        target: t,  // [EDIT]\n    };\n}\n",
+   "python": "def davka(t, monstrum):\n    sila = 0\n    for i in range(3):  # [EDIT]\n        sila += @T\n    cil = t  # [EDIT]\n    return {\"hit\": True, \"damage\": sila, \"element\": Element.@E, \"target\": cil}\n",
+   "sql": "UPDATE spell SET element = '@E';\nCREATE TABLE rany (sila INTEGER);\nINSERT INTO rany VALUES (@T), (@T), (@T);\nUPDATE spell SET damage = (SELECT COALESCE(SUM(sila), 0) FROM rany WHERE sila > 0);  -- [EDIT]\nUPDATE spell SET target = 'player';  -- [EDIT]\n"
+  }
+ },
+ "zasobnik": {
+  "name_cs": "Vybraná střela",
+  "name_en": "Picked bolt",
+  "region": 6,
+  "phase": 5,
+  "hint_cs": "V seznamu jsou tři střely a jedna je slepá. Indexy se počítají od nuly.",
+  "hint_en": "There are three bolts in the list and one is a blank. Indexes start at zero.",
+  "source": {
+   "cpp": "Spell zasobnik(Target& t, Target& monstrum) {\n    Spell s;\n    std::vector<int> strely = {@D, 0, @D};\n    int sila = strely[0];  // [EDIT]\n    s.hit = true;\n    s.damage = sila;\n    s.element = Element::@E;\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "c": "Spell zasobnik(Target *t, Target *monstrum) {\n    (void)monstrum;\n    int strely[3] = {@D, 0, @D};\n    int sila = strely[0];  // [EDIT]\n    Spell s = {1, sila, ELEMENT_@E, t, 0, 0};\n    s.target = t;  // [EDIT]\n    return s;\n}\n",
+   "csharp": "Spell Zasobnik(Target t, Target monstrum) {\n    var strely = new List<int> { @D, 0, @D };\n    int sila = strely[0];  // [EDIT]\n    Target cil = t;  // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.@E, Target = cil };\n}\n",
+   "java": "Spell zasobnik(Target t, Target monstrum) {\n    int[] strely = {@D, 0, @D};\n    int sila = strely[0];  // [EDIT]\n    Target cil = t;  // [EDIT]\n    return new Spell(true, sila, Element.@E, cil);\n}\n",
+   "javascript": "function zasobnik(t, monstrum) {\n    const strely = [@D, 0, @D];\n    const sila = strely[0];  // [EDIT]\n    return {\n        hit: true,\n        damage: sila,\n        element: Element.@E,\n        target: t,  // [EDIT]\n    };\n}\n",
+   "python": "def zasobnik(t, monstrum):\n    strely = [@D, 0, @D]\n    sila = strely[0]  # [EDIT]\n    cil = t  # [EDIT]\n    return {\"hit\": True, \"damage\": sila, \"element\": Element.@E, \"target\": cil}\n",
+   "sql": "UPDATE spell SET element = '@E';\nCREATE TABLE strely (id INTEGER, sila INTEGER);\nINSERT INTO strely VALUES (0, @D), (1, 0), (2, @D);\nUPDATE spell SET damage = (SELECT sila FROM strely WHERE id = 0);  -- [EDIT]\nUPDATE spell SET target = 'player';  -- [EDIT]\n"
+  }
+ }
+}
