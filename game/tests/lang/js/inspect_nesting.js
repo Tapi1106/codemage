@@ -1,0 +1,6 @@
+console.log({ a: { b: { c: { d: 1 } } } }, [[[[1]]]], [{ a: [{ b: 1 }] }], { f() { }, g: () => 1, h: class X { }, i: function n() { }, j: async () => { }, *k() { } });
+console.log([undefined, null, NaN, -0, "a", 1n, Symbol("s"), true], { undefined: undefined, "a b": 1, 1: 2, "ě": 3, $x: 4 }, [[], {}], [""], "", [" "]);
+console.log(Array.from({ length: 30 }, (_, i) => i * 7), Array.from({ length: 120 }, (_, i) => i).length, Array.from({ length: 12 }, (_, i) => "položka" + i), new Array(5), [1, , , 4]);
+console.log({ dlouhy: "x".repeat(60), dalsi: "y".repeat(30) }, { a: "text\ns řádky", b: ["x\ny"] }, [["a", 1], ["b", 2]], Object.create(null), Object.create({ a: 1 }), Object.assign(Object.create(null), { x: 1 }));
+class Bod { constructor(x, y) { this.x = x; this.y = y; } get delka() { return 1; } static nula = new Bod(0, 0); } console.log(new Bod(1, 2), [new Bod(3, 4)], Bod, { b: Bod.nula }, Object.assign(() => { }, { a: 1 }), new (class extends Bod { })(5, 6), new (class { })());
+console.log([1.5, 2.25, 100], ["a", "b"].entries(), new Error("zpráva").message, [new Error("v poli").message], process_(), Promise.resolve(5), Promise.resolve({ a: 1 }), new Promise(() => { }), [new Date(0)], [/x/], { m: new Map([[{ a: 1 }, "b"]]) }); function process_() { return "p"; }

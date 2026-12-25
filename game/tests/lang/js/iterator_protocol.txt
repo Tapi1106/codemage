@@ -1,0 +1,10 @@
+[ 1, 3, 5, 7, 9 ] [ 10, 30, 50, 70, 90 ]
+1
+3
+uklízím
+uklízím
+1 3
+5
+{ '1': 1, '3': 9, '5': 25, '7': 49, '9': 81 } Map(5) { 'k1' => 1, 'k3' => 3, 'k5' => 5, 'k7' => 7, 'k9' => 9 }
+{ value: 10, done: false } { value: 20, done: false } { value: undefined, done: true } Object [Array Iterator] {}
+function true Symbol(Symbol.iterator)

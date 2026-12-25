@@ -1,0 +1,12 @@
+pokus 1: výpadek
+pokus 2: výpadek
+ok po 3
+pokus 1: vždy
+pokus 2: vždy
+vzdávám to ← vždy
+stihl timeout
+[
+  { status: 'fulfilled', value: 1 },
+  { status: 'rejected', reason: 't' }
+]
+úplný konec

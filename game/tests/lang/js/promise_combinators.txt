@@ -1,0 +1,12 @@
+prázdné []
+[
+  { status: 'fulfilled', value: 1 },
+  { status: 'rejected', reason: 2 }
+]
+race rychlý
+all chyba zle
+fulfilled x
+rejected y
+AggregateError All promises were rejected [ 'n', 'm' ]
+all [ 'a', 'b', 5 ]
+any nakonec

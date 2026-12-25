@@ -14,7 +14,7 @@ Celá časová osa (ať kapitoly sedí):
 - Dnes: Emil poprvé někoho vymaže a ten ho uvidí. Od té doby maže, aby nejedl sám.
 - Noc na neděli (salaš, oblast 3): Blažej tvrdí, že byl do půlnoci sám v archivu. O půlnoci ale kupoval
   u Norberta pergamen (druhá účetní kniha). Po půlnoci se v archivu svítilo (Judita) a v půl jedné odtud vyšla
-  bílá lucerna (Ota). Ze čtyř klíčníků tam nebyl nikdo, takže tam byl pátý (oblasti 5 a 6).
+  bílá lucerna (Augustin). Ze čtyř klíčníků tam nebyl nikdo, takže tam byl pátý (oblasti 5 a 6).
 - 7: vymazán Matěj, zbyl rukáv. 8 a 9: klíčníci mizí ze záznamů pod dohledem, takže to nejsou oni.
   10 až 12: prázdný řádek jako pozvánka, stopa lodiček, sklad jmen. 13: záznamy se vracejí celé.
   14: soud. 15: Blažejovo razítko a prázdná kolonka. 16: Rozálie. 17: jméno Emil.
@@ -42,7 +42,8 @@ def fill(s):
          "a uprav ho. Pokažené kouzlo jen zhasne. Když mu ale místo sebe dáš jako cíl strážce, vrátí se k němu, ubere mu svou sílu a na pár vteřin ho omráčí. "
          "Teprve potom útoč naplno. Dvojitý náboj se odrazí jen tehdy, když mu zároveň stáhneš sílu nejvýš na 40.",
          "The Type Guardian lets nobody onto the north road without a trial. His shield lets through only a fifth of your spells' power. When he casts, press F "
-         "and edit the spell. A broken spell just fizzles out. Make the guardian its target instead of yourself, though, and it flies back, takes its power out of him and stuns him for a few seconds. "
+         "and edit the spell. A broken spell just fizzles out. Make the guardian its target instead of yourself, though, and it flies back, takes its power out of "
+         "him and stuns him for a few seconds. "
          "Then strike with all you have. The double charge only turns back if you also bring its power down to 40 at most."))
     s.main("r1_meadow_patrol", ("Brouci na louce", "Beetles on the Meadow"),
         ("Hlídka z jižní louky hlásí dva brouky. Sežrali jí zápisník se jmény pocestných, a to se teď nehodí. Najdeš je východně od hlídky.",
@@ -55,7 +56,8 @@ def fill(s):
              "Inspector Register, Office of Lost Records. There is a man at the lower oven who says he has baked here since he was a boy, and nobody in the village knows him. "
              "Open the village book on the lectern and see whether somebody is missing. I happen to have the wrong spectacles on."),
             ("Vyškrábané, ne vytržené. Ten, kdo to udělal, má knihy rád. Komu zmizí jméno, na toho všichni do rána zapomenou. Tebe v žádné knize nemám, takže ty nezapomeneš.",
-             "Scraped, not torn. Whoever did this is fond of books. Whoever loses their name is forgotten by everyone by morning. I have you in no book at all, so you will not forget."),
+             "Scraped, not torn. Whoever did this is fond of books. Whoever loses their name is forgotten by everyone by morning. I have you in no book at all, so "
+             "you will not forget."),
             object="event_lectern", prompt=("Nalistovat obecní knihu", "Leaf through the village book"),
             found=("Mezi kovářem a švadlenou zeje bílý vyškrábaný řádek. V hřbetu knihy leží lodička složená z ústřižku pergamenu.",
                    "Between the smith and the seamstress gapes a white, scraped line. A boat folded from a sliver of parchment sits in the spine."),
@@ -67,14 +69,16 @@ def fill(s):
              "Take it to him so he can pin it above his trough, and say the name out loud."),
             to=PROKOP, prompt=("Oslovit Prokopa a dát mu lístek", "Greet Prokop and hand him the slip"),
             found=("Prokop: Prokop. Jo, to jsem já. Včera u mě seděl takový bledý člověk, chtěl kůrku a ptal se, jak mi říkali doma. Potom si šeptal, že jemu taky nějak říkali.",
-                   "Prokop: Prokop. Yes, that is me. Yesterday a pale sort of fellow sat by my oven, asked for a crust and wanted to know what they called me at home. Then he whispered that they used to call him something too.")),
+                   "Prokop: Prokop. Yes, that is me. Yesterday a pale sort of fellow sat by my oven, asked for a crust and wanted to know what they called me at "
+                   "home. Then he whispered that they used to call him something too.")),
         cache(("Výuční list pod moukou", "The Certificate under the Flour"),
             ("Skřeti usoudili, že truhla po někom, koho nikdo nezná, nepatří nikomu, a odtáhli ji za humna. Uvnitř je Prokopův výuční list. "
              "Zažeň je a otevři zámek. Chce slyšet jméno i řemeslo v jedné řádce, s čárkou mezi nimi.",
              "The goblins decided that a chest belonging to nobody anyone knows belongs to nobody, and dragged it out past the barns. Prokop's certificate is inside. "
              "Chase them off and open the lock. It wants the name and the trade on one line, with a comma between them."),
             ("Papír si pamatuje, co ves zapomněla. Tu větu si zapiš. Z lesa mi právě píšou o chlapovi se psem, kterému prý nikdy žádný hajný nepatřil.",
-             "Paper remembers what the village forgot. Write that sentence down. A letter has just come from the forest about a man with a dog, where apparently there never was a gamekeeper."),
+             "Paper remembers what the village forgot. Write that sentence down. A letter has just come from the forest about a man with a dog, where apparently "
+             "there never was a gamekeeper."),
             enemy="goblin", guards=2, found=("Výuční list: Prokop, pekař. Razítko cechu, datum a otisk palce od mouky.",
                 "A journeyman's certificate: Prokop, baker. A guild stamp, a date and a floury thumbprint."),
             own=task(("Tabulka listek má sloupce jmeno a remeslo. Vypiš z každého řádku jeden text ve tvaru Prokop, pekař.",
@@ -96,39 +100,40 @@ def fill(s):
              "Gather them and read what it says. The handwriting is mine, I just do not remember writing it."),
             ("Pondělí, pátek, každý týden po tři roky. Takže existuje pekař, kterému meluju, a já ho neznám. Pošlu mu mouku dál, ať je to, kdo je.",
              "Mondays and Fridays, every week for three years. So there is a baker I mill for and I do not know him. I will keep sending the flour, whoever he is."),
-            object="crate", prompt=("Zvednout pytel", "Pick up the sack"), notes=[
+            object="find_pouch", prompt=("Zvednout pytel", "Pick up the sack"), notes=[
                 ("Na pytli stojí křídou: Dolní pec, jako vždycky.", "Chalked on the sack: Lower oven, as usual."),
                 ("Tady je napsáno: hrubá, na chléb s kmínem.", "This one says: coarse, for the caraway bread."),
                 ("A na posledním kolečko a pod ním: Prokopovi do pondělka.", "And on the last one a circle with: for Prokop by Monday.")],
             goal=("Vysypané pytle", "The spilled sacks")),
-        repair(("Voj přes mlýnskou cestu", "The Shaft across the Mill Road"),
-            ("Teď mi ten vůz stojí napříč cestou a sedláci se řadí. Můj Péťa se ho snaží odsunout kouzlem, ale vůz se ani nehne. Podívej se mu na to.",
-             "Now the cart is stuck across the road and the farmers are queueing. My Peter is trying to push it with a spell, but it will not budge. Have a look for him."),
+        repair(("Vůz s moukou mezi stromy", "The Flour Cart among the Trees"),
+            ("Teď mi ten vůz uvázl napříč mezi stromy a sedláci na mouku čekají. Můj Péťa se ho snaží odsunout kouzlem, ale vůz se ani nehne. Podívej se mu na to.",
+             "Now the cart is wedged among the trees and the farmers are waiting for their flour. My Peter is trying to push it with a spell, but it will not budge. "
+             "Have a look for him."),
             by=person("Dorotin syn Péťa", "Dorothy's son Peter", "npc_villager"), obstacle="cart", prompt=("Opravit Péťovo kouzlo", "Fix Peter's spell")),
     ])
 
     s.chain(1, person("Zvoník Václav", "Wenceslas the Bell-ringer", "npc_elder"),
         ("Zvoním v šest, ať se děje, co se děje.", "I ring at six, come what may."), [
         scout(("Uzlík navíc", "One Knot Too Many"),
-            ("Na zvonici visí šňůra a na ní za každého obyvatele jeden uzlík. Mám to tak po dědovi. Dneska mi jeden přebývá. "
-             "Vylez nahoru a spočítej je, kolena už mě neposlouchají.",
-             "A cord hangs in the belfry with one knot for every villager. My grandfather did it that way. Today there is one too many. "
-             "Climb up and count them, my knees have stopped taking orders."),
+            ("U zvonu visí šňůra a na ní za každého obyvatele jeden uzlík. Mám to tak po dědovi. Dneska mi jeden přebývá. "
+             "Dojdi tam a spočítej je, kolena už mě neposlouchají.",
+             "A cord hangs by the bell with one knot for every villager. My grandfather did it that way. Today there is one too many. "
+             "Go over and count them, my knees have stopped taking orders."),
             ("Takže o jednoho víc než v knize. Uzlík neškrábu. Kdo ho tam má, ten tu žije, i kdybych na jeho jméno nepřišel.",
              "One more than in the book, then. I will not untie it. Whoever has a knot there lives here, even if I cannot think of his name."),
             object="event_bell", prompt=("Spočítat uzlíky", "Count the knots"),
             found=("Uzlíků je o jeden víc než lidí v obecní knize. Ten přebytečný je celý od mouky.",
                    "There is one knot more than there are people in the village book. The spare one is white with flour."),
-            goal=("Zvonice", "The belfry")),
-        hunt(("Lepkavá zvonice", "The Sticky Belfry"),
-            ("Pod zvonicí se uhnízdily slizy a olizují mi provazy. Ráno jsem zazvonil a zvon udělal jenom čvacht. Vyžeň je i s tím velkým.",
-             "Slimes have settled under the belfry and they are licking my ropes. This morning I rang and the bell only went splotch. Drive them out, the big one too."),
+            goal=("Zvon se šňůrou", "The bell with the cord")),
+        hunt(("Lepkavé provazy", "The Sticky Ropes"),
+            ("Slizy se uhnízdily v provazech, co suším venku, a olizují je. Ráno jsem zazvonil a zvon udělal jenom čvacht. Vyžeň je i s tím velkým.",
+             "Slimes have settled on the ropes I hung out to dry and they are licking them. This morning I rang and the bell only went splotch. Drive them out, the big one too."),
             ("Zvon zase zvoní a ne čvachtá. Zítra v šest se probudí celá ves, i ti, co by radši spali.",
              "The bell rings again instead of squelching. Tomorrow at six the whole village will wake, even those who would rather not."),
-            enemy="slime", count=3, champion=("Lepkavý Kostelník", "The Sticky Sexton"), strength=1.5, goal=("Kout pod zvonicí", "The nook under the belfry")),
+            enemy="slime", count=3, champion=("Lepkavý Kostelník", "The Sticky Sexton"), strength=1.5, goal=("Sušené provazy", "The drying ropes")),
     ])
 
-    s.chain(1, person("Švadlena Liduška", "Lucy the Seamstress", "npc_villager"),
+    s.chain(1, person("Švadlena Liduška", "Liddy the Seamstress", "npc_villager"),
         ("Komu jsem to proboha šila tu zástěru s písmenem P?", "Whoever did I sew that apron with a P for?"), [
         cache(("Knoflíky v truhličce", "Buttons in the Little Chest"),
             ("Truhličku s knoflíky mi obsadili brouci a zámek se zakousl. Bez knoflíků nedošiju ani jedny kalhoty. Zažeň je a zámek přemluv.",
@@ -145,22 +150,23 @@ def fill(s):
             tables={"latka": table("jmeno lokty", ["Liduška", 11])},
             answers=["Liduška 3", "Liduška 3.66666666666667", "Liduška 4", "Liduška|3"],
             hint=("Obě čísla jsou celá. A dvě svislé čáry nedělají nový sloupec.", "Both numbers are whole. And two vertical bars do not make a new column."),
-            why=("Jedenáct děleno třemi jsou v celých číslech tři celé zástěry a zbytek zahodí.", "In whole numbers eleven divided by three is three full aprons and the rest is dropped."),
+            why=("Jedenáct děleno třemi jsou v celých číslech tři celé zástěry a zbytek zahodí.", "In whole numbers eleven divided by three is three full aprons and "
+            "the rest is dropped."),
             thanks=("Tři zástěry! A dva lokty zbydou na kapsy. Teta mi teď musí koupit koláč.", "Three aprons! And two ells left for pockets. Auntie owes me a cake now.")),
     ])
 
     s.chain(1, person("Včelař Jindřich", "Henry the Beekeeper", "npc_merchant"),
         ("Včely poznají každého. Žádnou knihu k tomu nepotřebují.", "Bees know everybody. They need no book for it."), [
-        defend(("Úly za humny", "The Hives behind the Barns"),
+        defend(("Úly u vody", "The Hives by the Water"),
             ("Včely letí k dolní peci jako každé ráno a brouci si toho všimli. Táhnou na úly. Postav se k nim a nepusť je k medu.",
              "My bees fly to the lower oven every morning as usual, and the beetles have noticed. They are marching on the hives. Stand by them and keep them off the honey."),
             ("Med je náš. A víš co? Včely dál létají pro drobky ke dveřím toho neznámého pekaře. Ty vědí, ke komu patří.",
              "The honey is ours. And do you know what? The bees still fly to that stranger's door for crumbs. They know whose door it is."),
-            object="banner_1", prompt=("Zazvonit na plech a bránit úly", "Bang the tin and guard the hives"),
+            object="barrel", prompt=("Zazvonit na plech a bránit úly", "Bang the tin and guard the hives"),
             waves=[("bug", 3), ("bug", 2), ("slime", 2)], goal=("Včelín", "The apiary")),
-        repair(("Balvan u studánky", "The Boulder by the Spring"),
-            ("Včely chodí pít ke studánce a na cestu k ní se skutálel balvan. Sousedka má na něj kouzlo, jenže někde v něm drhne.",
-             "The bees drink at the spring and a boulder has rolled onto the path to it. My neighbour has a spell for it, but something in it snags."),
+        repair(("Balvan na cestě za vodou", "The Boulder on the Water Path"),
+            ("Včelám nosím vodu a na cestu, kudy s ní chodím, se skutálel balvan. Sousedka má na něj kouzlo, jenže někde v něm drhne.",
+             "I carry water to my bees and a boulder has rolled onto the path I take. My neighbour has a spell for it, but something in it snags."),
             by=person("Sousedka Madlenka", "Neighbour Maud", "npc_ada"), obstacle="rock_big", prompt=("Opravit sousedčino kouzlo", "Fix the neighbour's spell")),
     ])
 
@@ -176,9 +182,9 @@ def fill(s):
             answers=["8|1", "8.5|1", "9|0", "8|0.5"],
             hint=("Celé číslo děleno celým zůstane celé. Procento řekne, kolik zbylo.", "Whole divided by whole stays whole. The percent sign tells what is left."),
             why=("Osm dvojic a jedna ovce sama. Ta se bude tvářit důležitě.", "Eight pairs and one sheep on its own. She will look very important."),
-            thanks=("Jedna zbyde, to bude Bětuška. Ta se stejně stříhat nenechá.", "One left over, that will be Bessie. She never lets anyone shear her anyway.")),
+            thanks=("Jedna zbyde, to bude Rozinka. Ta se stejně stříhat nenechá.", "One left over, that will be Raisin. She never lets anyone shear her anyway.")),
         repair(("Kmen přes průhon", "The Trunk across the Drove Road"),
             ("Do průhonu spadl kmen a ovce si myslí, že je to nové pravidlo, a neprojdou. Teta to zkouší kouzlem. Pomoz jí.",
              "A trunk has fallen across the drove road and the sheep think it is a new rule and will not pass. My auntie is trying a spell. Give her a hand."),
-            by=person("Teta Zuzka", "Auntie Susie", "npc_ada"), obstacle="log", prompt=("Opravit tetino kouzlo", "Fix the auntie's spell")),
+            by=person("Teta Pavla", "Auntie Paula", "npc_ada"), obstacle="log", prompt=("Opravit tetino kouzlo", "Fix the auntie's spell")),
     ])

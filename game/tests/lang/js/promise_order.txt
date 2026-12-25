@@ -1,0 +1,13 @@
+1
+async start
+executor
+po resolve
+2
+mikro 1
+queue
+async po await
+hodnota
+mikro 2
+async 3
+timeout 0
+timeout 10

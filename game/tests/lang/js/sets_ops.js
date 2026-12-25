@@ -1,0 +1,5 @@
+const a = new Set([1, 2, 3, 4]), b = new Set([3, 4, 5]); console.log(a.union(b), a.intersection(b), a.difference(b), a.symmetricDifference(b), new Set([3]).isSubsetOf(a), a.isSupersetOf(b), a.isDisjointFrom(new Set([9])));
+console.log([...a].filter(x => b.has(x)), a.size, a.has(9), a.delete(1), a.add(1), [...a.entries()][0], a.forEach((v, k, s) => { if (v === 2) console.log(v, k, s === a); }));
+const m = new Map([["x", 1], [NaN, 2], [{}, 3]]); console.log(m, m.get(NaN), m.get({}), m.size, [...m.keys()], m.entries(), m.values().next(), new Map(Object.entries({ q: 1 })), Object.fromEntries(new Map([["z", 5]])));
+const w = new WeakMap(), k = {}; w.set(k, "tajné"); console.log(w.get(k), w.has({}), w, new WeakSet([k]).has(k)); try { w.set("a", 1); } catch (e) { console.log(e.message); }
+for (const [k2, v] of m) { if (k2 === "x") m.set("nový", 9); console.log(typeof k2, v); } const s = new Set("aab"); console.log(s, new Set([[1], [1]]).size, new Set().add(-0)); m.clear(); console.log(m, new Map([[1, new Map([[2, new Set([3])]])]]));

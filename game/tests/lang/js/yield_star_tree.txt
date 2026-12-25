@@ -1,0 +1,13 @@
+[ 1, 2, 3, 5, 8, 9 ]
+28 6 1
+dostal X
+{ value: 'a', done: false } { value: 'vysledek', done: false } [ 1, 2, 'á', 'b' ]
+Uzel {
+  v: 5,
+  l: Uzel {
+    v: 2,
+    l: Uzel { v: 1, l: null, r: null },
+    r: Uzel { v: 3, l: null, r: null }
+  },
+  r: Uzel { v: 8, l: null, r: Uzel { v: 9, l: null, r: null } }
+}

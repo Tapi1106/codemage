@@ -91,8 +91,8 @@ def fill(c):
                ("& je adresa proměnné, * je hodnota na adrese.", "& is the address of a variable, * is the value at an address.")])
 
     c.fix("r6_q04", "warden", ("Oprav: stráž bez lampy", "Fix: the guard without a lamp"),
-        ("Vesna čte plamen z lampy přes ukazatel. Když žádná lampa není, ukazatel je NULL a program spadne. Pro tento případ vrať -1.",
-         "Vesna reads the flame of a lamp through a pointer. When there is no lamp the pointer is NULL and the program crashes. Return -1 in that case."),
+        ("Strážkyně Vesna čte sílu plamene přes ukazatel. Když lampa chybí, předá se NULL. Oprav funkci, aby v takovém případě vrátila -1. U zhasnuté lampy vrať její hodnotu 0.",
+         "Warden Vesna reads the strength of the flame through a pointer. A missing lamp is passed as NULL. Fix the function so it returns -1 in that case. An unlit lamp still has a reading of 0."),
         entry="plamen",
         starter=code("""
             #include <stddef.h>
@@ -329,7 +329,8 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(6, ("Vynuluj hodnotu, na kterou ukazuje parametr.", "Set the value the parameter points at to zero."),
+    c.field(6, ("Lampář uložil jas lampy. Nastav hodnotu na předané adrese na nulu, ať lampa zhasne.",
+                "The lamplighter has stored the brightness of a lamp. Set the value at the supplied address to zero to put it out."),
         entry="vynuluj",
         starter="void vynuluj(int *x) {\n    x = 0;\n}\n",
         solution="void vynuluj(int *x) {\n    *x = 0;\n}\n",
@@ -344,7 +345,8 @@ def fill(c):
         starter="void vymen(int *a, int *b) {\n    *a = *b;\n    *b = *a;\n}\n",
         solution="void vymen(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\n",
         tests=[changed([[1], [2]], [[2], [1]]), changed([[8], [3]], [[3], [8]]), changed([[5], [5]], [[5], [5]], False)])
-    c.field(6, ("Vrať poslední prvek pole. Posouvej se ukazatelem.", "Return the last item of the array using pointer arithmetic."),
+    c.field(6, ("Kartograf má neprázdné pole délek úseků. Vrať délku posledního úseku a dostaň se k němu posunem ukazatele.",
+                "The cartographer has a non-empty array of section lengths. Return the last length, using pointer arithmetic to reach it."),
         entry="konec",
         starter="int konec(const int *p, int n) {\n    return *p + n - 1;\n}\n",
         solution="int konec(const int *p, int n) {\n    return *(p + n - 1);\n}\n",

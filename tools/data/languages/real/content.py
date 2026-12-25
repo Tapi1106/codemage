@@ -150,6 +150,35 @@ def spells(node):
                 yield from spells(value)
 
 
+def alternatives(language):
+    """[(id, kód)] jiných správných řešení, viz game/tests/lang/check_content.gd."""
+    text = (DATA.parent / "tests" / "lang" / "alternatives" / (language + ".txt")).read_text(encoding="utf-8")
+    return [tuple(part.split("\n", 1)) for part in ("\n" + text).split("\n### ")[1:]]
+
+
+def load_alternatives(language, data_root, wanted):
+    """Totéž co load, ale místo vzorových řešení ta jiná."""
+    folder = (data_root or DATA / "languages") / language
+    quests, tasks = read(folder / "quests.json"), read(folder / "field_quests.json")["tasks"]
+    jobs, problems, found = [], [], set()
+    for number, (name, code) in enumerate(alternatives(language), 1):
+        name = name.strip()
+        if wanted and name not in wanted:
+            continue
+        found.add(name)
+        job_id = "%s (%d. v souboru)" % (name, number)
+        try:
+            if name.startswith("field_"):
+                _, region, index = name.split("_")
+                lesson = tasks[str(int(region))][int(index) - 1]
+                jobs += function_jobs(job_id, "alternatives", code, lesson["entry"], lesson["tests"], language)
+            else:
+                jobs += quest_jobs(job_id, {**quests[name], "solution": code}, language)
+        except (KeyError, IndexError, TypeError, ValueError) as error:
+            problems.append("%s: vadná data (%s: %s)" % (job_id, type(error).__name__, error))
+    return jobs, problems, found
+
+
 def load(language, data_root, wanted):
     """(úlohy, chyby v datech, nalezená id z wanted)."""
     folder = (data_root or DATA / "languages") / language

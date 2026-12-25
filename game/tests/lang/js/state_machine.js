@@ -1,0 +1,5 @@
+const automat = { stav: "klid", prechody: { klid: { start: "beh" }, beh: { pauza: "pauza", stop: "klid" }, pauza: { start: "beh", stop: "klid" } }, udelej(a) { const d = this.prechody[this.stav]?.[a]; if (!d) return `nelze ${a} ze stavu ${this.stav}`; [this.stav, a] = [d, this.stav]; return `${a} → ${this.stav}`; } };
+for (const a of ["pauza", "start", "pauza", "start", "stop"]) console.log(automat.udelej(a));
+function* semafor() { while (true) { yield* ["červená", "oranžová", "zelená"]; } } const s = semafor(); console.log(Array.from({ length: 5 }, () => s.next().value));
+const Smer = Object.freeze({ S: Symbol("sever"), J: Symbol("jih") }); const otoc = x => { switch (x) { case Smer.S: return Smer.J; case Smer.J: return Smer.S; default: throw new TypeError("směr?"); } }; console.log(otoc(Smer.S), Smer); try { otoc("S"); } catch (e) { console.log(`${e}`); }
+const reducer = (st = { n: 0, log: [] }, { typ, o = 1 } = {}) => ({ plus: () => ({ ...st, n: st.n + o, log: [...st.log, `+${o}`] }), nula: () => ({ ...st, n: 0 }) }[typ]?.() ?? st); console.log([{ typ: "plus" }, { typ: "plus", o: 5 }, { typ: "??" }].reduce(reducer, undefined), reducer());

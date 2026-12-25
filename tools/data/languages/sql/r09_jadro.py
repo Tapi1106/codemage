@@ -29,10 +29,10 @@ def fill(s):
             UPDATE brasna SET kusu = kusu + 2 WHERE kusu < 2;
             DELETE FROM brasna WHERE kusu = 2;
             UPDATE brasna SET kusu = kusu * 2;
-            SELECT vec, kusu FROM brasna;
+            SELECT vec, kusu FROM brasna ORDER BY vec;
         """), "chléb|6\nvoda|6",
         hints=[("Proveď příkazy po jednom a po každém si napiš tabulku.", "Carry out the statements one by one and write the table down after each."),
-               ("Po přičtení má voda 3 a svíce 2. UPDATE bez WHERE zasáhne všechny, které zbyly.", "After adding, water has 3 and candles 2. UPDATE without WHERE hits everything that is left.")])
+               ("Po přičtení má voda 3 a svíce 2. UPDATE bez WHERE zasáhne všechny řádky, které zbyly.", "After adding, water has 3 and candles 2. UPDATE without WHERE hits everything that is left.")])
 
     s.write("r9_q02", "debugger", ("Úklid hlášení", "Clearing the reports"),
         ("Ladička má v tabulce hlaseni (cislo, stav) hromadu záznamů. Ty se stavem hotovo nebo se stavem, který chybí (NULL), mají z tabulky zmizet. Napiš příkaz, který je odstraní. Test se pak podívá, co v tabulce zbylo.",
@@ -69,8 +69,8 @@ def fill(s):
                ("Strop se dá zařídit funkcí MIN přímo v přiřazení.", "The cap can be enforced by the MIN function right inside the assignment.")])
 
     s.fix("r9_q04", "chronicler", ("Oprav: všichni najednou hrdinové", "Fix: everyone a hero at once"),
-        ("Kronikář chtěl povýšit jen Ludmilu (jmeno = 'Ludmila') na hrdinku. Po spuštění jeho příkazu mají titul hrdina všichni v tabulce lide (jmeno, titul). Oprav ho.",
-         "The chronicler wanted to promote only Ludmila (jmeno = 'Ludmila') to hero (hrdina). After running his statement everyone in the table lide (jmeno, titul) holds the title. Fix it."),
+        ("Kronikář chtěl zapsat titul hrdina jen Ludmile. Po spuštění jeho příkazu ho ale mají všichni v tabulce lide (jmeno, titul). Oprav ho.",
+         "The chronicler wanted to give the title hrdina (hero) to Ludmila only. But after running his statement everyone in the table lide (jmeno, titul) holds it. Fix it."),
         starter=code("""
             UPDATE lide SET titul = 'hrdina';
         """),
@@ -104,8 +104,8 @@ def fill(s):
                ("INSERT umí za slovem OR dostat pokyn, co dělat s porušujícím řádkem.", "INSERT accepts an instruction after OR saying what to do with the offending row.")])
 
     s.predict("r9_q06", "sentinel", ("Předpověz: kdo přepsal koho", "Predict: who overwrote whom"),
-        ("Hlídka zapisuje poslední stanoviště. OR IGNORE nechá starý řádek, OR REPLACE starý smaže a vloží nový na konec. Co skript vypíše?",
-         "The watch records the last post of each guard. OR IGNORE keeps the old row, OR REPLACE removes the old one and puts the new one at the end. What does the script print?"),
+        ("Hlídka zapisuje poslední stanoviště. OR IGNORE nechá starý řádek, OR REPLACE starý smaže a vloží nový. Co skript vypíše?",
+         "The watch records the last post of each guard. OR IGNORE keeps the old row, OR REPLACE removes the old one and inserts the new one. What does the script print?"),
         code("""
             CREATE TABLE posty (kdo TEXT PRIMARY KEY, misto TEXT);
             INSERT INTO posty VALUES ('Ola', 'brána'), ('Bert', 'věž');
@@ -135,7 +135,7 @@ def fill(s):
                ("Stačí, aby platila jedna ze dvou podmínek. Na NULL se neptá rovnítko.", "One of the two conditions being true is enough. The equals sign cannot ask about NULL.")])
 
     s.modify("r9_q08", "pilgrim", ("Uprav: přepis deníku", "Modify: copying the journal"),
-        ("Skript přepisuje z tabulky denik (den, kroky) úplně všechno do tabulky cesta. Poutnice chce jen dny s aspoň 1000 kroky a místo počtu kroků chce míle, tedy kroky děleno 1000 beze zbytku.",
+        ("Skript přepisuje z tabulky denik (den, kroky) úplně všechno do tabulky cesta. Poutnice chce jen dny s aspoň 1000 kroky a místo počtu kroků chce míle, tedy kroky celočíselně dělené tisícem.",
          "The script copies everything from the table denik (den, kroky) into the table cesta. The pilgrim wants only days with at least 1000 steps and instead of the step count she wants miles, that is steps divided by 1000 dropping the remainder."),
         starter=code("""
             CREATE TABLE cesta (den INTEGER, mile INTEGER);
@@ -192,8 +192,8 @@ def fill(s):
                ("UPDATE smí zapsat hodnotu z poddotazu. Řádky bez protějšku ale nechá na pokoji jen s WHERE.", "UPDATE may write a value from a subquery. Rows without a match are left alone only with a WHERE.")])
 
     s.hack("r9_q11", "sentinel", ("Cvičný hack: past", "Practice hack: the trap"),
-        ("Hlídka nastražila past. Před spuštěním vyřadí některé nástrahy a zbytek se sečte do síly. Uprav řádek s [EDIT], aby tě past neporanila.",
-         "The watch has set a trap. Before it goes off some snares are removed and the rest add up to its force. Change the line marked [EDIT] so the trap does not hurt you."),
+        ("Hlídka nastražila past. Před spuštěním z ní některé nástrahy vyřadí a za každou, která v pasti zůstane, přibude 6 k síle zásahu. Uprav řádek s [EDIT], aby tě past neporanila.",
+         "The watch has set a trap. Before it goes off some snares are removed and every one that stays adds 6 to the force of the blow. Change the line marked [EDIT] so the trap does not hurt you."),
         "zkouska",
         code("""
             CREATE TABLE pasti (nastraha TEXT, sila INTEGER);
@@ -214,7 +214,7 @@ def fill(s):
 
     # ---- malé úlohy polních úkolů
 
-    s.field(9, ("Smaž z tabulky lodky (stav) všechny se stavem potopená.", "Remove from the table lodky (stav) all whose state is potopená."),
+    s.field(9, ("Smaž z tabulky lodky (stav) všechny řádky se stavem potopená.", "Remove from the table lodky (stav) all whose state is potopená."),
         starter="DELETE FROM lodky WHERE stav = 'nová';\n", solution="DELETE FROM lodky WHERE stav = 'potopená';\n",
         tests=[show_rows({"lodky": table("stav", ["potopená"], ["nová"])}, [["nová"]], check="SELECT stav FROM lodky"),
                show_rows({"lodky": table("stav", ["stará"], ["potopená"], ["potopená"])}, [["stará"]], check="SELECT stav FROM lodky"),
@@ -229,7 +229,7 @@ def fill(s):
         tests=[show_rows({"okno": table("cislo", [1]), "novy": table("cislo", [2], [3])}, [[1], [2], [3]], check="SELECT cislo FROM okno"),
                show_rows({"okno": table("cislo"), "novy": table("cislo", [5])}, [[5]], check="SELECT cislo FROM okno"),
                hide_rows({"okno": table("cislo", [7]), "novy": table("cislo")}, [[7]], check="SELECT cislo FROM okno")])
-    s.field(9, ("Skript spadne, když jméno v tabulce zaznamy (jmeno) už je. Dvojníky jen přeskoč.", "The script fails when a name in the table zaznamy (jmeno) already exists. Just skip doubles."),
+    s.field(9, ("Skript spadne, když se v tabulce zaznamy (jmeno) některé jméno opakuje. Dvojníky jen přeskoč.", "The script fails when a name repeats in the table zaznamy (jmeno). Just skip doubles."),
         starter="CREATE TABLE sez (jmeno TEXT UNIQUE);\nINSERT INTO sez SELECT jmeno FROM zaznamy;\n",
         solution="CREATE TABLE sez (jmeno TEXT UNIQUE);\nINSERT OR IGNORE INTO sez SELECT jmeno FROM zaznamy;\n",
         tests=[show_rows({"zaznamy": table("jmeno", ["Ada"], ["Ada"], ["Bo"])}, [["Ada"], ["Bo"]], check="SELECT jmeno FROM sez"),

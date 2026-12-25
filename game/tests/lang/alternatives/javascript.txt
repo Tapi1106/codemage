@@ -1,0 +1,4076 @@
+### r1_q01
+function pokladnice(chalupy, uloha) {
+    const zChalupy = 3;
+    return uloha + chalupy * zChalupy; // každá chalupa dá tři
+}
+### r1_q01
+function pokladnice(chalupy, uloha) {
+    let soucet = uloha;
+    for (let i = 0; i < chalupy; i++) {
+        soucet += 3;
+    }
+    return soucet;
+}
+### r1_e3
+function kone(hrebiky) {
+    const naPodkovu = 6;
+    const podkovy = Math.floor(hrebiky / naPodkovu);
+    const pocetKoni = Math.floor(podkovy / 4);
+    return pocetKoni;
+}
+### r1_e3
+function kone(hrebiky) {
+    let zbyva = hrebiky;
+    let kone = 0;
+    while (zbyva >= 24) {
+        zbyva = zbyva - 24;
+        kone = kone + 1;
+    }
+    return kone;
+}
+### r1_e4
+function cas(minuty) {
+    const hodiny = Math.floor(minuty / 60);
+    const zbytek = minuty % 60;
+    return `${hodiny} h ${zbytek} min`;
+}
+### r1_e4
+function cas(minuty) {
+    const zbytek = minuty % 60;
+    const hodiny = (minuty - zbytek) / 60;
+    return hodiny + " h " + zbytek + " min";
+}
+### r1_q02
+function prodane(slepice, dny) {
+    const zaDen = slepice - 2;
+    return zaDen * dny;
+}
+### r1_q02
+function prodane(slepice, dny) {
+    let celkem = 0;
+    for (let den = 1; den <= dny; den++) {
+        celkem += slepice - 2;
+    }
+    return celkem;
+}
+### r1_q03
+function zbyvaHodin(celkem, hotovo, zaHodinu) {
+    let zbyva = celkem - hotovo;
+    let hodiny = zbyva / zaHodinu;
+    return hodiny;
+}
+### r1_q03
+function zbyvaHodin( celkem, hotovo, zaHodinu )
+{
+    return (celkem - hotovo) / zaHodinu;
+}
+### r1_q04
+function cedulka(kusy, zaKus) {
+    const cena = kusy * zaKus;
+    return `Cena: ${cena} zl.`;
+}
+### r1_q04
+function cedulka(kusy, zaKus) {
+    const cena = kusy * zaKus;
+    return "Cena: " + cena + " zl.";
+}
+### r1_v2
+function naBrane(posily) {
+    let straze = 2;
+    straze = straze + posily;
+    return straze;
+}
+### r1_v2
+function naBrane(posily) {
+    var straze = 2;
+    straze = straze + posily;
+    return straze;
+}
+### r1_q09
+function trzba(jablka, hrusky) {
+    const grose = jablka * 3 + hrusky * 4;
+    const zlataky = Math.floor(grose / 12);
+    const zbytek = grose - zlataky * 12;
+    return zlataky + " zl. " + zbytek + " gr.";
+}
+### r1_q09
+function trzba(jablka, hrusky) {
+    let grose = jablka * 3 + hrusky * 4;
+    let zlataky = 0;
+    while (grose >= 12) {
+        grose -= 12;
+        zlataky++;
+    }
+    return `${zlataky} zl. ${grose} gr.`;
+}
+### r1_road_lanterns
+function doStridani(minuta) {
+    const uplynulo = minuta % 90;
+    return 90 - uplynulo;
+}
+### r1_road_lanterns
+function doStridani(minuta) {
+    let stridani = 90;
+    while (stridani <= minuta) {
+        stridani += 90;
+    }
+    return stridani - minuta;
+}
+### r1_shrine_ward
+function muzeKalit(voda, cepele) {
+    return voda + cepele * 7 < 100;
+}
+### r1_shrine_ward
+function muzeKalit(voda, cepele) {
+    let teplota = voda;
+    for (let i = 0; i < cepele; i++) {
+        teplota += 7;
+    }
+    if (teplota >= 100) {
+        return false;
+    } else {
+        return true;
+    }
+}
+### field_01_1
+function pozdrav(jmeno) {
+    return "Vítej, " + jmeno + "!";
+}
+### field_01_2
+function plneKrabice(svicky) {
+    return Math.floor(svicky / 8);
+}
+### field_01_3
+function nakup(kusy, cena) {
+    let celkem = kusy * cena;
+    celkem += 2;
+    return celkem;
+}
+### field_01_4
+function posledniDve(cislo) {
+    const stovky = Math.floor(cislo / 100);
+    return cislo - stovky * 100;
+}
+### field_01_5
+function naVoziku(bedny, vaha) {
+    const vozik = 5;
+    return vozik + vaha * bedny;
+}
+### field_01_6
+function pulka(mince) {
+    return mince * 0.5;
+}
+### field_01_7
+function jizdy(baliky) {
+    return Math.ceil(baliky / 6);
+}
+### r2_q02
+function signal(dym, ohen) {
+    if (dym && ohen) {
+        return 2;
+    }
+    if (dym || ohen) {
+        return 1;
+    }
+    return 0;
+}
+### r2_q02
+function signal(dym, ohen) {
+    if (dym === true && ohen === true) return 2;
+    else if (dym === true || ohen === true) return 1;
+    else return 0;
+}
+### r2_q03
+function stavBylin(dny) {
+    if (dny === 0) {
+        return "čerstvá";
+    } else if (dny <= 3) {
+        return "dobrá";
+    } else if (dny <= 7) {
+        return "suchá";
+    } else {
+        return "k vyhození";
+    }
+}
+### r2_q03
+function stavBylin(dny) {
+    let stav = "k vyhození";
+    if (dny < 8) stav = "suchá";
+    if (dny < 4) stav = "dobrá";
+    if (dny == 0) stav = "čerstvá";
+    return stav;
+}
+### r2_q04
+function smiLovit(zvire, rije) {
+    if (zvire === "kanec") {
+        return true;
+    }
+    if (zvire === "jelen" && !rije) {
+        return true;
+    }
+    return false;
+}
+### r2_q04
+function smiLovit(zvire, rije) {
+    switch (zvire) {
+        case "kanec":
+            return true;
+        case "jelen":
+            return rije === false;
+        default:
+            return false;
+    }
+}
+### r2_q09
+function hlaseni(lidi, ohen, noc) {
+    if (lidi === 0) {
+        return "klid";
+    }
+    if (noc && !ohen) {
+        return "poplach";
+    }
+    if (lidi > 10) {
+        return "poplach";
+    }
+    return "pozor";
+}
+### r2_q09
+function hlaseni(lidi, ohen, noc) {
+    let zprava = "pozor";
+    const plizi = noc === true && ohen === false;
+    if (lidi == 0) zprava = "klid";
+    else if (plizi || lidi >= 11) zprava = "poplach";
+    return zprava;
+}
+### r2_q06
+function snidane(den) {
+    let jidlo = "";
+    switch (den) {
+        case "pondělí":
+            jidlo = "kaše";
+            break;
+        case "pátek":
+            jidlo = "půst";
+            break;
+        default:
+            jidlo = "chléb";
+            break;
+    }
+    return jidlo;
+}
+### r2_q06
+function snidane(den) {
+    switch (den) {
+        case "pondělí":
+            return "kaše";
+        case "pátek":
+            return "půst";
+        default:
+            return "chléb";
+    }
+}
+### r2_q07
+function odvoz(stav) {
+    if (stav === "suché") {
+        return "naložit";
+    }
+    return "nechat";
+}
+### r2_q07
+function odvoz(stav) {
+    return stav == "suché" ? "naložit" : "nechat";
+}
+### r2_q10
+function pozdrav(hodina) {
+    if (hodina >= 22 || hodina < 5) {
+        return "Nechte mě spát";
+    }
+    return hodina < 12 ? "Dobré ráno" : "Dobrý večer";
+}
+### r2_q10
+function pozdrav(hodina) {
+    let text;
+    if (hodina <= 4 || hodina > 21) {
+        text = "Nechte mě spát";
+    } else if (hodina < 12) {
+        text = "Dobré ráno";
+    } else {
+        text = "Dobrý večer";
+    }
+    return text;
+}
+### field_02_1
+function cenaSeSlevou(cena) {
+    const sleva = cena >= 100 ? 10 : 0;
+    return cena - sleva;
+}
+### field_02_2
+function pustit(klic, zakazany) {
+    if (zakazany) {
+        return false;
+    }
+    return klic;
+}
+### field_02_3
+function znamenko(n) {
+    if (n > 0) {
+        return "kladné";
+    } else {
+        return "záporné nebo nula";
+    }
+}
+### field_02_4
+function jeSude(n) {
+    return !(n % 2);
+}
+### field_02_5
+function semafor(barva) {
+    if (barva === "zelená") return "jdi";
+    if (barva === "červená") return "stůj";
+    return "čekej";
+}
+### field_02_6
+function osloveni(jmeno) {
+    return jmeno || "cizinec";
+}
+### field_02_7
+function zastavit(druh) {
+    let ano = false;
+    switch (druh) {
+        case "vlk": ano = true; break;
+    }
+    return ano;
+}
+### field_02_8
+function cena(pytle) {
+    let celkem = pytle * 4;
+    if (pytle >= 5) celkem -= 2;
+    return celkem;
+}
+### r3_q02
+function kvadry(n) {
+    let soucet = 0;
+    for (let i = 1; i <= n; i += 1) {
+        soucet = soucet + i;
+        // poznámka: přičteme počet kvádrů na tomto schodu
+    }
+    return soucet;
+}
+### r3_q02
+function kvadry(n) {
+    let soucet = 0;
+    let i = 1;
+    while (i <= n) {
+        soucet += i;
+        i++;
+    }
+    return soucet;
+}
+### r3_q03
+function hlasky(delka, rozestup) {
+    let pocet = 0;
+    for (let misto = 0; misto <= delka; misto += rozestup) {
+        pocet++;
+    }
+    return pocet;
+}
+### r3_q03
+function hlasky(delka, rozestup) {
+    return Math.floor(delka / rozestup) + 1;
+}
+### r3_q04
+function ryze(hrsti) {
+    let dny = 0;
+    while (true) {
+        const davka = dny % 2 === 0 ? 1 : 2;
+        if (hrsti < davka) {
+            break;
+        }
+        hrsti -= davka;
+        dny++;
+    }
+    return dny;
+}
+### r3_q04
+function ryze(hrsti) {
+    let dny = 0;
+    let davka = 1;
+    while (hrsti >= davka) {
+        hrsti = hrsti - davka;
+        dny = dny + 1;
+        if (davka === 1) davka = 2;
+        else davka = 1;
+    }
+    return dny;
+}
+### r3_q05
+function hodinySvetla(olej) {
+    let hodiny = 0;
+    let spotreba = 7;
+    while (olej >= spotreba) {
+        olej -= spotreba;
+        spotreba++;
+        hodiny++;
+    }
+    return hodiny;
+}
+### r3_q05
+function hodinySvetla(olej) {
+    let spaleno = 0;
+    for (let h = 0; ; h++) {
+        spaleno += 7 + h;
+        if (spaleno > olej) return h;
+    }
+}
+### r3_q07
+function nyty(prken) {
+    let pocet = 0;
+    for (let i = 1; i <= prken; i++) {
+        if (i === 1 || i === prken) {
+            pocet += 4;
+        } else {
+            pocet += 2;
+        }
+    }
+    return pocet;
+}
+### r3_q07
+function nyty(prken) {
+    if (prken === 0) return 0;
+    if (prken === 1) return 4;
+    return 8 + (prken - 2) * 2;
+}
+### r3_q09
+function schody(radky) {
+    let text = "";
+    for (let i = 1; i <= radky; i++) {
+        if (i > 1) text += "\n";
+        for (let j = 0; j < i; j++) {
+            text += "*";
+        }
+    }
+    return text;
+}
+### r3_q09
+function schody(radky) {
+    const pole = [];
+    let hvezdy = "";
+    while (pole.length < radky) {
+        hvezdy += "*";
+        pole.push(hvezdy);
+    }
+    return pole.join("\n");
+}
+### r3_q10
+function nejbohatsiChodba(chodby, mista) {
+    let nejvic = 0;
+    for (let c = 1; c <= chodby; c++) {
+        let ruda = 0;
+        for (let m = 1; m <= mista; m++) {
+            ruda += (c * m) % 5;
+        }
+        if (ruda > nejvic) {
+            nejvic = ruda;
+        }
+    }
+    return nejvic;
+}
+### r3_q10
+function rudaVChodbe(c, mista) {
+    let celkem = 0;
+    for (let m = 1; m <= mista; m++) celkem = celkem + (c * m) % 5;
+    return celkem;
+}
+
+function nejbohatsiChodba(chodby, mista) {
+    let nejvic = 0;
+    for (let c = 1; c <= chodby; c++) {
+        nejvic = Math.max(nejvic, rudaVChodbe(c, mista));
+    }
+    return nejvic;
+}
+### r3_grand_ritual
+function svitiveDvojice(n) {
+    let pocet = 0;
+    for (let a = 1; a <= n; a++) {
+        for (let b = a + 1; b <= n; b++) {
+            if ((a + b) % 3 === 0) pocet++;
+        }
+    }
+    return pocet;
+}
+### r3_grand_ritual
+function svitiveDvojice(n) {
+    let vsechny = 0;
+    for (let a = 1; a <= n; a++) {
+        for (let b = 1; b <= n; b++) {
+            if (a !== b && (a + b) % 3 === 0) {
+                vsechny++;
+            }
+        }
+    }
+    return vsechny / 2;
+}
+### field_03_1
+function soucetDo(n) {
+    return (n * (n + 1)) / 2;
+}
+### field_03_2
+function puleni(n) {
+    let kroky = 0;
+    while (n > 1) {
+        n = Math.floor(n / 2);
+        kroky++;
+    }
+    return kroky;
+}
+### field_03_3
+function prvniVetsi(mez) {
+    for (let i = 1; ; i++) {
+        if (i * i > mez) {
+            return i;
+        }
+    }
+}
+### field_03_4
+function cara(n) {
+    return "-".repeat(n);
+}
+### field_03_5
+function sudeDo(n) {
+    let s = 0;
+    let i = 2;
+    while (i <= n) {
+        s = s + i;
+        i = i + 2;
+    }
+    return s;
+}
+### field_03_6
+function denNakupu(cena) {
+    return Math.ceil(cena / 5);
+}
+### field_03_7
+function lampy(pocet) {
+    let n = 0;
+    for (let patro = 3; patro <= pocet; patro += 3) n++;
+    return n;
+}
+### field_03_8
+function pulzy(pocet) {
+    let soucet = 0;
+    while (pocet > 0) {
+        soucet += pocet;
+        pocet--;
+    }
+    return soucet;
+}
+### r4_program
+const dny = Number(readline());
+const zaDen = Number(readline());
+if (dny === 0) {
+    console.log("Nic nedlužíš.");
+} else {
+    console.log(`Pokuta: ${dny * zaDen} gr.`);
+}
+### r4_program
+function pokuta(d, z) {
+    return d * z;
+}
+const dny = readline();
+const zaDen = readline();
+if (Number(dny) > 0) {
+    console.log("Pokuta: " + pokuta(Number(dny), Number(zaDen)) + " gr.");
+} else {
+    console.log("Nic nedlužíš.");
+}
+### r4_q02
+function zaokrouhli(castka) {
+    return Math.trunc((castka + 9) / 10) * 10;
+}
+
+function cenaDavky(byliny, destilat) {
+    const zaByliny = zaokrouhli(byliny * 7);
+    const zaDestilat = zaokrouhli(destilat * 4);
+    return zaByliny + zaDestilat;
+}
+### r4_q02
+function zaokrouhli(castka) {
+    return Math.trunc((castka + 9) / 10) * 10;
+}
+
+function cenaDavky(byliny, destilat) {
+    const cena = (kusy, zaKus) => zaokrouhli(kusy * zaKus);
+    return cena(byliny, 7) + cena(destilat, 4);
+}
+### r4_q03
+function plocha(sirka, delka) {
+    return sirka * delka;
+}
+
+function dlazdice(sirka, delka) {
+    return plocha(sirka, delka) * 4;
+}
+### r4_q03
+function plocha(sirka, delka) {
+    const vysledek = sirka * delka;
+    return vysledek;
+}
+
+function dlazdice(sirka, delka) {
+    return 4 * plocha(sirka, delka);
+}
+### r4_q05
+function dopis(komu, od = 'pošty', spech = false) {
+    return `${komu} od ${od}${spech ? "!" : "."}`;
+}
+### r4_q05
+function dopis(komu, od = "pošty", spech = 0) {
+    return komu + " od " + od + (spech ? "!" : ".");
+}
+### r4_q06
+const stran = (listy) => listy * 2;
+
+function stranky(archy) {
+    return stran(archy * 8) + 2;
+}
+### r4_q06
+const stran = (listy) => listy * 2;
+
+function stranky(archy) {
+    return stran(8 * archy) + 2;
+}
+### r4_q07
+function kalamare(stran, radkuNaStrane = 24) {
+    const radku = stran * radkuNaStrane;
+    return Math.ceil(radku / 100);
+}
+### r4_q07
+function kalamare(stran, radkuNaStrane) {
+    if (radkuNaStrane === undefined) {
+        radkuNaStrane = 24;
+    }
+    let zbyva = stran * radkuNaStrane;
+    let pocet = 0;
+    while (zbyva > 0) {
+        zbyva -= 100;
+        pocet++;
+    }
+    return pocet;
+}
+### r4_q09
+function destilace(kapky) {
+    if (kapky <= 1) {
+        return 0;
+    }
+    return 1 + destilace(Math.floor(kapky / 2));
+}
+### r4_q09
+function destilace(kapky, pocet = 0) {
+    // zbyla nejvýš jedna kapka, konec
+    return kapky > 1 ? destilace(Math.trunc(kapky / 2), pocet + 1) : pocet;
+}
+### r4_q10
+function useky(mile) {
+    if (mile <= 0) {
+        return 0;
+    }
+    return 1 + useky(mile - 3);
+}
+### r4_q10
+function useky(mile) {
+    return mile > 0 ? useky(mile - 3) + 1 : 0;
+}
+### r4_q11
+function vez(n) {
+    if (n === 0) return "";
+    if (n === 1) return "1";
+    return n + " " + vez(n - 1) + " " + n;
+}
+### r4_q11
+function patra(n) {
+    if (n === 1) {
+        return [1];
+    }
+    return [n, ...patra(n - 1), n];
+}
+
+function vez(n) {
+    if (n < 1) return "";
+    return patra(n).join(" ");
+}
+### r4_q12
+function razitko(od) {
+    let cislo = od;
+    return () => {
+        const ted = cislo;
+        cislo++;
+        return `${ted}`;
+    };
+}
+
+function otiskni(pismeno, od, kolik) {
+    const dalsi = razitko(od);
+    let radek = "";
+    for (let i = 0; i < kolik; i++) {
+        if (i > 0) {
+            radek += " ";
+        }
+        radek += pismeno + "-" + dalsi();
+    }
+    return radek;
+}
+### r4_q12
+function razitko(pismeno, od) {
+    let cislo = od - 1;
+    return () => {
+        cislo++;
+        return `${pismeno}-${cislo}`;
+    };
+}
+
+function otiskni(pismeno, od, kolik) {
+    const dalsi = razitko(pismeno, od);
+    const listky = [];
+    for (let i = 0; i < kolik; i++) {
+        listky.push(dalsi());
+    }
+    return listky.join(" ");
+}
+### field_04_1
+const zdvoj = (x) => x + x;
+### field_04_2
+function pricti(a, b = 1) {
+    return a + b;
+}
+### field_04_3
+function faktorial(n) {
+    let vysledek = 1;
+    for (let i = 2; i <= n; i++) {
+        vysledek *= i;
+    }
+    return vysledek;
+}
+### field_04_4
+function obdelnik(a, b) {
+    return a * b;
+}
+
+function ctverec(a) {
+    return obdelnik(a, a);
+}
+### field_04_5
+function cifry(n) {
+    if (n < 10) {
+        return n;
+    }
+    const posledni = n % 10;
+    return posledni + cifry((n - posledni) / 10);
+}
+### field_04_6
+function rozdil(a, b) {
+    if (a > b) {
+        return a - b;
+    }
+    return b - a;
+}
+### field_04_7
+function svazky(n) {
+    let celkem = 0;
+    let naRegalu = 3;
+    for (let i = 0; i < n; i++) {
+        celkem += naRegalu;
+        naRegalu += 2;
+    }
+    return celkem;
+}
+### r5_q02
+function zisk(platby) {
+    let celkem = 0;
+    for (const castka of platby) {
+        celkem += castka - 1;
+    }
+    return celkem;
+}
+### r5_q02
+function zisk(platby) {
+    return platby.reduce((soucet, p) => soucet + p, 0) - platby.length;
+}
+### r5_q03
+function nejdelsi(slova) {
+    let nejlepsi = "";
+    for (let i = 0; i < slova.length; i++) {
+        if (slova[i].length > nejlepsi.length) {
+            nejlepsi = slova[i];
+        }
+    }
+    return nejlepsi;
+}
+### r5_q03
+function nejdelsi(slova) {
+    if (slova.length === 0) return "";
+    const serazena = [...slova].sort((a, b) => b.length - a.length);
+    return serazena[0];
+}
+### r5_q04
+function silaRun(runy) {
+    let sila = 0;
+    for (let i = 0; i < runy.length; i++) {
+        sila += runy[i];
+    }
+    return sila;
+}
+### r5_q04
+function silaRun(runy) {
+    let sila = 0;
+    for (const runa of runy) {
+        sila = sila + runa;
+    }
+    return sila;
+}
+### r5_q05
+function naPolici(byliny, pismeno) {
+    const police = [];
+    for (const bylina of byliny) {
+        if (bylina.startsWith(pismeno)) {
+            police.push(bylina);
+        }
+    }
+    return police;
+}
+### r5_q05
+function naPolici(byliny, pismeno) {
+    return byliny.filter(b => b[0] === pismeno);
+}
+### r5_q07
+function zkratka(nazev) {
+    if (nazev === "") return "";
+    const slova = nazev.split(" ");
+    let vysledek = "";
+    for (const slovo of slova) {
+        vysledek += slovo.charAt(0).toUpperCase();
+    }
+    return vysledek;
+}
+### r5_q07
+function zkratka(nazev) {
+    return nazev.split(" ").map(s => s.slice(0, 1)).join("").toUpperCase();
+}
+### r5_q08
+function nalodit(zastup, mist) {
+    return zastup.slice(0, mist);
+}
+### r5_q08
+function nalodit(zastup, mist) {
+    const lod = [];
+    for (let i = 0; i < zastup.length && i < mist; i++) {
+        lod.push(zastup[i]);
+    }
+    return lod;
+}
+### r5_q10
+function nejsussiRadek(mapa) {
+    let nejlepsi = -1;
+    let nejvic = -1;
+    for (let r = 0; r < mapa.length; r++) {
+        let tecky = 0;
+        for (const znak of mapa[r]) {
+            if (znak === ".") tecky++;
+        }
+        if (tecky > nejvic) {
+            nejvic = tecky;
+            nejlepsi = r;
+        }
+    }
+    return nejlepsi;
+}
+### r5_q10
+function nejsussiRadek(mapa) {
+    if (mapa.length === 0) {
+        return -1;
+    }
+    const tecky = mapa.map(radek => radek.split(".").length - 1);
+    return tecky.indexOf(Math.max(...tecky));
+}
+### r5_q11
+function nalozit(kose, mez) {
+    let pocet = 0;
+    let vaha = 0;
+    for (const kos of kose) {
+        if (kos <= mez) {
+            pocet++;
+            vaha += kos;
+        }
+    }
+    return [pocet, vaha];
+}
+### r5_q11
+function nalozit(kose, mez) {
+    const lehke = kose.filter(kos => !(kos > mez));
+    const vaha = lehke.reduce((a, b) => a + b, 0);
+    return [lehke.length, vaha];
+}
+### field_05_1
+function posledni(pole) {
+    return pole[pole.length - 1];
+}
+### field_05_2
+function soucet(pole) {
+    return pole.reduce((s, x) => s + x, 0);
+}
+### field_05_3
+function bezPrvniho(pole) {
+    const [prvni, ...zbytek] = pole;
+    return zbytek;
+}
+### field_05_4
+function kladna(pole) {
+    return pole.filter((x) => x > 0);
+}
+### field_05_5
+function uvnitr(text) {
+    let vysledek = "";
+    for (let i = 1; i < text.length - 1; i++) {
+        vysledek += text[i];
+    }
+    return vysledek;
+}
+### field_05_6
+function obsahuje(pole, co) {
+    return pole.includes(co);
+}
+### field_05_7
+function pocet(byliny, jmeno) {
+    return byliny.filter(b => b === jmeno).length;
+}
+### r6_q02
+function prohod(police, i, j) {
+    const pom = police[i];
+    police[i] = police[j];
+    police[j] = pom;
+}
+### r6_q02
+function prohod(police, i, j) {
+    [police[i], police[j]] = [police[j], police[i]];
+}
+### r6_q03
+function rozsvit(lampa) {
+    return { ...lampa, sviti: true };
+}
+### r6_q03
+function rozsvit(lampa) {
+    const kopie = Object.assign({}, lampa);
+    kopie.sviti = true;
+    return kopie;
+}
+### r6_q04
+function ukuj(vzor) {
+    const mec = { ...vzor };
+    mec.ostri += 1;
+    return mec;
+}
+
+function dvaMece(vzor) {
+    const prvni = ukuj(vzor);
+    const druhy = ukuj(vzor);
+    return [prvni.ostri, druhy.ostri, vzor.ostri];
+}
+### r6_q04
+function ukuj(vzor) {
+    const mec = { ostri: vzor.ostri + 1 };
+    return mec;
+}
+
+function dvaMece(vzor) {
+    const prvni = ukuj(vzor);
+    const druhy = ukuj(vzor);
+    return [prvni.ostri, druhy.ostri, vzor.ostri];
+}
+### r6_q05
+function hloubka(rimsa) {
+    return rimsa?.hloubka ?? -1;
+}
+### r6_q05
+function hloubka(rimsa) {
+    if (rimsa === null || rimsa.hloubka === undefined) {
+        return -1;
+    }
+    return rimsa.hloubka;
+}
+### r6_q07
+function cena(vec) {
+    return vec.cena ?? 100;
+}
+### r6_q07
+function cena(vec) {
+    if (vec.cena === undefined || vec.cena === null) return 100;
+    return vec.cena;
+}
+### r6_q08
+function jmenoBrodu(kraj) {
+    return kraj?.reka?.brod?.jmeno ?? "neznámý";
+}
+### r6_q08
+function jmenoBrodu(kraj) {
+    if (kraj && kraj.reka && kraj.reka.brod && kraj.reka.brod.jmeno) {
+        return kraj.reka.brod.jmeno;
+    }
+    return "neznámý";
+}
+### r6_q09
+function pridej(fronta, zakazka) {
+    if (zakazka.spech === true) {
+        return [zakazka.co, ...fronta];
+    }
+    return [...fronta, zakazka.co];
+}
+### r6_q09
+function pridej(fronta, zakazka) {
+    const nova = fronta.slice();
+    if (zakazka.spech) {
+        nova.unshift(zakazka.co);
+    } else {
+        nova.push(zakazka.co);
+    }
+    return nova;
+}
+### r6_q11
+function kopiruj(dilna) {
+    return { ...dilna, nastroje: [...dilna.nastroje] };
+}
+
+function zkouska(dilna) {
+    const kopie = kopiruj(dilna);
+    kopie.nastroje.push("kleště");
+    return [dilna.nastroje.length, kopie.nastroje.length];
+}
+### r6_q11
+function kopiruj(dilna) {
+    const nastroje = dilna.nastroje.slice();
+    return { jmeno: dilna.jmeno, nastroje: nastroje };
+}
+
+function zkouska(dilna) {
+    const kopie = kopiruj(dilna);
+    kopie.nastroje.push("kleště");
+    return [dilna.nastroje.length, kopie.nastroje.length];
+}
+### field_06_1
+function jmeno(hrac) {
+    return hrac?.jmeno ?? "host";
+}
+### field_06_2
+function pridejBod(hrac) {
+    const novy = { ...hrac };
+    novy.body++;
+    return novy;
+}
+### field_06_3
+function mnozstvi(polozka) {
+    if (polozka.pocet === undefined) {
+        return 1;
+    }
+    return polozka.pocet;
+}
+### field_06_4
+function pridat(seznam, prvek) {
+    return seznam.concat(prvek);
+}
+### field_06_5
+function dopln(sklad, kolik) {
+    sklad.zasoba = sklad.zasoba + kolik;
+}
+### field_06_6
+function jePrazdna(x) {
+    return x == null;
+}
+### field_06_7
+function pridej(rekvizity) {
+    const novy = Array.from(rekvizity);
+    novy.push("lano");
+    return novy;
+}
+### field_06_8
+function majitel(zaznam) {
+    if (zaznam !== null && zaznam.jmeno !== undefined) {
+        return zaznam.jmeno;
+    }
+    return "neznámý";
+}
+### r7_q02
+class Spiz {
+    constructor(zasoby) {
+        this.zasoby = zasoby;
+    }
+
+    vydej(porce) {
+        const vydano = Math.min(porce, this.zasoby);
+        this.zasoby -= vydano;
+        return vydano;
+    }
+}
+
+function den(zasoby, porce) {
+    const spiz = new Spiz(zasoby);
+    const vydano = spiz.vydej(porce);
+    return [vydano, spiz.zasoby];
+}
+### r7_q02
+class Spiz {
+    constructor(zasoby) {
+        this.zasoby = zasoby;
+    }
+
+    vydej(porce) {
+        let kolik = 0;
+        while (kolik < porce && this.zasoby > 0) {
+            this.zasoby--;
+            kolik++;
+        }
+        return kolik;
+    }
+}
+
+function den(zasoby, porce) {
+    const spiz = new Spiz(zasoby);
+    const vydano = spiz.vydej(porce);
+    return [vydano, spiz.zasoby];
+}
+### r7_q03
+class Svitek {
+    constructor(strany) {
+        this.strany = strany;
+    }
+
+    listu() {
+        return this.strany / 2;
+    }
+}
+
+function listy(strany) {
+    return new Svitek(strany).listu();
+}
+### r7_q03
+class Svitek {
+    constructor(pocetStran) {
+        this.strany = pocetStran;
+    }
+
+    listu() {
+        const vysledek = this.strany / 2;
+        return vysledek;
+    }
+}
+
+function listy(strany) {
+    const svitek = new Svitek(strany);
+    return svitek.listu();
+}
+### r7_q04
+class Stit {
+    constructor(odolnost) {
+        this.odolnost = odolnost;
+    }
+
+    zasah(rana) {
+        this.odolnost -= rana;
+        return this.odolnost > 0;
+    }
+}
+
+function vydrzi(odolnost, rany) {
+    const stit = new Stit(odolnost);
+    for (const rana of rany) {
+        if (!stit.zasah(rana)) {
+            return false;
+        }
+    }
+    return true;
+}
+### r7_q06
+class Zbrojnice {
+    constructor(mecu) {
+        this.mecu = mecu;
+        this.kapacita = mecu;
+    }
+
+    pujcit() {
+        if (this.mecu > 0) {
+            this.mecu--;
+        }
+    }
+
+    vratit() {
+        if (this.mecu < this.kapacita) {
+            this.mecu++;
+        }
+    }
+}
+
+function sklad(mecu, povely) {
+    const zbrojnice = new Zbrojnice(mecu);
+    for (const povel of povely) {
+        if (povel === "pujcit") {
+            zbrojnice.pujcit();
+        } else {
+            zbrojnice.vratit();
+        }
+    }
+    return zbrojnice.mecu;
+}
+### r7_q06
+class Zbrojnice {
+    constructor(mecu) {
+        this.mecu = mecu;
+        this.kapacita = mecu;
+    }
+
+    pujcit() {
+        this.mecu = Math.max(0, this.mecu - 1);
+    }
+
+    vratit() {
+        this.mecu = Math.min(this.kapacita, this.mecu + 1);
+    }
+}
+
+function sklad(mecu, povely) {
+    const zbrojnice = new Zbrojnice(mecu);
+    for (const povel of povely) {
+        if (povel === "pujcit") {
+            zbrojnice.pujcit();
+        } else {
+            zbrojnice.vratit();
+        }
+    }
+    return zbrojnice.mecu;
+}
+### r7_q08
+class Bojovnik {
+    constructor(jmeno) {
+        this.jmeno = jmeno;
+    }
+}
+
+class Jezdec extends Bojovnik {
+    constructor(jmeno, kun) {
+        super(jmeno);
+        this.kun = kun;
+    }
+
+    ohlaseni() {
+        return `${this.jmeno} na koni ${this.kun}`;
+    }
+}
+
+function ohlas(jmeno, kun) {
+    return new Jezdec(jmeno, kun).ohlaseni();
+}
+### r7_q08
+class Bojovnik {
+    constructor(jmeno) {
+        this.jmeno = jmeno;
+    }
+}
+
+class Jezdec extends Bojovnik {
+    constructor(j, k) {
+        super(j); // nejdřív předek
+        this.kun = k;
+    }
+
+    ohlaseni() {
+        return this.jmeno + " na koni " + this.kun;
+    }
+}
+
+function ohlas(jmeno, kun) {
+    const jezdec = new Jezdec(jmeno, kun);
+    return jezdec.ohlaseni();
+}
+### r7_q09
+class Kouzlo {
+    constructor(uroven) {
+        this.uroven = uroven;
+    }
+
+    popis() {
+        return `${this.jmeno()}: ${this.sila()}`;
+    }
+}
+
+class Led extends Kouzlo {
+    jmeno() {
+        return "Led";
+    }
+
+    sila() {
+        return this.uroven * 3 + 1;
+    }
+}
+
+function zkus(uroven) {
+    return new Led(uroven).popis();
+}
+### r7_q09
+class Kouzlo {
+    constructor(uroven) {
+        this.uroven = uroven;
+    }
+
+    popis() {
+        return `${this.jmeno()}: ${this.sila()}`;
+    }
+}
+
+class Led extends Kouzlo {
+    constructor(uroven) {
+        super(uroven);
+        this.nazev = "Led";
+    }
+
+    jmeno() {
+        return this.nazev;
+    }
+
+    sila() {
+        const trojnasobek = 3 * this.uroven;
+        return trojnasobek + 1;
+    }
+}
+
+function zkus(uroven) {
+    return new Led(uroven).popis();
+}
+### r7_q11
+class Prapor {
+    constructor(barva) {
+        this.barva = barva;
+    }
+
+    popis() {
+        return `${this.barva} prapor`;
+    }
+}
+
+class ZlatyPrapor extends Prapor {
+    popis() {
+        return `${super.popis()} se zlatým lemem`;
+    }
+}
+
+function vyves(barva, zlaty) {
+    if (zlaty) {
+        return new ZlatyPrapor(barva).popis();
+    }
+    return new Prapor(barva).popis();
+}
+### r7_q11
+class Prapor {
+    constructor(barva) {
+        this.barva = barva;
+    }
+
+    popis() {
+        return `${this.barva} prapor`;
+    }
+}
+
+class ZlatyPrapor extends Prapor {
+    constructor(barva) {
+        super(barva);
+    }
+
+    popis() {
+        const zaklad = super.popis();
+        return zaklad + " se zlatým lemem";
+    }
+}
+
+function vyves(barva, zlaty) {
+    const prapor = zlaty === true ? new ZlatyPrapor(barva) : new Prapor(barva);
+    return prapor.popis();
+}
+### field_07_1
+class Kruh {
+    constructor(polomer) {
+        this.r = polomer;
+    }
+    plocha() {
+        return 3 * this.r ** 2;
+    }
+}
+function plochaKruhu(r) {
+    return new Kruh(r).plocha();
+}
+### field_07_2
+class Pocitadlo {
+    n = 0;
+    klepni() {
+        this.n++;
+        return this.n;
+    }
+}
+function klepni(kolikrat) {
+    const p = new Pocitadlo();
+    let posledni = 0;
+    for (let i = 0; i < kolikrat; i++) {
+        posledni = p.klepni();
+    }
+    return posledni;
+}
+### field_07_3
+class Obdelnik {
+    constructor(a, b) {
+        this.a = a;
+        this.b = b;
+    }
+    obvod() {
+        return 2 * (this.a + this.b);
+    }
+}
+function obvod(a, b) {
+    const obdelnik = new Obdelnik(a, b);
+    return obdelnik.obvod();
+}
+### field_07_4
+class Pes {
+    constructor(jmeno) {
+        this.jmeno = jmeno;
+    }
+    ozvi() {
+        return "Haf, jsem " + this.jmeno + ".";
+    }
+}
+function jmenuj(j) {
+    return new Pes(j).ozvi();
+}
+### field_07_5
+class Zvire {
+    zvuk() {
+        return "...";
+    }
+}
+class Kocka extends Zvire {
+    zvuk() {
+        return "mňau";
+    }
+}
+function zvuk(kocka) {
+    return kocka ? new Kocka().zvuk() : new Zvire().zvuk();
+}
+### field_07_6
+class Ucet {
+    saldo = 0;
+    vloz(k) {
+        this.saldo += k;
+    }
+}
+function zustatek(a, b) {
+    const u = new Ucet();
+    u.vloz(a);
+    u.vloz(b);
+    return u.saldo;
+}
+### field_07_7
+class Kun {
+    constructor(vek) {
+        this.vek = vek;
+    }
+    davka() {
+        if (this.vek < 3) {
+            return 2;
+        }
+        return 5;
+    }
+}
+function davka(vek) {
+    return new Kun(vek).davka();
+}
+### r8_q02
+function popisky(runy) {
+    return runy.map((runa, i) => `${i + 1}. ${runa.toUpperCase()}`);
+}
+### r8_q02
+function popisky(runy) {
+    let poradi = 0;
+    return runy.map(function (runa) {
+        poradi += 1;
+        return poradi + ". " + runa.toUpperCase();
+    });
+}
+### r8_q03
+function serazene(roky) {
+    return [...roky].sort((a, b) => a - b);
+}
+### r8_q03
+function porovnej(a, b) {
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+}
+
+function serazene(roky) {
+    return roky.slice().sort(porovnej);
+}
+### r8_q05
+function naOpravu(golemove, mez) {
+    return golemove.filter((g) => g.vydrz < mez).map((g) => g.jmeno);
+}
+### r8_q05
+function naOpravu(golemove, mez) {
+    const slabi = golemove.filter(function (golem) {
+        return golem.vydrz < mez;
+    });
+    const jmena = slabi.map(({ jmeno }) => jmeno);
+    return jmena;
+}
+### r8_q06
+function podleJasu(vize) {
+    return [...vize].sort((a, b) => b.jas - a.jas).map((v) => v.jmeno);
+}
+### r8_q06
+function podleJasu(vize) {
+    return [...vize].sort((a, b) => -a.jas - -b.jas).map((v) => v.jmeno);
+}
+### r8_q08
+function celkemKg(zasoby, material) {
+    return zasoby
+        .filter((z) => z.material === material)
+        .reduce((soucet, z) => soucet + z.kg, 0);
+}
+### r8_q08
+function celkemKg(zasoby, material) {
+    let soucet = 0;
+    zasoby.forEach((zaznam) => {
+        if (zaznam.material === material) {
+            soucet += zaznam.kg;
+        }
+    });
+    return soucet;
+}
+### r8_q09
+function vetsiNez(mez) {
+    return (cislo) => cislo > mez;
+}
+
+function vyber(sily, mez) {
+    return sily.filter(vetsiNez(mez));
+}
+### r8_q09
+function vetsiNez(mez) {
+    function jeVetsi(cislo) {
+        if (cislo > mez) {
+            return true;
+        }
+        return false;
+    }
+    return jeVetsi;
+}
+
+function vyber(sily, mez) {
+    return sily.filter(vetsiNez(mez));
+}
+### r8_q10
+function celkovyJas(vize) {
+    return vize.map((v) => v.jas).reduce((soucet, jas) => soucet + jas, 0);
+}
+### r8_q10
+function celkovyJas(vize) {
+    if (vize.length === 0) {
+        return 0;
+    }
+    return vize.map((v) => v.jas).reduce((soucet, jas) => soucet + jas);
+}
+### r8_q11
+function silaKruhu(runy) {
+    return runy
+        .filter((r) => r % 2 === 0)
+        .map((r) => r * r)
+        .reduce((a, b) => a + b, 0);
+}
+### r8_q11
+function silaKruhu(runy) {
+    const jeSuda = (runa) => runa % 2 == 0;
+    const naDruhou = (runa) => Math.pow(runa, 2);
+    const secti = (sila, x) => sila + x;
+    return runy.filter(jeSuda).map(naDruhou).reduce(secti, 0);
+}
+### field_08_1
+function zdvojit(pole) {
+    return pole.map((x) => x * 2);
+}
+### field_08_2
+function zaporna(pole) {
+    const vysledek = [];
+    for (const x of pole) {
+        if (x < 0) vysledek.push(x);
+    }
+    return vysledek;
+}
+### field_08_3
+function sestupne(pole) {
+    return [...pole].sort((a, b) => a - b).reverse();
+}
+### field_08_4
+function soucin(pole) {
+    let vysledek = 1;
+    for (let i = 0; i < pole.length; i++) {
+        vysledek *= pole[i];
+    }
+    return vysledek;
+}
+### field_08_5
+function prvniVelke(pole) {
+    const nalezene = pole.find((x) => x > 10);
+    return nalezene === undefined ? -1 : nalezene;
+}
+### field_08_6
+function posun(o) {
+    return function (x) {
+        return x + o;
+    };
+}
+function posunute(pole, o) {
+    return pole.map(posun(o));
+}
+### field_08_7
+function celkem(useky) {
+    let soucet = 0;
+    for (const u of useky) soucet += u;
+    return soucet;
+}
+### r9_q02
+function rokZapisu(text) {
+    try {
+        const zapis = JSON.parse(text);
+        return zapis?.rok ?? -1;
+    } catch (chyba) {
+        return -1;
+    }
+}
+### r9_q02
+function rokZapisu(text) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        return -1;
+    }
+    if (data === null || data.rok === undefined) {
+        return -1;
+    }
+    return data.rok;
+}
+### r9_q03
+function obsad(misto, straze) {
+    if (straze <= 0) {
+        throw new Error("prázdné stanoviště");
+    } else if (straze > 4) {
+        throw new Error("přecpané stanoviště");
+    }
+    return misto + ": " + straze;
+}
+
+function zkus(misto, straze) {
+    try {
+        return obsad(misto, straze);
+    } catch (chyba) {
+        return `chyba: ${chyba.message}`;
+    }
+}
+### r9_q03
+function selhani(text) {
+    throw Error(text);
+}
+
+function obsad(misto, straze) {
+    if (straze === 0) selhani("prázdné stanoviště");
+    if (straze >= 5) selhani("přecpané stanoviště");
+    return `${misto}: ${straze}`;
+}
+
+function zkus(misto, straze) {
+    try {
+        return obsad(misto, straze);
+    } catch (chyba) {
+        return `chyba: ${chyba.message}`;
+    }
+}
+### r9_q04
+function propust(jmeno) {
+    if (jmeno === "") {
+        throw new Error("bezejmenný poutník");
+    }
+    return `vstup ${jmeno}`;
+}
+
+function brana(jmeno) {
+    try {
+        return propust(jmeno);
+    } catch (chyba) {
+        return `stop: ${chyba.message}`;
+    }
+}
+### r9_q04
+function propust(jmeno) {
+    if (jmeno === "") {
+        const chyba = new Error("bezejmenný poutník");
+        throw chyba;
+    }
+    return `vstup ${jmeno}`;
+}
+
+function brana(jmeno) {
+    try {
+        return propust(jmeno);
+    } catch (chyba) {
+        return `stop: ${chyba.message}`;
+    }
+}
+### r9_q05
+function preved(zapis) {
+    const cislo = Number(zapis);
+    if (Number.isNaN(cislo)) {
+        throw new Error("to není číslo");
+    }
+    return cislo;
+}
+
+function soucetZapisu(zapisy) {
+    let soucet = 0;
+    for (const zapis of zapisy) {
+        try {
+            soucet += preved(zapis);
+        } catch (chyba) {
+            continue;
+        }
+    }
+    return soucet;
+}
+### r9_q05
+function preved(zapis) {
+    const cislo = Number(zapis);
+    if (Number.isNaN(cislo)) {
+        throw new Error("to není číslo");
+    }
+    return cislo;
+}
+
+function bezpecne(zapis) {
+    try {
+        return preved(zapis);
+    } catch {
+        return 0;
+    }
+}
+
+function soucetZapisu(zapisy) {
+    return zapisy.reduce((soucet, zapis) => soucet + bezpecne(zapis), 0);
+}
+### r9_q07
+class ChybaRuny extends Error {
+    constructor(runa) {
+        super(`vadná runa ${runa}`);
+        this.name = "ChybaRuny";
+        this.runa = runa;
+    }
+}
+
+function zkontroluj(runa) {
+    try {
+        if (runa === "x") {
+            throw new ChybaRuny(runa);
+        }
+        return "v pořádku";
+    } catch (chyba) {
+        return `${chyba.name}: ${chyba.message}`;
+    }
+}
+### r9_q08
+function obrad(kroky) {
+    const denik = ["otevřeno"];
+    try {
+        for (const krok of kroky) {
+            if (krok === "past") {
+                throw new Error("past");
+            }
+            denik.push(krok);
+        }
+    } catch (chyba) {
+        denik.push("poplach");
+    } finally {
+        denik.push("zavřeno");
+    }
+    return denik;
+}
+### r9_q08
+function obrad(kroky) {
+    let denik = ["otevřeno"];
+    try {
+        kroky.forEach((krok) => {
+            if (krok === "past") throw new Error("past");
+            denik.push(krok);
+        });
+    } catch {
+        denik = [...denik, "poplach"];
+    } finally {
+        denik.push("zavřeno");
+    }
+    return denik;
+}
+### r9_q09
+class ChybaStranky extends Error {}
+
+function precti(stranka) {
+    if (stranka.rozmazana) {
+        throw new ChybaStranky("nečitelné");
+    }
+    return stranka.text.toUpperCase();
+}
+
+function opatrne(stranka) {
+    try {
+        return precti(stranka);
+    } catch (chyba) {
+        if (chyba instanceof ChybaStranky) {
+            return "-";
+        }
+        throw chyba;
+    }
+}
+
+function zapis(stranka) {
+    try {
+        return opatrne(stranka);
+    } catch (chyba) {
+        return `jiná chyba: ${chyba.name}`;
+    }
+}
+### r9_q09
+class ChybaStranky extends Error {}
+
+function precti(stranka) {
+    if (stranka.rozmazana) {
+        throw new ChybaStranky("nečitelné");
+    }
+    return stranka.text.toUpperCase();
+}
+
+function opatrne(stranka) {
+    try {
+        return precti(stranka);
+    } catch (e) {
+        if (!(e instanceof ChybaStranky)) throw e;
+        return "-";
+    }
+}
+
+function zapis(stranka) {
+    try {
+        return opatrne(stranka);
+    } catch (chyba) {
+        return `jiná chyba: ${chyba.name}`;
+    }
+}
+### r9_q10
+function prumer(mereni) {
+    if (mereni.length === 0) {
+        throw new Error("žádná měření");
+    }
+    let soucet = 0;
+    for (const m of mereni) {
+        if (m < 0) {
+            throw new Error("záporný čas");
+        }
+        soucet += m;
+    }
+    return soucet / mereni.length;
+}
+
+function zkus(mereni) {
+    try {
+        return prumer(mereni);
+    } catch (chyba) {
+        return chyba.message;
+    }
+}
+### r9_q10
+function prumer(mereni) {
+    if (!mereni.length) throw new Error("žádná měření");
+    if (mereni.some((m) => m < 0)) throw new Error("záporný čas");
+    return mereni.reduce((a, b) => a + b) / mereni.length;
+}
+
+function zkus(mereni) {
+    try {
+        return prumer(mereni);
+    } catch (chyba) {
+        return chyba.message;
+    }
+}
+### field_09_1
+function deli(a, b) {
+    if (b === 0) {
+        return 0;
+    }
+    return a / b;
+}
+### field_09_2
+function hlaseni(text) {
+    try {
+        throw new Error(text);
+    } catch ({ message }) {
+        return message;
+    }
+}
+### field_09_3
+function kontrola(x) {
+    try {
+        if (x < 0) {
+            throw new Error("záporné");
+        }
+        return x;
+    } catch (chyba) {
+        return -1;
+    }
+}
+### field_09_4
+function pokus(selze) {
+    let pocet = 0;
+    try {
+        if (selze) {
+            throw new Error("x");
+        }
+    } catch (chyba) {
+    } finally {
+        pocet += 1;
+    }
+    return pocet;
+}
+### field_09_5
+function cislo(text) {
+    const n = parseInt(text, 10);
+    return isNaN(n) ? 0 : n;
+}
+### field_09_6
+function najdi(sklad, klic) {
+    try {
+        if (!(klic in sklad)) {
+            throw new Error("chybí klíč");
+        }
+        return sklad[klic];
+    } catch (chyba) {
+        return "chybí";
+    }
+}
+### field_09_7
+function davka(text) {
+    const kapky = Number(text);
+    if (Number.isNaN(kapky)) { throw new Error("není číslo"); }
+    return kapky;
+}
+function bezpecnaDavka(text) {
+    let vysledek = 0;
+    try {
+        vysledek = davka(text);
+    } catch (e) {
+        vysledek = 0;
+    }
+    return vysledek;
+}
+### r10_q01
+const jmeno = readline();
+const obec = readline();
+console.log("Komu: " + jmeno);
+console.log("Kam: " + obec);
+console.log("Znaků: " + (jmeno.length + obec.length));
+### r10_q01
+const jmeno = readline();
+const obec = readline();
+const dohromady = jmeno + obec;
+console.log(`Komu: ${jmeno}\nKam: ${obec}\nZnaků: ${dohromady.length}`);
+### r10_q02
+const casti = readline().split(" ");
+const zlate = Number(casti[0]);
+const stribrne = Number(casti[1]);
+const celkem = zlate * 12 + stribrne;
+console.log("Stříbrných: " + celkem);
+console.log(`Po směně: ${Math.floor(celkem / 12)} zl ${celkem % 12} st`);
+### r10_q02
+const [zlate, stribrne] = readline().split(" ").map(Number);
+let zbytek = zlate * 12 + stribrne;
+console.log("Stříbrných:", zbytek);
+let zl = 0;
+while (zbytek >= 12) {
+    zbytek -= 12;
+    zl++;
+}
+console.log("Po směně: " + zl + " zl " + zbytek + " st");
+### r10_q03
+const prvni = Number(readline());
+const druhy = Number(readline());
+console.log(`Článků: ${prvni + druhy + 1}`);
+### r10_q03
+const prvni = readline();
+const druhy = readline();
+console.log(`Článků: ${parseInt(prvni) + parseInt(druhy) + 1}`);
+### r10_q04
+let radek = readline();
+let pocet = 0;
+let nejdelsi = "";
+while (radek !== null) {
+    if (radek !== "") {
+        pocet++;
+        if (radek.length > nejdelsi.length) {
+            nejdelsi = radek;
+        }
+    }
+    radek = readline();
+}
+if (pocet === 0) {
+    console.log("Nikdo nepřišel");
+} else {
+    console.log("Přišlo: " + pocet);
+    console.log("Nejdelší jméno: " + nejdelsi);
+}
+### r10_q04
+const jmena = [];
+let radek;
+while ((radek = readline()) !== null) {
+    if (radek.length > 0) jmena.push(radek);
+}
+if (jmena.length > 0) {
+    let nej = jmena[0];
+    for (let i = 1; i < jmena.length; i++) {
+        if (jmena[i].length > nej.length) nej = jmena[i];
+    }
+    console.log(`Přišlo: ${jmena.length}`);
+    console.log(`Nejdelší jméno: ${nej}`);
+} else {
+    console.log("Nikdo nepřišel");
+}
+### r10_q06
+const casti = readline().split(",");
+let poradi = 0;
+for (const cast of casti) {
+    const nazev = cast.trim();
+    if (nazev !== "") {
+        poradi++;
+        console.log(poradi + ". " + nazev);
+    }
+}
+console.log("Celkem: " + poradi);
+### r10_q06
+const polozky = readline()
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+polozky.forEach((p, i) => console.log(`${i + 1}. ${p}`));
+console.log(`Celkem: ${polozky.length}`);
+### r10_q07
+const pocet = Number(readline());
+let celkem = 0;
+let nejdelsi = -1;
+let misto = "žádný";
+for (let i = 0; i < pocet; i++) {
+    const casti = readline().split(" ");
+    const delka = Number(casti[1]);
+    celkem += delka;
+    if (delka > nejdelsi) {
+        nejdelsi = delka;
+        misto = casti[0];
+    }
+}
+console.log("Celkem: " + celkem);
+console.log("Nejdelší úsek: " + misto);
+### r10_q07
+const pocet = +readline();
+const useky = [];
+while (useky.length < pocet) {
+    const [misto, vzdalenost] = readline().split(" ");
+    useky.push({ misto, vzdalenost: +vzdalenost });
+}
+let soucet = 0;
+let nej = null;
+for (const usek of useky) {
+    soucet += usek.vzdalenost;
+    if (nej === null || usek.vzdalenost > nej.vzdalenost) nej = usek;
+}
+console.log(`Celkem: ${soucet}`);
+console.log(`Nejdelší úsek: ${nej ? nej.misto : "žádný"}`);
+### r10_q08
+let radek = readline();
+let odmitnuto = 0;
+while (radek !== null && radek !== "konec") {
+    const casti = radek.split(" ");
+    const kusy = Number(casti[1]);
+    if (casti.length === 2 && Number.isInteger(kusy) && kusy > 0) {
+        console.log(`${casti[0]}: ${kusy}`);
+    } else {
+        odmitnuto++;
+    }
+    radek = readline();
+}
+console.log(`Odmítnuto: ${odmitnuto}`);
+### r10_q08
+function jePlatna(casti) {
+    if (casti.length !== 2) return false;
+    const kusy = Number(casti[1]);
+    return Number.isInteger(kusy) && kusy > 0;
+}
+
+let odmitnuto = 0;
+for (;;) {
+    const radek = readline();
+    if (radek === null || radek === "konec") break;
+    const casti = radek.split(" ");
+    if (!jePlatna(casti)) {
+        odmitnuto += 1;
+        continue;
+    }
+    console.log(casti[0] + ": " + casti[1]);
+}
+console.log("Odmítnuto: " + odmitnuto);
+### r10_boss
+const prvni = readline();
+const vahy = [];
+if (prvni !== "") {
+    for (const v of prvni.split(" ")) {
+        vahy.push(Number(v));
+    }
+}
+let radek = readline();
+while (radek !== null) {
+    const [prikaz, text] = radek.split(" ");
+    if (prikaz === "pridej" || prikaz === "nad") {
+        const cislo = Number(text);
+        if (text === undefined || text === "" || !Number.isFinite(cislo)) {
+            console.log("chybné číslo");
+        } else if (prikaz === "pridej") {
+            vahy.push(cislo);
+        } else {
+            console.log(vahy.filter((v) => v > cislo).length);
+        }
+    } else if (prikaz === "soucet") {
+        console.log(vahy.reduce((a, b) => a + b, 0));
+    } else if (prikaz === "nejtezsi") {
+        console.log(vahy.length === 0 ? "-" : Math.max(...vahy));
+    } else {
+        console.log("neznámý příkaz");
+    }
+    radek = readline();
+}
+### r10_boss
+function soucet(pole) {
+    let s = 0;
+    for (let i = 0; i < pole.length; i++) s += pole[i];
+    return s;
+}
+
+function nejvyssi(pole) {
+    if (pole.length === 0) return "-";
+    let max = pole[0];
+    for (const x of pole) {
+        if (x > max) max = x;
+    }
+    return max;
+}
+
+const prvni = readline().trim();
+const vahy = prvni ? prvni.split(" ").map(Number) : [];
+let radek;
+while ((radek = readline()) !== null) {
+    const casti = radek.trim().split(" ");
+    switch (casti[0]) {
+        case "pridej":
+        case "nad": {
+            const n = parseFloat(casti[1]);
+            if (isNaN(n) || n === Infinity) {
+                console.log("chybné číslo");
+                break;
+            }
+            if (casti[0] === "pridej") {
+                vahy.push(n);
+            } else {
+                let pocet = 0;
+                for (const v of vahy) if (v > n) pocet++;
+                console.log(pocet);
+            }
+            break;
+        }
+        case "soucet":
+            console.log(soucet(vahy));
+            break;
+        case "nejtezsi":
+            console.log(nejvyssi(vahy));
+            break;
+        default:
+            console.log("neznámý příkaz");
+    }
+}
+### field_10_1
+function soucet(radek) {
+    const casti = radek.split(" ");
+    return Number(casti[0]) + Number(casti[1]);
+}
+### field_10_2
+function polozek(radek) {
+    return radek.split(',').length;
+}
+### field_10_3
+function minuty(cas) {
+    const casti = cas.split(":");
+    const hodiny = parseInt(casti[0]);
+    const min = parseInt(casti[1]);
+    return hodiny * 60 + min;
+}
+### field_10_4
+function hodnota(text) {
+    const cislo = Number(text);
+    if (Number.isNaN(cislo)) {
+        return -1;
+    }
+    return cislo;
+}
+### field_10_5
+function pozdrav(jmeno) {
+    return "Ahoj, " + jmeno.trim() + "!";
+}
+### field_10_6
+function pocet(radek) {
+    if (radek === "") return 0;
+    return radek.split(",").length;
+}
+### field_10_7
+function soucet(radek) {
+    let celkem = 0;
+    if (radek.length > 0) {
+        for (const x of radek.split(" ")) {
+            celkem += Number(x);
+        }
+    }
+    return celkem;
+}
+### r11_q01
+function vymera(parcela) {
+    const [sirka, delka] = parcela;
+    return sirka * delka;
+}
+### r11_q01
+function vymera(parcela) {
+    const [ sirka , delka ] = parcela;
+    return delka * sirka;
+}
+### r11_q02
+function pozvanka({ jmeno, ulice = "Náměstí", cislo }) {
+    return `${jmeno}, ${ulice} ${cislo}`;
+}
+### r11_q02
+function pozvanka(host) {
+    const { jmeno, cislo } = host;
+    const ulice = host.ulice ?? "Náměstí";
+    return jmeno + ", " + ulice + " " + cislo;
+}
+### r11_q03
+function zprava(smena) {
+    const { kdo, od, konec } = smena;
+    return `${kdo} hlídá od ${od} do ${konec}`;
+}
+### r11_q03
+function zprava(smena) {
+    const { kdo: jmeno, od, konec } = smena;
+    return `${jmeno} hlídá od ${od} do ${konec}`;
+}
+### r11_q04
+function dedictvi(castka, ...jmena) {
+    if (jmena.length === 0) {
+        return { kazdemu: 0, proMesto: castka };
+    }
+    const kazdemu = Math.floor(castka / jmena.length);
+    return { kazdemu: kazdemu, proMesto: castka - kazdemu * jmena.length };
+}
+### r11_q04
+function dedictvi(castka, ...jmena) {
+    const pocet = jmena.length;
+    const kazdemu = pocet > 0 ? Math.trunc(castka / pocet) : 0;
+    const proMesto = pocet > 0 ? castka % pocet : castka;
+    return { kazdemu, proMesto };
+}
+### r11_q05
+function plan(zaklad, zmeny) {
+    return { ...zaklad, ...zmeny };
+}
+### r11_q05
+function plan(zaklad, zmeny) {
+    const vysledek = { ...zaklad };
+    for (const klic in zmeny) {
+        vysledek[klic] = zmeny[klic];
+    }
+    return vysledek;
+}
+### r11_q07
+function listina(poradi) {
+    const [vitez = "nikdo", druhy = "nikdo", ...zbytek] = poradi;
+    return { vitez, druhy, dalsich: zbytek.length };
+}
+### r11_q07
+function listina(poradi) {
+    let dalsich = poradi.length - 2;
+    if (dalsich < 0) dalsich = 0;
+    return {
+        vitez: poradi[0] || "nikdo",
+        druhy: poradi[1] || "nikdo",
+        dalsich: dalsich,
+    };
+}
+### r11_boss
+function soucet(zaznamy) {
+    return zaznamy.reduce((s, { castka }) => s + castka, 0);
+}
+
+function nejvyssiJmeno(zaznamy) {
+    let nej = null;
+    for (const z of zaznamy) {
+        if (nej === null || z.castka > nej.castka) nej = z;
+    }
+    return nej === null ? null : nej.jmeno;
+}
+
+function poCtvrtich(zaznamy) {
+    const ctvrti = {};
+    for (const { ctvrt, castka } of zaznamy) {
+        ctvrti[ctvrt] = (ctvrti[ctvrt] || 0) + castka;
+    }
+    return ctvrti;
+}
+
+function nadPrumerem(zaznamy) {
+    const prumer = soucet(zaznamy) / zaznamy.length;
+    return zaznamy.filter((z) => z.castka > prumer).map((z) => z.jmeno);
+}
+
+function kniha(zaznamy) {
+    return {
+        celkem: soucet(zaznamy),
+        nejvic: nejvyssiJmeno(zaznamy),
+        ctvrti: poCtvrtich(zaznamy),
+        nadPrumer: nadPrumerem(zaznamy),
+    };
+}
+### r11_boss
+function kniha(zaznamy) {
+    let celkem = 0;
+    let max = -Infinity;
+    let nejvic = null;
+    const ctvrti = {};
+    for (const zaznam of zaznamy) {
+        celkem += zaznam.castka;
+        if (zaznam.castka > max) {
+            max = zaznam.castka;
+            nejvic = zaznam.jmeno;
+        }
+        if (!ctvrti[zaznam.ctvrt]) ctvrti[zaznam.ctvrt] = 0;
+        ctvrti[zaznam.ctvrt] += zaznam.castka;
+    }
+    const nadPrumer = [];
+    for (const zaznam of zaznamy) {
+        if (zaznam.castka * zaznamy.length > celkem) nadPrumer.push(zaznam.jmeno);
+    }
+    return { celkem: celkem, nejvic: nejvic, ctvrti: ctvrti, nadPrumer: nadPrumer };
+}
+### field_11_1
+function prohodit(par) {
+    const [a, b] = par;
+    return [b, a];
+}
+### field_11_2
+function secti(...cisla) {
+    let soucet = 0;
+    for (const n of cisla) soucet += n;
+    return soucet;
+}
+### field_11_3
+function bezPrvniho(pole) {
+    return pole.slice(1);
+}
+### field_11_4
+function kZaplaceni({ cena, sleva = 0 }) {
+    return cena - sleva;
+}
+### field_11_5
+function spoj(a, b) {
+    return a.concat(b);
+}
+### field_11_6
+function popis(zaznam) {
+    const { jmeno, ulice = "neznámá" } = zaznam;
+    return jmeno + ", " + ulice;
+}
+### r12_q01
+function vracejiciSe(jmena) {
+    const videne = new Set();
+    const vracene = new Set();
+    const vysledek = [];
+    for (const jmeno of jmena) {
+        if (videne.has(jmeno) && !vracene.has(jmeno)) {
+            vysledek.push(jmeno);
+            vracene.add(jmeno);
+        }
+        videne.add(jmeno);
+    }
+    return vysledek;
+}
+### r12_q01
+function vracejiciSe(jmena) {
+    const videne = new Set();
+    const podruhe = new Set();
+    jmena.forEach((j) => {
+        if (videne.has(j)) {
+            podruhe.add(j);
+        } else {
+            videne.add(j);
+        }
+    });
+    return [...podruhe];
+}
+### r12_q02
+function zasoby(pohyby) {
+    const sklad = new Map();
+    for (const [zbozi, zmena] of pohyby) {
+        sklad.set(zbozi, (sklad.get(zbozi) || 0) + zmena);
+    }
+    for (const [zbozi, pocet] of sklad) {
+        if (pocet === 0) {
+            sklad.delete(zbozi);
+        }
+    }
+    return sklad;
+}
+### r12_q02
+function zasoby(pohyby) {
+    const sklad = new Map();
+    for (let i = 0; i < pohyby.length; i++) {
+        const nazev = pohyby[i][0];
+        const zmena = pohyby[i][1];
+        if (!sklad.has(nazev)) {
+            sklad.set(nazev, 0);
+        }
+        const novy = sklad.get(nazev) + zmena;
+        if (novy === 0) sklad.delete(nazev);
+        else sklad.set(nazev, novy);
+    }
+    return sklad;
+}
+### r12_q03
+function naSklade(dodavky, zbozi) {
+    const sklad = new Map();
+    for (const [co, kusy] of dodavky) {
+        sklad.set(co, (sklad.get(co) ?? 0) + kusy);
+    }
+    return sklad.get(zbozi) ?? 0;
+}
+### r12_q03
+function naSklade(dodavky, zbozi) {
+    const sklad = new Map();
+    for (const [co, kusy] of dodavky) {
+        sklad.set(co, (sklad.get(co) ?? 0) + kusy);
+    }
+    if (sklad.has(zbozi)) {
+        return sklad.get(zbozi);
+    } else {
+        return 0;
+    }
+}
+### r12_q05
+function nejcennejsi(sklad) {
+    let nejNazev = "";
+    let nejHodnota = -1;
+    for (const [nazev, { kusy, cena }] of Object.entries(sklad)) {
+        const hodnota = kusy * cena;
+        if (hodnota > nejHodnota || (hodnota === nejHodnota && nazev < nejNazev)) {
+            nejHodnota = hodnota;
+            nejNazev = nazev;
+        }
+    }
+    return nejNazev;
+}
+### r12_q05
+function nejcennejsi(sklad) {
+    const nazvy = Object.keys(sklad);
+    if (nazvy.length === 0) return "";
+    const hodnota = (n) => sklad[n].kusy * sklad[n].cena;
+    nazvy.sort((a, b) => {
+        if (hodnota(a) !== hodnota(b)) {
+            return hodnota(b) - hodnota(a);
+        }
+        return a < b ? -1 : 1;
+    });
+    return nazvy[0];
+}
+### r12_boss
+function inventura(udalosti) {
+    const sklad = new Map();
+    const prijato = new Map();
+    const odmitnuto = [];
+    udalosti.forEach(([druh, zbozi, kusy], i) => {
+        const mam = sklad.get(zbozi) ?? 0;
+        if (druh === "prijem") {
+            sklad.set(zbozi, mam + kusy);
+            prijato.set(zbozi, (prijato.get(zbozi) ?? 0) + kusy);
+        } else if (kusy > mam) {
+            odmitnuto.push(i);
+        } else {
+            sklad.set(zbozi, mam - kusy);
+        }
+    });
+    const stav = {};
+    for (const [zbozi, pocet] of sklad) {
+        if (pocet > 0) stav[zbozi] = pocet;
+    }
+    let nejhybanejsi = null;
+    for (const [zbozi, pocet] of prijato) {
+        if (nejhybanejsi === null || pocet > prijato.get(nejhybanejsi) ||
+            (pocet === prijato.get(nejhybanejsi) && zbozi < nejhybanejsi)) {
+            nejhybanejsi = zbozi;
+        }
+    }
+    return { stav, odmitnuto, nejhybanejsi };
+}
+### r12_boss
+function inventura(udalosti) {
+    const stav = {};
+    const prijmy = {};
+    const odmitnuto = [];
+    for (let i = 0; i < udalosti.length; i++) {
+        const udalost = udalosti[i];
+        const druh = udalost[0];
+        const zbozi = udalost[1];
+        const kusy = udalost[2];
+        if (stav[zbozi] === undefined) {
+            stav[zbozi] = 0;
+        }
+        if (druh === "prijem") {
+            stav[zbozi] += kusy;
+            prijmy[zbozi] = (prijmy[zbozi] || 0) + kusy;
+        } else {
+            if (stav[zbozi] < kusy) {
+                odmitnuto.push(i);
+            } else {
+                stav[zbozi] -= kusy;
+            }
+        }
+    }
+    for (const klic in stav) {
+        if (stav[klic] <= 0) delete stav[klic];
+    }
+    let nej = null;
+    let max = -1;
+    for (const klic of Object.keys(prijmy).sort()) {
+        if (prijmy[klic] > max) {
+            max = prijmy[klic];
+            nej = klic;
+        }
+    }
+    return { stav: stav, odmitnuto: odmitnuto, nejhybanejsi: nej };
+}
+### field_12_1
+function ruznych(pole) {
+    return new Set(pole).size;
+}
+### field_12_2
+function zakazane(slova, slovo) {
+    const mnozina = new Set(slova);
+    return mnozina.has(slovo);
+}
+### field_12_3
+function kolik(dvojice, zbozi) {
+    const mapa = new Map(dvojice);
+    if (!mapa.has(zbozi)) return 0;
+    return mapa.get(zbozi);
+}
+### field_12_4
+function druhu(sklad) {
+    let pocet = 0;
+    for (const klic in sklad) {
+        pocet++;
+    }
+    return pocet;
+}
+### field_12_5
+function vyskytu(jmena, jmeno) {
+    const m = new Map();
+    for (const j of jmena) {
+        if (m.has(j)) m.set(j, m.get(j) + 1);
+        else m.set(j, 1);
+    }
+    return m.get(jmeno) ?? 0;
+}
+### field_12_6
+function police(dvojice, jmeno) {
+    const mapa = new Map(dvojice);
+    return mapa.get(jmeno) || 0;
+}
+### field_12_7
+function ruznych(jmena) {
+    const ruzna = [];
+    for (const j of jmena) {
+        if (!ruzna.includes(j)) ruzna.push(j);
+    }
+    return ruzna.length;
+}
+### r13_q01
+function zkusebni(recept, prisada) {
+    const novy = { ...recept, prisady: [...recept.prisady] };
+    novy.prisady.push(prisada);
+    return [recept, novy];
+}
+### r13_q01
+function zkusebni(recept, prisada) {
+    const novy = { nazev: recept.nazev, prisady: recept.prisady.concat(prisada) };
+    return [recept, novy];
+}
+### r13_q02
+function odlitek(forma, radek, sloupec, znak) {
+    const nova = forma.map((r) => r.slice());
+    nova[radek][sloupec] = znak;
+    return [forma, nova];
+}
+### r13_q02
+function odlitek(forma, radek, sloupec, znak) {
+    const nova = JSON.parse(JSON.stringify(forma)); // hluboká kopie
+    nova[radek][sloupec] = znak;
+    return [forma, nova];
+}
+### r13_q03
+function vyrobPec(kapacita) {
+    let obsah = 0;
+    return (davka) => {
+        if (obsah + davka <= kapacita) {
+            obsah += davka;
+        }
+        return obsah;
+    };
+}
+
+function zkouska(kapacita, davky) {
+    return davky.map(vyrobPec(kapacita));
+}
+### r13_q03
+function vyrobPec(kapacita) {
+    const pec = { kg: 0 };
+    return function pridej(davka) {
+        const volno = kapacita - pec.kg;
+        if (davka > volno) return pec.kg;
+        pec.kg = pec.kg + davka;
+        return pec.kg;
+    };
+}
+
+function zkouska(kapacita, davky) {
+    return davky.map(vyrobPec(kapacita));
+}
+### r13_q05
+function vyloha(kameny) {
+    const serazene = [...kameny].sort((a, b) => b.cena - a.cena);
+    const nejdrazsi = serazene.slice(0, 3).map((k) => k.nazev);
+    return [nejdrazsi, kameny.map((k) => k.nazev)];
+}
+### r13_q05
+function vyloha(kameny) {
+    const puvodni = [];
+    for (const kamen of kameny) puvodni.push(kamen.nazev);
+    const kopie = kameny.slice();
+    kopie.sort(function (a, b) {
+        return b.cena - a.cena;
+    });
+    const top = [];
+    for (let i = 0; i < kopie.length && i < 3; i++) {
+        top.push(kopie[i].nazev);
+    }
+    return [top, puvodni];
+}
+### r13_boss
+function dilna(pocatek, prikazy) {
+    let sklad = { ...pocatek };
+    const historie = [];
+    let chyb = 0;
+    for (const [co, id, sila] of prikazy) {
+        if (co === "kuj") {
+            historie.push({ ...sklad });
+            sklad[id] = sila;
+        } else if (co === "vyrad") {
+            if (id in sklad) {
+                historie.push({ ...sklad });
+                delete sklad[id];
+            } else {
+                chyb++;
+            }
+        } else if (co === "zpet") {
+            if (historie.length > 0) {
+                sklad = historie.pop();
+            } else {
+                chyb++;
+            }
+        } else {
+            chyb++;
+        }
+    }
+    return { konec: sklad, kroku: historie.length, chyb, puvodni: pocatek };
+}
+### r13_boss
+function proved(sklad, prikaz) {
+    const novy = Object.assign({}, sklad);
+    if (prikaz[0] === "kuj") {
+        novy[prikaz[1]] = prikaz[2];
+    } else if (prikaz[0] === "vyrad" && novy.hasOwnProperty(prikaz[1])) {
+        delete novy[prikaz[1]];
+    } else {
+        throw new Error("chybný příkaz");
+    }
+    return novy;
+}
+
+function dilna(pocatek, prikazy) {
+    const stavy = [pocatek];
+    let chyb = 0;
+    for (const prikaz of prikazy) {
+        try {
+            if (prikaz[0] === "zpet") {
+                if (stavy.length === 1) throw new Error("není co vracet");
+                stavy.pop();
+            } else {
+                stavy.push(proved(stavy[stavy.length - 1], prikaz));
+            }
+        } catch (e) {
+            chyb += 1;
+        }
+    }
+    return { konec: stavy[stavy.length - 1], kroku: stavy.length - 1, chyb: chyb, puvodni: pocatek };
+}
+### field_13_1
+function pridej(pole, x) {
+    const nove = [...pole, x];
+    return [pole, nove];
+}
+### field_13_2
+function zlevni(zbozi) {
+    const nove = { ...zbozi, cena: zbozi.cena - 5 };
+    return [zbozi.cena, nove.cena];
+}
+### field_13_3
+function prvnich(n) {
+    let i = 0;
+    const citac = () => ++i;
+    return Array.from({ length: n }, citac);
+}
+### field_13_4
+function serad(cisla) {
+    const serazene = cisla.slice().sort((a, b) => a - b);
+    return [cisla, serazene];
+}
+### field_13_5
+function vynuluj(mrizka) {
+    const kopie = mrizka.map((radek) => [...radek]);
+    kopie[0][0] = 0;
+    return [mrizka, kopie];
+}
+### field_13_6
+function oznac(predmet) {
+    const novy = Object.assign({}, predmet);
+    novy.znacka = "E";
+    return novy;
+}
+### r14_q01
+function castka(text) {
+    const orezany = text.trim();
+    if (orezany === "") return null;
+    const cislo = Number(orezany);
+    if (Number.isInteger(cislo) && cislo >= 0) {
+        return cislo;
+    }
+    return null;
+}
+### r14_q01
+function castka(text) {
+    const t = text.trim();
+    if (t.length === 0) {
+        return null;
+    }
+    for (const znak of t) {
+        if (!"0123456789".includes(znak)) {
+            return null;
+        }
+    }
+    return parseInt(t, 10);
+}
+### r14_q02
+class NeplatnaZaloba extends Error {}
+
+function podat(zaloba) {
+    if (!zaloba.zalobce) {
+        throw new NeplatnaZaloba("chybí žalobce");
+    }
+    if (zaloba.castka === undefined || zaloba.castka <= 0) {
+        throw new NeplatnaZaloba("částka musí být kladná");
+    }
+}
+
+function zkus(zaloba) {
+    try {
+        podat(zaloba);
+        return `přijato: ${zaloba.zalobce}`;
+    } catch (chyba) {
+        if (!(chyba instanceof NeplatnaZaloba)) {
+            throw chyba;
+        }
+        return `zamítnuto: ${chyba.message}`;
+    }
+}
+### r14_q02
+class NeplatnaZaloba extends Error {
+    constructor(zprava) {
+        super(zprava);
+        this.name = "NeplatnaZaloba";
+    }
+}
+
+function podat(zaloba) {
+    const { zalobce = "", castka = 0 } = zaloba;
+    if (zalobce === "") throw new NeplatnaZaloba("chybí žalobce");
+    if (!(castka > 0)) throw new NeplatnaZaloba("částka musí být kladná");
+}
+
+function zkus(zaloba) {
+    try {
+        podat(zaloba);
+        return `přijato: ${zaloba.zalobce}`;
+    } catch (chyba) {
+        if (!(chyba instanceof NeplatnaZaloba)) {
+            throw chyba;
+        }
+        return `zamítnuto: ${chyba.message}`;
+    }
+}
+### r14_q03
+function jednani(spisy) {
+    const zaznam = [];
+    for (const spis of spisy) {
+        try {
+            zaznam.push(`otevřen ${spis.cislo}`);
+            if (!spis.svedek) {
+                throw new Error("chybí svědek");
+            }
+            zaznam.push(`vyřízen ${spis.cislo}`);
+        } catch (chyba) {
+            zaznam.push(`odročen ${spis.cislo}`);
+        } finally {
+            zaznam.push(`zavřen ${spis.cislo}`);
+        }
+    }
+    return zaznam;
+}
+### r14_q03
+function jednani(spisy) {
+    const zaznam = [];
+    for (const spis of spisy) {
+        try {
+            zaznam.push(`otevřen ${spis.cislo}`);
+            if (!spis.svedek) {
+                throw new Error("chybí svědek");
+            }
+            zaznam.push(`vyřízen ${spis.cislo}`);
+        } catch (chyba) {
+            zaznam.push(`odročen ${spis.cislo}`);
+        }
+        zaznam.push(`zavřen ${spis.cislo}`);
+    }
+    return zaznam;
+}
+### r14_q04
+class ChybaZapisu extends Error {
+    constructor(radek) {
+        super(`vadný řádek ${radek}`);
+        this.radek = radek;
+    }
+}
+
+function cislo(text, radek) {
+    const n = Number(text);
+    if (text.trim() === "" || Number.isNaN(n)) {
+        throw new ChybaZapisu(radek);
+    }
+    return n;
+}
+
+function prehled(radky) {
+    let soucet = 0;
+    const spatne = [];
+    for (let i = 0; i < radky.length; i++) {
+        try {
+            soucet += cislo(radky[i], i + 1);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaZapisu)) throw chyba;
+            spatne.push(chyba.radek);
+        }
+    }
+    return { soucet, spatne };
+}
+### r14_q04
+class ChybaZapisu extends Error {
+    radek;
+    constructor(zprava, radek) {
+        super(zprava);
+        this.name = "ChybaZapisu";
+        this.radek = radek;
+    }
+}
+
+function cislo(text, radek) {
+    if (text.trim() === "") {
+        throw new ChybaZapisu("prázdný řádek", radek);
+    }
+    const n = +text;
+    if (isNaN(n)) {
+        throw new ChybaZapisu("to není číslo", radek);
+    }
+    return n;
+}
+
+function prehled(radky) {
+    let soucet = 0;
+    const spatne = [];
+    radky.forEach((radek, index) => {
+        try {
+            const hodnota = cislo(radek, index + 1);
+            soucet = soucet + hodnota;
+        } catch (e) {
+            spatne.push(e.radek);
+        }
+    });
+    return { soucet: soucet, spatne: spatne };
+}
+### r14_q05
+let radek = readline();
+let soucet = 0;
+let pocet = 0;
+while (radek !== null) {
+    pocet++;
+    const casti = radek.split(" ");
+    if (casti.length !== 2 || casti[0] === "") {
+        console.log(`Řádek ${pocet}: špatný tvar`);
+    } else {
+        const castka = Number(casti[1]);
+        if (Number.isInteger(castka) && castka > 0) {
+            soucet += castka;
+        } else {
+            console.log(`Řádek ${pocet}: špatná částka`);
+        }
+    }
+    radek = readline();
+}
+console.log(`Celkem: ${soucet}`);
+console.log(`Řádků: ${pocet}`);
+### r14_q05
+function zpracuj(radek) {
+    const [jmeno, text, navic] = radek.split(" ");
+    if (!jmeno || text === undefined || navic !== undefined) {
+        throw new Error("špatný tvar");
+    }
+    const castka = parseFloat(text);
+    if (!(castka > 0) || castka !== Math.floor(castka)) {
+        throw new Error("špatná částka");
+    }
+    return castka;
+}
+
+let celkem = 0;
+let radku = 0;
+let radek;
+while ((radek = readline()) !== null) {
+    radku++;
+    try {
+        celkem += zpracuj(radek);
+    } catch (chyba) {
+        console.log("Řádek " + radku + ": " + chyba.message);
+    }
+}
+console.log("Celkem: " + celkem);
+console.log("Řádků: " + radku);
+### r14_boss
+function kniha(zapisy) {
+    const dluhy = {};
+    const zamitnute = [];
+    for (let i = 0; i < zapisy.length; i++) {
+        const casti = zapisy[i].split(" ");
+        const radek = i + 1;
+        const [jmeno, prikaz, text] = casti;
+        if (casti.length !== 3 || jmeno === "" || (prikaz !== "dluží" && prikaz !== "platí")) {
+            zamitnute.push({ radek, duvod: "tvar" });
+            continue;
+        }
+        const n = Number(text);
+        if (!Number.isInteger(n) || n <= 0) {
+            zamitnute.push({ radek, duvod: "částka" });
+            continue;
+        }
+        const dluh = dluhy[jmeno] ?? 0;
+        if (prikaz === "dluží") {
+            dluhy[jmeno] = dluh + n;
+        } else if (n > dluh) {
+            zamitnute.push({ radek, duvod: "přeplatek" });
+        } else {
+            dluhy[jmeno] = dluh - n;
+            if (dluhy[jmeno] === 0) delete dluhy[jmeno];
+        }
+    }
+    return { dluhy, zamitnute };
+}
+### r14_boss
+function over(casti, dluhy) {
+    if (casti.length !== 3 || !casti[0]) return "tvar";
+    if (!["dluží", "platí"].includes(casti[1])) return "tvar";
+    const n = Number(casti[2]);
+    if (!(Number.isInteger(n) && n > 0)) return "částka";
+    if (casti[1] === "platí" && n > (dluhy.get(casti[0]) || 0)) return "přeplatek";
+    return null;
+}
+
+function kniha(zapisy) {
+    const mapa = new Map();
+    const zamitnute = [];
+    zapisy.forEach((zapis, index) => {
+        const casti = zapis.split(" ");
+        const duvod = over(casti, mapa);
+        if (duvod) {
+            zamitnute.push({ radek: index + 1, duvod: duvod });
+            return;
+        }
+        const znamenko = casti[1] === "dluží" ? 1 : -1;
+        mapa.set(casti[0], (mapa.get(casti[0]) || 0) + znamenko * Number(casti[2]));
+    });
+    const dluhy = Object.fromEntries([...mapa].filter(([, dluh]) => dluh > 0));
+    return { dluhy, zamitnute };
+}
+### field_14_1
+function nacti(text) {
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
+}
+### field_14_2
+function over(castka) {
+    try {
+        if (castka < 0) throw new Error("záporná částka");
+        return "ok";
+    } catch (chyba) {
+        return chyba.message;
+    }
+}
+### field_14_3
+function dospely(vek) {
+    return Number.isInteger(vek) && vek >= 18;
+}
+### field_14_4
+function prubeh(chyba) {
+    const log = [];
+    try {
+        if (chyba) throw new Error("!");
+        log.push("ok");
+    } catch (e) {
+        log.push("chyba");
+    } finally {
+        log.push("konec");
+    }
+    return log;
+}
+### field_14_5
+function podil(a, b) {
+    try {
+        if (b === 0) {
+            throw new Error("dělení nulou");
+        }
+        return a / b;
+    } catch (e) {
+        return null;
+    }
+}
+### field_14_6
+function porce(text) {
+    const n = Number(text);
+    return n >= 0 ? n : -1;
+}
+### r15_q02
+function nejvetsiZatez(mereni) {
+    let nejvic = 0;
+    for (let i = 0; i < mereni.length; i++) {
+        if (mereni[i].zatez > nejvic) {
+            nejvic = mereni[i].zatez;
+        }
+    }
+    return nejvic;
+}
+### r15_q02
+function nejvetsiZatez(mereni) {
+    return mereni.reduce((nejvic, m) => Math.max(nejvic, m.zatez), 0);
+}
+### r15_q03
+function prikon(stroje) {
+    return stroje
+        .filter((s) => s.zapnuto)
+        .map((s) => s.prikon)
+        .reduce((a, b) => a + b, 0);
+}
+### r15_q03
+function prikon(stroje) {
+    let celkem = 0;
+    for (const { zapnuto, prikon } of stroje) {
+        if (zapnuto) celkem += prikon;
+    }
+    return celkem;
+}
+### r15_q04
+function prohlidka(kusy) {
+    let dobrych = 0;
+    let vadnych = 0;
+    for (const kus of kusy) {
+        if (kus.vada === true) {
+            vadnych++;
+        } else {
+            dobrych++;
+        }
+    }
+    return { dobrych, vadnych };
+}
+### r15_q04
+function prohlidka(kusy) {
+    const vadnych = kusy.filter((kus) => kus.vada).length;
+    return { dobrych: kusy.length - vadnych, vadnych: vadnych };
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    if (balicky(10, 5) !== 2) throw new Error("celé bedny");
+    if (balicky(11, 5) !== 3) throw new Error("zbytek potřebuje bednu");
+    if (balicky(0, 5) !== 0) throw new Error("nula kusů");
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    const pripady = [
+        [0, 3, 0],
+        [1, 3, 1],
+        [6, 3, 2],
+        [7, 3, 3],
+    ];
+    for (const [kusy, kapacita, cekam] of pripady) {
+        const vyslo = balicky(kusy, kapacita);
+        if (vyslo !== cekam) {
+            throw new Error(`balicky(${kusy}, ${kapacita}) vrátilo ${vyslo}, čekal jsem ${cekam}`);
+        }
+    }
+}
+### r15_q06
+const stolice = {};
+
+function posun(hodina, o) {
+    return stolice.dil(hodina, o);
+}
+
+function zkus() {
+    if (posun(10, 2) !== 12) throw new Error("obyčejný posun");
+    if (posun(15, 2) !== 17) throw new Error("odpoledne");
+    if (posun(23, 1) !== 0) throw new Error("půlnoc");
+    if (posun(20, 30) !== 2) throw new Error("přes den");
+}
+### r15_q06
+const stolice = {};
+
+function posun(hodina, o) {
+    return stolice.dil(hodina, o);
+}
+
+function zkus() {
+    function over(hodina, o, cekam) {
+        const vyslo = posun(hodina, o);
+        if (vyslo !== cekam) {
+            throw new Error("špatně: " + vyslo);
+        }
+    }
+    for (let o = 0; o < 50; o++) {
+        over(5, o, (5 + o) % 24);
+    }
+}
+### r15_q07
+const stolice = {};
+
+function zarad(vaha, krehka) {
+    return stolice.dil(vaha, krehka);
+}
+
+function zkus() {
+    function over(vaha, krehka, trida, priplatek) {
+        const v = zarad(vaha, krehka);
+        if (v.trida !== trida) throw new Error("třída pro " + vaha);
+        if (v.priplatek !== priplatek) throw new Error("příplatek pro " + vaha);
+    }
+    over(10, false, "lehká", 0);
+    over(11, false, "těžká", 3);
+    over(2, true, "lehká", 5);
+    over(20, true, "těžká", 8);
+}
+### r15_q07
+const stolice = {};
+
+function zarad(vaha, krehka) {
+    return stolice.dil(vaha, krehka);
+}
+
+function zkus() {
+    const a = JSON.stringify(zarad(10, true));
+    if (a !== JSON.stringify({ trida: "lehká", priplatek: 5 })) {
+        throw new Error("hranice deseti kilo");
+    }
+    const b = zarad(15, true);
+    if (b.trida !== "těžká" || b.priplatek !== 8) {
+        throw new Error("těžká a křehká");
+    }
+}
+### r15_boss
+const stolice = {};
+
+function median(cisla) {
+    return stolice.dil(cisla);
+}
+
+function zkus() {
+    if (median([]) !== null) throw new Error("prázdné pole");
+    if (median([3, 1, 2]) !== 2) throw new Error("lichý počet");
+    if (median([4, 1, 3, 2]) !== 2.5) throw new Error("sudý počet");
+    if (median([10, 9, 100]) !== 10) throw new Error("řazení čísel");
+    const vstup = [3, 1, 2];
+    median(vstup);
+    if (vstup[0] !== 3 || vstup[1] !== 1 || vstup[2] !== 2) throw new Error("vstup se změnil");
+}
+### r15_boss
+const stolice = {};
+
+function median(cisla) {
+    return stolice.dil(cisla);
+}
+
+function zkus() {
+    function cekej(pole, vysledek) {
+        const puvodni = pole.join(",");
+        const vyslo = median(pole);
+        if (vyslo !== vysledek) throw new Error(`median [${puvodni}] je ${vyslo}`);
+        if (pole.join(",") !== puvodni) throw new Error("pole bylo přeházeno");
+    }
+    cekej([], null);
+    cekej([5], 5);
+    cekej([200, 3, 40], 40);
+    cekej([8, 2], 5);
+}
+### r17_q01
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    if (!clen.id || evidence.has(clen.id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (clen.jmeno === "") {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(clen.hlasy) || clen.hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(clen.id, { jmeno: clen.jmeno, hlasy: clen.hlasy });
+}
+
+function zkus(clenove) {
+    const evidence = new Map();
+    const chyby = [];
+    for (const clen of clenove) {
+        try {
+            pridej(evidence, clen);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    return { prijati: [...evidence.keys()], chyby };
+}
+### r17_q01
+class ChybaEvidence extends Error {
+    constructor(zprava) {
+        super(zprava);
+        this.name = "ChybaEvidence";
+    }
+}
+
+function chyba(zprava) {
+    throw new ChybaEvidence(zprava);
+}
+
+function pridej(evidence, { id, jmeno, hlasy }) {
+    if (id === "" || evidence.has(id)) chyba("číslo");
+    if (jmeno.length === 0) chyba("jméno");
+    if (hlasy < 1 || hlasy % 1 !== 0) chyba("hlasy");
+    evidence.set(id, { jmeno, hlasy });
+}
+
+function zkus(clenove) {
+    const evidence = new Map();
+    const chyby = [];
+    for (const clen of clenove) {
+        try {
+            pridej(evidence, clen);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    return { prijati: [...evidence.keys()], chyby };
+}
+### r17_q02
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    if (!evidence.has(id)) {
+        throw new ChybaEvidence("neznámý člen");
+    }
+    if (volba !== "pro" && volba !== "proti") {
+        throw new ChybaEvidence("volba");
+    }
+    const zaznam = navrhy.get(navrh) ?? { pro: 0, proti: 0, hlasovali: new Set() };
+    if (zaznam.hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    const vaha = evidence.get(id).hlasy;
+    if (volba === "pro") {
+        zaznam.pro += vaha;
+    } else {
+        zaznam.proti += vaha;
+    }
+    zaznam.hlasovali.add(id);
+    navrhy.set(navrh, zaznam);
+}
+
+function vyhodnot(zaznam) {
+    if (zaznam.pro > zaznam.proti) {
+        return "přijat";
+    }
+    return "zamítnut";
+}
+
+function zkus(clenove, hlasy) {
+    const evidence = new Map();
+    for (const clen of clenove) {
+        pridej(evidence, clen);
+    }
+    const navrhy = new Map();
+    const chyby = [];
+    for (const [id, navrh, volba] of hlasy) {
+        try {
+            hlasuj(evidence, navrhy, id, navrh, volba);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    const vysledky = {};
+    for (const [navrh, zaznam] of navrhy) {
+        vysledky[navrh] = vyhodnot(zaznam);
+    }
+    return { vysledky, chyby };
+}
+### r17_q02
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    const clen = evidence.get(id);
+    if (!clen) throw new ChybaEvidence("neznámý člen");
+    if (!["pro", "proti"].includes(volba)) throw new ChybaEvidence("volba");
+    if (navrhy.has(navrh) && navrhy.get(navrh).hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    if (!navrhy.has(navrh)) {
+        navrhy.set(navrh, { pro: 0, proti: 0, hlasovali: new Set() });
+    }
+    const zaznam = navrhy.get(navrh);
+    zaznam[volba] = zaznam[volba] + clen.hlasy;
+    zaznam.hlasovali.add(id);
+}
+
+function vyhodnot({ pro, proti }) {
+    return pro > proti ? "přijat" : "zamítnut";
+}
+
+function zkus(clenove, hlasy) {
+    const evidence = new Map();
+    for (const clen of clenove) {
+        pridej(evidence, clen);
+    }
+    const navrhy = new Map();
+    const chyby = [];
+    for (const [id, navrh, volba] of hlasy) {
+        try {
+            hlasuj(evidence, navrhy, id, navrh, volba);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    const vysledky = {};
+    for (const [navrh, zaznam] of navrhy) {
+        vysledky[navrh] = vyhodnot(zaznam);
+    }
+    return { vysledky, chyby };
+}
+### r17_boss
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    const clen = evidence.get(id);
+    if (clen === undefined) {
+        throw new ChybaEvidence("neznámý člen");
+    }
+    if (volba !== "pro" && volba !== "proti") {
+        throw new ChybaEvidence("volba");
+    }
+    if (!navrhy.has(navrh)) {
+        navrhy.set(navrh, { pro: 0, proti: 0, hlasovali: new Set() });
+    }
+    const zaznam = navrhy.get(navrh);
+    if (zaznam.hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    zaznam.hlasovali.add(id);
+    zaznam[volba] += clen.hlasy;
+}
+const evidence = new Map();
+const navrhy = new Map();
+let radek = readline();
+let cislo = 0;
+while (radek !== null) {
+    cislo++;
+    const casti = radek.split(" ");
+    try {
+        if (casti[0] === "clen" && casti.length === 4) {
+            pridej(evidence, { id: casti[1], jmeno: casti[2], hlasy: Number(casti[3]) });
+        } else if (casti[0] === "hlas" && casti.length === 4) {
+            hlasuj(evidence, navrhy, casti[1], casti[2], casti[3]);
+        } else {
+            console.log(`Řádek ${cislo}: příkaz`);
+        }
+    } catch (chyba) {
+        console.log(`Řádek ${cislo}: ${chyba.message}`);
+    }
+    radek = readline();
+}
+const hlasujici = new Set();
+for (const [navrh, zaznam] of navrhy) {
+    const vysledek = zaznam.pro > zaznam.proti ? "přijat" : "zamítnut";
+    console.log(`${navrh}: pro ${zaznam.pro}, proti ${zaznam.proti}, ${vysledek}`);
+    for (const id of zaznam.hlasovali) hlasujici.add(id);
+}
+const nehlasovali = [];
+for (const [id, clen] of evidence) {
+    if (!hlasujici.has(id)) nehlasovali.push(clen.jmeno);
+}
+console.log("Nehlasovali: " + (nehlasovali.length ? nehlasovali.join(", ") : "nikdo"));
+### r17_boss
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    const clen = evidence.get(id);
+    if (clen === undefined) {
+        throw new ChybaEvidence("neznámý člen");
+    }
+    if (volba !== "pro" && volba !== "proti") {
+        throw new ChybaEvidence("volba");
+    }
+    if (!navrhy.has(navrh)) {
+        navrhy.set(navrh, { pro: 0, proti: 0, hlasovali: new Set() });
+    }
+    const zaznam = navrhy.get(navrh);
+    if (zaznam.hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    zaznam.hlasovali.add(id);
+    zaznam[volba] += clen.hlasy;
+}
+const evidence = new Map();
+const navrhy = new Map();
+
+function zpracuj(radek) {
+    const [prikaz, a, b, c, navic] = radek.split(" ");
+    if (c === undefined || navic !== undefined) {
+        throw new ChybaEvidence("příkaz");
+    }
+    switch (prikaz) {
+        case "clen":
+            pridej(evidence, { id: a, jmeno: b, hlasy: Number(c) });
+            break;
+        case "hlas":
+            hlasuj(evidence, navrhy, a, b, c);
+            break;
+        default:
+            throw new ChybaEvidence("příkaz");
+    }
+}
+
+let n = 0;
+let radek;
+while ((radek = readline()) !== null) {
+    n += 1;
+    try {
+        zpracuj(radek);
+    } catch (e) {
+        console.log("Řádek " + n + ": " + e.message);
+    }
+}
+
+navrhy.forEach((z, nazev) => {
+    console.log(nazev + ": pro " + z.pro + ", proti " + z.proti + ", " + (z.pro > z.proti ? "přijat" : "zamítnut"));
+});
+
+const zbyli = [...evidence.entries()]
+    .filter(([id]) => ![...navrhy.values()].some((z) => z.hlasovali.has(id)))
+    .map(([, clen]) => clen.jmeno);
+console.log(`Nehlasovali: ${zbyli.join(", ") || "nikdo"}`);
+### field_15_1
+function posledni(pole) {
+    if (pole.length === 0) return null;
+    return pole.at(-1);
+}
+### field_15_2
+function nuly(pole) {
+    return pole.filter((x) => x === 0).length;
+}
+### field_15_3
+function nadrz(obsah) {
+    return obsah < 100 ? "volná" : "plná";
+}
+### field_15_4
+function soucet(cisla) {
+    let s = 0;
+    cisla.forEach((c) => (s += c));
+    return s;
+}
+### field_15_5
+function jeHotovo(stav) {
+    return stav === "hotovo";
+}
+### field_15_6
+function vyska(kroky, strop) {
+    let v = 0;
+    for (let i = 0; i < kroky; i++) {
+        v += 3;
+        if (v > strop) v = strop;
+    }
+    return v;
+}
+### field_15_7
+function nejkratsi(delky) {
+    if (!delky.length) return 0;
+    return Math.min(...delky);
+}
+### field_17_1
+function vyssi(clenove) {
+    const jmena = [];
+    for (const clen of clenove) {
+        if (clen.hlasy > 1) jmena.push(clen.jmeno);
+    }
+    return jmena;
+}
+### field_17_2
+function celkem(dvojice) {
+    let vaha = 0;
+    for (const [, hlasy] of new Map(dvojice)) {
+        vaha += hlasy;
+    }
+    return vaha;
+}
+### field_17_3
+function abeceda(jmena) {
+    const s = [...jmena].sort((a, b) => a.localeCompare(b));
+    return [jmena, s];
+}
+### field_17_4
+function vypis(clenove) {
+    let text = "";
+    for (let i = 0; i < clenove.length; i++) {
+        if (i > 0) text += ", ";
+        text += clenove[i].jmeno + ": " + clenove[i].hlasy;
+    }
+    return text;
+}
+### field_17_5
+function platneId(id) {
+    return typeof id === "string" && id.length > 0;
+}
+### field_17_6
+function vysledek(hlasy) {
+    let ano = 0;
+    let ne = 0;
+    for (const h of hlasy) {
+        if (h === "ano") ano++;
+        else ne++;
+    }
+    return ano + ":" + ne;
+}
+### r14_q01
+function castka(text) {
+    const t = text.trim();
+    if (!/^\d+$/.test(t)) return null;
+    return Number(t);
+}
+### r5_q07
+function zkratka(nazev) {
+    return nazev.split(/\s+/).filter(Boolean).map(s => s[0].toUpperCase()).join("");
+}
+### r10_q06
+const polozky = readline().split(/\s*,\s*/).map(s => s.trim()).filter(Boolean)
+polozky.forEach((p, i) => console.log(`${i + 1}. ${p}`))
+console.log(`Celkem: ${polozky.length}`)
+### r1_q09
+const HODNOTA = 12
+
+function trzba(jablka, hrusky) {
+  let a = jablka * 3, b = hrusky * 4
+  let celkem = a + b
+  let zl = ~~(celkem / HODNOTA)
+  return zl.toString() + " zl. " + String(celkem % HODNOTA) + " gr."
+}
+
+console.log(trzba(5, 2))
+### r2_q03
+function stavBylin(dny) {
+    switch (true) {
+        case dny === 0: return "čerstvá"
+        case dny <= 3: return "dobrá"
+        case dny <= 7: return "suchá"
+        default: return "k vyhození"
+    }
+}
+### r2_q09
+const hlaseni = (lidi, ohen, noc) => lidi === 0 ? "klid" : (noc && !ohen) || lidi > 10 ? "poplach" : "pozor";
+### r3_q05
+function hodinySvetla(olej) {
+    let hodiny = 0, davka = 7;
+    ven: while (true) {
+        if (olej < davka) break ven;
+        olej -= davka++;
+        ++hodiny;
+    }
+    return hodiny;
+}
+### r3_q09
+function schody(radky) {
+    return Array.from({ length: radky }, (_, i) => "*".repeat(i + 1)).join("\n");
+}
+### r3_q09
+function schody(radky) {
+    return [...Array(radky).keys()].map(i => "".padStart(i + 1, "*")).join(`\n`);
+}
+### r3_grand_ritual
+function svitiveDvojice(n) {
+    let pocet = 0;
+    const runy = new Array(n).fill(0).map((x, i) => i + 1);
+    for (const [i, a] of runy.entries()) {
+        pocet += runy.slice(i + 1).filter(b => !((a + b) % 3)).length;
+    }
+    return pocet;
+}
+### r5_q03
+function nejdelsi(slova) {
+    return slova.reduce((a, b) => b.length > a.length ? b : a, "");
+}
+### r5_q10
+function nejsussiRadek(mapa) {
+    let index = -1, max = -Infinity;
+    for (const i in mapa) {
+        const pocet = [...mapa[i]].filter(z => z == '.').length;
+        if (pocet > max) { max = pocet; index = Number(i); }
+    }
+    return index;
+}
+### r5_q02
+function zisk(platby) {
+    var celkem = 0
+    var i = 0
+    do {
+        if (platby.length === 0) break
+        celkem += platby[i] - 1
+        i++
+    } while (i < platby.length)
+    return celkem
+}
+### r6_q05
+function hloubka(rimsa) {
+    return typeof rimsa?.hloubka === "number" ? rimsa.hloubka : -1;
+}
+### r6_q08
+function jmenoBrodu(kraj) {
+    let jmeno
+    try {
+        jmeno = kraj.reka.brod.jmeno
+    } catch (e) {
+        jmeno = undefined
+    }
+    jmeno ??= "neznámý"
+    return jmeno
+}
+### r12_q01
+function vracejiciSe(jmena) {
+    const videne = new Set()
+    return jmena.filter((j, i) => {
+        const podruhe = videne.has(j) && jmena.slice(0, i).filter(x => x === j).length === 1
+        videne.add(j)
+        return podruhe
+    })
+}
+### r12_q02
+function zasoby(pohyby) {
+    const sklad = new Map();
+    pohyby.forEach(([k, v]) => sklad.set(k, (sklad.get(k) ?? 0) + v));
+    return new Map([...sklad].filter(([, v]) => v !== 0));
+}
+### r12_q05
+function nejcennejsi(sklad) {
+    const serazene = Object.entries(sklad)
+        .map(([nazev, z]) => [nazev, z.kusy * z.cena])
+        .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0));
+    return serazene[0]?.[0] ?? "";
+}
+### r11_boss
+function kniha(zaznamy) {
+    const celkem = zaznamy.reduce((s, z) => (s += z.castka), 0);
+    const nejvic = [...zaznamy].sort((a, b) => b.castka - a.castka)[0]?.jmeno ?? null;
+    const ctvrti = Object.fromEntries(
+        [...new Set(zaznamy.map(z => z.ctvrt))].map(c => [c, zaznamy.filter(z => z.ctvrt === c).reduce((s, z) => s + z.castka, 0)]));
+    const nadPrumer = zaznamy.filter(z => z.castka > celkem / zaznamy.length).map(({ jmeno }) => jmeno);
+    return { celkem, nejvic, ctvrti, nadPrumer };
+}
+### r9_q02
+function rokZapisu(text) {
+    try {
+        const { rok = -1 } = JSON.parse(text) || {};
+        return rok;
+    } catch {
+        return -1;
+    }
+}
+### r14_boss
+function kniha(zapisy) {
+    const dluhy = {}, zamitnute = []
+    for (const [i, zapis] of zapisy.entries()) {
+        const [jmeno, prikaz, n, ...dalsi] = zapis.split(" ")
+        const zamitni = duvod => zamitnute.push({ radek: i + 1, duvod })
+        if (!jmeno || !n || dalsi.length || !/^(dluží|platí)$/.test(prikaz)) { zamitni("tvar"); continue }
+        if (!/^[1-9]\d*$/.test(n)) { zamitni("částka"); continue }
+        dluhy[jmeno] ||= 0
+        if (prikaz === "platí" && +n > dluhy[jmeno]) zamitni("přeplatek")
+        else dluhy[jmeno] += prikaz === "platí" ? -n : +n
+        if (!dluhy[jmeno]) delete dluhy[jmeno]
+    }
+    return { dluhy, zamitnute }
+}
+### r4_q11
+function vez(n) {
+    // bez cyklů (for i while nejsou potřeba)
+    return n <= 0 ? "" : n === 1 ? `${n}` : `${n} ${vez(n - 1)} ${n}`
+}
+### r10_boss
+let vahy = readline().split(" ").filter(x => x !== "").map(Number);
+const prikazy = {
+    pridej: v => { vahy.push(v); },
+    nad: m => console.log(vahy.filter(v => v > m).length),
+};
+let r;
+while ((r = readline()) !== null) {
+    const [p, x] = r.split(" ");
+    if (p in prikazy) {
+        if (!x || !Number.isFinite(+x)) console.log("chybné číslo");
+        else prikazy[p](+x);
+    } else if (p === "soucet") console.log(vahy.reduce((a, b) => a + b, 0));
+    else if (p === "nejtezsi") console.log(vahy.length ? Math.max(...vahy) : "-");
+    else console.log("neznámý příkaz");
+}
+### r8_q09
+const vetsiNez = mez => x => x > mez;
+
+function vyber(sily, mez) {
+    return sily.filter(vetsiNez(mez));
+}
+### r13_q05
+function vyloha(kameny) {
+    const nej = kameny.toSorted((a, b) => b.cena - a.cena).slice(0, 3);
+    return [nej.map(k => k.nazev), kameny.map(k => k.nazev)];
+}
+### r13_q02
+function odlitek(forma, radek, sloupec, znak) {
+    return [forma, forma.map((r, i) => r.map((z, j) => i === radek && j === sloupec ? znak : z))];
+}
+### field_10_7
+function soucet(radek) {
+    return radek.split(" ").map(Number).reduce((s, x) => s + x, 0);
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    const testy = [[0, 1, 0], [5, 2, 3], [4, 2, 2]];
+    testy.forEach(([k, v, c]) => {
+        if (balicky(k, v) != c) throw new Error(`chyba pro ${k}/${v}`);
+    });
+}
+### r14_q01
+function castka(text) {
+    const shoda = text.trim().match(/^(\d+)$/);
+    return shoda ? parseInt(shoda[1], 10) : null;
+}
+### r14_boss
+function kniha(zapisy) {
+    const dluhy = {}, zamitnute = [];
+    zapisy.forEach((zapis, i) => {
+        const m = /^(\S+) (dluží|platí) (\S+)$/.exec(zapis);
+        if (!m) { zamitnute.push({ radek: i + 1, duvod: "tvar" }); return; }
+        const [, jmeno, prikaz, text] = m;
+        const n = Number(text);
+        if (!Number.isInteger(n) || n <= 0) { zamitnute.push({ radek: i + 1, duvod: "částka" }); return; }
+        const stav = dluhy[jmeno] || 0;
+        const novy = prikaz === "dluží" ? stav + n : stav - n;
+        if (novy < 0) { zamitnute.push({ radek: i + 1, duvod: "přeplatek" }); return; }
+        if (novy === 0) delete dluhy[jmeno]; else dluhy[jmeno] = novy;
+    });
+    return { dluhy, zamitnute };
+}
+### r3_q09
+function schody(radky) {
+    let vysledek = "";
+    for (let i = 1; i <= radky; i++) vysledek += "*".repeat(i) + "\n";
+    return vysledek.replace(/\n$/, "");
+}
+### r5_q07
+function zkratka(nazev) {
+    return (nazev.match(/(?<=^| )\S/g) || []).join("").toLocaleUpperCase("cs");
+}
+### r12_q05
+function nejcennejsi(sklad) {
+    let nej = "", max = -1;
+    for (const nazev of Object.keys(sklad).sort()) {
+        const h = sklad[nazev].kusy * sklad[nazev].cena;
+        if (h > max) [nej, max] = [nazev, h];
+    }
+    return nej;
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    const testy = [{ kusy: 0, v: 4, cekam: 0 }, { kusy: 9, v: 4, cekam: 3 }, { kusy: 8, v: 4, cekam: 2 }];
+    for (const { kusy, v, cekam } of testy) {
+        const dostal = balicky(kusy, v);
+        if (!Object.is(dostal, cekam)) throw new Error(String.raw`chyba` + JSON.stringify({ kusy, v }));
+    }
+}
+### r15_boss
+const stolice = {};
+
+function median(cisla) {
+    return stolice.dil(cisla);
+}
+
+function zkus() {
+    const testy = [
+        [[], null],
+        [[1, 100, 9], 9],
+        [[9, 1], 5],
+    ];
+    testy.forEach(([vstup, cekam]) => {
+        const kopie = [...vstup];
+        const dostal = median(vstup);
+        if (dostal !== cekam || vstup.toString() !== kopie.toString()) {
+            throw new Error("medián nesedí");
+        }
+    });
+}
+### r2_q03
+function stavBylin(dny) {
+    const meze = [[0, "čerstvá"], [3, "dobrá"], [7, "suchá"]];
+    return meze.find(([m]) => dny <= m)?.[1] ?? "k vyhození";
+}
+### r8_q05
+function naOpravu(golemove, mez) {
+    return golemove
+        .filter(({ vydrz }) => vydrz < mez)
+        .map(({ jmeno }) => jmeno);
+}
+### r10_q01
+const [jmeno, obec] = [readline(), readline()]
+const n = [...jmeno, ...obec].length
+console.log(`Komu: ${jmeno}
+Kam: ${obec}
+Znaků: ${n}`)
+### r10_q07
+let n = parseInt(readline()), soucet = 0, max = -1, kde = "žádný"
+while (n--) {
+    let [m, d] = readline().split(" ")
+    d = parseInt(d)
+    soucet += d
+    if (d > max) max = d, kde = m
+}
+console.log("Celkem: %d", soucet)
+console.log("Nejdelší úsek: %s", kde)
+### r1_q03
+function zbyvaHodin(celkem, hotovo, zaHodinu) {
+    return Number(((celkem - hotovo) / zaHodinu).toFixed(2));
+}
+### r6_q09
+function pridej(fronta, { co, spech }) {
+    return spech ? [co].concat(fronta) : fronta.concat([co]);
+}
+### r3_q03
+function hlasky(delka, rozestup) {
+    let pocet = 0;
+    for (let metr = 0; metr <= delka; metr++) {
+        if (metr % rozestup === 0) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+### r1_road_lanterns
+function doStridani(minuta) {
+    let zbyva = 90;
+    for (let i = 0; i < minuta; i++) {
+        zbyva--;
+        if (zbyva === 0) zbyva = 90;
+    }
+    return zbyva;
+}
+### r7_q04
+class Stit {
+    constructor(odolnost) {
+        this.odolnost = odolnost;
+    }
+
+    zasah(rana) {
+        this.odolnost = this.odolnost - rana;
+        return this.odolnost > 0;
+    }
+}
+
+function vydrzi(odolnost, rany) {
+    const stit = new Stit(odolnost);
+    for (const rana of rany) {
+        if (!stit.zasah(rana)) {
+            return false;
+        }
+    }
+    return true;
+}
+### r9_q07
+class ChybaRuny extends Error {
+    constructor(runa) {
+        super("vadná runa " + runa);
+        this.name = "ChybaRuny";
+        this.runa = runa;
+    }
+}
+
+function zkontroluj(runa) {
+    try {
+        if (runa === "x") {
+            const chyba = new ChybaRuny(runa);
+            throw chyba;
+        }
+        return "v pořádku";
+    } catch (chyba) {
+        return `${chyba.name}: ${chyba.message}`;
+    }
+}

@@ -131,8 +131,8 @@ def fill(js):
                ("První znak textu je na indexu 0, stejně jako první prvek pole.", "The first character of a text is at index 0, just like the first element of an array.")])
 
     js.predict("r5_q06", "witch", ("Předpověz: slovo pod hladinou", "Predict: a word under water"),
-        ("Text se chová podobně jako pole znaků. Metody vracejí nový text a původní nemění. Co se vypíše?",
-         "A text behaves much like an array of characters. Methods return a new text and leave the original alone. What gets printed?"),
+        ("Podobně jako u pole má první pozice v textu index 0. Metody použité v ukázce původní text nemění. Co se vypíše?",
+         "As with an array, the first position in a string has index 0. The methods used here leave the original string unchanged. What gets printed?"),
         code("""
             const slovo = "žába";
 

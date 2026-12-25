@@ -1,10 +1,11 @@
 extends "res://scripts/systems/lang/lang_runtime.gd"
-## Chování hodnot JavaScriptu za běhu: převody, operátory, vlastnosti, volání funkcí a tvorba objektů.
+## Chování hodnot JavaScriptu za běhu: chyby, tvorba objektů, převody a operátory. Vlastnosti a volání přidává js_members.gd.
 ## Uzly programu (js_nodes.gd, js_statements.gd) a knihovna (js_builtins.gd a další) dostávají tenhle objekt jako rt.
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Num := preload("res://scripts/systems/lang/js_number.gd")
 const Nodes := preload("res://scripts/systems/lang/js_nodes.gd")
+const Defs := preload("res://scripts/systems/lang/js_definitions.gd")
 const St := preload("res://scripts/systems/lang/js_statements.gd")
 const Builtins := preload("res://scripts/systems/lang/js_builtins.gd")
 const Inspect := preload("res://scripts/systems/lang/js_inspect.gd")
@@ -14,7 +15,8 @@ const Hints := preload("res://scripts/systems/lang/js_hints.gd")
 const MAX_TEXT := 65536
 const MAX_ITEMS := 20000
 const MAX_FRAMES := 800             ## vnořená volání GDScriptu; ten jich snese 1024 i s těmi, která už drží hra
-const MAX_STRUCTURE := 64           ## vnoření polí a objektů při převodu na text nebo hodnotu hry
+const MAX_STRUCTURE := 1000           ## vnoření polí a objektů při převodu na text nebo hodnotu hry
+const Big := preload("res://scripts/systems/lang/js_bigint.gd")
 const API_OBJECTS := {"Mage": "me", "World": "world", "Enemy": "enemy", "Familiar": "owl"}
 
 var _thrown: Variant = null         ## hodnota z throw
@@ -22,6 +24,7 @@ var _return_value: Variant = null
 var _receiver: Variant = null       ## this právě vyhodnocené volané funkce
 var _unchanged := false             ## a ??= b nechalo proměnnou být
 var _unplaced := false              ## chybě ještě chybí přesný sloupec
+var _label := ""                    ## jméno cyklu, který hledá break nebo continue
 var _built: Variant = null          ## this po konstruktoru potomka
 var _frames := 0
 var _structure := 0
@@ -29,6 +32,32 @@ var _joining: Array = []             ## pole, která se právě převádějí na
 var _heap: Array = []               ## vše, co se může držet navzájem; po běhu se rozpojí
 var _source := ""
 static var _decimal := RegEx.create_from_string("^[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
+
+
+# ---------------------------------------------------------------- doplní potomek
+
+func prototype_for(_value: Variant) -> V.JsObject:
+	return null
+
+
+func get_member(_target: Variant, _key: String) -> Variant:
+	return null
+
+
+func parent_of(_object: V.JsObject) -> V.JsObject:
+	return null
+
+
+func has_member(_object: V.JsObject, _key: String) -> bool:
+	return false
+
+
+func call_function(_function: V.JsFunction, _receiver: Variant, _args: Array) -> Variant:
+	return null
+
+
+func inspect(_value: Variant, _levels := Inspect.MAX_LEVEL) -> String:
+	return ""
 
 
 # ---------------------------------------------------------------- kroky a chyby
@@ -192,11 +221,11 @@ func new_vector(x: float, y: float) -> V.JsObject:
 	return out
 
 
-func make_function(node: Nodes.FunctionNode, scope: V.Scope) -> V.JsFunction:
+func make_function(node: Defs.FunctionNode, scope: V.Scope) -> V.JsFunction:
 	return _function(node.name, node, scope)
 
 
-func _function(name: String, node: Nodes.FunctionNode, scope: V.Scope) -> V.JsFunction:
+func _function(name: String, node: Defs.FunctionNode, scope: V.Scope) -> V.JsFunction:
 	var out := V.JsFunction.new(Builtins.FUNCTION)
 	out.kind = "Function"
 	out.name = name
@@ -209,7 +238,7 @@ func _function(name: String, node: Nodes.FunctionNode, scope: V.Scope) -> V.JsFu
 	return out
 
 
-func make_class(node: Nodes.ClassNode, parent: Variant, scope: V.Scope) -> V.JsFunction:
+func make_class(node: Defs.ClassNode, parent: Variant, scope: V.Scope) -> V.JsFunction:
 	var out := _function(node.name, node.constructor, scope)
 	out.class_node = node
 	out.prototype = new_object()
@@ -224,9 +253,13 @@ func make_class(node: Nodes.ClassNode, parent: Variant, scope: V.Scope) -> V.JsF
 
 ## Objekt, ze kterého dědí instance funkce nebo třídy.
 func prototype_of(function: V.JsFunction) -> V.JsObject:
-	if function.prototype == null and function.node != null and not function.node.is_method:
-		function.prototype = new_object()
-		function.prototype.hide("constructor", function)
+	if function.prototype == null and function.node != null:
+		if function.node.is_generator:
+			function.prototype = new_object()
+			function.prototype.proto = Builtins.ASYNC_GENERATOR if function.node.is_async else Builtins.GENERATOR
+		elif not function.node.is_method:
+			function.prototype = new_object()
+			function.prototype.hide("constructor", function)
 	return function.prototype
 
 
@@ -251,6 +284,10 @@ func type_name(value: Variant) -> String:
 			return "number"
 		TYPE_STRING:
 			return "string"
+		TYPE_STRING_NAME:
+			return "symbol"
+		TYPE_PACKED_INT32_ARRAY:
+			return "bigint"
 	return "function" if value is V.JsFunction else "object"
 
 
@@ -264,6 +301,10 @@ func truthy(value: Variant) -> bool:
 			return value != 0.0 and value == value
 		TYPE_STRING:
 			return not value.is_empty()
+		TYPE_STRING_NAME:
+			return true
+		TYPE_PACKED_INT32_ARRAY:
+			return value.size() > 1
 	return not (value is V.JsFunction and _uncalled(value))
 
 
@@ -283,14 +324,20 @@ func _uncalled(function: V.JsFunction) -> bool:
 
 
 ## Objekt převede přes jeho valueOf a toString, ostatní hodnoty vrátí beze změny.
-func to_primitive(value: Variant, as_text := false) -> Variant:
+func to_primitive(value: Variant, as_text := false, hint := "number") -> Variant:
 	if not value is Object:
 		return value
 	if value is Handle:
 		return "[object %s]" % value.kind
 	if value is V.JsFunction and _uncalled(value):
 		return null
-	for name in (["toString", "valueOf"] if as_text else ["valueOf", "toString"]):
+	var own: Variant = get_member(value, V.TO_PRIMITIVE)
+	if own is V.JsFunction:
+		var made: Variant = call_function(own, value, ["string" if as_text else hint])
+		if not made is Object or _failed:
+			return made
+	as_text = as_text or (value is V.JsDate and hint == "default")
+	for name in ([] if own is V.JsFunction else ["toString", "valueOf"] if as_text else ["valueOf", "toString"]):
 		var function: Variant = get_member(value, name)
 		if _failed:
 			return null
@@ -300,6 +347,13 @@ func to_primitive(value: Variant, as_text := false) -> Variant:
 				return out
 	throw_js("TypeError", "Cannot convert object to primitive value", "Tenhle objekt nejde převést na text ani číslo.", "This object cannot be converted to a text or a number.")
 	return null
+
+
+## Číslo nebo BigInt.
+func to_numeric(value: Variant) -> Variant:
+	if value is Object:
+		value = to_primitive(value)
+	return value if value is PackedInt32Array else to_number(value)
 
 
 func to_number(value: Variant) -> float:
@@ -313,6 +367,13 @@ func to_number(value: Variant) -> float:
 		TYPE_VECTOR2I:
 			return 0.0
 		TYPE_NIL:
+			return NAN
+		TYPE_STRING_NAME:
+			throw_js("TypeError", "Cannot convert a Symbol value to a number", "Symbol nejde převést na číslo.", "A symbol cannot be converted to a number.")
+			return NAN
+		TYPE_PACKED_INT32_ARRAY:
+			throw_js("TypeError", "Cannot convert a BigInt value to a number", "BigInt se na číslo sám nepřevede.", "A BigInt is not converted to a number automatically.",
+				"Napiš Number(x).", "Write Number(x).")
 			return NAN
 	var plain: Variant = to_primitive(value)
 	return NAN if _failed or plain is Object else to_number(plain)
@@ -372,12 +433,21 @@ func to_text(value: Variant) -> String:
 			return "undefined"
 		TYPE_VECTOR2I:
 			return "null"
+		TYPE_PACKED_INT32_ARRAY:
+			return Big.to_text(value)
+		TYPE_STRING_NAME:
+			throw_js("TypeError", "Cannot convert a Symbol value to a string", "Symbol se na text sám nepřevede.", "A symbol is not converted to a text automatically.",
+				"Napiš String(symbol) nebo symbol.description.", "Write String(symbol) or symbol.description.")
+			return ""
 	var plain: Variant = to_primitive(value, true)
 	return "" if _failed or plain is Object else to_text(plain)
 
 
+## Klíč vlastnosti. Symbol má jako klíč svůj vnitřní text.
 func to_key(value: Variant) -> String:
-	return value if value is String else to_text(value)
+	if value is Object:
+		value = to_primitive(value, true)
+	return value if value is String else (String(value) if value is StringName else to_text(value))
 
 
 ## Klíč, který je zároveň pozicí v poli, jinak -1.
@@ -405,12 +475,18 @@ func loose_same(a: Variant, b: Variant) -> bool:
 	if typeof(a) == typeof(b):
 		return same(a, b)
 	if a is Object:
-		a = to_primitive(a)
+		a = to_primitive(a, false, "default")
 	if b is Object:
-		b = to_primitive(b)
+		b = to_primitive(b, false, "default")
 	if _failed:
 		return false
-	return a == b if typeof(a) == typeof(b) else to_number(a) == to_number(b)
+	if typeof(a) == typeof(b):
+		return a == b
+	if a is StringName or b is StringName:
+		return false
+	if a is PackedInt32Array or b is PackedInt32Array:
+		return _compare_big(a, b) == 0
+	return to_number(a) == to_number(b)
 
 
 func binary(op: int, a: Variant, b: Variant) -> Variant:
@@ -432,9 +508,9 @@ func binary(op: int, a: Variant, b: Variant) -> Variant:
 		V.Op.INSTANCE_OF:
 			return _instance_of(a, b)
 	if a is Object:
-		a = to_primitive(a)
+		a = to_primitive(a, false, "default" if op == V.Op.ADD else "number")
 	if b is Object:
-		b = to_primitive(b)
+		b = to_primitive(b, false, "default" if op == V.Op.ADD else "number")
 	if _failed:
 		return null
 	if a is String and b is String:
@@ -445,7 +521,9 @@ func binary(op: int, a: Variant, b: Variant) -> Variant:
 			V.Op.GREATER_EQUAL: return a >= b
 	if op == V.Op.ADD and (a is String or b is String):
 		var joined := to_text(a) + to_text(b)
-		return joined if fits_text(joined) else null
+		return joined if fits_text(joined) and not _failed else null
+	if a is PackedInt32Array or b is PackedInt32Array:
+		return _binary_big(op, a, b)
 	return _calculate(op, to_number(a), to_number(b))
 
 
@@ -470,479 +548,111 @@ func _calculate(op: int, a: float, b: float) -> Variant:
 	return null
 
 
+## -1, 0 nebo 1; 2 znamená, že se hodnoty porovnat nedají (NaN).
+func _compare_big(a: Variant, b: Variant) -> int:
+	if a is String:
+		a = Big.from_text(a)
+	if b is String:
+		b = Big.from_text(b)
+	if a == null or b == null:
+		return 2
+	if a is PackedInt32Array and b is PackedInt32Array:
+		return Big.compare(a, b)
+	if b is PackedInt32Array:
+		var turned := _compare_big(b, a)
+		return turned if turned == 2 else -turned
+	var number := to_number(b)
+	if is_nan(number):
+		return 2
+	if is_inf(number):
+		return -1 if number > 0.0 else 1
+	var whole := Big.compare(a, Big.from_float(floorf(number)))
+	return -1 if whole == 0 and number != floorf(number) else whole
+
+
+func _binary_big(op: int, a: Variant, b: Variant) -> Variant:
+	if op in [V.Op.LESS, V.Op.GREATER, V.Op.LESS_EQUAL, V.Op.GREATER_EQUAL]:
+		var order := _compare_big(a, b)
+		match op:
+			V.Op.LESS: return order == -1
+			V.Op.GREATER: return order == 1
+			V.Op.LESS_EQUAL: return order == -1 or order == 0
+		return order == 1 or order == 0
+	if not (a is PackedInt32Array and b is PackedInt32Array):
+		if a is StringName or b is StringName:
+			to_number(a if a is StringName else b)
+		throw_js("TypeError", "Cannot mix BigInt and other types, use explicit conversions", "BigInt a obyčejné číslo nejdou počítat dohromady.", "A BigInt and a normal number cannot be mixed.",
+			"Převeď jedno z nich: BigInt(x), nebo Number(x).", "Convert one of them: BigInt(x) or Number(x).")
+		return null
+	charge(a.size() * b.size())
+	var out: Variant = null
+	match op:
+		V.Op.ADD: out = Big.add(a, b)
+		V.Op.SUB: out = Big.sub(a, b)
+		V.Op.MUL: out = Big.mul(a, b)
+		V.Op.DIV, V.Op.MOD:
+			if b.size() == 1:
+				throw_js("RangeError", "Division by zero", "BigInt nejde dělit nulou.", "A BigInt cannot be divided by zero.")
+				return null
+			out = Big.divide(a, b)[0 if op == V.Op.DIV else 1]
+		V.Op.POW:
+			if b[0] < 0:
+				throw_js("RangeError", "Exponent must be non-negative", "Exponent u BigInt nesmí být záporný.", "The exponent of a BigInt must not be negative.")
+				return null
+			var exponent: Variant = Big.to_int(b)
+			var small: bool = a.size() == 1 or (a.size() == 2 and a[1] == 1)
+			if small and exponent != null:
+				exponent = exponent % 2 + 2 if exponent > 1 else exponent
+			out = Big.power(a, exponent if exponent != null else 1 << 40)
+			charge(out.size() * out.size())
+		V.Op.SHIFT_UNSIGNED:
+			throw_js("TypeError", "BigInts have no unsigned right shift, use >> instead", ">>> pro BigInt neexistuje.", "There is no >>> for BigInt.", "Použij >>.", "Use >>.")
+			return null
+		_:
+			return _bits_big(op, a, b)
+	return _fits_big(out)
+
+
+func _fits_big(value: PackedInt32Array) -> Variant:
+	if value.is_empty() or value.size() > Big.MAX_LIMBS:
+		abort("BigInt je příliš velký.", "The BigInt is too large.")
+		return null
+	return value
+
+
+func _bits_big(op: int, a: PackedInt32Array, b: PackedInt32Array) -> Variant:
+	var y: Variant = Big.to_int(b)
+	if op == V.Op.SHIFT_LEFT or op == V.Op.SHIFT_RIGHT:
+		if y == null or absi(y) > 40000:
+			return _fits_big(PackedInt32Array())
+		var by := Big.power(Big.from_int(2), absi(y))
+		return _fits_big(Big.mul(a, by) if (y > 0) == (op == V.Op.SHIFT_LEFT) else Big.floor_divide(a, by))
+	var x: Variant = Big.to_int(a)
+	if x == null or y == null:
+		abort("Bitové operace umím jen s BigInt do 62 bitů.", "Bit operations only work with a BigInt of up to 62 bits.")
+		return null
+	return Big.from_int(x & y if op == V.Op.BIT_AND else (x | y if op == V.Op.BIT_OR else x ^ y))
+
+
 func _instance_of(value: Variant, cls: Variant) -> bool:
+	if cls is V.JsObject and not (cls is V.JsFunction and not cls.native.is_null()):
+		var own: Variant = get_member(cls, V.HAS_INSTANCE)
+		if _failed:
+			return false
+		if own is V.JsFunction:
+			return truthy(call_function(own, cls, [value]))
+	if cls is V.JsFunction and not cls.bound.is_empty():
+		cls = cls.bound[0]
 	if not cls is V.JsFunction:
 		throw_js("TypeError", "Right-hand side of 'instanceof' is not %s" % ("callable" if cls is Object else "an object"), "Vpravo od instanceof patří třída.", "Put a class right of instanceof.")
 		return false
 	var wanted := prototype_of(cls)
-	var at: V.JsObject = value.proto if value is V.JsObject else null
+	if wanted == null:
+		throw_js("TypeError", "Function has non-object prototype 'undefined' in instanceof check", "Vpravo od instanceof patří třída.", "Put a class right of instanceof.")
+		return false
+	var at: V.JsObject = parent_of(value) if value is V.JsObject else null
 	while at != null:
 		if is_same(at, wanted):
 			return true
-		at = at.proto
+		at = parent_of(at)
 	return false
-
-
-# ---------------------------------------------------------------- vlastnosti
-
-## Kde mají hodnoty svého druhu metody.
-func prototype_for(value: Variant) -> V.JsObject:
-	match typeof(value):
-		TYPE_STRING:
-			return Builtins.TEXT
-		TYPE_FLOAT:
-			return Builtins.NUMBER
-		TYPE_BOOL:
-			return Builtins.BOOLEAN
-	if value is Handle:
-		return Builtins.HANDLES[value.kind]
-	return value if value is V.JsObject else null
-
-
-func get_member(target: Variant, key: String) -> Variant:
-	if target is V.JsObject:
-		if target is V.JsArray:
-			if key == "length":
-				return float(target.items.size())
-			var at := to_position(key)
-			if at >= 0:
-				return item_at(target.items, at)
-		return read(target, key, target)
-	if target is String:
-		if key == "length":
-			return float(Builtins.Texts.length(target))
-		var at := to_position(key)
-		if at >= 0:
-			return Builtins.Texts.char_at(target, at)
-	elif target == null or target is Vector2i:
-		if target != null and target == V.SHORT:
-			return target
-		var what := "null" if target != null else "undefined"
-		throw_js("TypeError", "Cannot read properties of %s (reading '%s')" % [what, key], "Hodnota před .%s je %s." % [key, what] if to_position(key) < 0 else "Hodnota před [%s] je %s." % [key, what],
-			"The value before .%s is %s." % [key, what] if to_position(key) < 0 else "The value before [%s] is %s." % [key, what],
-			"Nejdřív ověř, že hodnotu máš: if (x !== %s) nebo x?.%s." % [what, key], "Check that you have the value first: if (x !== %s) or x?.%s." % [what, key])
-		return null
-	var value: Variant = read(prototype_for(target), key, target)
-	if value == null and target is Handle:
-		_unknown_api(target, key)
-	return value
-
-
-func _unknown_api(target: Handle, key: String) -> void:
-	var name: String = API_OBJECTS[target.kind]
-	var near := Hints.closest(key, Builtins.keys(Builtins.HANDLES[target.kind]))
-	throw_js("TypeError", "%s.%s is not a function" % [name, key], "%s.%s neexistuje." % [name, key], "%s.%s does not exist." % [name, key],
-		"Nemyslíš %s.%s()?" % [name, near] if not near.is_empty() else "", "Did you mean %s.%s()?" % [name, near] if not near.is_empty() else "")
-
-
-func get_index(target: Variant, index: Variant) -> Variant:
-	if index is float and target is V.JsArray and index >= 0.0 and index == floorf(index):
-		return item_at(target.items, int(minf(index, 1e15)))
-	return get_member(target, to_key(index))
-
-
-static func item_at(items: Array, at: int) -> Variant:
-	if at >= items.size():
-		return null
-	var value: Variant = items[at]
-	return null if value is Vector2i and value == V.HOLE else value
-
-
-## Vlastnost objektu nebo jeho předků. receiver je this pro gettery.
-func read(object: V.JsObject, key: String, receiver: Variant) -> Variant:
-	var value: Variant = _find(object, key)
-	if value is V.Accessor:
-		return call_function(value.getter, receiver, []) if value.getter != null else null
-	return null if value is Vector2i and value == V.MISSING else value
-
-
-func _find(object: V.JsObject, key: String) -> Variant:
-	var at := object
-	while at != null:
-		if at.props.has(key):
-			return at.props[key]
-		if at.hidden != null and at.hidden.has(key):
-			return at.hidden[key]
-		if at is V.JsFunction and key in ["name", "length", "prototype"]:
-			match key:
-				"name":
-					return at.name
-				"length":
-					return float(arity_of(at))
-			var found := prototype_of(at)
-			return found if found != null else V.MISSING
-		at = at.proto
-	if object is V.JsMap and key == "size":
-		return float(object.entries.size())
-	if key == "constructor":
-		return Builtins.constructor_of(object)
-	return V.MISSING
-
-
-static func arity_of(function: V.JsFunction) -> int:
-	return function.node.arity if function.node != null else function.arity
-
-
-func has_member(object: V.JsObject, key: String) -> bool:
-	if object is V.JsArray:
-		var at := to_position(key)
-		if at >= 0:
-			return at < object.items.size() and not (object.items[at] is Vector2i and object.items[at] == V.HOLE)
-		if key == "length":
-			return true
-	var value: Variant = _find(object, key)
-	return not (value is Vector2i and value == V.MISSING)
-
-
-func has_own(object: Variant, key: String) -> bool:
-	if object is String:
-		return key == "length" or (to_position(key) >= 0 and to_position(key) < Builtins.Texts.length(object))
-	if not object is V.JsObject:
-		return false
-	if object is V.JsArray and (to_position(key) >= 0 or key == "length"):
-		return has_member(object, key)
-	return object.props.has(key) or (object.hidden != null and object.hidden.has(key)) or (object is V.JsFunction and key in ["name", "length", "prototype"])
-
-
-## Jméno objektu v chybových zprávách Node.
-func _shape(object: V.JsObject) -> String:
-	return "[object Array]" if object is V.JsArray else "#<%s>" % Inspect.class_name_of(self, object)
-
-
-func set_member(target: Variant, key: String, value: Variant) -> void:
-	if target is V.JsArray and (to_position(key) >= 0 or key == "length"):
-		if key == "length":
-			Lists.set_length(self, target, value)
-		else:
-			_set_item(target, to_position(key), value)
-		return
-	if target is V.JsObject:
-		_write(target, key, value)
-	elif target == null or target is Vector2i:
-		var what := "null" if target != null else "undefined"
-		throw_js("TypeError", "Cannot set properties of %s (setting '%s')" % [what, key], "Do hodnoty %s nejde nic uložit." % what, "Nothing can be stored in %s." % what,
-			"Nejdřív vytvoř objekt nebo pole.", "Create an object or an array first.")
-	elif target is Handle:
-		abort("%s.%s změnit nejde." % [API_OBJECTS[target.kind], key], "%s.%s cannot be changed." % [API_OBJECTS[target.kind], key],
-			"Hru ovlivníš jen voláním metod.", "You can only affect the game by calling methods.")
-	elif target is String and (to_position(key) >= 0 or key == "length"):
-		throw_js("TypeError", "Cannot assign to read only property '%s' of string '%s'" % [key, target], "Znaky textu změnit nejde.", "The characters of a text cannot be changed.",
-			"Slož nový text, třeba přes slice nebo replace.", "Build a new text, for example with slice or replace.")
-	else:
-		throw_js("TypeError", "Cannot create property '%s' on %s '%s'" % [key, type_name(target), to_text(target)], "Číslo, text ani true a false nemůžou mít vlastnosti navíc.", "Numbers, texts, true and false cannot hold extra properties.")
-
-
-func set_index(target: Variant, index: Variant, value: Variant) -> void:
-	if index is float and target is V.JsArray and index >= 0.0 and index == floorf(index):
-		_set_item(target, int(minf(index, 1e15)), value)
-	else:
-		set_member(target, to_key(index), value)
-
-
-func _set_item(array: V.JsArray, at: int, value: Variant) -> void:
-	var items := array.items
-	if array.frozen:
-		if at < items.size():
-			_read_only(array, str(at))
-		else:
-			_not_extensible(str(at))
-	elif at < items.size():
-		items[at] = value
-	elif fits_items(at + 1):
-		while items.size() < at:
-			items.append(V.HOLE)
-		items.append(value)
-
-
-func _write(object: V.JsObject, key: String, value: Variant) -> void:
-	if object.frozen:
-		if has_own(object, key):
-			_read_only(object, key)
-		else:
-			_not_extensible(key)
-		return
-	if object.props.has(key) and not object.props[key] is V.Accessor:
-		object.props[key] = value
-		return
-	if object is V.JsFunction and key in ["name", "length"]:
-		throw_js("TypeError", "Cannot assign to read only property '%s' of function" % key, "Vlastnost %s funkce změnit nejde." % key, "The property %s of a function cannot be changed." % key)
-		return
-	if object is V.JsFunction and key == "prototype":
-		if object.class_node == null and object.native.is_null() and value is V.JsObject:
-			object.prototype = value
-		else:
-			_read_only(object, key)
-		return
-	var old: Variant = _find(object, key)
-	if old is V.Accessor:
-		if old.setter == null:
-			throw_js("TypeError", "Cannot set property %s of %s which has only a getter" % [key, _shape(object)], "%s má jen getter, změnit ho nejde." % key, "%s has only a getter and cannot be changed." % key,
-				"Doplň set %s(hodnota) { … }." % key, "Add set %s(value) { … }." % key)
-		else:
-			call_function(old.setter, object, [value])
-		return
-	if object is V.JsMap and key == "size":
-		_read_only(object, key)
-		return
-	if object.hidden != null and object.hidden.has(key):
-		object.hidden[key] = value
-	else:
-		object.props[key] = value
-
-
-func _read_only(object: V.JsObject, key: String) -> void:
-	throw_js("TypeError", "Cannot assign to read only property '%s' of object '%s'" % [key, _shape(object)], "Objekt je zmrazený, %s změnit nejde." % key, "The object is frozen, %s cannot be changed." % key,
-		"Vytvoř změněnou kopii: { ...objekt } nebo [...pole].", "Make a changed copy: { ...object } or [...list].")
-
-
-func _not_extensible(key: String) -> void:
-	throw_js("TypeError", "Cannot add property %s, object is not extensible" % key, "Objekt je zmrazený, %s přidat nejde." % key, "The object is frozen, %s cannot be added." % key,
-		"Vytvoř změněnou kopii: { ...objekt } nebo [...pole].", "Make a changed copy: { ...object } or [...list].")
-
-
-func delete_member(target: Variant, key: String) -> bool:
-	if target == null or target is Vector2i:
-		throw_js("TypeError", "Cannot convert undefined or null to object", "Z null a undefined nejde nic smazat.", "Nothing can be deleted from null or undefined.")
-		return false
-	if not target is V.JsObject:
-		return true
-	if target.frozen and has_own(target, key):
-		throw_js("TypeError", "Cannot delete property '%s' of %s" % [key, _shape(target)], "Objekt je zmrazený, %s smazat nejde." % key, "The object is frozen, %s cannot be deleted." % key)
-		return false
-	if target is V.JsArray and to_position(key) >= 0:
-		if to_position(key) < target.items.size():
-			target.items[to_position(key)] = V.HOLE
-		return true
-	target.props.erase(key)
-	if target.hidden != null:
-		target.hidden.erase(key)
-	return true
-
-
-## Vlastní klíče v pořadí JavaScriptu: nejdřív celá čísla podle velikosti, pak ostatní podle přidání.
-func own_keys(value: Variant) -> Array:
-	if value is String:
-		return range(Builtins.Texts.length(value)).map(func(i): return str(i))
-	if not value is V.JsObject:
-		return []
-	var keys: Array = value.props.keys()
-	if value is V.JsArray:
-		var found := []
-		for i in value.items.size():
-			if not (value.items[i] is Vector2i and value.items[i] == V.HOLE):
-				found.append(str(i))
-		return found + keys
-	var numbers := []
-	for key: String in keys:
-		if to_position(key) >= 0:
-			numbers.append(int(key))
-	if numbers.is_empty():
-		return keys
-	numbers.sort()
-	return numbers.map(func(n): return str(n)) + keys.filter(func(key): return to_position(key) < 0)
-
-
-## Klíče pro for…in: i zděděné, metody tříd ne.
-func enumerable_keys(value: Variant) -> Array:
-	var keys := own_keys(value)
-	var at: V.JsObject = value.proto if value is V.JsObject else null
-	while at != null:
-		for key in own_keys(at):
-			if not key in keys:
-				keys.append(key)
-		at = at.proto
-	return keys
-
-
-func copy_props(target: V.JsObject, source: Variant, except: Dictionary) -> void:
-	for key in own_keys(source):
-		if not except.has(key):
-			target.props[key] = get_member(source, key)
-		if _failed or not tick():
-			return
-
-
-# ---------------------------------------------------------------- průchod a volání
-
-func iterate(value: Variant, text := "") -> V.Cursor:
-	if value is V.JsArray or value is String:
-		return V.Cursor.new(value, "values")
-	if value is V.JsMap:
-		return V.Cursor.new(value, "entries" if value.kind == "Map" else "values")
-	if value is V.JsIterator:
-		return value.cursor
-	var message := text + " is not iterable"
-	if text.is_empty():
-		text = to_text(value) if value == null else ("object" if value is Object else "%s %s" % [type_name(value), to_text(value)])
-		message = text + " is not iterable (cannot read property Symbol(Symbol.iterator))"
-	var hint := ["Projít jde pole, text, Map nebo Set.", "You can loop over an array, a text, a Map or a Set."]
-	if value is V.JsObject:
-		hint = ["Objekt projdeš přes Object.keys(…) nebo Object.entries(…).", "Loop over an object with Object.keys(…) or Object.entries(…)."]
-	elif value is float:
-		hint = ["Počítání zapiš for (let i = 0; i < n; i++).", "Count with for (let i = 0; i < n; i++)."]
-	throw_js("TypeError", message, "%s nejde procházet po prvcích." % text, "%s cannot be looped over." % text, hint[0], hint[1])
-	return null
-
-
-func iterate_all(value: Variant, text := "") -> Array:
-	if value is V.JsArray:
-		var items: Array = value.items.duplicate()
-		charge(items.size())
-		for i in items.size():
-			if items[i] is Vector2i and items[i] == V.HOLE:
-				items[i] = null
-		return items
-	var out := []
-	var cursor := iterate(value, text)
-	while cursor != null and not _failed and cursor.next(self):
-		out.append(cursor.current)
-	charge(out.size())
-	return out
-
-
-## Hodnoty argumentů nebo prvků pole včetně ...rozbalení.
-func eval_list(items: Array, scope: V.Scope, for_call := false) -> Array:
-	var out := []
-	for item in items:
-		if item == null:
-			out.append(V.HOLE)
-		elif item is Nodes.Spread:
-			var list: Variant = item.value.eval(self, scope)
-			if not _failed:
-				if for_call and not (list == null or list is Vector2i or list is V.JsArray or list is String or list is V.JsMap or list is V.JsIterator):
-					throw_js("TypeError", "Spread syntax requires ...iterable[Symbol.iterator] to be a function", "Rozbalit přes ... jde pole, text, Map nebo Set.",
-						"Only an array, a text, a Map or a Set can be spread with ....")
-				out.append_array(iterate_all(list, item.value.describe()))
-			if _failed or not fits_items(out.size()):
-				locate(item)
-		else:
-			out.append(item.eval(self, scope))
-		if _failed:
-			return out
-	return out
-
-
-func call_function(function: V.JsFunction, receiver: Variant, args: Array) -> Variant:
-	if _failed:
-		return null
-	if not function.native.is_null():
-		if function.owner != 0 and not Builtins.accepts(self, function, receiver):
-			return null
-		_frames += 5
-		var out: Variant = function.native.call(self, receiver, args) if _frames < MAX_FRAMES else _too_deep(function.name)
-		_frames -= 5
-		return null if _failed else out
-	if not function.bound.is_empty():
-		return call_function(function.bound[0], function.bound[1], function.bound[2] + args)
-	if function.class_node != null:
-		throw_js("TypeError", "Class constructor %s cannot be invoked without 'new'" % function.name, "Objekt třídy %s se vytváří přes new." % function.name, "Create an object of the class %s with new." % function.name,
-			"Napiš new %s(…)." % function.name, "Write new %s(…)." % function.name)
-		return null
-	return _invoke(function, receiver, args, null)
-
-
-func _too_deep(name: String) -> Variant:
-	abort("Příliš hluboké volání funkce %s." % name, "Function %s calls itself too deeply." % name,
-		"Doplň podmínku, která rekurzi ukončí.", "Add a condition that ends the recursion.")
-	return null
-
-
-## Tělo hráčovy funkce. target je třída, kterou vytváří new.
-func _invoke(function: V.JsFunction, receiver: Variant, args: Array, target: V.JsFunction) -> Variant:
-	var node: Nodes.FunctionNode = function.node
-	var frames := node.body_height + 7
-	if _frames + frames > MAX_FRAMES:
-		return _too_deep(node.label)
-	if not enter_function(node.label):
-		return null
-	var line := _line
-	_frames += frames
-	var scope := V.Scope.new(node.data.template.duplicate(), function.scope)
-	if node.this_slot >= 0:
-		scope.vars[node.this_slot] = receiver
-	if node.target_slot >= 0:
-		scope.vars[node.target_slot] = target
-	if node.name_slot >= 0:
-		scope.vars[node.name_slot] = function
-	for inner in node.data.functions:
-		scope.vars[inner.slot] = make_function(inner, scope)
-	_bind(node, scope, args)
-	var out: Variant = null
-	if not _failed:
-		if node.expression != null:
-			out = node.expression.eval(self, scope)
-		elif St.Statement.run_list(self, node.body, scope) == St.RETURN:
-			out = _return_value
-			_return_value = null
-	if node.target_slot >= 0:
-		_built = scope.vars[node.this_slot]
-	_frames -= frames
-	leave_function()
-	_line = line
-	_unplaced = false
-	return null if _failed else out
-
-
-func _bind(node: Nodes.FunctionNode, scope: V.Scope, args: Array) -> void:
-	var count := args.size()
-	if node.simple:
-		for i in mini(count, node.params.size()):
-			scope.vars[node.params[i].slot] = args[i]
-		return
-	for i in node.params.size():
-		if node.has_rest and i == node.params.size() - 1:
-			node.params[i].assign_to(self, scope, new_array(args.slice(i)), true)
-		else:
-			node.params[i].assign_to(self, scope, args[i] if i < count else null, true)
-		if _failed:
-			return
-
-
-func is_constructor(value: Variant) -> bool:
-	return value is V.JsFunction and (value.class_node != null or not value.builds.is_empty() or (value.node != null and not value.node.is_method))
-
-
-## new cls(…args). target je třída za new, u super(…) tedy potomek.
-func construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
-	if not cls.builds.is_empty():
-		return Builtins.Library.build(self, cls.builds, args, prototype_of(target))
-	_frames += 3
-	var out: Variant = _construct(cls, args, target) if _frames < MAX_FRAMES else _too_deep(cls.name)
-	_frames -= 3
-	return null if _failed else out
-
-
-func _construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
-	if cls.derived:
-		if cls.node == null:
-			var made: Variant = construct(cls.parent, args, target)
-			fill_fields(cls, made)
-			return made
-		var result: Variant = _invoke(cls, V.TDZ, args, target)
-		if _failed or result is V.JsObject:
-			return result
-		if _built is Vector2i:
-			throw_js("ReferenceError", "Must call super constructor in derived class before accessing 'this' or returning from derived constructor",
-				"Konstruktor třídy %s nezavolal super(…)." % cls.name, "The constructor of %s did not call super(…)." % cls.name)
-		return _built
-	var object := new_object()
-	object.proto = prototype_of(target)
-	fill_fields(cls, object)
-	if cls.node != null and not _failed:
-		var result: Variant = _invoke(cls, object, args, target)
-		if result is V.JsObject:
-			return result
-	return object
-
-
-func fill_fields(cls: V.JsFunction, object: Variant) -> void:
-	if cls.fields != null and not _failed:
-		_invoke(cls.fields, object, [], null)
-
-
-func inspect(value: Variant, levels := Inspect.MAX_LEVEL) -> String:
-	return Inspect.text(self, value, levels)
-
-
-func _api_label(api: String) -> String:
-	return "%s.%s" % [API_OBJECTS[api.get_slice(".", 0)], api.get_slice(".", 1)] if api.contains(".") else api

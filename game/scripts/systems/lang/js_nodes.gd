@@ -18,9 +18,17 @@ class Expr extends RefCounted:
 		rt._receiver = null
 		return eval(rt, scope)
 
+	## Výraz, ze kterého se vlastnost bere: u a.b[0].c je to a.
+	func innermost() -> Expr:
+		return self
+
 	## Text výrazu pro hlášky.
 	func describe() -> String:
 		return "(intermediate value)"
+
+	## Popis části výrazu; příliš složitou nerozepisuje.
+	static func shown(part: Expr) -> String:
+		return part.describe() if part.height < 60 else "(intermediate value)"
 
 	func over(parts: Array, extra := 1) -> void:
 		var tallest := 0
@@ -45,9 +53,96 @@ class Literal extends Expr:
 			return '"%s"' % value
 		if value is float:
 			return V.Num.to_text(value)
+		if value is PackedInt32Array:
+			return "(intermediate value)"
 		if value is bool:
 			return str(value)
 		return "null" if value is Vector2i else "undefined"
+
+
+class RegexLiteral extends Expr:
+	var pattern: String
+	var flags: String
+
+	func _init(text: String, switches: String) -> void:
+		pattern = text
+		flags = switches
+
+	func eval(rt, _scope: V.Scope) -> Variant:
+		return rt.Builtins.Regex.create(rt, pattern, flags) if rt.tick() else null
+
+	func describe() -> String:
+		return "/%s/%s" % [pattern, flags]
+
+
+class Await extends Expr:
+	var value: Expr
+
+	func _init(what: Expr) -> void:
+		value = what
+		over([value], 4)
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		if not rt.tick():
+			return null
+		var out: Variant = value.eval(rt, scope)
+		return null if rt._failed else rt.wait_for(out)
+
+
+class Yield extends Expr:
+	var value: Expr
+	var all := false                ## yield*
+	var asynchronous := false
+
+	func _init(what: Expr, delegate: bool, in_async: bool) -> void:
+		value = what
+		all = delegate
+		asynchronous = in_async
+		over([value], 8)
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		if not rt.tick():
+			return null
+		var out: Variant = value.eval(rt, scope) if value != null else null
+		if rt._failed:
+			return null
+		if all:
+			out = rt.delegate(out, value.describe(), asynchronous)
+			return rt.locate(self) if rt._failed else out
+		return rt.yield_async(out) if asynchronous else rt.pause(out, false)
+
+
+## f`text ${hodnota}`: funkce dostane pole textů (i s jejich zápisem raw) a hodnoty.
+class Tagged extends Expr:
+	var function: Expr
+	var texts: Array
+	var raws: Array
+	var values: Array
+
+	func _init(what: Expr, template: Template, sources: Array) -> void:
+		function = what
+		texts = template.texts
+		values = template.values
+		raws = sources
+		over([function] + values, 2)
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		if not rt.tick():
+			return null
+		var tag: Variant = function.eval_callee(rt, scope)
+		var receiver: Variant = rt._receiver
+		if rt._failed:
+			return null
+		var parts: V.JsArray = rt.new_array(texts.duplicate())
+		parts.hide("raw", rt.new_array(raws.duplicate()))
+		var args: Array = [parts] + rt.eval_list(values, scope)
+		if rt._failed:
+			return null
+		if not tag is V.JsFunction:
+			rt.throw_js("TypeError", function.describe() + " is not a function", "%s není funkce." % function.describe())
+			return rt.locate(self)
+		var out: Variant = rt.call_function(tag, receiver, args)
+		return rt.locate(self) if rt._failed else out
 
 
 class Template extends Expr:
@@ -71,6 +166,9 @@ class Template extends Expr:
 			if rt._failed or not rt.fits_text(out):
 				return rt.locate(self)
 		return out
+
+	func describe() -> String:
+		return "".join(values.map(shown)) if not values.is_empty() else JSON.stringify(texts[0])
 
 
 ## Proměnná, this nebo vestavěné jméno.
@@ -149,6 +247,9 @@ class ArrayLiteral extends Expr:
 		var out: Array = rt.eval_list(items, scope)
 		return null if rt._failed else rt.new_array(out)
 
+	func describe() -> String:
+		return "[%s]" % ",".join(items.map(func(item): return shown(item) if item != null else ""))
+
 
 class Spread extends Expr:
 	var value: Expr
@@ -158,7 +259,7 @@ class Spread extends Expr:
 		over([value])
 
 
-## Položka objektu: kind je value, spread, get nebo set.
+## Položka objektu: kind je value, spread, proto, get nebo set.
 class Property extends RefCounted:
 	var kind := "value"
 	var key := ""
@@ -174,6 +275,9 @@ class ObjectLiteral extends Expr:
 		entries = properties
 		over(entries)
 
+	func describe() -> String:
+		return "{%s}" % "(intermediate value)".repeat(entries.size()) if entries.size() < 20 else "(intermediate value)"
+
 	func eval(rt, scope: V.Scope) -> Variant:
 		if not rt.tick():
 			return null
@@ -188,11 +292,23 @@ class ObjectLiteral extends Expr:
 				return null
 			match entry.kind:
 				"value":
-					out.props[key] = value
+					if key.begins_with(V.SYMBOL):
+						out.hide(key, value)
+						if value is V.JsFunction and value.name.is_empty():
+							value.name = "[%s]" % rt.symbol_text(key).trim_prefix("Symbol(").trim_suffix(")")
+					else:
+						out.props[key] = value
+						if entry.computed != null and value is V.JsFunction and value.name.is_empty():
+							value.name = key
+				"proto":
+					if value is V.JsObject or value is Vector2i:
+						out.proto = value if value is V.JsObject else null
 				"spread":
 					rt.copy_props(out, value, {})
 				_:
-					rt.define_accessor(out.props, key, entry.kind, value)
+					if key.begins_with(V.SYMBOL) and out.hidden == null:
+						out.hidden = {}
+					rt.define_accessor(out.hidden if key.begins_with(V.SYMBOL) else out.props, key, entry.kind, value)
 			if rt._failed:
 				return rt.locate(self)
 		return out
@@ -202,6 +318,10 @@ class ObjectLiteral extends Expr:
 class Access extends Expr:
 	var object: Expr
 	var optional := false
+
+	# Dotaz "je to Access?" sem nepatří: třída, která se ptá sama na sebe, drží po skončení hry v paměti svůj skript.
+	func innermost() -> Expr:
+		return object.innermost()
 
 	## Klíč, jednou za vyhodnocení.
 	func key_of(_rt, _scope: V.Scope) -> Variant:
@@ -246,9 +366,7 @@ class Access extends Expr:
 		if rt._failed:
 			rt.locate(self)
 		elif rt._trace_limit > 0:
-			var base := object
-			while base is Access:
-				base = base.object
+			var base := innermost()
 			if base is Name:
 				rt.trace_value(base.name, base.peek(rt, scope), false)
 
@@ -271,7 +389,7 @@ class Member extends Access:
 		rt.set_member(target, name, value)
 
 	func describe() -> String:
-		return object.describe() + ("?." if optional else ".") + key
+		return shown(object) + ("?." if optional else ".") + key
 
 
 class Index extends Access:
@@ -293,8 +411,8 @@ class Index extends Access:
 
 	func describe() -> String:
 		if index is Literal and index.value is String:
-			return object.describe() + "." + index.value
-		return "%s[%s]" % [object.describe(), index.describe()]
+			return shown(object) + "." + index.value
+		return "%s[%s]" % [shown(object), shown(index)]
 
 
 class Private extends Access:
@@ -339,7 +457,7 @@ class Private extends Access:
 			"Tenhle objekt soukromé pole %s nemá." % name, "This object has no private field %s." % name)
 
 	func describe() -> String:
-		return object.describe() + "." + name
+		return shown(object) + "." + name
 
 
 ## #x in objekt
@@ -422,7 +540,7 @@ class Call extends Expr:
 		return rt.locate(self) if rt._failed else result
 
 	func describe() -> String:
-		return callee.describe() + "(...)"
+		return shown(callee) + "(...)"
 
 
 class SuperCall extends Expr:
@@ -506,17 +624,21 @@ class Unary extends Expr:
 			"!":
 				out = not operand if operand is bool else not rt.truthy(operand)
 			"-":
-				out = -operand if operand is float else -rt.to_number(operand)
+				out = operand if operand is float else rt.to_numeric(operand)
+				if not rt._failed:
+					out = rt.Big.negate(out) if out is PackedInt32Array else -out
 			"+":
 				out = rt.to_number(operand)
 			"typeof":
 				out = rt.type_name(operand)
 			"~":
-				out = float(~rt.to_int32(rt.to_number(operand)))
+				out = rt.to_numeric(operand)
+				if not rt._failed:
+					out = rt.Big.sub(rt.Big.from_int(-1), out) if out is PackedInt32Array else float(~rt.to_int32(out))
 		return rt.locate(self) if rt._failed else out
 
 	func describe() -> String:
-		return "(%s %s)" % [op, value.describe()] if op.length() > 1 else "(%s%s)" % [op, value.describe()]
+		return "(%s %s)" % [op, shown(value)] if op.length() > 1 else "(%s%s)" % [op, shown(value)]
 
 
 class Delete extends Expr:
@@ -576,7 +698,7 @@ class Binary extends Expr:
 		return rt.locate(self) if rt._failed else out
 
 	func describe() -> String:
-		return "(%s %s %s)" % [left.describe(), sign_text, right.describe()]
+		return "(%s %s %s)" % [shown(left), sign_text, shown(right)]
 
 
 ## && || a ?? vyhodnotí pravou stranu, jen když je potřeba.
@@ -618,6 +740,9 @@ class Conditional extends Expr:
 		if rt._failed:
 			return null
 		return yes.eval(rt, scope) if rt.truthy(value) else no.eval(rt, scope)
+
+	func describe() -> String:
+		return "(intermediate value)".repeat(3)
 
 
 class Assign extends Expr:
@@ -718,9 +843,13 @@ class Update extends Expr:
 			if rt._failed:
 				return null
 			if not old is float:
-				old = rt.to_number(old)
+				old = rt.to_numeric(old)
 				if rt._failed:
 					return rt.locate(self)
+				if old is PackedInt32Array:
+					var next: Variant = rt.Big.add(old, rt.Big.from_int(int(by)))
+					target.assign_to(rt, scope, next, false)
+					return next if prefix else old
 			target.assign_to(rt, scope, old + by, false)
 			return old + by if prefix else old
 		var object: Variant = target.object.eval(rt, scope)
@@ -731,11 +860,12 @@ class Update extends Expr:
 			return null
 		var before: Variant = target.load_from(rt, object, key)
 		if not rt._failed:
-			before = rt.to_number(before)
+			before = rt.to_numeric(before)
 		if rt._failed:
 			return rt.locate(self)
-		target.store(rt, scope, object, key, before + by)
-		return before + by if prefix else before
+		var after: Variant = rt.Big.add(before, rt.Big.from_int(int(by))) if before is PackedInt32Array else before + by
+		target.store(rt, scope, object, key, after)
+		return after if prefix else before
 
 
 class Sequence extends Expr:
@@ -771,213 +901,4 @@ class Chain extends Expr:
 		return null if out is Vector2i and out == V.SHORT else out
 
 	func describe() -> String:
-		return value.describe()
-
-
-# ---------------------------------------------------------------- rozklad
-
-class WithDefault extends RefCounted:
-	var target: RefCounted
-	var value: Expr
-	var height := 1
-
-	func _init(to: RefCounted, default_value: Expr) -> void:
-		target = to
-		value = default_value
-		height = maxi(target.height, value.height) + 1
-
-	func assign_to(rt, scope: V.Scope, given: Variant, declaration: bool) -> void:
-		if given == null:
-			given = value.eval(rt, scope)
-		if not rt._failed:
-			target.assign_to(rt, scope, given, declaration)
-
-
-class ArrayPattern extends RefCounted:
-	var items: Array                ## null = přeskočená hodnota
-	var rest: RefCounted
-	var source := ""                ## odkud hodnota je, pro hlášku
-	var height := 1
-
-	func _init(targets: Array, tail: RefCounted) -> void:
-		items = targets
-		rest = tail
-		for item in items + [rest]:
-			if item != null:
-				height = maxi(height, item.height + 1)
-
-	func assign_to(rt, scope: V.Scope, value: Variant, declaration: bool) -> void:
-		var cursor: V.Cursor = rt.iterate(value, source)
-		if cursor == null:
-			return
-		var more := true
-		for item in items:
-			more = more and cursor.next(rt)
-			if item != null:
-				item.assign_to(rt, scope, cursor.current if more else null, declaration)
-			if rt._failed:
-				return
-		if rest != null:
-			var left := []
-			while more and cursor.next(rt) and rt.tick():
-				left.append(cursor.current)
-			rest.assign_to(rt, scope, rt.new_array(left), declaration)
-
-
-class ObjectPattern extends RefCounted:
-	var entries: Array              ## [klíč, výraz klíče nebo null, cíl]
-	var rest: RefCounted
-	var source := ""                ## odkud hodnota je, pro hlášku
-	var height := 1
-
-	func _init(targets: Array, tail: RefCounted) -> void:
-		entries = targets
-		rest = tail
-		for entry in entries:
-			height = maxi(height, entry[2].height + 2)
-
-	func assign_to(rt, scope: V.Scope, value: Variant, declaration: bool) -> void:
-		if value == null or value is Vector2i:
-			var what := "null" if value != null else "undefined"
-			if entries.is_empty() or entries[0][1] != null:
-				rt.throw_js("TypeError", "Cannot destructure '%s' as it is %s." % [source if not source.is_empty() else what, what], "Z hodnoty %s nejde nic rozložit." % what, "There is nothing to destructure in %s." % what)
-			else:
-				rt.throw_js("TypeError", "Cannot destructure property '%s' of '%s' as it is %s." % [entries[0][0], source if not source.is_empty() else what, what],
-					"Vlastnost %s nejde vzít z hodnoty %s." % [entries[0][0], what], "%s has no property %s to take." % [what, entries[0][0]])
-			return
-		var taken := {}
-		for entry in entries:
-			var key: String = entry[0]
-			if entry[1] != null:
-				key = rt.to_key(entry[1].eval(rt, scope))
-			taken[key] = true
-			if rt._failed:
-				return
-			var part: Variant = rt.get_member(value, key)
-			if not rt._failed:
-				entry[2].assign_to(rt, scope, part, declaration)
-			if rt._failed:
-				return
-		if rest != null:
-			var left: V.JsObject = rt.new_object()
-			rt.copy_props(left, value, taken)
-			rest.assign_to(rt, scope, left, declaration)
-
-
-# ---------------------------------------------------------------- funkce a třídy
-
-class FunctionNode extends Expr:
-	var name := ""
-	var label := ""                 ## jméno do záznamu běhu, u bezejmenných podle místa
-	var params: Array = []
-	var arity := 0
-	var data: RefCounted            ## ScopeData parametrů a těla
-	var body: Array = []
-	var expression: Expr            ## tělo šipkové funkce bez složených závorek
-	var body_height := 1
-	var is_arrow := false
-	var is_method := false          ## přes new nejde vytvořit
-	var slot := -1                  ## kam patří deklarovaná funkce
-	var this_slot := -1
-	var target_slot := -1
-	var name_slot := -1             ## vlastní jméno pojmenovaného funkčního výrazu
-	var simple := true              ## parametry jsou jen jména
-	var has_rest := false           ## poslední parametr je ...zbytek
-	var from := 0
-	var to := 0
-	var statements := 0
-
-	func eval(rt, scope: V.Scope) -> Variant:
-		return rt.make_function(self, scope) if rt.tick() else null
-
-
-## Metoda nebo pole třídy: kind je method, get, set nebo field.
-class ClassMember extends RefCounted:
-	var kind := "method"
-	var key := ""
-	var private_key := ""
-	var computed: Expr
-	var is_static := false
-	var value: Expr
-
-
-class ClassNode extends Expr:
-	var name := ""
-	var parent: Expr
-	var constructor: FunctionNode
-	var members: Array = []
-	var fields: FunctionNode        ## naplní pole objektu
-	var static_fields: FunctionNode
-	var data: RefCounted
-	var class_slot := -1
-	var name_slot := -1
-	var from := 0
-	var to := 0
-
-	func eval(rt, scope: V.Scope) -> Variant:
-		if not rt.tick():
-			return null
-		var inside: V.Scope = data.enter(rt, scope)
-		var base: Variant = null
-		if parent != null:
-			base = parent.eval(rt, inside)
-			if rt._failed:
-				return null
-			if not rt.is_constructor(base):
-				rt.throw_js("TypeError", "Class extends value %s is not a constructor or null" % rt.inspect(base),
-					"Dědit jde jen z třídy, %s třída není." % parent.describe(), "You can only extend a class, and %s is not one." % parent.describe())
-				return rt.locate(self)
-		var cls: V.JsFunction = rt.make_class(self, base, inside)
-		inside.vars[class_slot] = cls
-		if name_slot >= 0:
-			inside.vars[name_slot] = cls
-		for member: ClassMember in members:
-			var key := member.key
-			if member.computed != null:
-				key = rt.to_key(member.computed.eval(rt, inside))
-				if rt._failed:
-					return null
-			var function: V.JsFunction = rt.make_function(member.value, inside)
-			if member.computed != null:
-				function.name = key
-			var home: V.JsObject = cls if member.is_static else cls.prototype
-			if member.kind == "method":
-				home.hide(key, function)
-			else:
-				if home.hidden == null:
-					home.hidden = {}
-				rt.define_accessor(home.hidden, key, member.kind, function)
-		if fields != null:
-			cls.fields = rt.make_function(fields, inside)
-		if static_fields != null:
-			rt.call_function(rt.make_function(static_fields, inside), cls, [])
-		return null if rt._failed else cls
-
-
-## Zápis jednoho pole do nového objektu; tělo funkce ClassNode.fields.
-class FieldInit extends RefCounted:
-	var line := 1
-	var key := ""
-	var private_key := ""
-	var kind := "field"
-	var value: Expr                 ## null = undefined
-	var self_name: Name
-	var height := 2
-
-	func exec(rt, scope: V.Scope) -> int:
-		if not rt.step(line):
-			return 4
-		var object: V.JsObject = self_name.peek(rt, scope)
-		var content: Variant = value.eval(rt, scope) if value != null else null
-		if rt._failed:
-			return 4
-		if private_key.is_empty():
-			object.props[key] = content
-			return 0
-		if object.privates == null:
-			object.privates = {}
-		if kind == "get" or kind == "set":
-			rt.define_accessor(object.privates, private_key, kind, content)
-		else:
-			object.privates[private_key] = content
-		return 0
+		return shown(value)

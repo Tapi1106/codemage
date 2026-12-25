@@ -40,9 +40,9 @@ def fill(c):
                    "The banner shows a golden ear of wheat and beneath it is stitched: Seven banners, seven trials, one honest winner."),
             goal=("Spadlý prapor", "The fallen banner")),
         cache(("Bodovací bedna", "The Score Chest"),
-            ("Bodovací listiny jsem zamkl v bedně u studny a teď se o ni opírají dva slizové. Zámek otevře jen správný součet bodů: tři za výhru a jeden za remízu. "
+            ("Bodovací listiny jsem zamkl v bedně nedaleko vody a teď se o ni opírají dva slizové. Zámek otevře jen správný součet bodů: tři za výhru a jeden za remízu. "
              "Můj výpočet dává za výhru jen dva.",
-             "I locked the score sheets in a chest by the well and now two slimes are leaning on it. Only the right points total opens the lock: three for a win and one for a draw. "
+             "I locked the score sheets in a chest near the water and now two slimes are leaning on it. Only the right points total opens the lock: three for a win and one for a draw. "
              "My sum gives only two for a win."),
             ("Listiny jsou tu a mezi nimi žlutý lístek s výsledkem zítřejšího zápasu. Zítřejšího. Já takovou tužku nemám.",
              "The sheets are here, and among them a yellow slip with the result of tomorrow's bout. Tomorrow's. I do not own a pencil that good."),
@@ -64,21 +64,19 @@ def fill(c):
                 """),
                 tests=[show([2, 1], 7), show([4, 0], 12), hide([0, 0], 0), hide([1, 5], 8)])),
         defend(("Noc před prvním kláním", "The Night before the First Bout"),
-            ("Stany pro soutěžící už stojí za humny a v noci kolem nich šmejdí všelijaká havěť. Postav se u praporu a nikoho dovnitř nepouštěj. "
-             "Trenérka Silvie říká, že spánek je půl vítězství.",
-             "The competitors' tents are up behind the barns and all sorts of vermin prowl round them at night. Stand by the banner and let nobody through. "
-             "Trainer Sylvie says sleep is half of victory."),
-            ("Stany stojí a všichni spali, i ten, co chrápe. Paní Silvie si prohlédla tvůj postoj a prý to jde zlepšit. To u ní znamená pochvalu.",
-             "The tents are standing and everyone slept, even the one who snores. Lady Sylvie watched your stance and says it can be improved. From her that counts as praise."),
-            object="banner_0", prompt=("Zapálit strážní oheň a bránit stany", "Light the watch fire and guard the tents"),
-            waves=[("slime", 2), ("bug", 3)], goal=("Stany soutěžících", "The competitors' tents")),
+            ("U cesty jsme vyznačili místo pro stany soutěžících. Kolem praporu teď šmejdí všelijaká havěť. Pohlídej ho, ať mají soutěžící kde složit hlavu.",
+             "We marked out a campsite by the road, but all sorts of vermin are prowling round the banner. Guard it so the competitors have somewhere to sleep."),
+            ("Prapor zůstal stát a soutěžící mají kde složit hlavu. Paní Silvie říká, že tvůj postoj se dá zlepšit. To u ní znamená pochvalu.",
+             "The banner's still standing and the competitors have somewhere to sleep. Sylvie says your stance could be better. That's praise coming from her."),
+            object="banner_0", prompt=("Pohlídat táborový prapor", "Guard the camp banner"),
+            waves=[("slime", 2), ("bug", 3)], goal=("Táborový prapor", "The camp banner")),
     ], guild=True)
 
     c.chain(1, person("Kovář Vojta", "Smith Adrian", "npc_smith"),
         ("Kladivo neodkládám ani k jídlu, polévku jím levou rukou.", "I never put my hammer down, not even to eat, I take my soup left-handed."), [
-        repair(("Kmen před výhní", "The Trunk before the Forge"),
-            ("Řád objednal dvacet podkov, ale před výhní leží kmen a povoz s uhlím neprojede. Učeň na něj čaruje a počítá podkovy špatně, čtyři na koně mu vyjdou jako tři. Oprav mu to.",
-             "The Order ordered twenty horseshoes, but a trunk lies before the forge and the coal cart cannot pass. My apprentice is casting at it and counting horseshoes wrong: four per horse comes out as three. Fix it for him."),
+        repair(("Kmen v cestě uhlířům", "A Fallen Tree on the Coal Route"),
+            ("Řád objednal dvacet podkov, ale kmen přehradil příjezd a povoz s uhlím neprojede. Učeň na něj čaruje a počítá podkovy špatně, čtyři na koně mu vyjdou jako tři. Oprav mu to.",
+             "The Order ordered twenty horseshoes, but a fallen tree has blocked the way and the coal cart cannot pass. My apprentice is casting at it and counting horseshoes wrong: four per horse comes out as three. Fix it for him."),
             by=person("Učeň Kryšpín", "Crispin the Apprentice", "npc_villager"), obstacle="log", prompt=("Spravit Kryšpínův výpočet", "Mend Crispin's sum"),
             own=task(("Vrať počet podkov pro koně: čtyři na každého a dvě navíc jako náhradní.", "Return the number of horseshoes: four for every horse plus two spares."),
                 entry="Podkovy",
@@ -96,8 +94,8 @@ def fill(c):
                 """),
                 tests=[show([5], 22), show([1], 6), hide([0], 2)])),
         cache(("Kleště ve skříni", "Tongs in the Box"),
-            ("Mé nejlepší kleště si kdosi zamkl do okované skříňky u plotu a brouci se na ni slétli. Zažeň je a otevři zámek, bez kleští nevytáhnu z výhně ani pohrabáč.",
-             "Somebody locked my best tongs in an iron box by the fence and beetles have flocked to it. Drive them off and pick the lock, without tongs I cannot pull so much as a poker out of the forge."),
+            ("Mé nejlepší kleště si kdosi zamkl do okované skříňky u hradby a brouci se na ni slétli. Zažeň je a otevři zámek, bez kleští nevytáhnu z výhně ani pohrabáč.",
+             "Somebody locked my best tongs in an iron box by the wall and beetles have flocked to it. Drive them off and pick the lock, without tongs I cannot pull so much as a poker out of the forge."),
             ("Moje kleště! A u nich žlutý lístek s nějakými čísly. Já na lístky nejsem, dej ho Lojzíkovi.",
              "My tongs! And a yellow slip with some numbers beside them. I am no man for slips, give it to Louie."),
             enemy="bug", guards=2, goal=("Okovaná skříňka", "The iron box")),
@@ -109,26 +107,26 @@ def fill(c):
             ("Vítěz prvního klání dostane víno, ale vítězů je najednou pět. Napsal jsem si program na rozdělení a soused tvrdí, že šidím. Rozsuď nás.",
              "The winner of the first bout gets the wine, but suddenly there are five winners. I wrote a program to share it out and my neighbour says I am cheating. Judge between us."),
             by=person("Bednář Šimon", "Simon the Cooper", "npc_merchant"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaký výpis ukáže rozdělení džbánů?", "What does the program print for the share of the jugs?"),
             code="""
 int dzbany = 17;
 int lide = 5;
 Console.WriteLine($"{dzbany / lide} a {dzbany % lide}");
 """,
-            answers=["3 a 2", "3.4 a 0", "4 a 2", "2 a 3"],
+            answers=["3 a 2", "3.4 a 0", "2 a 3", "4 a 2"],
             hint=("Obě čísla jsou celá. Rozlévej po jednom džbánu každému a sleduj, kolik zůstane v kádi.",
                   "Both numbers are whole. Hand out one jug to each in turn and see what is left in the vat."),
             why=("Dvě celá čísla se dělí bez desetin a procento vrátí zbytek.", "Two whole numbers divide without decimals and the percent sign gives back the remainder."),
             thanks=("Takže každý tři a dva džbány zbývají mně. Soused se může jít projít.", "So three each and two jugs left over for me. My neighbour can take a walk.")),
         hunt(("Obruče na útěku", "Hoops on the Run"),
-            ("Skřeti mi vzali obruče ze sudů a dělají s nimi cvičný turnaj za stodolou. Jejich vůdce si jednu navlékl jako korunu. Sundej mu ji i s partou.",
-             "Goblins took the hoops off my barrels and are holding a practice tourney behind the barn. Their leader wears one as a crown. Get it off him, and clear out his gang too."),
+            ("Skřeti mi vzali obruče ze sudů a pořádají s nimi turnaj na kraji lesa. Vůdce si jednu nasadil jako korunu. Rozežeň jeho partu a přines mi obruče zpátky.",
+             "Goblins stole my barrel hoops and are holding a tourney at the edge of the woods. Their leader wears one as a crown. Scatter his gang and bring my hoops back."),
             ("Obruče zpátky, sudy drží a víno neteče. Na jedné obruči je přivázaný žlutý lístek, ale ten se mi k ničemu nehodí.",
              "Hoops back, barrels holding, no wine leaking. There is a yellow slip tied to one of them, but that is no use to me."),
-            enemy="goblin", count=3, champion=("Obručový král", "The Hoop King"), strength=1.6, goal=("Cvičiště za stodolou", "The yard behind the barn")),
+            enemy="goblin", count=3, champion=("Obručový král", "The Hoop King"), strength=1.6, goal=("Skřetí turnajiště", "The goblins' tourney ground")),
     ])
 
-    c.chain(1, person("Mlynářka Dorotka", "Dorothy the Miller", "npc_baker"),
+    c.chain(1, person("Mlynářka Dorotka", "Dorothy Millbrook", "npc_baker"),
         ("Mouku měřím po hrstích a ještě nikdy mi nevyšla stejně.", "I measure flour by the handful and it has never once come out the same."), [
         gather(("Praporky do větru", "Pennants in the Wind"),
             ("Šila jsem praporky na turnaj a vítr mi je roznesl po celé louce. Posbírej je, ať vesnice nevypadá před hosty jako prádelní šňůra po bouřce.",
@@ -147,16 +145,16 @@ Console.WriteLine($"{dzbany / lide} a {dzbany % lide}");
     c.chain(1, person("Včelařka Hedvika", "Harriet the Beekeeper", "npc_monk"),
         ("Včely říkají, že o turnaji bude horko. Nebo to říkají o medu, těžko poznat.", "The bees say it will be hot at the tourney. Or they are talking about honey, hard to tell."), [
         gather(("Stopy u úlů", "Tracks by the Hives"),
-            ("Někdo v noci obcházel úly a nesl si přes rameno pytel. Včely se probudily a bzučí ještě teď. Projdi stopy, ať vím, na koho se mám zlobit.",
-             "Somebody crept past the hives last night with a sack over one shoulder. The bees woke up and are still buzzing. Check the tracks so I know whom to be cross with."),
+            ("Po noci bzučely včely, jako by jim někdo strčil klacek do úlu. Zahlédla jsem odcházet člověka s pytlem. U vody po něm zůstaly cáry papíru. Posbírej je, třeba zjistíme, koho jsem viděla.",
+             "My bees were buzzing this morning like someone had poked a stick in their hive. I saw a figure leaving with a sack. They left scraps of paper by the water. Gather them up and we might find out who it was."),
             ("Podpatek s kovovou špičkou a žlutý papírek. To nebyl medvěd. Medvědi nesázejí.",
              "A heel with a metal tip and a scrap of yellow paper. That was no bear. Bears do not place bets."),
-            object="event_stump", prompt=("Prohlédnout stopu", "Study the track"), notes=[
-                ("V hlíně je otisk boty s kovovou špičkou.", "A boot print with a metal tip is pressed into the soil."),
-                ("Na pařezu přilepený žlutý útržek s číslem dvě.", "A torn yellow scrap with a number two is stuck to the stump."),
-                ("Tady někdo dlouho stál a okusoval stéblo.", "Someone stood here a long while, chewing a blade of grass.")],
-            goal=("Stopy kolem úlů", "Tracks around the hives")),
-        hunt(("Sršní nájezd", "A Raid of Stingers"),
+            object="find_papers", prompt=("Sebrat útržek", "Pick up the scrap"), notes=[
+                ("Na jednom cáru je otisk boty s okovanou špičkou.", "One scrap bears the print of a metal-tipped boot."),
+                ("Na žlutém útržku je velká číslice dvě.", "There is a large number two on a yellow scrap."),
+                ("Na třetím kousku zůstala jen slova „mince předem“.", "All that remains on the third scrap is the phrase ‘coins up front’.")],
+            goal=("Poházené útržky", "Scattered scraps")),
+        hunt(("Nájezd mlsných brouků", "A Raid on the Honey"),
             ("Na med se vrhli velicí brouci a nejtlustší z nich si drží úl jako trofej. Žádný turnaj, žádný respekt. Vyžeň je, než včely podají protest.",
              "Big beetles have set upon the honey and the fattest one is hugging a hive like a trophy. No tourney, no respect. Chase them off before the bees lodge a complaint."),
             ("Včely se uklidnily a slibují sladší sklizeň. Jednu sklenici nechávám pro tebe na zítřek.",

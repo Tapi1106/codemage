@@ -1,0 +1,13 @@
+[
+  { jmeno: 'Adam', prumer: 2, trida: 'A' },
+  { jmeno: 'Bára', prumer: 1, trida: 'B' },
+  { jmeno: 'Cyril', prumer: 4, trida: 'A' },
+  { jmeno: 'Dana', prumer: NaN, trida: 'B' }
+]
+1. Bára 1.0
+2. Adam 2.0
+3. Cyril 4.0
+{ A: [ 'Adam', 'Cyril' ], B: [ 'Bára', 'Dana' ] }
+[ 'A:Adam', 'A:Cyril', 'B:Bára', 'B:Dana' ] 3 Cyril
+5 [ 1, 2, 3, 4, 5 ] true false
+[ 5, 4, 4, 4 ] 2 null [ 'Dana', 'Cyril', 'Bára', 'Adam' ]

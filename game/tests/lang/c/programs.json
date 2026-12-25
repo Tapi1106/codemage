@@ -388,5 +388,1739 @@
     "code": "#include <stdio.h>\ntypedef int (*Op)(int); int inc(int a){return a+1;}\nint main(void) {\n    Op f=inc; printf(\"%d\",f(-2));\n    return 0;\n}",
     "input": "",
     "output": "-1"
+  },
+  {
+    "name": "padding 2",
+    "code": "#include <stdio.h>\nint main(void) { printf(\"%5d|%-5d|%05d|%x|%X|%o\\n\", 42, 42, 42, 255, 255, 8); printf(\"%.2f %8.3f %e\\n\", 3.14159, 2.5, 1234.5); return 0; }",
+    "input": "",
+    "output": "   42|42   |00042|ff|FF|10\n3.14    2.500 1.234500e+03\n"
+  },
+  {
+    "name": "strings 2",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) { char a[20] = \"les\"; strcat(a, \"ni\"); printf(\"%s %zu %d\\n\", a, strlen(a), strcmp(a, \"lesni\")); char b[20]; strcpy(b, a); b[0] = 'L'; printf(\"%s %c\\n\", b, b[2]); return 0; }",
+    "input": "",
+    "output": "lesni 5 0\nLesni s\n"
+  },
+  {
+    "name": "strchr",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) { const char *s = \"hrad:7\"; const char *p = strchr(s, ':'); printf(\"%ld %s\\n\", (long)(p - s), p + 1); printf(\"%s\\n\", strstr(s, \"ad\")); return 0; }",
+    "input": "",
+    "output": "4 7\nad:7\n"
+  },
+  {
+    "name": "strncpy",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) { char c[4]; strncpy(c, \"studna\", 3); c[3] = '\\0'; printf(\"%s %d\\n\", c, strncmp(\"studna\", \"stul\", 3)); return 0; }",
+    "input": "",
+    "output": "stu 0\n"
+  },
+  {
+    "name": "strtok",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) { char v[] = \"sul,med,chleba\"; for (char *t = strtok(v, \",\"); t != NULL; t = strtok(NULL, \",\")) printf(\"[%s]\", t); printf(\"\\n\"); return 0; }",
+    "input": "",
+    "output": "[sul][med][chleba]\n"
+  },
+  {
+    "name": "ctype 2",
+    "code": "#include <stdio.h>\n#include <ctype.h>\nint main(void) { char s[] = \"Hrad 7\"; int n = 0; for (int i = 0; s[i]; i++) { if (isdigit((unsigned char)s[i])) n++; s[i] = (char)toupper((unsigned char)s[i]); } printf(\"%s %d %d\\n\", s, n, isalpha('x') != 0); return 0; }",
+    "input": "",
+    "output": "HRAD 7 1 1\n"
+  },
+  {
+    "name": "structs",
+    "code": "#include <stdio.h>\ntypedef struct { char jmeno[16]; int zivoty; } Rytir;\nstatic void zran(Rytir *r, int kolik) { r->zivoty -= kolik; }\nint main(void) { Rytir r = { \"Vela\", 30 }; zran(&r, 12); Rytir kopie = r; kopie.zivoty = 1; printf(\"%s %d %d\\n\", r.jmeno, r.zivoty, kopie.zivoty); return 0; }",
+    "input": "",
+    "output": "Vela 18 1\n"
+  },
+  {
+    "name": "designated",
+    "code": "#include <stdio.h>\nstruct Bod { int x, y; };\nint main(void) { struct Bod b = { .y = 4, .x = 1 }; int a[5] = { [2] = 7, 8 }; struct Bod c = (struct Bod){ 9, 9 }; printf(\"%d%d %d%d%d %d\\n\", b.x, b.y, a[1], a[2], a[3], c.x); return 0; }",
+    "input": "",
+    "output": "14 078 9\n"
+  },
+  {
+    "name": "nested 2",
+    "code": "#include <stdio.h>\ntypedef struct { int x, y; } Bod;\ntypedef struct { Bod roh; Bod velikost; } Obdelnik;\nint main(void) { Obdelnik o = { { 1, 2 }, { 3, 4 } }; Obdelnik *p = &o; p->roh.x += 5; printf(\"%d %d\\n\", o.roh.x, p->velikost.x * p->velikost.y); return 0; }",
+    "input": "",
+    "output": "6 12\n"
+  },
+  {
+    "name": "enum 2",
+    "code": "#include <stdio.h>\nenum Barva { CERVENA = 1, ZELENA, MODRA = 10, BILA };\nint main(void) { enum Barva b = ZELENA; switch (b) { case CERVENA: puts(\"c\"); break; case ZELENA: puts(\"z\"); break; default: puts(\"?\"); } printf(\"%d\\n\", BILA); return 0; }",
+    "input": "",
+    "output": "z\n11\n"
+  },
+  {
+    "name": "union",
+    "code": "#include <stdio.h>\nunion Slovo { unsigned int cele; unsigned char bajty[4]; };\nint main(void) { union Slovo s; s.cele = 0x01020304u; printf(\"%d %d %zu\\n\", s.bajty[0], s.bajty[3], sizeof s); return 0; }",
+    "input": "",
+    "output": "4 1 4\n"
+  },
+  {
+    "name": "pointers 2",
+    "code": "#include <stdio.h>\nstatic void vymen(int *a, int *b) { int t = *a; *a = *b; *b = t; }\nint main(void) { int a = 1, b = 2; vymen(&a, &b); int pole[4] = { 5, 6, 7, 8 }; int *p = pole + 1; printf(\"%d%d %d %d %d\\n\", a, b, *p, *(p + 2), p[-1]); p++; printf(\"%d %d\\n\", *p++, *p); return 0; }",
+    "input": "",
+    "output": "21 6 8 5\n7 7\n"
+  },
+  {
+    "name": "doubleptr",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic int vytvor(int **kam, int n) { *kam = malloc((size_t)n * sizeof **kam); if (*kam == NULL) return -1; for (int i = 0; i < n; i++) (*kam)[i] = i * i; return 0; }\nint main(void) { int *p = NULL; if (vytvor(&p, 5) != 0) return 1; printf(\"%d\\n\", p[4]); free(p); return 0; }",
+    "input": "",
+    "output": "16\n"
+  },
+  {
+    "name": "realloc 2",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) { int kapacita = 2, n = 0; int *p = malloc(2 * sizeof *p); for (int i = 0; i < 9; i++) { if (n == kapacita) { kapacita *= 2; int *q = realloc(p, (size_t)kapacita * sizeof *p); if (!q) { free(p); return 1; } p = q; } p[n++] = i * 3; } printf(\"%d %d %d\\n\", n, kapacita, p[8]); free(p); return 0; }",
+    "input": "",
+    "output": "9 16 24\n"
+  },
+  {
+    "name": "calloc",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) { int *a = calloc(4, sizeof(int)); a[1] = 5; int b[4]; memcpy(b, a, sizeof b); memset(a, 0, 4 * sizeof *a); printf(\"%d %d %d\\n\", b[1], a[1], memcmp(a, b, sizeof b) != 0); free(a); return 0; }",
+    "input": "",
+    "output": "5 0 1\n"
+  },
+  {
+    "name": "list",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Uzel { int hodnota; struct Uzel *dalsi; } Uzel;\nstatic Uzel *pridej(Uzel *hlava, int h) { Uzel *u = malloc(sizeof *u); u->hodnota = h; u->dalsi = hlava; return u; }\nint main(void) { Uzel *h = NULL; for (int i = 1; i <= 4; i++) h = pridej(h, i); int s = 0; while (h) { Uzel *d = h->dalsi; s = s * 10 + h->hodnota; free(h); h = d; } printf(\"%d\\n\", s); return 0; }",
+    "input": "",
+    "output": "4321\n"
+  },
+  {
+    "name": "funcptr",
+    "code": "#include <stdio.h>\nstatic int plus(int a, int b) { return a + b; }\nstatic int krat(int a, int b) { return a * b; }\ntypedef int (*Operace)(int, int);\nstatic int pouzij(int (*f)(int, int), int a, int b) { return f(a, b); }\nint main(void) { Operace o[2] = { plus, krat }; printf(\"%d %d %d\\n\", o[0](3, 4), pouzij(krat, 3, 4), (*o[1])(2, 5)); return 0; }",
+    "input": "",
+    "output": "7 12 10\n"
+  },
+  {
+    "name": "qsort",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic int podle(const void *a, const void *b) { int x = *(const int *)a, y = *(const int *)b; return (x > y) - (x < y); }\nint main(void) { int p[] = { 5, 2, 9, 1 }; size_t n = sizeof p / sizeof p[0]; qsort(p, n, sizeof p[0], podle); for (size_t i = 0; i < n; i++) printf(\"%d \", p[i]); int k = 9; int *kde = bsearch(&k, p, n, sizeof *p, podle); printf(\"%d\\n\", (int)(kde - p)); return 0; }",
+    "input": "",
+    "output": "1 2 5 9 3\n"
+  },
+  {
+    "name": "twod",
+    "code": "#include <stdio.h>\n#define SIRKA 3\nstatic int soucet(int m[][SIRKA], int radky) { int s = 0; for (int i = 0; i < radky; i++) for (int j = 0; j < SIRKA; j++) s += m[i][j]; return s; }\nint main(void) { int m[2][SIRKA] = { { 1, 2, 3 }, { 4, 5, 6 } }; printf(\"%d %d %zu\\n\", soucet(m, 2), m[1][0], sizeof m / sizeof m[0]); return 0; }",
+    "input": "",
+    "output": "21 4 2\n"
+  },
+  {
+    "name": "argptr",
+    "code": "#include <stdio.h>\nint main(void) { const char *jmena[] = { \"Ada\", \"Orm\", \"Vela\" }; for (int i = 0; i < 3; i++) printf(\"%d:%s%s\", i, jmena[i], i < 2 ? \", \" : \"\\n\"); return 0; }",
+    "input": "",
+    "output": "0:Ada, 1:Orm, 2:Vela\n"
+  },
+  {
+    "name": "bits",
+    "code": "#include <stdio.h>\n#include <stdint.h>\nint main(void) { uint8_t p = 0; p |= (1u << 3); p |= 1u; p &= (uint8_t)~1u; p ^= 0x10; printf(\"%d %d %d %d\\n\", p, (p >> 3) & 1, ~5, 1 << 5); uint32_t x = 0xFFFFFFFFu; x += 2; printf(\"%u\\n\", x); return 0; }",
+    "input": "",
+    "output": "24 1 -6 32\n1\n"
+  },
+  {
+    "name": "macros",
+    "code": "#include <stdio.h>\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#define DVAKRAT(x) ((x) * 2)\n#define VERZE \"1.2\"\nint main(void) { printf(\"%d %d v%s\\n\", MAX(3, 7), DVAKRAT(1 + 2), VERZE); return 0; }",
+    "input": "",
+    "output": "7 6 v1.2\n"
+  },
+  {
+    "name": "ifdef",
+    "code": "#include <stdio.h>\n#define LADENI 1\nint main(void) {\n#if LADENI\n    puts(\"ladeni\");\n#else\n    puts(\"ostre\");\n#endif\n#ifndef NIC\n    puts(\"nic neni\");\n#endif\n    return 0;\n}",
+    "input": "",
+    "output": "ladeni\nnic neni\n"
+  },
+  {
+    "name": "statics",
+    "code": "#include <stdio.h>\nstatic int pocitadlo = 10;\nstatic int dalsi(void) { static int n = 0; n++; return pocitadlo + n; }\nint main(void) { dalsi(); dalsi(); printf(\"%d\\n\", dalsi()); return 0; }",
+    "input": "",
+    "output": "13\n"
+  },
+  {
+    "name": "dowhile",
+    "code": "#include <stdio.h>\nint main(void) { int n = 1234, s = 0; do { s += n % 10; n /= 10; } while (n > 0); printf(\"%d\\n\", s); for (int i = 0, j = 5; i < j; i++, j--) printf(\"%d%d \", i, j); printf(\"\\n\"); return 0; }",
+    "input": "",
+    "output": "10\n05 14 23 \n"
+  },
+  {
+    "name": "goto",
+    "code": "#include <stdio.h>\nint main(void) { int i = 0; for (; i < 10; i++) { for (int j = 0; j < 10; j++) if (i * j == 42) goto nalezeno; } nalezeno: printf(\"%d\\n\", i); return 0; }",
+    "input": "",
+    "output": "6\n"
+  },
+  {
+    "name": "casts",
+    "code": "#include <stdio.h>\nint main(void) { int a = 7, b = 2; double d = (double)a / b; printf(\"%.1f %d %d %c %d\\n\", d, (int)3.99, -7 / 2, 'a' + 2, 'A'); printf(\"%d %d\\n\", -7 % 3, (char)300 == 44); return 0; }",
+    "input": "",
+    "output": "3.5 3 -3 c 65\n-1 1\n"
+  },
+  {
+    "name": "longs",
+    "code": "#include <stdio.h>\n#include <limits.h>\nint main(void) { long long v = 1LL << 40; unsigned u = 0; u--; printf(\"%lld %u %d %ld\\n\", v, u, INT_MAX, 123456L); printf(\"%llu\\n\", (unsigned long long)ULLONG_MAX); return 0; }",
+    "input": "",
+    "output": "1099511627776 4294967295 2147483647 123456\n18446744073709551615\n"
+  },
+  {
+    "name": "boolh",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\nstatic bool sude(int n) { return n % 2 == 0; }\nint main(void) { bool a = sude(4); bool b = 5; printf(\"%d %d %s\\n\", a, b, sude(3) ? \"ano\" : \"ne\"); return 0; }",
+    "input": "",
+    "output": "1 1 ne\n"
+  },
+  {
+    "name": "math 2",
+    "code": "#include <stdio.h>\n#include <math.h>\n#include <stdlib.h>\nint main(void) { printf(\"%.3f %.1f %.0f %d %.1f\\n\", sqrt(2.0), pow(2, 10), floor(-2.5), abs(-4), fabs(-1.5)); printf(\"%.1f %.1f\\n\", ceil(1.2), fmax(2.0, 3.0)); return 0; }",
+    "input": "",
+    "output": "1.414 1024.0 -3 4 1.5\n2.0 3.0\n"
+  },
+  {
+    "name": "snprintf 2",
+    "code": "#include <stdio.h>\nint main(void) { char b[16]; int n = snprintf(b, sizeof b, \"%s-%03d\", \"vuz\", 7); printf(\"%s %d\\n\", b, n); int a, c; int k = sscanf(\"12 34\", \"%d %d\", &a, &c); printf(\"%d %d\\n\", k, a + c); return 0; }",
+    "input": "",
+    "output": "vuz-007 7\n2 46\n"
+  },
+  {
+    "name": "atoi",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) { char *konec; long v = strtol(\"42kc\", &konec, 10); printf(\"%ld %s %d %.1f\\n\", v, konec, atoi(\"17\"), atof(\"2.5\")); return 0; }",
+    "input": "",
+    "output": "42 kc 17 2.5\n"
+  },
+  {
+    "name": "putchar",
+    "code": "#include <stdio.h>\nint main(void) { for (char c = 'a'; c <= 'e'; c++) putchar(c); putchar('\\n'); fputs(\"bez konce\", stdout); printf(\"\\n\"); fprintf(stderr, \"chyba\\n\"); return 0; }",
+    "input": "",
+    "output": "abcde\nbez konce\n"
+  },
+  {
+    "name": "comma",
+    "code": "#include <stdio.h>\nint main(void) { int a = (1, 2, 3); int x = 5; x += x++ > 4 ? 1 : 2; int z = !0 + !5; printf(\"%d %d\\n\", a, z); return x > 0 ? 0 : 1; }",
+    "input": "",
+    "output": "3 1\n"
+  },
+  {
+    "name": "constptr",
+    "code": "#include <stdio.h>\nstatic int delka(const char *s) { const char *p = s; while (*p) p++; return (int)(p - s); }\nstatic size_t pocet(const int *z, const int *k) { return (size_t)(k - z); }\nint main(void) { int a[6]; printf(\"%d %zu\\n\", delka(\"kouzlo\"), pocet(a, a + 6)); return 0; }",
+    "input": "",
+    "output": "6 6\n"
+  },
+  {
+    "name": "returnstruct",
+    "code": "#include <stdio.h>\ntypedef struct { int ok; double hodnota; } Vysledek;\nstatic Vysledek podil(double a, double b) { if (b == 0) return (Vysledek){ 0, 0 }; Vysledek v = { .ok = 1, .hodnota = a / b }; return v; }\nint main(void) { Vysledek v = podil(9, 4); printf(\"%d %.2f %d\\n\", v.ok, v.hodnota, podil(1, 0).ok); return 0; }",
+    "input": "",
+    "output": "1 2.25 0\n"
+  },
+  {
+    "name": "structarr",
+    "code": "#include <stdio.h>\n#include <string.h>\ntypedef struct { char jmeno[12]; int body; } Hrac;\nint main(void) { Hrac h[3] = { { \"Ota\", 5 }, { \"Iva\", 9 }, { \"Jan\", 7 } }; int nej = 0; for (int i = 1; i < 3; i++) if (h[i].body > h[nej].body) nej = i; strcpy(h[0].jmeno, \"Oto\"); printf(\"%s %s\\n\", h[nej].jmeno, h[0].jmeno); Hrac t = h[0]; h[0] = h[2]; h[2] = t; printf(\"%s\\n\", h[2].jmeno); return 0; }",
+    "input": "",
+    "output": "Iva Oto\nOto\n"
+  },
+  {
+    "name": "strarr",
+    "code": "#include <stdio.h>\nint main(void) { char dny[3][4] = { \"po\", \"ut\", \"st\" }; for (int i = 0; i < 3; i++) printf(\"%c%s \", dny[i][0], dny[i] + 1); printf(\"\\n\"); return 0; }",
+    "input": "",
+    "output": "po ut st \n"
+  },
+  {
+    "name": "switchfall",
+    "code": "#include <stdio.h>\nint main(void) { for (int m = 1; m <= 4; m++) switch (m) { case 1: case 2: printf(\"zima \"); break; case 3: printf(\"jaro \"); /* fallthrough */ default: printf(\"dal \"); } printf(\"\\n\"); return 0; }",
+    "input": "",
+    "output": "zima zima jaro dal dal \n"
+  },
+  {
+    "name": "recursion",
+    "code": "#include <stdio.h>\nstatic void hanoj(int n, char z, char na, char p, int *tahy) { if (n == 0) return; hanoj(n - 1, z, p, na, tahy); (*tahy)++; hanoj(n - 1, p, na, z, tahy); }\nint main(void) { int t = 0; hanoj(6, 'A', 'C', 'B', &t); printf(\"%d\\n\", t); return 0; }",
+    "input": "",
+    "output": "63\n"
+  },
+  {
+    "name": "assertion",
+    "code": "#include <assert.h>\n#include <stdio.h>\nint main(void) { int x = 3; assert(x == 3); assert(x > 0 && \"kladne\"); puts(\"ok\"); return 0; }",
+    "input": "",
+    "output": "ok\n"
+  },
+  {
+    "name": "errnoexit",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic void konec(void) { puts(\"konec\"); }\nint main(void) { konec(); if (1) { printf(\"ven\\n\"); exit(EXIT_SUCCESS); } return 1; }",
+    "input": "",
+    "output": "konec\nven\n"
+  },
+  {
+    "name": "bitfields",
+    "code": "#include <stdio.h>\nstruct Vlajky { unsigned int otevreno : 1; unsigned int barva : 3; };\nint main(void) { struct Vlajky v = { 1, 5 }; v.barva = 7; printf(\"%d %d\\n\", v.otevreno, v.barva); return 0; }",
+    "input": "",
+    "output": "1 7\n"
+  },
+  {
+    "name": "voidptr",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic void prohod(void *a, void *b, size_t n) { unsigned char t[32]; memcpy(t, a, n); memcpy(a, b, n); memcpy(b, t, n); }\nint main(void) { double a = 1.5, b = 2.5; prohod(&a, &b, sizeof a); printf(\"%.1f %.1f\\n\", a, b); return 0; }",
+    "input": "",
+    "output": "2.5 1.5\n"
+  },
+  {
+    "name": "hexchar",
+    "code": "#include <stdio.h>\nint main(void) { printf(\"%c%c%c %d %d\\n\", 0x41, 'B', '\\103', '\\n', '\\\\'); printf(\"%%|%+d|% d\\n\", 5, 5); printf(\"%s\\n\", \"a\" \"b\" \"c\"); printf(\"%.3s|%*d\\n\", \"kouzlo\", 4, 7); return 0; }",
+    "input": "",
+    "output": "ABC 10 92\n%|+5| 5\nabc\nkou|   7\n"
+  },
+  {
+    "name": "tern",
+    "code": "#include <stdio.h>\nint main(void) { int n = 15; printf(\"%s\\n\", n % 15 == 0 ? \"FizzBuzz\" : n % 5 == 0 ? \"Buzz\" : \"nic\"); unsigned int u = 3; int i = -1; printf(\"%d\\n\", (int)u > i); return 0; }",
+    "input": "",
+    "output": "FizzBuzz\n1\n"
+  },
+  {
+    "name": "forward",
+    "code": "#include <stdio.h>\nint lichy(int n);\nint sudy(int n) { return n == 0 ? 1 : lichy(n - 1); }\nint lichy(int n) { return n == 0 ? 0 : sudy(n - 1); }\nint main(void) { printf(\"%d %d\\n\", sudy(10), lichy(7)); return 0; }",
+    "input": "",
+    "output": "1 1\n"
+  },
+  {
+    "name": "inlineconst",
+    "code": "#include <stdio.h>\nstatic inline int ctverec(int x) { return x * x; }\nint main(void) { const int n = 4; int pole[4]; for (int i = 0; i < n; ++i) pole[i] = ctverec(i); int *k = &pole[3]; printf(\"%d %d\\n\", *k, *(pole + 2)); return 0; }",
+    "input": "",
+    "output": "9 4\n"
+  },
+  {
+    "name": "flex",
+    "code": "#include <stdio.h>\nint main(void) { int n = 5; int a[n]; for (int i = 0; i < n; i++) a[i] = i; printf(\"%d %zu\\n\", a[4], sizeof a / sizeof *a); return 0; }",
+    "input": "",
+    "output": "4 5\n"
+  },
+  {
+    "name": "tokens csv",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nint main(void) {\n    char line[] = \"jan;23;praha,brno;;45.5\";\n    char *t = strtok(line, \";\");\n    int n = 0;\n    while (t != NULL) {\n        printf(\"[%d] '%s' len=%zu\\n\", n++, t, strlen(t));\n        t = strtok(NULL, \";\");\n    }\n    printf(\"%d\\n\", atoi(\"  -42abc\") + n);\n    return 0;\n}",
+    "input": "",
+    "output": "[0] 'jan' len=3\n[1] '23' len=2\n[2] 'praha,brno' len=10\n[3] '45.5' len=4\n-38\n"
+  },
+  {
+    "name": "generic stack",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdbool.h>\ntypedef struct {\n    void *data;\n    size_t elem, size, cap;\n} Stack;\nstatic void st_init(Stack *s, size_t elem) { s->data = NULL; s->elem = elem; s->size = s->cap = 0; }\nstatic bool st_push(Stack *s, const void *v) {\n    if (s->size == s->cap) {\n        size_t cap = s->cap ? s->cap * 2 : 2;\n        void *p = realloc(s->data, cap * s->elem);\n        if (!p) return false;\n        s->data = p; s->cap = cap;\n    }\n    memcpy((char *)s->data + s->size * s->elem, v, s->elem);\n    s->size++;\n    return true;\n}\nstatic bool st_pop(Stack *s, void *out) {\n    if (!s->size) return false;\n    s->size--;\n    memcpy(out, (char *)s->data + s->size * s->elem, s->elem);\n    return true;\n}\nint main(void) {\n    Stack s;\n    st_init(&s, sizeof(double));\n    for (int i = 0; i < 5; i++) { double d = i * 1.5; st_push(&s, &d); }\n    double x;\n    while (st_pop(&s, &x)) printf(\"%.1f \", x);\n    puts(\"\");\n    free(s.data);\n    return 0;\n}",
+    "input": "",
+    "output": "6.0 4.5 3.0 1.5 0.0 \n"
+  },
+  {
+    "name": "binary tree",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstruct node { int key; struct node *left, *right; };\nstruct node *insert(struct node *root, int key) {\n    if (root == NULL) {\n        struct node *n = malloc(sizeof(struct node));\n        if (n == NULL) { fprintf(stderr, \"no memory\\n\"); exit(EXIT_FAILURE); }\n        n->key = key; n->left = n->right = NULL;\n        return n;\n    }\n    if (key < root->key) root->left = insert(root->left, key);\n    else if (key > root->key) root->right = insert(root->right, key);\n    return root;\n}\nvoid inorder(const struct node *r) { if (r) { inorder(r->left); printf(\"%d \", r->key); inorder(r->right); } }\nint height(const struct node *r) { if (!r) return 0; int a = height(r->left), b = height(r->right); return 1 + (a > b ? a : b); }\nvoid destroy(struct node *r) { if (!r) return; destroy(r->left); destroy(r->right); free(r); }\nint main(void) {\n    int keys[] = { 50, 30, 70, 20, 40, 60, 80, 30 };\n    struct node *root = NULL;\n    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) root = insert(root, keys[i]);\n    inorder(root);\n    printf(\"\\nvyska %d\\n\", height(root));\n    destroy(root);\n    return 0;\n}",
+    "input": "",
+    "output": "20 30 40 50 60 70 80 \nvyska 3\n"
+  },
+  {
+    "name": "goto cleanup",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic int work(int fail_at) {\n    int result = -1;\n    char *a = NULL, *b = NULL;\n    a = malloc(10);\n    if (!a || fail_at == 1) goto cleanup;\n    b = malloc(20);\n    if (!b || fail_at == 2) goto cleanup;\n    result = 0;\ncleanup:\n    free(b);\n    free(a);\n    return result;\n}\nint main(void) {\n    for (int i = 0; i < 4; i++) printf(\"%d: %d\\n\", i, work(i));\n    int i = 0;\nagain:\n    if (i < 3) { printf(\"i=%d\\n\", i); i++; goto again; }\n    for (int r = 0; r < 3; r++)\n        for (int c = 0; c < 3; c++)\n            if (r * c == 2) { printf(\"nalez %d %d\\n\", r, c); goto done; }\ndone:\n    return 0;\n}",
+    "input": "",
+    "output": "0: 0\n1: -1\n2: -1\n3: 0\ni=0\ni=1\ni=2\nnalez 1 2\n"
+  },
+  {
+    "name": "union views",
+    "code": "#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\ntypedef union { float f; uint32_t u; unsigned char b[4]; } View;\ntypedef struct { enum { T_INT, T_REAL, T_TEXT } kind; union { int i; double d; const char *s; } as; } Value;\nstatic void show(const Value *v) {\n    switch (v->kind) {\n    case T_INT: printf(\"int %d\\n\", v->as.i); break;\n    case T_REAL: printf(\"real %g\\n\", v->as.d); break;\n    case T_TEXT: printf(\"text %s\\n\", v->as.s); break;\n    }\n}\nint main(void) {\n    View v = { .f = 1.0f };\n    printf(\"%08x\\n\", (unsigned)v.u);\n    for (int i = 3; i >= 0; i--) printf(\"%02X \", v.b[i]);\n    printf(\"\\n%zu %zu\\n\", sizeof(View), sizeof(Value));\n    Value list[] = { { T_INT, { .i = 5 } }, { T_REAL, { .d = 2.5 } }, { T_TEXT, { .s = \"ahoj\" } } };\n    for (size_t i = 0; i < 3; i++) show(&list[i]);\n    return 0;\n}",
+    "input": "",
+    "output": "3f800000\n3F 80 00 00 \n4 16\nint 5\nreal 2.5\ntext ahoj\n"
+  },
+  {
+    "name": "bit flags",
+    "code": "#include <stdio.h>\n#define FLAG_A (1u << 0)\n#define FLAG_B (1u << 1)\n#define FLAG_C (1u << 2)\n#define SET(x, f) ((x) |= (f))\n#define CLEAR(x, f) ((x) &= ~(f))\n#define HAS(x, f) (((x) & (f)) != 0)\nstruct date { unsigned day : 5; unsigned month : 4; unsigned year : 12; int neg : 3; };\nint main(void) {\n    unsigned flags = 0;\n    SET(flags, FLAG_A | FLAG_C);\n    printf(\"%u %d %d %d\\n\", flags, HAS(flags, FLAG_A), HAS(flags, FLAG_B), HAS(flags, FLAG_C));\n    CLEAR(flags, FLAG_A);\n    printf(\"%u\\n\", flags);\n    struct date d = { 24, 12, 2026, -2 };\n    d.day++;\n    printf(\"%u.%u.%u %d size %zu\\n\", d.day, d.month, d.year, d.neg, sizeof d);\n    unsigned v = 0xF0F0;\n    int bits = 0;\n    while (v) { bits += v & 1; v >>= 1; }\n    printf(\"%d\\n\", bits);\n    return 0;\n}",
+    "input": "",
+    "output": "5 1 0 1\n4\n25.12.2026 -2 size 4\n8\n"
+  },
+  {
+    "name": "macro tricks",
+    "code": "#include <stdio.h>\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#define STR(x) #x\n#define XSTR(x) STR(x)\n#define CAT(a, b) a##b\n#define SQUARE(x) ((x) * (x))\n#define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))\n#define SWAP(T, a, b) do { T tmp = (a); (a) = (b); (b) = tmp; } while (0)\n#define LOG(fmt, ...) printf(\"[%s] \" fmt \"\\n\", __func__, __VA_ARGS__)\n#define VERSION 3\n#define FOREACH(item, array) \\\n    for (size_t item##_i = 0; item##_i < ARRAY_LEN(array); item##_i++) \\\n        for (int item = (array)[item##_i], once = 1; once; once = 0)\nint main(void) {\n    int CAT(va, lue) = 7;\n    printf(\"%d %s %s\\n\", value, STR(VERSION), XSTR(VERSION));\n    int x = 3, y = 9;\n    SWAP(int, x, y);\n    LOG(\"x=%d y=%d max=%d\", x, y, MAX(x, y));\n    printf(\"%d\\n\", SQUARE(x + 1));\n    int a[] = { 1, 2, 3 };\n    int sum = 0;\n    FOREACH(e, a) sum += e;\n    printf(\"%d\\n\", sum);\n#undef VERSION\n#ifndef VERSION\n    puts(\"bez verze\");\n#endif\n#if defined(MAX) && !defined(MIN) && 3 * 2 > 5\n    puts(\"podminka\");\n#elif 1\n    puts(\"jinak\");\n#else\n    puts(\"nikdy\");\n#endif\n    return 0;\n}",
+    "input": "",
+    "output": "7 VERSION 3\n[main] x=9 y=3 max=9\n100\n6\nbez verze\npodminka\n"
+  },
+  {
+    "name": "matrix vla",
+    "code": "#include <stdio.h>\nstatic void fill(int n, int m, int a[n][m]) { for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) a[i][j] = i * m + j; }\nstatic void mul(int n, int a[n][n], int b[n][n], int c[n][n]) {\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) {\n            c[i][j] = 0;\n            for (int k = 0; k < n; k++) c[i][j] += a[i][k] * b[k][j];\n        }\n}\nint main(void) {\n    int n = 3;\n    int a[n][n], b[n][n], c[n][n];\n    fill(n, n, a); fill(n, n, b);\n    mul(n, a, b, c);\n    for (int i = 0; i < n; i++) { for (int j = 0; j < n; j++) printf(\"%4d\", c[i][j]); putchar('\\n'); }\n    printf(\"%zu %zu\\n\", sizeof a, sizeof a[0]);\n    int fixed[2][3] = { { 1, 2, 3 }, { 4, 5, 6 } };\n    int (*row)[3] = fixed;\n    printf(\"%d %d\\n\", row[1][2], *(*(fixed + 1) + 1));\n    return 0;\n}",
+    "input": "",
+    "output": "  15  18  21\n  42  54  66\n  69  90 111\n36 12\n6 5\n"
+  },
+  {
+    "name": "function table",
+    "code": "#include <stdio.h>\n#include <string.h>\ntypedef double (*op_t)(double, double);\nstatic double add(double a, double b) { return a + b; }\nstatic double sub(double a, double b) { return a - b; }\nstatic double mul(double a, double b) { return a * b; }\nstruct command { const char *name; op_t fn; };\nstatic const struct command table[] = { { \"plus\", add }, { \"minus\", sub }, { \"krat\", &mul } };\nstatic op_t find(const char *name) {\n    for (unsigned i = 0; i < sizeof table / sizeof *table; i++) if (strcmp(table[i].name, name) == 0) return table[i].fn;\n    return NULL;\n}\nint apply(int (*f)(int), int x) { return f(x); }\nint twice(int x) { return 2 * x; }\nint main(void) {\n    const char *names[] = { \"plus\", \"krat\", \"nic\", \"minus\" };\n    for (int i = 0; i < 4; i++) {\n        op_t f = find(names[i]);\n        if (f) printf(\"%s: %.2f\\n\", names[i], f(7, 2)); else printf(\"%s: ?\\n\", names[i]);\n    }\n    int (*ops[2])(int) = { twice, twice };\n    printf(\"%d %d\\n\", apply(twice, 21), (*ops[1])(4));\n    return 0;\n}",
+    "input": "",
+    "output": "plus: 9.00\nkrat: 14.00\nnic: ?\nminus: 5.00\n42 8\n"
+  },
+  {
+    "name": "qsort structs",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\ntypedef struct { char name[12]; int age; double pay; } Person;\nstatic int by_age(const void *a, const void *b) { const Person *x = a, *y = b; return (x->age > y->age) - (x->age < y->age); }\nstatic int by_name(const void *a, const void *b) { return strcmp(((const Person *)a)->name, ((const Person *)b)->name); }\nstatic int cmp_str(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char **)b); }\nint main(void) {\n    Person p[] = { { \"Karel\", 41, 100.5 }, { \"Alena\", 29, 250 }, { \"Petr\", 35, 80.25 } };\n    size_t n = sizeof p / sizeof p[0];\n    qsort(p, n, sizeof(Person), by_age);\n    for (size_t i = 0; i < n; i++) printf(\"%-10s|%3d|%8.2f|\\n\", p[i].name, p[i].age, p[i].pay);\n    qsort(p, n, sizeof *p, by_name);\n    Person key = { .name = \"Petr\" };\n    Person *hit = bsearch(&key, p, n, sizeof *p, by_name);\n    printf(\"%s %d %td\\n\", hit->name, hit->age, hit - p);\n    const char *w[] = { \"vlk\", \"medved\", \"liska\" };\n    qsort(w, 3, sizeof(char *), cmp_str);\n    printf(\"%s %s %s\\n\", w[0], w[1], w[2]);\n    return 0;\n}",
+    "input": "",
+    "output": "Alena     | 29|  250.00|\nPetr      | 35|   80.25|\nKarel     | 41|  100.50|\nPetr 35 2\nliska medved vlk\n"
+  },
+  {
+    "name": "reverse words",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\nstatic void rev(char *a, char *b) { while (a < b) { char t = *a; *a++ = *b; *b-- = t; } }\nint main(void) {\n    char s[64] = \"Ahoj krasny svete\";\n    size_t n = strlen(s);\n    rev(s, s + n - 1);\n    char *start = s;\n    for (char *p = s; ; p++) {\n        if (*p == ' ' || *p == '\\0') { rev(start, p - 1); start = p + 1; if (!*p) break; }\n    }\n    puts(s);\n    for (char *p = s; *p; ++p) *p = (char)toupper((unsigned char)*p);\n    printf(\"%s\\n\", s);\n    int vowels = 0;\n    for (int i = 0; s[i]; i++) if (strchr(\"AEIOUY\", s[i])) vowels++;\n    printf(\"%d\\n\", vowels);\n    return 0;\n}",
+    "input": "",
+    "output": "svete krasny Ahoj\nSVETE KRASNY AHOJ\n6\n"
+  },
+  {
+    "name": "average input",
+    "code": "#include <stdio.h>\nint main(void) {\n    int x, n = 0; long sum = 0;\n    while (scanf(\"%d\", &x) == 1) { sum += x; n++; }\n    if (n == 0) { printf(\"nic\\n\"); return 1; }\n    printf(\"n=%d sum=%ld avg=%.3f\\n\", n, sum, (double)sum / n);\n    return 0;\n}",
+    "input": "3 5\n 8 -2\nx 9\n",
+    "output": "n=4 sum=14 avg=3.500\n"
+  },
+  {
+    "name": "line input",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nint main(void) {\n    char buf[32];\n    int total = 0;\n    while (fgets(buf, sizeof buf, stdin)) {\n        buf[strcspn(buf, \"\\n\")] = '\\0';\n        if (buf[0] == '#') continue;\n        char name[16]; int count;\n        if (sscanf(buf, \"%15s %d\", name, &count) == 2) { printf(\"%s -> %d\\n\", name, count); total += count; }\n        else fprintf(stdout, \"spatne: %s\\n\", buf);\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+    "input": "jablka 5\n# poznamka\nhrusky x\nsvestky 12\n",
+    "output": "jablka -> 5\nspatne: hrusky x\nsvestky -> 12\n17\n"
+  },
+  {
+    "name": "getchar count",
+    "code": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    int c, lines = 0, words = 0, chars = 0, in = 0;\n    while ((c = getchar()) != EOF) {\n        chars++;\n        if (c == '\\n') lines++;\n        if (isspace(c)) in = 0;\n        else if (!in) { in = 1; words++; }\n    }\n    printf(\"%d %d %d\\n\", lines, words, chars);\n    return 0;\n}",
+    "input": "Byl jednou jeden\n  kral a mel\ntri dcery.\n",
+    "output": "3 8 41\n"
+  },
+  {
+    "name": "printf zoo",
+    "code": "#include <stdio.h>\nint main(void) {\n    printf(\"|%5d|%-5d|%05d|%+d|% d|\\n\", 42, 42, 42, 42, 42);\n    printf(\"|%x|%X|%#x|%o|%#o|\\n\", 255, 255, 255, 8, 8);\n    printf(\"|%10.3f|%-10.2f|%+.1f|%e|%G|\\n\", 3.14159, 2.5, 1.05, 12345.678, 0.00001234);\n    printf(\"|%s|%10s|%-10s|%.2s|\\n\", \"abc\", \"abc\", \"abc\", \"abc\");\n    printf(\"|%c|%3c|%%|\\n\", 'A', 'B');\n    printf(\"|%*d|%-*d|%.*f|\\n\", 6, 42, 6, 42, 2, 2.71828);\n    printf(\"|%ld|%lld|%u|%hd|%hhd|\\n\", 1234567L, 9876543210LL, 4000000000u, (short)-5, (signed char)-7);\n    printf(\"|%g|%g|%g|%g|\\n\", 100000.0, 1000000.0, 0.0001, 0.00001);\n    printf(\"|%8.3e|%.0f|%.0f|%.0f|\\n\", 0.00123, 0.5, 1.5, 2.5);\n    printf(\"|%.3d|%8.3d|%-8.3d|\\n\", 7, 7, 7);\n    int n = printf(\"%s\\n\", \"delka\");\n    printf(\"%d\\n\", n);\n    return 0;\n}",
+    "input": "",
+    "output": "|   42|42   |00042|+42| 42|\n|ff|FF|0xff|10|010|\n|     3.142|2.50      |+1.1|1.234568e+04|1.234E-05|\n|abc|       abc|abc       |ab|\n|A|  B|%|\n|    42|42    |2.72|\n|1234567|9876543210|4000000000|-5|-7|\n|100000|1e+06|0.0001|1e-05|\n|1.230e-03|0|2|2|\n|007|     007|007     |\ndelka\n6\n"
+  },
+  {
+    "name": "linked list ops",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node Node;\nstruct Node { int v; Node *next; };\nstatic Node *push(Node *h, int v) { Node *n = malloc(sizeof *n); n->v = v; n->next = h; return n; }\nstatic Node *reverse(Node *h) { Node *prev = NULL; while (h) { Node *next = h->next; h->next = prev; prev = h; h = next; } return prev; }\nstatic void removeAll(Node **pp, int v) {\n    while (*pp) {\n        if ((*pp)->v == v) { Node *dead = *pp; *pp = dead->next; free(dead); }\n        else pp = &(*pp)->next;\n    }\n}\nstatic void print(const Node *h) { for (; h; h = h->next) printf(\"%d%s\", h->v, h->next ? \" -> \" : \"\\n\"); }\nint main(void) {\n    Node *h = NULL;\n    for (int i = 1; i <= 6; i++) h = push(h, i % 3);\n    print(h);\n    h = reverse(h);\n    print(h);\n    removeAll(&h, 1);\n    print(h);\n    while (h) { Node *n = h->next; free(h); h = n; }\n    return 0;\n}",
+    "input": "",
+    "output": "0 -> 2 -> 1 -> 0 -> 2 -> 1\n1 -> 2 -> 0 -> 1 -> 2 -> 0\n2 -> 0 -> 2 -> 0\n"
+  },
+  {
+    "name": "primes sieve",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\n#define N 60\nint main(void) {\n    bool composite[N + 1];\n    memset(composite, 0, sizeof(composite));\n    int count = 0;\n    for (int i = 2; i <= N; ++i) {\n        if (composite[i]) continue;\n        count++;\n        printf(\"%d%c\", i, count % 8 ? ' ' : '\\n');\n        for (int j = i * i; j <= N; j += i) composite[j] = true;\n    }\n    printf(\"\\ncelkem %d\\n\", count);\n    return 0;\n}",
+    "input": "",
+    "output": "2 3 5 7 11 13 17 19\n23 29 31 37 41 43 47 53\n59 \ncelkem 17\n"
+  },
+  {
+    "name": "string build",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char out[64] = \"\";\n    const char *parts[] = { \"jedna\", \"dva\", \"tri\", NULL };\n    for (const char **p = parts; *p; p++) {\n        if (out[0]) strcat(out, \", \");\n        strncat(out, *p, 3);\n    }\n    printf(\"%s (%zu)\\n\", out, strlen(out));\n    char copy[8];\n    strncpy(copy, \"dlouhy text\", sizeof copy - 1);\n    copy[sizeof copy - 1] = 0;\n    puts(copy);\n    char num[20];\n    int w = snprintf(num, sizeof num, \"%03d-%s\", 7, \"xy\");\n    printf(\"%s %d\\n\", num, w);\n    printf(\"%s %s\\n\", strstr(\"hello world\", \"wor\"), strrchr(\"a/b/c.txt\", '/') + 1);\n    printf(\"%zu %zu\\n\", strspn(\"123abc\", \"0123456789\"), strcspn(\"abc123\", \"0123456789\"));\n    printf(\"%d %d %d\\n\", strcmp(\"a\", \"b\") < 0, strncmp(\"abcd\", \"abxx\", 2), memcmp(\"ab\", \"aa\", 2) > 0);\n    return 0;\n}",
+    "input": "",
+    "output": "jed, dva, tri (13)\ndlouhy \n007-xy 6\nworld c.txt\n3 3\n1 0 1\n"
+  },
+  {
+    "name": "base convert",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstatic char *to_base(unsigned n, unsigned base, char *buf) {\n    static const char digits[] = \"0123456789ABCDEF\";\n    char tmp[33]; int i = 0;\n    do { tmp[i++] = digits[n % base]; n /= base; } while (n);\n    int j = 0;\n    while (i > 0) buf[j++] = tmp[--i];\n    buf[j] = '\\0';\n    return buf;\n}\nint main(void) {\n    char b[40];\n    printf(\"%s \", to_base(255, 2, b)); printf(\"%s \", to_base(255, 16, b)); printf(\"%s\\n\", to_base(0, 8, b));\n    printf(\"%ld %ld %ld %ld\\n\", strtol(\"ff\", NULL, 16), strtol(\"0x1F\", NULL, 0), strtol(\"-101\", NULL, 2), strtol(\"077\", NULL, 0));\n    char *end;\n    double d = strtod(\"3.25e2xyz\", &end);\n    printf(\"%.1f '%s'\\n\", d, end);\n    long v = strtol(\"99 lahvi\", &end, 10);\n    printf(\"%ld '%s' %.2f\\n\", v, end, atof(\"2.5kg\"));\n    return 0;\n}",
+    "input": "",
+    "output": "11111111 FF 0\n255 31 -5 63\n325.0 'xyz'\n99 ' lahvi' 2.50\n"
+  },
+  {
+    "name": "enum state machine",
+    "code": "#include <stdio.h>\ntypedef enum { IDLE, RUN = 5, JUMP, FALL = JUMP + 4, STATES } State;\nstatic const char *name(State s) {\n    switch (s) { case IDLE: return \"idle\"; case RUN: return \"run\"; case JUMP: return \"jump\"; case FALL: return \"fall\"; default: return \"?\"; }\n}\nstatic State next(State s, char c) {\n    switch (s) {\n    case IDLE: if (c == 'r') return RUN; /* fall through */\n    case RUN: if (c == 'j') return JUMP; break;\n    case JUMP: return FALL;\n    case FALL: return c == 'g' ? IDLE : FALL;\n    default: break;\n    }\n    return s;\n}\nint main(void) {\n    State s = IDLE;\n    for (const char *p = \"rjxxgj\"; *p; p++) { s = next(s, *p); printf(\"%c:%s(%d) \", *p, name(s), s); }\n    printf(\"\\n%d\\n\", STATES);\n    return 0;\n}",
+    "input": "",
+    "output": "r:run(5) j:jump(6) x:fall(10) x:fall(10) g:idle(0) j:jump(6) \n11\n"
+  },
+  {
+    "name": "hanoi",
+    "code": "#include <stdio.h>\nstatic int moves = 0;\nvoid hanoi(int n, char from, char to, char via) {\n    if (n == 0) return;\n    hanoi(n - 1, from, via, to);\n    moves++;\n    if (n == 3) printf(\"%c -> %c\\n\", from, to);\n    hanoi(n - 1, via, to, from);\n}\nunsigned long long fact(unsigned n) { return n < 2 ? 1ULL : n * fact(n - 1); }\nint gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }\nint main(void) {\n    hanoi(5, 'A', 'C', 'B');\n    printf(\"%d %llu %d\\n\", moves, fact(20), gcd(1071, 462));\n    return 0;\n}",
+    "input": "",
+    "output": "A -> C\nC -> B\nB -> A\nA -> C\n31 2432902008176640000 21\n"
+  },
+  {
+    "name": "statics and extern",
+    "code": "#include <stdio.h>\nextern int counter;\nstatic int next_id(void) { static int id = 100; return id++; }\nvoid bump(void);\nint counter = 5;\nstatic double rates[3];\nint main(void) {\n    bump(); bump();\n    printf(\"%d\\n\", counter);\n    next_id(); next_id();\n    printf(\"%d %.1f\\n\", next_id(), rates[2]);\n    { int counter = 1; { extern int counter; printf(\"%d\\n\", counter); } counter++; printf(\"%d\\n\", counter); }\n    return 0;\n}\nvoid bump(void) { counter *= 2; }",
+    "input": "",
+    "output": "20\n102 0.0\n20\n2\n"
+  },
+  {
+    "name": "variadic sum",
+    "code": "#include <stdio.h>\n#include <stdarg.h>\nstatic int sum(int n, ...) { va_list ap; va_start(ap, n); int s = 0; for (int i = 0; i < n; i++) s += va_arg(ap, int); va_end(ap); return s; }\nstatic void logf_(const char *tag, const char *fmt, ...) {\n    va_list args;\n    va_start(args, fmt);\n    printf(\"%s: \", tag);\n    vprintf(fmt, args);\n    va_end(args);\n    putchar('\\n');\n}\nstatic double avg(int n, ...) { va_list ap; va_start(ap, n); double t = 0; int i = n; while (i--) t += va_arg(ap, double); va_end(ap); return t / n; }\nint main(void) {\n    printf(\"%d %d\\n\", sum(3, 1, 2, 3), sum(0));\n    logf_(\"INFO\", \"%s ma %d let a %.1f kg\", \"Eva\", 30, 61.5);\n    printf(\"%.2f\\n\", avg(4, 1.0, 2.0, 3.0, 4.5));\n    return 0;\n}",
+    "input": "",
+    "output": "6 0\nINFO: Eva ma 30 let a 61.5 kg\n2.62\n"
+  },
+  {
+    "name": "designated 2",
+    "code": "#include <stdio.h>\nstruct point { int x, y; };\nstruct rect { struct point a, b; const char *label; };\nint main(void) {\n    int m[10] = { [2] = 5, 6, [8] = 9 };\n    for (int i = 0; i < 10; i++) printf(\"%d \", m[i]);\n    puts(\"\");\n    struct rect r = { .b = { 3, 4 }, .a.x = 1, .label = \"obd\" };\n    printf(\"%d %d %d %d %s\\n\", r.a.x, r.a.y, r.b.x, r.b.y, r.label);\n    struct point *p = &(struct point){ .y = 8 };\n    printf(\"%d %d\\n\", p->x, p->y);\n    int grid[2][3] = { 1, 2, 3, 4 };\n    printf(\"%d %d\\n\", grid[1][0], grid[1][2]);\n    struct point pts[] = { [1] = { 5, 6 }, [0].y = 2 };\n    printf(\"%zu %d %d\\n\", sizeof pts / sizeof *pts, pts[0].y, pts[1].x);\n    char days[][4] = { \"Po\", \"Ut\", \"Str\" };\n    printf(\"%s %zu\\n\", days[2], sizeof days);\n    return 0;\n}",
+    "input": "",
+    "output": "0 0 5 6 0 0 0 0 9 0 \n1 0 3 4 obd\n0 8\n4 0\n2 2 5\nStr 12\n"
+  },
+  {
+    "name": "math functions",
+    "code": "#include <stdio.h>\n#include <math.h>\nint main(void) {\n    printf(\"%.4f %.4f %.4f\\n\", sqrt(2), pow(2, 0.5), cbrt(27));\n    printf(\"%.1f %.1f %.1f %.1f\\n\", floor(-2.5), ceil(-2.5), round(-2.5), trunc(-2.5));\n    printf(\"%.3f %.3f\\n\", fmod(7.5, 2), hypot(3, 4));\n    printf(\"%.1f %.1f %.1f\\n\", fmin(1, 2), fmax(1, 2), fabs(-3.5));\n    printf(\"%.5f %.5f %.5f\\n\", sin(1), cos(1), atan2(1, 1) * 4);\n    printf(\"%.4f %.4f %.4f\\n\", exp(1), log(10), log10(1000));\n    printf(\"%g %g\\n\", log2(8), exp2(3));\n    printf(\"%d %ld\\n\", (int)3.99, lround(2.5));\n    float f = 0.1f; double d = 0.1;\n    printf(\"%d %.10f %.10f\\n\", f == d, f, d);\n    printf(\"%.2f %d\\n\", sqrtf(16.0f), isnan(0.0));\n    return 0;\n}",
+    "input": "",
+    "output": "1.4142 1.4142 3.0000\n-3.0 -2.0 -3.0 -2.0\n1.500 5.000\n1.0 2.0 3.5\n0.84147 0.54030 3.14159\n2.7183 2.3026 3.0000\n3 8\n3 3\n0 0.1000000015 0.1000000000\n4.00 0\n"
+  },
+  {
+    "name": "pascal triangle",
+    "code": "#include <stdio.h>\nint main(void) {\n    int rows = 6;\n    int t[6][6] = { 0 };\n    for (int i = 0; i < rows; i++) {\n        t[i][0] = t[i][i] = 1;\n        for (int j = 1; j < i; j++) t[i][j] = t[i - 1][j - 1] + t[i - 1][j];\n        printf(\"%*s\", (rows - i) * 2, \"\");\n        for (int j = 0; j <= i; j++) printf(\"%4d\", t[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}",
+    "input": "",
+    "output": "               1\n             1   1\n           1   2   1\n         1   3   3   1\n       1   4   6   4   1\n     1   5  10  10   5   1\n"
+  },
+  {
+    "name": "dynamic matrix",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nint **create(int r, int c) {\n    int **m = malloc(r * sizeof(int *));\n    for (int i = 0; i < r; i++) { m[i] = calloc(c, sizeof(int)); }\n    return m;\n}\nvoid drop(int **m, int r) { for (int i = 0; i < r; i++) free(m[i]); free(m); }\nint main(void) {\n    int r = 3, c = 4;\n    int **a = create(r, c);\n    for (int i = 0; i < r; i++) for (int j = 0; j < c; j++) a[i][j] = (i + 1) * (j + 1);\n    int trace = 0;\n    for (int i = 0; i < r; i++) { trace += a[i][i]; for (int j = 0; j < c; j++) printf(\"%3d\", *(*(a + i) + j)); puts(\"\"); }\n    printf(\"stopa %d\\n\", trace);\n    drop(a, r);\n    return 0;\n}",
+    "input": "",
+    "output": "  1  2  3  4\n  2  4  6  8\n  3  6  9 12\nstopa 14\n"
+  },
+  {
+    "name": "caesar",
+    "code": "#include <stdio.h>\n#include <ctype.h>\n#include <string.h>\nvoid caesar(char *s, int k) {\n    for (; *s; s++) {\n        if (isupper((unsigned char)*s)) *s = 'A' + (*s - 'A' + k + 26) % 26;\n        else if (islower((unsigned char)*s)) *s = 'a' + (*s - 'a' + k + 26) % 26;\n    }\n}\nint is_palindrome(const char *s) { int i = 0, j = (int)strlen(s) - 1; while (i < j) if (s[i++] != s[j--]) return 0; return 1; }\nint main(void) {\n    char t[] = \"Hello, World!\";\n    caesar(t, 3); puts(t);\n    caesar(t, -3); puts(t);\n    printf(\"%d %d\\n\", is_palindrome(\"kajak\"), is_palindrome(\"kajaky\"));\n    printf(\"%c %d %c\\n\", 'a' + 1, 'a', 65);\n    return 0;\n}",
+    "input": "",
+    "output": "Khoor, Zruog!\nHello, World!\n1 0\nb 97 A\n"
+  },
+  {
+    "name": "comma and ternary",
+    "code": "#include <stdio.h>\nint main(void) {\n    int i, j;\n    for (i = 0, j = 10; i < j; i++, j -= 2) printf(\"%d-%d \", i, j);\n    printf(\"\\n\");\n    int a = (i++, j++, i + j);\n    printf(\"%d\\n\", a);\n    for (int k = -2; k <= 2; k++) printf(\"%s \", k < 0 ? \"zap\" : k == 0 ? \"nula\" : \"klad\");\n    puts(\"\");\n    int x = 5;\n    x += x > 3 ? 10 : 20;\n    x <<= 2; x ^= 3; x %= 50; x |= 1; x &= 0x1f; x >>= 1; x /= 2; x *= 7;\n    printf(\"%d\\n\", x);\n    printf(\"%d %d %d\\n\", !x, !!x, ~x);\n    printf(\"%d\\n\", 7 & 3 | 4 ^ 1);\n    return 0;\n}",
+    "input": "",
+    "output": "0-10 1-8 2-6 3-4 \n8\nzap zap nula klad klad \n21\n0 1 -22\n7\n"
+  },
+  {
+    "name": "integer limits",
+    "code": "#include <stdio.h>\n#include <limits.h>\n#include <float.h>\n#include <stdint.h>\n#include <inttypes.h>\nint main(void) {\n    printf(\"%d %d %u\\n\", INT_MAX, INT_MIN, UINT_MAX);\n    printf(\"%lld %llu\\n\", LLONG_MIN, ULLONG_MAX);\n    printf(\"%d %d %d %d\\n\", CHAR_BIT, SCHAR_MIN, UCHAR_MAX, SHRT_MAX);\n    printf(\"%e %e %g\\n\", DBL_MAX, DBL_MIN, DBL_EPSILON);\n    printf(\"%e %g %d\\n\", FLT_MAX, FLT_EPSILON, DBL_DIG);\n    uint8_t a = 250; a += 10;\n    int16_t b = (int16_t)40000;\n    printf(\"%d %d\\n\", a, b);\n    unsigned u = 0; u--;\n    printf(\"%u %d\\n\", u, u == UINT_MAX);\n    int64_t big = INT64_C(5000000000);\n    printf(\"%\" PRId64 \" %\" PRIu32 \"\\n\", big, (uint32_t)77);\n    return 0;\n}",
+    "input": "",
+    "output": "2147483647 -2147483648 4294967295\n-9223372036854775808 18446744073709551615\n8 -128 255 32767\n1.797693e+308 2.225074e-308 2.22045e-16\n3.402823e+38 1.19209e-07 15\n4 -25536\n4294967295 1\n5000000000 77\n"
+  },
+  {
+    "name": "signed unsigned",
+    "code": "#include <stdio.h>\nint main(void) {\n    int a = -1; unsigned b = 1;\n    printf(\"%d\\n\", a < (int)b);\n    printf(\"%d %d\\n\", -7 / 2, -7 % 2);\n    printf(\"%d %d\\n\", 7 >> 1, -8 >> 1);\n    char c = 'z'; c++;\n    printf(\"%c %d\\n\", c, c);\n    short s = 32767; s++;\n    printf(\"%d\\n\", s);\n    unsigned char uc = 200; signed char sc = (signed char)uc;\n    printf(\"%d %d\\n\", uc, sc);\n    printf(\"%d %d\\n\", 5 / 2 * 2, 5 % 3);\n    printf(\"%.2f %.2f\\n\", 5 / 2 * 1.0, 5 / 2.0);\n    printf(\"%d\\n\", (int)'A' + 1);\n    long long big = 1LL << 40;\n    printf(\"%lld\\n\", big);\n    printf(\"%zu %zu %zu\\n\", sizeof(char), sizeof 'a', sizeof(short));\n    return 0;\n}",
+    "input": "",
+    "output": "1\n-3 -1\n3 -4\n{ 123\n-32768\n200 -56\n4 2\n2.00 2.50\n66\n1099511627776\n1 4 2\n"
+  },
+  {
+    "name": "queue ring",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\n#define CAP 4\ntypedef struct { int items[CAP]; int head, count; } Queue;\nstatic bool put(Queue *q, int v) { if (q->count == CAP) return false; q->items[(q->head + q->count++) % CAP] = v; return true; }\nstatic bool get(Queue *q, int *v) { if (!q->count) return false; *v = q->items[q->head]; q->head = (q->head + 1) % CAP; q->count--; return true; }\nint main(void) {\n    Queue q = { 0 };\n    for (int i = 0; i < 6; i++) printf(\"%d\", put(&q, i * i));\n    int v;\n    get(&q, &v); get(&q, &v);\n    put(&q, 100);\n    printf(\"\\n\");\n    while (get(&q, &v)) printf(\"%d \", v);\n    printf(\"%s\\n\", get(&q, &v) ? \"true\" : \"false\");\n    return 0;\n}",
+    "input": "",
+    "output": "111100\n4 9 100 false\n"
+  },
+  {
+    "name": "two dim strings",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char names[3][10] = { \"Zdena\", \"Adam\", \"Milos\" };\n    for (int i = 0; i < 2; i++)\n        for (int j = 0; j < 2 - i; j++)\n            if (strcmp(names[j], names[j + 1]) > 0) {\n                char tmp[10];\n                strcpy(tmp, names[j]); strcpy(names[j], names[j + 1]); strcpy(names[j + 1], tmp);\n            }\n    for (int i = 0; i < 3; i++) printf(\"%d. %s\\n\", i + 1, names[i]);\n    char *menu[] = { \"start\", \"konec\" };\n    printf(\"%c%c %s\\n\", menu[0][0], *(menu[1] + 1), menu[1] + 2);\n    char board[3][3];\n    memset(board, '.', sizeof board);\n    board[1][1] = 'X'; board[0][2] = 'O';\n    for (int i = 0; i < 3; i++) printf(\"%.3s\\n\", board[i]);\n    return 0;\n}",
+    "input": "",
+    "output": "1. Adam\n2. Milos\n3. Zdena\nso nec\n..O\n.X.\n...\n"
+  },
+  {
+    "name": "anonymous members",
+    "code": "#include <stdio.h>\nstruct shape {\n    enum { CIRCLE, BOX } type;\n    union { double r; struct { double w, h; }; };\n};\ndouble area(struct shape s) { return s.type == CIRCLE ? 3.14 * s.r * s.r : s.w * s.h; }\nstruct outer { int a; struct { int b, c; } in; struct { int d; }; };\nint main(void) {\n    struct shape a = { CIRCLE, { .r = 2 } };\n    struct shape b; b.type = BOX; b.w = 3; b.h = 4.5;\n    printf(\"%.2f %.2f\\n\", area(a), area(b));\n    struct outer o = { 1, { 2, 3 }, { 4 } };\n    o.d++;\n    printf(\"%d %d %d %d\\n\", o.a, o.in.b, o.in.c, o.d);\n    return 0;\n}",
+    "input": "",
+    "output": "12.56 13.50\n1 2 3 5\n"
+  },
+  {
+    "name": "expression parser",
+    "code": "#include <stdio.h>\n#include <ctype.h>\nstatic const char *p;\nstatic int expr(void);\nstatic int factor(void) {\n    if (*p == '(') { p++; int v = expr(); p++; return v; }\n    if (*p == '-') { p++; return -factor(); }\n    int v = 0;\n    while (isdigit((unsigned char)*p)) v = v * 10 + (*p++ - '0');\n    return v;\n}\nstatic int term(void) { int v = factor(); while (*p == '*' || *p == '/') { char op = *p++; int r = factor(); v = op == '*' ? v * r : v / r; } return v; }\nstatic int expr(void) { int v = term(); while (*p == '+' || *p == '-') { if (*p++ == '+') v += term(); else v -= term(); } return v; }\nint main(void) {\n    const char *tests[] = { \"1+2*3\", \"(1+2)*3\", \"10/3-4\", \"-(2+3)*-2\" };\n    for (int i = 0; i < 4; i++) { p = tests[i]; printf(\"%s = %d\\n\", tests[i], expr()); }\n    return 0;\n}",
+    "input": "",
+    "output": "1+2*3 = 7\n(1+2)*3 = 9\n10/3-4 = -1\n-(2+3)*-2 = 10\n"
+  },
+  {
+    "name": "time and rand",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\nint main(void) {\n    srand(42);\n    int a = rand(), b = rand();\n    srand(42);\n    int c = rand(), d = rand();\n    printf(\"%d %d\\n\", a == c, b == d);\n    int ok = 1;\n    srand((unsigned)time(NULL));\n    for (int i = 0; i < 50; i++) { int r = rand() % 6 + 1; if (r < 1 || r > 6) ok = 0; }\n    printf(\"%d\\n\", ok);\n    clock_t t0 = clock();\n    printf(\"%d\\n\", (double)(clock() - t0) / CLOCKS_PER_SEC < 5.0);\n    return 0;\n}",
+    "input": "",
+    "output": "1 1\n1\n1\n"
+  },
+  {
+    "name": "swap generic",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nvoid swap(void *a, void *b, size_t n) {\n    unsigned char *x = a, *y = b;\n    while (n--) { unsigned char t = *x; *x++ = *y; *y++ = t; }\n}\nvoid *dup(const void *src, size_t n) { void *d = malloc(n); if (d) memcpy(d, src, n); return d; }\nint main(void) {\n    double a = 1.5, b = -2.25; swap(&a, &b, sizeof a);\n    int p[3] = { 1, 2, 3 }, q[3] = { 7, 8, 9 }; swap(p, q, sizeof p);\n    printf(\"%g %g %d %d\\n\", a, b, p[2], q[0]);\n    int *c = dup(p, sizeof p);\n    c[0] = 50;\n    printf(\"%d %d\\n\", c[0], p[0]);\n    memmove(c + 1, c, 2 * sizeof(int));\n    printf(\"%d %d %d\\n\", c[0], c[1], c[2]);\n    free(c);\n    return 0;\n}",
+    "input": "",
+    "output": "-2.25 1.5 9 1\n50 7\n50 50 8\n"
+  },
+  {
+    "name": "fizz do while",
+    "code": "#include <stdio.h>\nint main() {\n    int i = 1;\n    do {\n        if (i % 15 == 0) printf(\"FizzBuzz\");\n        else if (i % 5 == 0) printf(\"Buzz\");\n        else if (i % 3 == 0) printf(\"Fizz\");\n        else printf(\"%d\", i);\n        printf(i < 16 ? \",\" : \"\\n\");\n    } while (++i <= 16);\n    int n = 98765, rev = 0;\n    while (n > 0) { rev = rev * 10 + n % 10; n /= 10; }\n    printf(\"%d\\n\", rev);\n}",
+    "input": "",
+    "output": "1,2,Fizz,4,Buzz,Fizz,7,8,Fizz,Buzz,11,Fizz,13,14,FizzBuzz,16\n56789\n"
+  },
+  {
+    "name": "float format",
+    "code": "#include <stdio.h>\nint main(void) {\n    float t[] = { 36.6f, 37.25f, 38.f, .5f };\n    double s = 0;\n    for (int i = 0; i < 4; i++) s += t[i];\n    printf(\"%f %.1f %5.1f|%-8.2f|\\n\", s, s, t[0], t[1]);\n    printf(\"%g %g %g\\n\", 1.0 / 3, 1e10, 123456789.0);\n    printf(\"%.15g %.17g\\n\", 0.1, 0.1);\n    printf(\"%f\\n\", 1e6 / 7);\n    double x = 0.1 + 0.2;\n    printf(\"%d %.17f\\n\", x == 0.3, x);\n    printf(\"%.3f %.0f %5.0f|\\n\", -0.0005, 99.5, 1e3);\n    return 0;\n}",
+    "input": "",
+    "output": "112.349998 112.3  36.6|37.25   |\n0.333333 1e+10 1.23457e+08\n0.1 0.10000000000000001\n142857.142857\n0 0.30000000000000004\n-0.001 100  1000|\n"
+  },
+  {
+    "name": "pointer arithmetic",
+    "code": "#include <stdio.h>\nint sum(const int *begin, const int *end) { int s = 0; while (begin != end) s += *begin++; return s; }\nint *find_max(int *a, int n) { int *m = a; for (int *p = a; p < a + n; ++p) if (*p > *m) m = p; return m; }\nint main(void) {\n    int a[] = { 3, 9, 2, 14, 7 };\n    printf(\"%d\\n\", sum(a, a + 5));\n    int *m = find_max(a, 5);\n    printf(\"%d %d\\n\", *m, (int)(m - a));\n    *m = 0;\n    int *p = a;\n    printf(\"%d \", *p++); printf(\"%d \", *++p); printf(\"%d \", (*p)++); printf(\"%d \", ++*p); printf(\"%d\\n\", p[-1]);\n    int **pp = &p; **pp = 77;\n    printf(\"%d %d\\n\", a[2], 2[a]);\n    char *s = \"abc\"; while (*s) putchar(*s++ + 1);\n    putchar('\\n');\n    return 0;\n}",
+    "input": "",
+    "output": "35\n14 3\n3 2 2 4 9\n77 77\nbcd\n"
+  },
+  {
+    "name": "hash table",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#define BUCKETS 7\ntypedef struct Entry { char *key; int value; struct Entry *next; } Entry;\nstatic Entry *table[BUCKETS];\nstatic unsigned hash(const char *s) { unsigned h = 5381; while (*s) h = h * 33 + (unsigned char)*s++; return h; }\nstatic void set(const char *k, int v) {\n    Entry **slot = &table[hash(k) % BUCKETS];\n    for (Entry *e = *slot; e; e = e->next) if (!strcmp(e->key, k)) { e->value = v; return; }\n    Entry *e = malloc(sizeof(Entry));\n    e->key = malloc(strlen(k) + 1); strcpy(e->key, k);\n    e->value = v; e->next = *slot; *slot = e;\n}\nstatic int *get(const char *k) { for (Entry *e = table[hash(k) % BUCKETS]; e; e = e->next) if (!strcmp(e->key, k)) return &e->value; return NULL; }\nint main(void) {\n    set(\"mec\", 10); set(\"luk\", 7); set(\"stit\", 3); set(\"luk\", 8);\n    int *v = get(\"luk\"); printf(\"%d\\n\", v ? *v : -1);\n    printf(\"%s\\n\", get(\"hul\") ? \"je\" : \"neni\");\n    printf(\"%u\\n\", hash(\"mec\"));\n    for (int i = 0; i < BUCKETS; i++) while (table[i]) { Entry *e = table[i]; table[i] = e->next; free(e->key); free(e); }\n    return 0;\n}",
+    "input": "",
+    "output": "8\nneni\n193499130\n"
+  },
+  {
+    "name": "bank account",
+    "code": "#include <stdio.h>\ntypedef struct { int id; double balance; } Account;\ntypedef enum { OK = 0, ERR_FUNDS = -1, ERR_AMOUNT = -2 } Status;\nStatus withdraw(Account *a, double amount) { if (amount <= 0) return ERR_AMOUNT; if (a->balance < amount) return ERR_FUNDS; a->balance -= amount; return OK; }\nAccount make(int id) { Account a = { id, 0 }; return a; }\nint main(void) {\n    Account a = make(7), *p = &a;\n    p->balance += 100.25;\n    double tries[] = { 50, -1, 60, 50.25 };\n    for (int i = 0; i < 4; i++) { Status s = withdraw(p, tries[i]); printf(\"%d %.2f\\n\", s, (*p).balance); }\n    printf(\"%d %d\\n\", make(3).id, (int)sizeof(Account));\n    Account copy = *p; copy.id = 9;\n    printf(\"%d %d\\n\", a.id, copy.id);\n    return 0;\n}",
+    "input": "",
+    "output": "0 50.25\n-2 50.25\n-1 50.25\n0 0.00\n3 16\n7 9\n"
+  },
+  {
+    "name": "insertion sort file scope",
+    "code": "#include <stdio.h>\n#define N 8\nint data[N] = { 5, 2, 9, 1, 5, 6, -3, 0 };\nvoid insertion(int a[], int n) { for (int i = 1; i < n; i++) { int k = a[i], j = i - 1; while (j >= 0 && a[j] > k) { a[j + 1] = a[j]; j--; } a[j + 1] = k; } }\nint bsearch_(const int a[static 1], int n, int x) { int lo = 0, hi = n - 1; while (lo <= hi) { int mid = lo + (hi - lo) / 2; if (a[mid] == x) return mid; if (a[mid] < x) lo = mid + 1; else hi = mid - 1; } return -1; }\nint main(void) {\n    insertion(data, N);\n    for (int i = 0; i < N; ++i) printf(\"%d%s\", data[i], i + 1 < N ? \" \" : \"\\n\");\n    printf(\"%d %d\\n\", bsearch_(data, N, 6), bsearch_(data, N, 7));\n    return 0;\n}",
+    "input": "",
+    "output": "-3 0 1 2 5 5 6 9\n6 -1\n"
+  },
+  {
+    "name": "quicksort recursive",
+    "code": "#include <stdio.h>\nstatic void quick(int *a, int lo, int hi) {\n    if (lo >= hi) return;\n    int pivot = a[(lo + hi) / 2], i = lo, j = hi;\n    while (i <= j) {\n        while (a[i] < pivot) i++;\n        while (a[j] > pivot) j--;\n        if (i <= j) { int t = a[i]; a[i++] = a[j]; a[j--] = t; }\n    }\n    quick(a, lo, j); quick(a, i, hi);\n}\nstatic void merge(int *a, int n) {\n    if (n < 2) return;\n    int m = n / 2, tmp[n];\n    merge(a, m); merge(a + m, n - m);\n    for (int i = 0, j = m, k = 0; k < n; k++) tmp[k] = j == n || (i < m && a[i] <= a[j]) ? a[i++] : a[j++];\n    for (int k = 0; k < n; k++) a[k] = tmp[k];\n}\nint main(void) {\n    int a[] = { 9, 3, 7, 1, 8, 2 }, b[] = { 4, 4, 1, 0, 12 };\n    quick(a, 0, 5); merge(b, 5);\n    for (int i = 0; i < 6; i++) printf(\"%d \", a[i]);\n    for (int i = 0; i < 5; i++) printf(\"%d \", b[i]);\n    puts(\"\");\n    return 0;\n}",
+    "input": "",
+    "output": "1 2 3 7 8 9 0 1 4 4 12 \n"
+  },
+  {
+    "name": "scanf formats",
+    "code": "#include <stdio.h>\nint main(void) {\n    int d, m, y; char op, word[20], rest[20]; double x; unsigned h; long long big;\n    int n = scanf(\"%d.%d.%d\", &d, &m, &y); printf(\"%d %d-%02d-%02d\\n\", n, y, m, d);\n    n = scanf(\" %c %lf\", &op, &x); printf(\"%d %c %.3f\\n\", n, op, x);\n    n = scanf(\"%x %lld\", &h, &big); printf(\"%d %u %lld\\n\", n, h, big);\n    n = scanf(\" %19[a-z] %*d %19s\", word, rest); printf(\"%d [%s] [%s]\\n\", n, word, rest);\n    n = scanf(\" %19[a-z] %*d %19s\", word, rest); printf(\"%d %s\\n\", n, word);\n    return 0;\n}",
+    "input": "24.12.2026\n+ 3.5e1\nff 123456789012\nabc 12 def\nxyz 99\n",
+    "output": "3 2026-12-24\n2 + 35.000\n2 255 123456789012\n2 [abc] [def]\n1 xyz\n"
+  },
+  {
+    "name": "ctype table",
+    "code": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    const char *s = \"aZ5 _\\t!\";\n    for (; *s; s++) printf(\"%d%d%d%d%d%d%d \", !!isalpha(*s), !!isdigit(*s), !!isalnum(*s), !!isspace(*s), !!ispunct(*s), !!isupper(*s), !!isxdigit(*s));\n    printf(\"\\n%c%c\\n\", tolower('Q'), toupper('q'));\n    return 0;\n}",
+    "input": "",
+    "output": "1010001 1010010 0110001 0001000 0000100 0001000 0000100 \nqQ\n"
+  },
+  {
+    "name": "nested switch loop",
+    "code": "#include <stdio.h>\nint main(void) {\n    int total = 0;\n    for (int i = 0; i < 10; i++) {\n        switch (i % 4) {\n        case 0: continue;\n        case 1: total += 1;\n        case 2: total += 10; break;\n        default:\n            switch (i) { case 3: total += 100; break; default: total += 1000; }\n        }\n        if (i == 8) break;\n    }\n    printf(\"%d\\n\", total);\n    char grade = 'B';\n    switch (grade) { case 'A': case 'B': puts(\"dobre\"); break; case 'C': puts(\"ujde\"); }\n    return 0;\n}",
+    "input": "",
+    "output": "1153\ndobre\n"
+  },
+  {
+    "name": "const and strings",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic const char *const LEVELS[] = { \"nizka\", \"stredni\", \"vysoka\" };\nstatic size_t my_strlen(const char *s) { const char *p = s; while (*p) p++; return (size_t)(p - s); }\nstatic char *my_strcpy(char *d, const char *s) { char *r = d; while ((*d++ = *s++)) ; return r; }\nstatic int my_strcmp(const char *a, const char *b) { while (*a && *a == *b) a++, b++; return *(const unsigned char *)a - *(const unsigned char *)b; }\nint main(void) {\n    char buf[16];\n    printf(\"%s %zu\\n\", my_strcpy(buf, LEVELS[1]), my_strlen(LEVELS[2]));\n    printf(\"%d %d\\n\", my_strcmp(\"abc\", \"abd\"), my_strcmp(\"x\", \"x\"));\n    const int limit = 3; const int *p = &limit; int x = 4; int *const q = &x; *q += *p;\n    printf(\"%d\\n\", x);\n    printf(\"%s\\n\", \"spojene \" \"retezce\" \"\\x21\\101\\t|\");\n    return 0;\n}",
+    "input": "",
+    "output": "stredni 6\n-1 0\n7\nspojene retezce!A\t|\n"
+  },
+  {
+    "name": "sizeof struct padding",
+    "code": "#include <stdio.h>\n#include <stddef.h>\nstruct a { char c; int i; char d; };\nstruct b { char c, d; int i; };\nstruct c { char c; double d; short s; };\nint main(void) {\n    printf(\"%zu %zu %zu\\n\", sizeof(struct a), sizeof(struct b), sizeof(struct c));\n    printf(\"%zu %zu %zu\\n\", offsetof(struct a, i), offsetof(struct c, d), offsetof(struct c, s));\n    struct a arr[3];\n    printf(\"%zu %td\\n\", sizeof arr, (char *)&arr[1] - (char *)&arr[0]);\n    return 0;\n}",
+    "input": "",
+    "output": "12 8 24\n4 8 16\n36 12\n"
+  },
+  {
+    "name": "exit codes",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic void bye(void) { puts(\"nashle\"); }\nstatic void check(int x) { if (x > 2) { printf(\"konec %d\\n\", x); exit(EXIT_SUCCESS); } }\nint main(void) {\n    atexit(bye);\n    for (int i = 0; ; i++) check(i);\n}",
+    "input": "",
+    "output": "konec 3\nnashle\n"
+  },
+  {
+    "name": "inline helpers",
+    "code": "#include <stdio.h>\nstatic inline int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }\ninline static unsigned rotl(unsigned x, int n) { return (x << n) | (x >> (32 - n)); }\n_Static_assert(sizeof(int) == 4, \"int\");\nint main(void) {\n    printf(\"%d %d %d\\n\", clamp(5, 0, 3), clamp(-5, 0, 3), clamp(2, 0, 3));\n    printf(\"%08x\\n\", rotl(0x80000001u, 4));\n    register int r = 5; volatile int v = r; v++;\n    printf(\"%d\\n\", v);\n    return 0;\n}",
+    "input": "",
+    "output": "3 0 2\n00000018\n6\n"
+  },
+  {
+    "name": "error codes",
+    "code": "#include <stdio.h>\n#include <errno.h>\n#include <string.h>\n#include <stdlib.h>\nstatic int divide(int a, int b, int *out) { if (b == 0) { errno = EDOM; return -1; } *out = a / b; return 0; }\nint main(void) {\n    int r;\n    if (divide(7, 2, &r) == 0) printf(\"%d\\n\", r);\n    if (divide(7, 0, &r) != 0) printf(\"chyba %d\\n\", errno == EDOM);\n    errno = 0;\n    long v = strtol(\"99999999999999999999999\", NULL, 10);\n    printf(\"%d %d\\n\", errno == ERANGE, v > 0);\n    return 0;\n}",
+    "input": "",
+    "output": "3\nchyba 1\n1 1\n"
+  },
+  {
+    "name": "histogram",
+    "code": "#include <stdio.h>\nint main(void) {\n    const char *text = \"programovani v jazyce c\";\n    int freq[26] = { 0 };\n    for (int i = 0; text[i] != '\\0'; i++) if (text[i] >= 'a' && text[i] <= 'z') freq[text[i] - 'a']++;\n    for (int i = 0; i < 26; i++) {\n        if (freq[i] < 2) continue;\n        printf(\"%c \", 'a' + i);\n        for (int j = 0; j < freq[i]; j++) printf(\"*\");\n        printf(\" %d\\n\", freq[i]);\n    }\n    return 0;\n}",
+    "input": "",
+    "output": "a *** 3\nc ** 2\no ** 2\nr ** 2\nv ** 2\n"
+  },
+  {
+    "name": "complex struct",
+    "code": "#include <stdio.h>\ntypedef struct { double re, im; } Complex;\nComplex c_add(Complex a, Complex b) { return (Complex){ a.re + b.re, a.im + b.im }; }\nComplex c_mul(Complex a, Complex b) { Complex r; r.re = a.re * b.re - a.im * b.im; r.im = a.re * b.im + a.im * b.re; return r; }\nint main(void) {\n    Complex z = { 0, 0 }, c = { -0.5, 0.5 };\n    for (int i = 0; i < 4; i++) { z = c_add(c_mul(z, z), c); printf(\"%.4f%+.4fi\\n\", z.re, z.im); }\n    Complex a[2] = { { 1, 2 }, { 3, 4 } }; a[0] = a[1];\n    printf(\"%.0f\\n\", c_add(a[0], a[1]).im);\n    return 0;\n}",
+    "input": "",
+    "output": "-0.5000+0.5000i\n-0.5000+0.0000i\n-0.2500+0.5000i\n-0.6875+0.2500i\n8\n"
+  },
+  {
+    "name": "bits print",
+    "code": "#include <stdio.h>\nvoid bin(unsigned char b) { for (int i = 7; i >= 0; i--) putchar(b >> i & 1 ? '1' : '0'); putchar(' '); }\nint main(void) {\n    bin(5); bin(0xA5); bin(~5); bin(1 << 6);\n    putchar('\\n');\n    unsigned x = 0xDEADBEEF;\n    printf(\"%x %x %x %x\\n\", x >> 24, (x >> 16) & 0xff, (x >> 8) & 0xff, x & 0xff);\n    printf(\"%#010x %u\\n\", x ^ 0xFFFFFFFFu, x & -x);\n    return 0;\n}",
+    "input": "",
+    "output": "00000101 10100101 11111010 01000000 \nde ad be ef\n0x21524110 1\n"
+  },
+  {
+    "name": "dates leap",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\nbool leap(int y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }\nint days(int m, int y) { static const int d[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }; return m == 2 && leap(y) ? 29 : d[m - 1]; }\nint main(void) {\n    int years[] = { 1900, 2000, 2024, 2026 };\n    for (int i = 0; i < 4; i++) printf(\"%d %s\\n\", years[i], leap(years[i]) ? \"ano\" : \"ne\");\n    int total = 0;\n    for (int m = 1; m <= 12; m++) total += days(m, 2024);\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+    "input": "",
+    "output": "1900 ne\n2000 ano\n2024 ano\n2026 ne\n366\n"
+  },
+  {
+    "name": "tic tac toe",
+    "code": "#include <stdio.h>\nchar winner(char b[3][3]) {\n    for (int i = 0; i < 3; i++) {\n        if (b[i][0] != ' ' && b[i][0] == b[i][1] && b[i][1] == b[i][2]) return b[i][0];\n        if (b[0][i] != ' ' && b[0][i] == b[1][i] && b[1][i] == b[2][i]) return b[0][i];\n    }\n    if (b[1][1] != ' ' && ((b[0][0] == b[1][1] && b[1][1] == b[2][2]) || (b[0][2] == b[1][1] && b[1][1] == b[2][0]))) return b[1][1];\n    return '-';\n}\nint main(void) {\n    char a[3][3] = { { 'X', 'O', ' ' }, { 'O', 'X', ' ' }, { ' ', ' ', 'X' } };\n    char c[3][3] = { \"XOX\", \"OOX\", \"XXO\" };\n    printf(\"%c %c\\n\", winner(a), winner(c));\n    return 0;\n}",
+    "input": "",
+    "output": "X -\n"
+  },
+  {
+    "name": "return pointer static",
+    "code": "#include <stdio.h>\n#include <string.h>\nchar *greet(const char *who) { static char buf[32]; sprintf(buf, \"Ahoj, %s!\", who); return buf; }\nint *biggest(int *a, int *b) { return *a > *b ? a : b; }\nint main(void) {\n    printf(\"%s\\n\", greet(\"Jano\"));\n    char *g = greet(\"Petre\");\n    printf(\"%s %zu\\n\", g, strlen(g));\n    int x = 3, y = 8; *biggest(&x, &y) = 0;\n    printf(\"%d %d\\n\", x, y);\n    int a[3] = { 1, 2, 3 }; int (*pa)[3] = &a;\n    printf(\"%d %zu\\n\", (*pa)[1], sizeof *pa);\n    return 0;\n}",
+    "input": "",
+    "output": "Ahoj, Jano!\nAhoj, Petre! 12\n3 0\n2 12\n"
+  },
+  {
+    "name": "void pointer callbacks",
+    "code": "#include <stdio.h>\ntypedef void (*visit)(void *item, void *ctx);\nvoid each(void *base, size_t n, size_t size, visit f, void *ctx) { char *p = base; for (size_t i = 0; i < n; i++) f(p + i * size, ctx); }\nvoid add_int(void *item, void *ctx) { *(int *)ctx += *(int *)item; }\nvoid print_double(void *item, void *ctx) { (void)ctx; printf(\"%.1f;\", *(double *)item); }\nint main(void) {\n    int a[] = { 1, 2, 3, 4 }; int s = 0;\n    each(a, 4, sizeof *a, add_int, &s);\n    printf(\"%d\\n\", s);\n    double d[] = { 1.5, 2.5 };\n    each(d, 2, sizeof(double), print_double, NULL);\n    puts(\"\");\n    return 0;\n}",
+    "input": "",
+    "output": "10\n1.5;2.5;\n"
+  },
+  {
+    "name": "newton bisection",
+    "code": "#include <stdio.h>\n#include <math.h>\nstatic double f(double x) { return x * x * x - x - 2; }\nstatic double bisect(double (*g)(double), double a, double b, double eps) { while (b - a > eps) { double m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; } return (a + b) / 2; }\nint main(void) {\n    printf(\"%.6f\\n\", bisect(f, 1, 2, 1e-9));\n    double x = 10; int it = 0;\n    while (fabs(x * x - 10) > 1e-12 && it < 100) { x = (x + 10 / x) / 2; it++; }\n    printf(\"%.10f\\n\", x);\n    double sum = 0; for (int k = 0; k < 500; k++) sum += (k % 2 ? -1.0 : 1.0) / (2 * k + 1);\n    printf(\"%.8f\\n\", 4 * sum);\n    return 0;\n}",
+    "input": "",
+    "output": "1.521380\n3.1622776602\n3.13959266\n"
+  },
+  {
+    "name": "flexible array",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct msg { size_t len; char data[]; };\nint main(void) {\n    const char *t = \"zprava\";\n    struct msg *m = malloc(sizeof *m + strlen(t) + 1);\n    if (m == NULL) { perror(\"malloc\"); return 1; }\n    m->len = strlen(t);\n    memcpy(m->data, t, m->len + 1);\n    printf(\"%zu %s %zu\\n\", m->len, m->data, sizeof(struct msg));\n    free(m);\n    return 0;\n}",
+    "input": "",
+    "output": "6 zprava 8\n"
+  },
+  {
+    "name": "goto state machine",
+    "code": "#include <stdio.h>\nint main(void) {\n    const char *s = \"aab#ab\";\n    int a = 0, b = 0;\nstart:\n    switch (*s) {\n    case 'a': goto got_a;\n    case 'b': goto got_b;\n    case '\\0': goto end;\n    default: s++; goto start;\n    }\ngot_a: a++; s++; goto start;\ngot_b: b++; s++; goto start;\nend:\n    printf(\"a=%d b=%d\\n\", a, b);\n    int n = 5;\n    {\n        int sq = n * n;\n        if (sq > 20) goto out;\n        printf(\"nedojde\\n\");\n    }\nout: printf(\"konec\\n\");\n    return 0;\n}",
+    "input": "",
+    "output": "a=3 b=2\nkonec\n"
+  },
+  {
+    "name": "duffs device",
+    "code": "#include <stdio.h>\nint main(void) {\n    int count = 11, n = (count + 3) / 4, total = 0;\n    switch (count % 4) {\n    case 0: do { total++;\n    case 3:      total++;\n    case 2:      total++;\n    case 1:      total++;\n            } while (--n > 0);\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+    "input": "",
+    "output": "11\n"
+  },
+  {
+    "name": "x macros",
+    "code": "#include <stdio.h>\n#define COLORS X(CERVENA, 0xff0000) X(ZELENA, 0x00ff00) X(MODRA, 0x0000ff)\n#define X(name, hex) name,\nenum Color { COLORS COUNT };\n#undef X\n#define X(name, hex) #name,\nstatic const char *names[] = { COLORS };\n#undef X\n#define X(name, hex) case name: return hex;\nunsigned hex(enum Color c) { switch (c) { COLORS default: return 0; } }\n#undef X\nint main(void) {\n    for (int i = 0; i < COUNT; i++) printf(\"%s %06x\\n\", names[i], hex((enum Color)i));\n    return 0;\n}",
+    "input": "",
+    "output": "CERVENA ff0000\nZELENA 00ff00\nMODRA 0000ff\n"
+  },
+  {
+    "name": "generic select",
+    "code": "#include <stdio.h>\n#define TYPE(x) _Generic((x), int: \"int\", double: \"double\", char *: \"char*\", default: \"jine\")\n#define ABS(x) _Generic((x), int: abs_i, double: abs_d)(x)\nstatic int abs_i(int x) { return x < 0 ? -x : x; }\nstatic double abs_d(double x) { return x < 0 ? -x : x; }\nint main(void) {\n    int i = -4; double d = -2.5; char s[] = \"x\"; float f = 1;\n    printf(\"%s %s %s %s\\n\", TYPE(i), TYPE(d), TYPE(s), TYPE(f));\n    printf(\"%d %.1f\\n\", ABS(i), ABS(d));\n    return 0;\n}",
+    "input": "",
+    "output": "int double char* jine\n4 2.5\n"
+  },
+  {
+    "name": "nested struct arrays",
+    "code": "#include <stdio.h>\n#define MAXZ 3\ntypedef struct { char jmeno[20]; int znamky[MAXZ]; int pocet; } Zak;\ntypedef struct { const char *nazev; Zak zaci[2]; } Trida;\nstatic double prumer(const Zak *z) { int s = 0; for (int i = 0; i < z->pocet; i++) s += z->znamky[i]; return z->pocet ? (double)s / z->pocet : 0.0; }\nint main(void) {\n    Trida t = { \"1.A\", { { \"Ota\", { 1, 2, 1 }, 3 }, { \"Iva\", { 3 }, 1 } } };\n    for (int i = 0; i < 2; i++) printf(\"%-6s %.2f\\n\", t.zaci[i].jmeno, prumer(&t.zaci[i]));\n    Trida *p = &t;\n    p->zaci[1].znamky[p->zaci[1].pocet++] = 5;\n    printf(\"%s %.2f\\n\", (*p).nazev, prumer(p->zaci + 1));\n    int m[2][3][2] = { { { 1, 2 }, { 3, 4 } }, { { 5 } } };\n    printf(\"%d %d %zu\\n\", m[0][1][1], m[1][0][0], sizeof m / sizeof m[0][0][0]);\n    return 0;\n}",
+    "input": "",
+    "output": "Ota    1.33\nIva    3.00\n1.A 4.00\n4 5 12\n"
+  },
+  {
+    "name": "function returns function pointer",
+    "code": "#include <stdio.h>\nstatic int inc(int x) { return x + 1; }\nstatic int dec(int x) { return x - 1; }\nstatic int (*pick(char c))(int) { return c == '+' ? inc : dec; }\ntypedef int (*fn)(int);\nstatic fn compose[2] = { inc, dec };\nstatic int run(fn f, int n, int x) { while (n-- > 0) x = f(x); return x; }\nint main(void) {\n    printf(\"%d %d\\n\", pick('+')(10), pick('-')(10));\n    printf(\"%d %d\\n\", run(pick('+'), 5, 0), run(compose[1], 3, 0));\n    fn f = &inc;\n    printf(\"%d %d %d\\n\", (*f)(1), f(1), f == inc);\n    return 0;\n}",
+    "input": "",
+    "output": "11 9\n5 -3\n2 2 1\n"
+  },
+  {
+    "name": "doubly linked",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct item { int v; struct item *prev, *next; } Item;\ntypedef struct { Item *head, *tail; int n; } List;\nstatic void append(List *l, int v) {\n    Item *i = calloc(1, sizeof *i);\n    i->v = v;\n    if (l->tail) { l->tail->next = i; i->prev = l->tail; } else l->head = i;\n    l->tail = i; l->n++;\n}\nstatic void drop(List *l, Item *i) {\n    if (i->prev) i->prev->next = i->next; else l->head = i->next;\n    if (i->next) i->next->prev = i->prev; else l->tail = i->prev;\n    free(i); l->n--;\n}\nint main(void) {\n    List l = { 0 };\n    for (int i = 0; i < 5; i++) append(&l, i * 10);\n    drop(&l, l.head->next); drop(&l, l.tail);\n    for (Item *i = l.head; i; i = i->next) printf(\"%d \", i->v);\n    for (Item *i = l.tail; i; i = i->prev) printf(\"%d \", i->v);\n    printf(\"(%d)\\n\", l.n);\n    while (l.head) drop(&l, l.head);\n    return 0;\n}",
+    "input": "",
+    "output": "0 20 30 30 20 0 (3)\n"
+  },
+  {
+    "name": "bit manipulation",
+    "code": "#include <stdio.h>\n#include <stdint.h>\nstatic int popcount(uint64_t x) { int c = 0; while (x) { x &= x - 1; c++; } return c; }\nstatic uint32_t reverse(uint32_t x) { uint32_t r = 0; for (int i = 0; i < 32; i++) { r = (r << 1) | (x & 1); x >>= 1; } return r; }\nstatic uint16_t swap16(uint16_t x) { return (uint16_t)((x << 8) | (x >> 8)); }\nint main(void) {\n    printf(\"%d %d\\n\", popcount(0xFFFFULL), popcount(UINT64_MAX));\n    printf(\"%08X %04X\\n\", reverse(1), swap16(0x1234));\n    uint8_t a = 0x0F, b = ~a;\n    printf(\"%u %u %u\\n\", b, a << 4, (uint8_t)(a << 5));\n    int8_t s = (int8_t)0x80;\n    printf(\"%d %d\\n\", s, s >> 1);\n    printf(\"%d\\n\", (5 & 1) == 1 && (4 & 1) == 0);\n    unsigned long long k = 1ull << 63;\n    printf(\"%llu %llx\\n\", k, k >> 4);\n    return 0;\n}",
+    "input": "",
+    "output": "16 64\n80000000 3412\n240 240 224\n-128 -64\n1\n9223372036854775808 800000000000000\n"
+  },
+  {
+    "name": "crc and checksum",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic unsigned crc32(const unsigned char *d, size_t n) {\n    unsigned c = 0xFFFFFFFFu;\n    for (size_t i = 0; i < n; i++) { c ^= d[i]; for (int k = 0; k < 8; k++) c = c & 1 ? (c >> 1) ^ 0xEDB88320u : c >> 1; }\n    return ~c;\n}\nint main(void) {\n    const char *s = \"123456789\";\n    printf(\"%08x\\n\", crc32((const unsigned char *)s, strlen(s)));\n    unsigned long long h = 1469598103u; for (const char *p = s; *p; p++) h = (h ^ (unsigned long long)*p) * 16777u % 1000003u;\n    printf(\"%llu\\n\", h);\n    return 0;\n}",
+    "input": "",
+    "output": "cbf43926\n307217\n"
+  },
+  {
+    "name": "string split manual",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nstatic char **split(const char *s, char sep, int *count) {\n    int n = 1; for (const char *p = s; *p; p++) n += *p == sep;\n    char **out = malloc((size_t)n * sizeof(char *));\n    int k = 0; const char *a = s;\n    for (const char *p = s; ; p++) if (*p == sep || !*p) {\n        size_t len = (size_t)(p - a);\n        out[k] = malloc(len + 1); memcpy(out[k], a, len); out[k][len] = '\\0'; k++;\n        a = p + 1; if (!*p) break;\n    }\n    *count = n; return out;\n}\nint main(void) {\n    int n; char **w = split(\"a,bb,,ccc\", ',', &n);\n    for (int i = 0; i < n; i++) { printf(\"<%s>\", w[i]); free(w[i]); }\n    free(w); printf(\" %d\\n\", n);\n    return 0;\n}",
+    "input": "",
+    "output": "<a><bb><><ccc> 4\n"
+  },
+  {
+    "name": "trim and compare",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\nstatic char *trim(char *s) { while (isspace((unsigned char)*s)) s++; char *e = s + strlen(s); while (e > s && isspace((unsigned char)e[-1])) e--; *e = '\\0'; return s; }\nstatic int icmp(const char *a, const char *b) { for (; *a && tolower(*a) == tolower(*b); a++, b++); return tolower(*a) - tolower(*b); }\nint main(void) {\n    char a[] = \"  hodne mezer \\t\\n\";\n    printf(\"[%s]\\n\", trim(a));\n    printf(\"%d %d %d\\n\", icmp(\"AbC\", \"aBc\"), icmp(\"a\", \"B\") < 0, icmp(\"b\", \"A\") > 0);\n    return 0;\n}",
+    "input": "",
+    "output": "[hodne mezer]\n0 1 1\n"
+  },
+  {
+    "name": "const correctness",
+    "code": "#include <stdio.h>\ntypedef struct { const int id; int value; } Row;\nstatic int total(const Row rows[], size_t n) { int t = 0; for (const Row *r = rows; r != rows + n; ++r) t += r->value; return t; }\nint main(void) {\n    Row rows[] = { { 1, 10 }, { 2, 20 }, { 3, 30 } };\n    rows[1].value = 25;\n    printf(\"%d %d\\n\", total(rows, sizeof rows / sizeof rows[0]), rows[2].id);\n    const char *names[2]; names[0] = \"a\"; names[1] = names[0];\n    printf(\"%s\\n\", names[1]);\n    return 0;\n}",
+    "input": "",
+    "output": "65 3\na\n"
+  },
+  {
+    "name": "enum flags arithmetic",
+    "code": "#include <stdio.h>\nenum perm { R = 4, W = 2, X = 1 };\nstatic void show(int p) { printf(\"%c%c%c \", p & R ? 'r' : '-', p & W ? 'w' : '-', p & X ? 'x' : '-'); }\nint main(void) {\n    int mode[] = { R | W | X, R | X, R };\n    for (int i = 0; i < 3; i++) show(mode[i]);\n    printf(\"%o\\n\", mode[0] << 6 | mode[1] << 3 | mode[2]);\n    enum perm p = W; p = (enum perm)(p + 2);\n    printf(\"%d %zu\\n\", p, sizeof(enum perm));\n    return 0;\n}",
+    "input": "",
+    "output": "rwx r-x r-- 754\n4 4\n"
+  },
+  {
+    "name": "long arithmetic",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic void add(char *r, const char *a, const char *b) {\n    int i = (int)strlen(a) - 1, j = (int)strlen(b) - 1, k = 0, c = 0; char t[64];\n    while (i >= 0 || j >= 0 || c) { int s = c; if (i >= 0) s += a[i--] - '0'; if (j >= 0) s += b[j--] - '0'; t[k++] = (char)(s % 10 + '0'); c = s / 10; }\n    for (int n = 0; n < k; n++) r[n] = t[k - 1 - n];\n    r[k] = 0;\n}\nint main(void) {\n    char a[64] = \"1\", b[64] = \"1\", r[64];\n    for (int i = 0; i < 30; i++) { add(r, a, b); strcpy(a, b); strcpy(b, r); }\n    printf(\"%s\\n\", b);\n    return 0;\n}",
+    "input": "",
+    "output": "2178309\n"
+  },
+  {
+    "name": "sizeof expressions",
+    "code": "#include <stdio.h>\nvoid f(int a[10]) { printf(\"%d\\n\", (int)(sizeof(a) == sizeof(int *))); }\nint main(void) {\n    int a[10]; char s[] = \"abc\"; double d; char *p = s; short sh = 1;\n    f(a);\n    printf(\"%zu %zu %zu %zu %zu\\n\", sizeof a, sizeof s, sizeof d, sizeof *p, sizeof(sh + 1));\n    printf(\"%zu %zu %zu\\n\", sizeof \"text\", sizeof(int[5]), sizeof(1.0f));\n    int i = 5; size_t n = sizeof(i++); printf(\"%d %zu\\n\", i, n);\n    printf(\"%zu\\n\", sizeof(struct { char c[3]; short x; }));\n    (void)a; (void)p;\n    return 0;\n}",
+    "input": "",
+    "output": "1\n40 4 8 1 4\n5 20 4\n5 4\n6\n"
+  },
+  {
+    "name": "knapsack dp",
+    "code": "#include <stdio.h>\n#define MAX(a,b) ((a)>(b)?(a):(b))\nint main(void) {\n    int w[] = { 1, 3, 4, 5 }, v[] = { 1, 4, 5, 7 }, cap = 7, n = 4;\n    int dp[5][8] = { { 0 } };\n    for (int i = 1; i <= n; i++) for (int c = 0; c <= cap; c++) {\n        dp[i][c] = dp[i-1][c];\n        if (c >= w[i-1]) dp[i][c] = MAX(dp[i][c], dp[i-1][c - w[i-1]] + v[i-1]);\n    }\n    printf(\"%d\\n\", dp[n][cap]);\n    long long fib[60] = { 0, 1 }; for (int i = 2; i < 60; i++) fib[i] = fib[i-1] + fib[i-2];\n    printf(\"%lld\\n\", fib[59]);\n    return 0;\n}",
+    "input": "",
+    "output": "9\n956722026041\n"
+  },
+  {
+    "name": "bfs maze",
+    "code": "#include <stdio.h>\n#include <string.h>\n#define R 5\n#define C 6\ntypedef struct { int r, c; } Pos;\nint main(void) {\n    const char *maze[R] = { \"S.#...\", \".##.#.\", \"....#.\", \"#.#...\", \"...#.E\" };\n    int dist[R][C]; memset(dist, -1, sizeof dist);\n    Pos q[R * C]; int head = 0, tail = 0;\n    q[tail++] = (Pos){ 0, 0 }; dist[0][0] = 0;\n    static const int dr[] = { 1, -1, 0, 0 }, dc[] = { 0, 0, 1, -1 };\n    while (head < tail) {\n        Pos p = q[head++];\n        for (int k = 0; k < 4; k++) {\n            int r = p.r + dr[k], c = p.c + dc[k];\n            if (r < 0 || c < 0 || r >= R || c >= C || maze[r][c] == '#' || dist[r][c] != -1) continue;\n            dist[r][c] = dist[p.r][p.c] + 1; q[tail++] = (Pos){ r, c };\n        }\n    }\n    printf(\"%d %d\\n\", dist[4][5], tail);\n    return 0;\n}",
+    "input": "",
+    "output": "9 22\n"
+  },
+  {
+    "name": "menu with input",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int choice; double balance = 100;\n    while (1) {\n        printf(\"1) vklad 2) vyber 3) konec\\n\");\n        if (scanf(\"%d\", &choice) != 1) { int c; while ((c = getchar()) != '\\n' && c != EOF) ; printf(\"spatna volba\\n\"); continue; }\n        if (choice == 3) break;\n        double x; if (scanf(\"%lf\", &x) != 1) return 1;\n        switch (choice) { case 1: balance += x; break; case 2: if (x > balance) puts(\"malo\"); else balance -= x; break; default: puts(\"?\"); }\n        printf(\"%.2f\\n\", balance);\n    }\n    printf(\"konec %.1f\\n\", balance);\n    return EXIT_SUCCESS;\n}",
+    "input": "1 50.5\nx\n2 500\n2 30.25\n9 1\n3\n",
+    "output": "1) vklad 2) vyber 3) konec\n150.50\n1) vklad 2) vyber 3) konec\nspatna volba\n1) vklad 2) vyber 3) konec\nmalo\n150.50\n1) vklad 2) vyber 3) konec\n120.25\n1) vklad 2) vyber 3) konec\n?\n120.25\n1) vklad 2) vyber 3) konec\nkonec 120.2\n"
+  },
+  {
+    "name": "unsigned loop",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    const char *s = \"hello\";\n    for (size_t i = strlen(s); i-- > 0; ) putchar(s[i]);\n    putchar('\\n');\n    unsigned int a = 5, b = 7;\n    printf(\"%u %d\\n\", a - b, (int)(a - b));\n    printf(\"%d\\n\", a - b > 0);\n    unsigned char c = 255; c++; printf(\"%d\\n\", c);\n    unsigned long long f = 1; for (unsigned i = 1; i <= 25; i++) f *= i; printf(\"%llu\\n\", f);\n    return 0;\n}",
+    "input": "",
+    "output": "olleh\n4294967294 -2\n1\n0\n7034535277573963776\n"
+  },
+  {
+    "name": "struct by value and compare",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\ntypedef struct { int d, m, y; } Date;\nstatic bool same(Date a, Date b) { return a.d == b.d && a.m == b.m && a.y == b.y; }\nstatic Date tomorrow(Date x) { x.d++; if (x.d > 31) { x.d = 1; if (++x.m > 12) { x.m = 1; x.y++; } } return x; }\nstatic int cmp(const Date *a, const Date *b) { if (a->y != b->y) return a->y - b->y; if (a->m != b->m) return a->m - b->m; return a->d - b->d; }\nint main(void) {\n    Date a = { 31, 12, 2026 }, b = tomorrow(a);\n    printf(\"%d.%d.%d %d %d\\n\", b.d, b.m, b.y, same(a, b), cmp(&a, &b) < 0);\n    Date arr[2] = { a, b }, copy[2]; memcpy(copy, arr, sizeof arr);\n    printf(\"%d %d\\n\", memcmp(arr, copy, sizeof arr), tomorrow(tomorrow(a)).d);\n    a = b = (Date){ 1, 2, 3 }; printf(\"%d %d\\n\", a.y, b.m);\n    return 0;\n}",
+    "input": "",
+    "output": "1.1.2027 0 1\n0 2\n3 2\n"
+  },
+  {
+    "name": "recursion permutations",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic void perm(char *s, int k, int n, int *count) {\n    if (k == n) { printf(\"%s \", s); (*count)++; return; }\n    for (int i = k; i < n; i++) { char t = s[k]; s[k] = s[i]; s[i] = t; perm(s, k + 1, n, count); t = s[k]; s[k] = s[i]; s[i] = t; }\n}\nstatic int ack(int m, int n) { return m == 0 ? n + 1 : n == 0 ? ack(m - 1, 1) : ack(m - 1, ack(m, n - 1)); }\nint main(void) {\n    char s[] = \"abc\"; int c = 0; perm(s, 0, 3, &c); printf(\"%d\\n\", c);\n    printf(\"%d\\n\", ack(2, 3));\n    return 0;\n}",
+    "input": "",
+    "output": "abc acb bac bca cba cab 6\n9\n"
+  },
+  {
+    "name": "mutual recursion prototypes",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\nbool even(unsigned n); bool odd(unsigned n);\nbool even(unsigned n) { return n == 0 ? true : odd(n - 1); }\nbool odd(unsigned n) { return n == 0 ? false : even(n - 1); }\nint collatz(long n) { int s = 0; for (; n != 1; s++) n = n % 2 ? 3 * n + 1 : n / 2; return s; }\nint main(void) { printf(\"%d %d %d\\n\", even(100), odd(7), collatz(27)); return 0; }",
+    "input": "",
+    "output": "1 1 111\n"
+  },
+  {
+    "name": "conditional compile",
+    "code": "#include <stdio.h>\n#define DEBUG 1\n#if DEBUG\n#  define TRACE(...) printf(__VA_ARGS__)\n#else\n#  define TRACE(...) ((void)0)\n#endif\n#ifdef __linux__\n#define OS \"linux\"\n#else\n#define OS \"jiny\"\n#endif\n#if __STDC_VERSION__ >= 201710L\n#define STD \"c17\"\n#else\n#define STD \"stary\"\n#endif\n#if 0\ntohle se vubec nepreklada \"neukonceny\n#endif\nint main(void) {\n    TRACE(\"ladeni %d %s\\n\", 5, \"x\"); TRACE(\"jen text\\n\");\n    printf(\"%s %d\\n\", STD, __LINE__);\n    (void)OS;\n#line 100\n    printf(\"%d\\n\", __LINE__);\n    return 0;\n}",
+    "input": "",
+    "output": "ladeni 5 x\njen text\nc17 23\n100\n"
+  },
+  {
+    "name": "multiline macro statement",
+    "code": "#include <stdio.h>\n#define CHECK(cond, msg)          \\\n    do {                          \\\n        if (!(cond)) {            \\\n            printf(\"CHYBA: %s (%s)\\n\", msg, #cond); \\\n            errors++;             \\\n        }                         \\\n    } while (0)\n#define MIN3(a, b, c) MIN(MIN(a, b), c)\n#define MIN(a, b) (((a) < (b)) ? (a) : (b))\n#define PI 3.14159\n#define AREA(r) (PI * (r) * (r))\nstatic int errors;\nint main(void) {\n    int x = 5;\n    if (x > 3) CHECK(x < 4, \"x je moc velke\"); else puts(\"ne\");\n    CHECK(x == 5, \"x neni 5\");\n    printf(\"%d %d %.2f\\n\", errors, MIN3(7, x, 9), AREA(1 + 1));\n    return 0;\n}",
+    "input": "",
+    "output": "CHYBA: x je moc velke (x < 4)\n1 5 12.57\n"
+  },
+  {
+    "name": "array of pointers to struct",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\ntypedef struct { char *title; int year; } Book;\nstatic Book *book_new(const char *t, int y) { Book *b = malloc(sizeof *b); if (!b) return NULL; b->title = malloc(strlen(t) + 1); if (!b->title) { free(b); return NULL; } strcpy(b->title, t); b->year = y; return b; }\nstatic void book_free(Book *b) { if (b) { free(b->title); free(b); } }\nstatic int by_year(const void *a, const void *b) { const Book *x = *(Book *const *)a, *y = *(Book *const *)b; return x->year - y->year; }\nint main(void) {\n    Book *lib[3] = { book_new(\"R.U.R.\", 1920), book_new(\"Babicka\", 1855), book_new(\"Maj\", 1836) };\n    qsort(lib, 3, sizeof *lib, by_year);\n    for (size_t i = 0; i < 3; i++) { printf(\"%d %s\\n\", lib[i]->year, lib[i]->title); book_free(lib[i]); }\n    return 0;\n}",
+    "input": "",
+    "output": "1836 Maj\n1855 Babicka\n1920 R.U.R.\n"
+  },
+  {
+    "name": "pointer to array and vla sum",
+    "code": "#include <stdio.h>\nstatic double mean(size_t n, const double x[n]) { double s = 0; for (size_t i = 0; i < n; i++) s += x[i]; return s / (double)n; }\nstatic int trace(size_t n, int (*m)[n]) { int t = 0; for (size_t i = 0; i < n; i++) t += m[i][i]; return t; }\nint main(void) {\n    double x[] = { 1, 2, 3.5 };\n    printf(\"%.3f\\n\", mean(3, x));\n    int m[2][2] = { { 1, 2 }, { 3, 4 } };\n    printf(\"%d\\n\", trace(2, m));\n    int n = 4; char line[n + 1];\n    for (int i = 0; i < n; i++) line[i] = (char)('a' + i);\n    line[n] = 0; printf(\"%s %zu\\n\", line, sizeof line);\n    return 0;\n}",
+    "input": "",
+    "output": "2.167\n5\nabcd 5\n"
+  },
+  {
+    "name": "sprintf padding table",
+    "code": "#include <stdio.h>\nint main(void) {\n    const char *names[] = { \"Mec\", \"Lucistnik\", \"Kuzle\" }; double p[] = { 9.5, 123.456, 0.1 };\n    char row[64];\n    for (int i = 0; i < 3; i++) { int n = sprintf(row, \"%-*s|%*.*f|\", 10, names[i], 9, 2, p[i]); printf(\"%s%d\\n\", row, n); }\n    char small[6]; int need = snprintf(small, sizeof small, \"%d-%d\", 12345, 678);\n    printf(\"%s %d\\n\", small, need);\n    printf(\"%s\\n\", need >= (int)sizeof small ? \"oriznuto\" : \"ok\");\n    return 0;\n}",
+    "input": "",
+    "output": "Mec       |     9.50|21\nLucistnik |   123.46|21\nKuzle     |     0.10|21\n12345 9\noriznuto\n"
+  },
+  {
+    "name": "char arithmetic digits",
+    "code": "#include <stdio.h>\nint my_atoi(const char *s) { int sign = 1, v = 0; while (*s == ' ') s++; if (*s == '-' || *s == '+') sign = *s++ == '-' ? -1 : 1; while (*s >= '0' && *s <= '9') v = v * 10 + (*s++ - '0'); return sign * v; }\nvoid my_itoa(int v, char *out) { char t[12]; int i = 0, neg = v < 0; unsigned u = neg ? 0u - (unsigned)v : (unsigned)v; do t[i++] = (char)('0' + u % 10); while (u /= 10); if (neg) *out++ = '-'; while (i) *out++ = t[--i]; *out = '\\0'; }\nint main(void) {\n    char b[16]; my_itoa(-2147483647 - 1, b); printf(\"%s %d %d\\n\", b, my_atoi(\"  -125x\"), my_atoi(\"+7\"));\n    for (char c = 'a'; c <= 'e'; c++) printf(\"%c%c \", c, c - 32);\n    printf(\"\\n%d\\n\", '9' - '0' + 'b' - 'a');\n    return 0;\n}",
+    "input": "",
+    "output": "-2147483648 -125 7\naA bB cC dD eE \n10\n"
+  },
+  {
+    "name": "struct with function pointer",
+    "code": "#include <stdio.h>\ntypedef struct Animal Animal;\nstruct Animal { const char *name; void (*speak)(const Animal *self); int (*legs)(void); };\nstatic void dog(const Animal *s) { printf(\"%s: haf\\n\", s->name); }\nstatic void cat(const Animal *s) { printf(\"%s: mnau\\n\", s->name); }\nstatic int four(void) { return 4; }\nint main(void) {\n    Animal zoo[] = { { \"Rek\", dog, four }, { .name = \"Micka\", .speak = cat, .legs = four } };\n    int legs = 0;\n    for (int i = 0; i < 2; i++) { zoo[i].speak(&zoo[i]); legs += zoo[i].legs(); }\n    printf(\"%d\\n\", legs);\n    return 0;\n}",
+    "input": "",
+    "output": "Rek: haf\nMicka: mnau\n8\n"
+  },
+  {
+    "name": "ungetc number reader",
+    "code": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    int c;\n    while ((c = getchar()) != EOF) {\n        if (isdigit(c)) { ungetc(c, stdin); int v; scanf(\"%d\", &v); printf(\"N%d \", v); }\n        else if (c == '\\n') printf(\"NL \");\n        else if (!isspace(c)) printf(\"%c \", c);\n    }\n    printf(\"%d\\n\", feof(stdin) != 0);\n    return 0;\n}",
+    "input": "12 + 7*(3-x)\n45\n",
+    "output": "N12 + N7 * ( N3 - x ) NL N45 NL 1\n"
+  },
+  {
+    "name": "time formatting",
+    "code": "#include <stdio.h>\nstatic void hms(int s, int *h, int *m, int *sec) { *h = s / 3600; *m = s % 3600 / 60; *sec = s % 60; }\nint main(void) {\n    int h, m, s, t[] = { 59, 3600, 86399, 4000 };\n    for (unsigned i = 0; i < sizeof t / sizeof *t; ++i) { hms(t[i], &h, &m, &s); printf(\"%02d:%02d:%02d\\n\", h, m, s); }\n    return 0;\n}",
+    "input": "",
+    "output": "00:00:59\n01:00:00\n23:59:59\n01:06:40\n"
+  },
+  {
+    "name": "float loop accumulate",
+    "code": "#include <stdio.h>\n#include <math.h>\n#include <float.h>\nint main(void) {\n    float f = 0; for (int i = 0; i < 10; i++) f += 0.1f;\n    printf(\"%.8f %d %d\\n\", f, f == 1.0f, fabsf(f - 1.0f) < 4 * FLT_EPSILON);\n    double c; for (c = -10; c <= 40; c += 25) printf(\"%6.1f %6.1f\\n\", c, c * 9 / 5 + 32);\n    printf(\"%d %d %d\\n\", (int)-2.9, (int)2.9f, (int)round(2.9));\n    printf(\"%.3e %.2E %g\\n\", 6.02214076e23, 1.6e-19, 1e-5);\n    printf(\"%.0f %.1f\\n\", pow(2, 52), 1e15 + 0.3);\n    return 0;\n}",
+    "input": "",
+    "output": "1.00000012 0 1\n -10.0   14.0\n  15.0   59.0\n  40.0  104.0\n-2 2 3\n6.022e+23 1.60E-19 1e-05\n4503599627370496 1000000000000000.2\n"
+  },
+  {
+    "name": "stack calculator rpn",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n#include <ctype.h>\nstatic double st[16]; static int sp;\nstatic void push(double x) { st[sp++] = x; }\nstatic double pop(void) { return st[--sp]; }\nint main(void) {\n    char in[] = \"3 4 + 2 * 7 / 2.5 -\";\n    for (char *t = strtok(in, \" \"); t; t = strtok(NULL, \" \")) {\n        if (isdigit((unsigned char)t[0])) push(strtod(t, NULL));\n        else { double b = pop(), a = pop(); switch (t[0]) { case '+': push(a + b); break; case '-': push(a - b); break; case '*': push(a * b); break; case '/': push(a / b); break; } }\n    }\n    printf(\"%.4f %d\\n\", pop(), sp);\n    return 0;\n}",
+    "input": "",
+    "output": "-0.5000 1\n"
+  },
+  {
+    "name": "typedef arrays and fnptr",
+    "code": "#include <stdio.h>\ntypedef int Vec[3];\ntypedef Vec Mat[2];\ntypedef unsigned char byte;\ntypedef int Cmp(int, int);\nstatic int less(int a, int b) { return a < b; }\nstatic int count(const Vec v, int x, Cmp *c) { int n = 0; for (int i = 0; i < 3; i++) n += c(v[i], x); return n; }\nint main(void) {\n    Mat m = { { 1, 2, 3 }, { 4, 5, 6 } };\n    Vec *row = &m[1]; byte b = 300 % 256;\n    printf(\"%d %d %zu %d\\n\", (*row)[2], count(m[0], 3, less), sizeof(Mat), b);\n    return 0;\n}",
+    "input": "",
+    "output": "6 2 24 44\n"
+  },
+  {
+    "name": "empty statements and scopes",
+    "code": "#include <stdio.h>\nint x = 1;\nint main(void) {\n    int i;\n    for (i = 0; i < 5; i++);\n    printf(\"%d %d\\n\", i, x);\n    int x = x = 2;\n    { int x = 3; { int x = 4; printf(\"%d \", x); } printf(\"%d \", x); }\n    printf(\"%d\\n\", x);\n    if (x) ; else puts(\"nic\");\n    while (x --> 0) printf(\"%d \", x);\n    puts(\"\");\n    return 0;\n}",
+    "input": "",
+    "output": "5 1\n4 3 2\n1 0 \n"
+  },
+  {
+    "name": "decl styles",
+    "code": "#include <stdio.h>\ntypedef unsigned long long int u64;\nlong int static a1 = 5; int const b1 = 6; unsigned short int c1 = 7; signed d1 = -8; long unsigned int e1 = 9;\nchar const *const s1 = \"k\"; int *p1, x1 = 3, arr1[2] = { 1, 2 }, (*fp1)(void), **pp1;\nint main(void) { u64 z = 1; p1 = &x1; pp1 = &p1; fp1 = NULL; printf(\"%d %d %d %d %d %s %d %d %d %d\\n\", (int)a1, b1, c1, d1, (int)e1, s1, **pp1, arr1[1], fp1 == NULL, (int)z); return 0; }",
+    "input": "",
+    "output": "5 6 7 -8 9 k 3 2 1 1\n"
+  },
+  {
+    "name": "return paren and main args",
+    "code": "#include <stdio.h>\nint main(int argc, char *argv[]) { (void)argv; printf(\"%d\\n\", argc); return (0); }",
+    "input": "",
+    "output": "1\n"
+  },
+  {
+    "name": "main argv loop",
+    "code": "#include <stdio.h>\nint main(int argc, char **argv) { for (int i = 1; i < argc; i++) puts(argv[i]); if (argc < 2) printf(\"bez argumentu %d\\n\", argv[argc] == NULL); return 0; }",
+    "input": "",
+    "output": "bez argumentu 1\n"
+  },
+  {
+    "name": "char escapes",
+    "code": "#include <stdio.h>\nint main(void) { printf(\"a\\tb\\\\\\\"'\\?%c%c\\n\", '\\'', '\"'); printf(\"%d %d %d %d %d\\n\", '\\0', '\\n', '\\x41', '\\101', '\\\\'); puts(\"radek \\\npokracuje\"); return 0; }",
+    "input": "",
+    "output": "a\tb\\\"'?'\"\n0 10 65 65 92\nradek pokracuje\n"
+  },
+  {
+    "name": "numeric literals",
+    "code": "#include <stdio.h>\nint main(void) { printf(\"%d %d %d %u %ld %llu\\n\", 0x1F, 017, 0b101, 10U, 10L, 10ULL); printf(\"%g %g %g %g %g\\n\", .5, 5., 1e3, 1.5E-2, 0x1p3); printf(\"%zu %zu %zu\\n\", sizeof(1), sizeof(1LL), sizeof(2147483648)); return 0; }",
+    "input": "",
+    "output": "31 15 5 10 10 10\n0.5 5 1000 0.015 8\n4 8 8\n"
+  },
+  {
+    "name": "comments 2",
+    "code": "#include <stdio.h>\n/* viceradkovy\n * komentar */ int main(void) /* tady */ { // konec\n    int a = 10 /* deset */ / 2; // deleni\n    printf(\"%d /* ne */ // ne\\n\", a); return 0; /**/ }",
+    "input": "",
+    "output": "5 /* ne */ // ne\n"
+  },
+  {
+    "name": "conditional chains",
+    "code": "#include <stdio.h>\nint sign(int x) { return (x > 0) - (x < 0); }\nint main(void) { int a = 0, b = 0; if (a++ || b++) puts(\"ne\"); if (a-- && !b++) puts(\"ne2\"); printf(\"%d %d\\n\", a, b); printf(\"%d%d%d\\n\", sign(-5), sign(0), sign(9)); int x = 5; int y = x == 5 ? x > 3 ? 1 : 2 : 3; printf(\"%d\\n\", y); return 0; }",
+    "input": "",
+    "output": "0 2\n-101\n1\n"
+  },
+  {
+    "name": "dangling else",
+    "code": "#include <stdio.h>\nint main(void) { int a = 1, b = 0; if (a) if (b) puts(\"x\"); else puts(\"y\"); if (a) { if (b) puts(\"x\"); } else puts(\"z\"); return 0; }",
+    "input": "",
+    "output": "y\n"
+  },
+  {
+    "name": "assignment chains",
+    "code": "#include <stdio.h>\nint main(void) { int a, b, c; a = b = c = 4; a += b -= c *= 2; printf(\"%d %d %d\\n\", a, b, c); int i = 0, arr[4] = { 0 }; arr[i++] = i; int k = 2; arr[k] += 5; arr[k]++; --arr[k]; printf(\"%d %d\\n\", i, arr[2]); double d = 7; d /= 2; d -= 0.5; int n = 7; n /= 2.0; n *= 1.5; printf(\"%.2f %d\\n\", d, n); return 0; }",
+    "input": "",
+    "output": "0 -4 8\n1 5\n3.00 4\n"
+  },
+  {
+    "name": "pointer to pointer modify",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic void grow(int **a, int *n) { *a = realloc(*a, (size_t)(*n + 2) * sizeof **a); (*a)[(*n)++] = 7; (*a)[(*n)++] = 8; }\nint main(void) { int *a = NULL, n = 0; grow(&a, &n); grow(&a, &n); int s = 0; for (int i = 0; i < n; i++) s += a[i]; printf(\"%d %d\\n\", n, s); free(a); a = NULL; free(a); return 0; }",
+    "input": "",
+    "output": "4 30\n"
+  },
+  {
+    "name": "array of strings const",
+    "code": "#include <stdio.h>\nint main(void) { static const char *mesice[12] = { \"leden\", \"unor\", [11] = \"prosinec\" }; for (int i = 0; i < 12; i++) if (mesice[i]) printf(\"%d %s\\n\", i + 1, mesice[i]); char w[3][6] = { \"abc\", { 'x', 'y', '\\0' } }; printf(\"%s%s[%s]\\n\", w[0], w[1], w[2]); return 0; }",
+    "input": "",
+    "output": "1 leden\n2 unor\n12 prosinec\nabcxy[]\n"
+  },
+  {
+    "name": "octal hex table",
+    "code": "#include <stdio.h>\nint main(void) { for (int i = 8; i <= 64; i *= 2) printf(\"%-4d%4o%4x %#6x|%-6X|\\n\", i, i, i, i, i); return 0; }",
+    "input": "",
+    "output": "8     10   8    0x8|8     |\n16    20  10   0x10|10    |\n32    40  20   0x20|20    |\n64   100  40   0x40|40    |\n"
+  },
+  {
+    "name": "nested calls and recursion depth",
+    "code": "#include <stdio.h>\nstatic int depth(int n) { return n ? 1 + depth(n - 1) : 0; }\nint main(void) { printf(\"%d\\n\", depth(200)); return 0; }",
+    "input": "",
+    "output": "200\n"
+  },
+  {
+    "name": "long string literals",
+    "code": "#include <stdio.h>\nint main(void) { const char *t = \"prvni\\n\" \"druhy\\n\"\n \"treti\\n\"; printf(\"%s\", t); printf(\"%.*s|\\n\", 5, t); fputs(\"bez konce\", stdout); fputc('\\n', stdout); return 0; }",
+    "input": "",
+    "output": "prvni\ndruhy\ntreti\nprvni|\nbez konce\n"
+  },
+  {
+    "name": "print return and nested printf",
+    "code": "#include <stdio.h>\nint main(void) { int n = printf(\"ahoj\") + printf(\" svete\\n\"); printf(\"%d\\n\", n); char b[10]; sprintf(b, \"%d%s\", 12, \"ab\"); puts(b); return 0; }",
+    "input": "",
+    "output": "ahoj svete\n11\n12ab\n"
+  },
+  {
+    "name": "struct in struct pointer chain",
+    "code": "#include <stdio.h>\nstruct c { int v; }; struct b { struct c *c; struct c in; }; struct a { struct b *b; struct b arr[2]; };\nint main(void) { struct c c = { 5 }; struct b b = { &c, { 6 } }; struct a a = { &b, { { &c, { 7 } } } }; printf(\"%d %d %d %d\\n\", a.b->c->v, a.b->in.v, a.arr[0].in.v, a.arr->c->v); a.arr[1] = *a.b; a.arr[1].in.v++; printf(\"%d %d\\n\", a.arr[1].in.v, b.in.v); return 0; }",
+    "input": "",
+    "output": "5 6 7 5\n7 6\n"
+  },
+  {
+    "name": "bitfield wrap",
+    "code": "#include <stdio.h>\nstruct s { unsigned a : 2; unsigned b : 3; int c : 4; unsigned : 0; unsigned char d; };\nint main(void) { struct s x = { 3, 7, 7, 1 }; x.a++; x.b += 2; printf(\"%u %u %d %d\\n\", x.a, x.b, x.c, x.d); x.c = -8; x.a = 6 & 3; printf(\"%d %u\\n\", x.c, x.a); return 0; }",
+    "input": "",
+    "output": "0 1 7 1\n-8 2\n"
+  },
+  {
+    "name": "comma in for and while",
+    "code": "#include <stdio.h>\nint main(void) { int i = 0, s = 0; while (i++, i < 5) s += i; printf(\"%d %d\\n\", i, s); for (;;) { if (++i > 8) break; } printf(\"%d\\n\", i); int k = 3; do k--; while (k); printf(\"%d\\n\", k); return 0; }",
+    "input": "",
+    "output": "5 10\n9\n0\n"
+  },
+  {
+    "name": "unsigned mod wrap",
+    "code": "#include <stdio.h>\nint main(void) { unsigned x = 3; x -= 5; printf(\"%u %u\\n\", x, x % 10); unsigned char c = 250; c += 10; printf(\"%d\\n\", c); unsigned short s = 65535; s++; printf(\"%d\\n\", s); size_t n = 0; n--; printf(\"%d\\n\", n > 100); long long d = -5; printf(\"%lld %lld\\n\", d / 2, d % 3); return 0; }",
+    "input": "",
+    "output": "4294967294 4\n4\n0\n1\n-2 -2\n"
+  },
+  {
+    "name": "bool semantics",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\nint main(void) { bool a = 5, b = 0.5, c = !a; _Bool d = (bool)256; printf(\"%d %d %d %d %zu\\n\", a, b, c, d, sizeof(bool)); a += 5; printf(\"%d %s\\n\", a, a ? \"true\" : \"false\"); bool t[3] = { true }; printf(\"%d%d%d\\n\", t[0], t[1], t[2]); return 0; }",
+    "input": "",
+    "output": "1 1 0 1 1\n1 true\n100\n"
+  },
+  {
+    "name": "static in recursion",
+    "code": "#include <stdio.h>\nstatic int calls(int n) { static int c; c++; if (n > 0) calls(n - 1); return c; }\nint main(void) { printf(\"%d \", calls(3)); printf(\"%d\\n\", calls(0)); for (int i = 0; i < 3; i++) { static int s = 10; int l = 10; s++; l++; printf(\"%d-%d \", s, l); } puts(\"\"); return 0; }",
+    "input": "",
+    "output": "4 5\n11-11 12-11 13-11 \n"
+  },
+  {
+    "name": "macro with strings and paste",
+    "code": "#include <stdio.h>\n#define VAR(n) promenna_##n\n#define PRINT(x) printf(#x \" = %d\\n\", x)\n#define Q(...) #__VA_ARGS__\n#define FIRST(a, ...) a\n#define EMPTY\n#define CONCAT3(a, b, c) a##b##c\nint main(void) { int VAR(1) = 10, VAR(2) = 20; PRINT(VAR(1) + VAR(2)); puts(Q(a, b  ,c \"x\\n\")); printf(\"%d\\n\", FIRST(7, 8, 9)); EMPTY; printf(\"%d\\n\", CONCAT3(1, 2, 3)); return 0; }",
+    "input": "",
+    "output": "VAR(1) + VAR(2) = 30\na, b ,c \"x\\n\"\n7\n123\n"
+  },
+  {
+    "name": "recursive macro names",
+    "code": "#include <stdio.h>\n#define foo foo + 1\n#define f(x) g(x)\n#define g(x) ((x) * 2)\n#define LEFT (\nint main(void) { int foo2 = 5; int (foo2b) = 3; { int bar = 1; (void)bar; } int y = f(f(3)); printf(\"%d %d %d\\n\", y, foo2, foo2b); return 0; }",
+    "input": "",
+    "output": "12 5 3\n"
+  },
+  {
+    "name": "switch on char and enum fallthrough",
+    "code": "#include <stdio.h>\nint main(void) { for (const char *p = \"a1 Z?\"; *p; p++) switch (*p) { case 'a' ... 'z': printf(\"l\"); break; case 'A' ... 'Z': printf(\"L\"); break; case '0' ... '9': printf(\"d\"); break; case ' ': printf(\"_\"); break; default: printf(\"?\"); } puts(\"\"); return 0; }",
+    "input": "",
+    "output": "ld_L?\n"
+  },
+  {
+    "name": "switch with decl after case",
+    "code": "#include <stdio.h>\nint main(void) { int x = 2; switch (x) { int y; case 1: puts(\"1\"); break; case 2: { y = x * 2; int z = y + 1; printf(\"%d\\n\", z); break; } default: ; } return 0; }",
+    "input": "",
+    "output": "5\n"
+  },
+  {
+    "name": "sizeof pointer types",
+    "code": "#include <stdio.h>\nint main(void) { int a[4][5]; printf(\"%zu %zu %zu %zu\\n\", sizeof(a), sizeof(a[0]), sizeof(a[0][0]), sizeof(&a[0]) / sizeof(void *)); printf(\"%d\\n\", (int)(&a[2][0] - &a[0][0])); return 0; }",
+    "input": "",
+    "output": "80 20 4 1\n10\n"
+  },
+  {
+    "name": "warnings only",
+    "code": "#include <stdio.h>\nint main(void) { int unused; int x = 3.7; char c = 300; unsigned u = -1; printf(\"%d %d %u\\n\", x, c, u); if (x = 2) printf(\"%d\\n\", x); int a[2] = { 1, 2, 3 }; printf(\"%d\\n\", a[1]); return 0; }",
+    "input": "",
+    "output": "3 44 4294967295\n2\n2\n"
+  },
+  {
+    "name": "mixed types expressions",
+    "code": "#include <stdio.h>\nint main(void) { int i = 7; float f = 2; double d = 3; char c = 3; long long l = 1LL << 33; printf(\"%f %f %d %lld\\n\", i / f, i / d, i / c, l / i); printf(\"%d %f\\n\", (int)(i / f), (double)(i / 2)); printf(\"%d\\n\", 'a' + c); unsigned u = 5; printf(\"%f\\n\", u * -1.0); return 0; }",
+    "input": "",
+    "output": "3.500000 2.333333 2 1227133513\n3 3.000000\n100\n-5.000000\n"
+  },
+  {
+    "name": "compound literal array",
+    "code": "#include <stdio.h>\nstatic int sum(const int *a, int n) { int s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }\nint main(void) { printf(\"%d\\n\", sum((int[]){ 1, 2, 3, 4 }, 4)); const char **p = (const char *[]){ \"x\", \"y\" }; printf(\"%s\\n\", p[1]); int *q = (int[3]){ [1] = 9 }; q[0] = 1; printf(\"%d %d %d\\n\", q[0], q[1], q[2]); return 0; }",
+    "input": "",
+    "output": "10\ny\n1 9 0\n"
+  },
+  {
+    "name": "array param forms",
+    "code": "#include <stdio.h>\nstatic void a1(int a[]) { a[0]++; } static void a2(int a[5]) { a[1]++; } static void a3(int (*m)[3]) { m[1][2] = 9; } static void a4(int m[][3], int n) { m[n][0] = 8; }\nint main(void) { int v[5] = { 0 }, m[2][3] = { { 0 } }; a1(v); a2(v); a3(m); a4(m, 0); printf(\"%d %d %d %d\\n\", v[0], v[1], m[1][2], m[0][0]); return 0; }",
+    "input": "",
+    "output": "1 1 9 8\n"
+  },
+  {
+    "name": "typedef shadow",
+    "code": "#include <stdio.h>\ntypedef int T; struct T { double T; };\nint main(void) { T a = 1; struct T b = { 2.5 }; { double T = 3; printf(\"%.1f \", T); } printf(\"%d %.1f\\n\", a, b.T); enum { A = 'A', B } e = B; printf(\"%c\\n\", e); return 0; }",
+    "input": "",
+    "output": "3.0 1 2.5\nB\n"
+  },
+  {
+    "name": "strings with czech",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) { const char *s = \"Příliš žluťoučký kůň\"; printf(\"%s %zu\\n\", s, strlen(s)); for (const char *p = s; *p; p++) if ((*p & 0xC0) != 0x80) putchar(*p == ' ' ? '_' : '.'); puts(\"\"); for (const char *p = s; *p; p++) putchar(*p); puts(\"\"); return 0; }",
+    "input": "",
+    "output": "Příliš žluťoučký kůň 29\n......_........._...\nPříliš žluťoučký kůň\n"
+  },
+  {
+    "name": "function pointers array dispatch",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\nint main(void) { double (*f[])(double) = { sqrt, fabs, floor, ceil }; for (size_t i = 0; i < sizeof f / sizeof *f; i++) printf(\"%.2f \", f[i](i == 1 ? -2.5 : 6.25)); int (*a)(int) = abs; printf(\"%d\\n\", a(-3)); return 0; }",
+    "input": "",
+    "output": "2.50 2.50 6.00 7.00 3\n"
+  },
+  {
+    "name": "goto out of nested and into loop",
+    "code": "#include <stdio.h>\nint main(void) { int i = 0; goto middle; while (i < 3) { printf(\"t%d \", i); middle: i++; printf(\"m%d \", i); } puts(\"\"); for (int a = 0; a < 3; a++) { for (int b = 0; b < 3; b++) { if (b == 1) goto next; printf(\"%d%d \", a, b); } next:; } puts(\"\"); return 0; }",
+    "input": "",
+    "output": "m1 t1 m2 t2 m3 \n00 10 20 \n"
+  },
+  {
+    "name": "realloc strings",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) { size_t cap = 4, len = 0; char *s = malloc(cap); const char *src = \"dynamicky text\"; for (; *src; src++) { if (len + 1 >= cap) { char *n = realloc(s, cap *= 2); if (!n) { free(s); return 1; } s = n; } s[len++] = *src; } s[len] = '\\0'; printf(\"%s %zu %zu\\n\", s, len, cap); free(s); return 0; }",
+    "input": "",
+    "output": "dynamicky text 14 16\n"
+  },
+  {
+    "name": "union bytes order",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) { int x = 0x01020304; unsigned char b[sizeof x]; memcpy(b, &x, sizeof x); printf(\"%d %d\\n\", b[0], b[3]); const unsigned char *p = (const unsigned char *)&x; for (size_t i = 0; i < sizeof x; i++) printf(\"%02x\", p[i]); double d = 1.0; unsigned long long u; memcpy(&u, &d, 8); printf(\" %016llx\\n\", u); return 0; }",
+    "input": "",
+    "output": "4 1\n04030201 3ff0000000000000\n"
+  },
+  {
+    "name": "setters returning self",
+    "code": "#include <stdio.h>\ntypedef struct { char b[32]; int n; } Sb;\nstatic Sb *add(Sb *s, char c) { s->b[s->n++] = c; s->b[s->n] = 0; return s; }\nint main(void) { Sb s = { .n = 0 }; puts(add(add(add(&s, 'a'), 'b'), 'c')->b); printf(\"%d %c\\n\", s.n, add(&s, 'd')->b[3]); return 0; }",
+    "input": "",
+    "output": "abc\n4 d\n"
+  },
+  {
+    "name": "scanf loops chars",
+    "code": "#include <stdio.h>\nint main(void) { char c; int n = 0; while (scanf(\"%c\", &c) == 1 && c != '.') n += c == 'a'; char name[10]; int age; float h; printf(\"%d %d\", n, scanf(\"%9s %d %f\", name, &age, &h)); printf(\" %s %d %.2f\\n\", name, age, h); return 0; }",
+    "input": "banana. Karel\n33 1.85\n",
+    "output": "3 3 Karel 33 1.85\n"
+  },
+  {
+    "name": "stderr separate",
+    "code": "#include <stdio.h>\nint main(void) { fprintf(stderr, \"varovani\\n\"); printf(\"vystup\\n\"); fputs(\"chyba\\n\", stderr); fflush(stdout); return 0; }",
+    "input": "",
+    "output": "vystup\n"
+  },
+  {
+    "name": "comparator lambda style",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic int desc(const void *a, const void *b) { return *(const int *)b - *(const int *)a; }\nint main(void) { int a[] = { 3, 1, 4, 1, 5, 9, 2, 6 }; int n = sizeof(a) / sizeof(int); qsort(a, n, sizeof(int), desc); for (int i = 0; i < n; i++) printf(\"%d\", a[i]); int k = 4; int *p = bsearch(&k, a, n, sizeof(int), desc); printf(\" %d\\n\", p ? (int)(p - a) : -1); return 0; }",
+    "input": "",
+    "output": "96543211 3\n"
+  },
+  {
+    "name": "compound literal scalar",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic int cmp(const void *a, const void *b) { return *(const int*)a-*(const int*)b; }\nint main(void) {\n\tint *p = &(int){2};\n\t*p += 3;\n\tdouble *d = &(double){1};\n\tint x = (int){4}+(int){5.0};\n\tconst char **s = &(const char *){\"ahoj\"};\n\tint a[] = {1,2,3};\n\tint *q = bsearch(&(int){3},a,3,sizeof(int),cmp);\n\tfor (int i = 0; i < 3; i++) { int *r = &(int){i}; (*r)++; printf(\"%d \",*r); }\n\tprintf(\"%d %.1f %d %s %d %zu\\n\",*p,*d,x,*s,*q,sizeof((char){1}));\n\treturn 0;\n}",
+    "input": "",
+    "output": "1 2 3 5 1.0 9 ahoj 3 1\n"
+  },
+  {
+    "name": "bank account menu",
+    "code": "#include <stdio.h>\ntypedef struct { char owner[20]; double balance; } Account;\nenum { DEPOSIT = 1, WITHDRAW, SHOW, QUIT };\nstatic int withdraw(Account *a, double x) {\n\tif (x > a->balance) return 0;\n\ta->balance -= x;\n\treturn 1;\n}\nint main(void) {\n\tAccount a = { \"Alice\", 100.0 };\n\tint ops[][2] = { {DEPOSIT, 50}, {WITHDRAW, 500}, {WITHDRAW, 30}, {SHOW, 0}, {QUIT, 0} };\n\tfor (int i = 0; ; i++) {\n\t\tswitch (ops[i][0]) {\n\t\tcase DEPOSIT: a.balance += ops[i][1]; break;\n\t\tcase WITHDRAW:\n\t\t\tif (!withdraw(&a, ops[i][1])) puts(\"Insufficient funds\");\n\t\t\tbreak;\n\t\tcase SHOW: printf(\"%-10s|%10.2f|\\n\", a.owner, a.balance); break;\n\t\tcase QUIT: goto end;\n\t\tdefault: puts(\"?\");\n\t\t}\n\t}\nend:\n\tprintf(\"Bye\\n\");\n\treturn 0;\n}",
+    "input": "",
+    "output": "Insufficient funds\nAlice     |    120.00|\nBye\n"
+  },
+  {
+    "name": "linked list reverse and free",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstruct node { int data; struct node *next; };\nstruct node *push(struct node *head, int data) {\n\tstruct node *n = malloc(sizeof *n);\n\tif (n == NULL) { perror(\"malloc\"); exit(EXIT_FAILURE); }\n\t*n = (struct node){ .data = data, .next = head };\n\treturn n;\n}\nstruct node *reverse(struct node *head) {\n\tstruct node *prev = NULL, *next;\n\tfor (; head; prev = head, head = next) { next = head->next; head->next = prev; if (0) break; }\n\treturn prev;\n}\nvoid show(const struct node *n) { while (n) { printf(\"%d -> \", n->data); n = n->next; } puts(\"NULL\"); }\nint main(void) {\n\tstruct node *l = NULL;\n\tfor (int i = 0; i < 5; ++i) l = push(l, i*i);\n\tshow(l);\n\tl = NULL == l ? l : l;\n\tstruct node *t;\n\tshow(l = reverse(l));\n\twhile (l) { t = l; l = l->next; free(t); }\n\treturn EXIT_SUCCESS;\n}",
+    "input": "",
+    "output": "16 -> 9 -> 4 -> 1 -> 0 -> NULL\n0 -> 1 -> 4 -> 9 -> 16 -> NULL\n"
+  },
+  {
+    "name": "stack with macros",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\n#define STACK_MAX 4\n#define EMPTY(s) ((s)->top == 0)\n#define FULL(s) ((s)->top == STACK_MAX)\nstruct stack { int items[STACK_MAX]; size_t top; };\nbool push(struct stack *s, int v) { if (FULL(s)) return false; s->items[s->top++] = v; return true; }\nbool pop(struct stack *s, int *v) { if (EMPTY(s)) return false; *v = s->items[--s->top]; return true; }\nint main(void) {\n\tstruct stack s = { .top = 0 };\n\tint i = 0, v;\n\twhile (push(&s, ++i * 10)) ;\n\tprintf(\"pushed %d\\n\", i - 1);\n\twhile (pop(&s, &v)) printf(\"%d%s\", v, EMPTY(&s) ? \"\\n\" : \", \");\n\tprintf(\"%s\\n\", pop(&s, &v) ? \"ok\" : \"underflow\");\n\treturn 0;\n}",
+    "input": "",
+    "output": "pushed 4\n40, 30, 20, 10\nunderflow\n"
+  },
+  {
+    "name": "word frequency",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n#include <stdlib.h>\nstruct word { char text[16]; int count; };\nstatic int by_count(const void *a, const void *b) {\n\tconst struct word *x = a, *y = b;\n\tif (x->count != y->count) return y->count - x->count;\n\treturn strcmp(x->text, y->text);\n}\nint main(void) {\n\tchar text[] = \"The cat and the dog and THE bird.\";\n\tstruct word w[10];\n\tint n = 0;\n\tfor (char *t = strtok(text, \" .,\"); t != NULL; t = strtok(NULL, \" .,\")) {\n\t\tint i;\n\t\tfor (char *c = t; *c; c++) *c = (char)tolower((unsigned char)*c);\n\t\tfor (i = 0; i < n && strcmp(w[i].text, t); i++);\n\t\tif (i == n) { strncpy(w[n].text, t, sizeof w[n].text - 1); w[n].text[15] = '\\0'; w[n++].count = 0; }\n\t\tw[i].count++;\n\t}\n\tqsort(w, n, sizeof w[0], by_count);\n\tfor (int i = 0; i < n; i++) printf(\"%2d. %-6s %d\\n\", i + 1, w[i].text, w[i].count);\n\treturn 0;\n}",
+    "input": "",
+    "output": " 1. the    3\n 2. and    2\n 3. bird   1\n 4. cat    1\n 5. dog    1\n"
+  },
+  {
+    "name": "matrix input",
+    "code": "#include <stdio.h>\n#define N 3\nvoid read_matrix(int m[N][N]) { for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) scanf(\"%d\", &m[i][j]); }\nint det(int m[][N]) {\n\treturn m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])\n\t\t- m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])\n\t\t+ m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);\n}\nint main(void) {\n\tint m[N][N], trace = 0;\n\tread_matrix(m);\n\tfor (int i = 0; i < N; i++) trace += *(*(m + i) + i);\n\tprintf(\"det=%d trace=%d\\n\", det(m), trace);\n\treturn 0;\n}",
+    "input": "2 0 1\n1 3 2\n1 1 4\n",
+    "output": "det=18 trace=9\n"
+  },
+  {
+    "name": "recursive descent calc",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <ctype.h>\nstatic const char *p;\nstatic double expression(void);\nstatic void skip(void) { while (isspace((unsigned char)*p)) p++; }\nstatic double factor(void) {\n\tdouble v;\n\tskip();\n\tif (*p == '(') { p++; v = expression(); skip(); if (*p == ')') p++; return v; }\n\tif (*p == '-') { p++; return -factor(); }\n\tchar *end;\n\tv = strtod(p, &end);\n\tp = end;\n\treturn v;\n}\nstatic double term(void) {\n\tdouble v = factor();\n\tfor (skip(); *p == '*' || *p == '/'; skip()) { if (*p++ == '*') v *= factor(); else v /= factor(); }\n\treturn v;\n}\nstatic double expression(void) {\n\tdouble v = term();\n\tfor (skip(); *p == '+' || *p == '-'; skip()) { char op = *p++; double r = term(); v = op == '+' ? v + r : v - r; }\n\treturn v;\n}\nint main(void) {\n\tconst char *tests[] = { \"1 + 2 * 3\", \"(1+2)*3\", \"-4 / (2 - 4)\", \"2*(3+(4-1))/4\", \"1.5e1 - .5\" };\n\tfor (size_t i = 0; i < sizeof tests / sizeof *tests; i++) { p = tests[i]; printf(\"%s = %g\\n\", tests[i], expression()); }\n\treturn 0;\n}",
+    "input": "",
+    "output": "1 + 2 * 3 = 7\n(1+2)*3 = 9\n-4 / (2 - 4) = 2\n2*(3+(4-1))/4 = 3\n1.5e1 - .5 = 14.5\n"
+  },
+  {
+    "name": "bit manipulation 2",
+    "code": "#include <stdio.h>\n#include <stdint.h>\n#define BIT(n) (1u << (n))\n#define SET(x, n) ((x) |= BIT(n))\n#define CLR(x, n) ((x) &= ~BIT(n))\n#define TST(x, n) (!!((x) & BIT(n)))\nstatic int popcount(uint32_t x) { int c = 0; while (x) { x &= x - 1; c++; } return c; }\nstatic uint8_t rev(uint8_t b) { b = (b & 0xF0) >> 4 | (b & 0x0F) << 4; b = (b & 0xCC) >> 2 | (b & 0x33) << 2; b = (b & 0xAA) >> 1 | (b & 0x55) << 1; return b; }\nint main(void) {\n\tuint32_t f = 0;\n\tSET(f, 0); SET(f, 5); SET(f, 31); CLR(f, 0);\n\tprintf(\"%08X %d %d %d\\n\", f, TST(f, 5), TST(f, 0), popcount(f));\n\tprintf(\"%02x %u\\n\", rev(0x1D), (uint32_t)~0 >> 28);\n\tint8_t s = (int8_t)0xF0;\n\tprintf(\"%d %d %u\\n\", s, s >> 2, (uint8_t)s >> 2);\n\tuint32_t r = 0x12345678;\n\tr = r << 8 | r >> 24;\n\tprintf(\"%#x\\n\", r);\n\treturn 0;\n}",
+    "input": "",
+    "output": "80000020 1 0 2\nb8 15\n-16 -4 60\n0x34567812\n"
+  },
+  {
+    "name": "tagged union shapes",
+    "code": "#include <stdio.h>\n#include <math.h>\ntypedef enum { CIRCLE, RECT, TRI } Kind;\ntypedef struct { Kind kind; union { struct { double r; } circle; struct { double w, h; } rect; double sides[3]; } u; } Shape;\ndouble area(const Shape *s) {\n\tswitch (s->kind) {\n\tcase CIRCLE: return acos(-1.0) * pow(s->u.circle.r, 2);\n\tcase RECT: return s->u.rect.w * s->u.rect.h;\n\tcase TRI: { const double *a = s->u.sides; double p = (a[0]+a[1]+a[2])/2; return sqrt(p*(p-a[0])*(p-a[1])*(p-a[2])); }\n\t}\n\treturn 0;\n}\nint main(void) {\n\tShape s[] = { { CIRCLE, { .circle = { 1.5 } } }, { .kind = RECT, .u.rect = { 2, 3.5 } }, { TRI, { .sides = { 3, 4, 5 } } } };\n\tdouble sum = 0;\n\tfor (int i = 0; i < 3; i++) { double a = area(s + i); sum += a; printf(\"%d: %.3f\\n\", s[i].kind, a); }\n\tprintf(\"%.2f %zu\\n\", sum, sizeof(Shape));\n\treturn 0;\n}",
+    "input": "",
+    "output": "0: 7.069\n1: 7.000\n2: 6.000\n20.07 32\n"
+  },
+  {
+    "name": "function table 2",
+    "code": "#include <stdio.h>\ntypedef int (*binop)(int, int);\nstatic int add(int a, int b) { return a + b; }\nstatic int sub(int a, int b) { return a - b; }\nstatic int mul(int a, int b) { return a * b; }\nstatic struct { const char *name; binop fn; } table[] = { { \"add\", add }, { \"sub\", &sub }, { \"mul\", mul }, { NULL, NULL } };\nstatic binop find(char c) { for (int i = 0; table[i].name; i++) if (table[i].name[0] == c) return table[i].fn; return NULL; }\nstatic int (*pick(int up))(int, int) { return up ? add : sub; }\nint main(void) {\n\tfor (int i = 0; table[i].fn; i++) printf(\"%s: %d\\n\", table[i].name, table[i].fn(7, 3));\n\tbinop f = find('m');\n\tif (f) printf(\"%d %d\\n\", f(4, 5), (*f)(2, 3));\n\tprintf(\"%d %d %d\\n\", pick(1)(1, 2), pick(0)(1, 2), find('x') == NULL);\n\treturn 0;\n}",
+    "input": "",
+    "output": "add: 10\nsub: 4\nmul: 21\n20 6\n3 -1 1\n"
+  },
+  {
+    "name": "variadic average",
+    "code": "#include <stdio.h>\n#include <stdarg.h>\ndouble average(int n, ...) {\n\tva_list ap;\n\tdouble s = 0;\n\tva_start(ap, n);\n\tfor (int i = 0; i < n; i++) s += va_arg(ap, double);\n\tva_end(ap);\n\treturn n ? s / n : 0;\n}\nint logf_(const char *fmt, ...) {\n\tva_list ap;\n\tint n = printf(\"[log] \");\n\tva_start(ap, fmt);\n\tn += vprintf(fmt, ap);\n\tva_end(ap);\n\treturn n;\n}\nint main(void) {\n\tprintf(\"%.3f %.1f\\n\", average(3, 1.0, 2.5, 4.0), average(0));\n\tint n = logf_(\"%s=%d%c\", \"x\", 42, '\\n');\n\tprintf(\"%d\\n\", n);\n\treturn 0;\n}",
+    "input": "",
+    "output": "2.500 0.0\n[log] x=42\n11\n"
+  },
+  {
+    "name": "ragged string table",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n\tconst char *months[] = { \"January\", \"February\", \"March\", \"April\", \"May\", [6] = \"July\" };\n\tchar copy[7][10];\n\tsize_t longest = 0;\n\tfor (int i = 0; i < 7; i++) {\n\t\tif (!months[i]) { strcpy(copy[i], \"-\"); continue; }\n\t\tstrcpy(copy[i], months[i]);\n\t\tif (strlen(copy[i]) > longest) longest = strlen(copy[i]);\n\t}\n\tfor (int i = 0; i < 7; i++) printf(\"[%*s] [%-*.3s]\\n\", (int)longest, copy[i], 5, copy[i]);\n\tprintf(\"%zu %zu\\n\", sizeof copy, sizeof months / sizeof months[0]);\n\treturn 0;\n}",
+    "input": "",
+    "output": "[ January] [Jan  ]\n[February] [Feb  ]\n[   March] [Mar  ]\n[   April] [Apr  ]\n[     May] [May  ]\n[       -] [-    ]\n[    July] [Jul  ]\n70 7\n"
+  },
+  {
+    "name": "quicksort by hand",
+    "code": "#include <stdio.h>\nstatic void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }\nstatic int partition(int a[], int lo, int hi) {\n\tint pivot = a[hi], i = lo - 1;\n\tfor (int j = lo; j < hi; j++) if (a[j] <= pivot) swap(&a[++i], &a[j]);\n\tswap(&a[i + 1], &a[hi]);\n\treturn i + 1;\n}\nstatic void quicksort(int *a, int lo, int hi) {\n\tif (lo >= hi) return;\n\tint p = partition(a, lo, hi);\n\tquicksort(a, lo, p - 1);\n\tquicksort(a, p + 1, hi);\n}\nint main(void) {\n\tint a[] = { 9, -3, 5, 2, 6, 8, -6, 1, 3 };\n\tconst int n = sizeof(a) / sizeof(a[0]);\n\tquicksort(a, 0, n - 1);\n\tfor (const int *p = a; p < a + n; ++p) printf(\"%d%c\", *p, p == a + n - 1 ? '\\n' : ' ');\n\treturn 0;\n}",
+    "input": "",
+    "output": "-6 -3 1 2 3 5 6 8 9\n"
+  },
+  {
+    "name": "binary tree 2",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct tree { int key; struct tree *l, *r; } tree;\nstatic tree *insert(tree *t, int k) {\n\tif (!t) { t = calloc(1, sizeof(tree)); t->key = k; }\n\telse if (k < t->key) t->l = insert(t->l, k);\n\telse if (k > t->key) t->r = insert(t->r, k);\n\treturn t;\n}\nstatic int height(const tree *t) { if (!t) return 0; int a = height(t->l), b = height(t->r); return 1 + (a > b ? a : b); }\nstatic void inorder(tree *t, void (*visit)(int)) { if (t) { inorder(t->l, visit); visit(t->key); inorder(t->r, visit); } }\nstatic void destroy(tree **t) { if (*t) { destroy(&(*t)->l); destroy(&(*t)->r); free(*t); *t = NULL; } }\nstatic int sum;\nstatic void add(int k) { sum += k; printf(\"%d \", k); }\nint main(void) {\n\ttree *root = NULL;\n\tint keys[] = { 50, 30, 70, 20, 40, 60, 80, 30 };\n\tfor (unsigned i = 0; i < sizeof keys / sizeof keys[0]; i++) root = insert(root, keys[i]);\n\tinorder(root, add);\n\tprintf(\"\\nsum=%d height=%d\\n\", sum, height(root));\n\tdestroy(&root);\n\tprintf(\"%s\\n\", root ? \"leak\" : \"empty\");\n\treturn 0;\n}",
+    "input": "",
+    "output": "20 30 40 50 60 70 80 \nsum=350 height=3\nempty\n"
+  },
+  {
+    "name": "string reverse words",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic void reverse(char *a, char *b) { while (a < b) { char t = *a; *a++ = *b; *b-- = t; } }\nint main(void) {\n\tchar s[64];\n\twhile (fgets(s, sizeof s, stdin)) {\n\t\ts[strcspn(s, \"\\r\\n\")] = 0;\n\t\tsize_t n = strlen(s);\n\t\tif (!n) continue;\n\t\treverse(s, s + n - 1);\n\t\tfor (char *p = s; *p; ) {\n\t\t\tchar *e = strchr(p, ' ');\n\t\t\tif (!e) e = p + strlen(p);\n\t\t\treverse(p, e - 1);\n\t\t\tp = *e ? e + 1 : e;\n\t\t}\n\t\tprintf(\"<%s>\\n\", s);\n\t}\n\treturn 0;\n}",
+    "input": "the quick brown fox\n\none\na b c\n",
+    "output": "<fox brown quick the>\n<one>\n<c b a>\n"
+  },
+  {
+    "name": "vigenere",
+    "code": "#include <stdio.h>\n#include <ctype.h>\n#include <string.h>\nstatic char *cipher(char *dst, const char *src, const char *key, int dir) {\n\tsize_t k = 0, len = strlen(key);\n\tchar *start = dst;\n\tfor (; *src; src++) {\n\t\tif (isalpha((unsigned char)*src)) {\n\t\t\tint base = isupper((unsigned char)*src) ? 'A' : 'a';\n\t\t\tint shift = toupper((unsigned char)key[k++ % len]) - 'A';\n\t\t\t*dst++ = (char)((*src - base + dir * shift + 26) % 26 + base);\n\t\t} else *dst++ = *src;\n\t}\n\t*dst = '\\0';\n\treturn start;\n}\nint main(void) {\n\tchar enc[64], dec[64];\n\tputs(cipher(enc, \"Attack at Dawn!\", \"Lemon\", 1));\n\tputs(cipher(dec, enc, \"Lemon\", -1));\n\treturn strcmp(dec, \"Attack at Dawn!\");\n}",
+    "input": "",
+    "output": "Lxfopv ef Rnhr!\nAttack at Dawn!\n"
+  },
+  {
+    "name": "dynamic array growth",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <assert.h>\ntypedef struct vec { int *data; size_t len, cap; } vec;\nstatic void vec_push(vec *v, int x) {\n\tif (v->len == v->cap) {\n\t\tsize_t cap = v->cap ? v->cap * 2 : 2;\n\t\tint *d = realloc(v->data, cap * sizeof *d);\n\t\tassert(d != NULL);\n\t\tv->data = d;\n\t\tv->cap = cap;\n\t}\n\tv->data[v->len++] = x;\n}\nint main(void) {\n\tvec v = {0};\n\tfor (int i = 1; i <= 9; i++) vec_push(&v, i % 2 ? i : -i);\n\tlong total = 0;\n\tfor (size_t i = v.len; i-- > 0; ) { total += v.data[i]; printf(\"%+d \", v.data[i]); }\n\tprintf(\"| %ld %zu/%zu\\n\", total, v.len, v.cap);\n\tfree(v.data);\n\treturn 0;\n}",
+    "input": "",
+    "output": "+9 -8 +7 -6 +5 -4 +3 -2 +1 | 5 9/16\n"
+  },
+  {
+    "name": "sieve and primes",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\nenum { LIMIT = 100 };\nint main(void) {\n\tbool composite[LIMIT + 1];\n\tmemset(composite, false, sizeof composite);\n\tint count = 0;\n\tfor (int i = 2; i <= LIMIT; i++) {\n\t\tif (composite[i]) continue;\n\t\tprintf(\"%3d\", i);\n\t\tif (++count % 10 == 0) putchar('\\n');\n\t\tfor (int j = i * i; j <= LIMIT; j += i) composite[j] = true;\n\t}\n\tprintf(\"\\n%d primes\\n\", count);\n\treturn 0;\n}",
+    "input": "",
+    "output": "  2  3  5  7 11 13 17 19 23 29\n 31 37 41 43 47 53 59 61 67 71\n 73 79 83 89 97\n25 primes\n"
+  },
+  {
+    "name": "date struct validation",
+    "code": "#include <stdio.h>\nstruct date { unsigned day : 5; unsigned month : 4; unsigned year : 14; };\nstatic int leap(int y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }\nstatic int days_in(int m, int y) { static const int d[] = { 0,31,28,31,30,31,30,31,31,30,31,30,31 }; return m == 2 && leap(y) ? 29 : d[m]; }\nstatic struct date next(struct date d) {\n\tif (++d.day > (unsigned)days_in(d.month, d.year)) { d.day = 1; if (++d.month > 12) { d.month = 1; d.year++; } }\n\treturn d;\n}\nint main(void) {\n\tstruct date t[] = { { 28, 2, 2023 }, { 28, 2, 2024 }, { 31, 12, 1999 }, { 30, 4, 2020 } };\n\tfor (int i = 0; i < 4; i++) { struct date n = next(t[i]); printf(\"%02u.%02u.%04u\\n\", n.day, n.month, n.year); }\n\tint d, m, y;\n\tif (sscanf(\"24-12-2026\", \"%d-%d-%d\", &d, &m, &y) == 3) printf(\"%d/%d/%d %zu\\n\", y, m, d, sizeof(struct date));\n\treturn 0;\n}",
+    "input": "",
+    "output": "01.03.2023\n29.02.2024\n00.12.1999\n01.05.2020\n2026/12/24 4\n"
+  },
+  {
+    "name": "generic swap memcpy",
+    "code": "#include <stdio.h>\n#include <string.h>\nstatic void swap_any(void *a, void *b, size_t n) { unsigned char tmp[32]; memcpy(tmp, a, n); memcpy(a, b, n); memcpy(b, tmp, n); }\n#define SWAP(a, b) swap_any(&(a), &(b), sizeof(a))\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#define PRINT_INT(x) printf(#x \" = %d\\n\", x)\nint main(void) {\n\tint x = 1, y = 2;\n\tdouble p = 1.5, q = -2.5;\n\tchar *s = \"left\", *t = \"right\";\n\tstruct { int a[3]; } u = { { 1, 2, 3 } }, v = { { 4 } };\n\tSWAP(x, y); SWAP(p, q); SWAP(s, t); SWAP(u, v);\n\tPRINT_INT(x); PRINT_INT(MAX(x, y) * 10);\n\tprintf(\"%g %g %s %s %d %d\\n\", p, q, s, t, u.a[0], v.a[2]);\n\treturn 0;\n}",
+    "input": "",
+    "output": "x = 2\nMAX(x, y) * 10 = 20\n-2.5 1.5 right left 4 3\n"
+  },
+  {
+    "name": "do while guess",
+    "code": "#include <stdio.h>\nint main(void) {\n\tint secret = 37, guess, tries = 0;\n\tdo {\n\t\tprintf(\"Guess: \");\n\t\tif (scanf(\"%d\", &guess) != 1) { int c; while ((c = getchar()) != '\\n' && c != EOF) ; puts(\"not a number\"); continue; }\n\t\ttries++;\n\t\tif (guess < secret) puts(\"too low\"); else if (guess > secret) puts(\"too high\");\n\t} while (guess != secret);\n\tprintf(\"Correct after %d tries\\n\", tries);\n\treturn 0;\n}",
+    "input": "50\nabc\n20\n37\n",
+    "output": "Guess: too high\nGuess: not a number\nGuess: too low\nGuess: Correct after 3 tries\n"
+  },
+  {
+    "name": "goto cleanup 2",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nstatic int work(int fail_at) {\n\tint rc = -1;\n\tchar *a = NULL, *b = NULL;\n\ta = malloc(10);\n\tif (!a || fail_at == 1) goto out;\n\tb = malloc(20);\n\tif (!b || fail_at == 2) goto out;\n\tsnprintf(b, 20, \"%s-%d\", \"done\", fail_at);\n\tputs(b);\n\trc = 0;\nout:\n\tfree(b);\n\tfree(a);\n\treturn rc;\n}\nint main(void) {\n\tfor (int i = 0; i < 3; i++) printf(\"work(%d) = %d\\n\", i, work(i));\n\tint n = 0;\nagain:\n\tif (n++ < 3) { printf(\"%d \", n); goto again; }\n\tputchar('\\n');\n\treturn 0;\n}",
+    "input": "",
+    "output": "done-0\nwork(0) = 0\nwork(1) = -1\nwork(2) = -1\n1 2 3 \n"
+  },
+  {
+    "name": "histogram 2",
+    "code": "#include <stdio.h>\nint main(void) {\n\tint c, digits[10] = {0}, white = 0, other = 0;\n\twhile ((c = getchar()) != EOF)\n\t\tif (c >= '0' && c <= '9') ++digits[c - '0'];\n\t\telse if (c == ' ' || c == '\\n' || c == '\\t') ++white;\n\t\telse ++other;\n\tfor (int i = 0; i < 10; ++i) {\n\t\tif (!digits[i]) continue;\n\t\tprintf(\"%d |\", i);\n\t\tfor (int j = 0; j < digits[i]; ++j) putchar('*');\n\t\tprintf(\" (%d)\\n\", digits[i]);\n\t}\n\tprintf(\"white %d, other %d\\n\", white, other);\n\treturn 0;\n}",
+    "input": "1a 22b 333c\n9\t9\n",
+    "output": "1 |* (1)\n2 |** (2)\n3 |*** (3)\n9 |** (2)\nwhite 5, other 3\n"
+  },
+  {
+    "name": "gcd lcm fractions",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct { long long n, d; } frac;\nstatic long long gcd(long long a, long long b) { return b == 0 ? llabs(a) : gcd(b, a % b); }\nstatic frac make(long long n, long long d) { long long g = gcd(n, d); if (d < 0) g = -g; return (frac){ n / g, d / g }; }\nstatic frac add(frac a, frac b) { return make(a.n * b.d + b.n * a.d, a.d * b.d); }\nstatic frac mul(frac a, frac b) { return make(a.n * b.n, a.d * b.d); }\nint main(void) {\n\tfrac h = { 0, 1 };\n\tfor (int i = 1; i <= 10; i++) h = add(h, make(1, i));\n\tprintf(\"H10 = %lld/%lld = %.6f\\n\", h.n, h.d, (double)h.n / h.d);\n\tfrac m = mul(make(-6, 8), make(4, -9));\n\tprintf(\"%lld/%lld %lld\\n\", m.n, m.d, make(3, -6).n);\n\treturn 0;\n}",
+    "input": "",
+    "output": "H10 = 7381/2520 = 2.928968\n1/3 -1\n"
+  },
+  {
+    "name": "base conversion",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nstatic char *to_base(unsigned n, int base, char *buf) {\n\tstatic const char digits[] = \"0123456789abcdefghijklmnopqrstuvwxyz\";\n\tchar tmp[33];\n\tint i = 0, j = 0;\n\tdo tmp[i++] = digits[n % base]; while (n /= base);\n\twhile (i) buf[j++] = tmp[--i];\n\tbuf[j] = 0;\n\treturn buf;\n}\nint main(void) {\n\tchar b[40];\n\tint bases[] = { 2, 8, 16, 36 };\n\tfor (int i = 0; i < 4; i++) {\n\t\tto_base(48879u, bases[i], b);\n\t\tprintf(\"%2d: %-18s %lu\\n\", bases[i], b, strtoul(b, NULL, bases[i]));\n\t}\n\tprintf(\"%o %x %X %#o\\n\", 511, 48879, 48879, 8);\n\treturn 0;\n}",
+    "input": "",
+    "output": " 2: 1011111011101111   48879\n 8: 137357             48879\n16: beef               48879\n36: 11pr               48879\n777 beef BEEF 010\n"
+  },
+  {
+    "name": "circular queue",
+    "code": "#include <stdio.h>\n#define CAP 3\nstatic int q[CAP], head, count;\nstatic int enqueue(int x) { if (count == CAP) return -1; q[(head + count++) % CAP] = x; return 0; }\nstatic int dequeue(void) { int x = q[head]; head = (head + 1) % CAP; count--; return x; }\nint main(void) {\n\tfor (int i = 1; i <= 7; i++) {\n\t\tif (enqueue(i) < 0) { int a = dequeue(); int b = dequeue(); printf(\"out %d %d\\n\", a, b); enqueue(i); }\n\t}\n\twhile (count) printf(\"%d \", dequeue());\n\tprintf(\"| head %d\\n\", head);\n\treturn 0;\n}",
+    "input": "",
+    "output": "out 1 2\nout 3 4\n5 6 7 | head 1\n"
+  },
+  {
+    "name": "pascal triangle vla",
+    "code": "#include <stdio.h>\nstatic void fill(int n, int t[n][n]) {\n\tfor (int i = 0; i < n; i++)\n\t\tfor (int j = 0; j < n; j++)\n\t\t\tt[i][j] = j > i ? 0 : (j == 0 || j == i) ? 1 : t[i-1][j-1] + t[i-1][j];\n}\nint main(void) {\n\tint n;\n\tif (scanf(\"%d\", &n) != 1) return 1;\n\tint t[n][n];\n\tfill(n, t);\n\tfor (int i = 0; i < n; i++) {\n\t\tprintf(\"%*s\", (n - i - 1) * 2, \"\");\n\t\tfor (int j = 0; j <= i; j++) printf(\"%4d\", t[i][j]);\n\t\tprintf(\"\\n\");\n\t}\n\tprintf(\"%zu\\n\", sizeof t / sizeof t[0]);\n\treturn 0;\n}",
+    "input": "6\n",
+    "output": "             1\n           1   1\n         1   2   1\n       1   3   3   1\n     1   4   6   4   1\n   1   5  10  10   5   1\n6\n"
+  },
+  {
+    "name": "string builder snprintf",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n\tchar out[32];\n\tsize_t used = 0;\n\tint a[] = { 100, 200, 300, 400000, 5000000, 60000000 };\n\tfor (int i = 0; i < 6; i++) {\n\t\tint n = snprintf(out + used, sizeof out - used, \"%s%d\", i ? \",\" : \"\", a[i]);\n\t\tif (n < 0 || (size_t)n >= sizeof out - used) { printf(\"full at %d (needs %d)\\n\", i, n); break; }\n\t\tused += (size_t)n;\n\t}\n\tprintf(\"%s (%zu)\\n\", out, strlen(out));\n\tchar *last = strrchr(out, ',');\n\tif (last) *last = '\\0';\n\tprintf(\"%s %d\\n\", out, (int)(last - out));\n\treturn 0;\n}",
+    "input": "",
+    "output": "full at 5 (needs 9)\n100,200,300,400000,5000000,6000 (31)\n100,200,300,400000,5000000 26\n"
+  },
+  {
+    "name": "state machine comments",
+    "code": "#include <stdio.h>\nenum state { CODE, SLASH, COMMENT, STAR };\nint main(void) {\n\tconst char *src = \"int a; /* one ** / two */ int b = 4 / 2; /**/ end\";\n\tenum state st = CODE;\n\tfor (const char *p = src; *p; p++) {\n\t\tswitch (st) {\n\t\tcase CODE: if (*p == '/') st = SLASH; else putchar(*p); break;\n\t\tcase SLASH:\n\t\t\tif (*p == '*') st = COMMENT;\n\t\t\telse { putchar('/'); putchar(*p); st = CODE; }\n\t\t\tbreak;\n\t\tcase COMMENT: if (*p == '*') st = STAR; break;\n\t\tcase STAR: if (*p == '/') { st = CODE; putchar('#'); } else if (*p != '*') st = COMMENT; break;\n\t\t}\n\t}\n\tputchar('\\n');\n\treturn st;\n}",
+    "input": "",
+    "output": "int a; # int b = 4 / 2; # end\n"
+  },
+  {
+    "name": "numeric limits",
+    "code": "#include <stdio.h>\n#include <limits.h>\n#include <float.h>\n#include <stdint.h>\nint main(void) {\n\tprintf(\"%d %d %u\\n\", INT_MIN, INT_MAX, UINT_MAX);\n\tprintf(\"%lld %llu\\n\", LLONG_MIN, ULLONG_MAX);\n\tprintf(\"%d %d %d %d\\n\", CHAR_BIT, SCHAR_MIN, UCHAR_MAX, SHRT_MAX);\n\tprintf(\"%d %d %g %e\\n\", DBL_DIG, FLT_DIG, DBL_EPSILON, FLT_MAX);\n\tunsigned char c = UCHAR_MAX; c++;\n\tunsigned u = 0; u--;\n\tprintf(\"%d %u %d\\n\", c, u, INT8_MAX + 1);\n\tprintf(\"%d\\n\", -1 < 1u ? 1 : 0);\n\treturn 0;\n}",
+    "input": "",
+    "output": "-2147483648 2147483647 4294967295\n-9223372036854775808 18446744073709551615\n8 -128 255 32767\n15 6 2.22045e-16 3.402823e+38\n0 4294967295 128\n0\n"
+  },
+  {
+    "name": "students sorting",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct student { char name[12]; int grades[3]; float avg; };\nstatic int cmp_avg(const void *pa, const void *pb) {\n\tfloat a = ((const struct student *)pa)->avg, b = ((const struct student *)pb)->avg;\n\treturn (a < b) - (a > b);\n}\nstatic int cmp_name(const void *a, const void *b) { return strcmp(((struct student *)a)->name, ((struct student *)b)->name); }\nint main(void) {\n\tstruct student s[3] = { { \"Cyril\", { 1, 2, 2 }, 0 }, { \"Adam\", { 3, 3, 1 }, 0 }, { \"Bara\", { 1, 1, 2 }, 0 } };\n\tfor (int i = 0; i < 3; i++) { int t = 0; for (int j = 0; j < 3; j++) t += s[i].grades[j]; s[i].avg = t / 3.0f; }\n\tint (*cmps[2])(const void *, const void *) = { cmp_avg, cmp_name };\n\tfor (int k = 0; k < 2; k++) {\n\t\tqsort(s, 3, sizeof(struct student), cmps[k]);\n\t\tfor (int i = 0; i < 3; i++) printf(\"%-6s%5.2f\\n\", s[i].name, s[i].avg);\n\t}\n\treturn 0;\n}",
+    "input": "",
+    "output": "Adam   2.33\nCyril  1.67\nBara   1.33\nAdam   2.33\nBara   1.33\nCyril  1.67\n"
+  },
+  {
+    "name": "hanoi 2",
+    "code": "#include <stdio.h>\nstatic int moves;\nstatic void hanoi(int n, char from, char to, char via) {\n\tif (n == 0) return;\n\thanoi(n - 1, from, via, to);\n\tmoves++;\n\tif (n == 3) printf(\"disk %d: %c -> %c\\n\", n, from, to);\n\thanoi(n - 1, via, to, from);\n}\nint main(void) { hanoi(5, 'A', 'C', 'B'); printf(\"%d moves\\n\", moves); return 0; }",
+    "input": "",
+    "output": "disk 3: A -> C\ndisk 3: C -> B\ndisk 3: B -> A\ndisk 3: A -> C\n31 moves\n"
+  },
+  {
+    "name": "fgets sscanf csv",
+    "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n\tchar line[80], name[20], unit;\n\tint qty; float price, total = 0;\n\tint row = 0;\n\twhile (fgets(line, sizeof line, stdin) != NULL) {\n\t\trow++;\n\t\tint got = sscanf(line, \" %19[^;];%d;%f%c\", name, &qty, &price, &unit);\n\t\tif (got < 3) { line[strlen(line) - 1] = '\\0'; printf(\"row %d: bad \\\"%s\\\" (%d)\\n\", row, line, got); continue; }\n\t\ttotal += qty * price;\n\t\tprintf(\"%-12s x%-3d @ %6.2f %d\\n\", name, qty, price, got);\n\t}\n\tprintf(\"%.2f\\n\", total);\n\treturn 0;\n}",
+    "input": "apple pie;3;2.50\nbread;x;1\nmilk;10;0.99k\n\n",
+    "output": "apple pie    x3   @   2.50 4\nrow 2: bad \"bread;x;1\" (1)\nmilk         x10  @   0.99 4\nrow 4: bad \"\" (-1)\n17.40\n"
+  },
+  {
+    "name": "const pointers and arrays",
+    "code": "#include <stdio.h>\nstatic size_t my_strlen(const char *s) { const char *p = s; while (*p) p++; return (size_t)(p - s); }\nstatic char *my_strcat(char *restrict d, const char *restrict s) { char *r = d; while (*d) d++; while ((*d++ = *s++)) ; return r; }\nstatic int my_strcmp(const char *a, const char *b) { for (; *a && *a == *b; a++, b++) ; return (unsigned char)*a - (unsigned char)*b; }\nint main(void) {\n\tchar buf[20] = \"foo\";\n\tchar *const fixed = buf;\n\tfixed[0] = 'F';\n\tprintf(\"%s %zu %d %d\\n\", my_strcat(buf, \"bar\"), my_strlen(buf), my_strcmp(\"abc\", \"abd\") < 0, my_strcmp(\"a\", \"a\"));\n\tint a[2][3] = { { 1, 2, 3 }, { 4, 5, 6 } };\n\tint (*row)[3] = a, *flat = &a[0][0];\n\tprintf(\"%d %d %d %td\\n\", row[1][2], *(*(a + 1) + 1), flat[2], &a[1][0] - &a[0][0]);\n\treturn 0;\n}",
+    "input": "",
+    "output": "Foobar 3 1 0\n6 5 3 3\n"
+  },
+  {
+    "name": "hash table chaining",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#define BUCKETS 7\ntypedef struct entry { char *key; int value; struct entry *next; } entry;\nstatic entry *table[BUCKETS];\nstatic unsigned hash(const char *s) { unsigned h = 5381; while (*s) h = h * 33 ^ (unsigned char)*s++; return h % BUCKETS; }\nstatic int *lookup(const char *key, int create) {\n\tunsigned h = hash(key);\n\tfor (entry *e = table[h]; e; e = e->next) if (!strcmp(e->key, key)) return &e->value;\n\tif (!create) return NULL;\n\tentry *e = malloc(sizeof *e);\n\te->key = malloc(strlen(key) + 1);\n\tstrcpy(e->key, key);\n\te->value = 0; e->next = table[h]; table[h] = e;\n\treturn &e->value;\n}\nint main(void) {\n\tconst char *words[] = { \"one\", \"two\", \"three\", \"two\", \"three\", \"three\" };\n\tfor (int i = 0; i < 6; i++) ++*lookup(words[i], 1);\n\tprintf(\"%d %d %d %s\\n\", *lookup(\"one\", 0), *lookup(\"two\", 0), *lookup(\"three\", 0), lookup(\"four\", 0) ? \"yes\" : \"no\");\n\tprintf(\"%u\\n\", hash(\"three\"));\n\tfor (int i = 0; i < BUCKETS; i++) for (entry *e = table[i], *n; e; e = n) { n = e->next; free(e->key); free(e); }\n\treturn 0;\n}",
+    "input": "",
+    "output": "1 2 3 no\n6\n"
+  },
+  {
+    "name": "preprocessor config",
+    "code": "#include <stdio.h>\n#define VERSION_MAJOR 2\n#define VERSION_MINOR 1\n#define STR_(x) #x\n#define STR(x) STR_(x)\n#define VERSION STR(VERSION_MAJOR) \".\" STR(VERSION_MINOR)\n#define DECLARE(type, name) type name##_value; type *name##_ptr = &name##_value\n#if VERSION_MAJOR > 1 && !defined(LEGACY)\n# define FEATURE \"new\"\n#elif defined LEGACY\n# define FEATURE \"old\"\n#else\n# error \"no version\"\n#endif\n#ifdef DEBUG\n#define LOG(...) printf(\"debug: \" __VA_ARGS__)\n#else\n#define LOG(...) ((void)0)\n#endif\n#define FOREACH(i, n) \\\n\tfor (int i = 0; \\\n\t\ti < (n); i++)\nint main(void) {\n\tDECLARE(int, num);\n\t*num_ptr = 7;\n\tLOG(\"hidden %d\\n\", num_value);\n\tprintf(\"%s %s %d\\n\", VERSION, FEATURE, num_value);\n\tFOREACH(k, 3) printf(\"%d\", k);\n#undef FEATURE\n#ifndef FEATURE\n\tputs(\" line \" STR(__LINE__));\n#endif\n\treturn 0;\n}",
+    "input": "",
+    "output": "2.1 new 7\n012 line 31\n"
+  },
+  {
+    "name": "x macro colors",
+    "code": "#include <stdio.h>\n#define COLORS X(RED, 0xff0000) X(GREEN, 0x00ff00) X(BLUE, 0x0000ff)\n#define X(n, v) n,\nenum color { COLORS COLOR_COUNT };\n#undef X\n#define X(n, v) [n] = #n,\nstatic const char *const names[] = { COLORS };\n#undef X\n#define X(n, v) case n: return v;\nstatic long value(enum color c) { switch (c) { COLORS default: return -1; } }\n#undef X\nint main(void) {\n\tfor (enum color c = RED; c < COLOR_COUNT; c++) printf(\"%s=%06lx\\n\", names[c], value(c));\n\tprintf(\"%ld\\n\", value(COLOR_COUNT));\n\treturn 0;\n}",
+    "input": "",
+    "output": "RED=ff0000\nGREEN=00ff00\nBLUE=0000ff\n-1\n"
+  },
+  {
+    "name": "float formatting",
+    "code": "#include <stdio.h>\n#include <math.h>\nint main(void) {\n\tdouble v[] = { 0.0, 1.0 / 3, 1234567.891, 1e-7, -2.5, 1e20 };\n\tfor (int i = 0; i < 6; i++) printf(\"%f|%.0f|%e|%g|%10.3G|\\n\", v[i], v[i], v[i], v[i], v[i]);\n\tprintf(\"%.2f %.2f %.0f %.0f\\n\", 2.675, 1.005, 0.5, 1.5);\n\tprintf(\"%d %d %.1f %.1f\\n\", (int)2.9, (int)-2.9, floor(-2.1), ceil(-2.1));\n\tprintf(\"%.4f %.4f %.4f\\n\", fmod(7.5, 2), hypot(3, 4), round(2.5));\n\tprintf(\"%s\\n\", 0.1 + 0.2 == 0.3 ? \"equal\" : fabs(0.1 + 0.2 - 0.3) < 1e-9 ? \"close\" : \"far\");\n\treturn 0;\n}",
+    "input": "",
+    "output": "0.000000|0|0.000000e+00|0|         0|\n0.333333|0|3.333333e-01|0.333333|     0.333|\n1234567.891000|1234568|1.234568e+06|1.23457e+06|  1.23E+06|\n0.000000|0|1.000000e-07|1e-07|     1E-07|\n-2.500000|-2|-2.500000e+00|-2.5|      -2.5|\n100000000000000000000.000000|100000000000000000000|1.000000e+20|1e+20|     1E+20|\n2.67 1.00 0 2\n2 -2 -3.0 -2.0\n1.5000 5.0000 3.0000\nclose\n"
+  },
+  {
+    "name": "static counters and scope",
+    "code": "#include <stdio.h>\nint x = 10;\nstatic int next_id(void) { static int id = 100; return id++; }\nstatic void shadow(int x) { { int x = 3; x++; printf(\"%d \", x); } printf(\"%d\\n\", x); }\nint main(void) {\n\textern int x;\n\tnext_id(); next_id();\n\tprintf(\"%d %d\\n\", next_id(), x);\n\tshadow(7);\n\tfor (int x = 0, y = 5; x < y; x++, y--) printf(\"(%d,%d)\", x, y);\n\tregister int r = x;\n\t{ int x = r * 2; r = x; }\n\tprintf(\" %d %d\\n\", r, x);\n\treturn 0;\n}",
+    "input": "",
+    "output": "102 10\n4 7\n(0,5)(1,4)(2,3) 20 10\n"
+  },
+  {
+    "name": "caesar with pointers and ternaries",
+    "code": "#include <stdio.h>\nvoid caesar(char *s, int k) {\n\tfor (; *s; ++s)\n\t\t*s = *s >= 'a' && *s <= 'z' ? 'a' + (*s - 'a' + k) % 26\n\t\t\t: *s >= 'A' && *s <= 'Z' ? 'A' + (*s - 'A' + k) % 26 : *s;\n}\nint main() {\n\tchar msg[] = \"Hello, World! xyz\";\n\tcaesar(msg, 3); printf(\"%s\\n\", msg);\n\tcaesar(msg, 26 - 3); printf(\"%s\\n\", msg);\n\treturn 0;\n}",
+    "input": "",
+    "output": "Khoor, Zruog! abc\nHello, World! xyz\n"
+  },
+  {
+    "name": "flexible array member",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stddef.h>\nstruct packet { unsigned short len; char data[]; };\nint main(void) {\n\tconst char *msg = \"payload\";\n\tstruct packet *p = malloc(sizeof *p + strlen(msg) + 1);\n\tif (!p) return 1;\n\tp->len = (unsigned short)strlen(msg);\n\tmemcpy(p->data, msg, p->len + 1u);\n\tprintf(\"%hu %s %zu %zu\\n\", p->len, p->data, sizeof(struct packet), offsetof(struct packet, data));\n\tmemmove(p->data + 1, p->data, p->len - 1u);\n\tprintf(\"%s %d\\n\", p->data, memcmp(p->data, \"ppay\", 4));\n\tfree(p);\n\treturn 0;\n}",
+    "input": "",
+    "output": "7 payload 2 2\nppayloa 0\n"
+  },
+  {
+    "name": "2d grid flood fill",
+    "code": "#include <stdio.h>\n#define H 5\n#define W 8\nstatic char map[H][W + 1] = { \"..#.....\", \"..#..##.\", \"###..#..\", \".....#..\", \"########\" };\nstatic int fill(int y, int x) {\n\tif (y < 0 || y >= H || x < 0 || x >= W || map[y][x] != '.') return 0;\n\tmap[y][x] = 'o';\n\treturn 1 + fill(y - 1, x) + fill(y + 1, x) + fill(y, x - 1) + fill(y, x + 1);\n}\nint main(void) {\n\tint a = fill(0, 0), b = fill(3, 0);\n\tfor (int y = 0; y < H; y++) puts(map[y]);\n\tprintf(\"%d %d\\n\", a, b);\n\treturn 0;\n}",
+    "input": "",
+    "output": "oo#ooooo\noo#oo##o\n###oo#oo\nooooo#oo\n########\n4 19\n"
+  },
+  {
+    "name": "time and rand usage",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\nint main(void) {\n\tsrand((unsigned)time(NULL));\n\tint ok = 1, seen[6] = { 0 };\n\tfor (int i = 0; i < 200; i++) { int r = rand() % 6 + 1; if (r < 1 || r > 6) ok = 0; seen[r - 1] = 1; }\n\tint all = 0;\n\tfor (int i = 0; i < 6; i++) all += seen[i];\n\tclock_t t = clock();\n\tprintf(\"%d %d %d %d\\n\", ok, all, RAND_MAX >= 32767, (double)(clock() - t) / CLOCKS_PER_SEC < 1);\n\treturn 0;\n}",
+    "input": "",
+    "output": "1 6 1 1\n"
+  },
+  {
+    "name": "list of callbacks with context",
+    "code": "#include <stdio.h>\nstruct ctx { int sum; int max; };\ntypedef void visitor(int value, void *ctx);\nstatic void sum_v(int v, void *c) { ((struct ctx *)c)->sum += v; }\nstatic void max_v(int v, void *c) { struct ctx *x = c; if (v > x->max) x->max = v; }\nstatic void each(const int *a, int n, visitor *f, void *c) { while (n-- > 0) f(*a++, c); }\nint main(void) {\n\tint a[] = { 4, 8, 15, 16, 23, 42 };\n\tstruct ctx c = { 0, a[0] };\n\tvisitor *fs[] = { sum_v, max_v };\n\tfor (int i = 0; i < 2; i++) each(a, 6, fs[i], &c);\n\tprintf(\"%d %d\\n\", c.sum, c.max);\n\treturn 0;\n}",
+    "input": "",
+    "output": "108 42\n"
+  },
+  {
+    "name": "switch duff like",
+    "code": "#include <stdio.h>\nint main(void) { int n = 7, c = 0, i = (n+3)/4; switch (n%4) { case 0: do { c++; case 3: c++; case 2: c++; case 1: c++; } while (--i > 0); } printf(\"%d\\n\", c); return 0; }",
+    "input": "",
+    "output": "7\n"
+  },
+  {
+    "name": "goto nested loops",
+    "code": "#include <stdio.h>\nint main(void) {\n\tint m[3][3] = {{1,2,3},{4,5,6},{7,8,9}}, i, j;\n\tfor (i = 0; i < 3; i++) for (j = 0; j < 3; j++) if (m[i][j] == 6) goto found;\n\tputs(\"no\");\n\treturn 1;\nfound:\n\tprintf(\"found at %d,%d\\n\", i, j);\n\t{ int k = 0; loop: k++; if (k < 4) goto loop; printf(\"%d\\n\", k); }\n\treturn 0;\n}",
+    "input": "",
+    "output": "found at 1,2\n4\n"
+  },
+  {
+    "name": "union float bits",
+    "code": "#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\nunion fb { float f; uint32_t u; struct { uint32_t m : 23, e : 8, s : 1; } p; unsigned char b[4]; };\nint main(void) {\n\tunion fb x = { .f = -6.25f };\n\tprintf(\"%08x %u %u %#x\\n\", x.u, x.p.s, x.p.e, x.p.m);\n\tx.p.s = 0; printf(\"%.2f %d\\n\", x.f, x.b[3]);\n\tuint32_t u; float g = 1.0f; memcpy(&u, &g, sizeof u); printf(\"%x\\n\", u);\n\treturn 0;\n}",
+    "input": "",
+    "output": "c0c80000 1 129 0x480000\n6.25 64\n3f800000\n"
+  },
+  {
+    "name": "strtok nested csv",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nint main(void) {\n\tchar s[] = \"a=1;b=22;;c=333;bad\";\n\tfor (char *t = strtok(s, \";\"); t; t = strtok(NULL, \";\")) {\n\t\tchar *eq = strchr(t, '=');\n\t\tif (!eq) { printf(\"[%s]?\\n\", t); continue; }\n\t\t*eq++ = 0;\n\t\tprintf(\"%s -> %d (%zu)\\n\", t, atoi(eq), strspn(eq, \"0123456789\"));\n\t}\n\treturn 0;\n}",
+    "input": "",
+    "output": "a -> 1 (1)\nb -> 22 (2)\nc -> 333 (3)\n[bad]?\n"
+  },
+  {
+    "name": "scanf formats 2",
+    "code": "#include <stdio.h>\nint main(void) {\n\tint a, b; unsigned h; char w[10], c; double d; long long ll; int n;\n\tint r = scanf(\"%d , %i %x %9s %c %lf %lld%n\", &a, &b, &h, w, &c, &d, &ll, &n);\n\tprintf(\"%d: %d %d %u %s %c %g %lld %d\\n\", r, a, b, h, w, c, d, ll, n);\n\tchar set[8]; int skip;\n\tr = scanf(\" %7[a-f0-9]%*d%d\", set, &skip);\n\tprintf(\"%d %s\\n\", r, set);\n\treturn 0;\n}",
+    "input": "12 , 0x1f ff hello Z 2.5e2 -9000000000\nabc12-7 5\n",
+    "output": "7: 12 31 255 hello Z 250 -9000000000 38\n2 abc12\n"
+  },
+  {
+    "name": "vla and sizeof side effects",
+    "code": "#include <stdio.h>\nstatic int sum(int n, int m, const int a[n][m]) { int s = 0; for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) s += a[i][j]; return s; }\nint main(void) {\n\tint n = 3; int v[n++]; printf(\"%zu %d\\n\", sizeof v, n);\n\tint a[2][3] = {{1,2,3},{4,5,6}}; printf(\"%d\\n\", sum(2, 3, a));\n\tfor (int k = 1; k <= 3; k++) { char b[k*2]; snprintf(b, sizeof b, \"%d\", 123456); printf(\"%s \", b); }\n\tputchar('\\n');\n\treturn 0;\n}",
+    "input": "",
+    "output": "12 4\n21\n1 123 12345 \n"
+  },
+  {
+    "name": "designated nested",
+    "code": "#include <stdio.h>\nstruct p { int x, y; }; struct l { struct p a, b; const char *n; int w[4]; };\nint main(void) {\n\tstruct l q = { .b = { .y = 4 }, .a.x = 1, .n = \"ab\", .w = { [1] = 5, 6 } }, *r = &q;\n\tint a[] = { [3] = 7, [0] = 1, 2 };\n\tprintf(\"%d %d %d %d %s %d %d %d\\n\", q.a.x, q.a.y, q.b.x, r->b.y, r->n, r->w[1], r->w[2], r->w[3]);\n\tprintf(\"%zu %d %d\\n\", sizeof a / sizeof *a, a[1], a[2]);\n\tstruct l c = q; c.w[1]++; printf(\"%d %d\\n\", q.w[1], c.w[1]);\n\treturn 0;\n}",
+    "input": "",
+    "output": "1 0 0 4 ab 5 6 0\n4 2 0\n5 6\n"
+  },
+  {
+    "name": "integer conversions",
+    "code": "#include <stdio.h>\nint main(void) {\n\tshort s = (short)70000; unsigned char u = (unsigned char)-1; signed char c = (signed char)200;\n\tunsigned x = 5; int y = -10;\n\tprintf(\"%d %d %d\\n\", s, u, c);\n\tprintf(\"%u %d\\n\", x + y, (int)(x + y));\n\tprintf(\"%d %d %d %d\\n\", -7 / 2, -7 % 2, 7 / -2, 7 % -2);\n\tprintf(\"%d %d\\n\", 'A' + 1, '\\x41' == 0101);\n\tprintf(\"%lld %u\\n\", 1LL << 40, 1u << 31);\n\treturn 0;\n}",
+    "input": "",
+    "output": "4464 255 -56\n4294967291 -5\n-3 -1 -3 1\n66 1\n1099511627776 2147483648\n"
+  },
+  {
+    "name": "mutual recursion prototypes 2",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\nstatic bool is_odd(unsigned n);\nstatic bool is_even(unsigned n) { return n == 0 ? true : is_odd(n - 1); }\nstatic bool is_odd(unsigned n) { return n == 0 ? false : is_even(n - 1); }\nstatic int ack(int m, int n) { return !m ? n + 1 : !n ? ack(m - 1, 1) : ack(m - 1, ack(m, n - 1)); }\nint main(void) { printf(\"%d %d %d\\n\", is_even(200), is_odd(33), ack(2, 3)); return 0; }",
+    "input": "",
+    "output": "1 1 9\n"
+  },
+  {
+    "name": "puts fputs putc stdout",
+    "code": "#include <stdio.h>\nint main(void) {\n\tfputs(\"no newline\", stdout); putc('!', stdout); fputc('\\n', stdout);\n\tfprintf(stdout, \"%5s|%-5s|%05d|%+.1e|%%|%c\\n\", \"ab\", \"cd\", -42, 12345.678, 65);\n\tfprintf(stderr, \"ignored\\n\");\n\tint n = printf(\"%s\", \"\"); printf(\"%d\\n\", n); fflush(stdout);\n\tprintf(\"%.*f %*d|%-*d|\\n\", 2, 3.14159, 6, 42, 4, 7);\n\treturn 0;\n}",
+    "input": "",
+    "output": "no newline!\n   ab|cd   |-0042|+1.2e+04|%|A\n0\n3.14     42|7   |\n"
+  },
+  {
+    "name": "designated 3",
+    "code": "#include <stdio.h>\n\nint main(void){int x[2][2]={[0][0]=1,2,3};printf(\"%d %d\",x[1][0],x[0][1]);}",
+    "input": "",
+    "output": "3 2"
+  },
+  {
+    "name": "structdes",
+    "code": "#include <stdio.h>\n\nint main(void){struct S {int a[2];int b;} s={.a[0]=4,5,6};printf(\"%d %d\",s.a[1],s.b);}",
+    "input": "",
+    "output": "5 6"
+  },
+  {
+    "name": "macroif",
+    "code": "#include <stdio.h>\n#if 0 && (1/0)\n#define K 1\n#else\n#define K 2\n#endif\n\nint main(void){printf(\"%d\",K);}",
+    "input": "",
+    "output": "2"
+  },
+  {
+    "name": "macrou",
+    "code": "#include <stdio.h>\n#if -1 < 1U\n#define K 1\n#else\n#define K 2\n#endif\n\nint main(void){printf(\"%d\",K);}",
+    "input": "",
+    "output": "2"
+  },
+  {
+    "name": "linejoin",
+    "code": "#include <stdio.h>\n\nint main(void){int five=5;printf(\"%d\",fi\\\nve);}",
+    "input": "",
+    "output": "5"
+  },
+  {
+    "name": "formatoct",
+    "code": "#include <stdio.h>\n\nint main(void){printf(\"%#.0o\",0u);}",
+    "input": "",
+    "output": "0"
+  },
+  {
+    "name": "universal",
+    "code": "#include <stdio.h>\n\nint main(void){printf(\"%s\",\"\\u00E9\");}",
+    "input": "",
+    "output": "é"
+  },
+  {
+    "name": "strtodhex",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void){printf(\"%.2f\",strtod(\"0x1.8p2\",NULL));}",
+    "input": "",
+    "output": "6.00"
+  },
+  {
+    "name": "vlasizeexpr",
+    "code": "#include <stdio.h>\n\nint main(void){int n=3;printf(\"%zu\",sizeof(int[n]));}",
+    "input": "",
+    "output": "12"
+  },
+  {
+    "name": "vlaptr",
+    "code": "#include <stdio.h>\n\nint main(void){int n=3;int a[n];int (*p)[n]=&a;printf(\"%d\",(int)sizeof *p);}",
+    "input": "",
+    "output": "12"
+  },
+  {
+    "name": "ptrstruct",
+    "code": "#include <stdio.h>\n\nint main(void){struct X{int x;double y;};printf(\"%d\",(int)sizeof (struct X){5}.x);}",
+    "input": "",
+    "output": "4"
+  },
+  {
+    "name": "inlinearray",
+    "code": "#include <stdio.h>\n\nint main(void){printf(\"%d\",(int)sizeof (int[]){1,2,3}[0]);}",
+    "input": "",
+    "output": "4"
+  },
+  {
+    "name": "genint",
+    "code": "#include <stdio.h>\n\nint main(void){enum {K = -1 < 1u};printf(\"%d\",K);}",
+    "input": "",
+    "output": "0"
+  },
+  {
+    "name": "fscanfloat",
+    "code": "#include <stdio.h>\n\nint main(void){double x;printf(\"%d\",sscanf(\"inf\",\"%lf\",&x));}",
+    "input": "",
+    "output": "1"
+  },
+  {
+    "name": "formatdot",
+    "code": "#include <stdio.h>\n\nint main(void){printf(\"%#.0f %#.0f\",0.0,12.0);}",
+    "input": "",
+    "output": "0. 12."
+  },
+  {
+    "name": "scancountshort",
+    "code": "#include <stdio.h>\n\nint main(void){short q=0;sscanf(\"abc\",\"%*s%hn\",&q);printf(\"%d\",(int)q);}",
+    "input": "",
+    "output": "3"
+  },
+  {
+    "name": "oldstyle",
+    "code": "#include <stdio.h>\nint f();int f(int x){return x;}\nint main(void){printf(\"%d\",f(3));}",
+    "input": "",
+    "output": "3"
+  },
+  {
+    "name": "tentative",
+    "code": "#include <stdio.h>\nint a[];int a[3];\nint main(void){printf(\"%d\",(int)sizeof a);}",
+    "input": "",
+    "output": "12"
+  },
+  {
+    "name": "intfunc",
+    "code": "#include <stdio.h>\nint (f)(int a){return a;}\nint main(void){printf(\"%d\",f(3));}",
+    "input": "",
+    "output": "3"
+  },
+  {
+    "name": "inputreset",
+    "code": "#include <stdio.h>\nint main(void){static int k=0;printf(\"%d/%d\",++k,getchar());}",
+    "input": "",
+    "output": "1/-1"
+  },
+  {
+    "name": "heapreset",
+    "code": "#include <stdlib.h>\n#include <stdio.h>\nint main(void){int *x=calloc(1,sizeof *x); if(getchar()==65){*x=3;return 0;}printf(\"%d\",*x);free(x);}",
+    "input": "",
+    "output": "0"
+  },
+  {
+    "name": "forstruct",
+    "code": "#include <stdio.h>\n\nint main(void){for(static int i=0;i<2;i++) printf(\"%d\",i);}",
+    "input": "",
+    "output": "01"
+  },
+  {
+    "name": "voidptrfn",
+    "code": "#include <stdio.h>\n\nint main(void){void *p=main;}",
+    "input": "",
+    "output": ""
+  },
+  {
+    "name": "badgoto",
+    "code": "#include <stdio.h>\n\nint main(void){goto out;out: int x=4;printf(\"%d\",x);}",
+    "input": "",
+    "output": "4"
+  },
+  {
+    "name": "badlabel",
+    "code": "int main(void){label:}",
+    "input": "",
+    "output": ""
+  },
+  {
+    "name": "badalign",
+    "code": "#include <stdio.h>\n\nint main(void){printf(\"%d\",(int)_Alignof(1));}",
+    "input": "",
+    "output": "4"
+  },
+  {
+    "name": "designators continue 2",
+    "code": "#include <stdio.h>\nstruct P{int x,y;struct{int u,v;};int t[3];};\nstruct Q{struct P p[2];int z;};\nstatic void show(const struct Q *q){for(int i=0;i<2;i++)printf(\"%d %d %d %d %d %d %d|\",q->p[i].x,q->p[i].y,q->p[i].u,q->p[i].v,q->p[i].t[0],q->p[i].t[1],q->p[i].t[2]);printf(\"%d\\n\",q->z);}\nint main(void){\n\tint a[2][3]={[0][1]=5,6,7,8};\n\tfor(int i=0;i<6;i++)printf(\"%d \",a[i/3][i%3]);\n\tstruct Q q={.p[0].y=2,3,4,5,6,7,8,.z=9},r={.p[1].u=1,2,3},s={.p[0].t[1]=1,2,3,4};\n\tshow(&q);show(&r);show(&s);\n\tint b[5]={[1 ... 3]=7,8},c[]={[2]=1,[0]=3,4},d[6]={1,2,[1]=9,[5]=3};\n\tfor(int i=0;i<5;i++)printf(\"%d \",b[i]);\n\tprintf(\"%zu %d %d %d %d %d %d\\n\",sizeof c/sizeof*c,c[0],c[1],c[2],d[0],d[1],d[5]);\n\tunion{int i;char c[4];}u[2]={{.c[0]=65,66},{.i=1}};\n\tprintf(\"%c%c%d%d\\n\",u[0].c[0],u[0].c[1],u[0].c[2],u[1].i);\n\tchar t[2][4]={[0][1]='a','b',[1]=\"xyz\"};\n\tprintf(\"%d%c%c%d%.3s\\n\",t[0][0],t[0][1],t[0][2],t[0][3],t[1]);\n\treturn 0;}",
+    "input": "",
+    "output": "0 5 6 7 8 0 0 2 3 4 5 6 7|8 0 0 0 0 0 0|9\n0 0 0 0 0 0 0|0 0 1 2 3 0 0|0\n0 0 0 0 0 1 2|3 4 0 0 0 0 0|0\n0 7 7 7 8 3 3 4 1 1 9 3\nAB01\n0ab0xyz\n"
+  },
+  {
+    "name": "if arithmetic",
+    "code": "#include <stdio.h>\n#if -1 > 0u\n#define A 1\n#else\n#define A 0\n#endif\n#if (1 ? -1 : 0u) > 0\n#define B 1\n#else\n#define B 0\n#endif\n#if 1 || 1/0\n#define C 1\n#endif\n#if 0 ? 1/0 : 2\n#define D 1\n#endif\n#if (-7/2 == -3) && (-7%2 == -1) && (~0u >> 63) == 1 && (-1 >> 70 < 0 || 1)\n#define E 1\n#endif\n#if 0xffffffffffffffff == -1 && 18446744073709551615u / 2 == 9223372036854775807\n#define F 1\n#endif\n#if 'A' == 65 && '\\n' == 10 && !defined(NOPE) && NOPE == 0\n#define G 1\n#endif\n#if (2 < 3) - 2 < 0\n#define H 1\n#endif\nint main(void){printf(\"%d%d%d%d%d%d%d%d\\n\",A,B,C,D,E,F,G,H);return 0;}",
+    "input": "",
+    "output": "11111111\n"
+  },
+  {
+    "name": "line joins",
+    "code": "#include <stdio.h>\n#define SUM(a,b) \\\n\t((a)+\\\n\t(b))\nint ma\\\nin(void){\n\tint lo\\\nng_name=3;\n\tprintf(\"he\\\nllo %d\\n\",SUM(long_name,4));\n\t// komentar \\\n\tprintf(\"ne\\n\");\n\tint x=1 +\\\n 2;\n\tx +\\\n= 3;\n\tprintf(\"%d %d\\n\",x,__LINE__);\n\treturn 0;}",
+    "input": "",
+    "output": "hello 7\n6 17\n"
+  },
+  {
+    "name": "hash formats",
+    "code": "#include <stdio.h>\nint main(void){\n\tprintf(\"[%#x][%#x][%#X][%#o][%#o][%#.0o][%#8x][%-#8x][%#08x]\\n\",0,255,255,0,8,0,255,255,255);\n\tprintf(\"[%#.0f][%#.0e][%#g][%#g][%#G][%#.3g][%g]\\n\",3.0,3.0,1.0,1e10,1e-10,100.0,100.0);\n\tprintf(\"[%#.0a][%.2a][%.3A][%20.1a][%-12.0a|]\\n\",1.0,3.14159,255.5,-0.1,1.5);\n\tprintf(\"[%+d][% d][%05d][%-5d|][%.3d][%.0d][%+.2i]\\n\",5,5,-5,5,5,0,7);\n\treturn 0;}",
+    "input": "",
+    "output": "[0][0xff][0XFF][0][010][0][    0xff][0xff    ][0x0000ff]\n[3.][3.e+00][1.00000][1.00000e+10][1.00000E-10][100.][100]\n[0x1.p+0][0x1.92p+1][0X1.FF0P+7][           -0x1.ap-4][0x2p+0      |]\n[+5][ 5][-0005][5    |][005][][+07]\n"
+  },
+  {
+    "name": "count characters",
+    "code": "#include <stdio.h>\nint main(void){\n\tint a=-1;short b=-1;signed char c=-1;long d=-1;long long e=-1;\n\tsscanf(\"abcdefghij\",\"ab%ncd%hnef%hhngh%lnij%lln\",&a,&b,&c,&d,&e);\n\tprintf(\"%d %d %d %ld %lld\\n\",a,b,c,d,e);\n\tint x;short n[3]={9,9,9};\n\tint got=sscanf(\"12 abc 7\",\"%d abc%hn %d\",&x,&n[1],&a);\n\tprintf(\"%d %d %d %d %d %d\\n\",got,x,n[0],n[1],n[2],a);\n\treturn 0;}",
+    "input": "",
+    "output": "2 4 6 8 10\n2 12 9 6 9 7\n"
+  },
+  {
+    "name": "hexadecimal reals",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\nint main(void){\n\tconst char *t[]={\"0x1.8p3z\",\"0x.8\",\"0x1p-2\",\"-0X1.FP+4\",\"0x\",\"0xg\",\"0x1.8p\",\"1e\",\"1e+\",\"INF\",\"-infinity!\",\"infinite\",\"NaN\",\"nan(12)x\",\".5.5\",\"1.e2\",\"+.\",\"  7e-1x\"};\n\tfor(size_t i=0;i<sizeof t/sizeof*t;i++){char *e;double v=strtod(t[i],&e);if(isnan(v))printf(\"nan\");else printf(\"%g\",v);printf(\" <%s>\\n\",e);}\n\tdouble a=0,b=0,c=0;char r[9]=\"\";\n\tint n=sscanf(\"0x1.8p1 inf 2.5e1abc\",\"%lf %lf %lf%8s\",&a,&b,&c,r);\n\tprintf(\"%d %g %d %g %s\\n\",n,a,isinf(b)!=0,c,r);\n\tfloat f=0;n=sscanf(\"12.75\",\"%4f%s\",&f,r);printf(\"%d %g %s\\n\",n,f,r);\n\tn=sscanf(\"1ex\",\"%lf%s\",&a,r);printf(\"%d\\n\",n);\n\tn=sscanf(\"abc\",\"%lf\",&a);printf(\"%d\\n\",n);\n\treturn 0;}",
+    "input": "",
+    "output": "12 <z>\n0.5 <>\n0.25 <>\n-31 <>\n0 <x>\n0 <xg>\n1.5 <p>\n1 <e>\n1 <e+>\ninf <>\n-inf <!>\ninf <inite>\nnan <>\nnan <x>\n0.5 <.5>\n100 <>\n0 <+.>\n0.7 <x>\n4 3 1 25 abc\n2 12.7 5\n0\n0\n"
+  },
+  {
+    "name": "whole number edges",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <errno.h>\n#include <limits.h>\nint main(void){\n\tconst char *t[]={\"0x1g\",\"-0x10\",\"+7\",\"- 7\",\"0b101\",\"099\",\"zz\",\"9223372036854775808\",\"-9223372036854775809\",\"  12\",\"\\t\\n8\"};\n\tfor(size_t i=0;i<sizeof t/sizeof*t;i++){char *e;errno=0;long long v=strtoll(t[i],&e,0);printf(\"%lld <%s> %d\\n\",v,e,errno!=0);}\n\tprintf(\"%llu %llu %ld\\n\",strtoull(\"-1\",NULL,10),strtoull(\"99999999999999999999\",NULL,10),strtol(\"zz\",NULL,36));\n\tunsigned u;int h,o;printf(\"%d \",sscanf(\"0x1f 017 -1\",\"%x %i %u\",&h,&o,&u));printf(\"%d %d %u\\n\",h,o,u);\n\treturn 0;}",
+    "input": "",
+    "output": "1 <g> 0\n-16 <> 0\n7 <> 0\n0 <- 7> 0\n0 <b101> 0\n0 <99> 0\n0 <zz> 0\n9223372036854775807 <> 1\n-9223372036854775808 <> 1\n12 <> 0\n8 <> 0\n18446744073709551615 18446744073709551615 1295\n3 31 15 4294967295\n"
+  },
+  {
+    "name": "variable array types",
+    "code": "#include <stdio.h>\nstatic int count;\nstatic int next(void){count++;return 3;}\nstatic int sum(int n,int m,int a[n][m]){int s=0;for(int i=0;i<n;i++)for(int j=0;j<m;j++)s+=a[i][j];return s+(int)(sizeof a[0]);}\nstatic void fill(int n,int (*p)[n]){for(int i=0;i<n;i++)(*p)[i]=i*i;}\nint main(void){\n\tint n=4;\n\tprintf(\"%zu %zu\\n\",sizeof(int[n]),sizeof(char[n][n+1]));\n\tsize_t s=sizeof(int[next()]);printf(\"%zu %d\\n\",s,count);\n\tint a[2][n];for(int i=0;i<2;i++)for(int j=0;j<n;j++)a[i][j]=i*10+j;\n\tint (*p)[n]=a;p++;printf(\"%d %zu %td\\n\",(*p)[2],sizeof *p,p-a);\n\tint *flat=&a[0][0];int (*q)[n]=(int(*)[n])flat;printf(\"%d\\n\",q[1][3]);\n\tprintf(\"%d\\n\",sum(2,n,a));\n\tint v[n];fill(n,&v);printf(\"%d %d\\n\",v[3],*(&v)[0]);\n\tn=9;printf(\"%zu %zu\\n\",sizeof v,sizeof a);\n\ttypedef int row[n];row r;r[8]=1;n=2;printf(\"%zu %d\\n\",sizeof(row),r[8]);\n\tfor(int i=1;i<4;i++){int w[i];w[i-1]=i;printf(\"%zu:%d \",sizeof w,w[i-1]);}\n\tputs(\"\");\n\treturn 0;}",
+    "input": "",
+    "output": "16 20\n12 1\n12 16 1\n13\n68\n9 0\n16 32\n36 1\n4:1 8:2 12:3 \n"
+  },
+  {
+    "name": "sizeof forms",
+    "code": "#include <stdio.h>\nstruct X{char c[5];int n;};\nint main(void){\n\tint a[7];(void)a;struct X x={\"ab\",2},*p=&x;\n\tprintf(\"%zu %zu %zu %zu\\n\",sizeof(struct X){\"q\",1}.c,sizeof(int[]){1,2,3},sizeof(int[]){1,2,3}[0],sizeof (a)[0]);\n\tprintf(\"%zu %zu %zu %zu\\n\",sizeof p->c,sizeof(*p),sizeof(x).n,sizeof x.c[0]);\n\tprintf(\"%zu %zu %zu %zu\\n\",sizeof(char)+1,sizeof a/sizeof*a,sizeof(int)*2,sizeof 'a');\n\tint i=1;size_t k=sizeof(i++);printf(\"%d %zu %zu\\n\",i,k,sizeof(i,1.5));\n\tprintf(\"%zu %zu %zu\\n\",_Alignof(double),_Alignof(struct X),_Alignof(char[3]));\n\tprintf(\"%zu %zu\\n\",sizeof\"abc\",sizeof(\"abc\"+1));\n\treturn 0;}",
+    "input": "",
+    "output": "5 12 4 4\n5 12 4 1\n2 7 8 4\n1 4 8\n8 4 1\n4 8\n"
+  },
+  {
+    "name": "empty parentheses",
+    "code": "#include <stdio.h>\nint add();\nint apply(int (*f)(),int a,int b){return f(a,b);}\ndouble half();\nint zero(){return 0;}\nint main(){\n\tint (*p)()=add;int (*q)(int,int)=add;\n\tprintf(\"%d %d %d\\n\",add(1,2),p(3,4),q(5,6));\n\tprintf(\"%d %.2f %d\\n\",apply(add,7,8),half(3.0),zero());\n\tp=zero;printf(\"%d\\n\",p());\n\treturn 0;}\nint add(int a,int b){return a+b;}\ndouble half(double x){return x/2;}",
+    "input": "",
+    "output": "3 7 11\n15 1.50 0\n0\n"
+  },
+  {
+    "name": "tentative definitions",
+    "code": "#include <stdio.h>\nint a[];int b;int b;static int c;extern int d;\nint get(void){return a[0]+b+c+d;}\nint a[3]={1,2,3};int b=10;static int c=100;int d=1000;\nextern int a[3];\nint main(void){extern int b;printf(\"%d %zu %d\\n\",get(),sizeof a,b);{extern int d;d++;}printf(\"%d\\n\",d);return 0;}",
+    "input": "",
+    "output": "1111 12 10\n1001\n"
+  },
+  {
+    "name": "anonymous members 2",
+    "code": "#include <stdio.h>\nstruct S{int k;union{int i;float f;struct{char a,b;};};struct{int x;}in;};\nint main(void){\n\tstruct S s={1,{.f=1.0f},{4}},t={.k=2,.i=0,.in.x=3},u={.a='q',.b='w',.in={7}};\n\tprintf(\"%d %.1f %d %x\\n\",s.k,s.f,s.in.x,s.i);\n\tprintf(\"%d %d %d %c%c %d\\n\",t.k,t.i,t.in.x,u.a,u.b,u.in.x);\n\tstruct S *p=&u;p->b='z';printf(\"%c %zu\\n\",p->b,sizeof(struct S));\n\treturn 0;}",
+    "input": "",
+    "output": "1 1.0 4 3f800000\n2 0 3 qw 7\nz 12\n"
+  },
+  {
+    "name": "constant arithmetic",
+    "code": "#include <stdio.h>\n#include <limits.h>\nenum{A=-7/2,B=-7%2,C=7u/2,D=(1u<<31)>31,E=-1<1u,F=~0u>>1==INT_MAX,G=(unsigned char)300,H=(int)3.9,I=(1?2:1/0),J=0&&1/0,K=1||1/0,L='a'+1,M=sizeof(int)*3,N=!5,O=(char)200};\nstatic unsigned long long big=~0ULL/3;\nstatic double third=1/3.0;static float f=0.1f;static long mix=5+2.7;\nstatic int neg=-(5-8),sh=1<<10>>2;static unsigned wrap=0u-1;\nstatic int arr[M+(D?1:2)];\nstatic const int *mid=&arr[2]+1;static char *txt=\"abc\"+1;\nint main(void){\n\tprintf(\"%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\\n\",A,B,C,D,E,F,G,H,I,J,K,L,M,N,O);\n\tprintf(\"%llu %.6f %.3f %ld %d %d %u %zu %td %s\\n\",big,third,f,mix,neg,sh,wrap,sizeof arr/sizeof*arr,mid-arr,txt);\n\tswitch(3){case -7/2+6:puts(\"tri\");break;case 'a':puts(\"a\");}\n\treturn 0;}",
+    "input": "",
+    "output": "-3 -1 3 1 0 1 44 3 2 0 1 98 12 0 -56\n6148914691236517205 0.333333 0.100 7 3 256 4294967295 13 3 bc\ntri\n"
+  },
+  {
+    "name": "unsigned division",
+    "code": "#include <stdio.h>\nint main(void){\n\tunsigned long long a=~0ULL,b=1ULL<<63;long long m=-9223372036854775807LL-1;\n\tprintf(\"%llu %llu %llu %llu\\n\",a/b,a%b,a/3,b/(b-1));\n\tprintf(\"%lld %lld %lld %lld\\n\",m/2,m%2,m/3,m%7);\n\tunsigned u=4000000000u;printf(\"%u %u %d %d\\n\",u/7,u%7,-7/2,-7%2);\n\ta/=10;a%=1000;printf(\"%llu\\n\",a);\n\t#define BIG (18446744073709551615ULL/10)\n\tstatic unsigned long long s=BIG%97;printf(\"%llu\\n\",s);\n\treturn 0;}",
+    "input": "",
+    "output": "1 9223372036854775807 6148914691236517205 1\n-4611686018427387904 0 -3074457345618258602 -1\n571428571 3 -3 -1\n161\n54\n"
+  },
+  {
+    "name": "goto and labels",
+    "code": "#include <stdio.h>\nint main(void){\n\tint i=0,n=0;\nagain:\n\tif(i<3){i++;goto again;}\n\tgoto in;\n\twhile(n<3){n+=10;in:n++;}\n\tfor(int k=0;k<3;k++){if(k==1)goto next;printf(\"k%d \",k);next:;}\n\tswitch(i){case 1 ... 3:printf(\"rozsah \");if(n){default:printf(\"vnitrek \");}break;case 9:break;}\n\t{goto skip;int z=5;skip:z=6;printf(\"%d \",z);}\n\tprintf(\"%d %d\\n\",i,n);\n\treturn 0;}",
+    "input": "",
+    "output": "k0 k2 rozsah vnitrek 6 3 12\n"
+  },
+  {
+    "name": "library order and search",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstatic int by(const void *a,const void *b){return *(const int*)a-*(const int*)b;}\nstatic int words(const void *a,const void *b){return strcmp(*(char*const*)a,*(char*const*)b);}\nint main(void){\n\tint a[]={5,3,9,1,7};qsort(a,5,sizeof*a,by);for(int i=0;i<5;i++)printf(\"%d \",a[i]);\n\tint k=7;int *f=bsearch(&k,a,5,sizeof*a,by);printf(\"%td \",f-a);k=4;printf(\"%d\\n\",bsearch(&k,a,5,sizeof*a,by)==NULL);\n\tchar *w[]={\"pes\",\"kocka\",\"had\",\"had2\"};qsort(w,4,sizeof*w,words);for(int i=0;i<4;i++)printf(\"%s \",w[i]);puts(\"\");\n\tchar c[]=\"ahoj\";qsort(c,4,1,(int(*)(const void*,const void*))strcmp);printf(\"%zu\\n\",strlen(c));\n\tprintf(\"%zu %zu %s %s %d\\n\",strspn(\"aabbc\",\"ab\"),strcspn(\"hello\",\"xyzl\"),strpbrk(\"hello\",\"lo\"),strstr(\"aaab\",\"aab\"),strstr(\"abc\",\"abd\")==NULL);\n\tprintf(\"%d %d %d\\n\",memcmp(\"abc\",\"abd\",3)<0,strncmp(\"abcd\",\"abcx\",3),strcmp(\"a\",\"ab\")<0);\n\tchar t[]=\"a,b;;c\";for(char *p=strtok(t,\",;\");p;p=strtok(NULL,\",;\"))printf(\"<%s>\",p);puts(\"\");\n\treturn 0;}",
+    "input": "",
+    "output": "1 3 5 7 9 3 1\nhad had2 kocka pes \n4\n4 2 llo aab 1\n1 0 1\n<a><b><c>\n"
+  },
+  {
+    "name": "pointer to const members",
+    "code": "#include <stdio.h>\n#include <string.h>\nstruct S{const int id;char name[8];};\nstatic int len(const struct S *s){return (int)strlen(s->name);}\nint main(void){\n\tstruct S a={1,\"abc\"},b=a;struct S *p=&b;strcpy(p->name,\"hello\");\n\tconst struct S c={.name=\"xy\",.id=3};\n\tprintf(\"%d %d %d %s %d\\n\",len(&a),len(&b),len(&c),b.name,b.id+c.id);\n\treturn 0;}",
+    "input": "",
+    "output": "3 5 2 hello 4\n"
+  },
+  {
+    "name": "macro corner cases",
+    "code": "#include <stdio.h>\n#define EMPTY\n#define ID(x) x\n#define CAT(a,b) a##b\n#define XCAT(a,b) CAT(a,b)\n#define STR(x) #x\n#define XSTR(x) STR(x)\n#define PAIR(a,b) (a b)\n#define LOG(f,...) printf(f \"\\n\",##__VA_ARGS__)\n#define COUNT(...) COUNT_(__VA_ARGS__,3,2,1,0)\n#define COUNT_(a,b,c,n,...) n\n#define f(x) (x+f)\nint main(void){\n\tint f=1;int xy=5,x1=6;\n\tprintf(\"%d %d %d\\n\",f(2),CAT(x,y),XCAT(x,ID(1)));\n\tprintf(\"<%s><%s><%s><%s>\\n\",STR(),STR( a  +  b ),XSTR(ID(EMPTY)),STR(\"q\\n\"));\n\tprintf(\"%d %d\\n\",ID() 7,PAIR(,3));\n\tLOG(\"bez\");LOG(\"%d\",4);\n\tprintf(\"%d %d\\n\",COUNT(a,b),COUNT(a));\n\tprintf(\"%d\\n\",CAT(,7)+CAT(8,));\n\treturn 0;}",
+    "input": "",
+    "output": "3 5 6\n<><a + b><><\"q\\n\">\n7 3\nbez\n4\n2 1\n15\n"
+  },
+  {
+    "name": "offsets of members",
+    "code": "#include <stdio.h>\n#include <stddef.h>\nstruct In{char c;short s[3];};struct S{int n;struct In in[4];double d;};\nint main(void){\n\tprintf(\"%zu %zu %zu %zu\\n\",offsetof(struct S,d),offsetof(struct S,in[2]),offsetof(struct S,in[3].s[1]),offsetof(struct S,in));\n\treturn 0;}",
+    "input": "",
+    "output": "40 20 32 4\n"
+  },
+  {
+    "name": "scaled mathematics",
+    "code": "#include <stdio.h>\n#include <math.h>\nint main(void){\n\tint e;double m=frexp(1e-310,&e);\n\tprintf(\"%.6f %d %g %g\\n\",m,e,ldexp(m,e+1000),hypot(3e200,4e200));\n\tprintf(\"%g %g %g %d\\n\",hypot(3,-4),ldexp(1,-1074),fmod(-7.5,2),(int)lround(-2.5));\n\treturn 0;}",
+    "input": "",
+    "output": "0.575262 -1029 1.07151e-09 5e+200\n5 4.94066e-324 -1.5 -3\n"
+  },
+  {
+    "name": "mixed records and pointers",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node Node;\nstruct Node{int key;Node *kids[2];union{int weight;char tag[4];};unsigned red:1,depth:5;};\nstatic Node *make(int k,int d){Node *n=calloc(1,sizeof*n);n->key=k;n->depth=d;n->red=d&1;n->tag[0]='a'+k%26;return n;}\nstatic Node **find(Node **at,int k){while(*at&&(*at)->key!=k)at=&(*at)->kids[k>(*at)->key];return at;}\nstatic int height(const Node *n){if(!n)return 0;int a=height(n->kids[0]),b=height(n->kids[1]);return 1+(a>b?a:b);}\nstatic void walk(const Node *n,void (*f)(const Node*)){if(n){walk(n->kids[0],f);f(n);walk(n->kids[1],f);}}\nstatic void show(const Node *n){printf(\"%d%c%u%s \",n->key,n->tag[0],n->depth,n->red?\"r\":\"\");}\nstatic void drop(Node *n){if(n){drop(n->kids[0]);drop(n->kids[1]);free(n);}}\nint main(void){\n\tNode *root=NULL;int keys[]={50,20,70,10,30,60,80,25};\n\tfor(size_t i=0;i<sizeof keys/sizeof*keys;i++){Node **p=find(&root,keys[i]);if(!*p)*p=make(keys[i],(int)i);}\n\twalk(root,show);printf(\"| %d %d\\n\",height(root),*find(&root,33)==NULL);\n\tNode copy=*root;copy.key=1;printf(\"%d %d %u\\n\",root->key,copy.key,copy.kids[0]==root->kids[0]);\n\tdrop(root);return 0;}",
+    "input": "",
+    "output": "10k3r 20u1r 25z7r 30e4 50y0 60i5r 70s2 80c6 | 4 1\n50 1 1\n"
+  },
+  {
+    "name": "switch corners",
+    "code": "#include <stdio.h>\nenum Kind{A=-1,B,C=5};\nstatic const char *name(enum Kind k){switch(k){case A:return \"A\";case B:return \"B\";case C:return \"C\";}return \"?\";}\nint main(void){\n\tprintf(\"%s%s%s%s\\n\",name(A),name(B),name(C),name((enum Kind)3));\n\tunsigned char c=200;switch(c){case 200:puts(\"200\");break;default:puts(\"ne\");}\n\tlong long big=5000000000LL;switch(big){case 5000000000LL:puts(\"velke\");}\n\tint n=7;switch(n%4){case 0:do{n--;case 3:n--;case 2:n--;case 1:n--;}while(n>3);}printf(\"%d\\n\",n);\n\tfor(int i=0;i<5;i++){switch(i){case 1:continue;case 3:break;default:printf(\"%d \",i);}if(i==3)break;}\n\tputs(\"\");switch(1);switch(2)case 2:puts(\"sam\");\n\treturn 0;}",
+    "input": "",
+    "output": "ABC?\n200\nvelke\n0\n0 2 \nsam\n"
+  },
+  {
+    "name": "text conversions",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nint main(void){\n\tchar line[]=\"  jmeno = Karel ; vek=42;vyska= 1.83 \";char *save=line;\n\tfor(char *p=strtok(save,\";\");p;p=strtok(NULL,\";\")){\n\t\tchar key[16],value[16];if(sscanf(p,\" %15[^= ] = %15s\",key,value)==2)printf(\"[%s|%s]\",key,value);}\n\tputs(\"\");\n\tint d,m,y,n=0;char rest[8]=\"-\";printf(\"%d %d\",sscanf(\"24.12.2026x\",\"%2d.%2d.%4d%n%7s\",&d,&m,&y,&n,rest),n);printf(\" %d %d %d %s\\n\",d,m,y,rest);\n\tchar *e;double v=strtod(\"3.5kg\",&e);printf(\"%.1f %s\\n\",v,e);\n\tunsigned h;sscanf(\"ff\",\"%x\",&h);char c;int k=sscanf(\"a\",\"%c%d\",&c,&d);printf(\"%u %c %d\\n\",h,c,k);\n\tchar up[]=\"Kouzlo 1\";for(char *p=up;*p;p++)*p=(char)(islower((unsigned char)*p)?toupper((unsigned char)*p):tolower((unsigned char)*p));puts(up);\n\tchar b[8];int full=snprintf(b,sizeof b,\"%s-%03d\",\"abcdef\",7);printf(\"%s %d\\n\",b,full);\n\treturn 0;}",
+    "input": "",
+    "output": "[jmeno|Karel][vek|42][vyska|1.83]\n4 0 24 12 2026 x\n3.5 kg\n255 a 1\nkOUZLO 1\nabcdef- 10\n"
+  },
+  {
+    "name": "comma and side effects",
+    "code": "#include <stdio.h>\nstatic int log_[8],n;\nstatic int t(int x){log_[n++]=x;return x;}\nint main(void){\n\tint a=(t(1),t(2)),b=t(0)&&t(3),c=t(4)||t(5),d=t(0)?t(6):t(7);\n\tfor(int i=0;i<n;i++)printf(\"%d \",log_[i]);printf(\"| %d %d %d %d\\n\",a,b,c,d);\n\tint x=5,*p=&x;*p++;p--;(*p)++;++*p;x++;\n\tint i=0,arr[3]={0};arr[i++]=7;arr[i]+=i;printf(\"%d %d %d\\n\",arr[0],arr[1],i);\n\tint q=1;q<<=3;q|=1;q^=8;q%=5;q=-q;q>>=1;printf(\"%d %d\\n\",q,!!q);\n\treturn 0;}",
+    "input": "",
+    "output": "1 2 0 4 0 7 | 2 0 1 7\n7 1 1\n-1 1\n"
   }
 ]

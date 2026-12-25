@@ -1,0 +1,7 @@
+Ork -5
+au
+2
+au
+1 0
+Udalosti {}
+Ahoj Ema Ahoj undefined Ahoj Ema Ahoj Jan Ahoj Eva

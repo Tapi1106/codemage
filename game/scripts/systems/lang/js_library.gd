@@ -1,15 +1,22 @@
 extends RefCounted
-## Vestavěné funkce kromě polí, textů a Math. Jméno je předpona podle toho, komu funkce patří, a jméno z JavaScriptu;
-## do objektů je zařazuje js_builtins.gd. Volají se (běh, this, argumenty) a this už prošlo kontrolou druhu.
+## Vestavěné funkce, které nemají vlastní soubor: metody funkcí, čísla, chyby, Symbol, BigInt, Vec2 a volné funkce. Jméno je
+## předpona podle toho, komu funkce patří, a jméno z JavaScriptu; do objektů je zařazuje js_builtins.gd. Volají se (běh, this, argumenty) a this už prošlo kontrolou druhu.
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Num := preload("res://scripts/systems/lang/js_number.gd")
 const Texts := preload("res://scripts/systems/lang/js_text.gd")
 const Lists := preload("res://scripts/systems/lang/js_array.gd")
+const Locale := preload("res://scripts/systems/lang/js_locale.gd")
 const Json := preload("res://scripts/systems/lang/js_json.gd")
-const Runtime := preload("res://scripts/systems/lang/lang_runtime.gd")
+const Big := preload("res://scripts/systems/lang/js_bigint.gd")
+const Regex := preload("res://scripts/systems/lang/js_regex.gd")
+const Dates := preload("res://scripts/systems/lang/js_date.gd")
+const Intl := preload("res://scripts/systems/lang/js_intl.gd")
+const Collections := preload("res://scripts/systems/lang/js_collections.gd")
+const Async := preload("res://scripts/systems/lang/js_async.gd")
 
 static var _numeric_start := RegEx.create_from_string("^[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+static var _symbols := 0            ## kolik symbolů už vzniklo, každý má jiné číslo
 
 
 static func arg(args: Array, at: int) -> Variant:
@@ -41,8 +48,17 @@ static func build(rt, kind: String, args: Array, proto: V.JsObject) -> Variant:
 			var out: V.JsArray = rt.new_array(items)
 			out.proto = proto
 			return out
-		"Map", "Set":
-			return _build_collection(rt, kind, first, proto)
+		"Map", "Set", "WeakMap", "WeakSet":
+			return Collections.build(rt, kind, first, proto)
+		"Promise":
+			return Async.build(rt, args, proto)
+		"RegExp":
+			return Regex.build(rt, args, proto)
+		"Date":
+			var made := Dates.build(rt, args, proto)
+			return made
+		"NumberFormat", "DateTimeFormat", "Collator", "PluralRules":
+			return Intl.build(rt, kind, args, proto)
 		"Vec2":
 			var out: V.JsObject = rt.new_vector(rt.to_number(first) if first != null else 0.0, rt.to_number(args[1]) if arg(args, 1) != null else 0.0)
 			out.proto = proto
@@ -53,159 +69,16 @@ static func build(rt, kind: String, args: Array, proto: V.JsObject) -> Variant:
 	var error := V.JsObject.new(proto)
 	error.kind = "Error"
 	rt._heap.append(error)
-	if first != null:
-		error.hide("message", rt.to_text(first))
+	if kind == "AggregateError":
+		args = args.slice(1)
+	if arg(args, 0) != null:
+		error.hide("message", rt.to_text(args[0]))
 	var options: Variant = arg(args, 1)
 	if options is V.JsObject and rt.has_member(options, "cause"):
 		error.hide("cause", rt.get_member(options, "cause"))
+	if kind == "AggregateError":
+		error.hide("errors", rt.new_array(rt.iterate_all(first)))
 	return error
-
-
-static func _build_collection(rt, kind: String, source: Variant, proto: V.JsObject) -> V.JsMap:
-	var out := V.JsMap.new(proto)
-	out.kind = kind
-	rt._heap.append(out)
-	if source == null or source is Vector2i:
-		return out
-	var items: V.Cursor = rt.iterate(source)
-	while items != null and rt.tick() and items.next(rt):
-		if kind == "Set":
-			out.put(items.current, items.current)
-		elif items.current is V.JsObject:
-			out.put(rt.get_member(items.current, "0"), rt.get_member(items.current, "1"))
-		else:
-			_not_an_entry(rt, items.current)
-		if not rt.fits_items(out.entries.size()):
-			break
-	return out
-
-
-static func _not_an_entry(rt, item: Variant) -> void:
-	rt.throw_js("TypeError", "Iterator value %s is not an entry object" % rt.to_text(item), "Čekám dvojice [klíč, hodnota], přišlo %s." % rt.inspect(item),
-		"Pairs [key, value] are expected, got %s." % rt.inspect(item), "Napiš třeba [[\"a\", 1], [\"b\", 2]].", "Write for example [[\"a\", 1], [\"b\", 2]].")
-
-
-# ---------------------------------------------------------------- Object a metody všech objektů
-
-static func _need_object(rt, target: Variant) -> bool:
-	if target == null or target is Vector2i:
-		rt.throw_js("TypeError", "Cannot convert undefined or null to object", "Tady měl být objekt, přišlo %s." % rt.to_text(target), "An object was expected, got %s." % rt.to_text(target))
-		return false
-	return true
-
-
-static func object_keys(rt, _this: Variant, args: Array) -> Variant:
-	return rt.new_array(rt.own_keys(args[0])) if _need_object(rt, arg(args, 0)) else null
-
-
-static func object_values(rt, _this: Variant, args: Array) -> Variant:
-	if not _need_object(rt, arg(args, 0)):
-		return null
-	var found: Array = rt.own_keys(args[0])
-	rt.charge(found.size())
-	return rt.new_array(found.map(func(key): return rt.get_member(args[0], key)))
-
-
-static func object_entries(rt, _this: Variant, args: Array) -> Variant:
-	if not _need_object(rt, arg(args, 0)):
-		return null
-	var found: Array = rt.own_keys(args[0])
-	rt.charge(found.size() * 4)
-	return rt.new_array(found.map(func(key): return rt.new_array([key, rt.get_member(args[0], key)])))
-
-
-static func object_assign(rt, _this: Variant, args: Array) -> Variant:
-	if not _need_object(rt, arg(args, 0)):
-		return null
-	for source in args.slice(1):
-		for key in rt.own_keys(source):
-			rt.set_member(args[0], key, rt.get_member(source, key))
-			if rt._failed or not rt.tick():
-				return null
-	return args[0]
-
-
-static func object_freeze(_rt, _this: Variant, args: Array) -> Variant:
-	if arg(args, 0) is V.JsObject:
-		args[0].frozen = true
-	return arg(args, 0)
-
-
-static func object_isFrozen(_rt, _this: Variant, args: Array) -> Variant:
-	return args[0].frozen if arg(args, 0) is V.JsObject else true
-
-
-static func object_fromEntries(rt, _this: Variant, args: Array) -> Variant:
-	var out: V.JsObject = rt.new_object()
-	var items: V.Cursor = rt.iterate(arg(args, 0), rt.to_text(arg(args, 0)) if arg(args, 0) == null or arg(args, 0) is Vector2i else "")
-	while items != null and rt.tick() and items.next(rt):
-		if not items.current is V.JsObject:
-			_not_an_entry(rt, items.current)
-			break
-		out.props[rt.to_key(rt.get_member(items.current, "0"))] = rt.get_member(items.current, "1")
-	return out
-
-
-static func object_is(rt, _this: Variant, args: Array) -> Variant:
-	var a: Variant = arg(args, 0)
-	var b: Variant = arg(args, 1)
-	if a is float and b is float:
-		return (is_nan(a) and is_nan(b)) or (a == b and (a != 0.0 or 1.0 / a == 1.0 / b))
-	return rt.same(a, b)
-
-
-static func object_create(rt, _this: Variant, args: Array) -> Variant:
-	var proto: Variant = arg(args, 0)
-	if not (proto is V.JsObject or proto is Vector2i):
-		rt.throw_js("TypeError", "Object prototype may only be an Object or null: " + rt.to_text(proto), "Object.create čeká objekt nebo null.", "Object.create expects an object or null.")
-		return null
-	if arg(args, 1) != null:
-		rt.abort("Object.create s druhým argumentem neumím.", "Object.create with a second argument is not supported.")
-	var out: V.JsObject = rt.new_object()
-	out.proto = proto if proto is V.JsObject else null
-	return out
-
-
-static func object_getPrototypeOf(rt, _this: Variant, args: Array) -> Variant:
-	if not _need_object(rt, arg(args, 0)):
-		return null
-	var proto: V.JsObject = args[0].proto if args[0] is V.JsObject else rt.prototype_for(args[0])
-	return proto if proto != null else V.NULL
-
-
-static func object_hasOwn(rt, _this: Variant, args: Array) -> Variant:
-	return rt.has_own(args[0], rt.to_key(arg(args, 1))) if _need_object(rt, arg(args, 0)) else null
-
-
-static func object_hasOwnProperty(rt, this: Variant, args: Array) -> Variant:
-	return object_hasOwn(rt, null, [this, arg(args, 0)])
-
-
-static func object_propertyIsEnumerable(rt, this: Variant, args: Array) -> Variant:
-	return rt.to_key(arg(args, 0)) in rt.own_keys(this)
-
-
-static func object_isPrototypeOf(_rt, this: Variant, args: Array) -> Variant:
-	var at: V.JsObject = args[0].proto if arg(args, 0) is V.JsObject else null
-	while at != null and not is_same(at, this):
-		at = at.proto
-	return at != null
-
-
-static func object_toString(_rt, this: Variant, _args: Array) -> Variant:
-	var name := "Object"
-	if this is V.JsArray or this is V.JsMap or this is V.JsFunction or this is V.JsIterator or this is Runtime.Handle:
-		name = this.kind
-	elif this is V.JsObject:
-		if this.kind in ["Error", "Math", "JSON", "console"]:
-			name = this.kind
-	else:
-		name = {TYPE_NIL: "Undefined", TYPE_VECTOR2I: "Null", TYPE_STRING: "String", TYPE_FLOAT: "Number", TYPE_BOOL: "Boolean"}[typeof(this)]
-	return "[object %s]" % name
-
-
-static func object_valueOf(_rt, this: Variant, _args: Array) -> Variant:
-	return this
 
 
 # ---------------------------------------------------------------- funkce
@@ -242,41 +115,50 @@ static func function_toString(rt, this: V.JsFunction, _args: Array) -> Variant:
 # ---------------------------------------------------------------- pole, texty, čísla, pravdivost a chyby
 
 static func array_isArray(_rt, _this: Variant, args: Array) -> Variant:
-	return arg(args, 0) is V.JsArray
+	return arg(args, 0) is V.JsArray and args[0].kind == "Array"
 
 
-static func array_of(rt, _this: Variant, args: Array) -> Variant:
-	return rt.new_array(args)
+static func array_of(rt, this: Variant, args: Array) -> Variant:
+	return Lists.fill_new(rt, this, args, [float(args.size())]) if this is V.JsFunction and this.class_node != null else rt.new_array(args)
 
 
-static func array_from(rt, _this: Variant, args: Array) -> Variant:
+## Array.from a Array.of zavolané na potomkovi vytvoří potomka.
+static func _new_list(rt, cls: Variant, items: Array) -> Variant:
+	return Lists.fill_new(rt, cls, items, []) if cls is V.JsFunction and cls.class_node != null and not rt._failed else rt.new_array(items)
+
+
+static func array_from(rt, this: Variant, args: Array) -> Variant:
 	var source: Variant = arg(args, 0)
 	var change: Variant = arg(args, 1)
 	if change != null and not rt.need_function(change):
 		return null
-	var items := []
-	if source is V.JsObject and not (source is V.JsArray or source is V.JsMap or source is V.JsIterator):
+	var out := []
+	var cursor: V.Cursor = null
+	var size := -1
+	if source is V.JsObject and not rt.is_iterable(source):
 		# Objekt s délkou: Array.from({ length: 5 }, (_, i) => i)
-		var size: int = maxi(rt.to_whole(rt.get_member(source, "length")), 0)
+		size = maxi(rt.to_whole(rt.get_member(source, "length")), 0)
 		if rt._failed or not rt.fits_items(size):
 			return null
 		rt.charge(size * 4)
-		for i in size:
-			items.append(rt.get_member(source, str(i)))
-	elif not (source is float or source is bool):
-		items = rt.iterate_all(source)
-	if change == null or rt._failed:
-		return rt.new_array(items)
-	var out := []
+	elif not (source is float or source is bool or source is PackedInt32Array or source is StringName):
+		cursor = rt.iterate(source)
 	rt.enter_loop()
-	for i in items.size():
+	while not rt._failed and (out.size() < size or cursor != null):
+		if cursor != null and (not cursor.next(rt) or rt._failed):
+			break
+		var item: Variant = cursor.current if cursor != null else rt.get_member(source, str(out.size()))
 		var before: int = rt._stats.actions
-		out.append(rt.call_function(change, arg(args, 2), [items[i], float(i)]))
+		if change != null:
+			item = rt.call_function(change, arg(args, 2), [item, float(out.size())])
+			if rt._failed and cursor != null:
+				rt.close_quietly(cursor)
+		out.append(item)
 		rt.loop_pass(before)
-		if not rt.tick():
+		if not rt.tick() or not rt.fits_items(out.size()):
 			break
 	rt.leave_loop()
-	return rt.new_array(out)
+	return _new_list(rt, this, out)
 
 
 static func text_fromCharCode(rt, _this: Variant, args: Array) -> Variant:
@@ -292,6 +174,18 @@ static func text_fromCodePoint(rt, _this: Variant, args: Array) -> Variant:
 			return null
 		codes.append(int(code))
 	return Texts.from_codes(codes)
+
+
+## String.raw`…`
+static func text_raw(rt, _this: Variant, args: Array) -> Variant:
+	var parts: Variant = rt.get_member(arg(args, 0), "raw")
+	var out := ""
+	var size: int = rt.to_whole(rt.get_member(parts, "length")) if not rt._failed else 0
+	for i in size:
+		out += rt.to_text(rt.get_member(parts, str(i))) + (rt.to_text(args[i + 1]) if i + 1 < size and i + 1 < args.size() else "")
+		if rt._failed or not rt.tick() or not rt.fits_text(out):
+			return null
+	return out
 
 
 static func number_isFinite(_rt, _this: Variant, args: Array) -> Variant:
@@ -339,11 +233,19 @@ static func number_toString(rt, this: float, args: Array) -> Variant:
 		return null
 	if base == 10 or not is_finite(this):
 		return Num.to_text(this)
-	if this != floorf(this) or absf(this) > V.MAX_SAFE:
-		rt.abort("Desetinné nebo obrovské číslo v jiné než desítkové soustavě neumím.", "Fractions and huge numbers in a base other than ten are not supported.",
-			"Nejdřív ho zaokrouhli přes Math.trunc.", "Round it first with Math.trunc.")
-		return null
 	return Num.in_base(this, base)
+
+
+static func number_toExponential(rt, this: float, args: Array) -> Variant:
+	if not is_finite(this):
+		return Num.to_text(this)
+	var places := _places(rt, "toExponential() argument", args[0], 0, 100) if arg(args, 0) != null else -1
+	return Num.exponential(this, places) if not rt._failed else null
+
+
+static func number_toLocaleString(rt, this: Variant, args: Array) -> Variant:
+	var language := Locale.choose(rt, arg(args, 0))
+	return Locale.number(rt, this, language, arg(args, 1)) if not rt._failed else null
 
 
 static func number_valueOf(_rt, this: float, _args: Array) -> Variant:
@@ -364,98 +266,94 @@ static func error_toString(rt, this: Variant, _args: Array) -> Variant:
 	return name + ": " + message if not (name.is_empty() or message.is_empty()) else name + message
 
 
-## Mění jen vlastnost stack, kterou tu nejde přečíst.
+## Místo v programu tu Node popisuje soubory, které hráč nemá; stačí první řádek.
+static func error_stack(rt, this: Variant, args: Array) -> Variant:
+	return error_toString(rt, this, args) + "\n    at <anonymous>"
+
+
 static func error_captureStackTrace(_rt, _this: Variant, _args: Array) -> Variant:
 	return null
 
 
-# ---------------------------------------------------------------- Map, Set a průchody
+# ---------------------------------------------------------------- Symbol a BigInt
 
-static func map_get(_rt, this: V.JsMap, args: Array) -> Variant:
-	return this.entries.get(arg(args, 0))
-
-
-static func map_set(rt, this: V.JsMap, args: Array) -> Variant:
-	this.put(arg(args, 0), arg(args, 1))
-	return this if rt.fits_items(this.entries.size()) else null
+static func symbol_new(rt, _this: Variant, args: Array) -> Variant:
+	_symbols += 1
+	return StringName("%s%d%s" % [V.SYMBOL, _symbols, "\uE0F1" + rt.to_text(args[0]) if arg(args, 0) != null else ""])
 
 
-static func map_has(_rt, this: V.JsMap, args: Array) -> Variant:
-	return this.entries.has(arg(args, 0))
+static func symbol_for(rt, _this: Variant, args: Array) -> Variant:
+	return StringName("%sfor\uE0F1%s" % [V.SYMBOL, rt.to_text(arg(args, 0))])
 
 
-static func map_delete(_rt, this: V.JsMap, args: Array) -> Variant:
-	return this.remove(arg(args, 0))
+static func symbol_keyFor(_rt, _this: Variant, args: Array) -> Variant:
+	var text := str(arg(args, 0))
+	return text.get_slice("\uE0F1", 1) if text.begins_with(V.SYMBOL + "for\uE0F1") else null
 
 
-static func map_clear(_rt, this: V.JsMap, _args: Array) -> Variant:
-	this.entries = {}
-	this.stamps = {}
-	return null
+static func symbol_toString(rt, this: Variant, _args: Array) -> Variant:
+	return rt.symbol_text(this)
 
 
-static func map_forEach(rt, this: V.JsMap, args: Array) -> Variant:
-	if not rt.need_function(arg(args, 0)):
+static func symbol_valueOf(_rt, this: Variant, _args: Array) -> Variant:
+	return this
+
+
+static func symbol_description(_rt, this: Variant, _args: Array) -> Variant:
+	return str(this).get_slice("\uE0F1", 1) if str(this).contains("\uE0F1") else null
+
+
+static func bigint_new(rt, _this: Variant, args: Array) -> Variant:
+	var value: Variant = rt.to_primitive(arg(args, 0))
+	if rt._failed or value is PackedInt32Array:
+		return value
+	if value is bool:
+		return Big.from_int(int(value))
+	if value is float:
+		if is_finite(value) and value == floorf(value):
+			return Big.from_float(value)
+		rt.throw_js("RangeError", "The number %s cannot be converted to a BigInt because it is not an integer" % rt.to_text(value), "BigInt je celé číslo, %s jím není." % rt.to_text(value),
+			"A BigInt is a whole number, %s is not." % rt.to_text(value), "Nejdřív zaokrouhli: BigInt(Math.trunc(x)).", "Round first: BigInt(Math.trunc(x)).")
 		return null
-	var cursor := V.Cursor.new(this, "keys")
-	rt.enter_loop()
-	while rt.tick() and cursor.next(rt):
-		var before: int = rt._stats.actions
-		rt.call_function(args[0], arg(args, 1), [this.entries[cursor.current], cursor.current, this])
-		rt.loop_pass(before)
-	rt.leave_loop()
-	return null
-
-
-static func map_keys(rt, this: V.JsMap, _args: Array) -> Variant:
-	return rt.Builtins.new_iterator(rt, "Map Iterator", this, "keys")
-
-
-static func map_values(rt, this: V.JsMap, _args: Array) -> Variant:
-	return rt.Builtins.new_iterator(rt, "Map Iterator", this, "values")
-
-
-static func map_entries(rt, this: V.JsMap, _args: Array) -> Variant:
-	return rt.Builtins.new_iterator(rt, "Map Iterator", this, "entries")
-
-
-static func set_add(rt, this: V.JsMap, args: Array) -> Variant:
-	return map_set(rt, this, [arg(args, 0), arg(args, 0)])
-
-
-static func set_has(rt, this: V.JsMap, args: Array) -> Variant:
-	return map_has(rt, this, args)
-
-
-static func set_delete(rt, this: V.JsMap, args: Array) -> Variant:
-	return map_delete(rt, this, args)
-
-
-static func set_clear(rt, this: V.JsMap, args: Array) -> Variant:
-	return map_clear(rt, this, args)
-
-
-static func set_forEach(rt, this: V.JsMap, args: Array) -> Variant:
-	return map_forEach(rt, this, args)
-
-
-static func set_keys(rt, this: V.JsMap, _args: Array) -> Variant:
-	return rt.Builtins.new_iterator(rt, "Set Iterator", this, "keys")
-
-
-static func set_values(rt, this: V.JsMap, _args: Array) -> Variant:
-	return set_keys(rt, this, [])
-
-
-static func set_entries(rt, this: V.JsMap, _args: Array) -> Variant:
-	return rt.Builtins.new_iterator(rt, "Set Iterator", this, "entries")
-
-
-static func iterator_next(rt, this: V.JsIterator, _args: Array) -> Variant:
-	var out: V.JsObject = rt.new_object()
-	var more := this.cursor.next(rt)
-	out.props = {"value": this.cursor.current if more else null, "done": not more}
+	var out: Variant = null
+	if value is String:
+		rt.charge(value.length() * value.length() / 50)
+		out = Big.from_text(value) if value.length() <= 20000 else null
+	if out == null:
+		var shown: String = rt.to_text(value) if not value is StringName else rt.symbol_text(value)
+		rt.throw_js("SyntaxError" if value is String else "TypeError", "Cannot convert %s to a BigInt" % shown, "%s nejde převést na BigInt." % shown, "%s cannot be converted to a BigInt." % shown)
 	return out
+
+
+static func bigint_toString(rt, this: PackedInt32Array, args: Array) -> Variant:
+	var base := _places(rt, "toString() radix", args[0], 2, 36) if arg(args, 0) != null else 10
+	rt.charge(this.size() * this.size())
+	return Big.to_base(this, base) if base > 0 else null
+
+
+static func bigint_valueOf(_rt, this: PackedInt32Array, _args: Array) -> Variant:
+	return this
+
+
+static func bigint_toLocaleString(rt, this: PackedInt32Array, args: Array) -> Variant:
+	return number_toLocaleString(rt, this, args)
+
+
+static func bigint_asUintN(rt, _this: Variant, args: Array) -> Variant:
+	var bits: int = rt.to_whole(arg(args, 0))
+	if not arg(args, 1) is PackedInt32Array or bits < 0 or bits > 4096:
+		rt.throw_js("TypeError", "Cannot convert %s to a BigInt" % rt.to_text(arg(args, 1)), "Tady měl být počet bitů a BigInt.", "A number of bits and a BigInt were expected here.")
+		return null
+	var size := Big.power(Big.from_int(2), bits)
+	return Big.sub(args[1], Big.mul(Big.floor_divide(args[1], size), size))
+
+
+static func bigint_asIntN(rt, _this: Variant, args: Array) -> Variant:
+	var out: Variant = bigint_asUintN(rt, null, args)
+	var bits: int = rt.to_whole(arg(args, 0))
+	if out == null or bits == 0:
+		return out
+	return Big.sub(out, Big.power(Big.from_int(2), bits)) if Big.compare(out, Big.power(Big.from_int(2), bits - 1)) >= 0 else out
 
 
 # ---------------------------------------------------------------- Vec2
@@ -570,99 +468,67 @@ static func global_readline(rt, _this: Variant, _args: Array) -> Variant:
 	return line if line != null else V.NULL
 
 
-static func _need_callback(rt, function: Variant) -> bool:
-	if function is V.JsFunction:
-		return true
-	var shown := "undefined"
-	if function is Vector2i:
-		shown = "null"
-	elif function is Object:
-		shown = "an instance of " + rt.Inspect.class_name_of(rt, function) if function is V.JsObject else "an instance of Object"
-	elif function != null:
-		shown = "type %s (%s)" % [rt.type_name(function), rt.inspect(function)]
-	rt.throw_js("TypeError", "The \"callback\" argument must be of type function. Received " + shown, "Tady měla být funkce, která se má zavolat později.", "A function to call later was expected here.",
-		"Předej jméno funkce bez závorek, nebo napiš () => ….", "Pass the function name without brackets, or write () => ….")
-	return false
+static func global_performance_now(rt, _this: Variant, _args: Array) -> Variant:
+	return rt._now + rt._steps / 200.0
 
 
-static func global_setTimeout(rt, _this: Variant, args: Array) -> Variant:
-	if not _need_callback(rt, arg(args, 0)):
-		return null
-	var delay: float = rt.to_number(arg(args, 1))
-	return rt.add_timer(args[0], int(delay) if delay >= 1.0 and delay <= 2147483647.0 else 1, args.slice(2))
+const KEPT_IN_URI := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()"
+const URI_MARKS := ";/?:@&=+$,#"
 
 
-static func global_clearTimeout(rt, _this: Variant, args: Array) -> Variant:
-	rt.drop_timer(arg(args, 0))
-	return null
+static func _encode(rt, args: Array, kept: String) -> Variant:
+	var out := PackedStringArray()
+	var text: String = rt.to_text(arg(args, 0))
+	rt.charge(text.length() * 2)
+	for c in text:
+		if kept.contains(c):
+			out.append(c)
+		else:
+			for byte in c.to_utf8_buffer():
+				out.append("%%%02X" % byte)
+	return "".join(out) if rt.fits_text("".join(out)) else null
 
 
-static func global_queueMicrotask(rt, _this: Variant, args: Array) -> Variant:
-	if _need_callback(rt, arg(args, 0)):
-		rt.add_microtask(args[0])
-	return null
-
-
-# ---------------------------------------------------------------- výpis
-
-static func global_print(rt, _this: Variant, args: Array) -> Variant:
-	var parts := PackedStringArray()
-	var at := 0
-	if args.size() > 1 and args[0] is String and args[0].contains("%"):
-		var used := [1]
-		parts.append(_format(rt, args, used))
-		at = used[0]
-	for value in args.slice(at):
-		parts.append(value if value is String else rt.inspect(value))
-		if rt._failed:
-			return null
-	rt.write(" ".join(parts) + "\n")
-	return null
-
-
-## Zástupné znaky v prvním textu console.log: %s, %d, %i, %f, %j, %O, %c a %%. used[0] je počet použitých argumentů.
-static func _format(rt, args: Array, used: Array) -> String:
-	var text: String = args[0]
+static func _decode(rt, args: Array, kept: String) -> Variant:
+	var text: String = rt.to_text(arg(args, 0))
+	rt.charge(text.length() * 2)
 	var out := ""
 	var i := 0
 	while i < text.length():
-		var mark := text.substr(i + 1, 1)
-		if text[i] != "%" or not mark in ["s", "d", "i", "f", "j", "o", "O", "c", "%"] or (mark != "%" and used[0] >= args.size()):
+		if text[i] != "%":
 			out += text[i]
 			i += 1
 			continue
-		i += 2
-		if mark == "%":
-			out += "%"
-		else:
-			out += _format_value(rt, mark, args[used[0]])
-			used[0] += 1
+		var from := i
+		var bytes := PackedByteArray()
+		var size := 1
+		while bytes.size() < size and text.substr(i, 1) == "%" and text.substr(i + 1, 2).length() == 2 and text.substr(i + 1, 2).is_valid_hex_number():
+			bytes.append(text.substr(i + 1, 2).hex_to_int())
+			if bytes.size() == 1:
+				size = 1 if bytes[0] < 0x80 else (2 if bytes[0] >= 0xC2 and bytes[0] < 0xE0 else (3 if bytes[0] >= 0xE0 and bytes[0] < 0xF0 else (4 if bytes[0] >= 0xF0 and bytes[0] < 0xF5 else 9)))
+			elif bytes[-1] & 0xC0 != 0x80:
+				size = 9
+				break
+			i += 3
+		if bytes.size() != size:
+			rt.throw_js("URIError", "URI malformed", "Text obsahuje neúplný zápis znaku přes %.", "The text contains a broken % sequence.")
+			return null
+		var c := bytes.get_string_from_utf8()
+		out += c if not kept.contains(c) else text.substr(from, i - from)
 	return out
 
 
-static func _format_value(rt, mark: String, value: Variant) -> String:
-	match mark:
-		"c":
-			return ""
-		"j":
-			var text: Variant = Json.stringify(rt, [value])
-			return text if text != null else "undefined"
-		"O":
-			return rt.inspect(value)
-		"o":
-			rt.abort("%o v console.log neumím.", "%o in console.log is not supported.", "Napiš %O.", "Write %O.")
-			return ""
-		"d":
-			return rt.inspect(NAN if value is Object else rt.to_number(value))
-		"i":
-			return rt.inspect(NAN if value is Object else global_parseInt(rt, null, [value]))
-		"f":
-			return rt.inspect(global_parseFloat(rt, null, [value]))
-	if value is float:
-		return rt.inspect(value)
-	if value is V.JsObject and not value is V.JsFunction and not rt.is_error(value):
-		# Objekt bez vlastní metody toString se vypíše jako jindy, jen mělčeji.
-		var own: Variant = rt.get_member(value, "toString")
-		if not own is V.JsFunction or own.node == null:
-			return rt.inspect(value, 0)
-	return rt.to_text(value)
+static func global_encodeURIComponent(rt, _this: Variant, args: Array) -> Variant:
+	return _encode(rt, args, KEPT_IN_URI)
+
+
+static func global_encodeURI(rt, _this: Variant, args: Array) -> Variant:
+	return _encode(rt, args, KEPT_IN_URI + URI_MARKS)
+
+
+static func global_decodeURIComponent(rt, _this: Variant, args: Array) -> Variant:
+	return _decode(rt, args, "")
+
+
+static func global_decodeURI(rt, _this: Variant, args: Array) -> Variant:
+	return _decode(rt, args, URI_MARKS)

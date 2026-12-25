@@ -31,6 +31,8 @@ Všechny interprety mají stejné metody jako `python_runtime.gd` a dědí je z 
 - Argumenty úkolů přijdou jako hodnoty hry (celá a desetinná čísla, text, `bool`, pole, slovníky, `null`) a převedou se podle parametrů funkce. Návratová hodnota jde stejnou cestou zpět: celé číslo zůstane celé i v JavaScriptu, seznam, pole a množina je `Array`, mapa, objekt a struktura `Dictionary`, znak text. `ref_args` jsou argumenty po doběhnutí, takže úkol může zkontrolovat pole změněné na místě.
 - Vrácené struktury (Damage, Spell, Stats) jsou `Dictionary` s klíči `amount, element, critical, pierce`, `hit, damage, element, target, speed, count` a `hp, speed, magic, mana, regen`, ať se v jazyce jmenují jakkoli. `element` je celé číslo 0 až 8, `target` číslo cíle.
 
+**Limit kroků musí platit všude.** Hráč smí napsat cokoli a hra nesmí zamrznout. Každá knihovní operace proto odečte kroky podle skutečné práce (délka textu, počet prvků, porovnávání při řazení, růst výsledku), stejně tak příprava statických hodnot a rozbalování maker, pohledů nebo aliasů při překladu. Hloubka vnoření má mez a končí hláškou. Žádný běh s výchozím limitem nemá trvat déle než půl sekundy. Dělení nejmenšího 64bitového čísla −1 shodí i samotný Godot, vždy ho ošetři předem.
+
 ## JavaScript, C#, Java a C
 
 Podmnožina musí být platný kód skutečného jazyka (ES2023, C# 13, Java 25 s funkcemi mimo třídu, C17) a dávat stejný výsledek.
@@ -49,7 +51,9 @@ Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `brea
 | Vstup a výstup | `readline()`, `console.log`, `print` | `Console.ReadLine()`, `Console.WriteLine`, `int.Parse` | `IO.readln()`, `IO.println`, `System.out.println`, `Integer.parseInt` | `scanf` (`%d`, `%lf`, `%s`), `printf`, `puts` |
 | Chyby běhu | `TypeError`, `ReferenceError`, `RangeError` | `IndexOutOfRangeException`, `NullReferenceException`, `DivideByZeroException` | `ArrayIndexOutOfBoundsException`, `NullPointerException`, `ArithmeticException` | čtení mimo pole, `NULL`, použití po `free`, dvojí `free`, neuvolněná paměť |
 
-`#include` v C, `using` v C# a `import` v Javě se přijmou a nic nenačítají. Neznámá hlavička je chyba.
+`using` v C# a `import` v Javě se přijmou a nic nenačítají.
+
+C jde dál než tabulka: téměř celá C17 včetně preprocesoru (makra s parametry, `#if`, hlavičky), bitových polí, `union`, `goto`, `_Generic`, proměnného počtu parametrů, polí proměnné délky, ukazatelů na ukazatele a na funkce. Co je ve které hlavičce, je v `c_headers.gd`; funkce bez své hlavičky je chyba. Schválně chybí soubory a systémové funkce a skutečný `long double`. Přísnější než gcc: chybějící `return`, `scanf` bez `&`, `%d` s `double`, `sqrt(-1)`, neuvolněná paměť. `long` má 8 bajtů a argumenty se vyhodnocují zprava doleva jako v gcc. Program se před během převede na uzly (`c_lower.gd`, `c_nodes.gd`), díky tomu je rychlý.
 
 Program (`main`) je v JavaScriptu a C# řada příkazů mimo funkce (v C# i `static void Main()`), v Javě `void main()`, v C `int main(void)`. Příkazy mimo funkce se provedou na začátku každého běhu.
 
@@ -120,7 +124,11 @@ py -3.12 tools/data/languages/build.py javascript    # sestaví JSON a vypíše,
 py -3.12 tools/data/languages/verify.py javascript   # řešení a výpisy spustí ve skutečném překladači
 ```
 
-Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`. Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`, pro SQL `tools/data/languages/sql/r01_vesnice.py`.
+Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`.
+
+Hráč nenapíše totéž co autor, proto `game/tests/lang/alternatives/<id>.txt` drží i jiná správná řešení (řádek `### id úkolu`, pod ním kód). Ve hře je zkouší `check_content.gd -- c alternatives` a `test_languages.gd`, skutečným překladačem `verify.py c --alternatives`. Když řešení projde překladačem a hrou ne, oprav úkol nebo interpret, ne seznam.
+
+Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`, pro SQL `tools/data/languages/sql/r01_vesnice.py`.
 
 Jazyk má:
 
@@ -172,7 +180,7 @@ Jazyk má:
 | 13 Kovárna | neměnnost, mělká a hluboká kopie, uzávěr jako paměť | `struct` proti `class`, `record` s `with`, kopie seznamu | obranné kopie, `List.of`, `record`, sdílený stav | `malloc`, `calloc`, `free`, kdo paměť vlastní | `BEGIN`, `COMMIT`, `ROLLBACK`, převod mezi účty |
 | 14 Soud | kontrola vstupu, vlastní druh chyby, úklid ve `finally` | `using` a `IDisposable`, `Try…` vzor, `catch … when` | `try` se zdrojem, `Optional`, vlastní výjimka s údaji | úklid při chybě, chybové kódy, žádný únik | `CREATE TRIGGER`, `REFERENCES`, záznam o změnách |
 | 15 Dílna | hledání chyby, testy s `throw new Error` | hledání chyby, testy s `Debug.Assert` | hledání chyby, testy s `assert` | hledání chyby, testy s `assert`, meze polí | kontrolní dotazy, které najdou špatná data |
-| 16 Akademie | skládání funkcí, `flatMap`, `Object.fromEntries`, generické pomocníky | vzory v `switch`, `GroupBy`, `Zip`, výčty | `switch` se vzory a `record`, `Collectors.groupingBy`, `sealed` | bity: masky, posuny, příznaky, obecné funkce | `WITH`, `WITH RECURSIVE`, okna nad skupinami |
+| 16 Akademie | skládání funkcí, `flatMap`, `Object.fromEntries`, generické pomocníky, `async`, `await`, `Promise` | vzory v `switch`, `GroupBy`, `Zip`, výčty | `switch` se vzory a `record`, `Collectors.groupingBy`, `sealed` | bity: masky, posuny, příznaky, obecné funkce | `WITH`, `WITH RECURSIVE`, okna nad skupinami |
 | 17 Dílo | evidence Rady: objekty, `Map`, kontrola, přehled | evidence Rady: záznamy, rozhraní, LINQ, výjimky | evidence Rady: `record`, rozhraní, proudy, výjimky | evidence Rady: struktury, paměť, chybové kódy | evidence Rady: návrh tabulek, triggery, přehledy |
 
 Témata mají v první polovině stejná jména klíčů jako Python (`variables`, `integer_division`, `modulo`, `conditions`, `short_circuit`, `loops`, `functions`, `recursion`, `arrays`, `string`), protože na ně odkazují původní úkoly, a téma `familiar` (pomocník). Ostatní klíče začínají zkratkou jazyka: `js_`, `cs_`, `java_`, `c_`, `sql_`.
@@ -195,4 +203,4 @@ Polní úkoly má každý jazyk vlastní, C++ a Python společné (D-269). Pří
 | `defend` | spustí obranu místa a odrazí 2 až 4 vlny |
 | `trial` | zkušební runa, jen oblasti 2 a 3 |
 
-Kroky jednoho zadavatele jdou za sebou. Kapitoly cechu na sobě nezávisí, jen závěrečná v oblasti 17 chce všechny předchozí. V oblasti 1 začíná cech po úkolu `r1_q02`, ostatní zadavatelé po Strážci Typů.
+Kroky jednoho zadavatele jdou za sebou. Kapitoly cechu jdou po sobě: další se otevře, až hráč dokončí předchozí. Kdo ji přeskočil, tomu člen cechu řekne, jak se zmeškaný krok jmenuje a ve které oblasti čeká. V oblasti 1 začíná cech po úkolu `r1_q02`, ostatní zadavatelé po Strážci Typů.

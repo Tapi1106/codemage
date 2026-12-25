@@ -14,15 +14,19 @@ def zkouska(c, id, giver, title, story, parametry, verze, podminky, hint):
     tests = pripady(([0], 1, "správná součástka"), *[
         ([i], 0, f"vadná součástka {i}") for i in range(1, len(verze))
     ])
-    c.write(id, giver, title, story, "testy",
+    zadani = (
+        story[0] + " Testy piš pouze do těla funkce over. Funkce soucastka_0 a další verze součástky i funkci testy nech beze změny.",
+        story[1] + " Write your tests only in the body of over. Leave soucastka_0, the other component versions and the testy function unchanged.",
+    )
+    c.write(id, giver, title, zadani, "testy",
         funkce(podpis, "(void)zmer;\nreturn 1;", uvod) + testy,
         funkce(podpis, solution, uvod) + testy, tests, hints=[hint])
 
 
 def fill(c):
     c.predict("r15_q01", "tester", ("Stopy po leštidle", "Traces of polish"),
-        ("Zkušebnice přidala do programu kontrolní výpisy. Na kolika řádcích se objeví číslo a v jakém pořadí?",
-         "The tester added diagnostic prints. How many lines contain a number, and in which order?"),
+        ("Zkoušečka strojů přidala do programu kontrolní výpisy. Co program vypíše?",
+         "The machine tester added diagnostic prints. What does the program print?"),
         code(r"""
             #include <stdio.h>
             int main(void) {
@@ -42,7 +46,7 @@ def fill(c):
         return zarezy[pozice];
     """
     c.fix("r15_q02", "inspector", ("Vedle posledního zářezu", "Beyond the last notch"),
-        ("Inspektor čte hodnoty zářezů podle pozice od 0. Pro pozici před prvním nebo za posledním vrať −1. Při zkoušce s jedním zářezem a pozicí 1 program čte mimo pole.",
+        ("Kontrolor čte hodnoty zářezů podle pozice od 0. Pro pozici před prvním nebo za posledním vrať −1. Při zkoušce s jedním zářezem a pozicí 1 program čte mimo pole.",
          "The inspector reads notches by position starting at 0. Return −1 before the first or after the last notch. With one notch and position 1 the program reads out of bounds."),
         "zarez", funkce(podpis, oprava.replace(">= n", "> n")), funkce(podpis, oprava),
         pripady(([[8], 1, 1], -1), ([[4, 6], 2, 1], 6), ([[], 0, 0], -1), ([[3], 1, -1], -1)),

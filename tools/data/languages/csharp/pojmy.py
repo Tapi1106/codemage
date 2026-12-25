@@ -190,9 +190,9 @@ def fill(lang):
         "r15_q06": ["cs_tests", "functions"],
         "r15_q07": ["cs_tests", "arrays"],
         # oblast 16
-        "r16_boss": ["cs_dictionary", "cs_linq", "arrays"],
+        "r16_boss": ["cs_linq", "arrays"],
         "r16_q01": ["cs_enums", "cs_switch"],
-        "r16_q02": ["arrays", "loops"],
+        "r16_q02": ["cs_linq", "arrays"],
         "r16_q03": ["arrays", "loops"],
         "r16_q04": ["cs_enums", "cs_switch", "arrays"],
         "r16_q05": ["cs_records", "cs_linq"],

@@ -65,8 +65,8 @@ def fill(cs):
                ("oblibeny a blesk jsou dvě jména jednoho koně.", "oblibeny and blesk are two names for one horse.")])
 
     cs.write("r7_q02", "armorer", ("Napiš: zásah do štítu", "Write: a blow on the shield"),
-        ("Zbrojíř chce třídě Stit dát metodu Zasah. Od pevnosti odečte sílu rány, pod nulu neklesne. Funkce Po zasáhne štít dvěma ranami a vrátí, co zbylo.",
-         "The armorer wants the Stit class to get a method Zasah. It takes the strength of a blow from the durability without going below zero. The function Po strikes the shield with two blows and returns what is left."),
+        ("Zbrojíř chce, aby si štít ubíral pevnost sám. Dokonči ve třídě Stit metodu Zasah: od pevnosti odečte sílu rány, ale pod nulu neklesne. Funkce Po zasáhne štít dvěma ranami a vrátí, co zbylo.",
+         "The armorer wants a shield to keep track of its own durability. Finish the Zasah method of the Stit class: it takes the strength of a blow from the durability without going below zero. The function Po strikes the shield with two blows and returns what is left."),
         entry="Po",
         starter=code("""
             class Stit
@@ -75,7 +75,7 @@ def fill(cs):
 
                 public void Zasah(int sila)
                 {
-                    // ubraňuj, ale ne pod nulu
+                    // uber z pevnosti, ale ne pod nulu
                 }
             }
 
@@ -111,8 +111,8 @@ def fill(cs):
                ("Když by po odečtení vyšlo záporné číslo, nech nulu.", "If the subtraction would go negative, keep zero.")])
 
     cs.fix("r7_q03", "herald", ("Oprav: erb bez barvy", "Fix: the coat of arms without colour"),
-        ("Hlasatel vytváří erby se jménem barvy. Konstruktor barvu dostane, ale v erbu zůstane prázdná. Oprav ho.",
-         "The herald creates coats of arms with a colour name. The constructor receives the colour but the coat stays empty. Fix it."),
+        ("Hlasatel vytváří erby se jménem barvy. Konstruktor barvu dostane, ale erb zůstane „bez barvy“. Oprav ho.",
+         "The herald creates coats of arms with a colour name. The constructor receives the colour but the coat still reads \"bez barvy\" (no colour). Fix it."),
         entry="Hlasit",
         starter=code("""
             class Erb
@@ -223,11 +223,11 @@ def fill(cs):
                 }
             }
         """), "zapálena: brána\n---\nzapálena: věž",
-        hints=[("Vytvoří řádek s druha nový objekt?", "Does the line with druha create a new object?"),
+        hints=[("Vytvoří řádek var druha = prvni; nový objekt?", "Does the line var druha = prvni; create a new object?"),
                ("Konstruktor volá jen new, pouhé přiřazení ho nespustí.", "Only new calls a constructor, a plain assignment does not run it.")])
 
     cs.write("r7_q06", "armorer", ("Napiš: poctivý měšec", "Write: the honest purse"),
-        ("Zbrojíř nakupuje po řadě. Dokonči metodu Utrat: když měšec na cenu stačí, odečte ji a vrátí true, jinak nic nemění a vrátí false. Funkce Koupeno vrátí, kolik věcí se podařilo koupit.",
+        ("Zbrojíř nakupuje věci jednu po druhé. Dokonči metodu Utrat: když měšec na cenu stačí, odečte ji a vrátí true, jinak nic nemění a vrátí false. Funkce Koupeno vrátí, kolik věcí se podařilo koupit.",
          "The armorer buys items in turn. Finish the Utrat method: if the purse covers the price it subtracts it and returns true, otherwise it changes nothing and returns false. The function Koupeno returns how many items were bought."),
         entry="Koupeno",
         starter=code("""
@@ -296,7 +296,7 @@ def fill(cs):
             }
         """),
         tests=[show([10, [4, 4, 4]], 2), show([20, [5, 30, 5]], 2), hide([5, [5]], 1, "přesně na cenu"), hide([0, [1, 2]], 0, "prázdný měšec"), hide([7, []], 0)],
-        hints=[("Pole mince je soukromé, měnit ho smí jen metody třídy.", "The mince field is private, only the class's methods may change it."),
+        hints=[("Proměnná mince ve třídě je soukromá, měnit ji smějí jen metody té třídy.", "The mince field is private, only the class's methods may change it."),
                ("Nejdřív zkontroluj, jestli je dost, a teprve pak ubírej.", "First check there is enough, only then subtract.")])
 
     cs.predict("r7_q07", "scholar", ("Předpověz: učencova rodina ptáků", "Predict: the scholar's family of birds"),
@@ -337,9 +337,9 @@ def fill(cs):
             }
         """), "líhne se pták\nlíhne se sova\njsem Hů\nHů loví myši",
         hints=[("Čí konstruktor běží jako první?", "Whose constructor runs first?"),
-               ("Potomek si vypůjčí metody i pole předka, protected mu to dovolí.", "A subclass borrows the base's methods and fields, protected lets it.")])
+               ("Potomek zdědí metody i proměnné předka, a protected mu dovolí k nim sahat.", "A subclass inherits the base's methods and fields, and protected lets it reach them.")])
 
-    cs.fix("r7_q08", "herald", ("Oprav: Lancelot bojuje jako sedlák", "Fix: Lancelot fights like a peasant"),
+    cs.fix("r7_q08", "herald", ("Oprav: rytíř bojuje jako sedlák", "Fix: the knight fights like a peasant"),
         ("Hlasatel spočítá sílu všech bojovníků v seznamu. Rytíř má mít sílu 10, obyčejný bojovník 2. Rytíři se ale počítají jako sedláci. Oprav třídu Rytir.",
          "The herald adds up the strength of every fighter in the list. A knight should have strength 10, an ordinary fighter 2. The knights count like peasants. Fix the Rytir class."),
         entry="Sila",
@@ -428,8 +428,8 @@ def fill(cs):
                ("Zápis : base(hodnota) pošle hodnotu konstruktoru předka.", "The : base(value) form sends a value to the base constructor.")])
 
     cs.write("r7_q09", "castellan", ("Napiš: nový obránce brány", "Write: a new defender of the gate"),
-        ("Ke strážnému Obrance patří potomek Kopinik. Ten má sílu o polovinu větší, celočíselně, a o jeden bod navíc. Přepiš v něm metodu Sila. Funkce sečte dva obránce a kopiníka s daným základem.",
-         "The guard Obrance has a subclass Kopinik. His strength is larger by half, in whole numbers, plus one point. Override the Sila method in it. The function adds up two defenders and a spearman with a given base."),
+        ("Třída Obrance má potomka Kopinik. Kopiník má sílu o polovinu základu větší (dělí se celočíselně) a k tomu ještě 1 bod navíc. Přepiš v něm metodu Sila. Funkce pak sečte sílu dvou obránců a jednoho kopiníka se stejným základem.",
+         "The class Obrance (defender) has a subclass Kopinik (spearman). A spearman is stronger by half of the base value (whole-number division) plus 1 more point. Override the Sila method in it. The function then adds up the strength of two defenders and one spearman with the same base."),
         entry="Hradby",
         starter=code("""
             class Obrance
@@ -489,8 +489,8 @@ def fill(cs):
                ("Naplň seznam dřív, než ho začneš sčítat.", "Fill the list before you start adding it up.")])
 
     cs.modify("r7_q11", "herald", ("Uprav: ohlášení hosta", "Modify: announcing a guest"),
-        ("Hlasatel zdraví hosty podle třídy. Přibývá biskup, kterého hlasatel zdraví „Buďte vítán, otče“. Přidej třídu Biskup a pro druh „biskup“ ji použij.",
-         "The herald greets guests by their class. A bishop now arrives and is greeted with \"Buďte vítán, otče\". Add a class Biskup and use it for the kind \"biskup\"."),
+        ("Hlasatel zdraví hosty podle třídy. Přibývá biskup, kterého hlasatel zdraví „Buďte vítán, otče“. Přidej třídu Biskup a pro druh „biskup“ ji použij. Druh v jiném zápisu, třeba s velkým písmenem, je obyčejný host.",
+         "The herald greets guests by their class. A bishop now arrives and is greeted with \"Buďte vítán, otče\". Add a class Biskup and use it for the kind \"biskup\". A kind written any other way, with a capital letter for instance, is an ordinary guest."),
         entry="Uvitej",
         starter=code("""
             class Host
@@ -548,7 +548,7 @@ def fill(cs):
                ("Přidej potomka s override a další podmínku.", "Add a subclass with override and one more condition.")])
 
     cs.hack("r7_q12", "squire", ("Cvičný hack: panošův výpad", "Practice hack: the squire's lunge"),
-        ("Panoš na tebe útočí zbraní, jejíž síla záleží na tom, který objekt ji drží. Přepsat smíš jen řádky s [EDIT]. Ať tě nezraní.",
+        ("Panoš na tebe útočí zbraní, jejíž síla záleží na tom, který objekt ji drží. Přepsat smíš jen řádky s [EDIT]. Zařiď, ať tě nezraní.",
          "The squire attacks with a weapon whose strength depends on which object holds it. You may rewrite only the lines marked [EDIT]. Make sure it does not wound you."),
         "Vypad",
         code("""
@@ -615,7 +615,7 @@ def fill(cs):
         starter="class Obdelnik\n{\n    public int A;\n    public int B;\n    public int Obsah() => A + B;\n}\nint Plocha(int a, int b)\n{\n    return new Obdelnik { A = a, B = b }.Obsah();\n}\n",
         solution="class Obdelnik\n{\n    public int A;\n    public int B;\n    public int Obsah() => A * B;\n}\nint Plocha(int a, int b)\n{\n    return new Obdelnik { A = a, B = b }.Obsah();\n}\n",
         tests=[show([3, 4], 12), show([5, 5], 25), hide([0, 9], 0)])
-    cs.field(7, ("Počítadlo má po každém zavolání metody Klik narůst.", "The counter should grow after every call of Klik."),
+    cs.field(7, ("Počítadlo má po každém zavolání metody Klik narůst o jedna.", "The counter should grow by one after every call of Klik."),
         entry="Kliky",
         starter="class Pocitadlo\n{\n    public int Stav;\n    public void Klik() { Stav = 1; }\n}\nint Kliky(int kolikrat)\n{\n    var p = new Pocitadlo();\n    for (int i = 0; i < kolikrat; i++) { p.Klik(); }\n    return p.Stav;\n}\n",
         solution="class Pocitadlo\n{\n    public int Stav;\n    public void Klik() { Stav += 1; }\n}\nint Kliky(int kolikrat)\n{\n    var p = new Pocitadlo();\n    for (int i = 0; i < kolikrat; i++) { p.Klik(); }\n    return p.Stav;\n}\n",

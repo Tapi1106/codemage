@@ -3,8 +3,8 @@ from kit import hide, show
 
 
 def fill(lang):
-    lang.field(11, ("Vrať počet balíků z nového záznamu, jehož první pole je hmotnost.",
-                    "Return the parcel count from the new record, whose first field holds the weight."),
+    lang.field(11, ("Vrať počet balíků ze záznamu Soupis. Jeho první položkou je hmotnost, druhou počet.",
+                    "Return the parcel count from the record Soupis. Its first field is the weight, its second the count."),
         "Baliky", "int Baliky(int kg, int kusy) {\n    var list = new Soupis(kg, kusy);\n    return list.Kg;\n}\nrecord Soupis(int Kg, int Kusy);",
         "int Baliky(int kg, int kusy) {\n    var list = new Soupis(kg, kusy);\n    return list.Kusy;\n}\nrecord Soupis(int Kg, int Kusy);",
         [show([20, 4], 4), show([9, 2], 2), hide([5, 0], 0)])
@@ -18,8 +18,8 @@ def fill(lang):
         "Cislo", "int Cislo(int cislo, int castka) {\n    return new Doklad(castka, cislo).Cislo;\n}\nrecord Doklad(int Cislo, int Castka);",
         "int Cislo(int cislo, int castka) {\n    return new Doklad(cislo, castka).Cislo;\n}\nrecord Doklad(int Cislo, int Castka);",
         [show([99, 12], 99), show([5, 40], 5), hide([0, 3], 0)])
-    lang.field(11, ("Rozdílem měření je vzdálenost mezi ryskami bez ohledu na pořadí.",
-                    "The difference between readings is the distance between marks in either order."),
+    lang.field(11, ("Vrať vzdálenost dvou rysek na měřítku, ať jsou zadané v jakémkoli pořadí.",
+                    "Return the distance between two marks on a measure, whichever order they come in."),
         "Rozestup", "int Rozestup(int a, int b) {\n    return Merka.Odecti(a, b);\n}\nstatic class Merka { public static int Odecti(int a, int b) { return a - b; } }",
         "int Rozestup(int a, int b) {\n    return Math.Abs(Merka.Odecti(a, b));\n}\nstatic class Merka { public static int Odecti(int a, int b) { return a - b; } }",
         [show([2, 8], 6), show([9, 3], 6), hide([4, 4], 0)])

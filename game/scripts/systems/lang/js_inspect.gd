@@ -4,6 +4,7 @@ extends RefCounted
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Builtins := preload("res://scripts/systems/lang/js_builtins.gd")
+const Dates := preload("res://scripts/systems/lang/js_date.gd")
 
 const BREAK_LENGTH := 80
 const MAX_LEVEL := 2                ## hlouběji se píše jen [Object] a [Array]
@@ -17,12 +18,24 @@ var _indent := 0
 var _level := 0                     ## nejhlubší dosažené vnoření
 var _values := 0
 var _levels := MAX_LEVEL
+var _shown := MAX_SHOWN             ## kolik prvků se vypíše
+var _break := BREAK_LENGTH
 
 
 static func text(rt, value: Variant, levels := MAX_LEVEL) -> String:
 	var printer := new()
 	printer._levels = levels
 	printer._rt = rt
+	return printer._value(value, 0, false)
+
+
+## Buňka console.table: jeden řádek a z větších hodnot jen náznak.
+static func cell(rt, value: Variant) -> String:
+	var printer := new()
+	printer._rt = rt
+	printer._shown = 3
+	printer._break = 1 << 30
+	printer._levels = -1 if value is V.JsObject and not value is V.JsArray and rt.own_keys(value).size() > 2 else 0
 	return printer._value(value, 0, false)
 
 
@@ -35,9 +48,9 @@ static func line(rt, value: Variant) -> String:
 static func class_name_of(rt, object: V.JsObject) -> String:
 	var at := object
 	while at != null:
-		if at.hidden != null and at.hidden.get("constructor") is V.JsFunction:
+		if at.hidden != null and at.hidden.get("constructor") is V.JsFunction and not at.hidden["constructor"].name.is_empty():
 			return at.hidden["constructor"].name
-		at = at.proto
+		at = Builtins.parent_of(at)
 	var made: Variant = Builtins.constructor_of(object)
 	return made.name if made is V.JsFunction else ""
 
@@ -71,14 +84,16 @@ func _value(value: Variant, depth: int, typed: bool) -> String:
 	if value is float:
 		return "-0" if value == 0.0 and 1.0 / value < 0.0 else V.Num.to_text(value)
 	if value is V.JsObject:
-		return _object(value, depth)
+		return _object(value, depth) if depth < 10 else _rt.nested(7, _object.bind(value, depth))
 	if value is Object:
 		return "%s {}" % value.kind
-	return _rt.to_text(value)
+	if value is PackedInt32Array:
+		return _rt.to_text(value) + "n"
+	return _rt.to_text(value) if not value is StringName else _rt.symbol_text(value)
 
 
 func _text(value: String) -> String:
-	if value.length() > 16 and value.length() > BREAK_LENGTH - _indent - 4 and value.contains("\n"):
+	if value.length() > 16 and value.length() > _break - _indent - 4 and value.contains("\n"):
 		var parts := []
 		for part in value.split("\n"):
 			parts.append(quote(part + "\n"))
@@ -96,32 +111,50 @@ func _object(object: V.JsObject, depth: int) -> String:
 				_circular.append(object)
 			return "[Circular *%d]" % _reference(object)
 	var name := class_name_of(_rt, object)
+	var tag := _tag(object, name)
 	var keys: Array = _rt.own_keys(object)
+	var symbols: Array = _rt.own_symbols(object).filter(func(key): return not (object.kind == "Arguments" and key == String(V.ITERATOR)))
+	var bare := keys.is_empty() and symbols.is_empty()
 	var base := ""
 	var opening := "{"
 	var closing := "}"
 	var is_list := object is V.JsArray
 	if is_list:
 		keys = object.props.keys()
-		opening = "[" if name == "Array" else "%s(%d) [" % [name, object.items.size()]
+		bare = keys.is_empty() and symbols.is_empty()
+		opening = "[" if name == "Array" and tag.is_empty() else "%s(%d) %s[" % [name, object.items.size(), tag]
 		closing = "]"
-		if object.items.is_empty() and keys.is_empty():
-			return opening + "]"
+		if object.kind == "Arguments":
+			opening = "[Arguments] {"
+			closing = "}"
+			is_list = false
+		if object.items.is_empty() and bare:
+			return opening + closing
+	elif object.kind.begins_with("Weak"):
+		return "%s { <items unknown> }" % name
 	elif object is V.JsMap:
-		opening = "%s(%d) %s{" % [name, object.entries.size(), "[%s] " % object.kind if name != object.kind and not name.contains(object.kind) else ""]
-		if object.entries.is_empty() and keys.is_empty():
+		opening = "%s(%d) %s{" % [name, object.entries.size(), "[%s] " % object.kind if name != object.kind and not name.contains(object.kind) else tag]
+		if object.entries.is_empty() and bare:
 			return opening + "}"
 	elif object is V.JsIterator:
-		if object.cursor.source is V.JsArray or object.cursor.source is String:
+		if not object.cursor.source is V.JsMap:
 			return "Object [%s] {}" % object.kind
 		opening = "[%s] {" % (object.kind if object.cursor.mode != "entries" else object.kind.replace("Iterator", "Entries"))
 	elif object is V.JsFunction:
 		base = _function_name(object)
-		if keys.is_empty():
+		if bare:
 			return base
+	elif object is V.JsRegExp or object is V.JsDate:
+		base = _plain_value(object)
+		if bare:
+			return base
+	elif object is V.JsPromise:
+		opening = "Promise {"
+	elif object is V.JsAsyncGenerator:
+		return "Object [AsyncGenerator] {}"
 	elif _rt.is_error(object):
 		base = _error_name(object, name)
-		if keys.is_empty():
+		if bare and not _has_details(object):
 			return base if depth == 0 else "[%s]" % base
 	elif object.kind == "Timeout":
 		return "Timeout {}"
@@ -129,18 +162,22 @@ func _object(object: V.JsObject, depth: int) -> String:
 		return "Object [%s] {}" % object.kind
 	else:
 		if name.is_empty():
-			opening = "[Object: null prototype] {"
-		elif name != "Object":
-			opening = name + " {"
-		if keys.is_empty():
+			opening = "[Object: null prototype] %s{" % tag
+		elif name != "Object" or not tag.is_empty():
+			opening = "%s %s{" % [name, tag]
+		if bare:
 			return opening + "}"
 	if depth > _levels:
-		return "[%s]" % ("Array" if is_list else ("Object: null prototype" if name.is_empty() else name))
+		return "[%s]" % ("Array" if is_list and name == "Array" else (("Object: null prototype" if name.is_empty() else name) + (" " + tag.strip_edges() if not tag.is_empty() else "")))
 	_seen.append(object)
 	_level = depth
 	var parts := _parts(object, depth + 1)
 	for key: String in keys:
 		parts.append(_property(object, key, depth + 1))
+	for key: String in symbols:
+		parts.append(_property(object, key, depth + 1))
+	if base != "" and _rt.is_error(object):
+		_add_details(object, depth + 1, parts)
 	_seen.pop_back()
 	if _reference(object) > 0:
 		base = "<ref *%d>%s" % [_reference(object), "" if base.is_empty() else " " + base]
@@ -154,9 +191,39 @@ func _reference(object: V.JsObject) -> int:
 	return 0
 
 
+## Vlastní označení třídy přes Symbol.toStringTag.
+func _tag(object: V.JsObject, name: String) -> String:
+	var tag: Variant = _rt._find(object, V.TO_STRING_TAG)
+	if tag is V.Accessor:
+		tag = _rt.get_member(object, V.TO_STRING_TAG)
+	return "[%s] " % tag if tag is String and not tag.is_empty() and tag != name else ""
+
+
+func _plain_value(object: V.JsObject) -> String:
+	if object is V.JsRegExp:
+		return "/%s/%s" % [object.source, object.flags]
+	return Dates.iso(object.time) if not is_nan(object.time) else "Invalid Date"
+
+
+## Chyba s příčinou nebo se seznamem chyb se vypíše i s nimi.
+static func _has_details(object: V.JsObject) -> bool:
+	return object.hidden != null and (object.hidden.has("cause") or object.hidden.has("errors"))
+
+
+func _add_details(object: V.JsObject, depth: int, parts: Array) -> void:
+	for key in ["cause", "errors"]:
+		if object.hidden != null and object.hidden.has(key):
+			_indent += 2
+			parts.append("[%s]: %s" % [key, _value(object.hidden[key], depth, false)])
+			_indent -= 2
+
+
 func _function_name(function: V.JsFunction) -> String:
 	if function.class_node == null:
-		return "[Function: %s]" % function.name if not function.name.is_empty() else "[Function (anonymous)]"
+		var kind := "Function"
+		if function.node != null and (function.node.is_async or function.node.is_generator):
+			kind = ("Async" if function.node.is_async else "") + ("Generator" if function.node.is_generator else "") + "Function"
+		return "[%s: %s]" % [kind, function.name] if not function.name.is_empty() else "[%s (anonymous)]" % kind
 	var out := "class " + (function.name if not function.name.is_empty() else "(anonymous)")
 	if function.parent != null and not function.parent.name.is_empty():
 		out += " extends " + function.parent.name
@@ -170,7 +237,7 @@ func _error_name(object: V.JsObject, name: String) -> String:
 
 
 func _property(object: V.JsObject, key: String, depth: int) -> String:
-	var value: Variant = object.props[key]
+	var value: Variant = object.props[key] if object.props.has(key) else object.hidden[key]
 	var shown := ""
 	if value is V.Accessor:
 		shown = "[Getter/Setter]" if value.getter != null and value.setter != null else ("[Getter]" if value.getter != null else "[Setter]")
@@ -178,6 +245,8 @@ func _property(object: V.JsObject, key: String, depth: int) -> String:
 		_indent += 2
 		shown = _value(value, depth, false)
 		_indent -= 2
+	if key.begins_with(V.SYMBOL):
+		return "%s: %s" % [_rt.symbol_text(key), shown]
 	return (key if key.is_valid_ascii_identifier() else quote(key)) + ": " + shown
 
 
@@ -188,7 +257,7 @@ func _parts(object: V.JsObject, depth: int) -> Array:
 	if object is V.JsArray:
 		var i := 0
 		var size: int = object.items.size()
-		while i < size and out.size() < MAX_SHOWN:
+		while i < size and out.size() < _shown:
 			var item: Variant = object.items[i]
 			if item is Vector2i and item == V.HOLE:
 				var from := i
@@ -197,7 +266,7 @@ func _parts(object: V.JsObject, depth: int) -> Array:
 				out.append("<%d empty item%s>" % [i - from, "s" if i - from > 1 else ""])
 				continue
 			_indent += 2
-			out.append(_value(item, depth, false))
+			out.append(("'%d': " % i if object.kind == "Arguments" else "") + _value(item, depth, false))
 			_indent -= 2
 			i += 1
 		left = size - i
@@ -205,7 +274,7 @@ func _parts(object: V.JsObject, depth: int) -> Array:
 		var pairs: bool = object.kind == "Map" if object is V.JsMap else object.cursor.mode == "entries"
 		var items := _peek_items(object, "entries" if pairs else ("keys" if object is V.JsMap else object.cursor.mode))
 		_indent += 2
-		for item in items.slice(0, MAX_SHOWN):
+		for item in items.slice(0, _shown):
 			if not pairs:
 				out.append(_value(item, depth, false))
 			elif object is V.JsMap:
@@ -213,7 +282,14 @@ func _parts(object: V.JsObject, depth: int) -> Array:
 			else:
 				out.append(_layout([_value(item[0], depth, false), _value(item[1], depth, false)], "", "[", "]", true, depth - 1, null))
 		_indent -= 2
-		left = items.size() - MAX_SHOWN
+		left = items.size() - _shown
+	elif object is V.JsPromise:
+		_indent += 2
+		if object.state == V.JsPromise.WAITING:
+			out.append("<pending>")
+		else:
+			out.append(("<rejected> " if object.state == V.JsPromise.REJECTED else "") + _value(object.result, depth, false))
+		_indent -= 2
 	if left > 0:
 		out.append("... %d more item%s" % [left, "s" if left > 1 else ""])
 	return out
@@ -244,7 +320,7 @@ func _layout(parts: Array, base: String, opening: String, closing: String, is_li
 		for part: String in parts:
 			length += part.length()
 		var joined := ", ".join(parts)
-		if length <= BREAK_LENGTH and not joined.contains("\n") and not base.contains("\n"):
+		if length <= _break and not joined.contains("\n") and not base.contains("\n"):
 			return "%s%s %s %s" % [lead, opening, joined, closing]
 	var gap := "\n" + " ".repeat(_indent)
 	return lead + opening + gap + "  " + ("," + gap + "  ").join(parts) + gap + closing
@@ -253,21 +329,21 @@ func _layout(parts: Array, base: String, opening: String, closing: String, is_li
 ## Srovná krátké prvky dlouhého pole do sloupců.
 func _columns(parts: Array, object: V.JsObject) -> Array:
 	var count := parts.size()
-	if object is V.JsArray and object.items.size() > MAX_SHOWN and count > MAX_SHOWN:
+	if object is V.JsArray and object.items.size() > _shown and count > _shown:
 		count -= 1
 	var widths := []
 	var total := 0
 	var widest := 0
 	for i in count:
-		var width := _width(parts[i])
+		var width := width(parts[i])
 		widths.append(width)
 		total += width + 2
 		widest = maxi(widest, width)
 	var cell := widest + 2
-	if cell * 3 + _indent >= BREAK_LENGTH or not (float(total) / cell > 5.0 or widest <= 6):
+	if cell * 3 + _indent >= _break or not (float(total) / cell > 5.0 or widest <= 6):
 		return parts
 	var biased := maxf(cell - 3 - sqrt(cell - float(total) / parts.size()), 1.0)
-	var columns := mini(mini(floori(sqrt(2.5 * biased * count) / biased + 0.5), (BREAK_LENGTH - _indent) / cell), mini(12, 15))
+	var columns := mini(mini(floori(sqrt(2.5 * biased * count) / biased + 0.5), (_break - _indent) / cell), mini(12, 15))
 	if columns <= 1:
 		return parts
 	var column_widths := []
@@ -299,7 +375,7 @@ func _columns(parts: Array, object: V.JsObject) -> Array:
 
 
 ## Šířka v terminálu: východoasijské znaky a obrázky zaberou dvě místa, diakritika ve zvláštním znaku žádné.
-static func _width(text_part: String) -> int:
+static func width(text_part: String) -> int:
 	var out := 0
 	for i in text_part.length():
 		var code := text_part.unicode_at(i)

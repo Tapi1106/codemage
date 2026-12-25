@@ -7,7 +7,7 @@ Tady je kostra, podle které se píšou soubory `tools/data/languages/<id>/pribe
 ## Společná pravidla
 
 - V každé oblasti je 5 až 7 zadavatelů a 12 až 16 kroků. Právě jeden zadavatel je z cechu (`guild=True`) a posouvá velký příběh, ostatní jsou místní s vlastní malou starostí.
-- Kapitola cechu má 2 až 4 kroky, dává smysl i sama o sobě a skončí náznakem, co bude dál. Poslední v oblasti 17 příběh uzavře a hráč za ni dostane památku cechu.
+- Kapitola cechu má 2 až 4 kroky, otevře se po dokončení předchozí a skončí náznakem, co bude dál. Hráč mezi nimi může být dlouho jinde, proto její text připomene, o co jde. Poslední v oblasti 17 příběh uzavře a hráč za ni dostane památku cechu.
 - Místní lidé patří k místu (v horách pastevci a horníci, v bažině převozníci) a jejich příběhy se jazyka dotýkají náladou, ne výkladem. Zhruba třetina z nich na cech narazí: vidí následky toho, co cech řeší.
 - Postavy mají jméno, povolání a jeden zvyk, podle kterého je hráč pozná. Žádná není jen „vesničan“.
 - Žádný text se neopakuje a nikdo nemluví o tlačítkách ani o kódu tam, kde kód není. Humor ano, školometství ne.
@@ -44,7 +44,7 @@ Tady je kostra, podle které se píšou soubory `tools/data/languages/<id>/pribe
 
 **Tón.** Klidný, zvědavý, mlha a kapky na okně kanceláře. Převažují stopy (`gather` s `notes`), svědectví, prohlídky, hádanky, doručení předvolání. Boje je málo a má důvod.
 
-**Lidé.** Inspektorka Otýlie Rejstříková (nosí tři páry brýlí, každé na něco jiného). Posel Matěj Spis (pamatuje si všechno, protože si to píše na rukávy). Podezřelí: archivář Blažej Kolek (tiskne razítka i na chleba), kupec Norbert Váha (dvoje účetní knihy), notářka Judita Pečetní (nikdy nelže, jen mlčí), hvězdář Ota Kruh (eviduje hvězdy, které nikdo jiný nevidí). Bílý písař.
+**Lidé.** Inspektorka Otýlie Rejstříková (nosí tři páry brýlí, každé na něco jiného). Posel Matěj Spis (pamatuje si všechno, protože si to píše na rukávy). Podezřelí: archivář Blažej Kolek (tiskne razítka i na chleba), kupec Norbert Váha (dvoje účetní knihy), notářka Judita Pečetní (nikdy nelže, jen mlčí), hvězdář Augustin Kruh (eviduje hvězdy, které nikdo jiný nevidí). Bílý písař.
 
 **Děj.** 1 až 3: ve vesnici chybí v knize pekař, který tam pořád peče, v lese hajný, na horách celá salaš. 4: ve Městě se kancelář dozví o čtyřech lidech s klíčem od knih. 5 a 6: každý má výpověď a každá v něčem nesedí s jinou, záznamy se musí porovnat. 7: Bílý písař vymaže Matěje a Otýlie si ho pamatuje jen podle rukávu. 8 a 9: podezřelí odpadají jeden po druhém, protože byli sami v něčem vymazáni. 10 až 12: past na písaře, sklad vyškrabaných jmen. 13: záznam se dá vrátit, ale jen celý, nebo vůbec. 14: soud. Na lavici sedí člověk bez jména, bez věku, bez domova: Písař je první, koho kdysi někdo vymazal omylem, prázdné místo v tabulce, na které nikdo nemyslel, a mazal lidi, aby nebyl sám. 15 a 16: hledání, kým byl. 17: Rada ho zapíše zpátky a hráč najde poslední chybějící údaj, jeho jméno.
 

@@ -1,0 +1,9 @@
+0
+1
+2
+a
+b
+{ value: 0, done: false } { value: 1, done: false } { value: undefined, done: true }
+zle
+o 1
+[AsyncGeneratorFunction: zdroj] Object [AsyncGenerator] {}

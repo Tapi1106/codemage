@@ -25,7 +25,7 @@ class ScopeData extends RefCounted:
 
 class Binding extends RefCounted:
 	var name: String
-	var kind: String                ## let, const, param, function, class, catch nebo hidden (this a pomocná jména)
+	var kind: String                ## let, const, var, param, function, class, catch nebo hidden (this a pomocná jména)
 	var line: int
 	var ready_at := 0               ## od kolikátého tokenu má proměnná hodnotu
 	var slot := -1
@@ -79,6 +79,15 @@ func declare(name: String, kind: String, line: int, ready_at: int) -> Binding:
 	binding.ready_at = ready_at
 	current.bindings[name] = binding
 	return binding
+
+
+## Deklarace mimo právě čtený blok; jméno má hodnotu od začátku.
+func declare_in(scope: NameScope, name: String, kind: String, line: int) -> void:
+	var before := current
+	current = scope
+	scope.bindings.erase(name)
+	declare(name, kind, line, 0)
+	current = before
 
 
 func refer(node: RefCounted, at: int) -> void:

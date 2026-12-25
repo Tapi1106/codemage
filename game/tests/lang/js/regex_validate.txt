@@ -1,0 +1,11 @@
+a@b.cz               true
+a.b+c@firma.co.uk    true
+bez zavináče         false
+@b.cz                false
+a@b                  false
+[ '+420', '777', '123', '456' ] undefined false
+true false false
+camel_case_text snakeCaseText
+1 234 567.891 [a][b][c]
+[ 'víc', 'mezer' ] tučně a-b-c
+[ 'P', 'li', 'lu', 'ou', 'k' ] [ 'Příliš', 'žluťoučký' ] esc

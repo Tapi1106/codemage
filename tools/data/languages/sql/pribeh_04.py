@@ -13,19 +13,19 @@ def fill(s):
          "Librarian Lexa runs the Great Library, where the Archivist walks, a paper monster that locks spells into endless catalogues. "
          "Do not confuse it with Blaise Peg of the royal archive, who at least eats bread. Learn to build spells from smaller pieces and help the guilds."))
     s.main("r4_boss", ("Papírový Archivář", "The Paper Archivist"),
-        ("Archivář útočí katalogy, které se volají samy, kopiemi místo originálů a kletbami na více způsobů. Stiskni F a rozbij je. "
-         "Změň, s jakou hodnotou kouzlo počítá, nech ho sáhnout na originál místo kopie, nebo ať zavolá jinou verzi téhož výpočtu.",
-         "The Archivist attacks with catalogues that call themselves, copies instead of originals and curses that come in several forms. Press F and break them. "
-         "Change the value the spell works with, make it reach for the original instead of the copy, or let it call a different version of the same sum."))
+        ("Archivář bere sílu z délky slova, z větví CASE a z přetypování CAST. Stiskni F a rozbij mu je. Zkrať slovo, změň, která větev vyjde pravdivá, nebo ať vyhraje větev s nulou.",
+         "The Archivist draws power from the length of a word, from CASE branches and from a CAST. Press F and break them. Shorten the word, change which branch "
+         "comes out true, or let the zero branch win."))
 
-    s.chain(4, OTYLIE, ("Klíč k archivu váží víc než rozum. Proto ho nosím jenom ve snech.", "An archive key weighs more than common sense, so I only carry one in my dreams."), [
+    s.chain(4, OTYLIE, ("Klíč od archivu nemám a jsem tomu ráda. Aspoň nemusím podezírat sama sebe.", "I have no key to the archive and I am glad of it. At least I "
+    "need not suspect myself."), [
         cache(("Kniha klíčníků", "The Book of Keyholders"),
             ("Kdo smí do královských knih, je sám zapsaný v Knize klíčníků. Zámek na ní chce jména psaná velkými písmeny, jinak neuslyší. "
-             "V knihovním sklepě ji obsadili kostlivci. Zažeň je.",
+             "Kostlivci ji odtáhli z knihovny a sedí na ní. Zažeň je.",
              "Whoever may open the royal books is written in the Book of Keyholders. Its lock wants the names in capital letters or it will not listen. "
-             "Skeletons have settled on it in the library cellar. Chase them off."),
-            ("Čtyři jména. Blažej Kolek, Norbert Váha, Judita Pečetní, Ota Kruh. Jedno z nich nám lže, nebo všechna mluví pravdu a chybí pátý.",
-             "Four names. Blaise Peg, Norbert Scales, Judith Seal, Otto Circle. One of them is lying to us, or all are telling the truth and there is a fifth."),
+             "Skeletons have dragged it out of the library and are sitting on it. Chase them off."),
+            ("Čtyři jména. Blažej Kolek, Norbert Váha, Judita Pečetní, Augustin Kruh. Jedno z nich nám lže, nebo všechna mluví pravdu a chybí pátý.",
+             "Four names. Blaise Peg, Norbert Scales, Judith Seal, Augustine Circle. One of them is lying to us, or all are telling the truth and there is a fifth."),
             enemy="skeleton", guards=2, found=("Uvnitř leží seznam čtyř klíčníků a pod ním prázdný pátý řádek, ještě nikdy nepopsaný.",
                 "Inside lies a list of four keyholders and under it a fifth line, never written on."),
             own=task(("Tabulka klice má sloupec jmeno. Vypiš všechna jména velkými písmeny.", "The table klice has the column jmeno (name). Print every name in capital letters."),
@@ -61,7 +61,7 @@ def fill(s):
         repair(("Kámen před tiskárnou", "The Stone by the Print Shop"),
             ("Před dílnou mi sedí balvan a papír nemá kudy projít. Můj sazeč na něj má kouzlo, ale zapomněl v něm na něco.",
              "A boulder sits outside my shop and the paper cannot get in. My typesetter has a spell for it, but he has forgotten something."),
-            by=person("Sazeč Kvido", "Guido the Typesetter", "npc_villager"), obstacle="rock_big", prompt=("Opravit Kvidovo kouzlo", "Fix Guido's spell")),
+            by=person("Sazeč Alfons", "Alphonse the Typesetter", "npc_villager"), obstacle="rock_big", prompt=("Opravit Alfonsovo kouzlo", "Fix Alphonse's spell")),
         riddle(("Cechovní kalendář", "The Guild Calendar"),
             ("Tisknu kalendář a mistry rozděluju podle let v cechu. Syn mi to napsal na tabulku. Jestli tam má chybu, budou se prát. Co vypíše?",
              "I am printing a calendar and sorting masters by years in the guild. My son wrote it out on a slate. If it is wrong there will be fighting. What does it print?"),
@@ -75,7 +75,7 @@ def fill(s):
             thanks=("Anna tovaryš. Tak ať si počká rok a upeče koláč na oslavu.", "Anna stays a journeyman. She can wait a year and bake a cake to celebrate.")),
     ])
 
-    s.chain(4, person("Holič Bohumil", "Boris the Barber", "npc_merchant"),
+    s.chain(4, person("Holič Bohumil", "Barnaby the Barber", "npc_merchant"),
         ("Holím, stříhám a vím o všem, co se ve městě nedoslechne.", "I shave, I cut and I hear everything the town is not supposed to."), [
         delivery(("Zrcátko pro notářku", "A Mirror for the Notary"),
             ("Notářka Judita u mě nechala kapesní zrcátko. Obchází okolo jako stín a nic neříká. Odnes jí ho, ať se v něm aspoň podívá, komu mlčí.",
@@ -94,8 +94,8 @@ def fill(s):
     s.chain(4, person("Kloboučník Šebestián", "Sebastian the Hatter", "npc_baker"),
         ("Na věšáku mi visí klobouk, pro který si nikdo nepřijde.", "There is a hat on my peg that nobody ever comes for."), [
         gather(("Krabice bez adresáta", "Hatboxes with No Owner"),
-            ("Vítr mi roznesl krabice s klobouky po náměstí. Na krabicích jsou jména a u jedné jen bílé místo. Posbírej je dřív, než mi někdo klobouk nasadí.",
-             "The wind has blown my hatboxes around the square. There are names on them, except for one with a bare white patch. Gather them before somebody tries one on."),
+            ("Vítr mi roznesl krabice s klobouky po okolí. Na krabicích jsou jména a u jedné jen bílé místo. Posbírej je dřív, než mi někdo klobouk nasadí.",
+             "The wind has blown my hatboxes all about. There are names on them, except for one with a bare white patch. Gather them before somebody tries one on."),
             ("Všechny zpátky, i ta beze jména. Ten klobouk je bledě šedý a úplně nový. Kdo nosí klobouk a neplatí ho, ten se ve městě nepozná.",
              "All back, including the nameless one. That hat is pale grey and brand new. A man who wears a hat and does not pay is a man nobody knows."),
             object="crate", prompt=("Posbírat krabici", "Pick up the hatbox"), count=4, goal=("Rozfoukané krabice", "The scattered boxes")),
@@ -114,27 +114,28 @@ def fill(s):
              "Goblins are trampling my beds, they like the honey smell of the flowers. Guard them until I have watered, before they eat the lot."),
             ("Záhony stojí. A víš, co mezi nimi roste? Bílé kvítky, co jsem nikdy nesázela. Někdo tu často sedává.",
              "The beds are standing. And do you know what grows among them? Little white flowers I never planted. Somebody sits here often."),
-            object="banner_2", prompt=("Vytyčit záhony a bránit je", "Stake out the beds and guard them"),
+            object="flowerbed", prompt=("Vytyčit záhony a bránit je", "Stake out the beds and guard them"),
             waves=[("goblin", 3), ("goblin", 2), ("bug", 3)], goal=("Záhony na náměstí", "The flower beds")),
-        repair(("Vůz přes uličku", "The Cart across the Lane"),
-            ("Květinový vůz zůstal stát napříč uličkou. Bratr na něj zkouší zdvihací kouzlo, ale kolo jen točí a nic. Pomoz mu.",
-             "The flower cart is standing across the lane. My brother is trying a lifting spell on it, but the wheel only spins. Help him out."),
+        repair(("Květinový vůz přes cestu", "The Flower Cart across the Way"),
+            ("Květinový vůz zůstal stát napříč cestou. Bratr na něj zkouší zdvihací kouzlo, ale kolo jen točí a nic. Pomoz mu.",
+             "The flower cart is standing across the way. My brother is trying a lifting spell on it, but the wheel only spins. Help him out."),
             by=person("Stázčin bratr Mirek", "Stacey's brother Mick", "npc_villager"), obstacle="cart", prompt=("Opravit Mirkovo kouzlo", "Fix Mick's spell")),
     ])
 
     s.chain(4, person("Fontánník Arnošt", "Ernest the Fountain Keeper", "npc_guard"),
         ("Voda v kašně si pamatuje mince. Lidi ne.", "The water in the fountain remembers coins. It does not remember people."), [
         scout(("Mince na dně", "Coins at the Bottom"),
-            ("Do kašny se hází mince pro štěstí a já je jednou týdně počítám. Dneska vidím mezi nimi něco divného. Koukni se, já si nechci namočit boty.",
-             "People toss coins into the fountain for luck and I count them weekly. Today I can see something odd among them. Have a look, I would rather not wet my boots."),
-            ("Lodička z pergamenu, co neklesá. Kdo ji tam dal, nechtěl štěstí, chtěl, aby plula. Tak pluj.",
-             "A parchment boat that will not sink. Whoever put it in did not want luck, he wanted it to float. Float it shall."),
-            object="mooring_post", prompt=("Sáhnout po lodičce", "Reach for the boat"),
-            found=("Mezi mincemi plave suchá pergamenová lodička a na jejím boku je bílá skvrna.",
-                   "Among the coins floats a dry parchment boat with a white stain on its side."),
-            goal=("Kašna na náměstí", "The square fountain")),
-        repair(("Kláda v odtoku", "The Log in the Drain"),
-            ("V odtoku kašny uvízla kláda a voda začíná lézt na dlažbu. Dcera na ni má kouzlo, jen ho čte s chybou.",
-             "A log is stuck in the fountain's drain and water is creeping over the paving. My daughter has a spell for it, but she reads it wrong."),
+            ("Do kašny se hází mince pro štěstí a já je jednou týdně vybírám a počítám. Dnešní hromádku jsem nechal venku, protože v ní leží něco divného. Koukni se na to.",
+             "People toss coins into the fountain for luck and every week I fish them out and count them. I left today's pile outside because something odd is lying "
+             "in it. Have a look."),
+            ("Lodička z pergamenu, co ani po noci ve vodě nenasákla. Kdo ji tam dal, nechtěl štěstí, chtěl, aby plula.",
+             "A parchment boat still dry after a night in the water. Whoever put it there did not want luck, he wanted it to float."),
+            object="find_coins", prompt=("Prohrabat mince", "Sift through the coins"),
+            found=("Mezi mincemi leží suchá pergamenová lodička a na jejím boku je bílá skvrna.",
+                   "Among the coins lies a dry parchment boat with a white stain on its side."),
+            goal=("Vybrané mince", "The fished-out coins")),
+        repair(("Kláda na cestě ke kašně", "The Log on the Fountain Path"),
+            ("Na cestě ke kašně leží kláda a vozík s nářadím neprojede. Dcera na ni má kouzlo, jen ho čte s chybou.",
+             "A log lies on the way to the fountain and my tool cart cannot get past. My daughter has a spell for it, but she reads it wrong."),
             by=person("Arnoštova dcera Nela", "Ernest's daughter Nell", "npc_ada"), obstacle="log", prompt=("Opravit Nelino kouzlo", "Fix Nell's spell")),
     ])

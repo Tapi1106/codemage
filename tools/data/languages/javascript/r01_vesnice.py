@@ -4,8 +4,8 @@ from kit import code, hide, show
 
 def fill(js):
     js.blanks("r1_q01", "elder", ("Daň z každé chalupy", "A levy from every cottage"),
-        ("Do truhly stařešiny přibude z každé chalupy stejný obnos. Funkce dostane počet chalup a kolik už v truhle leží. Vrať, kolik v ní bude po výběru. Jméno s const se už nikdy nezmění. Doplň znaménko.",
-         "Every cottage adds the same sum to the elder's chest. The function gets the number of cottages and what is already inside. Return how much it holds after collecting. A name declared with const never changes. Fill in the operator."),
+        ("Do truhly stařešiny přibude z každé chalupy stejný obnos. Každá chalupa přispěje třemi zlaťáky. Funkce dostane počet chalup a dosavadní obsah pokladnice. Vrať, kolik v ní bude po výběru. Do proměnné založené pomocí const už nepřiřadíš jinou hodnotu. Doplň znaménko.",
+         "Every cottage adds the same sum to the elder's chest. Each cottage contributes three gold coins. The function takes the number of cottages and the current balance. Return how much it holds after collecting. You cannot assign another value to a variable declared with const. Fill in the operator."),
         entry="pokladnice",
         starter=code("""
             function pokladnice(chalupy, uloha) {
@@ -151,8 +151,8 @@ def fill(js):
                "Cestářka počítá {result} hodin a nevěří vlastním očím.", "The road mender reads {result} hours and cannot believe it."))
 
     js.fix("r1_q04", "merchant", ("Oprav: cedulka se špatnými znaky", "Fix: the label with the wrong marks"),
-        ("Obchodník chce na cedulku napsat Cena: 12 zl. Funkce ale vytiskne místo čísla podivné ${cena}. Najdi v řádku s return, co je špatně.",
-         "The merchant wants the label to read Cena: 12 zl. Instead the function prints a strange ${cena} where the number should be. Find what is wrong in the return line."),
+        ("Obchodník chce na cenovku napsat Cena: N zl., kde N je cena všech kusů dohromady. V textu z funkce ale místo čísla zůstane ${cena}. Najdi chybu na řádku s return.",
+         "The merchant wants the label to read Cena: N zl., where N is the total price of all items. The function returns ${cena} in place of the number. Find the mistake on the return line."),
         entry="cedulka",
         starter=code("""
             function cedulka(kusy, zaKus) {

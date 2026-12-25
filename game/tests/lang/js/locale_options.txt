@@ -1,0 +1,94 @@
+en-GB 9/09/2001
+en 09/9/2001
+cs 9. 09. 2001
+de 9.09.2001
+sk 9. 09. 2001
+en-GB 09/9/2001
+en 9/09/2001
+cs 09. 9. 2001
+de 09.9.2001
+sk 09. 9. 2001
+en-GB 09/09/2001
+en 9/9/2001
+cs 9. 9. 2001
+de 9.9.2001
+sk 9. 9. 2001
+en-GB 09/09
+en 9/9
+cs 9. 9.
+de 9.9.
+sk 9. 9.
+en-GB 9/09
+en 09/9
+cs 9. 09.
+de 09.09.
+sk 9. 09.
+en-GB 09/2001
+en 09/2001
+cs 09/2001
+de 09/2001
+sk 09/2001
+en-GB 09/2001
+en 9/2001
+cs 9/2001
+de 9/2001
+sk 9/2001
+en-GB 09/09/01
+en 9/9/01
+cs 9. 9. 01
+de 9.9.01
+sk 9. 9. 01
+en-GB 09/09/01
+en 09/09/01
+cs 09. 09. 01
+de 09.09.01
+sk 09. 09. 01
+en-GB 9
+en 9
+cs 9
+de 9
+sk 9.
+en-GB 9
+en 9
+cs 9.
+de 9
+sk 9.
+en-GB 9 September
+en September 9
+cs 9. září
+de 9. September
+sk 9. septembra
+en-GB 09 Sept 2001
+en Sep 09, 2001
+cs 09. 9. 2001
+de 09. Sept. 2001
+sk 09. 9. 2001
+en-GB Sunday 09/09
+en Sunday, 9/9
+cs neděle 9. 9.
+de Sonntag, 9.9.
+sk nedeľa 9. 9.
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property month
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property month
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property month
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property month
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property month
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property dateStyle
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property dateStyle
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property dateStyle
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property dateStyle
+RangeError Value x out of range for Date.prototype.toLocaleDateString options property dateStyle
+RangeError Value long out of range for Date.prototype.toLocaleDateString options property year
+RangeError Value long out of range for Date.prototype.toLocaleDateString options property year
+RangeError Value long out of range for Date.prototype.toLocaleDateString options property year
+RangeError Value long out of range for Date.prototype.toLocaleDateString options property year
+RangeError Value long out of range for Date.prototype.toLocaleDateString options property year
+RangeError Invalid currency code : xx
+-$5.50 5,00 US$
+5.5 5
+-5.5 +5
+undefined
+undefined
+null
+5
+56832 128512 56832 56832 98 undefined

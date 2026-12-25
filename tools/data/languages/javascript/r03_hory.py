@@ -19,8 +19,8 @@ def fill(js):
         """))
 
     js.predict("r3_q01", "shepherd", ("Předpověz: ovce u brány", "Predict: sheep at the gate"),
-        ("Pastevkyně pouští ovce po dvou. Zapiš, co program vypíše.",
-         "The shepherdess lets the sheep through two at a time. Write down what the program prints."),
+        ("První ohrada má dvě ovce a v každé další jsou o dvě víc. Pastevkyně sečte ovce ze čtyř ohrad. Zapiš, co program vypíše.",
+         "There are two sheep in the first pen and two more in each successive pen. The shepherdess counts the sheep in all four pens. Write down what the program prints."),
         code("""
             let napocitano = 0;
 
@@ -84,6 +84,7 @@ def fill(js):
             }
         """),
         tests=[show([400, 100], 5), show([250, 100], 3), hide([0, 100], 1, "jen začátek"), hide([90, 100], 1), hide([1000, 10], 101)],
+        max_steps=20000,
         hints=[("Zkus si projít cyklus pro delka = 200 a rozestup = 100.", "Walk the loop through for delka = 200 and rozestup = 100."),
                ("Konec cesty je taky místo. Porovnání < ho vynechá.", "The end of the road is a place too. < leaves it out.")],
         scene=("Na cestě dlouhé {0} metrů stojí {result} hlásek.", "A {0} metre road holds {result} watch posts.",
@@ -91,31 +92,39 @@ def fill(js):
         similar=(("Zarážky na plotě", "Posts on a fence"), "function kuly(delka) {\n    let pocet = 0;\n    for (let m = 0; m <= delka; m += 5) {\n        pocet++;\n    }\n    return pocet;\n}",
                  ("Porovnání <= počítá i poslední místo.", "The <= comparison counts the last spot too.")))
 
-    js.fix("r3_q04", "sage", ("Oprav: dny půstu", "Fix: the days of fasting"),
-        ("Mudrc sčítá, kolik hrstí rýže snědl za n dní půstu: první den jednu, druhý dvě a tak dál. Funkce ale spadne na tom, že jméno soucet venku nikdo nezná.",
-         "The sage counts how many handfuls of rice he ate over n days of fasting: one the first day, two the second and so on. The function crashes because the name soucet is unknown outside."),
+    js.fix("r3_q04", "sage", ("Oprav: zásoby na horský půst", "Fix: provisions for the mountain fast"),
+        ("Mudrc má v pytli daný počet hrstí rýže. Každý lichý den sní jednu hrst, každý sudý dvě. Vrať, kolik celých dní mu rýže vydrží. Den se počítá, jen když má na celou dávku. Funkce má skončit, jakmile rýže na další dávku nestačí.",
+         "The sage has a sack with a given number of handfuls of rice. He eats one handful on odd-numbered days and two on even-numbered days. Return how many full days the rice will last. Only count a day if he has enough for the full portion. Stop when he cannot cover the next portion."),
         entry="ryze",
         starter=code("""
-            function ryze(n) {
-                for (let den = 1; den <= n; den++) {
-                    let soucet = 0;
-                    soucet += den;
+            function ryze(hrsti) {
+                let dny = 0;
+                while (hrsti > 0) {
+                    const davka = dny % 2 === 0 ? 1 : 2;
+                    hrsti -= davka;
+                    dny++;
                 }
-                return soucet;
+                return dny;
             }
         """),
         solution=code("""
-            function ryze(n) {
-                let soucet = 0;
-                for (let den = 1; den <= n; den++) {
-                    soucet += den;
+            function ryze(hrsti) {
+                let dny = 0;
+                while (hrsti > 0) {
+                    const davka = dny % 2 === 0 ? 1 : 2;
+                    if (hrsti < davka) {
+                        break;
+                    }
+                    hrsti -= davka;
+                    dny++;
                 }
-                return soucet;
+                return dny;
             }
         """),
-        tests=[show([3], 6), show([5], 15), hide([0], 0, "žádný den"), hide([1], 1, "jediný den")],
-        hints=[("Kde se součet zakládá a kde ho čteme?", "Where is the sum created and where is it read?"),
-               ("Jméno z let žije jen uvnitř bloku { }, kde vzniklo. A v cyklu by se každé kolo nulovalo.", "A name from let lives only inside the { } where it was created. Inside the loop it would also reset every round.")])
+        tests=[show([2], 1), show([3], 2), show([5], 3), hide([0], 0, "prázdný pytel"),
+               hide([1], 1, "zásoba na jediný den"), hide([7], 5)],
+        hints=[("U druhého dne si zkus představit, že v pytli zbývá jen jedna hrst.", "Imagine that on the second day there is only one handful left."),
+               ("Když zásoba na dávku nestačí, ukonči cyklus dřív, než dávku odečteš a započítáš další den.", "If there is too little for the portion, leave the loop before subtracting it and counting another day.")])
 
     js.write("r3_q05", "miner", ("Napiš: kahan v šachtě", "Write: the lamp in the shaft"),
         ("Horníkův kahan spálí první hodinu 7 ml oleje a každou další o 1 ml víc. Vrať, kolik celých hodin vydrží s daným množstvím oleje.",
@@ -147,12 +156,12 @@ def fill(js):
                  ("Dokud je dost, ubere se a připočte den.", "While there is enough, take it away and count a day.")))
 
     js.parsons("r3_q06", "sage", ("Seřaď: první schod k oltáři", "Put in order: the first altar step"),
-        ("Mudrc hledá první číslo od od nahoru, které je dělitelné k. Funkce ho vrátí. Sestav ji z řádků, dva jsou navíc.",
-         "The sage looks for the first number from od upwards that is divisible by k. The function returns it. Build it from the lines, two are extra."),
+        ("Mudrc hledá nejmenší celé číslo dělitelné kladným číslem k, které je alespoň tak velké jako počáteční hodnota od. Funkce ho vrátí. Sestav ji z řádků, dva jsou navíc.",
+         "The sage looks for the smallest integer at or above od that is divisible by the positive integer k. The function returns it. Build it from the lines, two are extra."),
         entry="prvniNasobek",
         lines=["function prvniNasobek(od, k) {", "    let cislo = od;", "    while (cislo % k !== 0) {", "        cislo++;", "    }", "    return cislo;", "}"],
         distractors=["    while (cislo % k === 0) {", "        cislo--;"],
-        tests=[show([10, 4], 12), show([12, 4], 12), hide([1, 7], 7), hide([0, 5], 0, "nula je dělitelná vším")],
+        tests=[show([10, 4], 12), show([12, 4], 12), hide([1, 7], 7), hide([0, 5], 0, "nula je dělitelná každým kladným celým číslem")],
         hints=[("Cyklus má běžet, dokud číslo ještě nesedí.", "The loop should run while the number still does not fit."),
                ("Zbytek nula znamená, že je dělitelné.", "A remainder of zero means divisible.")])
 

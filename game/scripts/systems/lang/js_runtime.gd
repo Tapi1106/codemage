@@ -1,17 +1,17 @@
-extends "res://scripts/systems/lang/js_machine.gd"
+extends "res://scripts/systems/lang/js_promises.gd"
 ## Interpret výukové podmnožiny JavaScriptu (docs/LANGUAGES.md). Kód přeloží js_parser.gd na strom, který se při každém
 ## běhu projde znovu: nejdřív příkazy mimo funkce, pak vstupní funkce hry a nakonec fronta setTimeout a queueMicrotask.
 
 const Parser := preload("res://scripts/systems/lang/js_parser.gd")
 const MAX_CONVERTED := 100000       ## hodnot při převodu do hry; jedno pole vložené mnohokrát by jinak narostlo bez mezí
 
-var _program: Nodes.FunctionNode = null
+var _program: Defs.FunctionNode = null
 var _functions := {}                ## funkce na nejvyšší úrovni: jméno -> FunctionNode
-var _microtasks: Array = []
-var _timers: Array = []             ## [čas v ms, pořadí, funkce, argumenty, objekt pro clearTimeout]
-var _now := 0
-var _queued := 0
 var _converted := 0
+var _group := 0                     ## vnoření console.group
+var _counts := {}                   ## console.count
+var _clocks := {}                   ## console.time
+var _patterns := {}                 ## přeložené regulární výrazy
 
 
 func _notification(what: int) -> void:
@@ -68,12 +68,18 @@ func _begin(opts: Dictionary) -> void:
 	_now = 0
 	_queued = 0
 	_converted = 0
+	_label = ""
+	_group = 0
+	_counts = {}
+	_clocks = {}
 
 
 func _call(name: String, args: Array, _opts: Dictionary) -> Variant:
 	var given := args.map(from_game)
 	var out: Variant = _execute(name, given)
 	_drain()
+	if out is V.JsPromise:
+		out = out.result if out.state == V.JsPromise.DONE else null
 	var value: Variant = to_game(out)
 	if not _failed:
 		_ref_args = given.map(to_game)
@@ -88,8 +94,10 @@ func _execute(name: String, args: Array) -> Variant:
 	_heap.append(globals)
 	for node in _program.data.functions:
 		globals.vars[node.slot] = make_function(node, globals)
-	_frames = _program.body_height
-	St.Statement.run_list(self, _program.body, globals)
+	if _program.body_height > MAX_FRAMES / 2:
+		deeper(_run_main.bind(globals))
+	else:
+		_run_main(globals)
 	if _failed or name == "main":
 		return null
 	var function: Variant = globals.vars[_functions[name].slot]
@@ -99,42 +107,10 @@ func _execute(name: String, args: Array) -> Variant:
 	return call_function(function, null, args)
 
 
-## Fronta událostí: nejdřív queueMicrotask v pořadí zařazení, pak časovač s nejbližším časem. Čas se nečeká, jen posouvá.
-func _drain() -> void:
-	while tick():
-		if not _microtasks.is_empty():
-			call_function(_microtasks.pop_front(), null, [])
-			continue
-		if _timers.is_empty():
-			_steps -= 1
-			break
-		charge(_timers.size())
-		var next: Array = _timers[0]
-		for timer in _timers:
-			if timer[0] < next[0] or (timer[0] == next[0] and timer[1] < next[1]):
-				next = timer
-		_timers.erase(next)
-		_now = next[0]
-		call_function(next[2], next[4], next[3])
-
-
-func add_microtask(function: V.JsFunction) -> void:
-	if fits_items(_microtasks.size() + 1):
-		_microtasks.append(function)
-
-
-func add_timer(function: V.JsFunction, delay: int, args: Array) -> V.JsObject:
-	var out := new_object()
-	out.kind = "Timeout"
-	if fits_items(_timers.size() + 1):
-		_timers.append([_now + delay, _queued, function, args, out])
-		_queued += 1
-	return out
-
-
-func drop_timer(which: Variant) -> void:
-	if which is V.JsObject:
-		_timers = _timers.filter(func(timer): return not is_same(timer[4], which))
+func _run_main(globals: V.Scope) -> void:
+	_frames += _program.body_height
+	St.Statement.run_list(self, _program.body, globals)
+	_frames -= _program.body_height
 
 
 func random() -> float:
@@ -144,7 +120,10 @@ func random() -> float:
 ## Rozpojí vše, co se může držet navzájem (funkce a její proměnné, objekt v sobě), jinak by paměť po běhu zůstala obsazená.
 ## Paměť pomocníka přežívá mezi kroky i s tím, na co ukazuje.
 func _release() -> void:
+	_stop_threads()
 	_microtasks.clear()
+	_next_microtask = 0
+	_rejected.clear()
 	_timers.clear()
 	_joining.clear()
 	_receiver = null
@@ -163,6 +142,9 @@ func _reachable(from: Variant) -> Dictionary:
 	var waiting := [from]
 	while not waiting.is_empty():
 		var item: Variant = waiting.pop_back()
+		if item is Array:
+			waiting.append_array(item)
+			continue
 		if not item is Object or found.has(item):
 			continue
 		if item is V.Accessor:
@@ -174,7 +156,15 @@ func _reachable(from: Variant) -> Dictionary:
 			waiting.append(item.parent)
 			continue
 		# Zmrazené vestavěné objekty jsou společné všem běhům a uklízet se nesmějí.
-		if not item is V.JsObject or (item is V.JsFunction and not item.native.is_null()) or item.kind.begins_with(Builtins.PROTOTYPE):
+		if item is V.Flow:
+			found[item] = true
+			waiting.append_array([item.value, item.returning] + item.body.get_bound_arguments())
+			continue
+		if item is V.Cursor:
+			found[item] = true
+			waiting.append_array([item.source, item.current, item.get("flow"), item.get("inner"), item.get("function")])
+			continue
+		if not item is V.JsObject or (item is V.JsFunction and not item.native.is_null() and item.data.is_empty()) or item.kind.begins_with(Builtins.PROTOTYPE):
 			continue
 		found[item] = true
 		waiting.append_array(item.props.values())
@@ -188,9 +178,15 @@ func _reachable(from: Variant) -> Dictionary:
 			waiting.append_array(item.entries.keys())
 			waiting.append_array(item.entries.values())
 		elif item is V.JsIterator:
-			waiting.append(item.cursor.source)
+			waiting.append(item.cursor)
+		elif item is V.JsPromise:
+			waiting.append(item.result)
+			for reaction in item.reactions:
+				waiting.append_array(reaction)
+		elif item is V.JsAsyncGenerator:
+			waiting.append(item.flow)
 		elif item is V.JsFunction:
-			waiting.append_array([item.scope, item.parent, item.fields, item.prototype])
+			waiting.append_array([item.scope, item.parent, item.fields, item.prototype] + item.data)
 			if not item.bound.is_empty():
 				waiting.append_array([item.bound[0], item.bound[1]] + item.bound[2])
 	return found
@@ -236,26 +232,35 @@ func to_game(value: Variant) -> Variant:
 		return null
 	if value is float:
 		return int(value) if value == floorf(value) and absf(value) <= V.MAX_SAFE else value
+	if value is PackedInt32Array:
+		var small: Variant = Big.to_int(value)
+		return small if small != null else Big.to_float(value)
+	if value is StringName:
+		return symbol_text(value)
+	if value is V.JsDate:
+		return Builtins.Dates.iso(value.time) if not is_nan(value.time) else null
 	if not value is V.JsObject:
 		return value
 	if value.kind == "Vec2":
 		return _vector_of(value)
-	var out: Variant = null
-	if enter_structure():
-		if value is V.JsArray:
-			out = range(value.items.size()).map(func(i): return to_game(item_at(value.items, i)))
-		elif value is V.JsMap and value.kind == "Set":
-			out = value.entries.keys().map(to_game)
-		elif value is V.JsMap:
-			out = {}
-			for key in value.entries:
-				out[to_game(key)] = to_game(value.entries[key])
-		else:
-			out = {}
-			for key in own_keys(value):
-				out[key] = to_game(get_member(value, key))
+	var out: Variant = nested(5, _structure_to_game.bind(value)) if enter_structure() else null
 	leave_structure()
 	return null if _failed else out
+
+
+func _structure_to_game(value: V.JsObject) -> Variant:
+	if value is V.JsArray:
+		return range(value.items.size()).map(func(i): return to_game(item_at(value.items, i)))
+	if value is V.JsMap and value.kind.ends_with("Set"):
+		return value.entries.keys().map(to_game)
+	var out := {}
+	if value is V.JsMap:
+		for key in value.entries:
+			out[to_game(key)] = to_game(value.entries[key])
+	else:
+		for key in own_keys(value):
+			out[key] = to_game(get_member(value, key))
+	return out
 
 
 ## Vector2 z objektu s čísly x a y, jinak null.

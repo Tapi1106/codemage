@@ -84,7 +84,7 @@ def fill(c):
                 "The first gap is a test for equality, the second is the word that links the two conditions."),
                ("Porovnává se dvěma rovnítky. else if se zkouší jen tehdy, když první podmínka neplatila.",
                 "Equality is compared with two equals signs. else if is checked only when the first condition failed.")],
-        scene=("Zvěd sečte kouře a ukáže na stezku {result}.", "The scout adds up the smoke and points to path {result}.",
+        scene=("Zvěd spočítá sloupy kouře a ukáže na stezku {result}.", "The scout counts the columns of smoke and points to path {result}.",
                "Zvěd posílá lidi na stezku {result} a ti se vracejí celí začouzení.", "The scout sends people down path {result} and they come back covered in soot."))
 
     c.write("r2_q03", "ranger", ("Seno do krmelce", "Hay for the feeder"),
@@ -112,16 +112,16 @@ def fill(c):
         tests=[show([5, 0], 1), show([-3, 0], 2), show([-8, 35], 3), hide([0, 0], 1, "nula ještě nemrzne"),
                hide([2, 20], 1, "přesně 20 cm"), hide([4, 21], 2, "sníh bez mrazu")],
         hints=[("Mráz a sníh jsou dvě různé věci a mohou nastat obě najednou.", "Frost and snow are two separate things and both can happen at once."),
-               ("Dva samostatné if se posoudí oba. S else by ten druhý mohl vypadnout.",
-                "Two separate if statements are both checked. With else the second one could be skipped.")],
-        scene=("Vela hodí do krmelce {result} balíky sena a srnci se sbíhají.", "Vela drops {result} bales into the feeder and the deer gather round.",
-               "Vela nese {result} balíků. Srnci na ni koukají trochu vyčítavě.", "Vela brings {result} bales. The deer give her a slightly reproachful look."),
+               ("Po jedné větvi if může následovat samostatná podmínka if. Ta se vyhodnotí i v případě, že první podmínka platila.",
+                "A separate if after the first one is checked even when the first condition is true.")],
+        scene=("Vela naplní krmelec. Počet balíků sena: {result}.", "Vela drops {result} bales into the feeder and the deer gather round.",
+               "Vela přinesla seno. Počet balíků nesedí, je jich {result}.", "Vela brings {result} bales. The deer give her a slightly reproachful look."),
         similar=(("Deky do tábora", "Blankets for the camp"), "int deky(int zima, int dest) {\n    int pocet = 1;\n    if (zima > 0) {\n        pocet = pocet + 2;\n    }\n    if (dest > 0) {\n        pocet = pocet + 1;\n    }\n    return pocet;\n}",
                  ("Začne se základem a každá podmínka samostatně přidá svůj díl.", "Start with a base and let each condition add its own share.")))
 
     c.modify("r2_q04", "woodcutter", ("Uprav: strom s hnízdem", "Modify: the tree with a nest"),
-        ("Dřevorubec kácí stromy s obvodem aspoň 100 centimetrů. Nově v nich hnízdí sovy. Když je ve stromě hnízdo (hnizdo je 1), nesmí se kácet. Funkce vrací 1 pro kácet a 0 pro nechat stát. Vykřičník před hodnotou ji obrací: !0 je 1.",
-         "The woodcutter fells trees at least 100 centimetres round. Owls have started nesting in them. A tree with a nest (hnizdo is 1) must not be felled. The function returns 1 to fell and 0 to leave it. An exclamation mark flips a value: !0 is 1."),
+        ("Dřevorubec kácí stromy s obvodem aspoň 100 centimetrů. Strom s hnízdem musí nechat stát. Parametr hnizdo je 1, pokud v něm hnízdí sova, jinak 0. Vrať 1 pro kácení a 0 pro strom, který zůstane stát.",
+         "The woodcutter fells trees with a circumference of at least 100 centimetres. A tree with a nest must stay standing. The parameter hnizdo is 1 if an owl nests in the tree and 0 otherwise. Return 1 to fell the tree and 0 to leave it standing."),
         entry="kacet",
         starter=code("""
             int kacet(int obvod, int hnizdo) {
@@ -163,6 +163,7 @@ def fill(c):
                 switch (bylina) {
                     case 1:
                         cas = 3;
+                        /* fall through */
                     case 2:
                         cas = 5;
                         break;
@@ -256,8 +257,8 @@ def fill(c):
                 "For && a false left side is enough, for || a true one. The rest is never called.")])
 
     c.write("r2_q09", "scout", ("Napiš: smíš přes brod?", "Write: may you cross the ford?"),
-        ("Zvěd pustí pěšího přes brod, když je hloubka nejvýš 50 centimetrů a proud nejvýš 3. Na koni se smí do hloubky 120 centimetrů a proud pak nehraje roli. Vrať, zda se smí přejít.",
-         "The scout lets a walker cross when the water is at most 50 centimetres deep and the current at most 3. A rider may cross up to 120 centimetres and the current does not matter then. Return whether the crossing is allowed."),
+        ("Zvěd změří hloubku brodu v centimetrech a sílu proudu. Pěší projde při hloubce nejvýš 50 a proudu nejvýš 3. Člověk na koni (kun je true) projde při hloubce nejvýš 120 bez ohledu na proud. Vrať, zda se smí přejít.",
+         "The scout measures the depth of the ford in centimetres and the strength of the current. A walker may cross at a depth of at most 50 and a current of at most 3. A rider (kun is true) may cross at a depth of at most 120 regardless of the current. Return whether the crossing is allowed."),
         entry="brod",
         starter=code("""
             #include <stdbool.h>
@@ -282,8 +283,8 @@ def fill(c):
                  ("Dvě cesty spojené ||, uvnitř první cesty musí platit obojí.", "Two ways joined by ||, and inside the first one both things must hold.")))
 
     c.modify("r2_q10", "ranger", ("Uprav: noční stráž", "Modify: the night watch"),
-        ("Funkce odhaduje nebezpečí podle zvířete: 1 zajíc, 2 vlk, 3 medvěd, ostatní 1 bod. Přidej divočáka (číslo 4) za 2 body. Když je noc (noc je 1), přičti 2 body všemu, co má víc než 0.",
-         "The function rates the danger of an animal: 1 hare, 2 wolf, 3 bear, anything else 1 point. Add the boar (number 4) worth 2 points. At night (noc is 1) add 2 points to anything worth more than 0."),
+        ("Hraničářka hodnotí nebezpečí podle zvířete. Zajíc (1) má 0 bodů, vlk (2) má 2, medvěd (3) má 3 a neznámé zvíře 1. Přidej divočáka (4) za 2 body. V noci (noc je 1) přičti 2 body každému zvířeti s nenulovým hodnocením.",
+         "The ranger rates each animal. A hare (1) scores 0, a wolf (2) scores 2, a bear (3) scores 3 and an unknown animal scores 1. Add the boar (4) with 2 points. At night (noc is 1), add 2 points to every animal with a non-zero score."),
         entry="nebezpeci",
         starter=code("""
             int nebezpeci(int zvire, int noc) {
@@ -418,7 +419,8 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(2, ("Vrať 1, když je číslo sudé, a 0, když je liché.", "Return 1 when the number is even and 0 when it is odd."),
+    c.field(2, ("Brána má dva vchody. Sudé číslo na lístku znamená pravý vchod (vrať 1), liché levý (vrať 0).",
+                "The gate has two entrances. An even ticket number means the right entrance (return 1), and an odd number means the left (return 0)."),
         entry="sude",
         starter="int sude(int n) {\n    if (n % 2) {\n        return 1;\n    }\n    return 0;\n}\n",
         solution="int sude(int n) {\n    if (n % 2 == 0) {\n        return 1;\n    }\n    return 0;\n}\n",
@@ -428,7 +430,8 @@ def fill(c):
         starter="int v_rozmezi(int x) {\n    return x >= 10 || x <= 20;\n}\n",
         solution="int v_rozmezi(int x) {\n    return x >= 10 && x <= 20;\n}\n",
         tests=[show([15], 1), show([25], 0), hide([10], 1), hide([20], 1), hide([9], 0)])
-    c.field(2, ("Vrať rozdíl dvou čísel bez znaménka, tedy nikdy záporný.", "Return the difference of two numbers without a sign, so it is never negative."),
+    c.field(2, ("Zvěd porovnává výšky dvou břehů. Vrať, o kolik je vyšší břeh nad tím nižším. Stejné výšky dávají 0.",
+                "The scout compares the heights of two riverbanks. Return how much higher the taller bank is. Equal heights give 0."),
         entry="rozdil",
         starter="int rozdil(int a, int b) {\n    int d = a - b;\n    if (d > 0) {\n        d = -d;\n    }\n    return d;\n}\n",
         solution="int rozdil(int a, int b) {\n    int d = a - b;\n    if (d < 0) {\n        d = -d;\n    }\n    return d;\n}\n",

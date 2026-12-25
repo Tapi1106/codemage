@@ -1,0 +1,5 @@
+Ahoj [Ema], máš [10] bodů prázdné
+[ 'a\\nb', 'c' ] C:\nova\${j} a	b víc
+řádků vnořená Ema
+<p>&lt;b></p>
+1,2 [object Object] null undefined 1 2 2 AB it's ab

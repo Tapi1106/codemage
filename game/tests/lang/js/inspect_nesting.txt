@@ -1,0 +1,28 @@
+{ a: { b: { c: [Object] } } } [ [ [ [Array] ] ] ] [ { a: [ [Object] ] } ] {
+  f: [Function: f],
+  g: [Function: g],
+  h: [class X],
+  i: [Function: n],
+  j: [AsyncFunction: j],
+  k: [GeneratorFunction: k]
+}
+[ undefined, null, NaN, -0, 'a', 1n, Symbol(s), true ] { '1': 2, undefined: undefined, 'a b': 1, 'ě': 3, '$x': 4 } [ [], {} ] [ '' ]  [ ' ' ]
+[
+    0,   7,  14,  21,  28,  35,  42,  49,
+   56,  63,  70,  77,  84,  91,  98, 105,
+  112, 119, 126, 133, 140, 147, 154, 161,
+  168, 175, 182, 189, 196, 203
+] 120 [
+  'položka0',  'položka1',
+  'položka2',  'položka3',
+  'položka4',  'položka5',
+  'položka6',  'položka7',
+  'položka8',  'položka9',
+  'položka10', 'položka11'
+] [ <5 empty items> ] [ 1, <2 empty items>, 4 ]
+{
+  dlouhy: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+  dalsi: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'
+} { a: 'text\ns řádky', b: [ 'x\ny' ] } [ [ 'a', 1 ], [ 'b', 2 ] ] [Object: null prototype] {} {} [Object: null prototype] { x: 1 }
+Bod { x: 1, y: 2 } [ Bod { x: 3, y: 4 } ] [class Bod] { nula: Bod { x: 0, y: 0 } } { b: Bod { x: 0, y: 0 } } [Function (anonymous)] { a: 1 } Bod { x: 5, y: 6 } {}
+[ 1.5, 2.25, 100 ] Object [Array Iterator] {} zpráva [ 'v poli' ] p Promise { 5 } Promise { { a: 1 } } Promise { <pending> } [ 1970-01-01T00:00:00.000Z ] [ /x/ ] { m: Map(1) { { a: 1 } => 'b' } }

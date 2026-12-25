@@ -3,13 +3,15 @@ extends RefCounted
 ## Texty jen z běžných znaků (skoro všechny) proto jdou rychlou cestou a ostatní přes pole kódů.
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
+const Locale := preload("res://scripts/systems/lang/js_locale.gd")
 const BLANK := " \t\n\r\u000b\u000c ﻿"
 
 const METHODS := {"at": 1, "charAt": 1, "charCodeAt": 1, "codePointAt": 1, "concat": 1, "endsWith": 1, "includes": 1, "indexOf": 1,
 	"lastIndexOf": 1, "padEnd": 2, "padStart": 2, "repeat": 1, "replace": 2, "replaceAll": 2, "slice": 2, "split": 2, "startsWith": 1, "substr": 2,
-	"substring": 2, "toLowerCase": 0, "toString": 0, "toUpperCase": 0, "trim": 0, "trimEnd": 0, "trimStart": 0, "valueOf": 0}
-const UNSUPPORTED := ["localeCompare", "match", "matchAll", "normalize", "search", "toLocaleLowerCase", "toLocaleUpperCase",
-	"isWellFormed", "toWellFormed", "anchor", "big", "bold", "link", "small", "strike", "sub", "sup"]
+	"substring": 2, "toLowerCase": 0, "toString": 0, "toUpperCase": 0, "trim": 0, "trimEnd": 0, "trimStart": 0, "valueOf": 0,
+	"localeCompare": 1, "match": 1, "matchAll": 1, "normalize": 0, "search": 1, "toLocaleLowerCase": 0, "toLocaleUpperCase": 0,
+	"isWellFormed": 0, "toWellFormed": 0}
+const UNSUPPORTED := ["anchor", "big", "bold", "link", "small", "strike", "sub", "sup"]
 
 
 static func length(text: String) -> int:
@@ -81,6 +83,10 @@ static func arg(args: Array, at: int) -> Variant:
 
 ## Hledaný text; undefined hledá slovo "undefined", jako JavaScript.
 static func _wanted(rt, args: Array) -> String:
+	if arg(args, 0) is V.JsRegExp:
+		rt.throw_js("TypeError", "First argument to String.prototype.includes must not be a regular expression", "Tahle metoda hledá text, ne regulární výraz.",
+			"This method looks for a text, not for a regular expression.", "Napiš vyraz.test(text).", "Write expression.test(text).")
+		return ""
 	return rt.to_text(arg(args, 0))
 
 
@@ -105,8 +111,11 @@ static func codePointAt(rt, text: String, args: Array) -> Variant:
 	var units := text.to_utf16_buffer()
 	if position < 0 or position * 2 >= units.size():
 		return null
-	var pair := part(text, position, position + 2)
-	return float(pair.unicode_at(0) if pair.length() == 1 or length(pair) == 2 and pair.unicode_at(0) != 0xFFFD else units.decode_u16(position * 2))
+	var unit := units.decode_u16(position * 2)
+	var next := units.decode_u16(position * 2 + 2) if position * 2 + 2 < units.size() else 0
+	if unit & 0xFC00 == 0xD800 and next & 0xFC00 == 0xDC00:
+		unit = 0x10000 + ((unit & 0x3FF) << 10) + (next & 0x3FF)
+	return float(unit)
 
 
 static func concat(rt, text: String, args: Array) -> Variant:
@@ -172,10 +181,17 @@ static func repeat(rt, text: String, args: Array) -> Variant:
 
 
 static func replace(rt, text: String, args: Array) -> Variant:
+	if arg(args, 0) is V.JsRegExp:
+		return rt.Builtins.Regex.replace(rt, args[0], text, arg(args, 1))
 	return _replace(rt, text, args, false)
 
 
 static func replaceAll(rt, text: String, args: Array) -> Variant:
+	if arg(args, 0) is V.JsRegExp:
+		if args[0].flags.contains("g"):
+			return rt.Builtins.Regex.replace(rt, args[0], text, arg(args, 1))
+		rt.throw_js("TypeError", "String.prototype.replaceAll called with a non-global RegExp argument", "replaceAll potřebuje výraz s přepínačem g.", "replaceAll needs an expression with the flag g.", "Napiš /…/g.", "Write /…/g.")
+		return null
 	return _replace(rt, text, args, true)
 
 
@@ -242,6 +258,8 @@ static func split(rt, text: String, args: Array) -> Variant:
 	var out := []
 	if arg(args, 0) == null:
 		out = [text]
+	elif args[0] is V.JsRegExp:
+		out = rt.Builtins.Regex.split(rt, args[0], text, limit)
 	else:
 		var by := _wanted(rt, args)
 		if by.is_empty():
@@ -286,3 +304,59 @@ static func trimStart(_rt, text: String, _args: Array) -> Variant:
 
 static func trimEnd(_rt, text: String, _args: Array) -> Variant:
 	return text.rstrip(BLANK)
+
+
+# ---------------------------------------------------------------- regulární výrazy a zvyklosti jazyků
+
+## Výraz z argumentu; text se na něj převede.
+static func _expression(rt, args: Array, flags := "") -> V.JsRegExp:
+	if arg(args, 0) is V.JsRegExp:
+		return args[0]
+	return rt.Builtins.Regex.build(rt, [arg(args, 0), flags], rt.Builtins.REGEXP)
+
+
+## match a search berou z textu výraz, takže "." najde libovolný znak.
+static func match_expression(rt, text: String, args: Array) -> Variant:
+	var wanted := _expression(rt, args)
+	return rt.Builtins.Regex.match_text(rt, wanted, text) if wanted != null else null
+
+
+static func matchAll(rt, text: String, args: Array) -> Variant:
+	var wanted := _expression(rt, args, "g")
+	return rt.Builtins.Regex.match_all(rt, wanted, text) if wanted != null else null
+
+
+static func search(rt, text: String, args: Array) -> Variant:
+	var wanted := _expression(rt, args)
+	return rt.Builtins.Regex.find_first(rt, wanted, text) if wanted != null else null
+
+
+static func localeCompare(rt, text: String, args: Array) -> Variant:
+	var other: String = rt.to_text(arg(args, 0))
+	var language := Locale.choose(rt, arg(args, 1))
+	return Locale.compare(rt, text, other, language, arg(args, 2)) if not rt._failed else null
+
+
+static func normalize(rt, text: String, args: Array) -> Variant:
+	var form: String = "NFC" if arg(args, 0) == null else rt.to_text(args[0])
+	if not form in ["NFC", "NFD", "NFKC", "NFKD"]:
+		rt.throw_js("RangeError", "The normalization form should be one of NFC, NFD, NFKC, NFKD.", "normalize zná jen NFC, NFD, NFKC a NFKD.", "normalize knows only NFC, NFD, NFKC and NFKD.")
+		return null
+	rt.charge(text.length() * 4)
+	return Locale.normalize(text, form)
+
+
+static func toLocaleLowerCase(_rt, text: String, _args: Array) -> Variant:
+	return text.to_lower()
+
+
+static func toLocaleUpperCase(rt, text: String, args: Array) -> Variant:
+	return toUpperCase(rt, text, args)
+
+
+static func isWellFormed(_rt, _text: String, _args: Array) -> Variant:
+	return true
+
+
+static func toWellFormed(_rt, text: String, _args: Array) -> Variant:
+	return text

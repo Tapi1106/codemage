@@ -1,0 +1,10 @@
+TypeError
+f
+undefined
+po f 1
+1
+2
+20
+chyceno: spadlo
+finally
+výsledek ok
