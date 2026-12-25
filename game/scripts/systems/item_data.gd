@@ -153,7 +153,7 @@ func compile() -> bool:
 	if not r.ok:
 		return false
 	if not runtime.has_function(entry()):
-		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry", "message": "chybí funkce " + signature(), "hint": ""})
+		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry", "message": CodeLanguage.current().missing_entry(signature()), "hint": ""})
 		return false
 	if statements > max_statements():
 		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "over_limit",
