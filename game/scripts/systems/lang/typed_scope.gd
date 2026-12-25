@@ -59,6 +59,7 @@ var ctx: Context
 var globals := {}               ## jméno -> Info tříd programu
 var infos: Array = []           ## všechny třídy hráče
 var short := {}                 ## import java.util.Map.Entry: Entry -> Info
+var with_imports := false       ## Java: knihovní třídy se musí importovat
 var summons := false            ## program vyvolává pomocníka
 var spaces := {}                ## načtené jmenné prostory C#
 var imported: Array = []        ## třídy z using static
@@ -671,9 +672,22 @@ func type_names() -> Array:
 	return out
 
 
+## Java: program s vlastní třídou s metodou main potřebuje importy, funkce mimo třídu dostanou všechno samy.
+func _check_import(info: Info, a: Dictionary) -> void:
+	var home := info.outer if info.outer != null else info
+	var space := home.full.get_basename()
+	if not with_imports or not info.lib or not "." in home.full or space == "java.lang" or "." in a.get("s", "").replace("Map.Entry", "") or short.has(a.get("s", "")):
+		return
+	if not (spaces.has(space) or spaces.has(home.full) or spaces.has("java.base")):
+		err(a, "Pro %s chybí import." % home.name, "%s needs an import." % home.name, "Na začátek programu napiš import %s;" % home.full, "Write import %s; at the start of the program." % home.full, "name")
+
+
 ## C#: StringBuilder a další chtějí using System.Text;
 func check_space(info: Info, a: Dictionary) -> void:
-	if java or not info.lib or spaces.is_empty() or "." in a.get("s", ""):
+	if java:
+		_check_import(info, a)
+		return
+	if not info.lib or spaces.is_empty() or "." in a.get("s", ""):
 		return
 	var space := info.full.get_basename()
 	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel", "System.Collections", "System.Numerics"] and not spaces.has(space):

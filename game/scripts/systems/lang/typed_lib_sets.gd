@@ -309,5 +309,21 @@ static func jset_allOf(rt, _o, a: Array) -> Variant:
 	return rt.new_set(type, rt.enum_all(a[0].d.info), C.SORTED)
 
 
+static func jset_enumCopy(rt, _o, a: Array) -> Variant:
+	return rt.new_set(null, rt.all(a[0]), C.SORTED) if not Lists.missing(rt, a[0]) else null
+
+
+static func jset_enumRange(rt, _o, a: Array) -> Variant:
+	if a[0].v > a[1].v:
+		rt.fail("IllegalArgumentException", "%s > %s" % [rt.text(a[0]), rt.text(a[1])], "Začátek je za koncem.", "The start is after the end.")
+		return null
+	return rt.new_set(null, rt.enum_all(a[0].t.info).filter(func(e): return e.v >= a[0].v and e.v <= a[1].v), C.SORTED)
+
+
+static func jset_enumRest(rt, _o, a: Array) -> Variant:
+	var type: Type = rt._want
+	return rt.new_set(type, rt.enum_all(type.args[0].info).filter(func(e): return a[0].m.find(rt, e) == null), C.SORTED)
+
+
 static func jset_enumOf(rt, _o, a: Array) -> Variant:
 	return rt.new_set(null, [a[0]] + a[1].a, C.SORTED)

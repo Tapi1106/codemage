@@ -209,6 +209,14 @@ func closure(_x: Arg, _inputs: Array, _ret: Type, _goal: Type, _m: Method) -> Di
 
 
 ## Hodí se lambda nebo odkaz na metodu do parametru typu p?
+## delegate { … } bez závorek se hodí k jakýmkoli parametrům.
+func loosen(e: Dictionary, count: int) -> void:
+	if e.has("loose"):
+		e.params = []
+		for i in count:
+			e.params.append({"k": "param", "l": e.l, "c": e.c, "n": 1, "name": "_"})
+
+
 func _function_fits(x: Arg, p: Type) -> bool:
 	if p.kind in [HOLE, ERR]:
 		return true
@@ -216,6 +224,7 @@ func _function_fits(x: Arg, p: Type) -> bool:
 	if sig.is_empty():
 		return not java and p.kind == CLASS and p.info.name == "Delegate"
 	if x.kind == "lambda":
+		loosen(x.e, sig[0].size())
 		if x.e.params.size() != sig[0].size():
 			return false
 		for i in x.e.params.size():
@@ -458,12 +467,19 @@ func _collect(info: Info, name: String, out: Array, seen: Dictionary) -> void:
 	seen[info] = true
 	L.members(info)
 	for m: Method in info.methods.get(name, []):
+		if m.is_static and info.kind == "interface" and seen.size() > 1:     # statické metody rozhraní se nedědí
+			continue
 		if not out.any(func(o): return m in o.over or o.owner != m.owner and same_signature(o, m)):
 			out.append(m)
 	if info.base != null:
 		_collect(info.base.info, name, out, seen)
-	for i: Type in info.ifaces:
+	for i: Type in public_faces(info):
 		_collect(i.info, name, out, seen)
+
+
+## Rozhraní, jejichž členy jsou vidět i na samotném typu. Pole C# metody a Count z IList skrývá.
+func public_faces(info: Info) -> Array:
+	return [] if not java and info.lib and info.name == "Array" else info.ifaces
 
 
 func same_signature(a: Method, b: Method) -> bool:

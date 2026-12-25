@@ -310,7 +310,7 @@ func _operator() -> String:
 		if t.s == ">" and here(1).s == ">" and _touch(0):
 			if here(2).s == ">=" and _touch(1):
 				return ""
-			if java and here(2).s == ">" and _touch(1):
+			if here(2).s == ">" and _touch(1):
 				return ">>>"
 			return ">>"
 		if t.s == ">" and here(1).s == ">=" and _touch(0):
@@ -492,6 +492,25 @@ func _lambda() -> Dictionary:
 	return n
 
 
+## delegate (int x) { … } je starší zápis lambdy. Bez závorek na parametrech nezáleží.
+func _anonymous_method() -> Dictionary:
+	var n := node("lambda", take())
+	n.params = []
+	if eat("("):
+		while not bad and peek() != ")":
+			n.params.append(_lambda_parameter())
+			if not eat(","):
+				break
+		need(")")
+	else:
+		n.loose = true
+	if peek() == "{":
+		n.body = call("block")
+	else:
+		missing("{")
+	return n
+
+
 func _lambda_parameter() -> Dictionary:
 	annotations()
 	var p := node("param", here())
@@ -623,6 +642,8 @@ func _keyword(t: Token) -> Dictionary:
 			return n
 		"null":
 			return node("null", take())
+		"delegate" when not java:
+			return _anonymous_method()
 		"this":
 			return node("this", take())
 		"base", "super":
@@ -969,7 +990,8 @@ func creation() -> Dictionary:
 	var n := node("new", take())
 	annotations()
 	if not java:
-		if peek() == "(":
+		var tuple := skip_type(0) if peek() == "(" else -1
+		if peek() == "(" and not (tuple > 0 and (here(tuple).s == "[" or here(tuple - 1).s == "]")):
 			n.args = arguments()
 			if peek() == "{":
 				n.items = initializer()

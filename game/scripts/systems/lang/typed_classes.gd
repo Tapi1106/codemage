@@ -559,6 +559,8 @@ func _record_accessors(info: Info) -> void:
 		if info.methods.get(p.name, []).any(func(m): return m.params.is_empty()):
 			continue
 		var m := _accessor(info, info.fields[p.name], p.type, [])
+		m.mods = ["public"]
+		m.access = "public"
 		info.methods[p.name] = info.methods.get(p.name, []) + [m]
 
 

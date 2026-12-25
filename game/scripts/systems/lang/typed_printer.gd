@@ -567,6 +567,8 @@ func compare(x: Variant, y: Variant) -> int:
 		var a: bool = is_nan(x.x if x is Vector3 else x)
 		var b: bool = is_nan(y.x if y is Vector3 else y)
 		return (int(a) - int(b)) * (1 if java else -1)
+	if c == 0 and java and x is float and x == 0.0:
+		return int(1.0 / x > 0.0) - int(1.0 / y > 0.0)     # Double.compare rozlišuje 0.0 a -0.0
 	return c
 
 

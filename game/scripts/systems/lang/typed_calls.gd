@@ -230,6 +230,8 @@ func given(x: Arg, p: Type) -> Expr:
 			if sig.is_empty():
 				_not_function(x, p)
 				return bad()
+			if x.kind == "lambda":
+				loosen(x.e, sig[0].size())
 			if x.kind == "lambda" and x.e.params.size() != sig[0].size():
 				err(x.a, "Lambda tu má mít %d parametrů." % sig[0].size(), "The lambda needs %d parameter(s) here." % sig[0].size(), "Uprav závorku před šipkou.", "Change the brackets before the arrow.")
 				return bad()

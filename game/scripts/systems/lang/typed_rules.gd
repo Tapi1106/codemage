@@ -126,7 +126,7 @@ func _override_java(info: Info, m: Method, base: Method, t: Type) -> bool:
 	if "final" in base.mods:
 		err(m.ast, "Metoda %s je v %s final, přepsat nejde." % [m.name, parent], "The method %s is final in %s and cannot be overridden." % [m.name, parent], "Smaž u předka final, nebo zvol jiné jméno.", "Remove final in the parent or choose another name.")
 		return true
-	var had: String = "public" if base.owner.kind == "interface" or base.owner.lib else _access_of(base.mods, "")
+	var had: String = "public" if base.owner.kind == "interface" else base.access if base.owner.lib else _access_of(base.mods, "")
 	if VISIBLE[_access_of(m.mods, "public" if info.kind == "interface" else "")] < VISIBLE[had]:
 		err(m.ast, "Metoda %s musí být %s, tak ji slibuje %s." % [m.name, had, parent], "The method %s must be %s as %s declares it." % [m.name, had, parent], "Napiš %s %s %s(…)." % [had, show(m.ret), m.name], "Write %s %s %s(…)." % [had, show(m.ret), m.name])
 		return true

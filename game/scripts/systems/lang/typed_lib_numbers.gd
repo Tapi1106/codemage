@@ -63,7 +63,7 @@ static func _parsed(rt, text: Variant, kind: String, base := 10) -> Variant:
 
 static func _no_text(rt) -> void:
 	if rt.java:
-		rt.fail("NumberFormatException", "Cannot parse null string: null", "Text je null, číslo z něj přečíst nejde.", "The text is null, no number can be read from it.")
+		rt.fail("NumberFormatException", "Cannot parse null string", "Text je null, číslo z něj přečíst nejde.", "The text is null, no number can be read from it.")
 	else:
 		rt.fail("ArgumentNullException", "Value cannot be null. (Parameter 's')", "Text je null, číslo z něj přečíst nejde.", "The text is null, no number can be read from it.")
 

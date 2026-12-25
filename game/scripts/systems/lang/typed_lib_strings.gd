@@ -441,7 +441,7 @@ static func jstr_substring(rt, o, a: Array) -> Variant:
 	var s := _s(o)
 	var end: int = a[1] if a.size() > 1 else s.length()
 	if a[0] < 0 or end > s.length() or a[0] > end:
-		return _outside(rt, "begin %d, end %d, length %d" % [a[0], end, s.length()], a[0] if a[0] < 0 or a[0] > s.length() else end, s.length())
+		return _outside(rt, "Range [%d, %d) out of bounds for length %d" % [a[0], end, s.length()], a[0] if a[0] < 0 or a[0] > s.length() else end, s.length())
 	return s.substr(a[0], end - a[0])
 
 

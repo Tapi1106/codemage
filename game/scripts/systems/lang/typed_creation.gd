@@ -474,7 +474,7 @@ func new_array(a: Dictionary, _want: Type) -> Expr:
 	n.rank = a.rank
 	for s in a.sizes:
 		var size := _whole_index(s)
-		if size.cv is int and size.cv < 0:
+		if size.cv is int and size.cv < 0 and not java:
 			err(s, "Délka pole nesmí být záporná.", "The array length cannot be negative.")
 		n.sizes.append(size)
 	n.element = actual(t, a)

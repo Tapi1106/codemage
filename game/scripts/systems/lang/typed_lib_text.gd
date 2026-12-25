@@ -274,7 +274,7 @@ static func sb_appendJoin(rt, o, a: Array) -> Variant:
 
 static func sb_insert(rt, o, a: Array) -> Variant:
 	if a[0] < 0 or a[0] > o.d.length():
-		return _outside(rt, "offset %d, length %d" % [a[0], o.d.length()] if rt.java else "Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'index')", a[0], o.d.length())
+		return _outside(rt, "Range [%d, %d) out of bounds for length %d" % [a[0], o.d.length(), o.d.length()] if rt.java else "Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'index')", a[0], o.d.length())
 	return _built(rt, o, o.d.insert(a[0], _shown(rt, a[1])))
 
 
@@ -349,7 +349,7 @@ static func jsb_reverse(rt, o, _a: Array) -> Variant:
 static func _index(rt, o: Holder, at: int) -> bool:
 	if at >= 0 and at < o.d.length():
 		return true
-	_outside(rt, "index %d,length %d" % [at, o.d.length()], at, o.d.length())
+	_outside(rt, "Index %d out of bounds for length %d" % [at, o.d.length()], at, o.d.length())
 	return false
 
 
@@ -374,11 +374,13 @@ static func jsb_delete(rt, o, a: Array) -> Variant:
 static func jsb_replace(rt, o, a: Array) -> Variant:
 	var end := mini(a[1], o.d.length())
 	if a[0] < 0 or a[0] > end:
-		return _outside(rt, "start %d, end %d, length %d" % [a[0], end, o.d.length()], a[0], o.d.length())
+		return _outside(rt, "Range [%d, %d) out of bounds for length %d" % [a[0], end, o.d.length()], a[0], o.d.length())
 	return _built(rt, o, o.d.left(a[0]) + rt.text(a[2]) + o.d.substr(end))
 
 
 static func jsb_setLength(rt, o, a: Array) -> Variant:
+	if a[0] < 0:
+		return _outside(rt, "String index out of range: %d" % a[0], a[0], o.d.length())
 	sb_set_length(rt, o, a)
 	return null
 
@@ -396,7 +398,7 @@ static func jsb_lastIndexOf(rt, o, a: Array) -> Variant:
 static func jsb_substring(rt, o, a: Array) -> Variant:
 	var end: int = a[1] if a.size() > 1 else o.d.length()
 	if a[0] < 0 or end > o.d.length() or a[0] > end:
-		return _outside(rt, "start %d, end %d, length %d" % [a[0], end, o.d.length()], a[0], o.d.length())
+		return _outside(rt, "Range [%d, %d) out of bounds for length %d" % [a[0], end, o.d.length()], a[0], o.d.length())
 	return o.d.substr(a[0], end - a[0])
 
 

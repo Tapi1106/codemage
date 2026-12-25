@@ -352,6 +352,9 @@ class ListIter extends Iter:
 		return cur if move(rt) else null
 
 	func remove(rt) -> void:
+		if list.ro > 0:
+			rt.read_only_error()
+			return
 		if last < 0:
 			rt.fail("IllegalStateException", null, "remove patří až za next.", "remove belongs after next.")
 			return

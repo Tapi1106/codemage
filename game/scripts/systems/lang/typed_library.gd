@@ -228,6 +228,7 @@ func _exception_constructors(which: Info) -> void:
 func _member(which: Info) -> void:
 	var is_static := _eat(".")
 	var is_abstract := _eat("!")
+	var is_protected := _eat("#")
 	var name := _word()
 	if name == "operator":                  # operator +(…) i operator implicit(…)
 		var end := _s.find("(", _p)
@@ -238,6 +239,8 @@ func _member(which: Info) -> void:
 	m.name = name
 	m.is_static = is_static or "static" in which.mods
 	m.is_abstract = is_abstract
+	if is_protected:
+		m.access = "protected"
 	if _peek() == "<":
 		m.tparams = _type_parameters(name + fresh())
 	if name == "this" or _peek() != "(":

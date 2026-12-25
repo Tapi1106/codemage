@@ -33,6 +33,7 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 	L.own = {}
 	var out := Program.new()
 	out.own = L.own
+	with_imports = java and parser.members.is_empty() and parser.types.any(func(d): return d.members.any(func(m): return m.k == "method" and m.name == "main"))
 	_packages(parser.packages)
 	var members: Array = parser.members
 	var top: Array = parser.top
@@ -226,6 +227,7 @@ func _unknown_space(path: String, at: Dictionary, all: Array, word: String) -> v
 
 func _import(path: String, at: Dictionary) -> void:
 	if path == "java.base":
+		spaces[path] = true
 		return
 	var parts := path.split(".")
 	var classes := Array(parts).filter(func(p): return p[0] == p[0].to_upper() and p != "*")
@@ -233,6 +235,8 @@ func _import(path: String, at: Dictionary) -> void:
 	if classes.is_empty():
 		if not space in PACKAGES:
 			_unknown_space(path, at, PACKAGES.map(func(p): return p + ".*"), "import")
+		elif parts[-1] == "*":
+			spaces[space] = true
 		elif parts[-1] != "*":
 			err(at, "Za import patří třída, nebo hvězdička.", "import needs a class or a star.", "Napiš import %s.*;" % path, "Write import %s.*;" % path)
 		return
@@ -240,6 +244,7 @@ func _import(path: String, at: Dictionary) -> void:
 	if info == null:
 		_unknown_space(path, at, type_names().map(func(n): return space + "." + n), "import")
 		return
+	spaces[info.full] = true
 	if classes.size() > 1 and L.known(classes[0] + "." + classes[1]):
 		short[classes[1]] = L.info(classes[0] + "." + classes[1])
 	elif parts[-1] != classes[0]:

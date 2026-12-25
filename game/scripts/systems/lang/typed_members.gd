@@ -60,7 +60,7 @@ func find_field(t: Type, name: String) -> Field:
 		L.members(info)
 		if info.fields.has(name):
 			return info.fields[name]
-		for i: Type in info.ifaces:
+		for i: Type in public_faces(info):
 			var f := find_field(i, name)
 			if f != null:
 				return f
