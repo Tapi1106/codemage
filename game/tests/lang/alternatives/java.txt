@@ -1,0 +1,1127 @@
+### r1_e3
+double litry(int mililitry) {
+    return mililitry * 0.001;
+}
+
+### r1_e3
+double litry(int mililitry) {
+    double objem = mililitry;
+    return objem / 1000;
+}
+
+### r1_e4
+int zbytekRetezu(int clanky) {
+    int celeKusy = clanky / 7;
+    return clanky - celeKusy * 7;
+}
+
+### r1_e4
+int zbytekRetezu(int clanky) {
+    int zbyva = clanky;
+    zbyva %= 7;
+    return zbyva;
+}
+
+### r1_q01
+int rysky(int minuty) {
+    int celeMinuty = minuty - minuty % 5;
+    return celeMinuty / 5;
+}
+
+### r1_q01
+int rysky(int minuty) {
+    final int delkaDilku = 5;
+    minuty /= delkaDilku;
+    return minuty;
+}
+
+### r1_q02
+int nalozeno(int nosnost, int pytel) {
+    return nosnost - nosnost % pytel;
+}
+
+### r1_q02
+int nalozeno(int nosnost, int pytel) {
+    int nevyuzito = nosnost % pytel;
+    nosnost -= nevyuzito;
+    return nosnost;
+}
+
+### r1_q03
+int pryskyrice(int zaklad, int uhliky) {
+    return zaklad + uhliky + uhliky;
+}
+
+### r1_q03
+int pryskyrice(int zaklad, int uhliky) {
+    int pridano = 2 * uhliky;
+    pridano += zaklad;
+    return pridano;
+}
+
+### r1_q04
+double delkaSnury(int dilky) {
+    return dilky / 2.0;
+}
+
+### r1_q04
+double delkaSnury(int dilky) {
+    int cele = dilky / 2;
+    return cele + (dilky % 2) * 0.5;
+}
+
+### r1_q09
+double testoNaMisu(int prvni, int druhy) {
+    double celeTesto = prvni;
+    celeTesto += druhy;
+    return celeTesto / 3;
+}
+
+### r1_q09
+double testoNaMisu(int prvni, int druhy) {
+    return prvni / 3.0 + druhy / 3.0;
+}
+
+### r1_road_lanterns
+String znackaLucerny(int cislo) {
+    int skupina = cislo / 3;
+    int pozice = cislo - skupina * 3;
+    return skupina + "/" + pozice;
+}
+
+### r1_road_lanterns
+String znackaLucerny(int cislo) {
+    String stitek = cislo / 3 + "/";
+    stitek += cislo % 3;
+    return stitek;
+}
+
+### r1_shrine_ward
+int dlazdice(int zasoba, int schody) {
+    return zasoba - schody - schody;
+}
+
+### r1_shrine_ward
+int dlazdice(int zasoba, int schody) {
+    int pouzito = schody * 2;
+    zasoba -= pouzito;
+    return zasoba;
+}
+
+### r1_v2
+int vrsek(int sokl, int patra, int balik) {
+    int vyskaBaliku = balik * patra;
+    vyskaBaliku += sokl;
+    return vyskaBaliku;
+}
+
+### r1_v2
+int vrsek(int sokl, int patra, int balik) {
+    return patra * balik + sokl;
+}
+
+### field_01_1
+int dvojice(int spony) {
+    int sponyVeDvojicich = spony - spony % 2;
+    return sponyVeDvojicich / 2;
+}
+
+### field_01_2
+double nalev(int pullitry) {
+    return 0.5 * pullitry;
+}
+
+### field_01_3
+int volneKoralky(int koralky) {
+    int petice = koralky / 5;
+    return koralky - petice * 5;
+}
+
+### field_01_4
+String kod(int poradi) {
+    poradi++;
+    return "K" + poradi;
+}
+
+### field_01_5
+int stojan(int haky) {
+    int cenaHaku = haky * 3;
+    cenaHaku += 7;
+    return cenaHaku;
+}
+
+### field_01_6
+int ucet(int hrnky, int noci) {
+    int zaHrnky = 3 * hrnky;
+    int zaPostel = 5 * noci;
+    return zaPostel + zaHrnky;
+}
+
+### r2_q02
+boolean prikryt(boolean dest, int teplota) {
+    if (teplota < 5) {
+        return true;
+    }
+    return dest;
+}
+
+### r2_q02
+boolean prikryt(boolean dest, int teplota) {
+    return !(!dest && teplota >= 5);
+}
+
+### r2_q03
+int zarezy(int voda) {
+    if (voda < 4) {
+        return 0;
+    } else if (voda < 8) {
+        return 1;
+    }
+    return 2;
+}
+
+### r2_q03
+int zarezy(int voda) {
+    int znacky = 0;
+    if (voda >= 4) {
+        znacky++;
+    }
+    if (voda >= 8) {
+        znacky++;
+    }
+    return znacky;
+}
+
+### r2_q04
+String podavka(boolean mraz, boolean dest) {
+    if (!mraz && !dest) {
+        return "chleb";
+    }
+    if (!mraz) {
+        return "platno";
+    }
+    return "caj";
+}
+
+### r2_q04
+String podavka(boolean mraz, boolean dest) {
+    String jidlo = "chleb";
+    if (mraz) {
+        jidlo = "caj";
+    } else if (dest) {
+        jidlo = "platno";
+    }
+    return jidlo;
+}
+
+### r2_q06
+boolean pasujeTycka(int tloustka) {
+    if (tloustka < 3 || tloustka > 6) {
+        return false;
+    }
+    return true;
+}
+
+### r2_q06
+boolean pasujeTycka(int tloustka) {
+    if (tloustka <= 6) {
+        return tloustka >= 3;
+    }
+    return false;
+}
+
+### r2_q07
+boolean vstup(boolean kour, boolean otevreno) {
+    if (kour) {
+        return false;
+    }
+    return otevreno;
+}
+
+### r2_q07
+boolean vstup(boolean kour, boolean otevreno) {
+    return !(kour || !otevreno);
+}
+
+### r2_q09
+String smer(int zarez) {
+    if (zarez == 1) {
+        return "sever";
+    } else if (zarez == 2) {
+        return "jih";
+    } else if (zarez == 3) {
+        return "zapad";
+    }
+    return "neznamy";
+}
+
+### r2_q09
+String smer(int zarez) {
+    String vysledek;
+    switch (zarez) {
+        case 1 -> vysledek = "sever";
+        case 2 -> vysledek = "jih";
+        case 3 -> vysledek = "zapad";
+        default -> vysledek = "neznamy";
+    }
+    return vysledek;
+}
+
+### r2_q10
+boolean prejezd(int pytle, boolean lek, boolean otevrena) {
+    if (!otevrena) {
+        return false;
+    }
+    return lek || pytle <= 8;
+}
+
+### r2_q10
+boolean prejezd(int pytle, boolean lek, boolean otevrena) {
+    if (pytle > 8 && !lek) {
+        return false;
+    }
+    return otevrena;
+}
+
+### field_02_1
+boolean tichyVstup(int hodina) {
+    if (hodina < 12) {
+        return false;
+    }
+    return true;
+}
+
+### field_02_2
+boolean viko(boolean klic, boolean zavora) {
+    if (zavora) {
+        return false;
+    }
+    return klic;
+}
+
+### field_02_3
+int silaSnury(int vlhkost) {
+    if (vlhkost < 6) {
+        return 7;
+    }
+    return 3;
+}
+
+### field_02_4
+boolean zvoni(boolean naraz, boolean tah) {
+    if (tah) {
+        return true;
+    }
+    return naraz;
+}
+
+### field_02_5
+int kodZetonu(int cislo) {
+    return cislo == 3 ? 6 : 0;
+}
+
+### field_02_6
+String hlas(boolean vrci, int nohy) {
+    if (nohy != 4 || !vrci) {
+        return "pocestný";
+    }
+    return "vlk";
+}
+
+### r3_q02
+int odmerky(int dny) {
+    int celkem = 0;
+    for (int den = 0; den < dny; den++) {
+        celkem += den + 1;
+    }
+    return celkem;
+}
+
+### r3_q02
+int odmerky(int dny) {
+    int celkem = 0;
+    while (dny > 0) {
+        celkem += dny;
+        dny--;
+    }
+    return celkem;
+}
+
+### r3_q03
+int soucetTramu(int tramy) {
+    int soucet = 0;
+    for (int velikost = tramy; velikost > 0; velikost--) {
+        soucet += velikost;
+    }
+    return soucet;
+}
+
+### r3_q03
+int soucetTramu(int tramy) {
+    int soucet = 0;
+    int velikost = 1;
+    while (velikost <= tramy) {
+        soucet += velikost++;
+    }
+    return soucet;
+}
+
+### r3_q04
+int skoky(int pricky) {
+    int hotovo = 0;
+    for (int zbyva = pricky; zbyva > 1; zbyva -= 2) {
+        hotovo++;
+    }
+    return hotovo;
+}
+
+### r3_q04
+int skoky(int pricky) {
+    return pricky / 2;
+}
+
+### r3_q05
+int zkouskyLana(int cil) {
+    int kroky = 0;
+    for (long delka = 1; delka < cil; delka *= 2) {
+        kroky++;
+    }
+    return kroky;
+}
+
+### r3_q05
+int zkouskyLana(int cil) {
+    int kroky = 0;
+    while (cil > 1) {
+        cil = cil / 2 + cil % 2;
+        kroky++;
+    }
+    return kroky;
+}
+
+### r3_q07
+int kladneZnacky(int[] znacky) {
+    int soucet = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        if (znacky[i] > 0) {
+            soucet += znacky[i];
+        }
+    }
+    return soucet;
+}
+
+### r3_q07
+int kladneZnacky(int[] znacky) {
+    int soucet = 0;
+    for (int x : znacky) {
+        if (x <= 0) {
+            continue;
+        }
+        soucet = soucet + x;
+    }
+    return soucet;
+}
+
+### r3_q09
+int nytyRampy(int patra) {
+    int soucet = 0;
+    for (int patro = patra; patro > 0; patro--) {
+        soucet += 2 * patro;
+    }
+    return soucet;
+}
+
+### r3_q09
+int nytyRampy(int patra) {
+    int patro = 1;
+    int prkna = 0;
+    while (patro <= patra) {
+        int zbyva = patro;
+        while (zbyva > 0) {
+            prkna++;
+            zbyva--;
+        }
+        patro++;
+    }
+    return 2 * prkna;
+}
+
+### r3_q10
+int odjezdy(int stoly, int voziky) {
+    int odjezdy = 0;
+    for (int stul = 0; stul < stoly; stul++) {
+        odjezdy += voziky;
+    }
+    return odjezdy;
+}
+
+### r3_q10
+int odjezdy(int stoly, int voziky) {
+    return stoly * voziky;
+}
+
+### r3_grand_ritual
+int vysokeZnacky(int[] znacky) {
+    int pocet = 0;
+    int i = 0;
+    while (i < znacky.length && znacky[i] >= 0) {
+        if (znacky[i] >= 6) {
+            pocet++;
+        }
+        i++;
+    }
+    return pocet;
+}
+
+### r3_grand_ritual
+int vysokeZnacky(int[] znacky) {
+    int pocet = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        int znak = znacky[i];
+        if (znak < 0) {
+            return pocet;
+        }
+        if (znak >= 6) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+
+### field_03_1
+int kSoucet(int konec) {
+    int soucet = 0;
+    while (konec > 0) {
+        soucet += konec;
+        konec--;
+    }
+    return soucet;
+}
+
+### field_03_2
+int krat(int zasoba) {
+    return zasoba / 4;
+}
+
+### field_03_3
+int zaporne(int[] znacky) {
+    int s = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        int znak = znacky[i];
+        if (znak < 0) {
+            s += znak;
+        }
+    }
+    return s;
+}
+
+### field_03_4
+boolean maNulu(int[] znacky) {
+    int i = 0;
+    while (i < znacky.length && znacky[i] != 0) {
+        i++;
+    }
+    return i < znacky.length;
+}
+
+### field_03_5
+int sudych(int konec) {
+    return konec / 2;
+}
+
+### field_03_6
+int pulzy(int runa) {
+    int pocet = 0;
+    for (int i = 0; i < runa; i++) {
+        pocet++;
+    }
+    return pocet;
+}
+
+### r4_q02
+int suchyZbytek(int hmotnost, int odpar) {
+    return hmotnost > odpar ? hmotnost - odpar : 0;
+}
+int spojNalevy(int prvni, int druhy, int odpar) {
+    int zPrvniho = suchyZbytek(prvni, odpar);
+    int zDruheho = suchyZbytek(druhy, odpar);
+    return zPrvniho + zDruheho;
+}
+
+### r4_q02
+int suchyZbytek(int hmotnost, int odpar) {
+    int zbyva = hmotnost - odpar;
+    if (zbyva < 0) { return 0; }
+    return zbyva;
+}
+int spojNalevy(int prvni, int druhy, int odpar) {
+    return suchyZbytek(druhy, odpar) + suchyZbytek(prvni, odpar);
+}
+
+### r4_q03
+int rozdil(int mereni, int norma) {
+    return mereni - norma;
+}
+int odchylka(int plan, int skutecnost) {
+    int vysledek = rozdil(skutecnost, plan);
+    return vysledek;
+}
+
+### r4_q03
+int rozdil(int mereni, int norma) {
+    return mereni - norma;
+}
+int odchylka(int plan, int skutecnost) {
+    return 0 - rozdil(plan, skutecnost);
+}
+
+### r4_q05
+String zapis(String svitek, int police) {
+    return police + "/" + svitek;
+}
+String bezPolice(String svitek) {
+    int vychozi = 3;
+    return zapis(svitek, vychozi);
+}
+
+### r4_q05
+String zapis(String svitek, int police) {
+    String prefix = police + "/";
+    return prefix + svitek;
+}
+String zapis(String svitek) {
+    return zapis(svitek, 3);
+}
+String bezPolice(String svitek) {
+    return zapis(svitek);
+}
+
+### r4_q06
+int zaklad(int jizdy) {
+    return jizdy * 2;
+}
+int vyplata(int jizdy, int navic) {
+    int castka = zaklad(jizdy);
+    castka += navic;
+    return castka;
+}
+
+### r4_q06
+int zaklad(int jizdy) {
+    return jizdy + jizdy;
+}
+int vyplata(int jizdy, int navic) {
+    return navic + zaklad(jizdy);
+}
+
+### r4_q07
+String pecet(int cislo) {
+    return "P" + cislo;
+}
+String protokol(int cislo) {
+    String stitek = pecet(cislo);
+    if (cislo >= 100) { stitek += "!"; }
+    return stitek;
+}
+
+### r4_q07
+String pecet(int cislo) {
+    return "P" + cislo;
+}
+String protokol(int cislo) {
+    if (cislo < 100) { return pecet(cislo); }
+    return "P" + cislo + "!";
+}
+
+### r4_q09
+int licheCifry(int cislo) {
+    int soucet = 0;
+    while (cislo > 0) {
+        int cifra = cislo % 10;
+        if (cifra % 2 != 0) { soucet += cifra; }
+        cislo /= 10;
+    }
+    return soucet;
+}
+
+### r4_q09
+int licheCifry(int cislo) {
+    if (cislo == 0) { return 0; }
+    int soucet = licheCifry(cislo / 10);
+    if (cislo % 2 != 0) { soucet += cislo % 10; }
+    return soucet;
+}
+
+### r4_q10
+int hneteni(int sila) {
+    if (sila > 1) { return 1 + hneteni(sila / 2); }
+    return 0;
+}
+
+### r4_q10
+int hneteni(int sila) {
+    if (sila < 2) { return 0; }
+    int pulka = sila / 2;
+    int dalsi = hneteni(pulka);
+    return dalsi + 1;
+}
+
+### r4_q11
+int kapky(int lahvicky) {
+    int celkem = 0;
+    int davka = 1;
+    for (int i = 0; i < lahvicky; i++) {
+        celkem += davka;
+        davka += 2;
+    }
+    return celkem;
+}
+
+### r4_q11
+int kapky(int lahvicky) {
+    // Pridanim dalsiho licheho cisla se ctverec zvetsi o dalsi vrstvu.
+    return lahvicky * lahvicky;
+}
+
+### r4_q12
+String rozvoz(int brana) {
+    if (brana == 0) { return ""; }
+    String zbytek = rozvoz(brana - 1);
+    if (zbytek.equals("")) { return "" + brana; }
+    return brana + ">" + zbytek;
+}
+
+### r4_q12
+String trasa(int cislo, String dosud) {
+    if (cislo == 0) { return dosud; }
+    if (!dosud.equals("")) { dosud += ">"; }
+    return trasa(cislo - 1, dosud + cislo);
+}
+String rozvoz(int brana) {
+    return trasa(brana, "");
+}
+
+### r4_program
+void main() {
+    int listky = Integer.parseInt(IO.readln());
+    int velikost = Integer.parseInt(IO.readln());
+    int baliky = listky / velikost;
+    int volne = listky - baliky * velikost;
+    IO.println(baliky + "/" + volne);
+}
+
+### r4_program
+String rozdeleni(int listky, int velikost) {
+    return listky / velikost + "/" + listky % velikost;
+}
+void main() {
+    String prvni = IO.readln();
+    String druhy = IO.readln();
+    IO.println(rozdeleni(Integer.parseInt(prvni), Integer.parseInt(druhy)));
+}
+
+### field_04_1
+int kNasobek(int a, int b) {
+    return a * b;
+}
+int troji(int n) {
+    return n + kNasobek(n, 2);
+}
+
+### field_04_2
+String kodMista(String misto, int cislo) {
+    return misto + cislo;
+}
+String predvolenyKod(String misto) {
+    final int vychozi = 2;
+    return kodMista(misto, vychozi);
+}
+
+### field_04_3
+int scitani(int n) {
+    int soucet = 0;
+    for (int i = n; i > 0; i--) {
+        soucet += i;
+    }
+    return soucet;
+}
+
+### field_04_4
+int pul(int cena) {
+    return cena / 2;
+}
+int slevy(int prvni, int druha) {
+    int uspora = pul(prvni);
+    uspora += pul(druha);
+    return uspora;
+}
+
+### field_04_5
+int zmensi(int delka) {
+    return delka - 3;
+}
+int zkrat(int delka) {
+    delka = zmensi(delka);
+    return delka;
+}
+
+### field_04_6
+int sit(int kroky) {
+    if (kroky > 0) {
+        int predchozi = sit(kroky - 1);
+        return predchozi + predchozi;
+    }
+    return 1;
+}
+
+### r5_q02
+int melcina(int[] hloubky) {
+    int posledni = -1;
+    for (int i = 0; i < hloubky.length; i++) {
+        if (hloubky[i] >= 6) { posledni = i; }
+    }
+    return posledni;
+}
+
+### r5_q02
+int melcina(int[] hloubky) {
+    int i = hloubky.length - 1;
+    while (i >= 0 && hloubky[i] < 6) { i--; }
+    return i;
+}
+
+### r5_q03
+int dvojiceKosu(int[] kosiky) {
+    int nej = 0;
+    for (int i = 0; i + 1 < kosiky.length; i++) {
+        nej = Math.max(nej, kosiky[i] + kosiky[i + 1]);
+    }
+    return nej;
+}
+
+### r5_q03
+int dvojiceKosu(int[] kosiky) {
+    if (kosiky.length < 2) { return 0; }
+    int nej = 0;
+    int predchozi = kosiky[0];
+    int i = 1;
+    while (i < kosiky.length) {
+        int soucet = predchozi + kosiky[i];
+        if (nej < soucet) { nej = soucet; }
+        predchozi = kosiky[i++];
+    }
+    return nej;
+}
+
+### r5_q04
+int plneKbeliky(int[] ryby) {
+    int pocet = 0;
+    for (int ulovek : ryby) {
+        if (ulovek > 0) { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q04
+int plneKbeliky(int[] ryby) {
+    int pocet = 0;
+    for (int i = ryby.length; i > 0; i--) {
+        if (ryby[i - 1] > 0) { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q05
+ArrayList<Integer> stribrneListy(int[] pocty) {
+    ArrayList<Integer> seznam = new ArrayList<>();
+    for (int i = 0; i < pocty.length; i++) {
+        if (pocty[i] >= 3) { seznam.add(pocty[i]); }
+    }
+    return seznam;
+}
+
+### r5_q05
+ArrayList<Integer> stribrneListy(int[] pocty) {
+    ArrayList<Integer> seznam = new ArrayList<>();
+    for (int kusy : pocty) {
+        if (kusy < 3) { continue; }
+        seznam.add(kusy);
+    }
+    return seznam;
+}
+
+### r5_q07
+int mlha(String text) {
+    int pocet = 0;
+    int i = text.length();
+    while (i > 0) {
+        i--;
+        if (text.charAt(i) == 'm') { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q07
+int mlha(String text) {
+    return text.length() - text.replace("m", "").length();
+}
+
+### r5_q08
+String bezOkraje(String popis) {
+    String bezPrvniho = popis.substring(1);
+    return bezPrvniho.substring(0, bezPrvniho.length() - 1);
+}
+
+### r5_q08
+String bezOkraje(String popis) {
+    StringBuilder stred = new StringBuilder();
+    for (int i = 1; i + 1 < popis.length(); i++) {
+        stred.append(popis.charAt(i));
+    }
+    return stred.toString();
+}
+
+### r5_q10
+int propadlaDlazba(int[][] radky) {
+    int n = 0;
+    for (int r = 0; r < radky.length; r++) {
+        for (int s = 0; s < radky[r].length; s++) {
+            if (radky[r][s] < 0) { n++; }
+        }
+    }
+    return n;
+}
+
+### r5_q10
+int zaporneVRadku(int[] radek) {
+    int n = 0;
+    for (int v : radek) {
+        if (v < 0) { n++; }
+    }
+    return n;
+}
+int propadlaDlazba(int[][] radky) {
+    int celkem = 0;
+    for (int[] radek : radky) { celkem += zaporneVRadku(radek); }
+    return celkem;
+}
+
+### r5_q11
+int okrajeSiti(int[][] radky) {
+    int soucet = 0;
+    for (int i = 0; i < radky.length; i++) {
+        if (radky[i].length > 0) { soucet += radky[i][0]; }
+    }
+    return soucet;
+}
+
+### r5_q11
+int okrajeSiti(int[][] radky) {
+    int soucet = 0;
+    for (int[] radek : radky) {
+        if (radek.length == 0) { continue; }
+        soucet += radek[0];
+    }
+    return soucet;
+}
+
+### field_05_1
+int koncovyZnak(int[] znacky) {
+    int konec = znacky.length;
+    return znacky[--konec];
+}
+
+### field_05_2
+int delkaBezZnacky(String zapis) {
+    String zbytek = zapis.substring(1);
+    return zbytek.length();
+}
+
+### field_05_3
+int pridej(ArrayList<Integer> seznam, int hodnota) {
+    int novyPocet = seznam.size() + 1;
+    seznam.add(hodnota);
+    return novyPocet;
+}
+
+### field_05_4
+int druhaSirka(int[][] radky) {
+    int[] druhy = radky[1];
+    return druhy.length;
+}
+
+### field_05_5
+String ramTextu(String text) {
+    return "(" + text + ")";
+}
+
+### field_05_6
+int pilin(int[] vahy) {
+    int pocet = 0;
+    for (int vaha : vahy) {
+        if (vaha >= 10) { continue; }
+        pocet++;
+    }
+    return pocet;
+}
+
+### r6_q02
+int delkaListku(String text) {
+    if (text == null) { return 0; }
+    return text.length();
+}
+
+### r6_q02
+int delkaListku(String text) {
+    int delka = 0;
+    if (text != null) { delka = text.length(); }
+    return delka;
+}
+
+### r6_q03
+boolean povoleno(String cedule) {
+    return cedule != null && cedule.equals("VSTUP");
+}
+
+### r6_q03
+boolean povoleno(String cedule) {
+    if (cedule == null) { return false; }
+    return cedule.equals("VSTUP");
+}
+
+### r6_q04
+boolean shodnaZnacka(String leva, String prava) {
+    return leva.equals(prava);
+}
+
+### r6_q04
+boolean shodnaZnacka(String leva, String prava) {
+    if (leva.length() != prava.length()) { return false; }
+    for (int i = 0; i < leva.length(); i++) {
+        if (leva.charAt(i) != prava.charAt(i)) { return false; }
+    }
+    return true;
+}
+
+### r6_q05
+int[] prepocet(int[] mereni, int posun) {
+    int[] kopie = mereni.clone();
+    for (int i = 0; i < kopie.length; i++) { kopie[i] += posun; }
+    return kopie;
+}
+
+### r6_q05
+int[] prepocet(int[] mereni, int posun) {
+    int[] kopie = new int[mereni.length];
+    int i = 0;
+    for (int hodnota : mereni) { kopie[i++] = hodnota + posun; }
+    return kopie;
+}
+
+### r6_q07
+String skutecnyStitek(String aktualni, String nahradni) {
+    if (aktualni == null) { return nahradni; }
+    return aktualni;
+}
+
+### r6_q07
+String skutecnyStitek(String aktualni, String nahradni) {
+    String stitek = nahradni;
+    if (aktualni != null) { stitek = aktualni; }
+    return stitek;
+}
+
+### r6_q08
+void posunVysky(int[] vysky, int oprava) {
+    int i = vysky.length;
+    while (i > 0) {
+        i--;
+        vysky[i] = vysky[i] + oprava;
+    }
+}
+
+### r6_q08
+void posunVysky(int[] vysky, int oprava) {
+    for (int i = 0; i < vysky.length; i++) {
+        int novaVyska = vysky[i] + oprava;
+        vysky[i] = novaVyska;
+    }
+}
+
+### r6_q09
+boolean samostatnyPlan(ArrayList<Integer> vzor) {
+    ArrayList<Integer> kopie = planek(vzor);
+    if (kopie == vzor || kopie.size() != vzor.size()) { return false; }
+    for (int i = 0; i < vzor.size(); i++) {
+        int kus = vzor.get(i);
+        if (kopie.get(i) != kus) { return false; }
+    }
+    return true;
+}
+ArrayList<Integer> planek(ArrayList<Integer> vzor) {
+    return new ArrayList<>(vzor);
+}
+
+### r6_q09
+boolean samostatnyPlan(ArrayList<Integer> vzor) {
+    ArrayList<Integer> kopie = planek(vzor);
+    if (kopie == vzor || kopie.size() != vzor.size()) { return false; }
+    for (int i = 0; i < vzor.size(); i++) {
+        int kus = vzor.get(i);
+        if (kopie.get(i) != kus) { return false; }
+    }
+    return true;
+}
+ArrayList<Integer> planek(ArrayList<Integer> vzor) {
+    ArrayList<Integer> kopie = new ArrayList<>();
+    for (int i = 0; i < vzor.size(); i++) { kopie.add(vzor.get(i)); }
+    return kopie;
+}
+
+### r6_q11
+boolean stejnaPoloha(String a, String b) {
+    if (a == null) { return b == null; }
+    return a.equals(b);
+}
+
+### r6_q11
+boolean stejnaPoloha(String a, String b) {
+    if (b == null) { return a == null; }
+    return b.equals(a);
+}
+
+### field_06_1
+String vypln(String text) {
+    if (text != null) { return text; }
+    return "nic";
+}
+
+### field_06_2
+boolean potvrzeno(String text) {
+    return text != null && text.equals("OK");
+}
+
+### field_06_3
+int delkaNeboNic(int[] cisla) {
+    if (cisla == null) { return -1; }
+    return cisla.length;
+}
+
+### field_06_4
+String zalozniText(String a, String b) {
+    if (a == null) { a = b; }
+    return a;
+}
+
+### field_06_5
+int oJednu(int[] puvodni) {
+    int prvni = puvodni[0];
+    return ++prvni;
+}
+
+### field_06_6
+String cil(String mapa) {
+    if (mapa != null) { return mapa; }
+    return "neznámo";
+}
+
