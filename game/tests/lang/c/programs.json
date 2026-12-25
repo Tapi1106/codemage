@@ -2122,5 +2122,35 @@
     "code": "#include <stdio.h>\nstatic int log_[8],n;\nstatic int t(int x){log_[n++]=x;return x;}\nint main(void){\n\tint a=(t(1),t(2)),b=t(0)&&t(3),c=t(4)||t(5),d=t(0)?t(6):t(7);\n\tfor(int i=0;i<n;i++)printf(\"%d \",log_[i]);printf(\"| %d %d %d %d\\n\",a,b,c,d);\n\tint x=5,*p=&x;*p++;p--;(*p)++;++*p;x++;\n\tint i=0,arr[3]={0};arr[i++]=7;arr[i]+=i;printf(\"%d %d %d\\n\",arr[0],arr[1],i);\n\tint q=1;q<<=3;q|=1;q^=8;q%=5;q=-q;q>>=1;printf(\"%d %d\\n\",q,!!q);\n\treturn 0;}",
     "input": "",
     "output": "1 2 0 4 0 7 | 2 0 1 7\n7 1 1\n-1 1\n"
+  },
+  {
+    "name": "typedef with variable length",
+    "code": "#include <stdio.h>\nstatic int calls;static int size(void){calls++;return 2;}\nint main(void){\n\tint n=2;typedef int A[n++];printf(\"%d \",n);A x;printf(\"%zu \",sizeof x);\n\ttypedef int B[n],*C;n++;B y;C p=y;y[2]=5;printf(\"%zu %zu %d %d\\n\",sizeof(B),sizeof y,p[2],n);\n\ttypedef int D[n];n=0;D z;printf(\"%zu \",sizeof z);n=7;printf(\"%zu\\n\",sizeof(D));\n\ttypedef int E[size()][n];printf(\"%d %zu %d\\n\",calls,sizeof(E),calls);\n\tfor(int i=1;i<4;i++){typedef char F[i*2];i+=0;F f;f[0]=1;printf(\"%zu \",sizeof f+f[0]);}\n\t{typedef int A[5];A q;(void)q;printf(\"%zu \",sizeof q);}printf(\"%zu\\n\",sizeof(A));\n\treturn 0;}",
+    "input": "",
+    "output": "3 8 12 12 5 4\n16 16\n1 56 1\n3 5 7 20 8\n"
+  },
+  {
+    "name": "lengths follow the declaration order",
+    "code": "#include <stdio.h>\nint main(void){\n\tint n=3,a[n],m=n+1,b[m][n];a[2]=4;b[3][2]=5;\n\tprintf(\"%zu %zu %d %d\\n\",sizeof a,sizeof b,a[2],b[3][2]);\n\tint k=2,c[k++],d[k++];printf(\"%zu %zu %d\\n\",sizeof c,sizeof d,k);\n\t(void)c;(void)d;\n\treturn 0;}",
+    "input": "",
+    "output": "12 48 4 5\n8 12 4\n"
+  },
+  {
+    "name": "whole part initialized again",
+    "code": "#include <stdio.h>\n#include <string.h>\nstruct X{int a,b;struct{int c[3];}in;char t[4];};\nint main(void){\n\tint a[2][2]={{1,2},[0]={3}};\n\tstruct X x[1]={{1,2,{{3,4,5}},\"abc\"},[0]={3}};\n\tprintf(\"%d %d|%d %d %d %d\\n\",a[0][0],a[0][1],x[0].a,x[0].b,x[0].in.c[1],x[0].t[1]);\n\tstruct X y={1,2,{{3,4,5}},\"abc\",.in={{6}},.t=\"z\"};\n\tprintf(\"%d %d %d %d|%d %d %d\\n\",y.a,y.b,y.in.c[0],y.in.c[1],y.t[0],y.t[1],y.t[2]);\n\tint b[2][2]={{1,2},[0]=3},c[2][3]={{1,2,3},[0][1]=9},d[2][2]={[1]={5,6},[0]={1,2},[1]={7}};\n\tprintf(\"%d %d|%d %d %d|%d %d %d %d\\n\",b[0][0],b[0][1],c[0][0],c[0][1],c[0][2],d[0][0],d[0][1],d[1][0],d[1][1]);\n\tint e[4][2]={{1,2},{3,4},{5,6},{7,8},[1 ... 2]={9}};\n\tfor(int i=0;i<4;i++)printf(\"%d%d \",e[i][0],e[i][1]);\n\tstruct X z[2]={[0 ... 1].in={{1,2,3}},[0].in={{4}}};\n\tprintf(\"%d%d %d%d\\n\",z[0].in.c[0],z[0].in.c[1],z[1].in.c[0],z[1].in.c[1]);\n\tstatic char s[2][4]={\"abc\",\"def\",[0]=\"x\"};static int g[2][2]={{1,2},[0]={3}};\n\tprintf(\"%d %d %s %d %d\\n\",s[0][1],s[0][2],s[1],g[0][1],memcmp(g[1],(int[2]){0},8));\n\treturn 0;}",
+    "input": "",
+    "output": "3 0|3 0 0 0\n1 2 6 0|122 0 0\n3 2|1 9 3|1 2 7 0\n12 90 90 78 40 12\n0 0 def 0 0\n"
+  },
+  {
+    "name": "long exponents",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void){\n\tprintf(\"%g %g %g %g\\n\",0x1p0000000000003,0x1p-000000000001,1e0000000000002,1e-0000000000002);\n\tconst char *t[]={\"0x1p0000000000004x\",\"0x1p-000000000002\",\"1e00000000003y\",\"1e-00000000003\",\"123456e-000000005\",\"0x1p99999999999999999999\",\"1e-99999999999999999999\",\"0x1p-99999999999999999999\",\"123456e99999999999999999999\"};\n\tfor(size_t i=0;i<sizeof t/sizeof*t;i++){char *e;double v=strtod(t[i],&e);printf(\"%g<%s> \",v,e);}\n\tdouble a,b;int n=sscanf(\"0x1p00000000005 1e0000000006\",\"%lf %lf\",&a,&b);printf(\"%d %g %g %g\\n\",n,a,b,atof(\"2e000000001\"));\n\treturn 0;}",
+    "input": "",
+    "output": "8 0.5 100 0.01\n16<x> 0.25<> 1000<y> 0.001<> 1.23456<> inf<> 0<> 0<> inf<> 2 32 1e+06 20\n"
+  },
+  {
+    "name": "union members",
+    "code": "#include <stdio.h>\nint main(void){\n\tunion U{int i;char c[4];}u={.i=0x01020304,.c[0]=1},v={.i=0x01020304,.c={1}},w={.c[0]=1,.c[1]=2};\n\tprintf(\"%x %x %x\\n\",u.i,v.i,w.c[1]);return 0;}",
+    "input": "",
+    "output": "1 1 2\n"
   }
 ]

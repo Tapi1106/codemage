@@ -1480,6 +1480,14 @@
     "code": "typedef int cislo;\nint main(void){\n\treturn cislo+1;}"
   },
   {
+    "name": "jump over typedef",
+    "kind": "compile",
+    "line": 2,
+    "message": "The jump would skip the creation of a variable length array.",
+    "input": "",
+    "code": "int main(void){\n\tint n=2;goto x;\n\ttypedef int A[n];\nx:;\treturn 0;}"
+  },
+  {
     "name": "jump over array value",
     "kind": "runtime",
     "line": 6,

@@ -536,6 +536,9 @@ func test_demanding_programs() -> void:
 		"int main(void){switch(1){case -9223372036854775807LL-1 ... 9223372036854775807LL:;}return 0;}":false,
 		"int main(void){struct X{};struct X x={1};return 0;}":false,
 		"int main(void){return _Generic(1,%sint:0);}" % "".join(range(1,900).map(func(i): return "int(*)[%d]:1," % i)):false,
+		"int main(void){int a[4096][24]={[0 ... 4095]={%s1}};return a[0][0];}" % many.call("1,",23):false,
+		"int a[2000][2]={[0 ... 1999]={1,1},%s};int main(void){return 0;}" % ",".join(range(1000).map(func(i): return "[%d]={1}" % i)):false,
+		"%s#define X800 1\nint main(void){int a=%sX0;}" % ["".join(range(800).map(func(i): return "#define X%d X%d\n" % [i,i+1])),many.call("X0+",22)]:false,
 		"int x%s=1;int main(void){return 0;}" % many.call("\\\n",7000):true,
 		"#if 0 && ((-9223372036854775807LL-1)/-1)\n#endif\n#if (-9223372036854775807LL-1)%-1\n#endif\nint main(void){return 0;}":true,
 		"#include <limits.h>\nenum{A=(int)(LONG_MIN%-1)};int b[(LONG_MIN/-1<0)+1];int main(void){return A;}":true,
@@ -560,3 +563,18 @@ func test_library_costs() -> void:
 		var r := outcome(head+body+"}return 0;}")
 		assert_false(r.ok,body)
 		assert_lt(Time.get_ticks_msec()-start,2000,body)
+
+
+## Osm čtení čísla dlouhého milion znaků se do limitu kroků nevejde, ať je dlouhá kterákoli jeho část.
+func test_long_numbers() -> void:
+	var head := "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nchar a[1048576];double d;int main(void){"
+	for part in ["0x1p","0x1p-","1e","1e-","0x","0x.","0.","1"]:
+		for read in ["d=strtod(a,NULL);","d=atof(a);","sscanf(a,\"%lf\",&d);","d=strtol(a,NULL,0);"]:
+			if read.contains("strtol") and part != "0x" and part != "1":
+				continue
+			var body := "memset(a,'0',sizeof a-1);memcpy(a,\"%s\",%d);for(int i=0;i<8;i++){%s}return 0;}" % [part,part.length(),read]
+			var start := Time.get_ticks_msec()
+			assert_false(outcome(head+body).ok,part+" "+read)
+			assert_lt(Time.get_ticks_msec()-start,500,part+" "+read)
+	var zeros := "0".repeat(5000)
+	assert_eq(outcome("#include <stdio.h>\nint main(void){printf(\"%%g %%g\",0x1p%s3,1e-%s2);return 0;}" % [zeros,zeros]).output,"8 0.01")

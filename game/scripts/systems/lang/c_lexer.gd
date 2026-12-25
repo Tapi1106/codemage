@@ -7,7 +7,7 @@ const RESERVED := ["if","else","while","do","for","switch","case","default","bre
 	"_Bool","_Noreturn","_Static_assert","_Alignof","_Alignas","_Generic","_Atomic","_Complex","_Thread_local"]
 enum {MARK, WORD, NUMBER, TEXT, LETTER}
 const MAX_TOKENS := 20000
-const MAX_EFFORT := 200000        ## makra, rozsahy, návěští a dlouhá čísla: práce, která neroste s délkou programu
+const MAX_EFFORT := 100000        ## makra, rozsahy, návěští a dlouhá čísla: práce, která neroste s délkou programu
 const MAX_NESTING := 100          ## vnořené bloky, závorky a inicializátory
 
 static var _pattern := RegEx.create_from_string(
