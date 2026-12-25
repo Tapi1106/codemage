@@ -1,0 +1,3215 @@
+### r1_e3
+double litry(int mililitry) {
+    return mililitry * 0.001;
+}
+
+### r1_e3
+double litry(int mililitry) {
+    double objem = mililitry;
+    return objem / 1000;
+}
+
+### r1_e4
+int zbytekRetezu(int clanky) {
+    int celeKusy = clanky / 7;
+    return clanky - celeKusy * 7;
+}
+
+### r1_e4
+int zbytekRetezu(int clanky) {
+    int zbyva = clanky;
+    zbyva %= 7;
+    return zbyva;
+}
+
+### r1_q01
+int rysky(int minuty) {
+    int celeMinuty = minuty - minuty % 5;
+    return celeMinuty / 5;
+}
+
+### r1_q01
+int rysky(int minuty) {
+    final int delkaDilku = 5;
+    minuty /= delkaDilku;
+    return minuty;
+}
+
+### r1_q02
+int nalozeno(int nosnost, int pytel) {
+    return nosnost - nosnost % pytel;
+}
+
+### r1_q02
+int nalozeno(int nosnost, int pytel) {
+    int nevyuzito = nosnost % pytel;
+    nosnost -= nevyuzito;
+    return nosnost;
+}
+
+### r1_q03
+int pryskyrice(int zaklad, int uhliky) {
+    return zaklad + uhliky + uhliky;
+}
+
+### r1_q03
+int pryskyrice(int zaklad, int uhliky) {
+    int pridano = 2 * uhliky;
+    pridano += zaklad;
+    return pridano;
+}
+
+### r1_q04
+double delkaSnury(int dilky) {
+    return dilky / 2.0;
+}
+
+### r1_q04
+double delkaSnury(int dilky) {
+    int cele = dilky / 2;
+    return cele + (dilky % 2) * 0.5;
+}
+
+### r1_q09
+double testoNaMisu(int prvni, int druhy) {
+    double celeTesto = prvni;
+    celeTesto += druhy;
+    return celeTesto / 3;
+}
+
+### r1_q09
+double testoNaMisu(int prvni, int druhy) {
+    return prvni / 3.0 + druhy / 3.0;
+}
+
+### r1_road_lanterns
+String znackaLucerny(int cislo) {
+    int skupina = cislo / 3;
+    int pozice = cislo - skupina * 3;
+    return skupina + "/" + pozice;
+}
+
+### r1_road_lanterns
+String znackaLucerny(int cislo) {
+    String stitek = cislo / 3 + "/";
+    stitek += cislo % 3;
+    return stitek;
+}
+
+### r1_shrine_ward
+int dlazdice(int zasoba, int schody) {
+    return zasoba - schody - schody;
+}
+
+### r1_shrine_ward
+int dlazdice(int zasoba, int schody) {
+    int pouzito = schody * 2;
+    zasoba -= pouzito;
+    return zasoba;
+}
+
+### r1_v2
+int vrsek(int sokl, int patra, int balik) {
+    int vyskaBaliku = balik * patra;
+    vyskaBaliku += sokl;
+    return vyskaBaliku;
+}
+
+### r1_v2
+int vrsek(int sokl, int patra, int balik) {
+    return patra * balik + sokl;
+}
+
+### field_01_1
+int dvojice(int spony) {
+    int sponyVeDvojicich = spony - spony % 2;
+    return sponyVeDvojicich / 2;
+}
+
+### field_01_2
+double nalev(int pullitry) {
+    return 0.5 * pullitry;
+}
+
+### field_01_3
+int volneKoralky(int koralky) {
+    int petice = koralky / 5;
+    return koralky - petice * 5;
+}
+
+### field_01_4
+String kod(int poradi) {
+    poradi++;
+    return "K" + poradi;
+}
+
+### field_01_5
+int stojan(int haky) {
+    int cenaHaku = haky * 3;
+    cenaHaku += 7;
+    return cenaHaku;
+}
+
+### field_01_6
+int ucet(int hrnky, int noci) {
+    int zaHrnky = 3 * hrnky;
+    int zaPostel = 5 * noci;
+    return zaPostel + zaHrnky;
+}
+
+### r2_q02
+boolean prikryt(boolean dest, int teplota) {
+    if (teplota < 5) {
+        return true;
+    }
+    return dest;
+}
+
+### r2_q02
+boolean prikryt(boolean dest, int teplota) {
+    return !(!dest && teplota >= 5);
+}
+
+### r2_q03
+int zarezy(int voda) {
+    if (voda < 4) {
+        return 0;
+    } else if (voda < 8) {
+        return 1;
+    }
+    return 2;
+}
+
+### r2_q03
+int zarezy(int voda) {
+    int znacky = 0;
+    if (voda >= 4) {
+        znacky++;
+    }
+    if (voda >= 8) {
+        znacky++;
+    }
+    return znacky;
+}
+
+### r2_q04
+String podavka(boolean mraz, boolean dest) {
+    if (!mraz && !dest) {
+        return "chleb";
+    }
+    if (!mraz) {
+        return "platno";
+    }
+    return "caj";
+}
+
+### r2_q04
+String podavka(boolean mraz, boolean dest) {
+    String jidlo = "chleb";
+    if (mraz) {
+        jidlo = "caj";
+    } else if (dest) {
+        jidlo = "platno";
+    }
+    return jidlo;
+}
+
+### r2_q06
+boolean pasujeTycka(int tloustka) {
+    if (tloustka < 3 || tloustka > 6) {
+        return false;
+    }
+    return true;
+}
+
+### r2_q06
+boolean pasujeTycka(int tloustka) {
+    if (tloustka <= 6) {
+        return tloustka >= 3;
+    }
+    return false;
+}
+
+### r2_q07
+boolean vstup(boolean kour, boolean otevreno) {
+    if (kour) {
+        return false;
+    }
+    return otevreno;
+}
+
+### r2_q07
+boolean vstup(boolean kour, boolean otevreno) {
+    return !(kour || !otevreno);
+}
+
+### r2_q09
+String smer(int zarez) {
+    if (zarez == 1) {
+        return "sever";
+    } else if (zarez == 2) {
+        return "jih";
+    } else if (zarez == 3) {
+        return "zapad";
+    }
+    return "neznamy";
+}
+
+### r2_q09
+String smer(int zarez) {
+    String vysledek;
+    switch (zarez) {
+        case 1 -> vysledek = "sever";
+        case 2 -> vysledek = "jih";
+        case 3 -> vysledek = "zapad";
+        default -> vysledek = "neznamy";
+    }
+    return vysledek;
+}
+
+### r2_q10
+boolean prejezd(int pytle, boolean lek, boolean otevrena) {
+    if (!otevrena) {
+        return false;
+    }
+    return lek || pytle <= 8;
+}
+
+### r2_q10
+boolean prejezd(int pytle, boolean lek, boolean otevrena) {
+    if (pytle > 8 && !lek) {
+        return false;
+    }
+    return otevrena;
+}
+
+### field_02_1
+boolean tichyVstup(int hodina) {
+    if (hodina < 12) {
+        return false;
+    }
+    return true;
+}
+
+### field_02_2
+boolean viko(boolean klic, boolean zavora) {
+    if (zavora) {
+        return false;
+    }
+    return klic;
+}
+
+### field_02_3
+int silaSnury(int vlhkost) {
+    if (vlhkost < 6) {
+        return 7;
+    }
+    return 3;
+}
+
+### field_02_4
+boolean zvoni(boolean naraz, boolean tah) {
+    if (tah) {
+        return true;
+    }
+    return naraz;
+}
+
+### field_02_5
+int kodZetonu(int cislo) {
+    return cislo == 3 ? 6 : 0;
+}
+
+### field_02_6
+String hlas(boolean vrci, int nohy) {
+    if (nohy != 4 || !vrci) {
+        return "pocestný";
+    }
+    return "vlk";
+}
+
+### r3_q02
+int odmerky(int dny) {
+    int celkem = 0;
+    for (int den = 0; den < dny; den++) {
+        celkem += den + 1;
+    }
+    return celkem;
+}
+
+### r3_q02
+int odmerky(int dny) {
+    int celkem = 0;
+    while (dny > 0) {
+        celkem += dny;
+        dny--;
+    }
+    return celkem;
+}
+
+### r3_q03
+int soucetTramu(int tramy) {
+    int soucet = 0;
+    for (int velikost = tramy; velikost > 0; velikost--) {
+        soucet += velikost;
+    }
+    return soucet;
+}
+
+### r3_q03
+int soucetTramu(int tramy) {
+    int soucet = 0;
+    int velikost = 1;
+    while (velikost <= tramy) {
+        soucet += velikost++;
+    }
+    return soucet;
+}
+
+### r3_q04
+int skoky(int pricky) {
+    int hotovo = 0;
+    for (int zbyva = pricky; zbyva > 1; zbyva -= 2) {
+        hotovo++;
+    }
+    return hotovo;
+}
+
+### r3_q04
+int skoky(int pricky) {
+    return pricky / 2;
+}
+
+### r3_q05
+int zkouskyLana(int cil) {
+    int kroky = 0;
+    for (long delka = 1; delka < cil; delka *= 2) {
+        kroky++;
+    }
+    return kroky;
+}
+
+### r3_q05
+int zkouskyLana(int cil) {
+    int kroky = 0;
+    while (cil > 1) {
+        cil = cil / 2 + cil % 2;
+        kroky++;
+    }
+    return kroky;
+}
+
+### r3_q07
+int kladneZnacky(int[] znacky) {
+    int soucet = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        if (znacky[i] > 0) {
+            soucet += znacky[i];
+        }
+    }
+    return soucet;
+}
+
+### r3_q07
+int kladneZnacky(int[] znacky) {
+    int soucet = 0;
+    for (int x : znacky) {
+        if (x <= 0) {
+            continue;
+        }
+        soucet = soucet + x;
+    }
+    return soucet;
+}
+
+### r3_q09
+int nytyRampy(int patra) {
+    int soucet = 0;
+    for (int patro = patra; patro > 0; patro--) {
+        soucet += 2 * patro;
+    }
+    return soucet;
+}
+
+### r3_q09
+int nytyRampy(int patra) {
+    int patro = 1;
+    int prkna = 0;
+    while (patro <= patra) {
+        int zbyva = patro;
+        while (zbyva > 0) {
+            prkna++;
+            zbyva--;
+        }
+        patro++;
+    }
+    return 2 * prkna;
+}
+
+### r3_q10
+int odjezdy(int stoly, int voziky) {
+    int odjezdy = 0;
+    for (int stul = 0; stul < stoly; stul++) {
+        odjezdy += voziky;
+    }
+    return odjezdy;
+}
+
+### r3_q10
+int odjezdy(int stoly, int voziky) {
+    return stoly * voziky;
+}
+
+### r3_grand_ritual
+int vysokeZnacky(int[] znacky) {
+    int pocet = 0;
+    int i = 0;
+    while (i < znacky.length && znacky[i] >= 0) {
+        if (znacky[i] >= 6) {
+            pocet++;
+        }
+        i++;
+    }
+    return pocet;
+}
+
+### r3_grand_ritual
+int vysokeZnacky(int[] znacky) {
+    int pocet = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        int znak = znacky[i];
+        if (znak < 0) {
+            return pocet;
+        }
+        if (znak >= 6) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+
+### field_03_1
+int kSoucet(int konec) {
+    int soucet = 0;
+    while (konec > 0) {
+        soucet += konec;
+        konec--;
+    }
+    return soucet;
+}
+
+### field_03_2
+int krat(int zasoba) {
+    return zasoba / 4;
+}
+
+### field_03_3
+int zaporne(int[] znacky) {
+    int s = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        int znak = znacky[i];
+        if (znak < 0) {
+            s += znak;
+        }
+    }
+    return s;
+}
+
+### field_03_4
+boolean maNulu(int[] znacky) {
+    int i = 0;
+    while (i < znacky.length && znacky[i] != 0) {
+        i++;
+    }
+    return i < znacky.length;
+}
+
+### field_03_5
+int sudych(int konec) {
+    return konec / 2;
+}
+
+### field_03_6
+int pulzy(int runa) {
+    int pocet = 0;
+    for (int i = 0; i < runa; i++) {
+        pocet++;
+    }
+    return pocet;
+}
+
+### r4_q02
+int suchyZbytek(int hmotnost, int odpar) {
+    return hmotnost > odpar ? hmotnost - odpar : 0;
+}
+int spojNalevy(int prvni, int druhy, int odpar) {
+    int zPrvniho = suchyZbytek(prvni, odpar);
+    int zDruheho = suchyZbytek(druhy, odpar);
+    return zPrvniho + zDruheho;
+}
+
+### r4_q02
+int suchyZbytek(int hmotnost, int odpar) {
+    int zbyva = hmotnost - odpar;
+    if (zbyva < 0) { return 0; }
+    return zbyva;
+}
+int spojNalevy(int prvni, int druhy, int odpar) {
+    return suchyZbytek(druhy, odpar) + suchyZbytek(prvni, odpar);
+}
+
+### r4_q03
+int rozdil(int mereni, int norma) {
+    return mereni - norma;
+}
+int odchylka(int plan, int skutecnost) {
+    int vysledek = rozdil(skutecnost, plan);
+    return vysledek;
+}
+
+### r4_q03
+int rozdil(int mereni, int norma) {
+    return mereni - norma;
+}
+int odchylka(int plan, int skutecnost) {
+    return 0 - rozdil(plan, skutecnost);
+}
+
+### r4_q05
+String zapis(String svitek, int police) {
+    return police + "/" + svitek;
+}
+String bezPolice(String svitek) {
+    int vychozi = 3;
+    return zapis(svitek, vychozi);
+}
+
+### r4_q05
+String zapis(String svitek, int police) {
+    String prefix = police + "/";
+    return prefix + svitek;
+}
+String zapis(String svitek) {
+    return zapis(svitek, 3);
+}
+String bezPolice(String svitek) {
+    return zapis(svitek);
+}
+
+### r4_q06
+int zaklad(int jizdy) {
+    return jizdy * 2;
+}
+int vyplata(int jizdy, int navic) {
+    int castka = zaklad(jizdy);
+    castka += navic;
+    return castka;
+}
+
+### r4_q06
+int zaklad(int jizdy) {
+    return jizdy + jizdy;
+}
+int vyplata(int jizdy, int navic) {
+    return navic + zaklad(jizdy);
+}
+
+### r4_q07
+String pecet(int cislo) {
+    return "P" + cislo;
+}
+String protokol(int cislo) {
+    String stitek = pecet(cislo);
+    if (cislo >= 100) { stitek += "!"; }
+    return stitek;
+}
+
+### r4_q07
+String pecet(int cislo) {
+    return "P" + cislo;
+}
+String protokol(int cislo) {
+    if (cislo < 100) { return pecet(cislo); }
+    return "P" + cislo + "!";
+}
+
+### r4_q09
+int licheCifry(int cislo) {
+    int soucet = 0;
+    while (cislo > 0) {
+        int cifra = cislo % 10;
+        if (cifra % 2 != 0) { soucet += cifra; }
+        cislo /= 10;
+    }
+    return soucet;
+}
+
+### r4_q09
+int licheCifry(int cislo) {
+    if (cislo == 0) { return 0; }
+    int soucet = licheCifry(cislo / 10);
+    if (cislo % 2 != 0) { soucet += cislo % 10; }
+    return soucet;
+}
+
+### r4_q10
+int hneteni(int sila) {
+    if (sila > 1) { return 1 + hneteni(sila / 2); }
+    return 0;
+}
+
+### r4_q10
+int hneteni(int sila) {
+    if (sila < 2) { return 0; }
+    int pulka = sila / 2;
+    int dalsi = hneteni(pulka);
+    return dalsi + 1;
+}
+
+### r4_q11
+int kapky(int lahvicky) {
+    int celkem = 0;
+    int davka = 1;
+    for (int i = 0; i < lahvicky; i++) {
+        celkem += davka;
+        davka += 2;
+    }
+    return celkem;
+}
+
+### r4_q11
+int kapky(int lahvicky) {
+    // Pridanim dalsiho licheho cisla se ctverec zvetsi o dalsi vrstvu.
+    return lahvicky * lahvicky;
+}
+
+### r4_q12
+String rozvoz(int brana) {
+    if (brana == 0) { return ""; }
+    String zbytek = rozvoz(brana - 1);
+    if (zbytek.equals("")) { return "" + brana; }
+    return brana + ">" + zbytek;
+}
+
+### r4_q12
+String trasa(int cislo, String dosud) {
+    if (cislo == 0) { return dosud; }
+    if (!dosud.equals("")) { dosud += ">"; }
+    return trasa(cislo - 1, dosud + cislo);
+}
+String rozvoz(int brana) {
+    return trasa(brana, "");
+}
+
+### r4_program
+void main() {
+    int listky = Integer.parseInt(IO.readln());
+    int velikost = Integer.parseInt(IO.readln());
+    int baliky = listky / velikost;
+    int volne = listky - baliky * velikost;
+    IO.println(baliky + "/" + volne);
+}
+
+### r4_program
+String rozdeleni(int listky, int velikost) {
+    return listky / velikost + "/" + listky % velikost;
+}
+void main() {
+    String prvni = IO.readln();
+    String druhy = IO.readln();
+    IO.println(rozdeleni(Integer.parseInt(prvni), Integer.parseInt(druhy)));
+}
+
+### field_04_1
+int kNasobek(int a, int b) {
+    return a * b;
+}
+int troji(int n) {
+    return n + kNasobek(n, 2);
+}
+
+### field_04_2
+String kodMista(String misto, int cislo) {
+    return misto + cislo;
+}
+String predvolenyKod(String misto) {
+    final int vychozi = 2;
+    return kodMista(misto, vychozi);
+}
+
+### field_04_3
+int scitani(int n) {
+    int soucet = 0;
+    for (int i = n; i > 0; i--) {
+        soucet += i;
+    }
+    return soucet;
+}
+
+### field_04_4
+int pul(int cena) {
+    return cena / 2;
+}
+int slevy(int prvni, int druha) {
+    int uspora = pul(prvni);
+    uspora += pul(druha);
+    return uspora;
+}
+
+### field_04_5
+int zmensi(int delka) {
+    return delka - 3;
+}
+int zkrat(int delka) {
+    delka = zmensi(delka);
+    return delka;
+}
+
+### field_04_6
+int sit(int kroky) {
+    if (kroky > 0) {
+        int predchozi = sit(kroky - 1);
+        return predchozi + predchozi;
+    }
+    return 1;
+}
+
+### r5_q02
+int melcina(int[] hloubky) {
+    int posledni = -1;
+    for (int i = 0; i < hloubky.length; i++) {
+        if (hloubky[i] >= 6) { posledni = i; }
+    }
+    return posledni;
+}
+
+### r5_q02
+int melcina(int[] hloubky) {
+    int i = hloubky.length - 1;
+    while (i >= 0 && hloubky[i] < 6) { i--; }
+    return i;
+}
+
+### r5_q03
+int dvojiceKosu(int[] kosiky) {
+    int nej = 0;
+    for (int i = 0; i + 1 < kosiky.length; i++) {
+        nej = Math.max(nej, kosiky[i] + kosiky[i + 1]);
+    }
+    return nej;
+}
+
+### r5_q03
+int dvojiceKosu(int[] kosiky) {
+    if (kosiky.length < 2) { return 0; }
+    int nej = 0;
+    int predchozi = kosiky[0];
+    int i = 1;
+    while (i < kosiky.length) {
+        int soucet = predchozi + kosiky[i];
+        if (nej < soucet) { nej = soucet; }
+        predchozi = kosiky[i++];
+    }
+    return nej;
+}
+
+### r5_q04
+int plneKbeliky(int[] ryby) {
+    int pocet = 0;
+    for (int ulovek : ryby) {
+        if (ulovek > 0) { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q04
+int plneKbeliky(int[] ryby) {
+    int pocet = 0;
+    for (int i = ryby.length; i > 0; i--) {
+        if (ryby[i - 1] > 0) { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q05
+ArrayList<Integer> stribrneListy(int[] pocty) {
+    ArrayList<Integer> seznam = new ArrayList<>();
+    for (int i = 0; i < pocty.length; i++) {
+        if (pocty[i] >= 3) { seznam.add(pocty[i]); }
+    }
+    return seznam;
+}
+
+### r5_q05
+ArrayList<Integer> stribrneListy(int[] pocty) {
+    ArrayList<Integer> seznam = new ArrayList<>();
+    for (int kusy : pocty) {
+        if (kusy < 3) { continue; }
+        seznam.add(kusy);
+    }
+    return seznam;
+}
+
+### r5_q07
+int mlha(String text) {
+    int pocet = 0;
+    int i = text.length();
+    while (i > 0) {
+        i--;
+        if (text.charAt(i) == 'm') { pocet++; }
+    }
+    return pocet;
+}
+
+### r5_q07
+int mlha(String text) {
+    return text.length() - text.replace("m", "").length();
+}
+
+### r5_q08
+String bezOkraje(String popis) {
+    String bezPrvniho = popis.substring(1);
+    return bezPrvniho.substring(0, bezPrvniho.length() - 1);
+}
+
+### r5_q08
+String bezOkraje(String popis) {
+    StringBuilder stred = new StringBuilder();
+    for (int i = 1; i + 1 < popis.length(); i++) {
+        stred.append(popis.charAt(i));
+    }
+    return stred.toString();
+}
+
+### r5_q10
+int propadlaDlazba(int[][] radky) {
+    int n = 0;
+    for (int r = 0; r < radky.length; r++) {
+        for (int s = 0; s < radky[r].length; s++) {
+            if (radky[r][s] < 0) { n++; }
+        }
+    }
+    return n;
+}
+
+### r5_q10
+int zaporneVRadku(int[] radek) {
+    int n = 0;
+    for (int v : radek) {
+        if (v < 0) { n++; }
+    }
+    return n;
+}
+int propadlaDlazba(int[][] radky) {
+    int celkem = 0;
+    for (int[] radek : radky) { celkem += zaporneVRadku(radek); }
+    return celkem;
+}
+
+### r5_q11
+int okrajeSiti(int[][] radky) {
+    int soucet = 0;
+    for (int i = 0; i < radky.length; i++) {
+        if (radky[i].length > 0) { soucet += radky[i][0]; }
+    }
+    return soucet;
+}
+
+### r5_q11
+int okrajeSiti(int[][] radky) {
+    int soucet = 0;
+    for (int[] radek : radky) {
+        if (radek.length == 0) { continue; }
+        soucet += radek[0];
+    }
+    return soucet;
+}
+
+### field_05_1
+int koncovyZnak(int[] znacky) {
+    int konec = znacky.length;
+    return znacky[--konec];
+}
+
+### field_05_2
+int delkaBezZnacky(String zapis) {
+    String zbytek = zapis.substring(1);
+    return zbytek.length();
+}
+
+### field_05_3
+int pridej(ArrayList<Integer> seznam, int hodnota) {
+    int novyPocet = seznam.size() + 1;
+    seznam.add(hodnota);
+    return novyPocet;
+}
+
+### field_05_4
+int druhaSirka(int[][] radky) {
+    int[] druhy = radky[1];
+    return druhy.length;
+}
+
+### field_05_5
+String ramTextu(String text) {
+    return "(" + text + ")";
+}
+
+### field_05_6
+int pilin(int[] vahy) {
+    int pocet = 0;
+    for (int vaha : vahy) {
+        if (vaha >= 10) { continue; }
+        pocet++;
+    }
+    return pocet;
+}
+
+### r6_q02
+int delkaListku(String text) {
+    if (text == null) { return 0; }
+    return text.length();
+}
+
+### r6_q02
+int delkaListku(String text) {
+    int delka = 0;
+    if (text != null) { delka = text.length(); }
+    return delka;
+}
+
+### r6_q03
+boolean povoleno(String cedule) {
+    return cedule != null && cedule.equals("VSTUP");
+}
+
+### r6_q03
+boolean povoleno(String cedule) {
+    if (cedule == null) { return false; }
+    return cedule.equals("VSTUP");
+}
+
+### r6_q04
+boolean shodnaZnacka(String leva, String prava) {
+    return leva.equals(prava);
+}
+
+### r6_q04
+boolean shodnaZnacka(String leva, String prava) {
+    if (leva.length() != prava.length()) { return false; }
+    for (int i = 0; i < leva.length(); i++) {
+        if (leva.charAt(i) != prava.charAt(i)) { return false; }
+    }
+    return true;
+}
+
+### r6_q05
+int[] prepocet(int[] mereni, int posun) {
+    int[] kopie = mereni.clone();
+    for (int i = 0; i < kopie.length; i++) { kopie[i] += posun; }
+    return kopie;
+}
+
+### r6_q05
+int[] prepocet(int[] mereni, int posun) {
+    int[] kopie = new int[mereni.length];
+    int i = 0;
+    for (int hodnota : mereni) { kopie[i++] = hodnota + posun; }
+    return kopie;
+}
+
+### r6_q07
+String skutecnyStitek(String aktualni, String nahradni) {
+    if (aktualni == null) { return nahradni; }
+    return aktualni;
+}
+
+### r6_q07
+String skutecnyStitek(String aktualni, String nahradni) {
+    String stitek = nahradni;
+    if (aktualni != null) { stitek = aktualni; }
+    return stitek;
+}
+
+### r6_q08
+void posunVysky(int[] vysky, int oprava) {
+    int i = vysky.length;
+    while (i > 0) {
+        i--;
+        vysky[i] = vysky[i] + oprava;
+    }
+}
+
+### r6_q08
+void posunVysky(int[] vysky, int oprava) {
+    for (int i = 0; i < vysky.length; i++) {
+        int novaVyska = vysky[i] + oprava;
+        vysky[i] = novaVyska;
+    }
+}
+
+### r6_q09
+boolean samostatnyPlan(ArrayList<Integer> vzor) {
+    ArrayList<Integer> kopie = planek(vzor);
+    if (kopie == vzor || kopie.size() != vzor.size()) { return false; }
+    for (int i = 0; i < vzor.size(); i++) {
+        int kus = vzor.get(i);
+        if (kopie.get(i) != kus) { return false; }
+    }
+    return true;
+}
+ArrayList<Integer> planek(ArrayList<Integer> vzor) {
+    return new ArrayList<>(vzor);
+}
+
+### r6_q09
+boolean samostatnyPlan(ArrayList<Integer> vzor) {
+    ArrayList<Integer> kopie = planek(vzor);
+    if (kopie == vzor || kopie.size() != vzor.size()) { return false; }
+    for (int i = 0; i < vzor.size(); i++) {
+        int kus = vzor.get(i);
+        if (kopie.get(i) != kus) { return false; }
+    }
+    return true;
+}
+ArrayList<Integer> planek(ArrayList<Integer> vzor) {
+    ArrayList<Integer> kopie = new ArrayList<>();
+    for (int i = 0; i < vzor.size(); i++) { kopie.add(vzor.get(i)); }
+    return kopie;
+}
+
+### r6_q11
+boolean stejnaPoloha(String a, String b) {
+    if (a == null) { return b == null; }
+    return a.equals(b);
+}
+
+### r6_q11
+boolean stejnaPoloha(String a, String b) {
+    if (b == null) { return a == null; }
+    return b.equals(a);
+}
+
+### field_06_1
+String vypln(String text) {
+    if (text != null) { return text; }
+    return "nic";
+}
+
+### field_06_2
+boolean potvrzeno(String text) {
+    return text != null && text.equals("OK");
+}
+
+### field_06_3
+int delkaNeboNic(int[] cisla) {
+    if (cisla == null) { return -1; }
+    return cisla.length;
+}
+
+### field_06_4
+String zalozniText(String a, String b) {
+    if (a == null) { a = b; }
+    return a;
+}
+
+### field_06_5
+int oJednu(int[] puvodni) {
+    int prvni = puvodni[0];
+    return ++prvni;
+}
+
+### field_06_6
+String cil(String mapa) {
+    if (mapa != null) { return mapa; }
+    return "neznámo";
+}
+
+### r7_q02
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int rozpocet(int zasoba, int prichozi) {
+    Truhla t = new Truhla(zasoba);
+    if (prichozi != 0) { t.vloz(prichozi); }
+    return t.stav();
+}
+
+### r7_q02
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int rozpocet(int zasoba, int prichozi) {
+    Truhla t = new Truhla(0);
+    t.vloz(zasoba);
+    t.vloz(prichozi);
+    return t.stav();
+}
+
+### r7_q03
+class Strazny {
+    private int pocet;
+    Strazny(int sluzby) { pocet = sluzby; }
+    int pocet() { return pocet; }
+}
+int sluzby(int pocet) { return new Strazny(pocet).pocet(); }
+
+### r7_q03
+class Strazny {
+    private int splnene;
+    Strazny(int pocet) { splnene = pocet; }
+    int pocet() { return splnene; }
+}
+int sluzby(int pocet) {
+    Strazny strazny = new Strazny(pocet);
+    return strazny.pocet();
+}
+
+### r7_q04
+class Zbran {
+    protected int nasada;
+    Zbran(int nasada) { this.nasada = nasada; }
+    int delka() { return nasada; }
+}
+class Kopi extends Zbran {
+    private int hrot;
+    Kopi(int nasada, int hrot) { super(nasada); this.hrot = hrot; }
+    @Override
+    int delka() { return super.delka() + hrot; }
+}
+int delkaKopi(int nasada, int hrot) { return new Kopi(nasada, hrot).delka(); }
+
+### r7_q04
+class Zbran {
+    protected int nasada;
+    Zbran(int nasada) { this.nasada = nasada; }
+    int delka() { return nasada; }
+}
+class Kopi extends Zbran {
+    private int hrot;
+    Kopi(int nasada, int hrot) { super(nasada); this.hrot = hrot; }
+    @Override
+    int delka() {
+        int soucet = hrot;
+        soucet += nasada;
+        return soucet;
+    }
+}
+int delkaKopi(int nasada, int hrot) {
+    Zbran zbran = new Kopi(nasada, hrot);
+    return zbran.delka();
+}
+
+### r7_q06
+interface Poplatek {
+    int cena(int kusy);
+}
+
+class Osobne implements Poplatek {
+    public int cena(int kusy) { return 2 * kusy; }
+}
+
+class SeZavozem implements Poplatek {
+    public int cena(int kusy) { return 3 * kusy + 5; }
+}
+
+int oznamCenu(int kusy, boolean dovoz) {
+    Poplatek typ = dovoz ? new SeZavozem() : new Osobne();
+    return typ.cena(kusy);
+}
+
+### r7_q06
+interface Poplatek {
+    int cena(int kusy);
+}
+
+class Osobne implements Poplatek {
+    public int cena(int kusy) { return 2 * kusy; }
+}
+
+class SeZavozem implements Poplatek {
+    public int cena(int kusy) { return 3 * kusy + 5; }
+}
+
+int oznamCenu(int kusy, boolean dovoz) {
+    if (!dovoz) { return new Osobne().cena(kusy); }
+    return new SeZavozem().cena(kusy);
+}
+
+### r7_q08
+class Komora {
+    protected int zaklad;
+    Komora(int zaklad) { this.zaklad = zaklad; }
+    int cena() { return zaklad; }
+}
+class VzdySucha extends Komora {
+    private int navic;
+    VzdySucha(int zaklad, int navic) { super(zaklad); this.navic = navic; }
+    @Override
+    int cena() { return super.cena() + navic; }
+}
+int komora(int zaklad, int navic) { return new VzdySucha(zaklad, navic).cena(); }
+
+### r7_q08
+class Komora {
+    protected int zaklad;
+    Komora(int zaklad) { this.zaklad = zaklad; }
+    int cena() { return zaklad; }
+}
+class VzdySucha extends Komora {
+    private int navic;
+    VzdySucha(int zaklad, int navic) { super(zaklad); this.navic = navic; }
+    @Override
+    int cena() {
+        int celkem = navic;
+        celkem += zaklad;
+        return celkem;
+    }
+}
+int komora(int zaklad, int navic) { return new VzdySucha(zaklad, navic).cena(); }
+
+### r7_q09
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int[] presun(int prvni, int druha, int kolik) {
+    Truhla a = new Truhla(prvni);
+    Truhla b = new Truhla(druha);
+    b.vloz(kolik);
+    a.vloz(-kolik);
+    int[] vysledek = new int[2];
+    vysledek[0] = a.stav();
+    vysledek[1] = b.stav();
+    return vysledek;
+}
+
+### r7_q09
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int[] presun(int prvni, int druha, int kolik) {
+    int[] zustatky = {prvni - kolik, druha + kolik};
+    return zustatky;
+}
+
+### r7_q11
+interface Poplatek {
+    int cena(int kusy);
+}
+
+class Osobne implements Poplatek {
+    public int cena(int kusy) { return 2 * kusy; }
+}
+
+class SeZavozem implements Poplatek {
+    public int cena(int kusy) { return 3 * kusy + 5; }
+}
+
+int priplatek(int kusy) {
+    int dovoz = new SeZavozem().cena(kusy);
+    int osobne = new Osobne().cena(kusy);
+    return dovoz - osobne;
+}
+
+### r7_q11
+interface Poplatek {
+    int cena(int kusy);
+}
+
+class Osobne implements Poplatek {
+    public int cena(int kusy) { return 2 * kusy; }
+}
+
+class SeZavozem implements Poplatek {
+    public int cena(int kusy) { return 3 * kusy + 5; }
+}
+
+int priplatek(int kusy) {
+    int rozdil = 0;
+    Poplatek osobne = new Osobne();
+    rozdil -= osobne.cena(kusy);
+    Poplatek dovoz = new SeZavozem();
+    rozdil += dovoz.cena(kusy);
+    return rozdil;
+}
+
+### field_07_1
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int doplnena(int zaklad) {
+    Truhla t = new Truhla(1);
+    t.vloz(zaklad);
+    return t.stav();
+}
+
+### field_07_2
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int druha(int prvni, int druha) {
+    Truhla[] truhly = {new Truhla(prvni), new Truhla(druha)};
+    return truhly[1].stav();
+}
+
+### field_07_3
+interface Poplatek {
+    int cena(int kusy);
+}
+
+class Osobne implements Poplatek {
+    public int cena(int kusy) { return 2 * kusy; }
+}
+
+class SeZavozem implements Poplatek {
+    public int cena(int kusy) { return 3 * kusy + 5; }
+}
+
+int uPrekazky(int kusy) {
+    return new Osobne().cena(kusy);
+}
+
+### field_07_4
+class Truhla {
+    private int mince;
+
+    Truhla(int mince) {
+        this.mince = mince;
+    }
+
+    int stav() {
+        return mince;
+    }
+
+    void vloz(int kolik) {
+        mince += kolik;
+    }
+}
+
+int vydej(int zaklad) {
+    Truhla t = new Truhla(zaklad);
+    int poOdectu = t.stav() - 1;
+    return poOdectu;
+}
+
+### field_07_5
+interface Poplatek {
+    int cena(int kusy);
+}
+
+class Osobne implements Poplatek {
+    public int cena(int kusy) { return 2 * kusy; }
+}
+
+class SeZavozem implements Poplatek {
+    public int cena(int kusy) { return 3 * kusy + 5; }
+}
+
+int zaloha(int kusy, int zaloha) {
+    zaloha += new Osobne().cena(kusy);
+    return zaloha;
+}
+
+### field_07_6
+int cena(int hrnky, boolean stamgast) {
+    if (stamgast) { return hrnky * 2; }
+    return hrnky * 3;
+}
+
+### r8_q02
+List<String> utrzky(List<String> hlasy) {
+    return hlasy.stream().filter(s -> s.length() > 2).toList();
+}
+
+### r8_q02
+List<String> utrzky(List<String> hlasy) {
+    var proud = hlasy.stream();
+    var vybrane = proud.filter(s -> {
+        int delka = s.length();
+        return delka >= 3;
+    });
+    return vybrane.toList();
+}
+
+### r8_q03
+int cisteStrepy(List<Integer> vahy) {
+    int celkem = 0;
+    for (int vaha : vahy) {
+        if (vaha >= 5) { celkem += vaha; }
+    }
+    return celkem;
+}
+
+### r8_q03
+int cisteStrepy(List<Integer> vahy) {
+    return vahy.stream().mapToInt(vaha -> vaha < 5 ? 0 : vaha).sum();
+}
+
+### r8_q05
+List<Integer> vLoktech(List<Integer> sahy) {
+    var prevod = sahy.stream().map(n -> n + n + n);
+    return prevod.toList();
+}
+
+### r8_q05
+List<Integer> vLoktech(List<Integer> sahy) {
+    final int loktuNaSah = 3;
+    return sahy.stream().map(delka -> {
+        int lokty = delka * loktuNaSah;
+        return lokty;
+    }).toList();
+}
+
+### r8_q06
+List<Integer> odlitky(List<Integer> vahy) {
+    var zaporne = vahy.stream().map(x -> x * -1);
+    return zaporne.sorted().map(x -> -x).toList();
+}
+
+### r8_q06
+List<Integer> odlitky(List<Integer> vahy) {
+    return vahy.stream().map(x -> {
+        int opacnaVaha = 0 - x;
+        return opacnaVaha;
+    }).sorted().map(x -> -x).toList();
+}
+
+### r8_q08
+int jasRam(List<Integer> sily, int mez) {
+    int celkem = 0;
+    for (int sila : sily) {
+        if (sila > mez) { celkem += sila; }
+    }
+    return 2 * celkem;
+}
+
+### r8_q08
+int jasRam(List<Integer> sily, int mez) {
+    int vybrane = sily.stream().filter(sila -> sila > mez).mapToInt(sila -> sila).sum();
+    return vybrane + vybrane;
+}
+
+### r8_q09
+List<String> tezkeZet(List<Integer> cisla) {
+    List<String> popisky = new ArrayList<>();
+    for (int cislo : cisla) {
+        if (cislo % 3 == 0) { popisky.add("Z" + cislo); }
+    }
+    return popisky;
+}
+
+### r8_q09
+List<String> tezkeZet(List<Integer> cisla) {
+    var delitelna = cisla.stream().filter(n -> (n / 3) * 3 == n);
+    return delitelna.map(n -> "Z" + n).toList();
+}
+
+### r8_q10
+List<Integer> posilene(List<Integer> pocty) {
+    List<Integer> hotovo = new ArrayList<>();
+    for (int n : pocty) {
+        if (n < 4) { continue; }
+        hotovo.add(n + 2);
+    }
+    return hotovo;
+}
+
+### r8_q10
+List<Integer> posilene(List<Integer> pocty) {
+    var vybrane = pocty.stream().filter(n -> n > 3);
+    return vybrane.map(n -> { return 2 + n; }).toList();
+}
+
+### r8_q11
+List<String> kratkaJmena(List<String> jmena) {
+    List<String> kratke = new ArrayList<>();
+    for (String jmeno : jmena) {
+        if (jmeno.length() < 4) { kratke.add(jmeno); }
+    }
+    Collections.sort(kratke);
+    return kratke;
+}
+
+### r8_q11
+List<String> kratkaJmena(List<String> jmena) {
+    return jmena.stream().sorted().filter(jmeno -> jmeno.length() < 4).toList();
+}
+
+### field_08_1
+List<Integer> podNulou(List<Integer> xs) {
+    List<Integer> zaporna = new ArrayList<>();
+    for (int x : xs) {
+        if (x < 0) { zaporna.add(x); }
+    }
+    return zaporna;
+}
+
+### field_08_2
+List<Integer> delkyTextu(List<String> xs) {
+    List<Integer> delky = new ArrayList<>();
+    for (String text : xs) { delky.add(text.length()); }
+    return delky;
+}
+
+### field_08_3
+int dvakratSoucet(List<Integer> xs) {
+    int s = xs.stream().mapToInt(x -> x).sum();
+    return s + s;
+}
+
+### field_08_4
+List<Integer> odLehkych(List<Integer> xs) {
+    List<Integer> kopie = new ArrayList<>(xs);
+    Collections.sort(kopie);
+    return kopie;
+}
+
+### field_08_5
+long pocetDvou(List<String> xs) {
+    long pocet = 0;
+    for (String slovo : xs) {
+        if (slovo.length() == 2) { pocet++; }
+    }
+    return pocet;
+}
+
+### field_08_6
+int silnych(int[] davky, int prah) {
+    int pocet = 0;
+    for (int i = 0; i < davky.length; i++) {
+        if (davky[i] < prah) { continue; }
+        pocet++;
+    }
+    return pocet;
+}
+
+### r9_q02
+int kalibruj(int x) {
+    if (x < 0 || x > 10) { throw new IllegalArgumentException("svetlo"); }
+    return 2 * x;
+}
+
+int nouzoveSvetlo(int nastaveni) {
+    int intenzita = 3;
+    try { intenzita = kalibruj(nastaveni); }
+    catch (IllegalArgumentException chyba) { /* Nech nouzovou hodnotu. */ }
+    return intenzita;
+}
+
+### r9_q02
+int kalibruj(int x) {
+    if (x < 0 || x > 10) { throw new IllegalArgumentException("svetlo"); }
+    return 2 * x;
+}
+
+int nouzoveSvetlo(int nastaveni) {
+    int intenzita;
+    try { intenzita = kalibruj(nastaveni); }
+    catch (IllegalArgumentException chyba) { intenzita = 3; }
+    return intenzita;
+}
+
+### r9_q03
+int sira(int zasoba, int prijemci) {
+    int podil = -1;
+    try { podil = zasoba / prijemci; }
+    catch (ArithmeticException chyba) { /* Bez prijemcu nech -1. */ }
+    return podil;
+}
+
+### r9_q03
+int sira(int zasoba, int prijemci) {
+    int podil;
+    try { podil = zasoba / prijemci; }
+    catch (ArithmeticException chyba) { podil = -1; }
+    return podil;
+}
+
+### r9_q04
+int mistoNaMape(int[] mapa, int index) {
+    try {
+        int hodnota = mapa[index];
+        return hodnota;
+    } catch (IndexOutOfBoundsException chyba) {
+        return -2;
+    }
+}
+
+### r9_q04
+int mistoNaMape(int[] mapa, int index) {
+    int hodnota;
+    try { hodnota = mapa[index]; }
+    catch (ArrayIndexOutOfBoundsException chyba) { hodnota = -2; }
+    return hodnota;
+}
+
+### r9_q05
+int silaMechu(int tlak) {
+    try {
+        if (tlak <= 0 || tlak >= 9) { throw new IllegalArgumentException("tlak"); }
+        return tlak + tlak;
+    } catch (IllegalArgumentException chyba) { return 0; }
+}
+
+### r9_q05
+int silaMechu(int tlak) {
+    try {
+        if (tlak >= 1 && tlak <= 8) { return 2 * tlak; }
+        throw new IllegalArgumentException("tlak");
+    } catch (IllegalArgumentException chyba) { return 0; }
+}
+
+### r9_q07
+class Odmitnuto extends RuntimeException {
+    Odmitnuto(String duvod) {
+        super(duvod);
+    }
+}
+
+String cetba(int cislo) {
+    try {
+        if (cislo >= 0) { return "K" + cislo; }
+        throw new Odmitnuto("zruseno");
+    } catch (Odmitnuto chyba) { return chyba.getMessage(); }
+}
+
+### r9_q07
+class Odmitnuto extends RuntimeException {
+    Odmitnuto(String duvod) {
+        super(duvod);
+    }
+}
+
+String cetba(int cislo) {
+    try {
+        if (cislo < 0) {
+            Odmitnuto chyba = new Odmitnuto("zruseno");
+            throw chyba;
+        }
+        return "K" + cislo;
+    } catch (Odmitnuto chyba) { return "zruseno"; }
+}
+
+### r9_q08
+String zaklapnuti(int klic) {
+    StringBuilder zapis = new StringBuilder();
+    try {
+        if (klic < 1) { throw new IllegalStateException("klic"); }
+        zapis.append("O");
+    } catch (IllegalStateException e) { zapis.append("X"); }
+    finally { zapis.append("Z"); }
+    return zapis.toString();
+}
+
+### r9_q08
+String zaklapnuti(int klic) {
+    String zapis = "";
+    try {
+        if (klic > 0) { zapis = "O"; }
+        else { throw new IllegalStateException("klic"); }
+    } catch (IllegalStateException e) { zapis = "X"; }
+    finally { zapis = zapis + 'Z'; }
+    return zapis;
+}
+
+### r9_q09
+class Odmitnuto extends RuntimeException {
+    Odmitnuto(String duvod) {
+        super(duvod);
+    }
+}
+
+int stavZapisu(boolean pecet, int cislo) {
+    int stav = 0;
+    try {
+        if (pecet && cislo < 0) { throw new IllegalArgumentException("cislo"); }
+        if (!pecet) { throw new Odmitnuto("pecet"); }
+    } catch (Odmitnuto e) { stav = 1; }
+    catch (IllegalArgumentException e) { stav = 2; }
+    return stav;
+}
+
+### r9_q09
+class Odmitnuto extends RuntimeException {
+    Odmitnuto(String duvod) {
+        super(duvod);
+    }
+}
+
+int stavZapisu(boolean pecet, int cislo) {
+    try {
+        if (!pecet) { throw new Odmitnuto("pecet"); }
+        if (cislo < 0) { throw new IllegalArgumentException("cislo"); }
+    } catch (IllegalArgumentException e) { return 2; }
+    catch (Odmitnuto e) { return 1; }
+    return 0;
+}
+
+### r9_q10
+int platnySoucet(List<String> radky) {
+    int celkem = 0;
+    for (int i = 0; i < radky.size(); i++) {
+        try { celkem += Integer.parseInt(radky.get(i)); }
+        catch (NumberFormatException chyba) { /* Vadny radek nic neprida. */ }
+    }
+    return celkem;
+}
+
+### r9_q10
+int platnySoucet(List<String> radky) {
+    int celkem = 0;
+    for (String radek : radky) {
+        int cislo = 0;
+        try { cislo = Integer.parseInt(radek); }
+        catch (NumberFormatException chyba) { /* Nech nulovy prispevek. */ }
+        celkem += cislo;
+    }
+    return celkem;
+}
+
+### field_09_1
+int podilNeboNula(int a, int b) {
+    if (b == 0) { return 0; }
+    return a / b;
+}
+
+### field_09_2
+int nactiPozici(int[] xs, int i) {
+    if (i < 0 || i >= xs.length) { return -1; }
+    return xs[i];
+}
+
+### field_09_3
+int znackaJadra(String text) {
+    int cislo;
+    try { cislo = Integer.parseInt(text); }
+    catch (NumberFormatException e) { cislo = -9; }
+    return cislo;
+}
+
+### field_09_4
+class Odmitnuto extends RuntimeException {
+    Odmitnuto(String duvod) {
+        super(duvod);
+    }
+}
+
+String duvod(String text) {
+    try {
+        Odmitnuto chyba = new Odmitnuto(text);
+        throw chyba;
+    } catch (RuntimeException chyba) { return chyba.getMessage(); }
+}
+
+### field_09_5
+int uklid(int n) {
+    int vysledek = n;
+    try { vysledek += n; }
+    finally { vysledek = 2 + vysledek; }
+    return vysledek;
+}
+
+### field_09_6
+int precti(String s) {
+    int hodnota = -1;
+    try { hodnota = Integer.parseInt(s); }
+    catch (NumberFormatException e) { /* Ponech -1. */ }
+    return hodnota;
+}
+### r10_kovarna
+void main() {
+    int cele = Integer.parseInt(IO.readln());
+    int tucty = cele / 12;
+    IO.println(tucty);
+    IO.println(cele - tucty * 12);
+}
+
+### r10_kovarna
+void main() {
+    int nyty = Integer.parseInt(IO.readln());
+    String radky = nyty / 12 + "\n" + nyty % 12;
+    IO.println(radky);
+}
+
+### r10_q02
+void main() {
+    int hodina = Integer.parseInt(IO.readln());
+    int cesta = Integer.parseInt(IO.readln());
+    long konec = (long) hodina + cesta;
+    IO.println(konec % 24);
+}
+
+### r10_q02
+void main() {
+    int start = Integer.parseInt(IO.readln());
+    int totiz = Integer.parseInt(IO.readln()) % 24;
+    int cil = start + totiz;
+    if (cil >= 24) { cil -= 24; }
+    IO.println(cil);
+}
+
+### r10_q03
+void main() {
+    String radek = IO.readln();
+    int carka = radek.indexOf(",");
+    int vuz = Integer.parseInt(radek.substring(0, carka));
+    int prujezd = Integer.parseInt(radek.substring(carka + 1));
+    if ((long) prujezd - vuz >= 8) { IO.println("VOLNO"); }
+    else { IO.println("STUJ"); }
+}
+
+### r10_q03
+void main() {
+    String[] pole = IO.readln().split(",");
+    int mezera = Integer.parseInt(pole[1]) - Integer.parseInt(pole[0]);
+    String zprava = "STUJ";
+    if (mezera >= 8) { zprava = "VOLNO"; }
+    IO.println(zprava);
+}
+
+### r10_q04
+boolean stejna(String prvni, String druha) {
+    return prvni.compareTo(druha) == 0;
+}
+
+### r10_q04
+boolean stejna(String prvni, String druha) {
+    if (prvni.length() != druha.length()) { return false; }
+    for (int i = 0; i < prvni.length(); i++) {
+        if (prvni.charAt(i) != druha.charAt(i)) { return false; }
+    }
+    return true;
+}
+
+### r10_q05
+void main() {
+    String[] udaje = IO.readln().split(",");
+    int n = Integer.parseInt(udaje[1]);
+    IO.println(udaje[0].repeat(n));
+}
+
+### r10_q05
+void main() {
+    String[] udaje = IO.readln().split(",");
+    String vysledek = "";
+    int zbyva = Integer.parseInt(udaje[1]);
+    while (zbyva > 0) {
+        vysledek += udaje[0];
+        zbyva--;
+    }
+    IO.println(vysledek);
+}
+
+### r10_q06
+int gramaz(String text) {
+    if (text.isEmpty()) { return 0; }
+    int soucet = 0;
+    String[] polozky = text.split(",");
+    for (int i = 0; i < polozky.length; i++) {
+        int kus = Integer.parseInt(polozky[i]);
+        if (kus >= 100) { continue; }
+        soucet += kus;
+    }
+    return soucet;
+}
+void main() { IO.println(gramaz(IO.readln())); }
+
+### r10_q06
+void main() {
+    String text = IO.readln();
+    int soucet = 0;
+    if (text.length() > 0) {
+        var cisla = text.split(",");
+        int i = cisla.length;
+        while (i > 0) {
+            i--;
+            int hmotnost = Integer.parseInt(cisla[i]);
+            soucet += hmotnost < 100 ? hmotnost : 0;
+        }
+    }
+    IO.println(soucet);
+}
+
+### r10_q07
+boolean pruchod(boolean pecet, boolean doprovod) {
+    if (pecet) { return true; }
+    return doprovod;
+}
+
+### r10_q07
+boolean pruchod(boolean pecet, boolean doprovod) {
+    return !(!doprovod && !pecet);
+}
+
+### r10_q08
+void main() {
+    int sazba = Integer.parseInt(IO.readln());
+    String vstup = IO.readln();
+    int myto = 0;
+    if (vstup.length() > 0) {
+        for (String udaj : vstup.split(",")) { myto += sazba * Integer.parseInt(udaj); }
+    }
+    IO.println(myto);
+}
+
+### r10_q08
+void main() {
+    int sazba = Integer.parseInt(IO.readln());
+    String vstup = IO.readln();
+    if (vstup.isEmpty()) { IO.println(0); return; }
+    String[] smeny = vstup.split(",");
+    int vozy = 0;
+    for (int i = 0; i < smeny.length; i++) { vozy += Integer.parseInt(smeny[i]); }
+    IO.println(sazba * vozy);
+}
+
+### r10_boss
+void main() {
+    int nosnost = Integer.parseInt(IO.readln());
+    int pocet = 0;
+    int soucet = 0;
+    while (true) {
+        String radek = IO.readln();
+        if (radek.equals("KONEC")) { break; }
+        String[] udaje = radek.split(",");
+        int vaha = Integer.parseInt(udaje[0]);
+        vaha += Integer.parseInt(udaje[1]);
+        if (vaha <= 0 || vaha > nosnost) { continue; }
+        pocet++;
+        soucet += vaha;
+    }
+    IO.println(pocet + ":" + soucet);
+}
+
+### r10_boss
+int upravenaVaha(String radek) {
+    int carka = radek.indexOf(",");
+    return Integer.parseInt(radek.substring(0, carka)) + Integer.parseInt(radek.substring(carka + 1));
+}
+void main() {
+    int mez = Integer.parseInt(IO.readln());
+    int pocet = 0;
+    int soucet = 0;
+    for (String radek = IO.readln(); !radek.equals("KONEC"); radek = IO.readln()) {
+        int vaha = upravenaVaha(radek);
+        if (vaha >= 1 && vaha <= mez) {
+            soucet += vaha;
+            pocet += 1;
+        }
+    }
+    IO.println(pocet + ":" + soucet);
+}
+
+### r11_q02
+record Bod(int x, int y) {}
+int souradnice(int x, int y) {
+    Bod bod = new Bod(x, y);
+    int cesta = bod.y();
+    cesta += bod.x();
+    return cesta;
+}
+
+### r11_q02
+record Bod(int x, int y) {
+    int odPocatku() { return x + y; }
+}
+int souradnice(int x, int y) { return new Bod(x, y).odPocatku(); }
+
+### r11_q03
+interface Vaha { int kila(int vuz, int osoby); }
+class MostniVaha implements Vaha {
+    public int kila(int vuz, int osoby) {
+        int lide = osoby * 70;
+        return lide + vuz;
+    }
+}
+int zatizeni(int vuz, int osoby) { return new MostniVaha().kila(vuz, osoby); }
+
+### r11_q03
+interface Vaha { int kila(int vuz, int osoby); }
+class MostniVaha implements Vaha {
+    public int kila(int vuz, int osoby) {
+        final int vahaOsoby = 70;
+        vuz += osoby * vahaOsoby;
+        return vuz;
+    }
+}
+int zatizeni(int vuz, int osoby) {
+    Vaha meridlo = new MostniVaha();
+    return meridlo.kila(vuz, osoby);
+}
+
+### r11_q04
+enum Pecet { CERVENA, MODRA, CIRA }
+String barva(int cislo) {
+    Pecet p = Pecet.CIRA;
+    if (cislo == 1) { p = Pecet.CERVENA; }
+    if (cislo == 2) { p = Pecet.MODRA; }
+    if (p == Pecet.CERVENA) { return "red"; }
+    if (p == Pecet.MODRA) { return "blue"; }
+    return "clear";
+}
+
+### r11_q04
+enum Pecet { CERVENA, MODRA, CIRA }
+String barva(int cislo) {
+    Pecet p = switch (cislo) {
+        case 1 -> Pecet.CERVENA;
+        case 2 -> Pecet.MODRA;
+        default -> Pecet.CIRA;
+    };
+    return p == Pecet.CIRA ? "clear" : p == Pecet.MODRA ? "blue" : "red";
+}
+
+### r11_q05
+class Trasa {
+    static int zaklad(int metry) {
+        int cele = metry / 100;
+        if (metry % 100 > 0) { cele++; }
+        return cele;
+    }
+}
+int minuty(int metry, boolean noc) {
+    int cas = Trasa.zaklad(metry);
+    if (noc) { cas += 3; }
+    return cas;
+}
+
+### r11_q05
+class Trasa {
+    static int zaklad(int metry) {
+        if (metry == 0) { return 0; }
+        return 1 + (metry - 1) / 100;
+    }
+}
+int minuty(int metry, boolean noc) {
+    int rezerva = 0;
+    if (noc) { rezerva = 3; }
+    return rezerva + Trasa.zaklad(metry);
+}
+
+### r11_q06
+record Rozsah(int nizka, int vysoka) {}
+int rozdil(int[] vysky) {
+    int min = vysky[0];
+    int max = min;
+    for (int i = 1; i < vysky.length; i++) {
+        if (vysky[i] < min) { min = vysky[i]; }
+        else if (vysky[i] > max) { max = vysky[i]; }
+    }
+    Rozsah meze = new Rozsah(min, max);
+    return meze.vysoka() - meze.nizka();
+}
+
+### r11_q06
+record Rozsah(int nizka, int vysoka) {
+    int prevyseni() { return vysoka - nizka; }
+}
+int rozdil(int[] vysky) {
+    int[] serazene = vysky.clone();
+    Arrays.sort(serazene);
+    Rozsah meze = new Rozsah(serazene[0], serazene[serazene.length - 1]);
+    return meze.prevyseni();
+}
+
+### r11_q07
+class MostniPravidla { static boolean tezkotonazni(int napravy) { return napravy >= 3; } }
+int tezke(int[] napravy) {
+    int pocet = 0;
+    for (int i = 0; i < napravy.length; i++) {
+        if (MostniPravidla.tezkotonazni(napravy[i])) { pocet++; }
+    }
+    return pocet;
+}
+
+### r11_q07
+class MostniPravidla { static boolean tezkotonazni(int napravy) { return napravy >= 3; } }
+int tezke(int[] napravy) {
+    int ostatni = 0;
+    for (int pocet : napravy) {
+        if (!MostniPravidla.tezkotonazni(pocet)) { ostatni++; }
+    }
+    return napravy.length - ostatni;
+}
+
+### r11_boss
+interface Tarif { int cena(int kila); }
+class Clun implements Tarif { public int cena(int kila) { return 2 * kila; } }
+class Most implements Tarif { public int cena(int kila) { return 3 * kila; } }
+int myto(int[] vahy, int mez) {
+    Tarif clun = new Clun();
+    Tarif most = new Most();
+    int celkem = 0;
+    for (int vaha : vahy) {
+        if (vaha > mez) { celkem += most.cena(vaha); }
+        else { celkem += clun.cena(vaha); }
+    }
+    return celkem;
+}
+
+### r11_boss
+interface Tarif { int cena(int kila); }
+class Clun implements Tarif { public int cena(int kila) { return 2 * kila; } }
+class Most implements Tarif { public int cena(int kila) { return 3 * kila; } }
+int myto(int[] vahy, int mez) {
+    int clunem = 0;
+    int mostem = 0;
+    for (int vaha : vahy) {
+        if (vaha <= mez) { clunem += vaha; }
+        else { mostem += vaha; }
+    }
+    Tarif clun = new Clun();
+    Tarif most = new Most();
+    return clun.cena(clunem) + most.cena(mostem);
+}
+
+### r12_q02
+int klice(int[] cisla) {
+    HashSet<Integer> ruzne = new HashSet<>();
+    int celkem = 0;
+    for (int cislo : cisla) {
+        if (ruzne.add(cislo)) { celkem++; }
+    }
+    return celkem;
+}
+
+### r12_q02
+int klice(int[] cisla) {
+    int pocet = 0;
+    for (int i = 0; i < cisla.length; i++) {
+        boolean bylo = false;
+        for (int j = 0; j < i; j++) {
+            if (cisla[i] == cisla[j]) { bylo = true; break; }
+        }
+        if (!bylo) { pocet++; }
+    }
+    return pocet;
+}
+
+### r12_q03
+int cetnost(int[] zasilky, int hledana) {
+    HashMap<Integer, Integer> pocty = new HashMap<>();
+    for (int kod : zasilky) {
+        if (!pocty.containsKey(kod)) { pocty.put(kod, 1); }
+        else { pocty.put(kod, pocty.get(kod) + 1); }
+    }
+    if (!pocty.containsKey(hledana)) { return 0; }
+    return pocty.get(hledana);
+}
+
+### r12_q03
+int cetnost(int[] zasilky, int hledana) {
+    Map<Integer, Integer> pocty = new HashMap<>();
+    for (int kod : zasilky) { pocty.merge(kod, 1, (a, b) -> a + b); }
+    return pocty.getOrDefault(hledana, 0);
+}
+
+### r12_q04
+int posledni(int[] vozy) {
+    ArrayDeque<Integer> rada = new ArrayDeque<>();
+    for (int vuz : vozy) { rada.addFirst(vuz); }
+    if (rada.isEmpty()) { return -1; }
+    return rada.peekFirst();
+}
+
+### r12_q04
+int posledni(int[] vozy) {
+    if (vozy.length == 0) { return -1; }
+    return vozy[vozy.length - 1];
+}
+
+### r12_q05
+int vrsek(int[] pohyb) {
+    ArrayDeque<Integer> hromada = new ArrayDeque<>();
+    for (int i = 0; i < pohyb.length; i++) {
+        int cislo = pohyb[i];
+        if (cislo == 0) {
+            if (!hromada.isEmpty()) { hromada.pop(); }
+        } else { hromada.push(cislo); }
+    }
+    if (hromada.isEmpty()) { return -1; }
+    return hromada.peek();
+}
+
+### r12_q05
+int vrsek(int[] pohyb) {
+    ArrayDeque<Integer> hromada = new ArrayDeque<>();
+    for (int cislo : pohyb) {
+        if (cislo > 0) { hromada.push(cislo); continue; }
+        if (hromada.size() > 0) { hromada.pop(); }
+    }
+    Integer nahore = hromada.peek();
+    return nahore == null ? -1 : nahore;
+}
+
+### r12_boss
+int nakladka(int[] denik) {
+    ArrayDeque<Integer> fronta = new ArrayDeque<>();
+    int soucet = 0;
+    for (int cislo : denik) {
+        if (cislo == 0) {
+            if (!fronta.isEmpty()) { soucet += fronta.removeFirst(); }
+        } else if (!fronta.contains(cislo)) { fronta.addLast(cislo); }
+    }
+    return soucet;
+}
+
+### r12_boss
+int nakladka(int[] denik) {
+    ArrayDeque<Integer> fronta = new ArrayDeque<>();
+    HashSet<Integer> aktivni = new HashSet<>();
+    int soucet = 0;
+    for (int cislo : denik) {
+        if (cislo != 0) {
+            if (!aktivni.contains(cislo)) {
+                aktivni.add(cislo);
+                fronta.addFirst(cislo);
+            }
+            continue;
+        }
+        if (fronta.isEmpty()) { continue; }
+        int prvni = fronta.removeLast();
+        soucet += prvni;
+        aktivni.remove(prvni);
+    }
+    return soucet;
+}
+
+### field_10_1
+int precti(String cislo) {
+    return Integer.valueOf(cislo);
+}
+
+### field_10_2
+String druha(String radek) {
+    int carka = radek.indexOf(",");
+    return radek.substring(carka + 1);
+}
+
+### field_10_3
+int vaha(String text) {
+    return Integer.parseInt(text.strip());
+}
+
+### field_10_4
+String zapis(int rada, int misto) {
+    StringBuilder b = new StringBuilder();
+    b.append(rada);
+    b.append(':');
+    b.append(misto);
+    return b.toString();
+}
+
+### field_10_5
+String dosah(int pocet, int mez) {
+    if (pocet < mez) { return "ne"; }
+    return "ano";
+}
+
+### field_10_6
+int beden(String radek) {
+    int pocet = 1;
+    for (int i = 0; i < radek.length(); i++) {
+        if (radek.charAt(i) == ',') { pocet++; }
+    }
+    return pocet;
+}
+
+### field_11_1
+int nadmorska(int vyska) {
+    vyska += 20;
+    return vyska;
+}
+
+### field_11_2
+int horni(int levy, int pravy) {
+    if (levy < pravy) { return pravy; }
+    return levy;
+}
+
+### field_11_3
+boolean sazba(int kusy) {
+    if (kusy < 4) { return false; }
+    return true;
+}
+
+### field_11_4
+int metry(int cm) {
+    int cele = cm / 100;
+    return cm % 100 == 0 ? cele : cele + 1;
+}
+
+### field_11_5
+String kod(String stitek) {
+    return stitek.strip();
+}
+
+### field_11_6
+int soucet(int[] hrnky) {
+    int s = 0;
+    for (int i = hrnky.length; i > 0; i--) { s += hrnky[i - 1]; }
+    return s;
+}
+
+### field_12_1
+int poOdberu(int[] cisla) {
+    if (cisla.length == 0) { return 0; }
+    return cisla.length - 1;
+}
+
+### field_12_2
+int hlava(List<Integer> rada) {
+    return rada.getFirst();
+}
+
+### field_12_3
+boolean evidovan(Set<Integer> kody, int kod) {
+    for (int ulozeny : kody) {
+        if (ulozeny == kod) { return true; }
+    }
+    return false;
+}
+
+### field_12_4
+int kusy(Map<String, Integer> sklad, String kod) {
+    if (sklad.containsKey(kod)) { return sklad.get(kod); }
+    return 0;
+}
+
+### field_12_5
+int prirustek(List<Integer> sklad, int kod) {
+    List<Integer> kopie = new ArrayList<>();
+    for (int polozka : sklad) { kopie.add(polozka); }
+    kopie.add(kod);
+    return kopie.size();
+}
+
+### field_12_6
+int kolik(String[] pytle, String druh) {
+    int n = 0;
+    for (int i = 0; i < pytle.length; i++) {
+        if (druh.equals(pytle[i])) { n++; }
+    }
+    return n;
+}
+
+### r13_q02
+int vzorek(int[] hodnoty, int oprava) {
+    int[] snimek = hodnoty.clone();
+    hodnoty[0] = oprava;
+    return snimek[0];
+}
+
+### r13_q02
+int vzorek(int[] hodnoty, int oprava) {
+    int[] snimek = Arrays.copyOf(hodnoty, hodnoty.length);
+    hodnoty[0] = oprava;
+    int prvni = snimek[0];
+    return prvni;
+}
+
+### r13_q03
+int prisady(int prvni, int druha, int treti) {
+    List<Integer> recept = List.of(prvni, druha, treti);
+    return new HashSet<>(recept).size();
+}
+
+### r13_q03
+int prisady(int prvni, int druha, int treti) {
+    List<Integer> recept = List.of(prvni, druha, treti);
+    return (int) recept.stream().distinct().count();
+}
+
+### r13_q04
+record Odlitek(int cislo, int gramy) {}
+String cedulka(int cislo, int gramy) {
+    Odlitek puvodni = new Odlitek(cislo, gramy);
+    int spravneGramy = puvodni.gramy() + 4;
+    Odlitek novy = new Odlitek(puvodni.cislo(), spravneGramy);
+    StringBuilder popis = new StringBuilder();
+    popis.append(puvodni.cislo()).append(":").append(puvodni.gramy()).append(":").append(novy.gramy());
+    return popis.toString();
+}
+
+### r13_q04
+record Odlitek(int cislo, int gramy) {
+    Odlitek opravVahu() { return new Odlitek(cislo, gramy + 4); }
+}
+String cedulka(int cislo, int gramy) {
+    Odlitek kus = new Odlitek(cislo, gramy);
+    Odlitek prevazeny = kus.opravVahu();
+    return kus.cislo() + ":" + kus.gramy() + ":" + prevazeny.gramy();
+}
+
+### r13_q05
+int[] spona(int[] ocka, int index) {
+    int[] kopie = ocka.clone();
+    kopie[index] += 1;
+    return kopie;
+}
+
+### r13_q05
+int[] spona(int[] ocka, int index) {
+    int[] kopie = new int[ocka.length];
+    for (int i = 0; i < ocka.length; i++) {
+        kopie[i] = i == index ? ocka[i] + 1 : ocka[i];
+    }
+    return kopie;
+}
+
+### r13_boss
+String tavba(int[] vahy, int[] opravy) {
+    int[] puvodni = vahy.clone();
+    int[] pracovni = vahy.clone();
+    int pred = 0;
+    int po = 0;
+    int zvetseno = 0;
+    for (int i = 0; i < pracovni.length; i++) {
+        pracovni[i] = puvodni[i] + opravy[i];
+        if (pracovni[i] > puvodni[i]) { zvetseno++; }
+        pred += puvodni[i];
+        po += pracovni[i];
+    }
+    return pred + ":" + po + ":" + zvetseno;
+}
+
+### r13_boss
+String tavba(int[] vahy, int[] opravy) {
+    int[] snimek = Arrays.copyOf(vahy, vahy.length);
+    int[] upraveno = Arrays.copyOf(vahy, vahy.length);
+    int zvetseno = 0;
+    for (int i = 0; i < upraveno.length; i++) {
+        upraveno[i] += opravy[i];
+        if (upraveno[i] > snimek[i]) { zvetseno++; }
+    }
+    int starySoucet = 0;
+    for (int vaha : snimek) { starySoucet += vaha; }
+    int novySoucet = 0;
+    for (int vaha : upraveno) { novySoucet += vaha; }
+    return starySoucet + ":" + novySoucet + ":" + zvetseno;
+}
+
+### r14_q02
+String svedek(String jmeno) {
+    Optional<String> svedek = Optional.ofNullable(jmeno);
+    return svedek.orElse("chybi");
+}
+
+### r14_q02
+String svedek(String jmeno) {
+    final String bezJmena = "chybi";
+    jmeno = Optional.ofNullable(jmeno).orElse(bezJmena);
+    return jmeno;
+}
+
+### r14_q03
+int spis(int[] spisy, int index) {
+    int hodnota = -1;
+    try { hodnota = spisy[index]; }
+    catch (IndexOutOfBoundsException chyba) { /* Spis chybi. */ }
+    return hodnota;
+}
+
+### r14_q03
+int spis(int[] spisy, int index) {
+    int hodnota;
+    try { hodnota = spisy[index]; }
+    catch (ArrayIndexOutOfBoundsException chyba) { hodnota = -1; }
+    return hodnota;
+}
+
+### r14_q04
+class ZapornyNarok extends RuntimeException {
+    ZapornyNarok(int castka) { super(String.valueOf(castka)); }
+}
+String narok(String text) {
+    int castka;
+    try { castka = Integer.parseInt(text); }
+    catch (NumberFormatException e) { return "necitelne"; }
+    try {
+        if (castka < 0) { throw new ZapornyNarok(castka); }
+        return "platne:" + castka;
+    } catch (ZapornyNarok e) { return "sporne:" + castka; }
+}
+
+### r14_q04
+class ZapornyNarok extends RuntimeException {
+    int castka;
+    ZapornyNarok(int castka) { this.castka = castka; }
+}
+String narok(String text) {
+    String stav;
+    try {
+        int castka = Integer.parseInt(text);
+        if (castka < 0) { throw new ZapornyNarok(castka); }
+        stav = "platne:" + castka;
+    } catch (NumberFormatException e) { stav = "necitelne"; }
+    catch (ZapornyNarok e) { stav = "sporne:" + e.castka; }
+    return stav;
+}
+
+### r14_q05
+class Desky implements AutoCloseable {
+    int cislo;
+    public void close() { cislo++; }
+}
+int odevzdej(int cislo) {
+    Desky desky = new Desky();
+    try (desky) { desky.cislo = cislo; }
+    return desky.cislo;
+}
+
+### r14_q05
+class Desky implements AutoCloseable {
+    int cislo;
+    void zapis(int hodnota) { cislo = hodnota; }
+    public void close() { cislo += 1; }
+}
+int odevzdej(int cislo) {
+    Desky desky = new Desky();
+    try (Desky pujcene = desky) { pujcene.zapis(cislo); }
+    return desky.cislo;
+}
+
+### r14_boss
+class ZapornyDukaz extends RuntimeException {}
+class Truhla implements AutoCloseable {
+    int vaha;
+    boolean zapecetena;
+    public void close() { zapecetena = true; }
+}
+String dukazy(String[] listky) {
+    Truhla t = new Truhla();
+    int odpad = 0;
+    try (t) {
+        for (int i = 0; i < listky.length; i++) {
+            int vaha;
+            try { vaha = Integer.parseInt(listky[i]); }
+            catch (NumberFormatException e) { odpad++; continue; }
+            if (vaha < 0) { throw new ZapornyDukaz(); }
+            t.vaha += vaha;
+        }
+    } catch (ZapornyDukaz e) { odpad++; }
+    return t.vaha + ":" + odpad + ":" + t.zapecetena;
+}
+
+### r14_boss
+class ZapornyDukaz extends RuntimeException {}
+class Truhla implements AutoCloseable {
+    int vaha;
+    boolean zapecetena;
+    public void close() { zapecetena = true; }
+}
+int ctiDukaz(String listek) {
+    int cislo = Integer.parseInt(listek);
+    if (cislo < 0) { throw new ZapornyDukaz(); }
+    return cislo;
+}
+String dukazy(String[] listky) {
+    Truhla t = new Truhla();
+    int spatne = 0;
+    try (Truhla pujcena = t) {
+        for (String listek : listky) {
+            try { pujcena.vaha += ctiDukaz(listek); }
+            catch (NumberFormatException e) { spatne++; }
+        }
+    } catch (ZapornyDukaz e) { spatne++; }
+    return t.vaha + ":" + spatne + ":" + t.zapecetena;
+}
+
+### r15_q02
+int praskle(int[] mereni) {
+    int pocet = 0;
+    for (int hodnota : mereni) {
+        if (hodnota < 0) { pocet++; }
+    }
+    return pocet;
+}
+
+### r15_q02
+int praskle(int[] mereni) {
+    int pocet = 0;
+    int i = mereni.length;
+    while (i > 0) {
+        if (mereni[--i] < 0) { pocet++; }
+    }
+    return pocet;
+}
+
+### r15_q03
+int skvirka(int pozadavek, int maximum) {
+    if (pozadavek < 0) { return 0; }
+    if (pozadavek > maximum) { return maximum; }
+    return pozadavek;
+}
+
+### r15_q03
+int skvirka(int pozadavek, int maximum) {
+    int nezaporny = Math.max(0, pozadavek);
+    return Math.min(maximum, nezaporny);
+}
+
+### r15_q04
+int prvni(int[] mereni, int mez) {
+    int i = 0;
+    while (i < mereni.length && mereni[i] < mez) { i++; }
+    return i == mereni.length ? -1 : i;
+}
+
+### r15_q04
+int prvni(int[] mereni, int mez) {
+    int index = -1;
+    for (int i = mereni.length - 1; i >= 0; i--) {
+        if (mereni[i] >= mez) { index = i; }
+    }
+    return index;
+}
+
+### r15_q05
+int zavady(String protokol) {
+    return protokol.length() - protokol.replace("X", "").length();
+}
+
+### r15_q05
+int zavady(String protokol) {
+    int pocet = 0;
+    for (char znak : protokol.toCharArray()) {
+        if (znak == 'X') { pocet++; }
+    }
+    return pocet;
+}
+
+### r15_q06
+void zkus() {
+    for (int tlak = 2; tlak <= 9; tlak++) {
+        boolean ocekavano = tlak >= 3 && tlak <= 8;
+        if (snese(tlak) != ocekavano) { throw new IllegalStateException("tlak " + tlak); }
+    }
+}
+boolean snese(Object arg0) { throw new IllegalStateException("chybí zkoušená verze"); }
+
+### r15_q06
+void over(int tlak, boolean ocekavano) {
+    if (snese(tlak) != ocekavano) { throw new IllegalStateException("tlak " + tlak); }
+}
+void zkus() {
+    over(3, true);
+    over(8, true);
+    over(2, false);
+    over(9, false);
+}
+boolean snese(Object arg0) { throw new IllegalStateException("chybí zkoušená verze"); }
+
+### r15_q07
+void zkus() {
+    String[] napisy = {" A  B ", "", "bez"};
+    int[] pocty = {4, 0, 0};
+    for (int i = 0; i < napisy.length; i++) {
+        if (mezera(napisy[i]) != pocty[i]) { throw new IllegalStateException("mezery"); }
+    }
+}
+int mezera(Object arg0) { throw new IllegalStateException("chybí zkoušená verze"); }
+
+### r15_q07
+void otestuj(String napis, int kolik) {
+    if (mezera(napis) != kolik) { throw new IllegalStateException("mezery"); }
+}
+void zkus() {
+    otestuj(" a", 1);
+    otestuj("a ", 1);
+    otestuj("b   c", 3);
+    otestuj("", 0);
+}
+int mezera(Object arg0) { throw new IllegalStateException("chybí zkoušená verze"); }
+
+### r15_boss
+void otestuj(int[] kroky, int doraz, int poloha) {
+    if (posuv(kroky, doraz) != poloha) { throw new IllegalStateException("poloha"); }
+}
+void zkus() {
+    otestuj(new int[0], 5, 0);
+    otestuj(new int[]{-3, 1}, 5, 1);
+    otestuj(new int[]{9}, 5, 5);
+    otestuj(new int[]{9, -1}, 5, 4);
+}
+int posuv(Object arg0, Object arg1) { throw new IllegalStateException("chybí zkoušená verze"); }
+
+### r15_boss
+void zkus() {
+    int[][] plany = {{}, {-4, 1}, {8}, {8, -2}};
+    int[] vysledky = {0, 1, 5, 3};
+    for (int i = 0; i < plany.length; i++) {
+        if (posuv(plany[i], 5) != vysledky[i]) { throw new IllegalStateException("poloha"); }
+    }
+}
+int posuv(Object arg0, Object arg1) { throw new IllegalStateException("chybí zkoušená verze"); }
+
+### field_13_1
+int[] zmensi(int[] vstup) {
+    int[] kopie = vstup.clone();
+    kopie[0] -= 1;
+    return kopie;
+}
+
+### field_13_2
+int delka(int a, int b, int c) {
+    List<Integer> pevny = List.of(a, b, c);
+    int delka = 0;
+    for (int cislo : pevny) { delka++; }
+    return delka;
+}
+
+### field_13_3
+int polozka(int a, int b, int c, int index) {
+    List<Integer> seznam = List.of(a, b, c);
+    return seznam.get(index);
+}
+
+### field_13_4
+String[] seznam(String[] text) {
+    return Arrays.copyOf(text, text.length);
+}
+
+### field_13_5
+int zachovej(int puvodni, int nove) {
+    int[] vzor = {puvodni};
+    int[] kopie = vzor.clone();
+    kopie[0] = nove;
+    return vzor[0];
+}
+
+### field_13_6
+int puvodni(int[] vzor) {
+    int[] zkouska = vzor.clone();
+    zkouska[0]++;
+    return vzor[0];
+}
+
+### field_14_1
+String jmeno(String text) {
+    if (text == null) { return "neznamy"; }
+    return text;
+}
+
+### field_14_2
+int podil(int a, int b) {
+    return b == 0 ? -1 : a / b;
+}
+
+### field_14_3
+int cislo(String text) {
+    int hodnota = 0;
+    try { hodnota = Integer.parseInt(text); }
+    catch (NumberFormatException chyba) { /* Nech nulu. */ }
+    return hodnota;
+}
+
+### field_14_4
+int delka(String text) {
+    return text == null ? 0 : text.length();
+}
+
+### field_14_5
+boolean pritomen(String jmeno) {
+    return jmeno != null;
+}
+
+### field_14_6
+String verdikt(String jmeno) {
+    return Optional.ofNullable(jmeno).map(s -> "Levná ruka".equals(s) ? "vinen" : "nevinen").orElse("neznámý");
+}
+
+### field_15_1
+boolean projde(int vaha) {
+    return !(vaha > 5);
+}
+
+### field_15_2
+int konec(int[] mereni) {
+    int posledni = 0;
+    for (int hodnota : mereni) { posledni = hodnota; }
+    return posledni;
+}
+
+### field_15_3
+boolean sude(int cislo) {
+    return (cislo & 1) == 0;
+}
+
+### field_15_4
+String cisty(String zapis) {
+    return zapis.strip();
+}
+
+### field_15_5
+int opotrebeni(int mereni) {
+    return mereni < 0 ? -mereni : mereni;
+}
+
+### field_15_6
+int nejvetsi(int[] d) {
+    int nej = d[d.length - 1];
+    for (int i = d.length - 2; i >= 0; i--) { nej = Math.max(nej, d[i]); }
+    return nej;
+}
+
+### r16_q02
+String police(int kod) {
+    if (kod == 1) { return "mapa"; }
+    if (kod == 2) { return "bestiar"; }
+    return "cekarna";
+}
+
+### r16_q02
+String police(int kod) {
+    String stitek = "cekarna";
+    switch (kod) {
+        case 1 -> stitek = "mapa";
+        case 2 -> stitek = "bestiar";
+    }
+    return stitek;
+}
+
+### r16_q03
+int vyska(List<Integer> vysky) {
+    return vysky.stream().mapToInt(x -> Math.max(x, 0)).sum();
+}
+
+### r16_q03
+int vyska(List<Integer> vysky) {
+    var kladne = vysky.stream().filter(x -> x >= 1);
+    return kladne.mapToInt(x -> x).reduce(0, (a, b) -> a + b);
+}
+
+### r16_q04
+int konzultace(String[] obory, String obor) {
+    Map<String, Integer> rozpis = new HashMap<>();
+    for (String kod : obory) {
+        int drive = rozpis.getOrDefault(kod, 0);
+        rozpis.put(kod, drive + 1);
+    }
+    Integer pocet = rozpis.get(obor);
+    return pocet == null ? 0 : pocet;
+}
+
+### r16_q04
+int konzultace(String[] obory, String obor) {
+    var rozpis = Arrays.stream(obory).collect(Collectors.groupingBy(s -> s, Collectors.counting()));
+    return rozpis.getOrDefault(obor, 0L).intValue();
+}
+
+### r16_q05
+record Sazeni(String znacka, int vyska) {}
+int odruda(String[] znacky, int[] vysky, String hledana) {
+    int celkem = 0;
+    for (int i = 0; i < znacky.length; i++) {
+        Sazeni rostlina = new Sazeni(znacky[i], vysky[i]);
+        if (rostlina.znacka().equals(hledana)) { celkem += rostlina.vyska(); }
+    }
+    return celkem;
+}
+
+### r16_q05
+record Sazeni(String znacka, int vyska) {}
+int odruda(String[] znacky, int[] vysky, String hledana) {
+    List<Sazeni> rostliny = new ArrayList<>();
+    for (int i = 0; i < vysky.length; i++) { rostliny.add(new Sazeni(znacky[i], vysky[i])); }
+    return rostliny.stream().mapToInt(s -> hledana.equals(s.znacka()) ? s.vyska() : 0).sum();
+}
+
+### r16_q06
+enum Svetlo { TMA, PRITMI, DEN }
+String kopule(int cm) {
+    Svetlo zaznam;
+    if (cm > 20) { zaznam = Svetlo.DEN; }
+    else if (cm > 0) { zaznam = Svetlo.PRITMI; }
+    else { zaznam = Svetlo.TMA; }
+    String text = switch (zaznam) {
+        case TMA -> "tma";
+        case PRITMI -> "pritmi";
+        case DEN -> "svetlo";
+    };
+    return text;
+}
+
+### r16_q06
+enum Svetlo { TMA, PRITMI, DEN }
+String kopule(int cm) {
+    Svetlo zaznam = Svetlo.PRITMI;
+    if (cm < 1) { zaznam = Svetlo.TMA; }
+    if (cm > 20) { zaznam = Svetlo.DEN; }
+    return switch (zaznam) {
+        case TMA -> { yield "tma"; }
+        case DEN -> { yield "svetlo"; }
+        default -> { yield "pritmi"; }
+    };
+}
+
+### r16_boss
+record Pozorovani(String obor, int minuty) {}
+String grant(String[] obory, int[] minuty) {
+    Map<String, Integer> soucty = new TreeMap<>();
+    for (int i = 0; i < obory.length; i++) {
+        Pozorovani cesta = new Pozorovani(obory[i], minuty[i]);
+        if (cesta.minuty() <= 0) { continue; }
+        String obor = cesta.obor();
+        soucty.put(obor, soucty.getOrDefault(obor, 0) + cesta.minuty());
+    }
+    int nejvic = 0;
+    String vitez = "";
+    for (String obor : soucty.keySet()) {
+        int soucet = soucty.get(obor);
+        if (soucet > nejvic) { nejvic = soucet; vitez = obor; }
+    }
+    return vitez;
+}
+
+### r16_boss
+record Pozorovani(String obor, int minuty) {}
+String grant(String[] obory, int[] minuty) {
+    Map<String, Integer> soucty = new HashMap<>();
+    for (int i = 0; i < obory.length; i++) {
+        Pozorovani cesta = new Pozorovani(obory[i], minuty[i]);
+        if (cesta.minuty() > 0) { soucty.merge(cesta.obor(), cesta.minuty(), (a, b) -> a + b); }
+    }
+    String vitez = "";
+    int nejvic = 0;
+    for (String obor : soucty.keySet()) {
+        int soucet = soucty.get(obor);
+        if (soucet < nejvic) { continue; }
+        if (soucet == nejvic && obor.compareTo(vitez) >= 0) { continue; }
+        nejvic = soucet;
+        vitez = obor;
+    }
+    return vitez;
+}
+
+### r17_q02
+record Dodavka(String dvur, int kusy) {}
+interface Vyber { boolean patri(Dodavka d); }
+int seznam(String[] dvory, int[] kusy, String hledany) {
+    Vyber vyber = d -> hledany.equals(d.dvur());
+    int celkem = 0;
+    for (int i = 0; i < dvory.length; i++) {
+        Dodavka dodavka = new Dodavka(dvory[i], kusy[i]);
+        if (vyber.patri(dodavka)) { celkem += dodavka.kusy(); }
+    }
+    return celkem;
+}
+
+### r17_q02
+record Dodavka(String dvur, int kusy) {}
+interface Vyber { boolean patri(Dodavka d); }
+int seznam(String[] dvory, int[] kusy, String hledany) {
+    List<Dodavka> denik = new ArrayList<>();
+    for (int i = 0; i < dvory.length; i++) { denik.add(new Dodavka(dvory[i], kusy[i])); }
+    Vyber vyber = d -> d.dvur().equals(hledany);
+    return denik.stream().filter(d -> vyber.patri(d)).mapToInt(Dodavka::kusy).sum();
+}
+
+### r17_boss
+record Dodavka(String dvur, int kusy) {}
+Dodavka precti(String listek) {
+    String[] casti = listek.split(",");
+    int pocet = Integer.parseInt(casti[1]);
+    if (pocet < 0) { throw new IllegalArgumentException("kusy"); }
+    return new Dodavka(casti[0], pocet);
+}
+String vyveska(String[] listky, String cil) {
+    int spatne = 0;
+    int celkem = 0;
+    int vybrane = 0;
+    for (String listek : listky) {
+        try {
+            Dodavka d = precti(listek);
+            if (cil.equals(d.dvur())) { celkem += d.kusy(); vybrane++; }
+        } catch (IllegalArgumentException e) { spatne++; }
+    }
+    return celkem + ":" + vybrane + ":" + spatne;
+}
+
+### r17_boss
+record Dodavka(String dvur, int kusy) {}
+Dodavka precti(String listek) {
+    int carka = listek.indexOf(",");
+    int pocet = Integer.parseInt(listek.substring(carka + 1));
+    if (pocet < 0) { throw new IllegalArgumentException("kusy"); }
+    return new Dodavka(listek.substring(0, carka), pocet);
+}
+String vyveska(String[] listky, String cil) {
+    List<Dodavka> vybrane = new ArrayList<>();
+    int spatne = 0;
+    for (String listek : listky) {
+        Dodavka d;
+        try { d = precti(listek); }
+        catch (IllegalArgumentException e) { spatne++; continue; }
+        if (d.dvur().equals(cil)) { vybrane.add(d); }
+    }
+    int soucet = 0;
+    for (Dodavka d : vybrane) { soucet += d.kusy(); }
+    return soucet + ":" + vybrane.size() + ":" + spatne;
+}
+
+### field_16_1
+int kladne(List<Integer> casy) {
+    int celkem = 0;
+    for (int cas : casy) {
+        if (cas > 0) { celkem += cas; }
+    }
+    return celkem;
+}
+
+### field_16_2
+List<String> znacky(List<String> vstup) {
+    List<String> vyber = new ArrayList<>();
+    for (String znacka : vstup) {
+        if (znacka.length() > 1) { vyber.add(znacka); }
+    }
+    return vyber;
+}
+
+### field_16_3
+int znaky(List<String> stitky) {
+    return stitky.stream().map(String::length).reduce(0, Integer::sum);
+}
+
+### field_16_4
+String prvek(int kod) {
+    if (kod == 1) { return "rud"; }
+    return kod == 2 ? "led" : "bez";
+}
+
+### field_16_5
+List<Integer> delky(List<String> radky) {
+    List<Integer> delky = new ArrayList<>();
+    for (String radek : radky) { delky.add(radek.length()); }
+    return delky;
+}
+
+### field_16_6
+String smes(int sila) {
+    if (sila < 3) { return "slabá"; }
+    return sila <= 6 ? "jemná" : "silná";
+}
+
+### field_17_1
+String dvur(String listek) {
+    return listek.substring(0, listek.indexOf(","));
+}
+
+### field_17_2
+int mnozstvi(String listek) {
+    int carka = listek.indexOf(",");
+    return Integer.parseInt(listek.substring(carka + 1));
+}
+
+### field_17_3
+int shody(List<String> radky, String cil) {
+    int stejnych = 0;
+    for (String radek : radky) {
+        if (cil.equals(radek)) { stejnych++; }
+    }
+    return stejnych;
+}
+
+### field_17_4
+int schval(int kusy) {
+    if (kusy < 0) { return 0; }
+    return kusy;
+}
+
+### field_17_5
+String vyves(String dvur, int soucet, int pocet) {
+    StringBuilder b = new StringBuilder(dvur);
+    b.append(':').append(soucet).append(':').append(pocet);
+    return b.toString();
+}
+
+### field_17_6
+int podpisu(String[] hlasy) {
+    int pocet = 0;
+    int i = hlasy.length;
+    while (i > 0) {
+        i--;
+        if ("ano".equals(hlasy[i])) { pocet++; }
+    }
+    return pocet;
+}

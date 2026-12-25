@@ -1,0 +1,21 @@
+5
+7
+2:undefined 1:undefined
+4 10 11
+9:1
+9:9
+[ 5, 4 ]
+function
+3 3
+5 undefined
+5 10
+[ 1, 5 ] [ 8, 5 ]
+[ 1, 0, true ] [ 2, 2, true ]
+function
+undefined
+venku
+1 4 6
+set 1
+6
+2:2
+async 3

@@ -19,7 +19,7 @@ static func is_negative(v: Variant) -> bool:
 static func shortest(v: Variant) -> Array:
 	if v is Vector3:
 		return _shortest_float(absf(v.x))
-	return Num._shortest(absf(v)) if v != 0.0 else ["0", 1]
+	return Num.shortest(absf(v)) if v != 0.0 else ["0", 1]
 
 
 static func _shortest_float(x: float) -> Array:

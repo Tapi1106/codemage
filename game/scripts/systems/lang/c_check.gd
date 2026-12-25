@@ -226,7 +226,7 @@ func _hexa_real(token: Dictionary, s: String) -> Dictionary:
 	if not power.is_valid_int() or not whole.is_valid_hex_number() or digits.count(".") > 1:
 		error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s)
 		return literal(0.0,token,"double")
-	var v := Format.hexa(digits,power.left(8).to_int())
+	var v := Format.hexa(digits,Format.power_of(power))
 	return literal(PackedFloat32Array([v])[0] if s.ends_with("f") else v,token,"float" if s.ends_with("f") else "double")
 
 

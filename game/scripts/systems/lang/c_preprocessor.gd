@@ -348,6 +348,9 @@ func expand(words: Array, use := {"s":"#","line":1,"col":1}) -> Array:
 		var name: String = w.s
 		var body := _body(name)
 		var macro: Dictionary = macros[name]
+		@warning_ignore("integer_division")
+		if not toil(2+w.get("hide",{}).size()/16,w):
+			break
 		var hide: Dictionary = w.get("hide",{}).duplicate()
 		var values := {}
 		if macro.has("params"):

@@ -68,6 +68,10 @@ func test_new_values() -> void:
 
 # ---------------------------------------------------------------- hloubka
 
+func test_big_integers_compare_with_text() -> void:
+	assert_eq(output("console.log(10n < '0x1f', 5n == ' 5 ', 5n == 'x', '9' > 10n, 0n == '', 'İ'.toLowerCase().length);"), "true true false false true 2")
+
+
 func test_deep_recursion() -> void:
 	for depth in [16, 64, 128, 200, 250]:
 		var run := compiled("function f(n) { return n === 0 ? 0 : 1 + f(n - 1); }\nprint(f(%d));" % depth).run("main", [])

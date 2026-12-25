@@ -589,10 +589,14 @@ func statement(n: Dictionary) -> S.Statement:
 		"block": return _block(n)
 		"decl":
 			var parts := []
-			for item in n.get("lengths",[]):
-				parts.append(_length(item))
-			for d in n.items:
-				parts.append(_declare(d))
+			var lengths: Array = n.get("lengths",[])
+			var next := 0
+			for i in n.items.size()+1:
+				while next < lengths.size() and lengths[next].before == i:
+					parts.append(_length(lengths[next]))
+					next += 1
+				if i < n.items.size():
+					parts.append(_declare(n.items[i]))
 			if parts.size() == 1:
 				return parts[0]
 			node = S.Several.new()

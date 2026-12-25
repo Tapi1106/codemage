@@ -234,6 +234,7 @@ static func _places(rt, options: Variant, name: String, default_value: int) -> i
 
 
 static func number(rt, value: Variant, language: String, options: Variant = null) -> String:
+	rt.charge(48)
 	var short := language.get_slice("-", 0)
 	var style := "decimal"
 	var given: Variant = option(rt, options, "style")
@@ -288,6 +289,7 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 		minus = value < 0.0 or (value == 0.0 and 1.0 / value < 0.0)
 		endless = is_inf(value)
 		if not endless and value != 0.0:
+			rt.charge(Num.effort(value))
 			decimal = Num.shortest(absf(value))
 	var out := "∞"
 	if not endless:
@@ -307,8 +309,11 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 		var fraction := ("0".repeat(maxi(-point, 0)) + digits.substr(maxi(point, 0))).rstrip("0").rpad(least, "0")
 		var grouping: Variant = option(rt, options, "useGrouping")
 		if grouping == null or rt.truthy(grouping):
-			for i in range(whole.length() - 3, 0, -3):
-				whole = whole.insert(i, NUMBERS[short][0])
+			var groups := PackedStringArray([whole.left((whole.length() + 2) % 3 + 1)])
+			rt.charge(whole.length())
+			for i in range(groups[0].length(), whole.length(), 3):
+				groups.append(whole.substr(i, 3))
+			whole = NUMBERS[short][0].join(groups)
 		out = whole + (NUMBERS[short][1] + fraction if not fraction.is_empty() else "")
 	if style == "percent":
 		out += "%" if short == "en" else NBSP + "%"
@@ -339,6 +344,7 @@ static func _filled(parts: Array) -> Array:
 
 ## fields je [rok, měsíc od 0, den, hodina, minuta, sekunda, ms, den v týdnu], what je date, time nebo any.
 static func date(rt, fields: Array, language: String, options: Variant, what: String) -> String:
+	rt.charge(64)
 	var zone: Variant = option(rt, options, "timeZone")
 	if zone != null and not rt.to_text(zone) in ["UTC", "GMT"]:
 		rt.abort("Časové pásmo %s tady neumím, čas je vždy UTC." % rt.to_text(zone), "The time zone %s is not supported here, the time is always UTC." % rt.to_text(zone))

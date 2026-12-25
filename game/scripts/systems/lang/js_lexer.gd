@@ -5,6 +5,7 @@ const Num := preload("res://scripts/systems/lang/js_number.gd")
 
 const Big := preload("res://scripts/systems/lang/js_bigint.gd")
 const Regex := preload("res://scripts/systems/lang/js_regex.gd")
+const Texts := preload("res://scripts/systems/lang/js_text.gd")
 
 enum { NUMBER, TEXT, TEMPLATE, WORD, KEYWORD, PRIVATE, MARK, REGEX, END }
 
@@ -44,6 +45,7 @@ var _line := 1
 var _line_start := 0
 var _newline := false
 var _open: Array = []               ## čísla tokenů otevřených závorek a šablon
+var _opened := -1                   ## číslo otevírací závorky k té naposledy uzavřené
 var _failed := false
 var _marks := {}                    ## první znak -> operátory
 
@@ -53,6 +55,12 @@ func scan(code: String, rt) -> Array[Token]:
 	_rt = rt
 	for mark in MARKS:
 		_marks.get_or_add(mark[0], []).append(mark)
+	var reserved := Texts.find_reserved(code)
+	if reserved >= 0:
+		_line = code.count("\n", 0, reserved) + 1
+		_line_start = code.rfind("\n", reserved) + 1
+		_at = reserved
+		_fail(1, "character", "Tenhle zvláštní znak (U+%X) tady nejde použít." % code.unicode_at(reserved), "This special character (U+%X) cannot be used here." % code.unicode_at(reserved), "Smaž ho.", "Delete it.")
 	while not _failed:
 		_skip_blank()
 		if _failed or _at >= _code.length():
@@ -238,7 +246,7 @@ func _text(quote: String) -> void:
 			_at += 1
 	out += _code.substr(plain, _at - plain)
 	_at += 1
-	_add(TEXT, out, from)
+	_add(TEXT, Texts.mended(out), from)
 
 
 ## Únikový znak; _at stojí na zpětném lomítku a skončí za ním.
@@ -264,16 +272,14 @@ func _escape() -> String:
 			hex = _code.substr(_at + 2, 4) if _at + 6 <= size else ""
 			length = 6
 		var value := hex.hex_to_int() if hex.is_valid_hex_number() else -1
-		if value >= 0xD800 and value < 0xDC00 and _code.substr(_at + 6, 2) == "\\u" and _code.substr(_at + 8, 4).is_valid_hex_number():
-			var second := _code.substr(_at + 8, 4).hex_to_int()
-			if second >= 0xDC00 and second < 0xE000:
-				value = 0x10000 + ((value - 0xD800) << 10) + second - 0xDC00
-				length = 12
-		if value <= 0 or value > 0x10FFFF or (value >= 0xD800 and value < 0xE000) or (c == "x" and hex.length() < 2):
+		if value < 0 or value > 0x10FFFF or hex[0] in ["-", "+"] or (c == "x" and hex.length() < 2) or Texts.is_reserved(value):
 			_fail(2, "text", "Únikový znak \\%s tady nejde přečíst." % c, "The escape \\%s cannot be read here." % c, "Piš třeba \\u0041 nebo znak napiš přímo.", "Write for example \\u0041, or type the character itself.")
 			return ""
 		_at += length
-		return String.chr(value)
+		return Texts.from_code(value)
+	if c == "0" and not (_at + 2 < size and _code[_at + 2] >= "0" and _code[_at + 2] <= "9"):
+		_at += 2
+		return Texts.from_code(0)
 	if c >= "0" and c <= "9":
 		_fail(2, "text", "Únikový znak \\%s tady nejde použít." % c, "The escape \\%s cannot be used here." % c, "Zpětné lomítko v textu se píše \\\\.", "A backslash in a text is written as \\\\.")
 		return ""
@@ -317,7 +323,7 @@ func _template(opening: Token) -> void:
 	out += _code.substr(plain, _at - plain)
 	var ends := _code[_at] == "`"
 	_at += 1 if ends else 2
-	var token := _add(TEMPLATE, out, from)
+	var token := _add(TEMPLATE, Texts.mended(out), from)
 	token.line = line
 	token.col = col
 	token.last = ends
@@ -395,6 +401,10 @@ func _regex_here() -> bool:
 	var last := tokens.back() as Token
 	if last.type == KEYWORD:
 		return not last.text in ["this", "super", "null", "true", "false"]
+	if last.text == ")" and last.type == MARK and _opened > 0:
+		# Za if (…), while (…) a for (…) začíná příkaz, dělit tam nejde.
+		var member := _opened > 1 and tokens[_opened - 2].text in [".", "?."]
+		return tokens[_opened - 1].type == KEYWORD and tokens[_opened - 1].text in ["if", "while", "for"] and not member
 	return last.type == MARK and not last.text in [")", "]", "}", "++", "--"]
 
 
@@ -409,7 +419,7 @@ func _close(mark: String) -> void:
 		_unclosed(opening, token)
 		return
 	opening.match = tokens.size() - 1
-	_open.pop_back()
+	_opened = _open.pop_back()
 
 
 ## Neuzavřená závorka; found je jiná závorka, která na jejím místě stojí.

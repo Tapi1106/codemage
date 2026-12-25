@@ -44,6 +44,7 @@ class ExpressionStatement extends Statement:
 
 class Declaration extends Statement:
 	var parts: Array                ## [cíl, hodnota nebo null]
+	var is_var := false             ## var bez hodnoty nechá proměnné tu dosavadní
 
 	func _init(targets: Array) -> void:
 		parts = targets
@@ -59,7 +60,7 @@ class Declaration extends Statement:
 			var value: Variant = part[1].eval(rt, scope) if part[1] != null else null
 			if rt._failed:
 				return FAIL
-			if part[1] != null or not (part[0] is Nodes.Name and part[0].kind == "var"):
+			if part[1] != null or not is_var:
 				part[0].assign_to(rt, scope, value, true)
 		return FAIL if rt._failed else NORMAL
 
@@ -95,6 +96,24 @@ class Block extends Statement:
 
 	func exec(rt, scope: V.Scope) -> int:
 		return FAIL if rt._failed else run_list(rt, body, data.enter(rt, scope))
+
+
+## Tělo funkce, jejíž parametry mají výchozí hodnoty. var se jménem parametru začíná s jeho hodnotou.
+class FunctionBody extends Block:
+	var copies: Array               ## [jméno v těle, parametr]
+
+	func _init(statements: Array, names: RefCounted, same: Array) -> void:
+		super(statements, names)
+		copies = same
+
+	func exec(rt, scope: V.Scope) -> int:
+		if rt._failed:
+			return FAIL
+		var values := copies.map(func(pair: Array) -> Variant: return pair[1].peek(rt, scope))
+		var inner: V.Scope = data.enter(rt, scope)
+		for i in copies.size():
+			copies[i][0].assign_to(rt, inner, values[i], true)
+		return run_list(rt, body, inner)
 
 
 class If extends Statement:

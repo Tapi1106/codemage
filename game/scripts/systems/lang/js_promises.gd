@@ -31,7 +31,7 @@ func add_timer(function: V.JsFunction, delay: int, args: Array, period := 0) -> 
 
 
 func drop_timer(which: Variant) -> void:
-	if which is V.JsObject:
+	if which is V.JsObject and charge(_timers.size()):
 		_timers = _timers.filter(func(timer): return not is_same(timer[4], which))
 
 
@@ -416,6 +416,12 @@ class AsyncWalker extends V.Cursor:
 	var inner: V.Cursor             ## jinak obyčejný průchod
 	var last: Variant = null
 	var finished := false
+
+	func clear() -> void:
+		super()
+		iterator = null
+		inner = null
+		last = null
 
 	func _init() -> void:
 		super(null, "values")

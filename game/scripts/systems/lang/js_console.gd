@@ -30,6 +30,7 @@ static func console_log(rt, _this: Variant, args: Array) -> Variant:
 ## Uvnitř console.group je každý řádek odsazený.
 static func _write(rt, text: String) -> void:
 	var gap := "  ".repeat(rt._group)
+	text = rt.Builtins.Texts.shown(text)
 	rt.write((gap + text.replace("\n", "\n" + gap) if not gap.is_empty() else text) + "\n")
 
 
@@ -123,10 +124,12 @@ static func console_table(rt, _this: Variant, args: Array) -> Variant:
 		var pairs: bool = data.kind == "Map"
 		head = ["(iteration index)", "Key", "Values"] if pairs else ["(iteration index)", "Values"]
 		for key in data.entries:
+			if not rt.tick():
+				return null
 			rows.append([str(rows.size()), rt.Inspect.cell(rt, key)] + ([rt.Inspect.cell(rt, data.entries[key])] if pairs else []))
 	else:
 		_read_table(rt, data, arg(args, 1), head, rows)
-	if not rt._failed:
+	if rt.charge(head.size() * rows.size() * 16):
 		_write(rt, _draw_table(rt, head, rows))
 	return null
 
@@ -184,21 +187,24 @@ static func _draw_row(rt, row: Array, widths: Array) -> String:
 ## Zástupné znaky v prvním textu console.log: %s, %d, %i, %f, %j, %O, %c a %%. used[0] je počet použitých argumentů.
 static func _format(rt, args: Array, used: Array) -> String:
 	var text: String = args[0]
-	var out := ""
-	var i := 0
-	while i < text.length():
-		var mark := text.substr(i + 1, 1)
-		if text[i] != "%" or not mark in ["s", "d", "i", "f", "j", "o", "O", "c", "%"] or (mark != "%" and used[0] >= args.size()):
-			out += text[i]
-			i += 1
+	var out := PackedStringArray()
+	var done := 0
+	var at := text.find("%")
+	while at >= 0 and rt.charge(32):
+		var mark := text.substr(at + 1, 1)
+		if not mark in ["s", "d", "i", "f", "j", "o", "O", "c", "%"] or (mark != "%" and used[0] >= args.size()):
+			at = text.find("%", at + 1)
 			continue
-		i += 2
+		out.append(text.substr(done, at - done))
 		if mark == "%":
-			out += "%"
+			out.append("%")
 		else:
-			out += _format_value(rt, mark, args[used[0]])
+			out.append(_format_value(rt, mark, args[used[0]]))
 			used[0] += 1
-	return out
+		done = at + 2
+		at = text.find("%", done)
+	out.append(text.substr(done))
+	return "".join(out)
 
 
 static func _format_value(rt, mark: String, value: Variant) -> String:

@@ -43,6 +43,8 @@ static func build(rt, kind: String, args: Array, proto: V.JsObject) -> Variant:
 				if not Lists.valid_length(rt, first):
 					return null
 				items = []
+				if not rt.charge(int(first)):
+					return null
 				items.resize(int(first))
 				items.fill(V.HOLE)
 			var out: V.JsArray = rt.new_array(items)
@@ -103,6 +105,7 @@ static func function_bind(rt, this: V.JsFunction, args: Array) -> Variant:
 	out.name = "bound " + this.name
 	out.arity = maxi(rt.arity_of(this) - maxi(args.size() - 1, 0), 0)
 	# Opakované bind se skládá do jednoho, jinak by dlouhý řetěz zanořil volání.
+	rt.charge(this.bound[2].size() + args.size() if not this.bound.is_empty() else args.size())
 	out.bound = [this, arg(args, 0), args.slice(1)] if this.bound.is_empty() else [this.bound[0], this.bound[1], this.bound[2] + args.slice(1)]
 	return out if rt.fits_items(out.bound[2].size()) and rt.fits_text(out.name) else null
 
@@ -162,15 +165,28 @@ static func array_from(rt, this: Variant, args: Array) -> Variant:
 
 
 static func text_fromCharCode(rt, _this: Variant, args: Array) -> Variant:
-	return Texts.from_codes(args.map(func(value): return rt.to_int32(rt.to_number(value)) & 0xFFFF))
+	rt.charge(args.size() * 8)
+	var codes := []
+	for item in args:
+		var code: int = rt.to_int32(rt.to_number(item)) & 0xFFFF
+		if Texts.is_reserved(code):
+			Texts.refuse_reserved(rt)
+		if rt._failed:
+			return null
+		codes.append(code)
+	return Texts.from_codes(codes)
 
 
 static func text_fromCodePoint(rt, _this: Variant, args: Array) -> Variant:
 	var codes := []
+	rt.charge(args.size() * 8)
 	for item in args:
 		var code: float = rt.to_number(item)
 		if not (code >= 0.0 and code <= 0x10FFFF and code == floorf(code)):
 			rt.throw_js("RangeError", "Invalid code point " + rt.to_text(item), "Znak s číslem %s neexistuje." % rt.to_text(item), "There is no character number %s." % rt.to_text(item))
+			return null
+		if Texts.is_reserved(int(code)):
+			Texts.refuse_reserved(rt)
 			return null
 		codes.append(int(code))
 	return Texts.from_codes(codes)
@@ -185,7 +201,7 @@ static func text_raw(rt, _this: Variant, args: Array) -> Variant:
 		out += rt.to_text(rt.get_member(parts, str(i))) + (rt.to_text(args[i + 1]) if i + 1 < size and i + 1 < args.size() else "")
 		if rt._failed or not rt.tick() or not rt.fits_text(out):
 			return null
-	return out
+	return Texts.mend(rt, out)
 
 
 static func number_isFinite(_rt, _this: Variant, args: Array) -> Variant:
@@ -205,7 +221,8 @@ static func number_isSafeInteger(rt, _this: Variant, args: Array) -> Variant:
 
 
 ## Počet míst v mezích, jinak chyba a -1.
-static func _places(rt, name: String, places: Variant, from: int, to: int) -> int:
+static func _places(rt, name: String, places: Variant, from: int, to: int, value := 0.0) -> int:
+	rt.charge(Num.effort(value) / 2)
 	var count: int = rt.to_whole(places)
 	if count >= from and count <= to:
 		return count
@@ -214,7 +231,7 @@ static func _places(rt, name: String, places: Variant, from: int, to: int) -> in
 
 
 static func number_toFixed(rt, this: float, args: Array) -> Variant:
-	var places := _places(rt, "toFixed() digits argument", arg(args, 0), 0, 100)
+	var places := _places(rt, "toFixed() digits argument", arg(args, 0), 0, 100, this)
 	if places < 0:
 		return null
 	return Num.fixed(this, places) if is_finite(this) and absf(this) < 1e21 else Num.to_text(this)
@@ -223,7 +240,7 @@ static func number_toFixed(rt, this: float, args: Array) -> Variant:
 static func number_toPrecision(rt, this: float, args: Array) -> Variant:
 	if arg(args, 0) == null or not is_finite(this):
 		return Num.to_text(this)
-	var count := _places(rt, "toPrecision() argument", args[0], 1, 100)
+	var count := _places(rt, "toPrecision() argument", args[0], 1, 100, this)
 	return Num.precision(this, count) if count > 0 else null
 
 
@@ -232,14 +249,17 @@ static func number_toString(rt, this: float, args: Array) -> Variant:
 	if base < 0:
 		return null
 	if base == 10 or not is_finite(this):
-		return Num.to_text(this)
-	return Num.in_base(this, base)
+		return rt.to_text(this)
+	var out := Num.in_base(this, base)
+	rt.charge(out.length() * 8)
+	return out
 
 
 static func number_toExponential(rt, this: float, args: Array) -> Variant:
 	if not is_finite(this):
 		return Num.to_text(this)
-	var places := _places(rt, "toExponential() argument", args[0], 0, 100) if arg(args, 0) != null else -1
+	var places := _places(rt, "toExponential() argument", args[0], 0, 100, this * 1.1) if arg(args, 0) != null else -1
+	rt.charge(Num.effort(this))
 	return Num.exponential(this, places) if not rt._failed else null
 
 
@@ -317,8 +337,11 @@ static func bigint_new(rt, _this: Variant, args: Array) -> Variant:
 		return null
 	var out: Variant = null
 	if value is String:
-		rt.charge(value.length() * value.length() / 50)
-		out = Big.from_text(value) if value.length() <= 20000 else null
+		out = rt.text_to_big(value)
+		if rt._failed:
+			return null
+		if out != null:
+			return rt._fits_big(out)
 	if out == null:
 		var shown: String = rt.to_text(value) if not value is StringName else rt.symbol_text(value)
 		rt.throw_js("SyntaxError" if value is String else "TypeError", "Cannot convert %s to a BigInt" % shown, "%s nejde převést na BigInt." % shown, "%s cannot be converted to a BigInt." % shown)
@@ -327,8 +350,9 @@ static func bigint_new(rt, _this: Variant, args: Array) -> Variant:
 
 static func bigint_toString(rt, this: PackedInt32Array, args: Array) -> Variant:
 	var base := _places(rt, "toString() radix", args[0], 2, 36) if arg(args, 0) != null else 10
-	rt.charge(this.size() * this.size())
-	return Big.to_base(this, base) if base > 0 else null
+	if base == 10 or base < 0:
+		return rt.to_text(this) if base > 0 else null
+	return Big.to_base(this, base) if rt.charge(this.size() * this.size() / 4 + this.size() * 32) else null
 
 
 static func bigint_valueOf(_rt, this: PackedInt32Array, _args: Array) -> Variant:
@@ -336,6 +360,7 @@ static func bigint_valueOf(_rt, this: PackedInt32Array, _args: Array) -> Variant
 
 
 static func bigint_toLocaleString(rt, this: PackedInt32Array, args: Array) -> Variant:
+	rt.charge(this.size() * 32)
 	return number_toLocaleString(rt, this, args)
 
 
@@ -345,6 +370,8 @@ static func bigint_asUintN(rt, _this: Variant, args: Array) -> Variant:
 		rt.throw_js("TypeError", "Cannot convert %s to a BigInt" % rt.to_text(arg(args, 1)), "Tady měl být počet bitů a BigInt.", "A number of bits and a BigInt were expected here.")
 		return null
 	var size := Big.power(Big.from_int(2), bits)
+	if not rt.charge(size.size() * (size.size() + args[1].size() * 2)):
+		return null
 	return Big.sub(args[1], Big.mul(Big.floor_divide(args[1], size), size))
 
 
@@ -457,7 +484,7 @@ static func global_parseFloat(rt, _this: Variant, args: Array) -> Variant:
 	var text: String = rt.to_text(arg(args, 0)).lstrip(Texts.BLANK)
 	var found := _numeric_start.search(text)
 	if found != null:
-		return rt.text_to_number(found.get_string())
+		return rt.to_number(found.get_string())
 	if text.trim_prefix("+").begins_with("Infinity"):
 		return INF
 	return -INF if text.begins_with("-Infinity") else NAN
@@ -477,29 +504,44 @@ const URI_MARKS := ";/?:@&=+$,#"
 
 
 static func _encode(rt, args: Array, kept: String) -> Variant:
-	var out := PackedStringArray()
+	var parts := PackedStringArray()
 	var text: String = rt.to_text(arg(args, 0))
-	rt.charge(text.length() * 2)
+	if not rt.charge(text.length() * 8):
+		return null
 	for c in text:
+		var code := c.unicode_at(0)
 		if kept.contains(c):
-			out.append(c)
+			parts.append(c)
+		elif code == Texts.ZERO:
+			parts.append("%00")
+		elif Texts.is_reserved(code):
+			_malformed(rt)
+			return null
 		else:
 			for byte in c.to_utf8_buffer():
-				out.append("%%%02X" % byte)
-	return "".join(out) if rt.fits_text("".join(out)) else null
+				parts.append("%%%02X" % byte)
+	var out := "".join(parts)
+	return out if rt.fits_text(out) else null
+
+
+static func _malformed(rt) -> void:
+	rt.throw_js("URIError", "URI malformed", "Text obsahuje neúplný znak nebo neúplný zápis přes %.", "The text contains a broken character or a broken % sequence.")
 
 
 static func _decode(rt, args: Array, kept: String) -> Variant:
 	var text: String = rt.to_text(arg(args, 0))
-	rt.charge(text.length() * 2)
-	var out := ""
+	if not rt.charge(text.length() * 8):
+		return null
+	var out := PackedStringArray()
 	var i := 0
 	while i < text.length():
-		if text[i] != "%":
-			out += text[i]
-			i += 1
-			continue
 		var from := i
+		i = text.find("%", from)
+		if i != from:
+			out.append(text.substr(from, i - from if i > 0 else -1))
+			if i < 0:
+				break
+		from = i
 		var bytes := PackedByteArray()
 		var size := 1
 		while bytes.size() < size and text.substr(i, 1) == "%" and text.substr(i + 1, 2).length() == 2 and text.substr(i + 1, 2).is_valid_hex_number():
@@ -511,11 +553,11 @@ static func _decode(rt, args: Array, kept: String) -> Variant:
 				break
 			i += 3
 		if bytes.size() != size:
-			rt.throw_js("URIError", "URI malformed", "Text obsahuje neúplný zápis znaku přes %.", "The text contains a broken % sequence.")
+			_malformed(rt)
 			return null
-		var c := bytes.get_string_from_utf8()
-		out += c if not kept.contains(c) else text.substr(from, i - from)
-	return out
+		var c := bytes.get_string_from_utf8() if bytes[0] > 0 else Texts.from_code(0)
+		out.append(c if not kept.contains(c) else text.substr(from, i - from))
+	return "".join(out)
 
 
 static func global_encodeURIComponent(rt, _this: Variant, args: Array) -> Variant:

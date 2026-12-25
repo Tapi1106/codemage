@@ -35,6 +35,8 @@ static func _put(rt, target: V.JsMap, key: Variant, value: Variant) -> void:
 		rt.throw_js("TypeError", "Invalid value used as weak map key" if map else "Invalid value used in weak set", "Do %s patří jen objekty, přišlo %s." % [target.kind, rt.inspect(key)],
 			"Only objects can be stored in a %s, got %s." % [target.kind, rt.inspect(key)], "Použij %s." % target.kind.trim_prefix("Weak"), "Use %s." % target.kind.trim_prefix("Weak"))
 		return
+	if key is String:
+		rt.charge_text(key.length() * 2)
 	target.put(key, value)
 
 
@@ -51,6 +53,8 @@ static func groups(rt, args: Array, as_keys: bool) -> Array:
 		var key: Variant = rt.call_function(args[1], null, [cursor.current, float(at)])
 		if as_keys and not rt._failed:
 			key = rt.to_key(key)
+		if key is String:
+			rt.charge_text(key.length() * 3)
 		if rt._failed:
 			rt.close_quietly(cursor)
 			break
@@ -77,8 +81,16 @@ static func not_an_entry(rt, item: Variant) -> void:
 
 # ---------------------------------------------------------------- Map, Set a průchody
 
-static func map_get(_rt, this: V.JsMap, args: Array) -> Variant:
-	return this.entries.get(arg(args, 0))
+## Klíč z argumentu; dlouhý text se při hledání celý přečte.
+static func _key(rt, args: Array) -> Variant:
+	var key: Variant = arg(args, 0)
+	if key is String:
+		rt.charge_text(key.length())
+	return key
+
+
+static func map_get(rt, this: V.JsMap, args: Array) -> Variant:
+	return this.entries.get(_key(rt, args))
 
 
 static func map_set(rt, this: V.JsMap, args: Array) -> Variant:
@@ -86,12 +98,12 @@ static func map_set(rt, this: V.JsMap, args: Array) -> Variant:
 	return this if rt.fits_items(this.entries.size()) else null
 
 
-static func map_has(_rt, this: V.JsMap, args: Array) -> Variant:
-	return this.entries.has(arg(args, 0))
+static func map_has(rt, this: V.JsMap, args: Array) -> Variant:
+	return this.entries.has(_key(rt, args))
 
 
-static func map_delete(_rt, this: V.JsMap, args: Array) -> Variant:
-	return this.remove(arg(args, 0))
+static func map_delete(rt, this: V.JsMap, args: Array) -> Variant:
+	return this.remove(_key(rt, args))
 
 
 static func map_clear(_rt, this: V.JsMap, _args: Array) -> Variant:
@@ -160,10 +172,9 @@ static func set_entries(rt, this: V.JsMap, _args: Array) -> Variant:
 # ---------------------------------------------------------------- množinové operace
 
 ## Druhá množina operace, nebo null po chybě.
-static func _other(rt, args: Array) -> V.JsMap:
+static func _other(rt, this: V.JsMap, args: Array) -> V.JsMap:
 	if arg(args, 0) is V.JsMap and args[0].kind in ["Map", "Set"]:
-		rt.charge(args[0].entries.size())
-		return args[0]
+		return args[0] if rt.charge((this.entries.size() + args[0].entries.size()) * 4) else null
 	rt.throw_js("TypeError", "The \"size\" property must be a number" if arg(args, 0) is V.JsObject else "%s is not an object" % rt.to_text(arg(args, 0)),
 		"Tady měla být druhá množina Set.", "Another Set was expected here.", "Z pole ji uděláš přes new Set(pole).", "Make it from an array with new Set(list).")
 	return null
@@ -177,13 +188,13 @@ static func _set_of(rt, keys: Array) -> Variant:
 
 
 static func set_union(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	return _set_of(rt, this.entries.keys() + other.entries.keys()) if other != null else null
 
 
 ## Průnik jde v pořadí menší množiny, stejně jako v Node.
 static func set_intersection(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	if other == null:
 		return null
 	var small := this if this.entries.size() <= other.entries.size() else other
@@ -192,29 +203,29 @@ static func set_intersection(rt, this: V.JsMap, args: Array) -> Variant:
 
 
 static func set_difference(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	return _set_of(rt, this.entries.keys().filter(func(key): return not other.entries.has(key))) if other != null else null
 
 
 static func set_symmetricDifference(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	if other == null:
 		return null
 	return _set_of(rt, this.entries.keys().filter(func(key): return not other.entries.has(key)) + other.entries.keys().filter(func(key): return not this.entries.has(key)))
 
 
 static func set_isSubsetOf(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	return other != null and this.entries.keys().all(func(key): return other.entries.has(key))
 
 
 static func set_isSupersetOf(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	return other != null and other.entries.keys().all(func(key): return this.entries.has(key))
 
 
 static func set_isDisjointFrom(rt, this: V.JsMap, args: Array) -> Variant:
-	var other := _other(rt, args)
+	var other := _other(rt, this, args)
 	return other != null and not this.entries.keys().any(func(key): return other.entries.has(key))
 
 
