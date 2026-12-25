@@ -1740,3 +1740,16 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Velikost rámečku a nápřah si tabulka bere z kresby, rána proto padne vždy na snímek úderu.
 - Síla má šest stupňů místo čtyř, takže nové druhy přibývají až do konce příběhu. Druhy, které v dřívější oblasti nežily, se objevují častěji.
 - 61 nových druhů střílí, každý z devíti elementů aspoň tři. Žádný nestřílí elementem, který je jeho slabinou.
+
+## D-280 – Kouzla monster nechávají následky a míchají elementy
+
+- Středová střela monstra nechá po dopadu na zemi na chvíli stopu svého elementu: oheň hořící zem, led krystaly a zpomalení, vítr odhodí (`monster_magic.gd`). Stopa zraňuje jen hráče a až po půl vteřině, takže se dá uskočit nebo přeskočit.
+- 27 druhů míchá dva elementy (`mix` v tabulce druhů). Vznikne stejná reakce jako u hráče, například oheň a led dají páru. Platí pro všech 16 dvojic.
+- Nová stopa nahradí tu pod sebou a najednou jich je nejvýš šest. Zranění se nesčítá a postava zůstane vidět. Mraky a smrště jsou ze stejného důvodu průhledné.
+- Kouzla monster nemají popisek reakce, na přání zadavatele. U hráčových kouzel zůstal.
+- Ve městech a vesnicích stopa nevznikne.
+
+## D-281 – Tvar střely podle monstra
+
+- 31 tvarů střel (nota, trojzubec, mince, lebka…) kreslí `tools/art/shots.py`, přiřazení druhům je v `monster_shot.gd`. Barvu a stopu dává element, takže slabina i odraz se čtou jako dřív.
+- Stejný tvar má i střela, kterou jde hacknout.

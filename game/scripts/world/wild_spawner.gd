@@ -58,9 +58,10 @@ var _limit := 36
 
 static func _biomes() -> Dictionary:
 	var all: Dictionary = BASE_BIOMES.duplicate(true)
-	for kind: String in Enemy.KINDS:
-		for biome: String in Enemy.KINDS[kind].get("homes", []):
-			all[biome].append([kind, Enemy.KINDS[kind].tier, Enemy.KINDS[kind].pack])
+	var species := Enemy.species()        # ne Enemy.KINDS: ty nemusí být při načítání skriptu ještě složené
+	for kind: String in species:
+		for biome: String in species[kind].homes:
+			all[biome].append([kind, species[kind].tier, species[kind].pack])
 	return all
 
 

@@ -10,7 +10,7 @@ Hacknout jde kouzlo každého bosse a zhruba každá druhá salva střílející
 
 ## Monstra a divočina (D-270 až D-279)
 
-V divočině žije 162 druhů monster (D-279), 71 z nich střílí. Prvních 30 druhů má navíc barevné podoby z bestiáře. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), ve městech a vesnicích monstra nejsou a ani tam nevejdou. Truhly jsou pevné předměty.
+V divočině žije 162 druhů monster (D-279), 71 z nich střílí různými tvary střel (D-281), kouzla nechávají na zemi následky a 27 druhů míchá dva elementy (D-280). Prvních 30 druhů má navíc barevné podoby z bestiáře. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), ve městech a vesnicích monstra nejsou a ani tam nevejdou. Truhly jsou pevné předměty.
 
 ## Slabší notebooky, uložené hry a nové rozhraní (D-263 až D-267)
 

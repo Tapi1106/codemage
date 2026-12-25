@@ -23,6 +23,7 @@ var _color: Color
 var _simple := false
 static var _textures := {}
 static var _flame: SpriteFrames
+static var _parts: SpriteFrames
 
 
 ## Druhý element krouží okolo střely i na nejnižší kvalitu.
@@ -59,6 +60,10 @@ static func spawn(parent: Node, pos: Vector3, first: int, mix: int, power: int, 
 	if tree.get_node_count_in_group(GROUP) >= LIMIT:
 		var oldest := tree.get_first_node_in_group(GROUP) as MonsterMagic
 		oldest._expire()
+	# Nová stopa nahradí tu, na kterou dopadla: hráč pod nimi zůstane vidět a zranění se nesčítá.
+	for old: MonsterMagic in tree.get_nodes_in_group(GROUP):
+		if old.get_parent() == parent and old.global_position.distance_to(pos) < 0.9:
+			old._expire()
 	var reaction := Skills.reaction(first, mix)
 	var zone := MonsterMagic.new()
 	zone.kind = str(reaction.get("id", Skills.element_id(first)))
@@ -75,12 +80,8 @@ static func spawn(parent: Node, pos: Vector3, first: int, mix: int, power: int, 
 	if reaction.is_empty():
 		SpellLook.impact_sound(first, -7.0, pos)
 	else:
-		var title := SpellEffects.float_text(zone, zone.global_position + Vector3.UP * 0.35,
-			Skills.txt(reaction.name), zone._color.lightened(0.5), 52)
-		title.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		title.render_priority = 12
-		title.outline_render_priority = 11
-		SpellEffects.reaction_shape(zone, pos, reaction.shape, zone._color)
+		if not reaction.shape in ["cloud", "vortex"]:      # mrak a vír má oblast vlastní
+			SpellEffects.reaction_shape(zone, pos, reaction.shape, zone._color)
 		Audio.play_sfx_at("rx_" + str(reaction.sound), pos, -5.0)
 	return zone
 
@@ -264,57 +265,82 @@ static func _flame_frames() -> SpriteFrames:
 	return _flame
 
 
+## Díl z listu zone_parts (tools/art/zones.py): stojí na zemi a otáčí se ke kameře.
+func _part(row: int, at: Vector3, height: float, tint: Color, delay := 0.0) -> AnimatedSprite3D:
+	if _parts == null:
+		_parts = SpriteFrames.new()
+		for r in 4:
+			_parts.add_animation(str(r))
+			_parts.set_animation_speed(str(r), [4.0, 3.0, 0.0, 11.0][r])
+			for i in 4:
+				var frame := AtlasTexture.new()
+				frame.atlas = preload("res://assets/sprites/effects/zone_parts.png")
+				frame.region = Rect2(i * 32, r * 32, 32, 32)
+				_parts.add_frame(str(r), frame)
+	var part := AnimatedSprite3D.new()
+	part.sprite_frames = _parts
+	part.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	part.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	part.shaded = false
+	part.pixel_size = height / 32.0
+	part.offset.y = 14.0
+	if row in [0, 3]:        # mrak a smršť: kreslené do šeda, průhledné kvůli postavě uvnitř
+		part.modulate = Color(tint.r * 1.35, tint.g * 1.35, tint.b * 1.35, 0.42)
+	else:
+		part.modulate = tint
+		part.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	part.position = _ground_offset(at)
+	add_child(part)
+	part.play(str(row))
+	if row > 0:        # vyroste ze země
+		part.scale = Vector3(1.0, 0.05, 1.0)
+		part.create_tween().tween_property(part, "scale:y", 1.0, 0.16).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return part
+
+
 func _spikes() -> void:
 	var count := 5 if _simple else 9
-	var cone := CylinderMesh.new()
-	cone.radial_segments = 5
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.16 if kind in FROST else 0.24
-	cone.height = 1.0
+	var frost := kind in FROST
 	for i in count:
 		var a := TAU * i / count
-		var point := Vector3(cos(a), 0.0, sin(a))
-		var spike := MeshInstance3D.new()
-		spike.mesh = cone
-		spike.material_override = SpellLook._mat(_color.lightened(0.13 * (i % 4)), false)
-		spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		spike.scale.y = (0.32 + (i % 3) * 0.14) * (1.7 if kind == "glacier" else 1.0)
-		spike.position = _ground_offset(point * radius * (0.52 + 0.2 * (i % 2))) + Vector3.UP * spike.scale.y * 0.4
-		spike.rotation = Vector3(point.z, 0, -point.x) * 0.35
-		add_child(spike)
+		var tall := (0.55 + (i % 3) * 0.2) * (1.6 if kind == "glacier" else 1.0)
+		var part := _part(1 if frost else 2, Vector3(cos(a), 0.0, sin(a)) * radius * (0.45 + 0.28 * (i % 2)), tall,
+			Color.WHITE.lerp(_color.lightened(0.3), 0.3), i * 0.02)
+		part.flip_h = i % 2 == 0
+		part.frame = i % 4
 
 
 func _vortex() -> void:
-	var spin := SpellLook.Spin.new()
-	spin.speed.y = 5.0
-	add_child(spin)
-	for i in (2 if _simple else 4):
-		var band := TorusMesh.new()
-		band.outer_radius = radius * (0.45 + 0.13 * i)
-		band.inner_radius = band.outer_radius - 0.055
-		band.rings = 20
-		band.ring_segments = 4
-		var swirl := MeshInstance3D.new()
-		swirl.mesh = band
-		swirl.material_override = SpellLook._mat(Color(_color, 0.78), false)
-		swirl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		swirl.position.y = 0.26 + i * 0.26
-		swirl.rotation = Vector3(0.22, i * 2.1, 0)
-		spin.add_child(swirl)
+	var tint := _color.lightened(0.3)
+	_part(3, Vector3.ZERO, 2.3, tint)
+	for i in (0 if _simple else 3):
+		var side := _part(3, Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 3.0) * radius * 0.68, 1.1, tint)
+		side.frame = i
 
 
 func _bubbles(cloud: bool) -> void:
-	var size := radius * 0.48 if cloud else 0.1
+	if cloud:
+		var puffs := 7 if _simple else 12
+		for i in puffs:
+			var puff := _part(0, Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * radius * 0.85 * sqrt(float(i) / puffs), 1.0 + 0.22 * (i % 3), _color.lightened(0.12 * (i % 4)))
+			puff.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			puff.position.y += 0.35 * (i % 3)
+			puff.flip_h = i % 2 == 0
+			puff.frame = i % 4
+			var drift := puff.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			drift.tween_property(puff, "position:y", puff.position.y + 0.2, 0.7 + (i % 5) * 0.13)
+			drift.tween_property(puff, "position:y", puff.position.y, 0.7)
+		return
+	var size := 0.1
 	var count := 6 if _simple else 11
 	for i in count:
-		var c := _color.lightened(0.15 * (i % 4))
-		var puff := SpellLook._sphere(size * (0.8 + (i % 3) * 0.16), Color(c, 0.32 if cloud else 0.92), false, 8)
-		puff.position = _ground_offset(Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * radius * (0.55 if cloud else 0.8) * sqrt(float(i) / count))
-		puff.position.y += size
-		add_child(puff)
-		var rise := puff.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		rise.tween_property(puff, "position:y", puff.position.y + (0.14 * (i % 5) if cloud else 0.34), 0.6 + (i % 5) * 0.13)
-		rise.tween_property(puff, "position:y", puff.position.y, 0.6 if cloud else 0.05)
+		var bubble := SpellLook._sphere(size * (0.8 + (i % 3) * 0.16), Color(_color.lightened(0.15 * (i % 4)), 0.92), false, 8)
+		bubble.position = _ground_offset(Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * radius * 0.8 * sqrt(float(i) / count))
+		bubble.position.y += size
+		add_child(bubble)
+		var rise := bubble.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		rise.tween_property(bubble, "position:y", bubble.position.y + 0.34, 0.6 + (i % 5) * 0.13)
+		rise.tween_property(bubble, "position:y", bubble.position.y, 0.05)
 
 
 func _sparks() -> void:

@@ -44,9 +44,11 @@ func test_all_elements_and_reactions_have_visible_effects() -> void:
 		var b := Skills.element_index(reaction.pair[1])
 		var zone := _zone(b, a)
 		assert_eq(zone.kind, str(reaction.id))
-		assert_true(zone.has_node("Reaction_" + reaction.shape), reaction.id)
-		var title := zone.find_children("*", "Label3D", false, false)[0] as Label3D
-		assert_eq(title.text, Skills.txt(reaction.name))
+		if reaction.shape in ["cloud", "vortex"]:      # mrak a smršť skládají pixelové díly
+			assert_gt(zone.find_children("*", "AnimatedSprite3D", false, false).size(), 3, reaction.id)
+		else:
+			assert_true(zone.has_node("Reaction_" + reaction.shape), reaction.id)
+		assert_eq(zone.find_children("*", "Label3D", true, false).size(), 0, "kouzlo monstra je bez popisku")
 		assert_not_null(zone._mat.albedo_texture)
 		zone.free()
 
@@ -98,10 +100,17 @@ func test_ice_blizzard_and_bog_slow_wind_pushes() -> void:
 func test_limit_evicts_oldest_even_within_one_frame() -> void:
 	var first := _zone(1, 2)
 	for i in 6:
-		_zone(i)
+		MonsterMagic.spawn(field, Vector3(i + 1, 0, 0), i, -1, 20, shooter)
 	assert_eq(_zones().size(), 6)
 	assert_true(first.is_queued_for_deletion())
 	assert_false(first.is_in_group("steam_clouds"))
+
+
+func test_new_zone_replaces_the_one_beneath() -> void:
+	var first := _zone(1)
+	var second := _zone(2)
+	assert_true(first.is_queued_for_deletion())
+	assert_eq(_zones(), [second])
 
 
 func test_sector_origin_protects_village_and_hamlets() -> void:
@@ -163,10 +172,11 @@ func test_hackable_monster_shot_lands_or_expires() -> void:
 	bolt._land(player)
 	assert_eq(_zones().size(), 1)
 	bolt.free()
+	_zones()[0].free()
 	bolt = _hackable()
 	bolt._life = 0.0
 	bolt._physics_process(0.02)
-	assert_eq(_zones().size(), 2)
+	assert_eq(_zones().size(), 1)
 
 
 func test_hackable_volley_hits_real_wall() -> void:

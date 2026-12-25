@@ -74,6 +74,14 @@ func _ready() -> void:
 		_beam_ring = _make_ring(Color("#ffcf67"))
 
 
+## Střela monstra má jeho vlastní tvar, záře hacknutelnosti zůstává (D-281).
+func wear(shape: String) -> void:
+	var look := MonsterShot.dress(self, shape, int(spell.get("element", 0)), 1.25)
+	if look:
+		sprite.queue_free()
+		sprite = look as AnimatedSprite3D
+
+
 func _build_aim() -> MeshInstance3D:
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
