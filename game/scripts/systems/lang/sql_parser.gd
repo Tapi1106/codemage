@@ -231,12 +231,15 @@ func _upsert() -> Dictionary:
 func _assignments() -> Array:
 	var out: Array = []
 	while not failed:
+		var item := token.place()
 		if is_operator("("):
-			unsupported("SET (a, b) = …", "SET (a, b) = …", "Piš SET a = 1, b = 2.", "Write SET a = 1, b = 2.")
-		var item := named_place()
+			item.names = name_list()
+		else:
+			item = named_place()
 		if not accept_operator("="):
 			expected("=", "=")
 		item.value = expression("SET")
+		_check_row(item)
 		if item.value.k == "logic":
 			warning(item.value, "set_and", "V SET se sloupce oddělují čárkou, ne %s." % ("AND" if item.value["and"] else "OR"),
 				"SET separates columns with a comma, not %s." % ("AND" if item.value["and"] else "OR"), "Piš SET a = 1, b = 2.", "Write SET a = 1, b = 2.")
@@ -246,6 +249,14 @@ func _assignments() -> Array:
 		if is_word("WHERE"):
 			error(previous, "Před WHERE je čárka navíc.", "There is an extra comma before WHERE.")
 	return out
+
+
+## SET (a, b) = (1, 2) nebo (SELECT …): vpravo musí být stejně hodnot.
+func _check_row(item: Dictionary) -> void:
+	var given: int = item.value.items.size() if item.value.k == "row" else 1
+	var wanted: int = item.names.size() if item.has("names") else 1
+	if given != wanted and (given > 1 or item.value.k != "sub"):
+		error_at(item.value, "Sloupců je %d, ale hodnot %d." % [wanted, given], "There are %d columns but %d values." % [wanted, given])
 
 
 func _update() -> Dictionary:

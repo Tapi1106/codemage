@@ -47,6 +47,8 @@ func _node(kind: String, place: Token, fields: Dictionary, children: Array = [])
 	for child: Variant in children:
 		if child != null:
 			depth = maxi(depth, child.depth)
+			if child.k == "row" and not kind.begins_with("row"):
+				row_misused(child)
 	var node := place.place()
 	node.k = kind
 	node.depth = depth + 1
@@ -54,6 +56,12 @@ func _node(kind: String, place: Token, fields: Dictionary, children: Array = [])
 	if depth >= MAX_DEPTH:
 		error(place, "Výraz je příliš složitý.", "The expression is too complex.", "Rozděl ho na víc dotazů.", "Split it into several queries.")
 	return node
+
+
+## Dvojice (a, b) smí jen do porovnání, IN a SET.
+func row_misused(node: Dictionary) -> void:
+	error_at(node, "Dvojice hodnot (a, b) tu být nemůže.", "A pair of values (a, b) cannot be used here.",
+		"Jde jen porovnat: (a, b) = (1, 2) nebo (a, b) IN (SELECT …).", "It can only be compared: (a, b) = (1, 2) or (a, b) IN (SELECT …).")
 
 
 func _none() -> Dictionary:
@@ -73,6 +81,8 @@ func expression(clause: String, minimum := OR) -> Dictionary:
 	var node := _binary(minimum)
 	_clause = outer
 	_peak = maxi(_peak, node.depth)
+	if node.k == "row" and clause != "SET":
+		row_misused(node)
 	return node
 
 
@@ -86,10 +96,12 @@ func expression_list(clause: String) -> Array:
 	return out
 
 
-func _list() -> Array:
+func _list(with_rows := false) -> Array:
 	var out: Array = []
 	while not failed:
 		out.append(_binary(OR))
+		if out.back().k == "row" and not with_rows:
+			row_misused(out.back())
 		if not accept_operator(","):
 			break
 		if is_operator(")"):
@@ -114,7 +126,7 @@ func _binary(minimum: int) -> Dictionary:
 			var right := _binary(level + 1)
 			_check_comparison(operator, left, right)
 			var op: String = {"==": "=", "!=": "<>"}.get(operator.text, operator.text)
-			next = _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
+			next = _compared(operator, op, left, right) if level in [EQUALITY, ORDERING] else _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
 		elif token.kind == Lexer.WORD:
 			match token.upper:
 				"AND", "OR":
@@ -131,6 +143,16 @@ func _binary(minimum: int) -> Dictionary:
 		left = next
 	_nest -= 1
 	return left
+
+
+## Porovnání dvou hodnot nebo dvou dvojic.
+func _compared(operator: Token, op: String, left: Dictionary, right: Dictionary) -> Dictionary:
+	if left.k != "row" and right.k != "row":
+		return _node("bin", operator, {"op": op, "a": left, "b": right}, [left, right])
+	for side in [left, right]:
+		if not side.k in ["row", "sub"] or (side.k == "row" and left.k == right.k and left.items.size() != right.items.size()):
+			error(operator, "Na obou stranách musí být stejně hodnot.", "Both sides need the same number of values.", "Piš třeba (a, b) = (1, 2).", "Write for example (a, b) = (1, 2).")
+	return _node("rowcompare", operator, {"op": op, "a": left, "b": right}, [left, right])
 
 
 func _logic(left: Dictionary, minimum: int) -> Dictionary:
@@ -198,6 +220,10 @@ func _word_operator(left: Dictionary) -> Dictionary:
 				error(token, "BETWEEN spojuje hranice slovem AND.", "BETWEEN joins its limits with AND.", "Piš a BETWEEN 1 AND 5.", "Write a BETWEEN 1 AND 5.")
 			expect("AND")
 			var high := _binary(EQUALITY + 1)
+			if left.k == "row":
+				var inside := _node("logic", operator, {"and": true, "a": _compared(operator, ">=", left, low), "b": _compared(operator, "<=", left, high)})
+				inside.depth = maxi(left.depth, maxi(low.depth, high.depth)) + 3
+				return _node("un", operator, {"op": "not", "a": inside}, [inside]) if negated else inside
 			return _node("between", operator, {"a": left, "low": low, "high": high, "neg": negated}, [left, low, high])
 		"REGEXP", "MATCH":
 			unsupported(token.upper, token.upper, "Použij LIKE.", "Use LIKE.")
@@ -216,7 +242,7 @@ func _is_operator(operator: Token, left: Dictionary) -> Dictionary:
 	var right := _binary(EQUALITY + 1)
 	if _is_null(right):
 		return _node("isnull", operator, {"a": left, "neg": negated}, [left])
-	return _node("bin", operator, {"op": "isnot" if negated else "is", "a": left, "b": right}, [left, right])
+	return _compared(operator, "isnot" if negated else "is", left, right)
 
 
 func _in_operator(operator: Token, left: Dictionary, negated: bool) -> Dictionary:
@@ -227,9 +253,14 @@ func _in_operator(operator: Token, left: Dictionary, negated: bool) -> Dictionar
 	if _starts_query():
 		var query := select()
 		close(")")
-		return _node("in", operator, {"a": left, "select": query, "neg": negated}, [left, query])
-	var items: Array = [] if is_operator(")") else _list()
+		return _node("in" if left.k != "row" else "rowin", operator, {"a": left, "select": query, "neg": negated}, [left, query])
+	var items: Array = [] if is_operator(")") else _list(left.k == "row")
 	close(")")
+	if left.k == "row":
+		for item in items:
+			if item.k != "row" or item.items.size() != left.items.size():
+				error_at(item, "Za IN tu patří dvojice se stejným počtem hodnot.", "IN needs pairs with the same number of values here.", "Piš (a, b) IN ((1, 2), (3, 4)).", "Write (a, b) IN ((1, 2), (3, 4)).")
+		return _node("rowin", operator, {"a": left, "list": items, "neg": negated}, [left] + items)
 	return _node("in", operator, {"a": left, "list": items, "neg": negated}, [left] + items)
 
 
@@ -311,8 +342,10 @@ func _operator_prefix() -> Dictionary:
 			close(")")
 			return _node("sub", first, {"select": query}, [query])
 		var inner := _binary(OR)
-		if is_operator(","):
-			unsupported("Dvojice hodnot (a, b)", "A pair of values (a, b)", "Porovnej sloupce zvlášť a spoj je přes AND.", "Compare the columns one by one and join them with AND.")
+		if accept_operator(","):
+			var items: Array = [inner] + _list()
+			close(")")
+			return _node("row", first, {"items": items}, items)
 		close(")")
 		return inner
 	if token.text == "*":

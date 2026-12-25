@@ -457,6 +457,96 @@ class Coalesce extends Expr:
 		return null
 
 
+## Dvojice hodnot (a, b), nebo řádek vnořeného dotazu. items u dotazu určují jen typy.
+class Row extends RefCounted:
+	var items: Array = []
+	var query: Query
+
+	func values(rt: Runtime) -> Array:
+		if query == null:
+			return items.map(func(item): return item.eval(rt))
+		var found := query.rows(rt, 1)
+		if not found.is_empty():
+			return found[0].map(func(value): return Errors.weigh(rt, value))
+		var out: Array = []
+		out.resize(items.size())
+		return out
+
+	## Porovná řádky po hodnotách; rozhodne první rozdíl, NULL znamená, že se rozhodnout nedá.
+	static func compare(rt: Runtime, op: String, x: Array, y: Array, rules: Array) -> Variant:
+		if not Errors.charge(rt, x.size() * 8):
+			return null
+		if op in ["is", "isnot", "=", "<>"]:
+			var unknown := false
+			for i in x.size():
+				if x[i] == null or y[i] == null:
+					if op in ["is", "isnot"] and (x[i] == null) != (y[i] == null):
+						return int(op == "isnot")
+					unknown = unknown or op in ["=", "<>"]
+				elif rules[i].order(x[i], y[i]) != 0:
+					return int(op in ["isnot", "<>"])
+			return null if unknown else int(op in ["is", "="])
+		for i in x.size():
+			if x[i] == null or y[i] == null:
+				return null
+			var order: int = rules[i].order(x[i], y[i])
+			if order != 0:
+				return int((order < 0) == op.begins_with("<"))
+		return int(op.ends_with("="))
+
+
+class RowItem extends Expr:
+	var row: Row
+	var index: int
+
+	func eval(rt: Runtime) -> Variant:
+		return row.values(rt)[index] if rt.tick() else null
+
+
+class RowCompare extends Expr:
+	var op: String
+	var a: Row
+	var b: Row
+	var rules: Array
+
+	func eval(rt: Runtime) -> Variant:
+		return Row.compare(rt, op, a.values(rt), b.values(rt), rules) if rt.tick() else null
+
+
+class RowIn extends Expr:
+	var a: Row
+	var items: Array = []          ## Row
+	var query: Query               ## místo items
+	var rules: Array = []
+	var negated: bool
+
+	func eval(rt: Runtime) -> Variant:
+		if not rt.tick():
+			return null
+		var x := a.values(rt)
+		var rows: Array = query.rows(rt) if query != null else items
+		var unknown := false
+		for i in rows.size():
+			if not rt.tick():
+				return null
+			var same: Variant = Row.compare(rt, "=", x, rows[i] if query != null else rows[i].values(rt), rules[i if query == null else 0])
+			if same == null:
+				unknown = true
+			elif same == 1:
+				return int(not negated)
+		return null if unknown else int(negated)
+
+
+## CHANGES() a LAST_INSERT_ROWID().
+class State extends Expr:
+	var source: RefCounted         ## sql_database.gd
+	var property: String
+
+	func eval(rt: Runtime) -> Variant:
+		rt.tick()
+		return source.get(property)
+
+
 ## RAISE uvnitř triggeru. IGNORE se zachytí tam, kde se trigger spouští.
 class Raise extends Expr:
 	const IGNORE := "RAISE(IGNORE)"

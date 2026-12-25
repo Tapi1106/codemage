@@ -14,7 +14,9 @@ const SCALAR := {
 	"NULLIF": [2, 2], "IIF": [2, ANY], "IF": [2, ANY], "TYPEOF": [1, 1], "SIGN": [1, 1], "PRINTF": [1, ANY], "FORMAT": [1, ANY],
 	"CHAR": [1, ANY], "UNICODE": [1, 1], "HEX": [1, 1], "QUOTE": [1, 1], "CONCAT": [1, ANY], "CONCAT_WS": [2, ANY],
 	"MOD": [2, 2], "POWER": [2, 2], "POW": [2, 2], "SQRT": [1, 1], "CEIL": [1, 1], "CEILING": [1, 1], "FLOOR": [1, 1],
-	"TRUNC": [1, 1], "EXP": [1, 1], "LN": [1, 1], "LOG10": [1, 1], "LOG2": [1, 1], "PI": [0, 0], "RANDOM_BETWEEN": [2, 2],
+	"TRUNC": [1, 1], "EXP": [1, 1], "LN": [1, 1], "LOG": [1, 2], "LOG10": [1, 1], "LOG2": [1, 1], "PI": [0, 0], "RANDOM_BETWEEN": [2, 2],
+	"SIN": [1, 1], "COS": [1, 1], "TAN": [1, 1], "ASIN": [1, 1], "ACOS": [1, 1], "ATAN": [1, 1], "ATAN2": [2, 2],
+	"DEGREES": [1, 1], "RADIANS": [1, 1], "CHANGES": [0, 0], "LAST_INSERT_ROWID": [0, 0],
 }
 ## MIN a MAX s jedním argumentem jsou agregace, s více argumenty obyčejné funkce.
 const AGGREGATE := {"COUNT": [0, 1], "SUM": [1, 1], "TOTAL": [1, 1], "AVG": [1, 1], "MIN": [1, ANY], "MAX": [1, ANY],
@@ -27,6 +29,9 @@ const DATES := ["DATE", "TIME", "DATETIME", "JULIANDAY", "UNIXEPOCH", "STRFTIME"
 const FOREIGN := {"LEN": "LENGTH", "CHARINDEX": "INSTR", "ISNULL": "IFNULL", "NVL": "IFNULL", "MID": "SUBSTR", "LEFT": "SUBSTR",
 	"RIGHT": "SUBSTR", "GREATEST": "MAX", "LEAST": "MIN", "UCASE": "UPPER", "LCASE": "LOWER", "TO_CHAR": "CAST", "CONVERT": "CAST",
 	"RAND": "RANDOM_BETWEEN", "RANDOM": "RANDOM_BETWEEN", "AVERAGE": "AVG", "STDEV": "AVG", "MEAN": "AVG"}
+
+## Hodnoty z databáze: funkce -> vlastnost sql_database.gd.
+const STATE := {"CHANGES": "changes", "LAST_INSERT_ROWID": "last_rowid"}
 
 static var _table := {}
 
@@ -41,7 +46,9 @@ static func find(name: String) -> Callable:
 			"CONCAT_WS": _concat_ws, "MOD": _math2.bind("mod"), "POWER": _math2.bind("pow"), "POW": _math2.bind("pow"),
 			"SQRT": _math.bind("sqrt"), "CEIL": _whole.bind("ceil"), "CEILING": _whole.bind("ceil"), "FLOOR": _whole.bind("floor"),
 			"TRUNC": _whole.bind("trunc"), "EXP": _math.bind("exp"), "LN": _math.bind("ln"), "LOG10": _math.bind("log10"),
-			"LOG2": _math.bind("log2"), "PI": _pi, "RANDOM_BETWEEN": _random, "MIN": _extreme.bind(-1), "MAX": _extreme.bind(1)}
+			"LOG2": _math.bind("log2"), "LOG": _log_any, "SIN": _angle.bind("sin"), "COS": _angle.bind("cos"), "TAN": _angle.bind("tan"),
+			"ASIN": _angle.bind("asin"), "ACOS": _angle.bind("acos"), "ATAN": _angle.bind("atan"), "DEGREES": _angle.bind("degrees"),
+			"RADIANS": _angle.bind("radians"), "ATAN2": _math2.bind("atan2"), "PI": _pi, "RANDOM_BETWEEN": _random, "MIN": _extreme.bind(-1), "MAX": _extreme.bind(1)}
 	return _table.get(name, Callable())
 
 
@@ -118,7 +125,36 @@ static func _math2(_rt: Runtime, a: Array, _coll: String, kind: String) -> Varia
 	var y: Variant = _numeric(a[1])
 	if x == null or y == null:
 		return null
-	return _finite(fmod(x, y) if kind == "mod" else pow(x, y))
+	match kind:
+		"mod": return _finite(fmod(x, y))
+		"atan2": return atan2(x, y)
+	return _finite(pow(x, y))
+
+
+## LOG(x) je desítkový logaritmus, LOG(základ, x) s daným základem.
+static func _log_any(rt: Runtime, a: Array, coll: String) -> Variant:
+	if a.size() == 1:
+		return _math(rt, a, coll, "log10")
+	var base: Variant = _numeric(a[0])
+	var x: Variant = _numeric(a[1])
+	if base == null or x == null or base <= 1 or x <= 0:
+		return null
+	return log(x) / log(base)
+
+
+static func _angle(_rt: Runtime, a: Array, _coll: String, kind: String) -> Variant:
+	var x: Variant = _numeric(a[0])
+	if x == null:
+		return null
+	match kind:
+		"sin": return _finite(sin(x))
+		"cos": return _finite(cos(x))
+		"tan": return _finite(tan(x))
+		"asin": return asin(x) if absf(x) <= 1.0 else null
+		"acos": return acos(x) if absf(x) <= 1.0 else null
+		"atan": return atan(x)
+		"degrees": return x * (180.0 / PI)
+	return x * (PI / 180.0)
 
 
 static func _whole(_rt: Runtime, a: Array, _coll: String, kind: String) -> Variant:

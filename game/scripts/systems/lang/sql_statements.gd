@@ -35,6 +35,7 @@ class ChangePlan extends RefCounted:
 var game: Game                     ## null mimo hru
 var result_columns: Array = []     ## poslední vypsaný výsledek
 var result_rows: Array = []
+var _count := 0                    ## řádky změněné právě běžícím příkazem
 
 
 func _init(runtime: Runtime, database: Database, provider: Game) -> void:
@@ -168,11 +169,14 @@ func _bind_upsert(plan: ChangePlan, node: Dictionary, names: Binder.Names) -> vo
 
 func _bind_sets(plan: ChangePlan, sets: Array, names: Binder.Names) -> void:
 	for item in sets:
-		var index := _column_index(plan.table, item)
-		if rt._failed:
-			return
-		plan.sets.append([index, binder.expr(item.value, names)])
-		plan.changed[index] = true
+		var values: Array = binder.row_values(item.value, item.names.size(), names) if item.has("names") else [binder.expr(item.value, names)]
+		var columns: Array = item.names if item.has("names") else [item]
+		for i in columns.size():
+			var index := _column_index(plan.table, columns[i]) if not rt._failed else -1
+			if rt._failed:
+				return
+			plan.sets.append([index, values[i]])
+			plan.changed[index] = true
 
 
 func _bind_change(node: Dictionary, outer: Binder.Names = null) -> ChangePlan:
@@ -244,17 +248,25 @@ func _run_change(plan: ChangePlan) -> Array:
 	var outer := _policy
 	var policy := outer if not outer.is_empty() else plan.policy
 	_policy = policy
+	var outer_count := _count
+	_count = 0
 	var returned: Array = []
 	if plan.kind == "INSERT":
 		_run_insert(plan, policy, returned)
 	else:
 		_run_update(plan, policy, returned)
+	db.changes = _count
+	_count = outer_count
 	_policy = outer
 	return returned
 
 
+## Započítá změněný řádek a případně ho přidá do výsledku RETURNING.
 func _return_row(plan: ChangePlan, row: Array, returned: Array) -> void:
-	if plan.outputs.is_empty() or row.is_empty() or rt._failed:
+	if row.is_empty() or rt._failed:
+		return
+	_count += 1
+	if plan.outputs.is_empty():
 		return
 	plan.scope.rows[0] = row
 	returned.append(plan.outputs.map(func(output): return output.eval(rt)))

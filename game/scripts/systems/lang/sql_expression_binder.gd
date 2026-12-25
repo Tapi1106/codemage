@@ -90,6 +90,10 @@ func expr(node: Dictionary, names: Names) -> Expr.Expr:
 			return out
 		"fn":
 			return _function(node, names)
+		"rowcompare":
+			return _row_compare(node, names)
+		"rowin":
+			return _row_in(node, names)
 		"raise":
 			var out := Expr.Raise.new()
 			out.ignore = node.ignore
@@ -225,6 +229,87 @@ func _one_column(plan: Plans.Select, place: Dictionary) -> bool:
 	return false
 
 
+# ---------------------------------------------------------------- dvojice hodnot
+
+## Dvojice (a, b) nebo dotaz, který vrací řádek se stejným počtem hodnot. width -1 = počet se neověřuje.
+func _row(node: Dictionary, width: int, names: Names) -> Expr.Row:
+	var out := Expr.Row.new()
+	if node.k == "row":
+		out.items = node.items.map(func(item): return expr(item, names))
+		return out
+	out.query = Expr.Query.new()
+	_attach(out.query, node.select, names)
+	if rt._failed:
+		return out
+	if out.query.plan.columns.size() != width:
+		Errors.at(rt, node, "%d columns assigned %d values" % [width, out.query.plan.columns.size()], "Vnořený dotaz tu musí vrátit sloupců: %d, vrací jich %d." % [width, out.query.plan.columns.size()],
+			"The subquery must return %d columns here, it returns %d." % [width, out.query.plan.columns.size()])
+		return out
+	out.items = _shapes(out.query.plan.columns)
+	return out
+
+
+## Sloupce dotazu jako výrazy bez hodnoty: určují jen typ a porovnávání textu.
+static func _shapes(columns: Array) -> Array:
+	return columns.map(func(column):
+		var out := Expr.Expr.new()
+		out.affinity = column.affinity
+		out.coll = column.coll
+		return out)
+
+
+## Výrazy pro SET (a, b) = …
+func row_values(node: Dictionary, width: int, names: Names) -> Array:
+	if node.k != "row" and width == 1:
+		return [expr(node, names)]
+	var row := _row(node, width, names)
+	if row.query == null or rt._failed:
+		return row.items
+	return range(width).map(func(i):
+		var out := Expr.RowItem.new()
+		out.row = row
+		out.index = i
+		return out)
+
+
+func _row_rules(a: Expr.Row, b: Expr.Row) -> Array:
+	return range(a.items.size()).map(func(i): return Expr.Rule.new(a.items[i], b.items[i])) if not rt._failed else []
+
+
+func _row_compare(node: Dictionary, names: Names) -> Expr.Expr:
+	var out := Expr.RowCompare.new()
+	var width: int = node.a.items.size() if node.a.k == "row" else node.b.items.size()
+	out.op = node.op
+	out.a = _row(node.a, width, names)
+	out.b = _row(node.b, width, names)
+	out.rules = _row_rules(out.a, out.b)
+	return _signed_row(out, "row" + node.op)
+
+
+func _row_in(node: Dictionary, names: Names) -> Expr.Expr:
+	var out := Expr.RowIn.new()
+	var width: int = node.a.items.size()
+	out.negated = node.neg
+	out.a = _row(node.a, width, names)
+	if node.has("select"):
+		out.query = _row(node, width, names).query
+		if not rt._failed:
+			var shape := Expr.Row.new()
+			shape.items = _shapes(out.query.plan.columns)
+			out.rules = [_row_rules(out.a, shape)]
+	else:
+		for item in node.list:
+			out.items.append(_row(item, width, names))
+			out.rules.append(_row_rules(out.a, out.items.back()))
+	return _signed_row(out, "rowin")
+
+
+func _signed_row(out: Expr.Expr, kind: String) -> Expr.Expr:
+	_unique += 1
+	out.sig = "%s%d" % [kind, _unique]
+	return out
+
+
 # ---------------------------------------------------------------- funkce
 
 func _function(node: Dictionary, names: Names) -> Expr.Expr:
@@ -233,6 +318,11 @@ func _function(node: Dictionary, names: Names) -> Expr.Expr:
 	if node.aggregate:
 		return _aggregate(node, names)
 	var args: Array = node.args.map(func(arg): return expr(arg, names))
+	if Functions.STATE.has(node.name):
+		var state := Expr.State.new()
+		state.source = db
+		state.property = Functions.STATE[node.name]
+		return _signed(state, node.name, [])
 	if node.name in ["COALESCE", "IFNULL"]:
 		var out := Expr.Coalesce.new()
 		out.args = args

@@ -13,6 +13,8 @@ var triggers: Array = []           ## příkazy CREATE TRIGGER
 var version := 0                   ## mění se s každou změnou schématu; podle ní se poznají zastaralé plány triggerů
 var journal: Array = []            ## [druh, tabulka, řádek před změnou nebo rowid, sekvence]
 var transaction := -1              ## délka záznamu při BEGIN
+var changes := 0                   ## kolik řádků změnil poslední INSERT, UPDATE nebo DELETE
+var last_rowid := 0
 var run := Expr.Run.new()          ## společné všem plánům, i těm uloženým u triggerů
 
 

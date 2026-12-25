@@ -133,7 +133,7 @@ func _output(name: String, value: Expr.Expr) -> Sorting.Output:
 	return out
 
 
-## Sloupce za SELECT nebo RETURNING. Místo hvězdiček jsou v nich místa sloupců {at: zdroj, index}.
+## Sloupce za SELECT nebo RETURNING. Místo hvězdiček jsou v nich místa sloupců {at: zdroj, index, name}.
 func _expanded(nodes: Array, names: Names) -> Array:
 	var out: Array = []
 	for node in nodes:
@@ -152,8 +152,11 @@ func _expanded(nodes: Array, names: Names) -> Array:
 					return out
 				var key: String = visible.columns[index].key
 				if not wanted.is_empty() or not visible.hidden.has(key):
-					var shared: bool = wanted.is_empty() and names.joined.has(key) and names.joined[key].at == i
-					out.append({"pairs": names.joined[key].parts if shared else [[i, index]], "name": visible.columns[index].name})
+					var name: String = visible.columns[index].name
+					var item := {"at": i, "index": index, "name": name}
+					if wanted.is_empty() and names.joined.has(key) and names.joined[key].at == i:
+						item = {"e": {"k": "col", "table": "", "name": name, "quoted": false, "line": node.line, "col": node.col, "len": node.len}, "alias": "", "text": name}
+					out.append(item)
 		if not any:
 			if wanted.is_empty():
 				Errors.at(rt, node, "no tables specified", "Hvězdička potřebuje tabulku za FROM.", "The star needs a table after FROM.")
@@ -163,7 +166,7 @@ func _expanded(nodes: Array, names: Names) -> Array:
 
 
 func _item_value(item: Dictionary, names: Names) -> Expr.Expr:
-	return expr(item.e, names) if item.has("e") else _read_first(names, item.pairs)
+	return expr(item.e, names) if item.has("e") else _read(names, item.at, item.index)
 
 
 func _outputs(outputs: Array, columns: Array, items: Array, names: Names) -> void:
