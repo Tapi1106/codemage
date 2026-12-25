@@ -619,6 +619,11 @@ func update_from(node: Dictionary, target: Table, parent: Names, with: Array) ->
 		_source(core, names, item, parent, with)
 		if rt._failed:
 			return [out, names]
+		if core.sources.back().table == target and Values.lower_ascii(item.alias) == Values.lower_ascii(node.alias):
+			Errors.at(rt, item, "target object/alias may not appear in FROM clause: %s" % target.name, "Měněná tabulka %s je i za FROM." % target.name,
+				"The updated table %s is also after FROM." % target.name, "Za FROM ji vynech, nebo jí dej přezdívku: FROM %s AS b." % target.name,
+				"Leave it out of FROM, or give it an alias: FROM %s AS b." % target.name)
+			return [out, names]
 	# Podmínky ON měněnou tabulku nevidí, stejně jako v SQLite.
 	_bind_joins(core, names, node.from, null)
 	var source := Plans.Source.new()

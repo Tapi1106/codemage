@@ -377,7 +377,7 @@ func _follow(table: Table, old: Array, fresh: Array) -> void:
 		if not rt.enter_function("ON DELETE" if fresh.is_empty() else "ON UPDATE"):
 			return
 		var outer := _policy
-		_policy = "ABORT"
+		_policy = "" if action == "CASCADE" and fresh.is_empty() else "ABORT"  # smazání žádné OR … nemá
 		_nested(_follow_link.bind(link, action, old, fresh))
 		_policy = outer
 		rt.leave_function()

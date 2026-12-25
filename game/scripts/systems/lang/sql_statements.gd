@@ -246,7 +246,7 @@ func run_data(node: Dictionary) -> void:
 ## Provede změnu a vrátí řádky pro RETURNING.
 func _run_change(plan: ChangePlan) -> Array:
 	var outer := _policy
-	var policy := outer if not outer.is_empty() else plan.policy
+	var policy := outer if not outer.is_empty() and plan.kind != DELETED else plan.policy
 	_policy = policy
 	var outer_count := _count
 	_count = 0

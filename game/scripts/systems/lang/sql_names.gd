@@ -259,6 +259,9 @@ func _no_column(node: Dictionary, names: Names, wanted: String) -> void:
 	if not lines.is_empty():
 		hint[0] += "Sloupce – %s." % "; ".join(lines)
 		hint[1] += "Columns – %s." % "; ".join(lines)
+	if wanted.is_empty() and names.aliases.has(Values.lower_ascii(node.name)):
+		hint = ["%s je přezdívka z téhož SELECT, tady ještě neplatí. Zopakuj celý výraz, nebo ho spočítej ve vnořeném dotazu za FROM." % node.name,
+			"%s is an alias from the same SELECT, it is not valid here yet. Repeat the whole expression or compute it in a subquery after FROM." % node.name]
 	var shown: String = node.name if wanted.is_empty() else "%s.%s" % [node.table, node.name]
 	var locked: Array = game.locked_column(Values.lower_ascii(node.name), names.sources) if game != null else []
 	if not locked.is_empty():

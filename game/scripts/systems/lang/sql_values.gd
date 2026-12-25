@@ -4,6 +4,9 @@ extends RefCounted
 
 const Numbers = preload("res://scripts/systems/lang/sql_numbers.gd")
 
+## Od této velikosti nechá CAST AS NUMERIC číslo s exponentem nebo tečkou desetinné.
+const MAX_CAST_WHOLE := 2251799813685248.0
+
 ## Druhy hodnot ve výrazu: 1 číslo, 2 text, 4 data.
 const ANY := 7
 
@@ -138,7 +141,7 @@ static func cast(value: Variant, affinity: int) -> Variant:
 		var whole := Numbers.parse_int(value)
 		if whole.state <= 1:
 			return whole.value
-	return _whole(parsed.value)
+	return _whole(parsed.value) if absf(parsed.value) < MAX_CAST_WHOLE else parsed.value
 
 
 # ---------------------------------------------------------------- pravdivost a porovnání

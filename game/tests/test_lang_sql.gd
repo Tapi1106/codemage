@@ -195,6 +195,13 @@ func test_compile_errors_have_place_and_hint() -> void:
 		["SELECT random();", 1, 8, "RANDOM_BETWEEN"],
 		["SELECT 1 # 2;", 1, 10, "--"],
 		["/* bez konce", 1, 1, "*/"],
+		["VALUES (1), (2)\nORDER BY 1;", 2, 1, "SELECT * FROM (VALUES"],
+		["VALUES (1), (2) LIMIT 1;", 1, 17, "SELECT * FROM (VALUES"],
+		["SELECT sum(rank() OVER ()) OVER () FROM a;", 1, 0, "vnořeném"],
+		["SELECT id FROM a WHERE rank() OVER (ORDER BY id) = 1;", 1, 24, "vnořeného"],
+		["SELECT (1, 2);", 1, 0, "porovnat"],
+		["SELECT (1, 2) = (1, 2, 3);", 1, 0, "stejně"],
+		["UPDATE a SET (x, y) = (1, 2, 3);", 1, 0, "Sloupců"],
 	]:
 		var error := _broken(case[0])
 		assert_eq(error.line, case[1], case[0])
@@ -281,10 +288,53 @@ func test_runtime_errors() -> void:
 		["SELECT id FROM heroes a, heroes b;", 1, "ambiguous column name"],
 		["SELECT 9223372036854775807 + 0 UNION SELECT abs(-9223372036854775807 - 1);", 1, "integer overflow"],
 		["COMMIT;", 1, "cannot commit"],
+		["SELECT id FROM heroes\nHAVING id > 1;", 2, "HAVING clause on a non-aggregate query"],
+		["SELECT id FROM heroes ORDER BY count(*);", 1, "misuse of aggregate"],
+		["SELECT id FROM heroes ORDER BY -1;", 1, "ORDER BY term out of range"],
+		["SELECT id FROM heroes UNION SELECT 1 ORDER BY 2;", 1, "ORDER BY term out of range"],
+		["UPDATE heroes SET hp = 1 FROM heroes;", 1, "target object/alias may not appear in FROM clause: heroes"],
+		["DROP TABLE actions;", 1, "no such table: actions"],
 	]:
 		var error := _error(case[0], {"tables": HEROES})
 		assert_eq(error.line, case[1], str(case[0], error))
 		assert_string_starts_with(error.message, case[2])
+
+
+## Přezdívka platí až za WHERE a okenní funkce se tam použít nedá; rada ukáže cestu přes vnořený dotaz.
+func test_misused_alias_explains() -> void:
+	# [dotaz, začátek hlášky, část rady]
+	for case in [
+		["SELECT name, rank() OVER (ORDER BY hp) AS r FROM heroes WHERE r = 1;", "misuse of aliased window function r", "WITH"],
+		["SELECT rank() OVER (ORDER BY hp) AS r FROM heroes GROUP BY r;", "misuse of aliased window function r", "WITH"],
+		["SELECT rank() OVER (ORDER BY hp) AS r FROM heroes GROUP BY name HAVING r = 1;", "misuse of aliased window function r", "WITH"],
+		["SELECT a.id, rank() OVER (ORDER BY a.hp) AS r FROM heroes a JOIN heroes b ON r = 1;", "misuse of aliased window function r", "WITH"],
+		["SELECT rank() OVER (ORDER BY hp) AS r, sum(hp) OVER (ORDER BY r) FROM heroes;", "no such column", "vnořeném"],
+		["SELECT hp * 2 AS double, double + 1 FROM heroes;", "no such column", "vnořeném"],
+		["SELECT count(*) AS c FROM heroes WHERE c > 1;", "misuse of aggregate", "HAVING"],
+	]:
+		var error := _error(case[0], {"tables": HEROES})
+		assert_string_starts_with(error.message, case[1])
+		assert_string_contains(error.hint, case[2])
+
+
+## Mnoho varování nesmí zahodit zbytek skriptu ani schovat chybu.
+func test_many_warnings() -> void:
+	var code := "DELETE FROM heroes;\n".repeat(60)
+	assert_eq(_compiled(code + "SELECT 1;").run("query", [], {"tables": HEROES}).value, [[1]])
+	var error := _broken(code + "SELEC 1;")
+	assert_eq(error.line, 61)
+	assert_string_contains(error.hint, "SELECT")
+
+
+## Běh nemění přeložený skript, takže podruhé dopadne stejně.
+func test_program_stays_same() -> void:
+	for name in ["12_with", "47_right_a_full_join", "48_update_from_a_upsert", "49_dvojice_hodnot", "50_prezdivky"]:
+		var r := _compiled(FileAccess.get_file_as_string("%s/%s.sql" % [EXAMPLES, name]))
+		var program := var_to_str(r._program)
+		var first := r.run("query", [], {"tables": {}})
+		assert_true(first.ok, str(first.errors))
+		assert_eq(var_to_str(r._program), program, name)
+		assert_eq(r.run("query", [], {"tables": {}}).output, first.output, name)
 
 
 func test_limits() -> void:
@@ -303,6 +353,63 @@ func test_limits() -> void:
 	run = _compiled("WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n LIMIT 1000) SELECT x, 'aaaaaaaaaaaaaaaaaaaaaaa' FROM n;").run("query", [], {"tables": {}})
 	assert_false(run.ok, "výstup má limit")
 	assert_eq(Runtime.new().run("query", [], {}).error_kind, "compile")
+
+
+## Kroky musí odpovídat skutečné práci: i nejhorší skript skončí na limitu dřív, než hra znatelně zamrzne.
+func test_heavy_scripts_stop_in_time() -> void:
+	const NUMBERS := "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n LIMIT %d) "
+	const LONG := "replace(printf('%%%dd', 0), ' ', '%s')"
+	const LIMIT := 20000
+	var forever := NUMBERS % 100000
+	var texts := "CREATE TABLE b (t, s, d); INSERT INTO b VALUES (%s, %s || 'y', %s);" % [LONG % [10000, "x"], LONG % [4990, "x"], LONG % [1000, "7"]]
+	var columns := ", ".join(range(50).map(func(i): return "i + %d AS c%d" % [i, i]))
+	var views := "CREATE TABLE t (i); INSERT INTO t VALUES (1); CREATE VIEW v0 AS SELECT %s FROM t;" % columns
+	for i in range(1, 8):
+		views += "CREATE VIEW v%d AS %s;" % [i, " UNION ALL ".join(range(8).map(func(_j): return "SELECT * FROM v%d" % (i - 1)))]
+	var keys := "CREATE TABLE p (id INTEGER PRIMARY KEY); CREATE TABLE c (p REFERENCES p); %s INSERT INTO p SELECT i FROM n; %s INSERT INTO c SELECT i FROM n;" % [NUMBERS % 700, NUMBERS % 700]
+	var cases := {
+		"quote v sobě": "SELECT " + "quote(".repeat(30) + "''''" + ")".repeat(30),
+		"přezdívky do sebe": "SELECT 1 AS a0 ORDER BY " + " + ".join(range(60).map(func(_i): return "a0")),
+		"trim dlouhou sadou": texts + forever + "SELECT count(trim(t, s)) FROM n, b;",
+		"replace": texts + forever + "SELECT count(replace(t, 'x', '')) FROM n, b;",
+		"instr": texts + forever + "SELECT count(instr(t, s)) FROM n, b;",
+		"upper": texts + forever + "SELECT count(upper(t)) FROM n, b;",
+		"spojování textu": texts + forever + "SELECT count(t || i) FROM n, b;",
+		"LIKE s mnoha %": forever + "SELECT count(*) FROM n WHERE %s LIKE '%sb';" % [LONG % [1000, "a"], "%a".repeat(60)],
+		"GLOB s velkou třídou": forever + "SELECT count(*) FROM n WHERE %s GLOB '*[%s]*';" % [LONG % [1000, "a"], "b-d".repeat(2000)],
+		"printf %%": forever + "SELECT count(printf('%s')) FROM n;" % "%%".repeat(5000),
+		"printf %d": forever + "SELECT count(printf('%s')) FROM n;" % "%d".repeat(5000),
+		"printf široký": forever + "SELECT count(printf('%10000d', 1)) FROM n;",
+		"SUM dlouhých čísel": texts + forever + "SELECT sum(d), avg(d) FROM n, b;",
+		"porovnání textů": texts + forever + "SELECT count(*) FROM n, b WHERE t COLLATE NOCASE = upper(t);",
+		"IN s dlouhým seznamem": forever + "SELECT count(*) FROM n WHERE i IN (%s);" % ", ".join(range(2000).map(func(i): return str(-i))),
+		"okno po padesáti": NUMBERS % 2000 + "SELECT max(i) OVER (ORDER BY i ROWS BETWEEN 50 PRECEDING AND 50 FOLLOWING) FROM n;",
+		"rostoucí GROUP_CONCAT": NUMBERS % 1500 + "SELECT max(length(z)) FROM (SELECT group_concat(i) OVER (ORDER BY i) AS z FROM n);",
+		"řazení dlouhých textů": texts + NUMBERS % 3000 + "SELECT count(*) FROM (SELECT t || i AS z FROM n, b ORDER BY z);",
+		"tisíckrát UNION": NUMBERS % 900 + "SELECT i FROM n" + " UNION SELECT 1".repeat(1000),
+		"pohledy v sobě": views + "SELECT count(*) FROM v7;",
+		"osm tabulek": NUMBERS % 4 + "SELECT count(*) FROM n a, n b, n c, n d, n e, n f, n g, n h;",
+		"FULL JOIN": NUMBERS % 200 + "SELECT count(*) FROM n a FULL JOIN n b ON a.i = b.i + 60;",
+		"dvojice": NUMBERS % 300 + "SELECT count(*) FROM n a WHERE (a.i, 1) IN (SELECT b.i, 2 FROM n b);",
+		"UPDATE FROM": "CREATE TABLE t (a, b); " + NUMBERS % 200 + "INSERT INTO t SELECT i, i FROM n; UPDATE t SET a = x.a FROM t x WHERE x.b = t.b;",
+		"cizí klíče": keys + "DELETE FROM p WHERE id NOT IN (SELECT p FROM c); UPDATE c SET p = NULL; DELETE FROM p;",
+		"mnoho sloupců": "CREATE TABLE c (%s); " % ", ".join(range(2000).map(func(i): return "a%d" % i)) + NUMBERS % 3000 + "INSERT INTO c (a0) SELECT i FROM n;",
+		"mnoho triggerů": "CREATE TABLE c (a);" + "".join(range(200).map(func(i): return "CREATE TRIGGER t%d AFTER DELETE ON c BEGIN SELECT 1; END;" % i)) + NUMBERS % 5000 + "INSERT INTO c SELECT i FROM n;",
+		"rostoucí tabulka": "CREATE TABLE t (a);" + NUMBERS % 1000 + "INSERT INTO t SELECT i FROM n;" + "".join(range(500).map(func(i): return "ALTER TABLE t ADD c%d;" % i)),
+	}
+	var slowest := [0, ""]
+	for name: String in cases:
+		var r := _compiled(cases[name])
+		var start := Time.get_ticks_usec()
+		var run := r.run("query", [], {"tables": {}, "max_steps": LIMIT})
+		var time := Time.get_ticks_usec() - start
+		if time > slowest[0]:
+			slowest = [time, name]
+		assert_true(run.ok or run.error_kind in ["step_limit", "runtime"], name)
+		assert_lt(run.steps, LIMIT + 200, name)
+		# Na vývojovém počítači nejvýš třetina sekundy, zbytek je rezerva pro pomalejší.
+		assert_lt(time, 1500000, name)
+	gut.p("nejpomalejší skript SQL: %s, %d us" % [slowest[1], slowest[0]])
 
 
 func test_trace() -> void:
@@ -378,6 +485,7 @@ func test_cast_errors() -> void:
 		["DELETE FROM me WHERE hp > 0;", 1, "čtení"],
 		["SELECT hps FROM me;", 1, "hp"],
 		["SELECT * FROM enemy;", 1, "enemies"],
+		["DROP TABLE actions;", 1, "smazat"],
 	]:
 		var run := _cast(case[0])
 		assert_false(run.ok, case[0])

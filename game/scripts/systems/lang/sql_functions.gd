@@ -408,6 +408,12 @@ static func _format_one(rt: Runtime, kind: String, flags: String, width: int, pr
 		var number := Values.to_int(value)
 		sign_text = "-" if number < 0 else ("+" if "+" in flags else (" " if " " in flags else ""))
 		body = str(number).lstrip("-")
+		if kind == "u":
+			sign_text = ""
+			if number < 0:  # záporné číslo se vypíše, jako by nemělo znaménko
+				@warning_ignore("integer_division")
+				var tens := (number >> 1 & 0x7FFFFFFFFFFFFFFF) / 5
+				body = "%d%d" % [tens, number - tens * 10]
 	elif kind in "xXo":
 		body = _digits(Values.to_int(value), 4 if kind != "o" else 3)
 		if kind == "X":
@@ -427,7 +433,7 @@ static func _format_one(rt: Runtime, kind: String, flags: String, width: int, pr
 	else:
 		var text := Values.to_text(value) if value != null else ("NULL" if kind == "Q" else ("(NULL)" if kind == "q" else ""))
 		if kind == "c":
-			text = text.left(1)
+			text = text.left(1).repeat(maxi(precision, 1))
 		elif precision >= 0:
 			if text.length() != text.to_utf8_buffer().size() and not "!" in flags:
 				rt.abort("%.Ns počítá bajty, ne písmena s diakritikou.", "%.Ns counts bytes, not accented letters.", "Použij SUBSTR.", "Use SUBSTR.")
@@ -443,8 +449,6 @@ static func _format_one(rt: Runtime, kind: String, flags: String, width: int, pr
 	if kind in "diuxXo":
 		var wanted := maxi(precision, width - sign_text.length() if "0" in flags else 0)
 		body = body.lpad(wanted, "0")
-	elif "0" in flags and not "-" in flags:
-		body = body.lpad(width - sign_text.length(), "0")
 	if "," in flags and kind in "diufgG":
 		var whole := body.get_slice(".", 0)
 		var rest := body.substr(whole.length())
@@ -452,6 +456,8 @@ static func _format_one(rt: Runtime, kind: String, flags: String, width: int, pr
 		for i in range((whole.length() - 1) % 3 + 1, whole.length(), 3):
 			parts.append(whole.substr(i, 3))
 		body = ",".join(parts) + rest
+	if "0" in flags and not "-" in flags:
+		body = body.lpad(width - sign_text.length(), "0")
 	body = sign_text + body
 	return body.rpad(width) if "-" in flags else body.lpad(width)
 
