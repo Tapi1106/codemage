@@ -44,9 +44,7 @@ func closure(x: Arg, inputs: Array, ret: Type, goal: Type, m: Method) -> Diction
 	if x.kind == "lambda":
 		_lambda_body(x.e, inputs, ret, out)
 	else:
-		if kept != null:
-			before = reach(kept, ctx)
-		_group_body(x, before, inputs, ret, out)
+		_group_body(x, before, kept, inputs, ret, out)
 	close_context()
 	u = saved[0]
 	split = saved[1]
@@ -144,7 +142,7 @@ func _finish_value(n: Expr, ret: Type, at: Dictionary, out: Dictionary) -> void:
 
 
 ## Tělo za odkaz na metodu: parametry se předají dál.
-func _group_body(x: Arg, before: Expr, inputs: Array, ret: Type, out: Dictionary) -> void:
+func _group_body(x: Arg, before: Expr, kept: Local, inputs: Array, ret: Type, out: Dictionary) -> void:
 	var args := []
 	for t: Type in inputs:
 		var v := declare("", t, x.e)
@@ -154,6 +152,8 @@ func _group_body(x: Arg, before: Expr, inputs: Array, ret: Type, out: Dictionary
 		a.e = x.e
 		a.n = reach(v, ctx)
 		args.append(a)
+	if kept != null:
+		before = reach(kept, ctx)            # až po parametrech, ty mají první místa
 	var n: Expr
 	if x.n != null:
 		n = _call_group(x.n, before, args, x.e, out)
@@ -351,7 +351,7 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 		var open := {}
 		for v: Type in m.tparams:
 			if c.map.has("~" + v.key):
-				open[v.key] = L.hole_t
+				open[v.key] = c.map["~" + v.key]
 		var shape := L.subst(L.subst(m.ret, open), c.map)
 		if has_hole(shape):
 			n.shape = shape
@@ -436,7 +436,7 @@ func construct_node(t: Type, args: Array, at: Dictionary, want: Type, open: bool
 	made(n, at, out, n.args + [n.outer])
 	n.h += 3
 	if open and java:
-		n.shape = L.make(info, info.tparams.map(func(v): return L.hole_t if c.map.has("~" + v.key) else c.map[v.key]))
+		n.shape = L.make(info, info.tparams.map(func(v): return c.map.get("~" + v.key, c.map[v.key])))
 		if not has_hole(n.shape):
 			n.shape = null
 	return n

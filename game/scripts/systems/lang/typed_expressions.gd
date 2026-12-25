@@ -625,7 +625,7 @@ func _call_methods(g: Group, a: Dictionary, want: Type) -> Expr:
 		return _value_or_default(g.get_meta("nullable"), args, a)
 	var open := g.methods.filter(func(m): return can_access(m.access, m.owner, g.from))
 	if open.is_empty() and g.more.is_empty():
-		_may_use(g.methods[0].access, g.methods[0].owner, callee, g.methods[0].name, true)
+		_may_use(g.methods[0].access, g.methods[0].owner, callee, g.methods[0].name, true, g.from)
 		return bad()
 	var targs: Array = callee.get("targs", []).map(func(x): return type_of(x))
 	if targs.any(func(t): return t.kind == ERR):

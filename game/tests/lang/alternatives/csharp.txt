@@ -3401,3 +3401,16 @@ int Skutecne(int[] casy)
     foreach (int cas in casy) { if (cas > 0) { pocet++; } }
     return pocet;
 }
+
+### r4_q06
+void Rozdel(int stranky, out int svazky, out int zbytek)
+{
+    svazky = stranky / 32;
+    zbytek = stranky - 32 * svazky;
+}
+string Vazba(int stranky)
+{
+    int s, z;
+    Rozdel(stranky, out s, out z);
+    return "svazky: " + s + ", listy: " + z;
+}

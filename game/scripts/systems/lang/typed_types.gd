@@ -605,6 +605,7 @@ func infer(p: Type, a: Type, way: int, bounds: Dictionary) -> void:
 		return
 	if p.kind == VAR and bounds.has(p.key):
 		if has_hole(a):
+			bounds[p.key].get_or_add("open", a)
 			return
 		if a.kind == WILD and java and way == 0:
 			bounds[p.key].eq.append(a)           # zástupce ? se chová jako jeden neznámý typ

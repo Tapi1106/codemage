@@ -48,7 +48,7 @@ func arguments(list: Array) -> Array:
 		elif java and _is_poly(x.e):
 			_try_poly(x)
 		else:
-			x.n = operand(x.e)
+			x.n = operand(x.e) if x.mode != "out" or x.e.k != "name" else place(x.e, false)
 			if x.mode != "":
 				_check_reference(x)
 			elif x.n is Group:
@@ -99,6 +99,11 @@ func _needs_target(e: Dictionary) -> bool:
 	if e.k == "tern":
 		return _needs_target(e.b) or _needs_target(e.d) or not java and "null" in [e.b.k, e.d.k]
 	return e.k == "switch_e" and e.arms.any(func(arm): return arm.has("e") and _needs_target(arm.e))
+
+
+## VIRTUAL: místo, do kterého jde zapsat.
+func place(_e: Dictionary, _reading: bool) -> Expr:
+	return null
 
 
 func _check_reference(x: Arg) -> void:
@@ -273,6 +278,8 @@ func _infer(m: Method, vars: Array, args: Array, choice: Choice, want: Type, res
 		if choice.map.has(v.key):
 			continue
 		var t := L.solve(v, bounds)
+		if t != null and java and bounds[v.key].eq.is_empty() and bounds[v.key].has("open") and not v.bounds.is_empty():
+			t = bounds[v.key].open               # TreeMap::new dostane typy podle meze M extends Map<K, D>
 		if t != null and has_hole(t):
 			t = _refined(t, _bound_of(v, choice.map, bounds))
 		if t == null:
@@ -282,7 +289,7 @@ func _infer(m: Method, vars: Array, args: Array, choice: Choice, want: Type, res
 			t = _bound_of(v, choice.map, bounds)
 			choice.map["?" + v.key] = true
 		if bounds[v.key].eq.is_empty():
-			choice.map["~" + v.key] = true       # typ může okolí ještě změnit
+			choice.map["~" + v.key] = bounds[v.key].get("open", L.hole_t)       # typ může okolí ještě změnit
 		choice.map[v.key] = t
 	return true
 
@@ -334,9 +341,13 @@ func _refined(t: Type, goal: Type) -> Type:
 	return L.make(t.info, args)
 
 
-func _solved(bounds: Dictionary) -> Dictionary:
+## firm: proměnná omezená jen shora zůstane dírou, konkrétní typ jí dá až argument.
+func _solved(bounds: Dictionary, firm := false) -> Dictionary:
 	var out := {}
 	for key in bounds:
+		if firm and bounds[key].eq.is_empty() and bounds[key].lo.is_empty():
+			out[key] = L.hole_t
+			continue
 		var v := Type.new()
 		v.key = key
 		var t := L.solve(v, bounds)
@@ -345,9 +356,9 @@ func _solved(bounds: Dictionary) -> Dictionary:
 
 
 func _infer_from(x: Arg, p: Type, bounds: Dictionary, choice: Choice, force: bool) -> bool:
-	var map := _solved(bounds)
-	var goal := L.subst(p, map)
-	if x.kind in ["loose", "target", "poly"]:
+	var nested := x.kind in ["loose", "target", "poly"]
+	var goal := L.subst(p, _solved(bounds, nested))
+	if nested:
 		var known := poly_type(x.e, goal)
 		if known.wrong:
 			return x.kind != "poly" or force
@@ -545,7 +556,7 @@ func _fits(x: Arg, p: Type, phase: int) -> bool:
 	if x.mode != "":
 		if x.kind == "declared":
 			return x.e.ty.get("s", "") == "var" or attempt(func(): return type_of(x.e.ty))[0].key == p.key
-		return x.n.t.kind == ERR or x.n.t.key == p.key
+		return x.n.t.kind in [ERR, HOLE] or x.n.t.key == p.key
 	match x.kind:
 		"lambda", "group":
 			return _function_fits(x, p)

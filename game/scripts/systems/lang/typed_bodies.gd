@@ -339,7 +339,7 @@ func _primary_code(info: Info, m: Method, params: Array) -> void:
 
 
 func _default_code(info: Info) -> void:
-	if info.setup == null and (info.base == null or info.base.info.lib and info.base.info.key in ["Object", "Record", "Enum"]):
+	if info.has_meta("forwarding") or info.setup == null and (info.base == null or info.base.info.lib and info.base.info.key in ["Object", "Record", "Enum"]):
 		return
 	var m := default_constructor(info)
 	trash.append(m)
@@ -548,6 +548,7 @@ func anonymous_object(a: Dictionary, t: Type, want: Type, open: bool) -> Expr:
 		raises(L.subst(x, c.map), a)
 	var info := _nameless(a.body, ctx.info, ctx, a)
 	info.set_meta("parents", true)
+	info.set_meta("forwarding", true)
 	info.base = base
 	if base != t:
 		info.ifaces = [t]

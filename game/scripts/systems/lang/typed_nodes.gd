@@ -268,6 +268,7 @@ class LibProperty extends PropertyAt:
 		rt._line = l
 		if o is Obj or o is Fn:
 			return rt.call_method(getter, o, values, direct)
+		rt._want = getter.ret
 		return getter.fn.call(rt, o.s if o is JStr else o, values)
 
 

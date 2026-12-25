@@ -73,12 +73,13 @@ func has_object(hops: int) -> bool:
 	return not ctx.is_static and not _static_between(ctx.info, hops)
 
 
-func can_access(access: String, owner: Info, _t: Type) -> bool:
+## t je typ výrazu před tečkou. Soukromý člen se v Javě nedědí, přes potomka k němu nevede cesta.
+func can_access(access: String, owner: Info, t: Type) -> bool:
 	if access in ["public", "", "internal"] or owner == null:
 		return true
 	var info := ctx.info
 	if java:
-		return access == "protected" or _outermost(info) == _outermost(owner)
+		return access == "protected" or _outermost(info) == _outermost(owner) and (access != "private" or t == null or t.kind != CLASS or t.info == owner)
 	while info != null:
 		if info == owner or access == "protected" and L.as_super(info.self_type, owner) != null:
 			return true
@@ -115,8 +116,9 @@ func name_node(a: Dictionary, reading := true) -> Expr:
 				target = made(outer_this(found[3]), a, found[2].self_type)
 			if reading:
 				_check_field_read(f, a, found[3])
-			var n := field_node(f, target, found[2].self_type, a)
-			return n
+			if java and not _may_use(f.access, f.owner, a, f.name, false, found[2].self_type):
+				return bad()
+			return field_node(f, target, found[2].self_type, a)
 	var g := _own_group(found, a)
 	return g
 
@@ -479,7 +481,7 @@ func _array_clone(o: Expr, t: Type) -> Expr:
 
 
 func _field_of(o: Expr, f: Field, t: Type, a: Dictionary, reading: bool) -> Expr:
-	if not _may_use(f.access, f.owner, a, f.name, false):
+	if not _may_use(f.access, f.owner, a, f.name, false, t):
 		return bad()
 	if f.is_static and not java:
 		err(a, "%s patří třídě, ne objektu." % f.name, "%s belongs to the class, not to an object." % f.name, "Napiš %s.%s." % [f.owner.name, f.name], "Write %s.%s." % [f.owner.name, f.name])
@@ -492,8 +494,8 @@ func _field_of(o: Expr, f: Field, t: Type, a: Dictionary, reading: bool) -> Expr
 	return field_node(f, o, t, a)
 
 
-func _may_use(access: String, owner: Info, a: Dictionary, name: String, method: bool) -> bool:
-	if can_access(access, owner, null):
+func _may_use(access: String, owner: Info, a: Dictionary, name: String, method: bool, t: Type = null) -> bool:
+	if can_access(access, owner, t):
 		return true
 	var kind := ["chráněná", "protected"] if access == "protected" else ["soukromá", "private"]
 	if method:

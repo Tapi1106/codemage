@@ -3213,3 +3213,13 @@ int podpisu(String[] hlasy) {
     }
     return pocet;
 }
+
+### r17_q02
+record Dodavka(String dvur, int kusy) {}
+interface Vyber { boolean patri(Dodavka d); }
+int seznam(String[] dvory, int[] kusy, String hledany) {
+    List<Dodavka> denik = new ArrayList<>();
+    for (int i = 0; i < dvory.length; i++) { denik.add(new Dodavka(dvory[i], kusy[i])); }
+    Vyber patriDvori = d -> d.dvur().equals(hledany);
+    return denik.stream().filter(patriDvori::patri).mapToInt(Dodavka::kusy).sum();
+}
