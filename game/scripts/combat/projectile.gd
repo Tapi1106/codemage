@@ -11,6 +11,8 @@ const ELEMENT_NAMES := ["neutral", "fire", "water", "lightning", "earth", "heal"
 var direction := Vector3.FORWARD
 var damage := 8
 var element := 0
+var leaves_zone := false
+var mix := -1
 var team := "player"           ## player | enemy
 var source: Node
 var cast_id := 0
@@ -85,9 +87,10 @@ func _ready() -> void:
 		add_child(_halo(color.darkened(0.25), 0.7 if epic else 0.55))
 	SpellLook.dress(self, element, epic)   # D-176: tvar střely podle elementu
 	add_child(Fx.trail(Fx.vis(element), color.lerp(Color.WHITE, 0.5), 40 if epic else 32))
-	var light := Fx.glow(Fx.vis(element), 1.1 if epic else 0.8, 3.0)
-	light.light_color = color
-	add_child(light)
+	if team == "player" or Settings.graphics_quality != Settings.Graphics.PERFORMANCE:
+		var light := Fx.glow(Fx.vis(element), 1.1 if epic else 0.8, 3.0)
+		light.light_color = color
+		add_child(light)
 	if element == 6:
 		_pierce = int(Balance.elements.wind.pierce) + int(Skills.param("wind_gust", "pierce", 0))
 		_speed = SPEED * float(Skills.param("wind_tornado", "speed_mult", 1.0))
@@ -218,6 +221,7 @@ func _physics_process(delta: float) -> void:
 
 func _fade_out() -> void:
 	_fading = true
+	_leave_zone()
 	set_physics_process(false)
 	set_deferred("monitoring", false)
 	if team == "player" and _hit.is_empty():
@@ -245,6 +249,11 @@ func _refund_at_range() -> void:
 func _record_outcome(outcome: String) -> void:
 	if team == "player" and is_instance_valid(source) and source is Player:
 		source.caster.record_projectile(cast_id, outcome)
+
+
+func _leave_zone() -> void:
+	if leaves_zone and team == "enemy":
+		MonsterMagic.spawn(get_parent(), global_position, element, mix, damage, source if is_instance_valid(source) else null)
 
 
 func _on_body_entered(body: Node) -> void:
@@ -279,8 +288,10 @@ func _on_body_entered(body: Node) -> void:
 				return
 			queue_free()
 	elif team == "enemy" and body.is_in_group("player"):
+		_leave_zone()
 		body.take_damage(damage, element, source)
 		queue_free()
 	elif body is GridMap or body is StaticBody3D:
+		_leave_zone()
 		_record_outcome("Střelu zastavila překážka." if Loc.language == "cs" else "An obstacle stopped the shot.")
 		queue_free()
