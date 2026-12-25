@@ -3,8 +3,8 @@ extends "res://scripts/systems/lang/sql_expression_binder.gd"
 ## Dělá se to až těsně před příkazem, protože tabulky dodává hra a mění je předchozí příkazy.
 
 const MAX_FRAMES := 300            ## součet hloubek vnořených pohledů a WITH; víc by přeteklo zásobník GDScriptu
-const SELECT_COST := 9             ## příprava dotazu a jednoho zdroje ve FROM, přepočtená na uzly
-const SOURCE_COST := 6
+const SELECT_COST := 15             ## příprava dotazu a jednoho zdroje ve FROM, přepočtená na uzly
+const SOURCE_COST := 9
 
 
 # ---------------------------------------------------------------- dotazy
@@ -229,7 +229,7 @@ func _item_value(item: Dictionary, names: Names) -> Expr.Expr:
 
 func _outputs(outputs: Array, columns: Array, items: Array, names: Names) -> void:
 	for item in items:
-		if not _count_node():
+		if not _count_node(3):
 			return
 		var value := _item_value(item, names)
 		var name: String = item.alias if item.has("e") else item.name
@@ -308,6 +308,8 @@ func _query_source(source: Plans.Source, visible: Visible, node: Dictionary, par
 	if rt._failed:
 		return
 	var plan: Plans.Select = source.query.plan
+	if not _count_node(plan.columns.size() * (plan.cores.size() + 1)):
+		return
 	var columns := _source_columns(plan.recursive.first if plan.recursive != null else plan.cores)
 	if plan.cores.size() > 1:
 		plan.real_columns = range(columns.size()).filter(func(i): return columns[i].affinity == Values.AFF_REAL)

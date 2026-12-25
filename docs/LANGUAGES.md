@@ -90,10 +90,16 @@ Pořadí hodnot: `Damage(amount, element, critical, pierce)`, `Spell(hit, damage
 
 Podmnožina SQLite, tabulky jen v paměti. Skript je řada příkazů oddělených středníkem.
 
-- Dotazy: `SELECT`, výrazy a `AS`, `DISTINCT`, `WHERE`, `AND`, `OR`, `NOT`, `IN`, `BETWEEN`, `LIKE`, `IS NULL`, `ORDER BY`, `LIMIT`, `OFFSET`, `GROUP BY`, `HAVING`, `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP_CONCAT`, `JOIN`, `LEFT JOIN`, `CROSS JOIN`, `USING`, vnořené dotazy, `EXISTS`, `CASE`, `COALESCE`, `NULLIF`, `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`, `WITH` i `WITH RECURSIVE`, okna `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, `LEAD`, `SUM(…) OVER (PARTITION BY … ORDER BY …)`.
-- Změny: `INSERT INTO … VALUES`, `INSERT INTO … SELECT`, `UPDATE … SET … WHERE`, `DELETE FROM`, `CREATE TABLE` s `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK`, `REFERENCES`, `DROP TABLE`, `CREATE VIEW`, `CREATE INDEX`, `CREATE TRIGGER … AFTER INSERT`, `BEGIN`, `COMMIT`, `ROLLBACK`.
-- Funkce: `ABS`, `ROUND`, `MIN`, `MAX` se dvěma hodnotami, `LENGTH`, `UPPER`, `LOWER`, `SUBSTR`, `TRIM`, `REPLACE`, `INSTR`, `||`, `CAST`, `RANDOM_BETWEEN(a, b)` jen ve hře.
+- Dotazy: `SELECT`, výrazy a `AS`, `DISTINCT`, `WHERE`, `AND`, `OR`, `NOT`, `IN`, `BETWEEN`, `LIKE`, `IS NULL`, `ORDER BY`, `LIMIT`, `OFFSET`, `GROUP BY`, `HAVING`, `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP_CONCAT`, `JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `FULL JOIN`, `CROSS JOIN`, `NATURAL JOIN`, `USING`, vnořené dotazy, `EXISTS`, `CASE`, `COALESCE`, `NULLIF`, `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`, `WITH` i `WITH RECURSIVE`, okna `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, `LEAD`, `SUM(…) OVER (PARTITION BY … ORDER BY …)`, dvojice hodnot `(x, y) = (1, 2)` a `(x, y) IN (SELECT …)`.
+- Změny: `INSERT INTO … VALUES`, `INSERT INTO … SELECT`, `ON CONFLICT … DO NOTHING` a `DO UPDATE` i bez sloupce, `UPDATE … SET … WHERE`, `UPDATE … SET … FROM`, `SET (a, b) = …`, `RETURNING`, `DELETE FROM`, `CREATE TABLE` s `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK`, `REFERENCES`, `DROP TABLE`, `CREATE VIEW`, `CREATE INDEX`, `CREATE TRIGGER … AFTER INSERT`, `BEGIN`, `COMMIT`, `ROLLBACK`.
+- Funkce: `ABS`, `ROUND`, `MIN`, `MAX` se dvěma hodnotami, `LENGTH`, `UPPER`, `LOWER`, `SUBSTR`, `TRIM`, `REPLACE`, `INSTR`, `||`, `CAST`, `PRINTF`, `LOG`, `LN`, `POWER`, `SQRT`, `SIN`, `COS`, `TAN` a opačné, `DEGREES`, `RADIANS`, `CHANGES`, `LAST_INSERT_ROWID`, `RANDOM_BETWEEN(a, b)` jen ve hře. Úplný seznam je v `sql_functions.gd`.
 - Celá čísla se dělí celočíselně a `NULL` se chová jako v SQLite. Bez `ORDER BY` se zachová pořadí vložení, úkol ho ale nesmí vyžadovat.
+- Přezdívka z `SELECT` platí ve `WHERE`, `GROUP BY`, `HAVING`, `ON` a `ORDER BY`, ale ne vedle ve stejném `SELECT` a ne uvnitř `OVER (…)`. Je-li za ní okenní funkce, jde použít jen v `ORDER BY`; ostatní vede hláška k vnořenému dotazu nebo `WITH`.
+- `HAVING` a `ORDER BY COUNT(*)` u dotazu bez skupin, `ORDER BY -1` a `VALUES … ORDER BY` jsou chyby jako v SQLite.
+- Kroky odpovídají skutečné práci, i u dlouhých textů, řazení, spojování tabulek, pohledů a cizích klíčů. Kdo přidá funkci nebo cyklus nad daty, započítá cenu **předem** přes `Errors.charge`, přečtený text přes `Errors.weigh` (`sql_errors.gd`). Nejhorší skripty hlídá `test_heavy_scripts_stop_in_time`: dvacet tisíc kroků má trvat pod půl sekundy.
+- Vědomě chybí: datum a čas, `GROUPS` a `EXCLUDE` v oknech, druhé `ON CONFLICT` v jednom příkazu, `WITH` uvnitř rekurze, víc databází, `PRAGMA`, příznak `#` u desetinných čísel v `PRINTF`.
+- Schválně jinak než SQLite: `SELECT *` po `USING` následovaném `RIGHT` nebo `FULL JOIN` s tabulkou, která má stejný sloupec, tu funguje (SQLite hlásí nejednoznačný sloupec), a `GROUP BY` výrazem z pevných hodnot není číslo sloupce.
+- Dvojice souborů v `game/tests/lang/sql/` porovnává výstup se skutečným `sqlite3`; očekávané výstupy vytvoří `expected.py`.
 
 Kouzlo čte tabulky a akce vkládá do tabulky `actions`:
 
