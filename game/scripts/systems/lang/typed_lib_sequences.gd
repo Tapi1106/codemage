@@ -239,11 +239,16 @@ static func seq_prepend(rt, _o, a: Array) -> Variant:
 
 
 static func seq_union(rt, _o, a: Array) -> Variant:
-	return fresh(rt, joined(rt, [a[0], a[1]])) if _two(rt, a) else null
+	return fresh(rt, joined(rt, [a[0], a[1]]), null, a[2] if a.size() > 2 else null) if _two(rt, a) else null
 
 
-static func _table_of(rt, source: Variant) -> C.Table:
+static func seq_unionBy(rt, _o, a: Array) -> Variant:
+	return fresh(rt, joined(rt, [a[0], a[1]]), a[2]) if _two(rt, a) else null
+
+
+static func _table_of(rt, source: Variant, same: Variant = null) -> C.Table:
 	var out: C.Table = rt.new_table(C.INSERTED)
+	out.same = same
 	for x in rt.all(source):
 		out.put(rt, x, null)
 		if not rt.spend():
@@ -252,22 +257,40 @@ static func _table_of(rt, source: Variant) -> C.Table:
 
 
 static func seq_intersect(rt, _o, a: Array) -> Variant:
+	return _common(rt, a, null, a[2] if a.size() > 2 else null)
+
+
+static func seq_intersectBy(rt, _o, a: Array) -> Variant:
+	return _common(rt, a, a[2], null)
+
+
+static func _common(rt, a: Array, key: Variant, same: Variant) -> Variant:
 	if not _two(rt, a):
 		return null
 	return rt.lazy(a[0], func(src):
 		var out := C.Common.new()
 		out.src = src
-		out.other = _table_of(rt, a[1])
+		out.f = key
+		out.other = _table_of(rt, a[1], same)
 		return out)
 
 
 static func seq_except(rt, _o, a: Array) -> Variant:
+	return _without(rt, a, null, a[2] if a.size() > 2 else null)
+
+
+static func seq_exceptBy(rt, _o, a: Array) -> Variant:
+	return _without(rt, a, a[2], null)
+
+
+static func _without(rt, a: Array, key: Variant, same: Variant) -> Variant:
 	if not _two(rt, a):
 		return null
 	return rt.lazy(a[0], func(src):
 		var out := C.Fresh.new()
 		out.src = src
-		out.seen = _table_of(rt, a[1])
+		out.f = key
+		out.seen = _table_of(rt, a[1], same)
 		return out)
 
 

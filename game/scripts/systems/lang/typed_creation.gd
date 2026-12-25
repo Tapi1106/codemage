@@ -265,7 +265,7 @@ func create(a: Dictionary, want: Type) -> Expr:
 		if inner == null:
 			_unknown_type(a.ty, a.ty.s)
 			return bad()
-		t = L.make(inner, a.ty.args.map(func(x): return type_of(x)))
+		t = L.make(inner, whole_arguments(inner, a.ty.args.map(func(x): return type_of(x)), L.as_super(o.t, inner.outer)))
 		open = a.ty.has("generic") and a.ty.args.is_empty()
 		holder = o
 	elif a.has("ty"):
@@ -283,7 +283,7 @@ func create(a: Dictionary, want: Type) -> Expr:
 		return bad()
 	if a.has("body"):
 		return anonymous_object(a, t, want, open)
-	if open and t.kind == CLASS and t.info.tparams.is_empty():
+	if open and t.kind == CLASS and t.info.tparams.size() == t.info.borrowed:
 		err(a.ty, "Typ %s nemá typové parametry." % t.info.name, "The type %s takes no type arguments." % t.info.name, "Smaž <>.", "Remove <>.")
 		return bad()
 	var args := arguments(a.args)

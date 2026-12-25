@@ -147,6 +147,9 @@ func type() -> Dictionary:
 		elif t.kind == KEYWORD and t.s == "void":
 			fail(t, "Typ void smí mít jen metoda.", "Only a method can be void.", "Napiš skutečný typ, například int.", "Write an actual type, for example int.")
 			out.s = ""
+		elif t.s == "ref" and not java:
+			fail(t, "Odkazy ref na proměnnou nebo výsledek hra nemá.", "References with ref to a variable or a result are not in the game.", "Použij parametr ref, nebo pracuj přímo s polem a indexem.", "Use a ref parameter or work with the array and an index.")
+			out.s = ""
 		elif t.kind == KEYWORD:
 			fail(t, "Slovo %s tady typem být nemůže." % t.s, "The word %s cannot be a type here." % t.s, "Napiš typ, například int.", "Write a type, for example int.")
 			out.s = ""
@@ -158,8 +161,15 @@ func type() -> Dictionary:
 				out.s = ident()
 		out.args = []
 		while not bad and t.kind == WORD:
+			if peek() == "<" and not java and here(1).s in [",", ">"]:
+				take()
+				out.unbound = 1                # typeof(Dictionary<,>)
+				while eat(","):
+					out.unbound += 1
+				need(">")
+				break
 			if peek() == "<":
-				out.args = type_arguments()
+				out.args = out.args + type_arguments()     # Sklad<int>.Uzel<string>
 				out.generic = true
 			if peek() == "." and here(1).kind == WORD:
 				take()
@@ -666,6 +676,8 @@ func _keyword(t: Token) -> Dictionary:
 					return n
 				need("(")
 				n.ty = _void_type() if peek() == "void" else type()
+				if t.s == "typeof" and n.ty.has("unbound"):
+					n.ty.generic_open = true
 				need(")")
 				return n
 		"checked", "unchecked":

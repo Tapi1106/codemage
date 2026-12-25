@@ -36,6 +36,7 @@ class Info extends RefCounted:
 	var lib := false
 	var mods: Array = []
 	var tparams: Array = []
+	var borrowed := 0               ## kolik prvních typových parametrů patří vnější generické třídě
 	var base: Type = null
 	var ifaces: Array = []
 	var fields := {}                ## jméno -> Field

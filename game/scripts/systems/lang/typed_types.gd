@@ -279,7 +279,8 @@ func show(t: Type) -> String:
 				name = name.to_lower()
 			if t.info.outer != null and t.info.outer.lib:
 				name = t.info.outer.name + "." + name
-			return name if t.args.is_empty() else name + "<" + ", ".join(t.args.map(show)) + ">"
+			var own := t.args.slice(t.info.borrowed)
+			return name if own.is_empty() else name + "<" + ", ".join(own.map(show)) + ">"
 	return t.name
 
 

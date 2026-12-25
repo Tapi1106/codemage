@@ -234,8 +234,15 @@ func type_name(t: V.Type) -> String:
 				return name
 			if t.args.is_empty():
 				return name
-			return "%s`%d[%s]" % [name.get_slice("`", 0), t.args.size(), ",".join(t.args.map(type_name))]
+			return "%s[%s]" % [_open_name(t.info), ",".join(t.args.map(type_name))]
 	return t.name
+
+
+## Jméno generického typu C# bez argumentů: Seznam`1+Uzel.
+func _open_name(info: V.Info) -> String:
+	var own := info.tparams.size() - info.borrowed
+	var name := info.full.get_slice("`", 0) if info.borrowed == 0 else _open_name(info.outer) + "+" + info.name
+	return name + "`%d" % own if own > 0 else name
 
 
 ## Krátké jméno: getSimpleName() a Type.Name.
@@ -250,7 +257,8 @@ func short_name(t: V.Type) -> String:
 		V.NULLABLE:
 			return "Nullable`1"
 		V.CLASS:
-			return t.info.name + ("`%d" % t.args.size() if not java and not t.args.is_empty() else "")
+			var own := t.info.tparams.size() - t.info.borrowed
+			return t.info.name + ("`%d" % own if not java and own > 0 else "")
 	return t.name
 
 

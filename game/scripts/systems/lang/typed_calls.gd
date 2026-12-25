@@ -340,6 +340,8 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 		n.home = frame_of(m.local.home, ctx)
 	elif m.is_static:
 		n = CallStatic.new()
+		n.kind = static_home(m.owner, g.from if g != null else null, at)
+		kids.append(n.kind)
 	else:
 		n = CallMethod.new()
 		n.a = target
@@ -381,7 +383,7 @@ func _library_call(c: Choice, target: Expr, ret: Type, at: Dictionary) -> CallLi
 		wanted = n.a.t                       # (-5L).ToString("X") potřebuje vědět, jak je číslo široké
 		if n.a.t.name == "ulong":
 			n.a = _tag(n.a, L.object_t, at)
-	elif m.tparams.size() == 1 and (m.ret.kind in [PRIM, VOID] or m.ret.key in ["String", "String[1]"]):
+	elif m.tparams.size() == 1 and (m.ret.kind in [PRIM, VOID] or m.ret.key == "String" or m.ret.key == L.array(L.string_t).key):
 		wanted = c.map.get(m.tparams[0].key, ret)
 	if java and wanted.kind == VAR:
 		wanted = L.erase(wanted)
@@ -427,12 +429,12 @@ func construct_node(t: Type, args: Array, at: Dictionary, want: Type, open: bool
 		ctors = [default_constructor(info)]
 	elif not java and L.is_value_info(info) and not ctors.any(func(m): return m.params.is_empty()):
 		ctors = ctors + [default_constructor(info)]
-	var c := choose(ctors, null if open else t, args, [], want, at, info.tparams if open else [], info.self_type)
+	var c := choose(ctors, null if open else t, args, [], want, at, info.tparams.slice(info.borrowed) if open else [], info.self_type)
 	if c == null:
 		return bad()
 	if c.m.access != "public" and not can_access(c.m.access, info, null):
 		err(at, "Konstruktor třídy %s je soukromý." % info.name, "The constructor of %s is private." % info.name, "Použij metodu, která objekt vytvoří.", "Use a method that creates the object.")
-	var out := t if not open else L.make(info, info.tparams.map(func(v): return _plain_argument(c.map.get(v.key, L.object_t))))
+	var out := t if not open else L.make(info, info.tparams.map(func(v): return _plain_argument(c.map.get(v.key, v if info.tparams.find(v) < info.borrowed else L.object_t))))
 	for x in c.m.throws:
 		raises(L.subst(x, c.map), at)
 	var n := NewObject.new()
@@ -447,7 +449,7 @@ func construct_node(t: Type, args: Array, at: Dictionary, want: Type, open: bool
 	made(n, at, out, n.args + [n.outer])
 	n.h += 3
 	if open and java:
-		n.shape = L.make(info, info.tparams.map(func(v): return c.map.get("~" + v.key, c.map[v.key])))
+		n.shape = L.make(info, info.tparams.map(func(v): return c.map.get("~" + v.key, c.map.get(v.key, v))))
 		if not has_hole(n.shape):
 			n.shape = null
 	return n

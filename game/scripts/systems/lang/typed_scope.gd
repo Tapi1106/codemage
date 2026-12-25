@@ -530,15 +530,18 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 		elif not java and t.kind == VOID:
 			t = L.err_t
 		args.append(t)
-	var info := find_type(name, args.size())
+	var info := find_type(name, a.get("unbound", args.size()))
+	if info != null and a.has("generic_open") and info.tparams.size() == a.unbound:
+		return L.make(info, info.tparams)
 	if info == null:
 		_unknown_type(a, name)
 		return L.err_t
 	check_space(info, a)
 	if java and a.has("generic") and args.is_empty() and not a.has("diamond"):
 		err(a, "Do <> patří typ.", "A type belongs inside <>.", "Napiš například %s<Integer>." % name, "Write for example %s<Integer>." % name)
-	if args.size() != info.tparams.size() and not (java and args.is_empty()) and not a.has("generic_open"):
-		var count := info.tparams.size()
+	args = whole_arguments(info, args)
+	if args.size() != info.tparams.size() and not (java and args.is_empty()):
+		var count := info.tparams.size() - (info.borrowed if args.size() != info.tparams.size() - info.borrowed else 0)
 		if count == 0:
 			err(a, "Typ %s nemá typové parametry." % info.name, "The type %s takes no type arguments." % info.name, "Smaž <…>.", "Remove <…>.")
 		else:
@@ -551,6 +554,25 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 	return L.make(info, args)
 
 
+## Vnořená třída generické třídy má i její typové argumenty: Uzel uvnitř Seznam<T> je Seznam<T>.Uzel.
+func whole_arguments(info: Info, args: Array, from: Type = null) -> Array:
+	if info.borrowed == 0 or args.size() != info.tparams.size() - info.borrowed:
+		return args
+	if from != null:
+		return from.args + args if from.args.size() == info.borrowed else args
+	var c := ctx
+	while c != null:
+		var home := c.info
+		while home != null:
+			var t: Type = L.as_super(home.self_type, info.outer) if home.self_type != null else null
+			if t != null and t.args.size() == info.borrowed:
+				return t.args + args
+			c = home.home if home.home != null else c
+			home = home.outer
+		c = c.parent
+	return args
+
+
 func _check_bounds(info: Info, args: Array, a: Dictionary) -> void:
 	if later != null:
 		later.append([info, args, a])
@@ -558,12 +580,13 @@ func _check_bounds(info: Info, args: Array, a: Dictionary) -> void:
 	var map := {}
 	for i in args.size():
 		map[info.tparams[i].key] = args[i]
-	for i in args.size():
+	var first: int = args.size() - a.args.size()
+	for i in range(first, args.size()):
 		var t: Type = args[i]
 		if t.kind == WILD:
 			continue
 		if not L.allowed(info.tparams[i], t, map) or not java and "new" in info.tparams[i].rules and not has_default_constructor(t):
-			err(a.args[i], "Typ %s nesplňuje omezení parametru %s." % [show(t), info.tparams[i].name], "The type %s does not satisfy the constraint of %s." % [show(t), info.tparams[i].name],
+			err(a.args[i - first], "Typ %s nesplňuje omezení parametru %s." % [show(t), info.tparams[i].name], "The type %s does not satisfy the constraint of %s." % [show(t), info.tparams[i].name],
 				"Podívej se, co po něm třída %s chce." % info.name, "Look at what the class %s requires from it." % info.name)
 			return
 

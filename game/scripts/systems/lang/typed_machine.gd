@@ -302,12 +302,12 @@ func call_method(method: V.Method, o: Variant, args: Array, direct := false) -> 
 		impl = o.t.info.table.get(method, method)
 	if impl.code != null:
 		if impl.is_static:
-			statics_of(impl.owner)
+			statics_of(impl.owner, o)
 		return invoke(impl.code, o, args)
 	if impl.fn.is_valid():
 		return call_library(impl, o, args)
 	if impl.field != null and impl.field.slot >= 0:
-		var home: Array = statics_of(impl.owner) if impl.field.is_static else o.f
+		var home: Array = statics_of(impl.owner, o) if impl.field.is_static else o.f
 		if impl == impl.field.setter:
 			home[impl.field.slot] = args[0]
 			return null
@@ -467,8 +467,8 @@ func new_object(type: V.Type) -> V.Obj:
 	if not reserve(1):
 		return null
 	var info := type.info
-	if info.wakes and not _statics.has(info):
-		statics_of(info)
+	if info.wakes and (not _statics.has(info) or not java and not info.tparams.is_empty()):
+		statics_of(info, type if not java and not info.tparams.is_empty() else null)
 		if _failed:
 			return null
 	var o := V.Obj.new()
@@ -571,17 +571,24 @@ func components(o: Variant) -> Array:
 
 
 ## Statická pole třídy. Při prvním použití se spustí jejich počáteční hodnoty.
-func statics_of(info: V.Info) -> Array:
-	if _statics.has(info):
-		return _statics[info]
+## C#: generická třída je má zvlášť pro každý sestavený typ, ten je v type.
+func statics_of(info: V.Info, type: V.Type = null) -> Array:
+	var key: Variant = info if type == null else type.key
+	if _statics.has(key):
+		return _statics[key]
 	var out := []
-	_statics[info] = out
+	_statics[key] = out
 	for entry in info.static_layout:
-		out.append(default_of(entry[0].type if not entry[0].type.open else L.erase(entry[0].type)))
+		var kind: V.Type = entry[0].type
+		if kind.open and type != null:
+			kind = L.subst(kind, L.mapping(type))
+		out.append(default_of(kind if not kind.open else L.erase(kind)))
+	if type != null:
+		reserve(out.size())
 	if java and info.base != null and not info.base.info.lib:
 		statics_of(info.base.info)
 	if info.start != null and not _failed:
-		invoke(info.start, null, [])
+		invoke(info.start, type, [])
 	return out
 
 

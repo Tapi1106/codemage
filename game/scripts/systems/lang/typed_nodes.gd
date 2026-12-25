@@ -174,9 +174,10 @@ class OwnField extends Place:
 class StaticAt extends Place:
 	var info: Info
 	var slot := 0
+	var kind: Expr = null           ## C#: každý sestavený typ generické třídy má vlastní statická pole
 
-	func ref(rt, _f: Array) -> Variant:
-		return rt.statics_of(info)
+	func ref(rt, f: Array) -> Variant:
+		return rt.statics_of(info, kind.eval(rt, f) if kind != null else null)
 
 	func fetch(_rt, _f: Array, r: Variant) -> Variant:
 		return r[slot]
@@ -1197,6 +1198,8 @@ class Actual extends Expr:
 			map = types.eval(rt, f)
 		if f[0] is Obj:
 			map = map.merged(rt.type_map(f[0].t))
+		elif f[0] is Type:                     # statická metoda generické třídy
+			map = map.merged(rt.type_map(f[0]))
 		return rt.L.subst(of, map)
 
 
@@ -1251,14 +1254,17 @@ class Call extends Expr:
 
 
 class CallStatic extends Call:
+	var kind: Expr = null           ## typ, na kterém se metoda generické třídy C# volá
+
 	func eval(rt, f: Array) -> Variant:
 		var given := values(rt, f)
 		if rt._failed:
 			return null
+		var home: Variant = kind.eval(rt, f) if kind != null else null
 		if method.owner != null and method.owner.wakes:
-			rt.statics_of(method.owner)
+			rt.statics_of(method.owner, home)
 		rt._line = l
-		var v: Variant = rt.invoke(method.code, null, given)
+		var v: Variant = rt.invoke(method.code, home, given)
 		if refs:
 			finish(rt, f)
 		return v
@@ -1548,7 +1554,7 @@ class Chain extends Call:
 			rt._want = type.eval(rt, f)
 		if info != null:
 			if info.wakes and not rt.java:
-				rt.statics_of(info)
+				rt.statics_of(info, rt.L.as_super(f[0].t, info) if not info.tparams.is_empty() else null)
 				if rt._failed:
 					return null
 			rt.construct(info, method, f[0], given)

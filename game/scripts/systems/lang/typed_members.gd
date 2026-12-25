@@ -173,7 +173,7 @@ func _outside_name(a: Dictionary, name: String) -> Expr:
 	if info != null:
 		check_space(info, a)
 		var n := TypeName.new()
-		n.of = L.make(info, args)
+		n.of = L.make(info, whole_arguments(info, args))
 		n.t = L.hole_t
 		return n
 	unknown_name(a, name)
@@ -284,14 +284,16 @@ func field_node(f: Field, target: Expr, from: Type, at: Dictionary) -> Expr:
 		if v != null:
 			return const_node(v, f.type, at)
 	var n: Place
+	var home: Expr = static_home(f.owner, from, at) if f.is_static else null
 	if f.owner.lib and f.getter != null:
 		n = LibProperty.new()
+		n.direct = _is_base(target)
 		n.a = target if not f.is_static else null
 		n.getter = f.getter
 		n.setter = f.setter
 	elif f.property or f.auto and _is_dispatched(f) and not _is_base(target):
 		n = PropertyAt.new()
-		n.a = target if not f.is_static else null
+		n.a = target if not f.is_static else home
 		n.getter = f.getter
 		n.setter = f.setter
 		n.direct = _is_base(target)
@@ -299,6 +301,7 @@ func field_node(f: Field, target: Expr, from: Type, at: Dictionary) -> Expr:
 		n = StaticAt.new()
 		n.info = f.owner
 		n.slot = f.slot
+		n.kind = home
 	elif target is This:
 		n = OwnField.new()
 		n.slot = f.slot
@@ -308,7 +311,7 @@ func field_node(f: Field, target: Expr, from: Type, at: Dictionary) -> Expr:
 		n.slot = f.slot
 	n.field = f
 	n.name = f.name
-	return made(n, at, t, [target])
+	return made(n, at, t, [target, home])
 
 
 func _is_base(target: Expr) -> bool:
@@ -537,7 +540,7 @@ func static_member(t: Type, a: Dictionary, call: bool) -> Expr:
 			if not t.info.lib and not _may_use(inner.get_meta("access", "public"), t.info, a, name, false):
 				return bad()
 			var n := TypeName.new()
-			n.of = L.make(inner, a.get("targs", []).map(func(x): return type_of(x)))
+			n.of = L.make(inner, whole_arguments(inner, a.get("targs", []).map(func(x): return type_of(x)), t))
 			n.t = L.hole_t
 			return n
 	if not (java and call):

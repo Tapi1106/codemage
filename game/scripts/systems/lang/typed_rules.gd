@@ -183,10 +183,16 @@ func _override_csharp(info: Info, m: Method, base: Method, t: Type) -> bool:
 
 ## C#: veřejná metoda provádí metodu rozhraní, když ho třída uvádí mezi předky.
 func _provide(info: Info, m: Method, base: Method, t: Type) -> void:
-	if m.access != "public" or m.has_meta("skip") or not _lists(info, t):
+	if m.access != "public" or m.has_meta("skip") or not _lists(info, t) or _is_explicit(info, base):
 		return
 	if L.subst(base.ret, _view(base, t, m)).key == m.ret.key:
 		_keep_over(info, m, base)
+
+
+## Má metoda rozhraní v téhle třídě vlastní provedení se jménem rozhraní (string IA.Text())?
+func _is_explicit(info: Info, base: Method) -> bool:
+	var m: Method = info.table.get(base)
+	return m != null and m.owner == info and (m.has_meta("explicit") or m.field != null and m.field.ast.has("explicit"))
 
 
 func _lists(info: Info, t: Type) -> bool:
@@ -234,6 +240,8 @@ func _link_property(info: Info, f: Field, family: Array) -> void:
 			if g == f or g.access == "private" or not _same_property(f, g, t):
 				continue
 			if t.info.kind == "interface":
+				if explicit.is_empty() and (g.getter != null and _is_explicit(info, g.getter) or g.setter != null and _is_explicit(info, g.setter)):
+					continue
 				if not marked and (explicit.is_empty() and f.access == "public" and _lists(info, t) or not explicit.is_empty() and f.name.begins_with(show(t) + ".")):
 					if L.subst(g.type, L.mapping(t)).key == f.type.key and info.kind != "interface":
 						_keep_accessors(info, f, g)

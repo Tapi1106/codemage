@@ -40,6 +40,9 @@ func declare_type(d: Dictionary, outer: Info, home: Context) -> Info:
 			err(p, "Typový parametr %s je tu dvakrát." % p.name, "The type parameter %s is repeated." % p.name, "Dej mu jiné jméno.", "Give it another name.")
 		info.tparams.append(t)
 		trash.append(t)
+	if outer != null and (info.inner if java else d.kind not in ["enum", "delegate"]):
+		info.borrowed = outer.tparams.size()
+		info.tparams = outer.tparams + info.tparams
 	info.self_type = L.make(info, info.tparams)
 	_declare_nested(info, d.members)
 	return info
@@ -122,7 +125,7 @@ func resolve_header(info: Info) -> void:
 func _header_types(info: Info) -> void:
 	var d := info.ast
 	_statement_failed = false
-	_bounds(d.get("tparams", []), info.tparams)
+	_bounds(d.get("tparams", []), info.tparams.slice(info.borrowed))
 	if info.kind == "delegate":
 		_delegate_method(info)
 		return

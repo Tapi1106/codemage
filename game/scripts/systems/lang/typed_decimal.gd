@@ -5,7 +5,7 @@ extends RefCounted
 const V = preload("res://scripts/systems/lang/typed_values.gd")
 const Num = preload("res://scripts/systems/lang/js_number.gd")
 const LIMB := 1000000000
-const MAX_DECIMAL := [950335, 337593543, 162514264, 79228]     ## 2^96 - 1 = 79228162514264337593543950335
+const MAX_DECIMAL := [543950335, 264337593, 228162514, 79]     ## 2^96 - 1 = 79228162514264337593543950335
 const MAX_LIMBS := 400                                          ## asi 3600 číslic, víc hra nepočítá
 const MAX_DIGITS := MAX_LIMBS * 9
 const LIMITS := {"sbyte": [-128, 127], "byte": [0, 255], "byte_java": [-128, 127], "short": [-32768, 32767], "ushort": [0, 65535],

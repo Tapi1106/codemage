@@ -185,7 +185,8 @@ class Common extends Chain:
 
 	func move(rt) -> bool:
 		while src.move(rt):
-			if other.erase(rt, src.cur) != null:
+			var key: Variant = src.cur if f == null else rt.call_fn(f, [src.cur])
+			if not rt._failed and other.erase(rt, key) != null:
 				cur = src.cur
 				return true
 		return false

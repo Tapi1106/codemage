@@ -161,12 +161,24 @@ func _type_check(t: Type, goal: Type, at: Dictionary) -> Array:
 	if L.is_number(plain) and L.is_number(goal) or not L.castable(plain, goal):
 		err(at, "Hodnota typu %s nikdy není %s." % [show(t), show(goal)], "A value of type %s is never %s." % [show(t), show(goal)], "Zkontroluj typ.", "Check the type.")
 		return [false, null]
+	if java and _is_unsafe(plain, goal):
+		err(at, "Za běhu Java nepozná, že hodnota je %s." % show(goal), "Java cannot check at run time that the value is %s." % show(goal), "Typové argumenty nahraď otazníkem, například List<?>.", "Replace the type arguments with a question mark, for example List<?>.")
+		return [false, null]
 	return [true, actual(goal, at)]
+
+
+## Java typové argumenty za běhu nezná. V pořádku jsou jen ty, které plynou z typu hodnoty.
+func _is_unsafe(t: Type, goal: Type) -> bool:
+	if goal.kind == VAR:
+		return true
+	if goal.kind != CLASS or goal.args.all(func(x): return x == L.any_t or x.kind == HOLE):
+		return false
+	return not L.sub(_refined(L.make(goal.info, goal.info.tparams.map(func(_v): return L.hole_t)), t), goal)
 
 
 func _type_pattern(p: Dictionary, t: Type, bound: Array, nested: bool) -> Array:
 	var goal := t if p.ty.get("s", "") == "var" else type_of(p.ty)
-	if goal.kind == CLASS and java and p.ty.get("args", []).is_empty() and not goal.info.tparams.is_empty():
+	if goal.kind == CLASS and java and goal.args.is_empty() and not goal.info.tparams.is_empty():
 		goal = _refined(L.make(goal.info, goal.info.tparams.map(func(_v): return L.hole_t)), t)
 	if goal.kind == NULLABLE:
 		err(p.ty, "Ve vzoru se typ píše bez otazníku.", "A pattern type is written without a question mark.", "Napiš %s." % show(goal.args[0]), "Write %s." % show(goal.args[0]))
@@ -190,7 +202,7 @@ func _record_pattern(p: Dictionary, t: Type, bound: Array) -> Array:
 		goal = type_of(p.ty)
 		if goal.kind == ERR:
 			return [null, {}]
-		if java and p.ty.get("args", []).is_empty() and goal.kind == CLASS and not goal.info.tparams.is_empty():
+		if java and goal.args.is_empty() and goal.kind == CLASS and not goal.info.tparams.is_empty():
 			goal = _refined(L.make(goal.info, goal.info.tparams.map(func(_v): return L.hole_t)), t)
 		var found := _type_check(t, goal, p.ty)
 		if not found[0]:
@@ -651,6 +663,21 @@ func _arms_type(all: Array, want: Type) -> Type:
 	return L.common(real.map(func(v): return L.boxed(v.t)))
 
 
+## Proměnné jedné větve starého switch platí i v dalších větvích, jen tam zatím nemají hodnotu.
+func _share_section(bound: Array, start: Dictionary) -> Dictionary:
+	var out := start.duplicate()
+	var section: Dictionary = ctx.scopes[-1]
+	for name in section.keys():
+		var v: Variant = section[name]
+		if not v is Local or bound.has(v):
+			continue
+		out[v] = true
+		if not java:                           # proměnné ze vzorů patří jen své větvi
+			ctx.scopes[-2][name] = v
+			section.erase(name)
+	return out
+
+
 func switch_statement(a: Dictionary) -> Stmt:
 	var x := _switch_subject(a)
 	var n := Switch.new()
@@ -700,6 +727,8 @@ func switch_statement(a: Dictionary) -> Stmt:
 		elif not java and u != null:
 			_statement_failed = false
 			err(arm, "Větev case musí končit break.", "A case must end with break.", "Doplň break; nebo return.", "Add break; or return.")
+		if not n.arrows and start != null:
+			start = _share_section(bound, start)
 		if n.arrows or not java:
 			pop()
 	pop()

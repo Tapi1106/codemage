@@ -365,6 +365,14 @@ func actual(t: Type, at: Dictionary) -> Expr:
 	return made(n, at, t, [n.types] if n.types != null else [])
 
 
+## C#: sestavený typ generické třídy, na kterém se používá její statický člen. Jinde null.
+func static_home(info: Info, from: Type, at: Dictionary) -> Expr:
+	if java or info == null or info.lib or info.tparams.is_empty():
+		return null
+	var t: Type = L.as_super(from, info) if from != null and from.kind == CLASS else null
+	return actual(t if t != null else info.self_type, at)
+
+
 # ---------------------------------------------------------------- operátory
 
 ## Po operaci s chybou vrátí bad(), aby se chyba neopakovala.
@@ -512,6 +520,7 @@ func _user_operator(op: String, given: Array, at: Dictionary) -> Expr:
 	var c := CallStatic.new()
 	c.method = best[0]
 	c.args.assign(list)
+	c.kind = static_home(best[0].owner, L.subst(best[0].owner.self_type, best[1]), at)
 	return made(c, at, L.subst(best[0].ret, best[1]), c.args)
 
 

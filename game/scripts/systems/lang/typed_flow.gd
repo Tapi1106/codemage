@@ -483,9 +483,10 @@ func _walked_type(source: Expr, at: Dictionary) -> Type:
 			return L.object_t
 		for m: Method in methods_of(t, "GetEnumerator") if not java else []:
 			if m.params.is_empty():
-				var f := find_field(m.ret, "Current")
+				var walker := L.subst(m.ret, member_map(m.owner, t))
+				var f := find_field(walker, "Current")
 				if f != null:
-					return L.subst(f.type, member_map(f.owner, m.ret))
+					return L.subst(f.type, member_map(f.owner, walker))
 	var hint := ["Cyklus umí pole a kolekce.", "The loop works with arrays and collections."]
 	if java and t.key == "String":
 		hint = ["Znaky projdeš přes text.toCharArray().", "Walk the characters with text.toCharArray()."]

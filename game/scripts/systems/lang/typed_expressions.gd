@@ -612,7 +612,7 @@ func _callable(a: Dictionary) -> Expr:
 		var info := find_type(a.s)
 		if info != null:
 			var n := TypeName.new()
-			n.of = L.make(info)
+			n.of = L.make(info, whole_arguments(info, []))
 			n.t = L.hole_t
 			return n
 		if java and not find_name(a.s).is_empty():

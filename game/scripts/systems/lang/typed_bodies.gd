@@ -142,6 +142,7 @@ func _store_field(f: Field, value: Expr, at: Dictionary) -> Expr:
 		to = StaticAt.new()
 		to.info = f.owner
 		to.slot = f.slot
+		to.kind = static_home(f.owner, null, at)
 	else:
 		to = OwnField.new()
 		to.slot = f.slot
