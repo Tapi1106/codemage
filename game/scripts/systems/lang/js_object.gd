@@ -25,17 +25,28 @@ static func object_keys(rt, _this: Variant, args: Array) -> Variant:
 static func object_values(rt, _this: Variant, args: Array) -> Variant:
 	if not _need_object(rt, arg(args, 0)):
 		return null
-	var found: Array = rt.own_keys(args[0])
-	rt.charge(found.size())
-	return rt.new_array(found.map(func(key): return rt.get_member(args[0], key)))
+	return rt.new_array(_pairs(rt, args[0]).map(func(pair): return pair[1]))
 
 
 static func object_entries(rt, _this: Variant, args: Array) -> Variant:
 	if not _need_object(rt, arg(args, 0)):
 		return null
-	var found: Array = rt.own_keys(args[0])
-	rt.charge(found.size() * 4)
-	return rt.new_array(found.map(func(key): return rt.new_array([key, rt.get_member(args[0], key)])))
+	return rt.new_array(_pairs(rt, args[0]).map(func(pair): return rt.new_array(pair)))
+
+
+## Vlastní vlastnosti jako [klíč, hodnota]. Text se kvůli tomu nepřevádí pro každý znak znovu.
+static func _pairs(rt, target: Variant) -> Array:
+	var keys: Array = rt.own_keys(target)
+	rt.charge(keys.size() * 8)
+	if target is String:
+		var letters: Variant = rt.Builtins.Texts.split(rt, target, [""])
+		return keys.map(func(key): return [key, letters.items[int(key)]]) if not rt._failed else []
+	var out := []
+	for key in keys:
+		out.append([key, rt.get_member(target, key)])
+		if rt._failed:
+			return []
+	return out
 
 
 static func object_assign(rt, _this: Variant, args: Array) -> Variant:
@@ -130,12 +141,17 @@ static func object_hasOwnProperty(rt, this: Variant, args: Array) -> Variant:
 
 
 static func object_propertyIsEnumerable(rt, this: Variant, args: Array) -> Variant:
-	return rt.to_key(arg(args, 0)) in rt.own_keys(this)
+	return _shows(rt, this, rt.to_key(arg(args, 0)))
+
+
+## Je klíč ve výčtu, tedy v own_keys?
+static func _shows(rt, target: Variant, key: String) -> bool:
+	return (target is V.JsObject and target.props.has(key)) or (rt.to_position(key) >= 0 and rt.has_own(target, key) and (target is String or target is V.JsArray))
 
 
 static func object_isPrototypeOf(rt, this: Variant, args: Array) -> Variant:
 	var at: V.JsObject = rt.parent_of(args[0]) if arg(args, 0) is V.JsObject else null
-	while at != null and not is_same(at, this):
+	while at != null and not is_same(at, this) and rt.charge(16):
 		at = rt.parent_of(at)
 	return at != null
 
@@ -221,7 +237,7 @@ static func _describe(rt, target: Variant, key: String) -> Variant:
 		out.props = {"get": value.getter, "set": value.setter}
 	else:
 		out.props = {"value": value, "writable": limits & 1 == 0 and not (target is V.JsFunction and key in ["name", "length"])}
-	out.props["enumerable"] = key in rt.own_keys(target)
+	out.props["enumerable"] = _shows(rt, target, key)
 	out.props["configurable"] = limits & 2 == 0 and not (target is V.JsArray and key == "length")
 	return out
 
@@ -231,7 +247,7 @@ static func object_getOwnPropertyDescriptors(rt, _this: Variant, args: Array) ->
 		return null
 	var out: V.JsObject = rt.new_object()
 	for key in _own_names(rt, args[0]):
-		out.props[key] = _describe(rt, args[0], key)
+		out.props[key] = _describe(rt, args[0], key) if rt.tick() else null
 	return out
 
 
@@ -247,7 +263,8 @@ static func object_defineProperties(rt, _this: Variant, args: Array) -> Variant:
 	if not arg(args, 0) is V.JsObject or not _need_object(rt, arg(args, 1)):
 		return null
 	for key in rt.own_keys(args[1]):
-		_define(rt, args[0], key, rt.get_member(args[1], key))
+		if rt.tick():
+			_define(rt, args[0], key, rt.get_member(args[1], key))
 	return args[0]
 
 
@@ -327,6 +344,7 @@ static func set_proto(rt, target: V.JsObject, proto: Variant) -> void:
 			rt.throw_js("TypeError", "Cyclic __proto__ value", "Objekt nemůže být předkem sám sobě.", "An object cannot be its own ancestor.")
 			return
 		at = at.proto
+		rt.charge(16)
 	target.proto = proto if proto is V.JsObject else null
 
 
@@ -419,6 +437,7 @@ static func _clone_object(rt, value: V.JsObject, done: Dictionary) -> Variant:
 	if value is V.JsArray:
 		out = rt.new_array([])
 		done[value] = out
+		rt.charge(value.items.size() * 2)
 		for item in value.items:
 			out.items.append(_clone(rt, item, done))
 			if rt._failed:
@@ -428,6 +447,7 @@ static func _clone_object(rt, value: V.JsObject, done: Dictionary) -> Variant:
 		out.kind = value.kind
 		rt._heap.append(out)
 		done[value] = out
+		rt.charge(value.entries.size() * 8)
 		for key in value.entries:
 			out.put(_clone(rt, key, done), _clone(rt, value.entries[key], done))
 			if rt._failed:
@@ -441,6 +461,7 @@ static func _clone_object(rt, value: V.JsObject, done: Dictionary) -> Variant:
 	else:
 		out = rt.new_object()
 	done[value] = out
+	rt.charge(value.props.size() * 2)
 	for key in (rt.own_keys(value) if not value is V.JsArray else value.props.keys()):
 		out.props[key] = _clone(rt, rt.get_member(value, key), done)
 		if rt._failed:

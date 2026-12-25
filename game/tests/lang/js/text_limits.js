@@ -1,0 +1,11 @@
+console.log("x".padEnd(65000).length, "x".padStart(60000, "ab").length);
+console.log("x".replace("x", "[$'$'$`$&]"), "abc".replace("b", "$'$'"), "aaa".replaceAll("a", "$&$&"));
+console.log("abc".replaceAll("z", "y".repeat(60000)));
+console.log("aXbX".replace(/x/gi, "[$&$`]"), "2024-05".replace(/(\d+)-(\d+)/, "$2/$1/$3/$$"));
+console.log("a-b-c".split("-", 2), "abc".split("", 2), "a1b2".split(/\d/, 1), "abc".split("b", 0));
+console.log([1, [2, [3, [4]]]].toString(), [null, undefined, 1].join("-"));
+const cyc = [1]; cyc.push(cyc, 2);
+console.log(cyc.join(), "|", String(cyc), "|", cyc.toLocaleString());
+const only = []; only.push(only);
+console.log(only.toLocaleString());
+console.log([1.5, null, "a"].toLocaleString("en-US"));

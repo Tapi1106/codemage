@@ -44,12 +44,18 @@ static func from_text(text: String) -> Variant:
 
 static func _from_base(digits: String, base: int) -> Variant:
 	var out := ZERO
-	var step := from_int(base)
-	for c in digits:
-		var digit := Num.DIGITS.find(c)
+	var part := 0
+	var step := 1
+	for i in digits.length():
+		var digit := Num.DIGITS.find(digits[i])
 		if digit < 0 or digit >= base:
 			return null
-		out = add(mul(out, step), from_int(digit))
+		part = part * base + digit
+		step *= base
+		if step * base > BASE or i == digits.length() - 1:
+			out = add(mul(out, from_int(step)), from_int(part))
+			part = 0
+			step = 1
 	return null if digits.is_empty() else out
 
 
@@ -72,12 +78,24 @@ static func to_text(value: PackedInt32Array) -> String:
 
 
 static func to_base(value: PackedInt32Array, base: int) -> String:
-	var out := ""
+	var parts := PackedStringArray()
 	var rest := value
+	var step := base
+	var count := 1
+	while step * base <= BASE:
+		step *= base
+		count += 1
 	while rest.size() > 1:
-		var parts := _divide_small(rest, base)
-		out = Num.DIGITS[parts[1]] + out
-		rest = parts[0]
+		var made := _divide_small(rest, step)
+		var number: int = made[1]
+		var part := ""
+		for i in count:
+			part = Num.DIGITS[number % base] + part
+			number /= base
+		parts.append(part)
+		rest = made[0]
+	parts.reverse()
+	var out := "".join(parts).lstrip("0")
 	return ("-" if value[0] < 0 else "") + ("0" if out.is_empty() else out)
 
 
@@ -230,6 +248,14 @@ static func divide(a: PackedInt32Array, b: PackedInt32Array) -> Array:
 static func floor_divide(a: PackedInt32Array, b: PackedInt32Array) -> PackedInt32Array:
 	var parts := divide(a, b)
 	return add(parts[0], from_int(-1)) if parts[1][0] * b[0] < 0 else parts[0]
+
+
+## Kolik skupin číslic bude mít mocnina; přibližně, u velkých čísel s chybou nejvýš o jednu.
+static func power_size(a: PackedInt32Array, exponent: int) -> int:
+	if a.size() == 1:
+		return 1
+	var digits := log(float(a[-1]) + (a[-2] / float(BASE) if a.size() > 2 else 0.0)) / log(10.0) + (a.size() - 2) * DIGITS
+	return int(minf(digits * exponent / DIGITS, 1e9)) + 2
 
 
 ## Mocnina s nezáporným exponentem; prázdné pole, když by výsledek přerostl mez.

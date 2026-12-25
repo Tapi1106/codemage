@@ -10,6 +10,11 @@ class Walker extends V.Cursor:
 	var last: Variant = null        ## hodnota u done: true
 	var finished := false
 
+	func clear() -> void:
+		super()
+		step = null
+		last = null
+
 	func _init(rt, iterator: V.JsObject) -> void:
 		super(iterator, "values")
 		step = rt.get_member(iterator, "next")
@@ -57,6 +62,11 @@ class Generator extends V.Cursor:
 	var flow: V.Flow
 	var last: Variant = null        ## hodnota z return
 
+	func clear() -> void:
+		super()
+		last = null
+		flow = null
+
 	func _init(body: V.Flow) -> void:
 		super(null, "values")
 		flow = body
@@ -82,6 +92,11 @@ class Pipe extends V.Cursor:
 	var at := 0
 	var inner: V.Cursor
 	var over := false
+
+	func clear() -> void:
+		super()
+		function = null
+		inner = null
 
 	func _init(from: V.Cursor, how: String, change: Variant, count := 0) -> void:
 		super(from, how)

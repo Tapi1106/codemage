@@ -6,10 +6,14 @@ const V := preload("res://scripts/systems/lang/js_values.gd")
 const Builtins := preload("res://scripts/systems/lang/js_builtins.gd")
 const Dates := preload("res://scripts/systems/lang/js_date.gd")
 
+const Texts := preload("res://scripts/systems/lang/js_text.gd")
+
 const BREAK_LENGTH := 80
 const MAX_LEVEL := 2                ## hlouběji se píše jen [Object] a [Array]
 const MAX_SHOWN := 100
 const MAX_VALUES := 3000
+
+static var _wide := RegEx.create_from_string("[^\\x{0}-\\x{2ff}]")
 
 var _rt
 var _seen: Array = []
@@ -66,23 +70,20 @@ static func quote(value: String) -> String:
 		.replace("\f", "\\f").replace("\v", "\\v")
 	if mark == "'":
 		out = out.replace("'", "\\'")
-	for i in range(out.length() - 1, -1, -1):
-		var code := out.unicode_at(i)
-		if code < 32 or (code > 126 and code < 160):
-			out = out.left(i) + "\\x%02X" % code + out.substr(i + 1)
-	return mark + out + mark
+	return mark + Texts.escape_controls(out, "\\x%02X", true) + mark
 
 
 func _value(value: Variant, depth: int, typed: bool) -> String:
 	_values += 1
 	if _values > MAX_VALUES:
 		_rt.abort("Výstup je příliš dlouhý.", "The output is too long.")
+	_rt.charge(16)
 	if _rt._failed:
 		return ""
 	if value is String:
 		return _text(value)
 	if value is float:
-		return "-0" if value == 0.0 and 1.0 / value < 0.0 else V.Num.to_text(value)
+		return "-0" if value == 0.0 and 1.0 / value < 0.0 else _rt.to_text(value)
 	if value is V.JsObject:
 		return _object(value, depth) if depth < 10 else _rt.nested(7, _object.bind(value, depth))
 	if value is Object:
@@ -93,7 +94,10 @@ func _value(value: Variant, depth: int, typed: bool) -> String:
 
 
 func _text(value: String) -> String:
+	if not _rt.charge(value.length() >> 1):
+		return ""
 	if value.length() > 16 and value.length() > _break - _indent - 4 and value.contains("\n"):
+		_rt.charge(value.count("\n") * 12)
 		var parts := []
 		for part in value.split("\n"):
 			parts.append(quote(part + "\n"))
@@ -269,10 +273,12 @@ func _parts(object: V.JsObject, depth: int) -> Array:
 			out.append(("'%d': " % i if object.kind == "Arguments" else "") + _value(item, depth, false))
 			_indent -= 2
 			i += 1
+		_rt.charge(i * 2)
 		left = size - i
 	elif object is V.JsMap or object is V.JsIterator:
 		var pairs: bool = object.kind == "Map" if object is V.JsMap else object.cursor.mode == "entries"
 		var items := _peek_items(object, "entries" if pairs else ("keys" if object is V.JsMap else object.cursor.mode))
+		_rt.charge(items.size() * 2)
 		_indent += 2
 		for item in items.slice(0, _shown):
 			if not pairs:
@@ -335,6 +341,7 @@ func _columns(parts: Array, object: V.JsObject) -> Array:
 	var total := 0
 	var widest := 0
 	for i in count:
+		_rt.charge(parts[i].length() >> 1)
 		var width := width(parts[i])
 		widths.append(width)
 		total += width + 2
@@ -376,6 +383,8 @@ func _columns(parts: Array, object: V.JsObject) -> Array:
 
 ## Šířka v terminálu: východoasijské znaky a obrázky zaberou dvě místa, diakritika ve zvláštním znaku žádné.
 static func width(text_part: String) -> int:
+	if _wide.search(text_part) == null:
+		return text_part.length()
 	var out := 0
 	for i in text_part.length():
 		var code := text_part.unicode_at(i)

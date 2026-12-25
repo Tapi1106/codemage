@@ -34,6 +34,7 @@ func get_member(target: Variant, key: String) -> Variant:
 				return item_at(target.items, at)
 		return read(target, key, target)
 	if target is String:
+		charge_text(target.length())
 		if key == "length":
 			return float(Builtins.Texts.length(target))
 		var at := to_position(key)
@@ -56,7 +57,7 @@ func get_member(target: Variant, key: String) -> Variant:
 
 func _unknown_api(target: Handle, key: String) -> void:
 	var name: String = API_OBJECTS[target.kind]
-	var near := Hints.closest(key, Builtins.keys(Builtins.HANDLES[target.kind]))
+	var near := closest(key, Builtins.HANDLES[target.kind])
 	throw_js("TypeError", "%s.%s is not a function" % [name, key], "%s.%s neexistuje." % [name, key], "%s.%s does not exist." % [name, key],
 		"Nemyslíš %s.%s()?" % [name, near] if not near.is_empty() else "", "Did you mean %s.%s()?" % [name, near] if not near.is_empty() else "")
 
@@ -84,7 +85,11 @@ func read(object: V.JsObject, key: String, receiver: Variant) -> Variant:
 
 func _find(object: V.JsObject, key: String) -> Variant:
 	var at := object
+	var hops := 0
 	while at != null:
+		hops += 1
+		if hops & 31 == 0:
+			_steps += 1  # dlouhý řetěz předků
 		if at.props.has(key):
 			return at.props[key]
 		if at.hidden != null and at.hidden.has(key):
@@ -190,7 +195,7 @@ func _set_item(array: V.JsArray, at: int, value: Variant) -> void:
 		items[at] = value
 	elif array.closed:
 		_not_extensible(str(at))
-	elif fits_items(at + 1):
+	elif fits_items(at + 1) and charge((at - items.size()) * 2):
 		while items.size() < at:
 			items.append(V.HOLE)
 		items.append(value)
@@ -274,10 +279,13 @@ func delete_member(target: Variant, key: String) -> bool:
 ## Vlastní klíče v pořadí JavaScriptu: nejdřív celá čísla podle velikosti, pak ostatní podle přidání.
 func own_keys(value: Variant) -> Array:
 	if value is String:
-		return range(Builtins.Texts.length(value)).map(func(i): return str(i))
+		var size: int = Builtins.Texts.length(value)
+		return range(size).map(func(i): return str(i)) if fits_items(size) and charge(size * 2) else []
 	if not value is V.JsObject:
 		return []
 	var keys: Array = value.props.keys()
+	if not charge(keys.size() * 2 + (value.items.size() * 3 if value is V.JsArray else 0)):
+		return []
 	if value is V.JsArray:
 		var found := []
 		for i in value.items.size():
@@ -298,9 +306,14 @@ func own_keys(value: Variant) -> Array:
 func enumerable_keys(value: Variant) -> Array:
 	var keys := own_keys(value)
 	var at := parent_of(value) if value is V.JsObject else null
-	while at != null:
+	var known := {}
+	while at != null and charge(16):
+		if known.is_empty() and not at.props.is_empty():
+			for key in keys:
+				known[key] = true
 		for key in own_keys(at):
-			if not key in keys:
+			if not known.has(key):
+				known[key] = true
 				keys.append(key)
 		at = parent_of(at)
 	return keys
@@ -426,6 +439,7 @@ func call_function(function: V.JsFunction, receiver: Variant, args: Array) -> Va
 		_frames -= 8
 		return null if _failed else out
 	if not function.bound.is_empty():
+		charge(function.bound[2].size() + args.size())
 		return call_function(function.bound[0], function.bound[1], function.bound[2] + args)
 	if function.class_node != null:
 		throw_js("TypeError", "Class constructor %s cannot be invoked without 'new'" % function.name, "Objekt třídy %s se vytváří přes new." % function.name, "Create an object of the class %s with new." % function.name,
@@ -530,6 +544,7 @@ func construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
 func _construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
 	if cls.derived:
 		if cls.node == null:
+			charge(32)
 			var made: Variant = construct(cls.parent, args, target)
 			fill_fields(cls, made)
 			return made
