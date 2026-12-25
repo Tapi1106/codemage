@@ -11,7 +11,7 @@ extends "res://scripts/systems/lang/typed_types.gd"
 
 const TEXTS := {true: preload("res://scripts/systems/lang/typed_library_java.gd"), false: preload("res://scripts/systems/lang/typed_library_csharp.gd")}
 const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), preload("res://scripts/systems/lang/typed_lib_strings.gd"),
-	preload("res://scripts/systems/lang/typed_lib_numbers.gd"), preload("res://scripts/systems/lang/typed_lib_math.gd"),
+	preload("res://scripts/systems/lang/typed_lib_numbers.gd"), preload("res://scripts/systems/lang/typed_lib_bigs.gd"), preload("res://scripts/systems/lang/typed_lib_math.gd"),
 	preload("res://scripts/systems/lang/typed_lib_lists.gd"), preload("res://scripts/systems/lang/typed_lib_queues.gd"),
 	preload("res://scripts/systems/lang/typed_lib_arrays.gd"),
 	preload("res://scripts/systems/lang/typed_lib_maps.gd"), preload("res://scripts/systems/lang/typed_lib_sets.gd"),
@@ -147,10 +147,12 @@ func info(name: String) -> Info:
 				break
 	if _eat("="):
 		out.prefix = _word()
-	if _eat("@"):
-		out.full = _s.substr(_p).strip_edges() + "." + out.name
-	elif out.kind == "enum":
+	if out.kind == "enum":
+		if _eat("@"):
+			out.full = _word() + "." + out.name
 		_enum_constants(out)
+	elif _eat("@"):
+		out.full = _s.substr(_p).strip_edges() + "." + out.name
 	if out.base == null and name != "Object" and out.kind != "interface":
 		out.base = object_t
 	if "." in name:
@@ -227,6 +229,10 @@ func _member(which: Info) -> void:
 	var is_static := _eat(".")
 	var is_abstract := _eat("!")
 	var name := _word()
+	if name == "operator":                  # operator +(…) i operator implicit(…)
+		var end := _s.find("(", _p)
+		name = "op_" + _s.substr(_p, end - _p).strip_edges()
+		_p = end
 	var m := Method.new()
 	m.owner = which
 	m.name = name

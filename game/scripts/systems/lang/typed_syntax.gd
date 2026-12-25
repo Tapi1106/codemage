@@ -30,6 +30,9 @@ func _deeper() -> void:
 
 # ---------------------------------------------------------------- typy
 
+var _type_depth := 0
+
+
 ## Index za typem, který začíná na pozici i, nebo -1. decl: za typem má být jméno, takže otazník patří k typu.
 func skip_type(i: int, decl := true) -> int:
 	var t := here(i)
@@ -88,7 +91,13 @@ func skip_type(i: int, decl := true) -> int:
 
 
 func _skip_arguments(i: int) -> int:
-	i += 1
+	_type_depth += 1
+	var out := _skip_list(i + 1) if _type_depth < 30 else -1
+	_type_depth -= 1
+	return out
+
+
+func _skip_list(i: int) -> int:
 	if here(i).s == ">":
 		return i + 1
 	while true:

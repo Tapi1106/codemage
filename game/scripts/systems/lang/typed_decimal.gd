@@ -7,6 +7,7 @@ const Num = preload("res://scripts/systems/lang/js_number.gd")
 const LIMB := 1000000000
 const MAX_DECIMAL := [950335, 337593543, 162514264, 79228]     ## 2^96 - 1 = 79228162514264337593543950335
 const MAX_LIMBS := 400                                          ## asi 3600 číslic, víc hra nepočítá
+const MAX_DIGITS := MAX_LIMBS * 9
 const LIMITS := {"sbyte": [-128, 127], "byte": [0, 255], "byte_java": [-128, 127], "short": [-32768, 32767], "ushort": [0, 65535],
 	"char": [0, 65535], "int": [-2147483648, 2147483647], "uint": [0, 4294967295], "long": [-9223372036854775807 - 1, 9223372036854775807],
 	"ulong": [0, 9223372036854775807]}
@@ -283,7 +284,7 @@ static func calculate(op: String, a: Big, b: Big) -> Big:
 		"/":
 			out = _quotient(a, b)
 	if out == null or a.kind != 0:
-		return out if out == null or out.m.size() <= MAX_LIMBS else null
+		return out if out == null or out.m.size() <= MAX_LIMBS and out.scale <= MAX_DIGITS else null
 	return fitted(out)
 
 
@@ -364,6 +365,8 @@ static func number(v: Variant, from: String, to: String, java: bool) -> Variant:
 		v = v.x
 	elif v is Vector3:
 		v = float(v.x)
+	if from == "ulong" and v is int and v < 0 and to in ["double", "float", "decimal"]:
+		v = parse(V.unsigned_text(v))
 	match to:
 		"double":
 			return float(v) if not v is Big else to_float(v)
@@ -405,7 +408,7 @@ static func in_range(v: Variant, name: String) -> bool:
 		if v == null:
 			return false
 	if v is float:
-		return not is_nan(v) and v > float(LIMITS[name][0]) - 1.0 and (v < float(LIMITS[name][1]) + 1.0)
+		return not is_nan(v) and (v > float(LIMITS[name][0]) - 1.0 or v == float(LIMITS[name][0])) and (v < float(LIMITS[name][1]) + 1.0)
 	return v >= LIMITS[name][0] and v <= LIMITS[name][1]
 
 
@@ -415,7 +418,9 @@ static func long_overflow(op: String, x: int, y: int, v: int) -> bool:
 			return (x ^ v) & (y ^ v) < 0
 		"-":
 			return (x ^ y) & (x ^ v) < 0
-	return x != 0 and (v / x != y or x == -1 and y == LIMITS.long[0])
+		"/":
+			return y == -1 and x == LIMITS.long[0]
+	return x != 0 and (y == LIMITS.long[0] if x == -1 else v / x != y)
 
 
 static func negated(v: Variant) -> Variant:
@@ -457,9 +462,9 @@ static func fold(op: String, x: Variant, y: Variant, name: String) -> Variant:
 		"*":
 			v = x * y
 		"/":
-			v = x / y
+			v = -x if x is int and y == -1 else x / y       # nejmenší long děleno -1 by shodilo hru
 		"%":
-			v = x % y if x is int else (fmod(x, y) if y != 0.0 else NAN)
+			v = (0 if y == -1 else x % y) if x is int else (fmod(x, y) if y != 0.0 else NAN)
 		"&":
 			v = x & y
 		"|":

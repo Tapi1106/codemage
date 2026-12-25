@@ -56,7 +56,7 @@ static func obj_text(rt, _o, a: Array) -> Variant:
 
 
 static func obj_toStringFormat(rt, o, a: Array) -> Variant:
-	return rt.formatted(o, a[0] if a[0] != null else "")
+	return rt.formatted(o, a[0] if a[0] != null else "", rt._want if rt._want != null and rt._want.kind == PRIM else null)
 
 
 static func obj_getType(rt, o, _a: Array) -> Variant:

@@ -160,7 +160,7 @@ static func _converted(rt, kind: String, spec: Dictionary, v: Variant) -> String
 	elif low in ["d", "x", "o"] and (plain is int or v is Decimal.Big and v.kind == 1):
 		return _whole(plain, low, kind, spec, v is Boxed and v.t.name == "long")
 	elif low in ["f", "e", "g"] and (v is float or v is Vector3 or v is Decimal.Big and v.kind == 2):
-		out = _decimal(v, low, spec)
+		out = _decimal(rt, v, low, spec)
 	else:
 		var type: String = rt.type_name(rt.type_of_value(v))
 		rt.fail("IllegalFormatConversionException", "%s != %s" % [kind, type], "%%%s se k hodnotě typu %s nehodí." % [kind, rt.L.show(rt.type_of_value(v))],
@@ -188,7 +188,7 @@ static func _signed(digits: String, negative: bool, spec: Dictionary) -> String:
 	return "+" + digits if "+" in spec.flags else (" " + digits if " " in spec.flags else digits)
 
 
-static func _decimal(v: Variant, low: String, spec: Dictionary) -> String:
+static func _decimal(rt, v: Variant, low: String, spec: Dictionary) -> String:
 	var x: float = 0.0 if v is Decimal.Big else (float(v.x) if v is Vector3 else v)
 	if is_nan(x):
 		return "NaN"
@@ -196,6 +196,9 @@ static func _decimal(v: Variant, low: String, spec: Dictionary) -> String:
 	if is_inf(x):
 		return _signed("Infinity", negative, spec)
 	var places: int = spec.places if spec.places >= 0 else 6
+	if places > rt.MAX_TEXT:
+		rt.too_long()
+		return ""
 	var out := ""
 	match low:
 		"f":
@@ -239,7 +242,9 @@ static func sb_append(rt, o, a: Array) -> Variant:
 
 
 static func sb_appendRepeat(rt, o, a: Array) -> Variant:
-	if a[1] > rt.MAX_TEXT:
+	if a[1] < 0:
+		return _outside(rt, "Specified argument was out of the range of valid values. (Parameter 'repeatCount')", a[1], o.d.length())
+	if a[1] * rt.text(a[0]).length() > rt.MAX_TEXT:
 		rt.too_long()
 		return null
 	return _built(rt, o, o.d + rt.text(a[0]).repeat(a[1]))
@@ -280,7 +285,8 @@ static func sb_remove(rt, o, a: Array) -> Variant:
 
 
 static func sb_replace(rt, o, a: Array) -> Variant:
-	return _built(rt, o, o.d.replace(rt.text(a[0]), rt.text(a[1])))
+	var what: String = rt.text(a[0])
+	return _built(rt, o, o.d.replace(what, rt.text(a[1]))) if rt.search(o.d.length(), what.length()) else null
 
 
 static func sb_clear(rt, o, _a: Array) -> Variant:
@@ -377,12 +383,14 @@ static func jsb_setLength(rt, o, a: Array) -> Variant:
 	return null
 
 
-static func jsb_indexOf(_rt, o, a: Array) -> Variant:
+static func jsb_indexOf(rt, o, a: Array) -> Variant:
+	if not rt.search(o.d.length(), a[0].length()):
+		return null
 	return o.d.find(a[0], a[1] if a.size() > 1 else 0) if a[0] != "" else 0
 
 
-static func jsb_lastIndexOf(_rt, o, a: Array) -> Variant:
-	return o.d.rfind(a[0])
+static func jsb_lastIndexOf(rt, o, a: Array) -> Variant:
+	return o.d.rfind(a[0]) if rt.search(o.d.length(), a[0].length()) else null
 
 
 static func jsb_substring(rt, o, a: Array) -> Variant:

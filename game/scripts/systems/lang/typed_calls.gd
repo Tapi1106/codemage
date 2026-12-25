@@ -283,6 +283,8 @@ func placed(c: Choice, args: Array, at: Dictionary) -> Array:
 	var rest := []
 	for i in args.size():
 		var n := given(args[i], c.types[i])
+		if not java and m.owner != null and m.owner.lib and m.name in ["Write", "WriteLine", "Append"] and n.t.name == "ulong":
+			n = _tag(n, L.object_t, at)
 		if c.spread and c.order[i] == m.params.size() - 1:
 			rest.append(n)
 		else:
@@ -372,7 +374,11 @@ func _library_call(c: Choice, target: Expr, ret: Type, at: Dictionary) -> CallLi
 	n.unwrap = m.unwrap
 	n.wrap = java and ret.key == "String" and m.name != "intern"
 	var wanted := ret
-	if m.tparams.size() == 1 and (m.ret.kind in [PRIM, VOID] or m.ret.key in ["String", "String[1]"]):
+	if not java and ret.key == "String" and n.a != null and n.a.t.kind == PRIM:
+		wanted = n.a.t                       # (-5L).ToString("X") potřebuje vědět, jak je číslo široké
+		if n.a.t.name == "ulong":
+			n.a = _tag(n.a, L.object_t, at)
+	elif m.tparams.size() == 1 and (m.ret.kind in [PRIM, VOID] or m.ret.key in ["String", "String[1]"]):
 		wanted = c.map.get(m.tparams[0].key, ret)
 	if java and wanted.kind == VAR:
 		wanted = L.erase(wanted)

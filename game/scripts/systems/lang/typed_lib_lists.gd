@@ -459,7 +459,7 @@ static func list_insertRange(rt, o, a: Array) -> Variant:
 	if a[0] < 0 or a[0] > o.a.size():
 		return outside(rt, "ArgumentOutOfRangeException", "Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'index')", a[0], o.a.size())
 	var data := copy_of(rt, a[1])
-	if not rt._failed:
+	if not rt._failed and rt.spend(o.a.size() >> 6):
 		o.a.assign(o.a.slice(0, a[0]) + data + o.a.slice(a[0]))
 		o.version += 1
 	return null
@@ -490,7 +490,7 @@ static func _range(rt, o: Variant, from: int, count: int) -> bool:
 
 
 static func list_removeRange(rt, o, a: Array) -> Variant:
-	if _range(rt, o, a[0], a[1]) and a[1] > 0:
+	if _range(rt, o, a[0], a[1]) and a[1] > 0 and rt.spend(o.a.size() >> 6):
 		o.a.assign(o.a.slice(0, a[0]) + o.a.slice(a[0] + a[1]))
 		o.version += 1
 	return null
@@ -523,6 +523,7 @@ static func list_sort(rt, o, a: Array) -> Variant:
 
 
 static func list_reverse(rt, o, a: Array) -> Variant:
+	rt.spend(o.a.size() >> 5)
 	if a.is_empty():
 		o.a.reverse()
 	elif _range(rt, o, a[0], a[1]):
@@ -730,7 +731,7 @@ static func jlist_addAllAt(rt, o, a: Array) -> Variant:
 	if a[0] < 0 or a[0] > o.a.size():
 		return outside(rt, "IndexOutOfBoundsException", "Index: %d, Size: %d" % [a[0], o.a.size()], a[0], o.a.size())
 	var data := copy_of(rt, a[1])
-	if rt._failed:
+	if rt._failed or not rt.spend(o.a.size() >> 6):
 		return null
 	o.a.assign(o.a.slice(0, a[0]) + data + o.a.slice(a[0]))
 	changed(o)

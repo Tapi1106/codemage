@@ -164,6 +164,8 @@ static func num_parseLongNull(rt, o, a: Array) -> Variant:
 
 ## Desetinné číslo, nebo null, když je zapsané špatně.
 static func _float(rt, text: String) -> Variant:
+	if text.length() > 100 and not rt.spend(text.length() >> 2):
+		return null
 	var s := text.lstrip(SPACES).rstrip(SPACES)
 	var body := s.trim_prefix("-") if s.begins_with("-") else s.trim_prefix("+")
 	if not rt.java:
@@ -340,12 +342,21 @@ static func num_isPow2(_rt, _o, a: Array) -> Variant:
 
 # ---------------------------------------------------------------- Integer, Long a Boolean v Javě
 
-static func jnum_parseBase(rt, _o, a: Array) -> Variant:
-	return _parsed(rt, a[0], "int", a[1])
+static func jnum_parseBase(rt, _o, a: Array, kind := "int") -> Variant:
+	if a[1] < 2 or a[1] > 36:
+		rt.fail("NumberFormatException", "radix %d %s than Character.%s" % [a[1], "less" if a[1] < 2 else "greater", "MIN_RADIX" if a[1] < 2 else "MAX_RADIX"],
+			"Číselná soustava musí mít základ 2 až 36.", "The base must be between 2 and 36.")
+		return null
+	return _parsed(rt, a[0], kind, a[1])
+
+
+static func jnum_parseBaseLong(rt, _o, a: Array) -> Variant:
+	return jnum_parseBase(rt, null, a, "long")
 
 
 static func jnum_toBase(_rt, _o, a: Array) -> Variant:
-	return ("-" if a[0] < 0 else "") + Format.based(absi(a[0]), a[1])
+	var base: int = a[1] if a[1] >= 2 and a[1] <= 36 else 10
+	return ("-" if a[0] < 0 else "") + Format.based(absi(a[0]), base) if base in [2, 8, 16] else Format.based(a[0], base)
 
 
 static func jnum_toBinaryString(_rt, _o, a: Array) -> Variant:
@@ -465,7 +476,19 @@ static func jnum_toUnsignedInt(_rt, _o, a: Array) -> Variant:
 
 static func _converted(rt, o: Variant, to: String) -> Variant:
 	var v: Variant = o.v if o is Boxed else o
+	if v is Big and to not in ["double", "float"] and Decimal.to_whole(v) == null:
+		v = _low_bits(Decimal.rounded(v, 0, 2) if v.scale > 0 else v)
 	return Decimal.number(v, "", to, rt.java)
+
+
+## Spodních 64 bitů velkého čísla, jak je v Javě vrátí longValue.
+static func _low_bits(v: Big) -> int:
+	var half := Decimal.of_int(1 << 32, 1)
+	var parts := Decimal._divide(v.m, half.m)
+	var low: int = Decimal.to_whole(Decimal.big(parts[1], 0, false, 1))
+	var high: int = Decimal.to_whole(Decimal.big(Decimal._divide(parts[0], half.m)[1], 0, false, 1))
+	var out := high << 32 | low
+	return -out if v.neg else out
 
 
 static func jnum_intValue(rt, o, _a: Array) -> Variant:
@@ -698,238 +721,3 @@ static func conv_truth(_rt, _o, a: Array) -> Variant:
 
 static func conv_byte(rt, _o, a: Array) -> Variant:
 	return a[0] if a[0] >= 0 and a[0] <= 255 else too_large(rt, SHOWN.byte)
-
-
-# ---------------------------------------------------------------- BigInteger a BigDecimal
-
-static func _math_error(rt, message: String, cs: String, en: String) -> Variant:
-	rt.fail("ArithmeticException", message, cs, en)
-	return null
-
-
-static func big_new(rt, _o, a: Array) -> Variant:
-	if a[0] == null:
-		rt.null_error()
-		return null
-	var s: String = a[0]
-	if not _digits(s.trim_prefix("-") if s.begins_with("-") else s.trim_prefix("+")):
-		if s == "":
-			rt.fail("NumberFormatException", "Zero length BigInteger", "Prázdný text není číslo.", "An empty text is not a number.")
-		else:
-			bad_number(rt, s)
-		return null
-	return Decimal.parse(s, 1)
-
-
-static func _constant(rt, n: int) -> Big:
-	return Decimal.of_int(n, 1 if rt._want.info.name == "BigInteger" else 2)
-
-
-static func big_valueOf(rt, _o, a: Array) -> Variant:
-	return _constant(rt, a[0])
-
-
-static func big_zERO(rt, _o, _a: Array) -> Variant:
-	return _constant(rt, 0)
-
-
-static func big_oNE(rt, _o, _a: Array) -> Variant:
-	return _constant(rt, 1)
-
-
-static func big_tWO(rt, _o, _a: Array) -> Variant:
-	return _constant(rt, 2)
-
-
-static func big_tEN(rt, _o, _a: Array) -> Variant:
-	return _constant(rt, 10)
-
-
-static func _calculated(rt, op: String, x: Variant, y: Variant) -> Variant:
-	if y == null:
-		rt.null_error()
-		return null
-	if not rt.spend((x.m.size() * y.m.size()) >> 6):
-		return null
-	var out: Big = Decimal.calculate(op, x, y)
-	if out == null:
-		rt.abort("Číslo je příliš dlouhé.", "The number is too long.")
-	return out
-
-
-static func big_add(rt, o, a: Array) -> Variant:
-	return _calculated(rt, "+", o, a[0])
-
-
-static func big_subtract(rt, o, a: Array) -> Variant:
-	return _calculated(rt, "-", o, a[0])
-
-
-static func big_multiply(rt, o, a: Array) -> Variant:
-	return _calculated(rt, "*", o, a[0])
-
-
-static func big_divide(rt, o, a: Array) -> Variant:
-	if a[0] != null and a[0].m.is_empty():
-		return _math_error(rt, "BigInteger divide by zero", "Dělení nulou.", "Division by zero.")
-	return _calculated(rt, "/", o, a[0])
-
-
-static func big_remainder(rt, o, a: Array) -> Variant:
-	if a[0] != null and a[0].m.is_empty():
-		return _math_error(rt, "BigInteger divide by zero", "Dělení nulou.", "Division by zero.")
-	return _calculated(rt, "%", o, a[0])
-
-
-static func big_mod(rt, o, a: Array) -> Variant:
-	if a[0] != null and (a[0].neg or a[0].m.is_empty()):
-		return _math_error(rt, "BigInteger: modulus not positive", "Dělitel musí být kladný.", "The divisor must be positive.")
-	var out: Variant = _calculated(rt, "%", o, a[0])
-	return _calculated(rt, "+", out, a[0]) if out != null and out.neg else out
-
-
-static func big_pow(rt, o, a: Array) -> Variant:
-	if a[0] < 0:
-		return _math_error(rt, "Negative exponent", "Záporný exponent.", "A negative exponent.")
-	var out: Big = Decimal.of_int(1, 1)
-	var base: Variant = o
-	var n: int = a[0]
-	while n > 0 and out != null and base != null:
-		if n & 1:
-			out = _calculated(rt, "*", out, base)
-		n >>= 1
-		if n > 0:
-			base = _calculated(rt, "*", base, base)
-	return out
-
-
-static func big_negate(_rt, o, _a: Array) -> Variant:
-	return Decimal.negated(o)
-
-
-static func big_abs(_rt, o, _a: Array) -> Variant:
-	return Decimal.negated(o) if o.neg else o
-
-
-static func big_signum(_rt, o, _a: Array) -> Variant:
-	return 0 if o.m.is_empty() else (-1 if o.neg else 1)
-
-
-static func big_max(_rt, o, a: Array) -> Variant:
-	return o if Decimal.compare_big(o, a[0]) >= 0 else a[0]
-
-
-static func big_min(_rt, o, a: Array) -> Variant:
-	return o if Decimal.compare_big(o, a[0]) <= 0 else a[0]
-
-
-static func big_gcd(rt, o, a: Array) -> Variant:
-	var x: Variant = big_abs(rt, o, [])
-	var y: Variant = big_abs(rt, a[0], [])
-	while y != null and not y.m.is_empty() and rt.spend():
-		var rest: Variant = _calculated(rt, "%", x, y)
-		x = y
-		y = rest
-	return x
-
-
-static func _exactly(rt, o: Big, kind: String) -> Variant:
-	var v: Variant = Decimal.to_whole(o)
-	if v == null or not Decimal.in_range(v, kind):
-		return _math_error(rt, "BigInteger out of %s range" % kind, "Číslo se do typu %s nevejde." % kind, "The number does not fit in %s." % kind)
-	return v
-
-
-static func big_longValue(rt, o, _a: Array) -> Variant:
-	return _exactly(rt, o, "long")
-
-
-static func big_intValue(rt, o, _a: Array) -> Variant:
-	return _exactly(rt, o, "int")
-
-
-static func big_isProbablePrime(rt, o, _a: Array) -> Variant:
-	var n: Variant = Decimal.to_whole(o)
-	if n == null:
-		rt.abort("Tak velké číslo hra na prvočíslo nezkouší.", "The game does not test such a big number for being prime.")
-		return null
-	n = absi(n)
-	var d := 2
-	while d * d <= n:
-		if n % d == 0 or not rt.spend():
-			return false
-		d += 1
-	return n > 1
-
-
-static func big_newDecimal(rt, _o, a: Array) -> Variant:
-	if a[0] is int:
-		return Decimal.of_int(a[0], 2)
-	if a[0] == null:
-		rt.null_error()
-		return null
-	var out: Big = Decimal.parse(a[0], 2)
-	if out == null:
-		rt.fail("NumberFormatException", "Character array is missing \"exponent\" mark 'e' or 'E'." if a[0] != "" else "Index 0 out of bounds for length 0", "„%s“ není číslo." % a[0].left(60), "\"%s\" is not a number." % a[0].left(60))
-	return out
-
-
-static func big_ofDouble(rt, _o, a: Array) -> Variant:
-	if not is_finite(a[0]):
-		rt.fail("NumberFormatException", "Character %s is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark." % ("N" if is_nan(a[0]) else "I"), "Tohle číslo do BigDecimal převést nejde.", "This number cannot be converted to BigDecimal.")
-		return null
-	return Decimal.parse(Format.java_text(a[0]), 2)
-
-
-static func big_ofLong(_rt, _o, a: Array) -> Variant:
-	return Decimal.of_int(a[0], 2)
-
-
-## Pořadí konstant RoundingMode -> způsob zaokrouhlení v typed_decimal.gd.
-const MODES := [5, 2, 4, 3, 1, 6, 0]
-
-
-static func _to_scale(rt, v: Big, scale: int, mode: int) -> Variant:
-	if mode == 7:
-		var out: Big = Decimal.rounded(v, scale, 2)
-		if Decimal.compare_big(out, v) != 0:
-			return _math_error(rt, "Rounding necessary", "Bez zaokrouhlení to nejde, řekni jak: RoundingMode.HALF_UP.", "Rounding is needed, say how: RoundingMode.HALF_UP.")
-		return out
-	return Decimal.rounded(v, scale, MODES[mode])
-
-
-static func big_setScale(rt, o, a: Array) -> Variant:
-	return _to_scale(rt, o, a[0], a[1].v if a.size() > 1 else 7)
-
-
-static func big_divideBy(rt, o, a: Array) -> Variant:
-	var scale: int = a[1] if a.size() > 2 else o.scale
-	if a[0].m.is_empty():
-		return _math_error(rt, "/ by zero" if not o.m.is_empty() else "Division undefined", "Dělení nulou.", "Division by zero.")
-	var shift: int = scale + 1 + a[0].scale - o.scale
-	var top: PackedInt64Array = Decimal._times(o.m, Decimal._power10(maxi(shift, 0)))
-	var bottom: PackedInt64Array = Decimal._times(a[0].m, Decimal._power10(maxi(-shift, 0)))
-	var parts: Array = Decimal._divide(top, bottom)
-	# Jedna číslice navíc rozhodne o zaokrouhlení, další nenulová za ní říká, že zbytek není nula.
-	var m: PackedInt64Array = Decimal._times(parts[0], Decimal._small(10))
-	if not parts[1].is_empty():
-		m = Decimal._plus(m, Decimal._small(1))
-	return _to_scale(rt, Decimal.big(m, scale + 2, o.neg != a[0].neg, 2), scale, a[-1].v)
-
-
-static func big_divideExact(rt, o, a: Array) -> Variant:
-	if a[0].m.is_empty():
-		return _math_error(rt, "Division by zero" if not o.m.is_empty() else "Division undefined", "Dělení nulou.", "Division by zero.")
-	var least: int = o.scale - a[0].scale
-	var out: Big = Decimal.calculate("/", o, a[0])
-	if out == null:
-		return _math_error(rt, "Non-terminating decimal expansion; no exact representable decimal result.", "Podíl má nekonečně mnoho číslic, řekni, jak zaokrouhlit.", "The quotient has endless digits, say how to round.")
-	return Decimal.stripped(out, maxi(least, 0))
-
-
-static func big_equalsScale(_rt, o, a: Array) -> Variant:
-	return a[0] is Big and a[0].kind == o.kind and a[0].scale == o.scale and Decimal.compare_big(o, a[0]) == 0
-
-
-static func big_scale(_rt, o, _a: Array) -> Variant:
-	return o.scale

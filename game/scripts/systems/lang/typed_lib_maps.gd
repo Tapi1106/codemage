@@ -559,7 +559,7 @@ static func between(rt, m: C.Table, from: Variant, with_from: bool, to: Variant,
 ## Naplní prázdnou tabulku už seřazenými položkami; hra místo pohledu vrací kopii.
 static func fill_sorted(rt, m: C.Table, data: Array, cmp: Variant) -> void:
 	m.cmp = cmp
-	if not rt.reserve(data.size()):
+	if not rt.reserve(data.size()) or not rt.spend(data.size() >> 2):
 		return
 	for e: C.Entry in data:
 		var copy: C.Entry = rt.new_entry(e.key, e.value)

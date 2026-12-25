@@ -46,18 +46,28 @@ func convertible(n: Expr, to: Type, assigned := true) -> int:
 	return NO
 
 
+## Typ knihovny C# s vlastními operátory a převody.
+func _has_operators(info: Info) -> bool:
+	return not java and info.name == "BigInteger" and L.members(info) != null
+
+
 ## Uživatelský převod C# (implicit operator, s explicit i explicit operator).
 func user_conversion(from: Type, to: Type, explicit: bool) -> Method:
+	var best: Method = null
 	for t in [from, to]:
 		var x: Type = t.args[0] if t.kind == NULLABLE else t
-		if x.kind != CLASS or x.info.lib:
+		if x.kind != CLASS or x.info.lib and not _has_operators(x.info):
 			continue
 		for name in (["op_implicit", "op_explicit"] if explicit else ["op_implicit"]):
 			for m: Method in x.info.methods.get(name, []):
 				var map := L.mapping(x)
-				if L.conversion(from, L.subst(m.params[0].type, map)) != NO and L.conversion(L.subst(m.ret, map), to) != NO:
+				var given := L.conversion(from, L.subst(m.params[0].type, map))
+				var made := L.conversion(L.subst(m.ret, map), to)
+				if given == SAME and made == SAME:
 					return m
-	return null
+				if best == null and given != NO and made != NO:
+					best = m
+	return best
 
 
 ## Převede hodnotu na typ, nebo nahlásí, proč to nejde.
@@ -111,11 +121,22 @@ func turn(n: Expr, to: Type, kind: int, at: Dictionary) -> Expr:
 
 func _by_user(n: Expr, to: Type, m: Method, at: Dictionary) -> Expr:
 	var map := L.mapping(n.t if n.t.kind == CLASS and n.t.info == m.owner else to)
+	var given := coerce(n, L.subst(m.params[0].type, map), at)
+	if m.owner.lib:
+		return coerce(_library_operator(m, [given], m.ret, at), to, at)
 	var c := CallOne.new()
-	c.a = coerce(n, L.subst(m.params[0].type, map), at)
+	c.a = given
 	c.method = m
 	var out := made(c, at, L.subst(m.ret, map), [c.a])
 	return coerce(out, to, at)
+
+
+func _library_operator(m: Method, given: Array, ret: Type, at: Dictionary) -> Expr:
+	var c := CallLib.new()
+	c.fn = m.fn
+	c.want = ret
+	c.args.assign(given)
+	return made(c, at, ret, given)
 
 
 ## long, short a podobná čísla si v proměnné typu Object pamatují, čím byla.
@@ -146,7 +167,7 @@ func _number(n: Expr, to: Type, at: Dictionary) -> Expr:
 	if n.cv != null:
 		var v: Variant = Decimal.number(n.cv, number_name(n.t), number_name(to), java)
 		return const_node(v, to, at)
-	if to.name == "double" and n.t.name != "decimal":
+	if to.name == "double" and n.t.name not in ["decimal", "ulong"]:
 		var d := ToDouble.new()
 		d.a = n
 		return made(d, at, to, [n])
@@ -464,7 +485,7 @@ func _user_operator(op: String, given: Array, at: Dictionary) -> Expr:
 	for n: Expr in given:
 		var t: Type = n.t.args[0] if n.t.kind == NULLABLE else n.t
 		var seen := t
-		while seen != null and seen.kind == CLASS and not seen.info.lib:
+		while seen != null and seen.kind == CLASS and (not seen.info.lib or _has_operators(seen.info)):
 			for m: Method in seen.info.methods.get("op_" + op, []):
 				if m.params.size() == given.size() and not found.any(func(f): return f[0] == m):
 					found.append([m, L.mapping(seen)])
@@ -481,10 +502,14 @@ func _user_operator(op: String, given: Array, at: Dictionary) -> Expr:
 			best = [f[0], f[1], exact]
 	if best.is_empty():
 		return null
+	var list := []
+	for i in given.size():
+		list.append(copied(coerce(given[i], L.subst(best[0].params[i].type, best[1]), at)))
+	if best[0].owner.lib:
+		return _library_operator(best[0], list, best[0].ret, at)
 	var c := CallStatic.new()
 	c.method = best[0]
-	for i in given.size():
-		c.args.append(copied(coerce(given[i], L.subst(best[0].params[i].type, best[1]), at)))
+	c.args.assign(list)
 	return made(c, at, L.subst(best[0].ret, best[1]), c.args)
 
 
@@ -517,10 +542,10 @@ func _arithmetic(op: String, x: Expr, y: Expr, at: Dictionary) -> Expr:
 	x = _number(x, t, at)
 	y = _number(y, t, at)
 	if op in ["<", "<=", ">", ">="]:
-		var less: Pair = Less.new() if t.name != "decimal" else LessBy.new()
+		var less: Pair = LessBy.new() if t.name == "decimal" else (LessUlong.new() if t.name == "ulong" else Less.new())
 		less.op = ["<", "<=", ">", ">="].find(op)
 		var out := pair(less, x, y, at, L.bool_t)
-		if x.cv != null and y.cv != null:
+		if x.cv != null and y.cv != null and not less is LessUlong:
 			var c := Decimal.order(x.cv, y.cv)
 			out = const_node([c == -1, c == -1 or c == 0, c == 1, c == 1 or c == 0][less.op], L.bool_t, at)
 		return out
@@ -562,10 +587,12 @@ func _arithmetic_node(op: String, t: Type) -> Pair:
 
 
 func _folded(op: String, n: Pair, x: Expr, y: Expr, at: Dictionary) -> Expr:
+	if n.t.name == "ulong" and (x.cv < 0 or y.cv < 0):
+		return n
 	var out: Variant = Decimal.fold(op, x.cv, y.cv, n.t.name)
 	if out == null:
 		return n
-	if out is int and not java and op in ["+", "-", "*"] and (not Decimal.in_range(out, n.t.name) or n.t.name == "long" and Decimal.long_overflow(op, x.cv, y.cv, out)):
+	if out is int and not java and op in ["+", "-", "*", "/"] and (not Decimal.in_range(out, n.t.name) or n.t.name == "long" and Decimal.long_overflow(op, x.cv, y.cv, out)):
 		err(at, "Výsledek se do typu %s nevejde." % show(n.t), "The result does not fit in %s." % show(n.t), "Počítej s long: jednomu číslu přidej na konec L.", "Use long: add L to one of the numbers.")
 		return bad()
 	if out is int:
@@ -755,6 +782,8 @@ func _incomparable(x: Expr, y: Expr, at: Dictionary) -> Expr:
 
 
 func concat(x: Expr, y: Expr, at: Dictionary) -> Expr:
+	x = _tag(x, L.object_t, at) if x.t.name == "ulong" else x
+	y = _tag(y, L.object_t, at) if y.t.name == "ulong" else y
 	if x.cv != null and y.cv != null and not (x.cv is float or y.cv is float or x.cv is Vector3 or y.cv is Vector3 or x.cv is RefCounted or y.cv is RefCounted):
 		return const_node(Decimal.plain_text(x.cv, java) + Decimal.plain_text(y.cv, java), L.string_t, at)
 	var n := Concat.new()

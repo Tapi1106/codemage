@@ -675,5 +675,5 @@ func check_space(info: Info, a: Dictionary) -> void:
 	if java or not info.lib or spaces.is_empty() or "." in a.get("s", ""):
 		return
 	var space := info.full.get_basename()
-	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel", "System.Collections"] and not spaces.has(space):
+	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel", "System.Collections", "System.Numerics"] and not spaces.has(space):
 		err(a, "Pro %s chybí using." % info.name, "%s needs a using directive." % info.name, "Na začátek programu napiš using %s;" % space, "Write using %s; at the start of the program." % space, "name")

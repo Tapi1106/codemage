@@ -105,6 +105,24 @@ class Holder extends Thing:
 		e = null
 
 
+## Podíl a zbytek čísel typu ulong, která jsou v paměti jako záporná.
+static func divided(x: int, y: int) -> Array:
+	if x >= 0 and y > 0:
+		return [x / y, x % y]
+	if y < 0:
+		return [0, x] if x >= 0 or x < y else [1, x - y]
+	var q := (((x >> 1) & 9223372036854775807) / y) << 1
+	var rest := x - q * y
+	return [q + 1, rest - y] if rest < 0 or rest >= y else [q, rest]
+
+
+static func unsigned_text(n: int) -> String:
+	if n >= 0:
+		return str(n)
+	var parts := divided(n, 10)
+	return str(parts[0]) + str(parts[1])
+
+
 static func wrap32(n: int) -> int:
 	return ((n + 2147483648) & 4294967295) - 2147483648
 

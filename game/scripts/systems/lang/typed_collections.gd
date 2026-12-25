@@ -168,8 +168,10 @@ func size_of(source: Variant) -> int:
 	return all(source).size()
 
 
-static func letters(s: String) -> Array:
+func letters(s: String) -> Array:
 	var out := []
+	if not spend(s.length() >> 6):
+		return out
 	for i in s.length():
 		out.append(Vector2i(s.unicode_at(i), 1))
 	return out
@@ -475,7 +477,11 @@ func _joined_items(home: Variant, items: Array, quiet: bool) -> String:
 		if quiet and i >= 40:
 			return out + "…"
 		out += ("(this %s)" % ("Map" if home is MapOf else "Collection")) if is_same(items[i], home) else text(items[i], quiet)
-		if _failed or out.length() > MAX_TEXT:
+		if not quiet and i & 3 == 3:
+			spend()
+		if out.length() > MAX_TEXT:
+			too_long()
+		if _failed:
 			break
 	return out
 
@@ -566,6 +572,8 @@ func library_hash(v: Variant) -> int:
 		if v is MapOf or v is Bag:
 			var h := 0
 			for e: Entry in v.m.list(self):
+				if not spend():
+					break
 				h = V.wrap32(h + (hash_of(e.key) if v is Bag else hash_of(e.key) ^ hash_of(e.value)))
 			return h
 		if v is V.Holder and v.t != null and v.t.info.name.begins_with("Optional"):

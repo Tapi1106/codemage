@@ -719,14 +719,14 @@ class DivInt extends Pair:
 			rt._line = l
 			rt.divided_by_zero()
 			return null
+		if kind == "ulong":
+			return V.divided(x, y)[1 if rest else 0]
 		if y == -1:
-			if rest:
-				return 0
-			if x == -2147483648 and kind == "int" and not rt.java:
+			if not rt.java and (x == -2147483648 and kind == "int" or kind == "long" and x == -x and x != 0):
 				rt._line = l
 				rt.overflow()
 				return null
-			return V.narrow(-x, kind)
+			return 0 if rest else V.narrow(-x, kind)
 		return x % y if rest else x / y
 
 
@@ -880,7 +880,7 @@ class Negate extends Expr:
 		if v is float or v is Vector3:
 			return -v
 		if v is int:
-			if checked and not bits and rt.outside(-v, kind):
+			if checked and not bits and (rt.outside(-v, kind) or kind == "long" and v == -v and v != 0):
 				rt._line = l
 				rt.overflow()
 				return null
@@ -905,6 +905,21 @@ class Less extends Pair:
 		if op == 2:
 			return x > y
 		return x >= y
+
+
+## ulong má v paměti nejvyšší bit jako znaménko.
+class LessUlong extends Pair:
+	var op := 0
+
+	func eval(rt, f: Array) -> Variant:
+		rt._steps += 1
+		var x: Variant = a.eval(rt, f)
+		var y: Variant = b.eval(rt, f)
+		if rt._failed:
+			return null
+		x = x ^ (1 << 63)
+		y = y ^ (1 << 63)
+		return [x < y, x <= y, x > y, x >= y][op]
 
 
 ## Porovnání decimal a dalších hodnot přes stroj.
@@ -1000,7 +1015,7 @@ class Holes extends Expr:               ## $"…{x,5:F2}…"
 			var s: String = rt.formatted(v, p[2], p[0].t)
 			if rt._failed:
 				return null
-			out += s.rpad(-p[1]) if p[1] < 0 else s.lpad(p[1])
+			out += s.rpad(mini(-p[1], rt.MAX_TEXT + 1)) if p[1] < 0 else s.lpad(mini(p[1], rt.MAX_TEXT + 1))
 		if out.length() > rt.MAX_TEXT:
 			rt.too_long()
 			return null
@@ -1296,6 +1311,13 @@ class CallLib extends Call:
 	var want: Type                  ## typ výsledku
 	var extra: Expr = null          ## totéž, když závisí na typovém parametru
 
+	func _length(v: Variant) -> int:
+		if v is JStr:
+			return v.s.length()
+		if v is V.Holder:
+			v = v.d
+		return v.length() if v is String else 0
+
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var o: Variant = null
@@ -1327,6 +1349,8 @@ class CallLib extends Call:
 			rt._frames += rt.LIB_FRAMES
 			v = fn.call(rt, o.s if o is JStr else o, given)
 			rt._frames -= rt.LIB_FRAMES
+		if v is String and v.length() > 1000 or o is String and o.length() > 1000 or o is JStr and o.s.length() > 1000 or o is V.Holder and o.d is String and o.d.length() > 1000:
+			rt.spend(_length(o) + _length(v) >> 10)      # práce s dlouhým textem není zadarmo
 		if refs:
 			finish(rt, f)
 		if wrap and v is String:

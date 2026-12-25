@@ -163,6 +163,11 @@ func spend(n := 1) -> bool:
 	return not _failed
 
 
+## Hledání textu délky m v textu délky n: nejhůř porovná každý znak s každým.
+func search(n: int, m: int) -> bool:
+	return spend((n >> 10) + (n * m >> 15)) if n > 500 else not _failed
+
+
 func is_mine(label: String) -> bool:
 	if _label == "" or _label == label:
 		_label = ""
@@ -751,7 +756,7 @@ func type_of_value(v: Variant) -> V.Type:
 	if v is V.Boxed:
 		return v.t
 	if v is Big:
-		return L.decimal_t if not java else L.make(L.info("BigInteger" if v.kind == 1 else "BigDecimal"))
+		return L.decimal_t if v.kind == 0 else L.make(L.info("BigInteger" if v.kind == 1 else "BigDecimal"))
 	if v is Handle:
 		return L.make(L.info(v.kind))
 	var out: V.Type = L.object_t
@@ -850,6 +855,8 @@ func combine(x: Variant, y: Variant, remove: bool) -> Variant:
 		return x
 	var list: Array = [] if x == null else (x.many if not x.many.is_empty() else [x])
 	var other: Array = y.many if not y.many.is_empty() else [y]
+	if not spend(list.size() * other.size() >> 3 if remove else 0) or not reserve(list.size() + other.size()):
+		return null
 	if remove:
 		for at in range(list.size() - other.size(), -1, -1):
 			var hit := true

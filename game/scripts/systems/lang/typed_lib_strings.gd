@@ -30,10 +30,7 @@ static func _outside(rt, message: String, at: int, size: int) -> Variant:
 
 ## Délka v jednotkách UTF-16: emoji jsou dvě.
 static func _size(s: String) -> int:
-	for c in s:
-		if c > "￿":
-			return s.to_utf16_buffer().size() / 2
-	return s.length()
+	return s.to_utf16_buffer().size() >> 1
 
 
 static func _missing(rt, name: String) -> bool:
@@ -61,6 +58,7 @@ static func str_newChars(rt, _o, a: Array) -> Variant:
 			rt.null_error()
 		return "" if not rt.java else null
 	var data: Array = a[0].a if a.size() == 1 else a[0].a.slice(a[1], a[1] + a[2])
+	rt.spend(data.size() >> 6)
 	return "".join(data.map(func(c): return rt.char_text(c.x)))
 
 
@@ -106,6 +104,8 @@ static func str_indexOf(rt, o, a: Array) -> Variant:
 	var what := _part(a[0])
 	if what == "":
 		return mini(from, o.length())
+	if not rt.search(o.length(), what.length()):
+		return null
 	return o.find(what, from) if from < o.length() else -1
 
 
@@ -113,6 +113,8 @@ static func str_lastIndexOf(rt, o, a: Array) -> Variant:
 	if a[0] == null and _missing(rt, "value"):
 		return null
 	var what := _part(a[0])
+	if not rt.search(o.length(), what.length()):
+		return null
 	if a.size() > 1:
 		if a[1] < 0:
 			return -1
@@ -124,6 +126,8 @@ static func str_contains(rt, o, a: Array) -> Variant:
 	if a[0] == null and _missing(rt, "value"):
 		return null
 	var what := _s(a[0]) if a[0] is Holder else _part(a[0])
+	if not rt.search(o.length(), what.length()):
+		return null
 	if a.size() > 1 and _ignores(a[1]):
 		return what.to_lower() in o.to_lower()
 	return what == "" or what in o
@@ -188,7 +192,11 @@ static func str_replace(rt, o, a: Array) -> Variant:
 		if not rt.java:
 			rt.fail("ArgumentException", "The value cannot be an empty string. (Parameter 'oldValue')", "Prázdný text nejde nahradit.", "An empty text cannot be replaced.")
 			return null
+		if not rt.spend(o.length() >> 5):
+			return null
 		return _short(rt, by + by.join(o.split("")) + (by if o != "" else ""))
+	if not rt.search(o.length(), what.length()):
+		return null
 	if a.size() > 2 and _ignores(a[2]):
 		return _short(rt, o.replacen(what, by))
 	return _short(rt, o.replace(what, by))
@@ -236,7 +244,9 @@ static func str_indexOfCompare(rt, o, a: Array) -> Variant:
 	return o.findn(a[0]) if _ignores(a[1]) and a[0] != "" else str_indexOf(rt, o, [a[0]])
 
 
-static func str_indexOfAny(_rt, o, a: Array) -> Variant:
+static func str_indexOfAny(rt, o, a: Array) -> Variant:
+	if not rt.spend(o.length() >> 6):
+		return null
 	for i in o.length():
 		if Vector2i(o.unicode_at(i), 1) in a[0].a:
 			return i
@@ -282,24 +292,22 @@ static func str_padRight(rt, o, a: Array) -> Variant:
 ## Rozdělí text podle nejbližšího z oddělovačů. count je nejvyšší počet částí.
 static func _pieces(rt, o: String, separators: Array, count: int, options: int) -> Variant:
 	var out := []
-	var at := 0
 	var from := 0
 	if count == 0:
 		return _texts(rt, [])
-	while at < o.length() and (count < 0 or out.size() < count - 1):
-		var hit := ""
-		for s: String in separators:
-			if s != "" and o.substr(at, s.length()) == s:
-				hit = s
-				break
-		if separators.is_empty() and o[at] in SPACES + " ":
-			hit = o[at]
-		if hit == "":
-			at += 1
-			continue
-		_add_piece(out, o.substr(from, at - from), options)
-		at += hit.length()
-		from = at
+	separators = separators.filter(func(s): return s != "") if not separators.is_empty() else Array((SPACES + " ").split(""))
+	var next := separators.map(func(s): return o.find(s))
+	while count < 0 or out.size() < count - 1:
+		var best := -1
+		for i in separators.size():
+			if next[i] >= 0 and next[i] < from:
+				next[i] = o.find(separators[i], from)
+			if next[i] >= 0 and (best < 0 or next[i] < next[best]):
+				best = i
+		if best < 0 or not rt.spend(1 + (separators.size() >> 4)):
+			break
+		_add_piece(out, o.substr(from, next[best] - from), options)
+		from = next[best] + separators[best].length()
 	_add_piece(out, o.substr(from), options)
 	return _texts(rt, out)
 
@@ -441,6 +449,7 @@ static func jstr_chars(rt, o, _a: Array) -> Variant:
 	var s := _s(o)
 	return rt.new_seq(func(r):
 		var data := []
+		r.spend(s.length() >> 6)
 		for i in s.length():
 			data.append(s.unicode_at(i))
 		return r.iterate(r.new_array(null, data)))
@@ -448,6 +457,7 @@ static func jstr_chars(rt, o, _a: Array) -> Variant:
 
 static func jstr_lines(rt, o, _a: Array) -> Variant:
 	var data := Array(o.replace("\r\n", "\n").split("\n"))
+	rt.spend(data.size() >> 4)
 	if data[-1] == "":
 		data.pop_back()
 	return rt.new_seq(func(r): return r.iterate(r.new_array(null, data)))
@@ -487,8 +497,9 @@ static func jstr_valueOf(rt, _o, a: Array) -> Variant:
 	return rt.text(a[0])
 
 
-static func jstr_indent(_rt, o, a: Array) -> Variant:
+static func jstr_indent(rt, o, a: Array) -> Variant:
 	var lines := Array(o.split("\n"))
+	rt.spend(lines.size())
 	if lines[-1] == "":
 		lines.pop_back()
 	return "".join(lines.map(func(s): return " ".repeat(maxi(a[0], 0)) + (s if a[0] >= 0 else s.substr(mini(-a[0], s.length() - s.lstrip(" ").length()))) + "\n"))
@@ -507,19 +518,29 @@ static func _regex(rt, pattern: String, whole := false) -> RegEx:
 	return known[key]
 
 
+## Výraz, který zkouší příliš mnoho možností, by hru zdržel; čas nad běžnou mez stojí kroky.
+static func _timed(rt, work: Callable) -> Variant:
+	var start := Time.get_ticks_usec()
+	var out: Variant = work.call()
+	var spent := Time.get_ticks_usec() - start
+	if spent > 3000:
+		rt.spend(spent >> 5)
+	return out
+
+
 static func jstr_matches(rt, o, a: Array) -> Variant:
 	var r := _regex(rt, a[0], true)
-	return r != null and r.search(o) != null
+	return r != null and _timed(rt, func(): return r.search(o)) != null
 
 
 static func jstr_replaceAll(rt, o, a: Array) -> Variant:
 	var r := _regex(rt, a[0])
-	return _short(rt, r.sub(o, a[1], true)) if r != null else null
+	return _short(rt, _timed(rt, func(): return r.sub(o, a[1], true))) if r != null else null
 
 
 static func jstr_replaceFirst(rt, o, a: Array) -> Variant:
 	var r := _regex(rt, a[0])
-	return r.sub(o, a[1], false) if r != null else null
+	return _timed(rt, func(): return r.sub(o, a[1], false)) if r != null else null
 
 
 static func jstr_split(rt, o, a: Array) -> Variant:
@@ -533,11 +554,15 @@ static func jstr_split(rt, o, a: Array) -> Variant:
 				break
 			out.append(o.substr(from, at - from))
 			from = at + 1
+			if not rt.spend():
+				return null
 	else:
 		var r := _regex(rt, a[0])
 		if r == null:
 			return null
-		for m: RegExMatch in r.search_all(o):
+		var hits: Array = _timed(rt, func(): return r.search_all(o))
+		rt.spend(hits.size() >> 2)
+		for m: RegExMatch in hits:
 			if limit > 0 and out.size() >= limit - 1:
 				break
 			if m.get_end() == m.get_start() and (m.get_start() == 0 or m.get_start() >= o.length()) or m.get_end() == 0:

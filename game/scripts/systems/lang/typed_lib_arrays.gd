@@ -79,6 +79,7 @@ static func _part(rt, x: Arr, from: int, count: int) -> bool:
 
 static func _sort_part(rt, x: Arr, from: int, count: int, by: Variant = null) -> void:
 	var part: Array = x.a.slice(from, from + count)
+	rt.spend(count >> 3)
 	Lists.sort(rt, part, by)
 	for i in part.size():
 		x.a[from + i] = part[i]
@@ -94,6 +95,8 @@ static func array_sortKeys(rt, _o, a: Array) -> Variant:
 	if not _given(rt, a[0]) or not _given(rt, a[1]):
 		return null
 	var pairs := []
+	if not rt.spend(a[0].a.size() >> 1):
+		return null
 	for i in a[0].a.size():
 		pairs.append([a[0].a[i], a[1].a[i] if i < a[1].a.size() else null])
 	Lists.sort(rt, pairs, rt.native_fn(func(r, x): return r.compare(x[0][0], x[1][0])))
@@ -105,7 +108,7 @@ static func array_sortKeys(rt, _o, a: Array) -> Variant:
 
 
 static func array_reverse(rt, _o, a: Array) -> Variant:
-	if not _given(rt, a[0]):
+	if not _given(rt, a[0]) or not rt.spend(a[0].a.size() >> 4):
 		return null
 	if a.size() == 1:
 		a[0].a.reverse()
@@ -386,7 +389,9 @@ static func _items(rt, a: Array) -> Array:
 
 
 static func colls_reverse(rt, _o, a: Array) -> Variant:
-	_items(rt, a).reverse()
+	var data := _items(rt, a)
+	rt.spend(data.size() >> 5)
+	data.reverse()
 	_done(a[0])
 	return null
 

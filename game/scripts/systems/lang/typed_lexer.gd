@@ -16,6 +16,7 @@ const CSHARP_KEYWORDS := ["abstract", "as", "base", "bool", "break", "byte", "ca
 	"ref", "return", "sbyte", "sealed", "short", "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw",
 	"true", "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual", "void", "volatile", "while"]
 const MAX_NESTING := 120
+const MAX_BRACKETS := 150
 
 enum {WORD, KEYWORD, NUMBER, TEXT, CHAR, HOLES, MARK, END}
 
@@ -129,6 +130,8 @@ func _scan(pos: int, hole: bool) -> int:
 				_number(t, _code.substr(pos + s.length(), 1))
 			elif ch in "([{":
 				depth += 1
+				if depth > MAX_BRACKETS:         # hned, hledání konce závorek by u takového kódu trvalo dlouho
+					fail(t, "Kód je příliš vnořený.", "The code is nested too deeply.", "Rozděl ho na menší části.", "Split it into smaller parts.")
 			elif ch in ")]}":
 				depth -= 1
 			elif s.length() == 1 and not ch in ".,;:?=<>+-*/%&|^!~@":

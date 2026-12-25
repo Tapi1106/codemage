@@ -214,13 +214,17 @@ static func math_log2(_rt, _o, a: Array) -> Variant:
 	return JsMath.of_log2(a[0])
 
 
+static func _divided(x: int, y: int) -> Array:
+	return [wrap32(-x), 0] if y == -1 else [wrap32(x / y), x % y]
+
+
 static func math_divRem(rt, _o, a: Array) -> Variant:
 	if a[1] == 0:
 		rt.divided_by_zero()
 		return null
 	var out := Tup.new()
 	out.t = rt._want
-	out.a = [wrap32(a[0] / a[1]), a[0] % a[1]]
+	out.a = _divided(a[0], a[1])
 	return out
 
 
@@ -228,8 +232,9 @@ static func math_divRemOut(rt, _o, a: Array) -> Variant:
 	if a[1] == 0:
 		rt.divided_by_zero()
 		return null
-	a[2][0] = a[0] % a[1]
-	return wrap32(a[0] / a[1])
+	var out := _divided(a[0], a[1])
+	a[2][0] = out[1]
+	return out[0]
 
 
 static func math_bigMul(_rt, _o, a: Array) -> Variant:
@@ -310,6 +315,8 @@ static func _floor_quotient(rt, x: int, y: int) -> Variant:
 	if y == 0:
 		rt.divided_by_zero()
 		return null
+	if y == -1:
+		return -x
 	var q := x / y
 	return q - 1 if (x ^ y) < 0 and q * y != x else q
 
@@ -326,6 +333,25 @@ static func jmath_floorDivLong(rt, _o, a: Array) -> Variant:
 static func jmath_ceilDiv(rt, _o, a: Array) -> Variant:
 	var q: Variant = _floor_quotient(rt, a[0], a[1])
 	return null if q == null else wrap32(q if q * a[1] == a[0] else q + 1)
+
+
+static func jmath_ceilDivLong(rt, _o, a: Array) -> Variant:
+	var q: Variant = _floor_quotient(rt, a[0], a[1])
+	return null if q == null else (q if a[1] == -1 or q * a[1] == a[0] else q + 1)
+
+
+static func jmath_divideExact(rt, _o, a: Array) -> Variant:
+	if a[1] == 0:
+		rt.divided_by_zero()
+		return null
+	return _exactly(rt, -a[0], a[0] != -2147483648) if a[1] == -1 else a[0] / a[1]
+
+
+static func jmath_divideExactLong(rt, _o, a: Array) -> Variant:
+	if a[1] == 0:
+		rt.divided_by_zero()
+		return null
+	return _exactly(rt, -a[0], a[0] != Decimal.LIMITS.long[0], "long") if a[1] == -1 else a[0] / a[1]
 
 
 static func jmath_floorMod(rt, _o, a: Array) -> Variant:

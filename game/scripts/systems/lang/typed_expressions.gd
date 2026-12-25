@@ -270,6 +270,7 @@ func _holes(a: Dictionary) -> Expr:
 				err(part.width, "Šířka musí být pevné číslo.", "The width must be a constant number.", "Napiš například {x,5}.", "Write for example {x,5}.")
 			else:
 				width = w.cv
+		x = _tag(x, L.object_t, part.e) if x.t.name == "ulong" else x
 		n.parts.append([x, width, part.format if part.format != null else ""])
 		kids.append(x)
 	return made(n, a, L.string_t, kids)

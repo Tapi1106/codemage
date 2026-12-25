@@ -21,7 +21,10 @@ const MESSAGES := {"NullReferenceException": "Object reference not set to an ins
 	"AggregateException": "One or more errors occurred.", "InvalidDataException": "Found invalid data while decoding.",
 	"SwitchExpressionException": "Non-exhaustive switch expression failed to match its input.", "ObjectDisposedException": "Cannot access a disposed object."}
 
+const MAX_NESTED := 400
+
 var _nested := 0
+var _nesting := 0
 var _identity := 0
 
 
@@ -43,7 +46,7 @@ func text(v: Variant, quiet := false) -> String:
 	if v is Vector2i:
 		return char_text(v.x)
 	if v is V.Boxed:
-		return str(v.v)
+		return str(v.v) if v.v >= 0 or v.t.name != "ulong" else V.unsigned_text(v.v)
 	if v is Big:
 		return Decimal.big_text(v)
 	if v is Vector2:
@@ -273,6 +276,8 @@ func formatted(v: Variant, format: String, type: V.Type = null) -> String:
 			v = v.v
 		elif type != null:
 			kind = type.name if type.kind == V.PRIM else (type.args[0].name if type.kind == V.NULLABLE else "int")
+		if kind == "ulong" and v < 0 and format[0].to_upper() != "X":
+			v = Decimal.parse(V.unsigned_text(v), 1)
 		var out: Variant = Format.sharp_number(v, format, kind)
 		if out == null:
 			fail("FormatException", "Format specifier was invalid.", "Formát „%s“ se k tomuhle číslu nehodí." % format, "The format \"%s\" does not fit this number." % format, "Desetinná čísla formátuje F2, celá D3.", "Use F2 for decimal numbers and D3 for whole numbers.")
@@ -342,11 +347,23 @@ func equal(x: Variant, y: Variant) -> bool:
 		return true
 	if x is Big:
 		return y is Big and Decimal.compare_big(x, y) == 0 and (x.kind != 2 or x.scale == y.scale)
+	return _nested_work("equals" if java else "Equals", _same_things, [x, y]) == true
+
+
+## Práce, která se může do sebe vnořovat přes prvky kolekcí. Seznam, který obsahuje sám sebe, skončí výjimkou.
+func _nested_work(name: String, work: Callable, args: Array) -> Variant:
+	if _nesting >= MAX_NESTED:
+		too_deep(name)
+		return null
+	_nesting += 1
+	var out: Variant
 	if _frames > FRAMES:
-		return on_empty_stack(func() -> Variant: return _same_things(x, y))
-	_frames += 6
-	var out := _same_things(x, y)
-	_frames -= 6
+		out = on_empty_stack(work.bindv(args))
+	else:
+		_frames += 6
+		out = work.callv(args)
+		_frames -= 6
+	_nesting -= 1
 	return out
 
 
@@ -432,10 +449,12 @@ static func text_hash(s: String) -> int:
 func hash_of(v: Variant) -> int:
 	if v == null:
 		return 0
-	if v is String:
-		return text_hash(v)
 	if v is V.JStr:
-		return text_hash(v.s)
+		v = v.s
+	if v is String:
+		if v.length() > 60:
+			spend(v.length() >> 6)
+		return text_hash(v)
 	match typeof(v):
 		TYPE_INT:
 			return v if v >= -2147483648 and v <= 2147483647 else long_hash(v)
@@ -455,13 +474,16 @@ func hash_of(v: Variant) -> int:
 		return long_hash(v.v)
 	if v is Big:
 		return _big_hash(v)
-	if v is V.Tup:
-		return list_hash(v.a)
 	if v is V.EnumVal:
 		return identity_of(v) if java else v.v
-	if v is V.Obj:
-		return _object_hash(v)
-	return library_hash(v)
+	var h: Variant = _nested_work("hashCode" if java else "GetHashCode", _thing_hash, [v])
+	return h if h is int else 0
+
+
+func _thing_hash(v: Variant) -> int:
+	if v is V.Tup:
+		return list_hash(v.a)
+	return _object_hash(v) if v is V.Obj else library_hash(v)
 
 
 static func long_hash(n: int) -> int:
@@ -502,7 +524,8 @@ func _big_hash(b: Big) -> int:
 	var words := []
 	var rest: Big = Decimal.big(b.m, 0, false, 1)
 	var unit: Big = Decimal.of_int(4294967296, 1)
-	while not rest.m.is_empty() and words.size() < 400:
+	spend(b.m.size() * b.m.size() >> 5)
+	while not rest.m.is_empty() and words.size() < 400 and not _failed:
 		words.push_front(Decimal.to_whole(Decimal.calculate("%", rest, unit)))
 		rest = Decimal.calculate("/", rest, unit)
 	var h := 0
@@ -575,10 +598,12 @@ func not_comparable(x: Variant) -> void:
 
 
 func compare_code(a: String, b: String) -> int:
-	spend(mini(a.length(), b.length()) >> 6)
+	if a.length() > 60:
+		spend(mini(a.length(), b.length()) >> 6)
 	return Order.compare_code(a, b)
 
 
 func collate(a: String, b: String) -> int:
-	spend((a.length() + b.length()) >> 3)
+	if a.length() > 30:
+		spend(mini(a.length(), b.length()) >> 5)
 	return Order.collate(a, b)
