@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2026-12-25 · Vydání v0.1.38-playtest
+
+- Vydání (D-268, D-269) je na commitu bb04367. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
+- `release_local.py`: cpplite prošlo, GUT 813/814 (1 odložený sanitizer), Windows export se spustil. V exportu je obsah všech pěti nových jazyků. `test_update.py` prošel na Windows.
+- Zkouška z veřejné adresy, Windows 8/8: v0.1.37 se spouštěčem, spouštěč v0.1.12 včetně výměny, nová instalace bez `gh` i překladače. Čisté Ubuntu 24.04 (headless) 7/7. Uložené hry beze změny.
+- Neověřeno: plynulost na cílovém notebooku (Latitude 7320 Detachable), úplně čistý počítač s Windows, Linux s grafickým oknem instalátoru, dohrání celého nového jazyka člověkem.
+
 ## 2026-12-25 · Pět dalších programovacích jazyků (D-268, D-269)
 
 - JavaScript, C#, Java, C a SQL. Každý má 181 úkolů, 85 až 94 polních úloh, vlastní příběh cechu, výuku, příručku, Kodex, kouzla bossů a Tabuli Mistrů. C++ a Python beze změny.
