@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2026-12-25 · Vydání v0.1.39-playtest
+
+- Vydání (D-270 až D-272) je na commitu a8b7f4f5. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
+- `release_local.py`: cpplite prošlo, GUT 823/824 (1 odložený sanitizer), Windows export se spustil. `test_update.py` prošel na Windows.
+- Zkouška z veřejné adresy: Windows 8/8, čisté Ubuntu 24.04 (headless) 7/7. Uložené hry beze změny.
+- Neověřeno: plynulost na cílovém notebooku (Latitude 7320 Detachable), úplně čistý počítač s Windows, Linux s grafickým oknem instalátoru.
+
 ## 2026-12-25 · Nová monstra, živá divočina a pevné truhly (D-270 až D-272)
 
 - 22 nových druhů, překreslený brouk, vlk, golem, kostlivec a skřet. Slizy a bandita beze změny. 66 nových podob.
