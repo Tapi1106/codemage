@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 
 import beasts
+import casters
 import natives
+import wildlife
 from common import out, sheet
 from sculpt import Rig, dissolve, flash, tint_hurt
 
@@ -79,6 +81,9 @@ def build_all() -> list[str]:
         files.append(_write(name, beasts.rows(*look), look[1]))
     for name in natives.NATIVES:      # D-274: domácí monstra oblastí
         files.append(_write(name, *natives.build(name)))
+    for module, names in ((wildlife, wildlife.WILDLIFE), (casters, casters.CASTERS)):      # D-279: druhy divočiny
+        for name in names:
+            files.append(_write(name, *module.build(name)))
     return files
 
 

@@ -11,7 +11,7 @@ enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 
 ## Typy nepřátel. weakness/resist = pořadí enumu Element { Arcane, Fire, Ice, Lightning, Earth } (DESIGN 3.3),
 ## resist -1 = žádná odolnost.
-const KINDS := {
+const BASE_KINDS := {
 	"slime": {"sprite": "slime", "hp": 30, "speed": 1.6, "weakness": 2, "resist": 1, "damage": 8, "range": 0.9, "sight": 6.0,
 		"cooldown": 1.3, "size": 48, "name": "Glitch Slime", "xp": 10, "windup": 0.38, "lunge": 4.5, "slash": "#9bd45c"},
 	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 1, "resist": 2, "damage": 10, "range": 0.9,
@@ -111,6 +111,8 @@ const KINDS := {
 	"triwyrm": {"sprite": "triwyrm", "hp": 176, "speed": 1.9, "weakness": 2, "resist": 1, "damage": 22, "range": 5.5, "sight": 9.5,
 		"cooldown": 2.4, "size": 104, "name": "Trojhlavá saň", "name_en": "Three-headed wyrm", "xp": 80, "side_view": true, "windup": 0.8, "lunge": 0.0, "slash": "#f06e3c", "body": 0.7, "ranged": 1, "volley": 3},
 }
+## Všechny druhy: ručně psané výše a ty z data/monsters/species.json (D-279, generuje tools/data/species.py).
+static var KINDS: Dictionary = BASE_KINDS.merged(species())
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
 const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
 
@@ -259,6 +261,16 @@ static func _load_frames(sprite_name: String) -> SpriteFrames:
 			frames.add_frame(n, at)
 	_frames_cache[sprite_name] = frames
 	return frames
+
+
+## Druhy divočiny; JSON zná jen desetinná čísla, pořadí elementů a podobné hodnoty se vrací jako celá.
+static func species() -> Dictionary:
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters/species.json"))
+	for row: Dictionary in rows.values():
+		for key: String in ["hp", "damage", "xp", "size", "weakness", "resist", "tier", "pack", "ranged", "mix", "volley"]:
+			if row.has(key):
+				row[key] = int(row[key])
+	return rows
 
 
 func is_alive() -> bool:
@@ -902,7 +914,7 @@ func _die() -> void:
 	if p:
 		Equipment.fire_event(Equipment.RingEvent.ENEMY_KILLED, p)
 	if p and not config.get("no_loot", false):
-		var source: String = LootSystem.tables().monster_sources.get(kind, "enemy")
+		var source: String = LootSystem.tables().monster_sources.get(kind, config.get("source", "enemy"))
 		if not variant.is_empty():
 			source = "elite" if int(Bestiary.entry(variant).get("rank", 0)) >= 2 or source == "elite" else "veteran"
 		var position_on_ground := global_position + Vector3.UP * 0.44

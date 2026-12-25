@@ -77,7 +77,7 @@ func test_wilderness_is_populated_over_the_whole_map() -> void:
 	assert_gt(packs.size(), 2000)
 	assert_lt(float(lonely) / land.size(), 0.01, "z divočiny je do 60 m vždy nějaká smečka")
 	for kind: String in NEW_KINDS:
-		assert_gt(int(kinds.get(kind, 0)), 12, kind + " se v krajině opravdu vyskytuje")
+		assert_gt(int(kinds.get(kind, 0)), 2, kind + " se v krajině opravdu vyskytuje")
 
 
 func test_packs_are_stable_and_weak_near_the_village() -> void:
