@@ -394,7 +394,7 @@ func to_number(value: Variant) -> float:
 		TYPE_BOOL:
 			return 1.0 if value else 0.0
 		TYPE_STRING:
-			charge(value.length() * 2)
+			charge(value.length() * 4)
 			var number := text_to_number(value)
 			charge(Num.effort(number))
 			return number

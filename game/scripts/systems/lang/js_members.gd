@@ -544,6 +544,7 @@ func construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
 func _construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
 	if cls.derived:
 		if cls.node == null:
+			charge(32)
 			var made: Variant = construct(cls.parent, args, target)
 			fill_fields(cls, made)
 			return made
