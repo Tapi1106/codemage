@@ -1260,3 +1260,1325 @@ string Jmeno(string lampa)
     if (lampa != null) { return lampa; }
     return "tma";
 }
+
+### r7_q02
+class Stit
+{
+    public int Pevnost;
+    public void Zasah(int sila) { Pevnost = Math.Max(0, Pevnost - sila); }
+}
+int Po(int pevnost, int prvni, int druha)
+{
+    var stit = new Stit { Pevnost = pevnost };
+    stit.Zasah(prvni);
+    stit.Zasah(druha);
+    return stit.Pevnost;
+}
+
+### r7_q02
+class Stit
+{
+    public int Pevnost;
+    public void Zasah(int sila)
+    {
+        if (sila >= Pevnost) { Pevnost = 0; }
+        else { Pevnost -= sila; }
+    }
+}
+int Po(int pevnost, int prvni, int druha)
+{
+    var stit = new Stit { Pevnost = pevnost };
+    foreach (int rana in new int[] { prvni, druha }) { stit.Zasah(rana); }
+    return stit.Pevnost;
+}
+
+### r7_q03
+class Erb
+{
+    private string barva;
+    public Erb(string nova) { barva = nova; }
+    public string Popis => "erb: " + barva;
+}
+string Hlasit(string barva) => new Erb(barva).Popis;
+
+### r7_q03
+class Erb
+{
+    public Erb(string barva) { Popis = $"erb: {barva}"; }
+    public string Popis { get; }
+}
+string Hlasit(string barva) => new Erb(barva).Popis;
+
+### r7_q04
+class Pokladnice
+{
+    private int zlato;
+    public int Zlato => zlato;
+    public void Vloz(int kolik) { zlato = Zlato + kolik; }
+}
+int Stav(int prvni, int druha)
+{
+    var p = new Pokladnice();
+    p.Vloz(prvni);
+    p.Vloz(druha);
+    return p.Zlato;
+}
+
+### r7_q04
+class Pokladnice
+{
+    private int zlato;
+    public int Zlato => zlato;
+    public void Vloz(int kolik) { zlato += kolik; }
+}
+int Stav(int prvni, int druha)
+{
+    var p = new Pokladnice();
+    foreach (int vklad in new int[] { prvni, druha }) { p.Vloz(vklad); }
+    return p.Zlato;
+}
+
+### r7_q06
+class Mesec
+{
+    private int mince;
+    public Mesec(int start) { mince = start; }
+    public bool Utrat(int cena)
+    {
+        if (cena > mince) { return false; }
+        mince -= cena;
+        return true;
+    }
+}
+int Koupeno(int mince, int[] ceny)
+{
+    var mesec = new Mesec(mince);
+    int pocet = 0;
+    for (int i = 0; i < ceny.Length; i++) { pocet += mesec.Utrat(ceny[i]) ? 1 : 0; }
+    return pocet;
+}
+
+### r7_q06
+class Mesec
+{
+    private int mince;
+    public Mesec(int stav) { mince = stav; }
+    public bool Utrat(int cena)
+    {
+        bool staci = mince >= cena;
+        if (staci) { mince -= cena; }
+        return staci;
+    }
+}
+int Koupeno(int mince, int[] ceny)
+{
+    var mesec = new Mesec(mince);
+    int pocet = 0;
+    foreach (int cena in ceny) {
+        if (!mesec.Utrat(cena)) { continue; }
+        pocet++;
+    }
+    return pocet;
+}
+
+### r7_q08
+class Bojovnik
+{
+    protected int sila;
+    public Bojovnik(int sila) { this.sila = sila; }
+    public int Utok() => sila;
+}
+class Rytir : Bojovnik
+{
+    public Rytir() : base(2) { sila = 10; }
+}
+int Sila(int rytiri, int ostatni)
+{
+    var armada = new List<Bojovnik>();
+    for (int i = 0; i < rytiri; i++) { armada.Add(new Rytir()); }
+    for (int i = 0; i < ostatni; i++) { armada.Add(new Bojovnik(2)); }
+    int celkem = 0;
+    foreach (Bojovnik bojovnik in armada) { celkem += bojovnik.Utok(); }
+    return celkem;
+}
+
+### r7_q08
+class Bojovnik
+{
+    private int sila;
+    public Bojovnik(int sila) { this.sila = sila; }
+    public virtual int Utok() => sila;
+}
+class Rytir : Bojovnik
+{
+    public Rytir() : base(2) { }
+    public override int Utok() => 10;
+}
+int Sila(int rytiri, int ostatni)
+{
+    var armada = new List<Bojovnik>();
+    for (int i = 0; i < rytiri; i++) { armada.Add(new Rytir()); }
+    for (int i = 0; i < ostatni; i++) { armada.Add(new Bojovnik(2)); }
+    int celkem = 0;
+    for (int i = 0; i < armada.Count; i++) { celkem += armada[i].Utok(); }
+    return celkem;
+}
+
+### r7_q09
+class Obrance
+{
+    public int Zaklad;
+    public virtual int Sila() => Zaklad;
+}
+class Kopinik : Obrance
+{
+    public override int Sila()
+    {
+        int bonus = Zaklad / 2 + 1;
+        return base.Sila() + bonus;
+    }
+}
+int Hradby(int zaklad)
+{
+    var a = new Obrance { Zaklad = zaklad };
+    var b = new Obrance { Zaklad = zaklad };
+    Obrance c = new Kopinik { Zaklad = zaklad };
+    return c.Sila() + a.Sila() + b.Sila();
+}
+
+### r7_q09
+class Obrance
+{
+    public int Zaklad;
+    public virtual int Sila() => Zaklad;
+}
+class Kopinik : Obrance
+{
+    public override int Sila() => 1 + Zaklad + Zaklad / 2;
+}
+int Hradby(int zaklad)
+{
+    Obrance[] straz = new Obrance[] { new Obrance(), new Obrance(), new Kopinik() };
+    int celkem = 0;
+    foreach (Obrance obrance in straz) {
+        obrance.Zaklad = zaklad;
+        celkem += obrance.Sila();
+    }
+    return celkem;
+}
+
+### r7_q11
+class Host { public virtual string Pozdrav() => "Vítej, hoste"; }
+class Rytir : Host { public override string Pozdrav() => "Buďte vítán, pane"; }
+class Biskup : Host { public override string Pozdrav() => "Buďte vítán, otče"; }
+string Uvitej(string druh)
+{
+    Host host;
+    switch (druh) {
+        case "biskup": host = new Biskup(); break;
+        case "rytíř": host = new Rytir(); break;
+        default: host = new Host(); break;
+    }
+    return host.Pozdrav();
+}
+
+### r7_q11
+class Host { public virtual string Pozdrav() => "Vítej, hoste"; }
+class Rytir : Host { public override string Pozdrav() => "Buďte vítán, pane"; }
+class Biskup : Host { public override string Pozdrav() => "Buďte vítán, otče"; }
+string Uvitej(string druh)
+{
+    if (druh == "biskup") { return new Biskup().Pozdrav(); }
+    if (druh == "rytíř") { return new Rytir().Pozdrav(); }
+    return new Host().Pozdrav();
+}
+
+### field_07_1
+class Obdelnik
+{
+    public int A;
+    public int B;
+    public int Obsah() { return B * A; }
+}
+int Plocha(int a, int b) => new Obdelnik { A = a, B = b }.Obsah();
+
+### field_07_2
+class Pocitadlo
+{
+    public int Stav;
+    public void Klik() { ++Stav; }
+}
+int Kliky(int kolikrat)
+{
+    var p = new Pocitadlo();
+    while (kolikrat > 0) { p.Klik(); kolikrat--; }
+    return p.Stav;
+}
+
+### field_07_3
+class Cislo
+{
+    private int x;
+    public Cislo(int x) { this.x = x; }
+    public int Dvojnasobek { get { return x + x; } }
+}
+int Dva(int n) => new Cislo(n).Dvojnasobek;
+
+### field_07_4
+class Zvire { public virtual string Hlas() => "ticho"; }
+class Pes : Zvire
+{
+    public override string Hlas() { return "haf"; }
+}
+string Zvuk()
+{
+    Zvire z = new Pes();
+    return z.Hlas();
+}
+
+### field_07_5
+class Stvura
+{
+    public Stvura(int zdravi) { Hp = zdravi; }
+    public int Hp { get; }
+}
+int Zdravi(int n) => new Stvura(n).Hp;
+
+### field_07_6
+int Vaha(int telo, int brneni)
+{
+    var postava = new Rytir(telo, brneni);
+    return postava.Brneni + postava.Telo;
+}
+record Rytir(int Telo, int Brneni);
+
+### r8_q02
+class Dvojice<T>
+{
+    public T Prvni;
+    public T Druhy;
+    public string Obracene() => Druhy + " " + Prvni;
+}
+string Obrat(string a, string b) => new Dvojice<string> { Prvni = a, Druhy = b }.Obracene();
+
+### r8_q02
+class Dvojice<T>
+{
+    public T Prvni;
+    public T Druhy;
+    public string Obracene()
+    {
+        string zacatek = $"{Druhy} ";
+        return zacatek + $"{Prvni}";
+    }
+}
+string Obrat(string a, string b)
+{
+    var dvojice = new Dvojice<string> { Druhy = b, Prvni = a };
+    return dvojice.Obracene();
+}
+
+### r8_q03
+class Sklad<T>
+{
+    private List<T> veci = new List<T>();
+    public void Pridej(T vec) { veci.Add(vec); }
+    public T Posledni(T nahrada)
+    {
+        if (veci.Count == 0) { return nahrada; }
+        return veci.Last();
+    }
+}
+string Vydej(string[] dodavky)
+{
+    var sklad = new Sklad<string>();
+    foreach (string d in dodavky) { sklad.Pridej(d); }
+    return sklad.Posledni("nic");
+}
+
+### r8_q03
+class Sklad<T>
+{
+    private List<T> veci = new List<T>();
+    public void Pridej(T vec) { veci.Add(vec); }
+    public T Posledni(T nahrada)
+    {
+        foreach (T vec in veci) { nahrada = vec; }
+        return nahrada;
+    }
+}
+string Vydej(string[] dodavky)
+{
+    var sklad = new Sklad<string>();
+    foreach (string d in dodavky) { sklad.Pridej(d); }
+    return sklad.Posledni("nic");
+}
+
+### r8_q05
+List<int> Silna(List<int> sily, int mez)
+{
+    var vybrane = sily.Where(sila => !(sila < mez));
+    return vybrane.ToList();
+}
+
+### r8_q05
+List<int> Silna(List<int> sily, int mez)
+{
+    return sily.Where(sila => { return mez <= sila; }).ToList();
+}
+
+### r8_q06
+int[] Sestupne(int[] sily)
+{
+    var serazene = sily.OrderByDescending(sila => (sila));
+    return serazene.ToArray();
+}
+
+### r8_q06
+int[] Sestupne(int[] sily)
+{
+    return sily.OrderByDescending(sila => { return sila; }).ToArray();
+}
+
+### r8_q08
+string Nejdelsi(string[] jmena)
+{
+    if (jmena.Length == 0) { return ""; }
+    var serazena = jmena.OrderByDescending(jmeno => jmeno.Length);
+    return serazena.First();
+}
+
+### r8_q08
+string Nejdelsi(string[] jmena)
+{
+    string prvni = "";
+    foreach (string jmeno in jmena) {
+        if (jmeno.Length > prvni.Length) { prvni = jmeno; }
+    }
+    return prvni;
+}
+
+### r8_q10
+bool Hotovo(int[] kruh)
+{
+    return !kruh.Any(runa => runa <= 0);
+}
+
+### r8_q10
+bool Hotovo(int[] kruh)
+{
+    foreach (int sila in kruh) {
+        if (sila <= 0) { return false; }
+    }
+    return true;
+}
+
+### r8_q11
+int Vestba(int[] cisla)
+{
+    var suda = cisla.Where(cislo => (cislo & 1) == 0);
+    var ctverce = suda.Select(cislo => cislo * cislo);
+    return ctverce.Sum();
+}
+
+### r8_q11
+int Vestba(int[] cisla)
+{
+    return cisla.Where(cislo => cislo % 2 == 0).Select(cislo => { int ctverec = cislo * cislo; return ctverec; }).Sum();
+}
+
+### field_08_1
+int[] Kladna(int[] a)
+{
+    var kladna = new List<int>();
+    foreach (int x in a) { if (x > 0) { kladna.Add(x); } }
+    return kladna.ToArray();
+}
+
+### field_08_2
+int[] Vetsi(int[] a)
+{
+    int[] kopie = new int[a.Length];
+    for (int i = 0; i < a.Length; i++) { kopie[i] = a[i] + 1; }
+    return kopie;
+}
+
+### field_08_3
+int Dlouha(string[] a)
+{
+    return a.Where(slovo => slovo.Length >= 4).Count();
+}
+
+### field_08_4
+int[] Seradit(int[] a)
+{
+    var seznam = new List<int>(a);
+    seznam.Sort();
+    return seznam.ToArray();
+}
+
+### field_08_5
+bool MaNulu(int[] a)
+{
+    return a.Contains(0);
+}
+
+### field_08_6
+int Nejlepsi(int[] body)
+{
+    if (body.Length == 0) { return 0; }
+    int nej = body[0];
+    foreach (int x in body) { if (x > nej) { nej = x; } }
+    return nej;
+}
+
+### r9_q02
+int Rok(string zapis)
+{
+    try {
+        int rok = int.Parse(zapis);
+        return rok;
+    } catch (FormatException) {
+        return -1;
+    } catch (OverflowException) {
+        return -1;
+    }
+}
+
+### r9_q02
+int Rok(string zapis)
+{
+    if (int.TryParse(zapis, out int rok)) { return rok; }
+    return -1;
+}
+
+### r9_q03
+int Odecti(int stav, int kolik)
+{
+    if (stav >= kolik) { return stav - kolik; }
+    throw new InvalidOperationException("málo many");
+}
+string Zkus(int stav, int kolik)
+{
+    try { return "zbývá " + Odecti(stav, kolik); }
+    catch (InvalidOperationException e) { return e.Message; }
+}
+
+### r9_q03
+int Odecti(int stav, int kolik)
+{
+    string zprava = "málo many";
+    return kolik > stav ? throw new InvalidOperationException(zprava) : stav - kolik;
+}
+string Zkus(int stav, int kolik)
+{
+    try { return $"zbývá {Odecti(stav, kolik)}"; }
+    catch (InvalidOperationException e) { return e.Message; }
+}
+
+### r9_q04
+int Soucet(string[] vahy)
+{
+    int celkem = 0;
+    foreach (string zapis in vahy) {
+        if (int.TryParse(zapis, out int vaha)) { celkem += vaha; }
+    }
+    return celkem;
+}
+
+### r9_q04
+int Soucet(string[] vahy)
+{
+    int celkem = 0;
+    for (int i = 0; i < vahy.Length; i++) {
+        try { celkem += int.Parse(vahy[i]); }
+        catch (FormatException) { continue; }
+        catch (OverflowException) { continue; }
+    }
+    return celkem;
+}
+
+### r9_q05
+int otevrene = 0;
+void Projdi(int poutnici) { if (poutnici < 0) { throw new ArgumentException("záporný počet"); } }
+void Brana(int poutnici)
+{
+    otevrene++;
+    try { Projdi(poutnici); }
+    finally { otevrene -= 1; }
+}
+int Otevrene(int[] pruchody)
+{
+    for (int i = 0; i < pruchody.Length; i++) {
+        try { Brana(pruchody[i]); }
+        catch (ArgumentException) { continue; }
+    }
+    return otevrene;
+}
+
+### r9_q05
+int otevrene = 0;
+void Projdi(int poutnici) { if (poutnici < 0) { throw new ArgumentException("záporný počet"); } }
+void Brana(int poutnici)
+{
+    otevrene++;
+    try { Projdi(poutnici); }
+    catch (ArgumentException) { otevrene--; throw; }
+    otevrene--;
+}
+int Otevrene(int[] pruchody)
+{
+    foreach (int p in pruchody) {
+        try { Brana(p); }
+        catch (ArgumentException) { }
+    }
+    return otevrene;
+}
+
+### r9_q07
+class PrazdnaTruhla : Exception
+{
+    public PrazdnaTruhla(string zprava) : base(zprava) { }
+}
+string Vyber(int mince)
+{
+    try {
+        if (mince > 0) { return "mince: " + mince; }
+        throw new PrazdnaTruhla("nic tu není");
+    } catch (PrazdnaTruhla e) { return e.Message; }
+}
+
+### r9_q07
+class PrazdnaTruhla : System.Exception
+{
+    public PrazdnaTruhla(string zprava) : base(zprava) { }
+}
+string Vyber(int mince)
+{
+    try {
+        if (mince <= 0) { throw new PrazdnaTruhla("nic tu není"); }
+        return $"mince: {mince}";
+    } catch (PrazdnaTruhla e) { return e.Message; }
+}
+
+### r9_q08
+class BranaChyba : Exception
+{
+    public BranaChyba(int cislo) : base("brána " + cislo + " zavřeno") { }
+}
+string Projdi(int brana, bool otevrena)
+{
+    try {
+        if (otevrena) { return "prošla"; }
+        throw new BranaChyba(brana);
+    } catch (BranaChyba chyba) { return chyba.Message; }
+}
+
+### r9_q08
+class BranaChyba : System.Exception
+{
+    public BranaChyba(int cislo) : base($"brána {cislo} zavřeno") { }
+}
+string Projdi(int brana, bool otevrena)
+{
+    try {
+        if (!otevrena) { throw new BranaChyba(brana); }
+        return "prošla";
+    } catch (BranaChyba chyba) { return chyba.Message; }
+}
+
+### r9_q10
+int Prumer(string[] casy)
+{
+    try {
+        int soucet = 0;
+        int pocet = 0;
+        foreach (string cas in casy) {
+            if (int.TryParse(cas, out int hodnota)) { soucet += hodnota; pocet++; }
+        }
+        if (pocet == 0) { throw new InvalidOperationException(); }
+        return soucet / pocet;
+    } catch (InvalidOperationException) {
+        return -1;
+    }
+}
+
+### r9_q10
+int Prumer(string[] casy)
+{
+    var hodnoty = new List<int>();
+    foreach (string cas in casy) {
+        try { hodnoty.Add(int.Parse(cas)); }
+        catch (FormatException) { }
+        catch (OverflowException) { }
+    }
+    try {
+        if (hodnoty.Count > 0) { return hodnoty.Sum() / hodnoty.Count; }
+        throw new InvalidOperationException();
+    } catch (InvalidOperationException) {
+        return -1;
+    }
+}
+
+### field_09_1
+int Podil(int a, int b)
+{
+    int vysledek = 0;
+    try { vysledek = a / b; }
+    catch (DivideByZeroException) { }
+    return vysledek;
+}
+
+### field_09_2
+int Cislo(string s)
+{
+    return int.TryParse(s, out int vysledek) ? vysledek : 0;
+}
+
+### field_09_3
+string Zkus(int n)
+{
+    try {
+        if (n >= 0) { return "" + n; }
+        throw new ArgumentException();
+    } catch (ArgumentException) {
+        return "chyba";
+    }
+}
+
+### field_09_4
+int Prvek(int[] a, int i)
+{
+    return i >= 0 && i < a.Length ? a[i] : -1;
+}
+
+### field_09_5
+int Pokusy(int b)
+{
+    int pocet = 0;
+    try { int x = 10 / b; }
+    catch (DivideByZeroException) { }
+    finally { pocet += 1; }
+    return pocet;
+}
+
+### field_09_6
+int Cislo(string text)
+{
+    try { return int.Parse(text); }
+    catch (FormatException) { return -1; }
+    catch (OverflowException) { return -1; }
+}
+
+### r10_kovarna
+var jmeno = Console.ReadLine();
+Console.WriteLine("Výheň poznala: " + jmeno);
+
+### r10_kovarna
+string jmeno = Console.ReadLine();
+string zprava = $"Výheň poznala: {jmeno}";
+Console.WriteLine(zprava);
+
+### r10_q02
+var cisla = Console.ReadLine().Split(' ');
+int sahy = int.Parse(cisla[0]);
+int lokty = int.Parse(cisla[1]);
+int centimetry = sahy * 180 + lokty * 60;
+Console.WriteLine(centimetry);
+
+### r10_q02
+int Centimetry(int sahy, int lokty) => (3 * sahy + lokty) * 60;
+var casti = Console.ReadLine().Split(' ');
+Console.WriteLine(Centimetry(int.Parse(casti[0]), int.Parse(casti[1])));
+
+### r10_q03
+string jmeno = Console.ReadLine().Trim();
+string obec = Console.ReadLine().Trim();
+Console.WriteLine("Zásilka pro " + jmeno + " do obce " + obec);
+
+### r10_q03
+string jmeno = Console.ReadLine();
+string obec = Console.ReadLine();
+string zprava = $"Zásilka pro {jmeno.Trim()} do obce {obec.Trim()}";
+Console.WriteLine(zprava);
+
+### r10_q04
+int pocet = 0;
+int vaha = 0;
+for (string radek = Console.ReadLine(); radek != null; radek = Console.ReadLine()) {
+    vaha += int.Parse(radek);
+    pocet++;
+}
+Console.WriteLine(pocet);
+Console.WriteLine(vaha);
+
+### r10_q04
+var vahy = new List<int>();
+string radek;
+while ((radek = Console.ReadLine()) != null) { vahy.Add(int.Parse(radek)); }
+Console.WriteLine(vahy.Count);
+Console.WriteLine(vahy.Sum());
+
+### r10_q05
+int Soucet(string radek)
+{
+    return radek.Split(' ', StringSplitOptions.RemoveEmptyEntries).Sum(kus => int.Parse(kus));
+}
+
+### r10_q05
+int Soucet(string radek)
+{
+    int celkem = 0;
+    foreach (string cislo in radek.Split(' ')) {
+        if (cislo.Length != 0) { celkem += int.Parse(cislo); }
+    }
+    return celkem;
+}
+
+### r10_q06
+var nazvy = Console.ReadLine().Split(',');
+var kusy = Console.ReadLine().Split(' ');
+int chybi = 0;
+for (int i = 0; i < nazvy.Length; i++) {
+    int n = int.Parse(kusy[i]);
+    if (n == 0) { chybi++; continue; }
+    Console.WriteLine(nazvy[i] + ": " + n);
+}
+Console.WriteLine("chybí: " + chybi);
+
+### r10_q06
+var nazvy = Console.ReadLine().Split(',');
+var kusy = Console.ReadLine().Split(' ');
+int chybi = 0;
+int i = 0;
+foreach (string nazev in nazvy) {
+    int kolik = int.Parse(kusy[i]);
+    i++;
+    if (kolik != 0) { Console.WriteLine($"{nazev}: {kolik}"); }
+    else { chybi++; }
+}
+Console.WriteLine($"chybí: {chybi}");
+
+### r10_q07
+int n = int.Parse(Console.ReadLine());
+int delka = 0;
+int posledniX = 0;
+int posledniY = 0;
+while (n > 0) {
+    var bod = Console.ReadLine().Split(' ');
+    int x = int.Parse(bod[0]);
+    int y = int.Parse(bod[1]);
+    delka += Math.Abs(posledniX - x);
+    delka += Math.Abs(posledniY - y);
+    posledniX = x;
+    posledniY = y;
+    n--;
+}
+Console.WriteLine(delka);
+
+### r10_q07
+int Usek(int x, int y, int a, int b) => Math.Abs(a - x) + Math.Abs(b - y);
+int n = int.Parse(Console.ReadLine());
+int x = 0;
+int y = 0;
+int celkem = 0;
+for (int i = 0; i < n; i++) {
+    var novy = Console.ReadLine().Split(' ');
+    int a = int.Parse(novy[0]);
+    int b = int.Parse(novy[1]);
+    celkem += Usek(x, y, a, b);
+    x = a;
+    y = b;
+}
+Console.WriteLine(celkem);
+
+### r10_q08
+int stav = 0;
+for (string radek = Console.ReadLine(); radek != "konec"; radek = Console.ReadLine()) {
+    var casti = radek.Split(' ');
+    switch (casti[0]) {
+        case "+": stav += int.Parse(casti[1]); break;
+        case "-": stav -= int.Parse(casti[1]); break;
+        default: Console.WriteLine("neznámý znak: " + casti[0]); break;
+    }
+}
+Console.WriteLine("v pokladně: " + stav);
+
+### r10_q08
+int stav = 0;
+while (true) {
+    string radek = Console.ReadLine();
+    if (radek == "konec") { break; }
+    var casti = radek.Split(' ');
+    if (casti[0] != "+" && casti[0] != "-") {
+        Console.WriteLine($"neznámý znak: {casti[0]}");
+        continue;
+    }
+    int castka = int.Parse(casti[1]);
+    stav += casti[0] == "+" ? castka : -castka;
+}
+Console.WriteLine($"v pokladně: {stav}");
+
+### r10_boss
+var uvnitr = new HashSet<string>();
+string radek;
+while ((radek = Console.ReadLine()) != "konec") {
+    var casti = radek.Split(' ');
+    string jmeno = casti[1];
+    if (casti[0] == "IN") { uvnitr.Add(jmeno); }
+    else if (!uvnitr.Remove(jmeno)) { Console.WriteLine($"chyba: {jmeno}"); }
+}
+Console.WriteLine($"uvnitř: {uvnitr.Count}");
+foreach (string jmeno in uvnitr.OrderBy(jmeno => jmeno)) { Console.WriteLine(jmeno); }
+
+### r10_boss
+var uvnitr = new List<string>();
+for (string radek = Console.ReadLine(); radek != "konec"; radek = Console.ReadLine()) {
+    var casti = radek.Split(' ');
+    string jmeno = casti[1];
+    if (casti[0] == "OUT") {
+        if (uvnitr.Contains(jmeno)) { uvnitr.Remove(jmeno); }
+        else { Console.WriteLine("chyba: " + jmeno); }
+    } else if (!uvnitr.Contains(jmeno)) { uvnitr.Add(jmeno); }
+}
+uvnitr.Sort();
+Console.WriteLine("uvnitř: " + uvnitr.Count);
+for (int i = 0; i < uvnitr.Count; i++) { Console.WriteLine(uvnitr[i]); }
+
+### field_10_1
+int Pocet(string radek)
+{
+    int dvojtecka = radek.IndexOf(':');
+    return int.Parse(radek.Substring(dvojtecka + 1));
+}
+
+### field_10_2
+int Carky(string radek)
+{
+    int pocet = 0;
+    foreach (char c in radek) { if (c == ',') { pocet++; } }
+    return pocet;
+}
+
+### field_10_3
+int Rozdil(string radek)
+{
+    int lomitko = radek.IndexOf('/');
+    return int.Parse(radek.Substring(0, lomitko)) - int.Parse(radek.Substring(lomitko + 1));
+}
+
+### field_10_4
+int Delka(string stitek)
+{
+    string bezMezer = stitek.Trim();
+    return bezMezer.Length;
+}
+
+### field_10_5
+string Stitek(string text)
+{
+    int cislo = int.Parse(text);
+    return "#" + cislo;
+}
+
+### field_10_6
+int Vaha(string radek)
+{
+    string[] casti = radek.Split(' ');
+    int vysledek = int.Parse(casti[0]);
+    vysledek += int.Parse(casti[1]);
+    return vysledek;
+}
+
+### r11_q01
+int Vybrat(List<int> castky)
+{
+    int celkem = 0;
+    foreach (int castka in castky) { celkem += Pokladna.Odvod(castka); }
+    return celkem;
+}
+static class Pokladna { public static int Odvod(int castka) => castka / 10; }
+
+### r11_q01
+int Vybrat(List<int> castky) => castky.Sum(c => Pokladna.Odvod(c));
+static class Pokladna
+{
+    public static int Odvod(int castka) { return (castka - castka % 10) / 10; }
+}
+
+### r11_q02
+string Razitka(int pocet)
+{
+    var cisla = new List<int>();
+    for (int i = 0; i < pocet; i++) { cisla.Add(Cislovac.Dalsi()); }
+    return string.Join(",", cisla);
+}
+static class Cislovac
+{
+    private static int pristi = 1;
+    public static int Dalsi() { return pristi++; }
+}
+
+### r11_q02
+string Razitka(int pocet)
+{
+    string text = "";
+    for (int i = 0; i < pocet; i++) {
+        if (i > 0) { text += ","; }
+        text += Cislovac.Dalsi();
+    }
+    return text;
+}
+static class Cislovac
+{
+    private static int posledni = 0;
+    public static int Dalsi() { posledni += 1; return posledni; }
+}
+
+### r11_q03
+string KdoHlida(int hodina)
+{
+    var sluzby = new List<Sluzba> { new Sluzba("Ada", 6, 14), new Sluzba("Cyril", 14, 22), new Sluzba("Ben", 22, 6) };
+    foreach (var s in sluzby)
+    {
+        bool zacala = hodina >= s.Od;
+        bool neskoncila = hodina < s.Do;
+        if (s.Od > s.Do ? zacala || neskoncila : zacala && neskoncila)
+        {
+            return s.Jmeno;
+        }
+    }
+    return "nikdo";
+}
+record Sluzba(string Jmeno, int Od, int Do);
+
+### r11_q03
+string KdoHlida(int hodina)
+{
+    var sluzby = new List<Sluzba> { new Sluzba("Ada", 6, 14), new Sluzba("Cyril", 14, 22), new Sluzba("Ben", 22, 6) };
+    foreach (var s in sluzby) {
+        int delka = (s.Do - s.Od + 24) % 24;
+        int odZacatku = (hodina - s.Od + 24) % 24;
+        if (odZacatku < delka) { return s.Jmeno; }
+    }
+    return "nikdo";
+}
+record Sluzba(string Jmeno, int Od, int Do);
+
+### r11_q04
+int Prejde(int vaha)
+{
+    var mosty = new List<IMost> { new Kamenny(), new Dreveny(), new Kamenny() };
+    int pocet = 0;
+    foreach (IMost most in mosty) { if (most.Nosnost() >= vaha) { pocet++; } }
+    return pocet;
+}
+interface IMost { int Nosnost(); }
+class Kamenny : IMost { public int Nosnost() => 500; }
+class Dreveny : IMost { public int Nosnost() => 200; }
+
+### r11_q04
+int Prejde(int vaha)
+{
+    var mosty = new List<IMost> { new Kamenny(), new Dreveny(), new Kamenny() };
+    return mosty.Count(most => vaha <= most.Nosnost());
+}
+interface IMost { int Nosnost(); }
+class Kamenny : IMost { public int Nosnost() => 500; }
+class Dreveny : IMost { public int Nosnost() => 200; }
+
+### r11_q05
+int mestu = 0;
+int krali = 0;
+for (string radek = Console.ReadLine(); radek != null; radek = Console.ReadLine()) {
+    int metry = int.Parse(radek);
+    mestu += Mesto.Dan(metry);
+    krali += Kral.Dan(metry);
+}
+Console.WriteLine("městu: " + mestu);
+Console.WriteLine("králi: " + krali);
+static class Mesto { public static int Dan(int metry) => metry + metry; }
+static class Kral { public static int Dan(int metry) => 5 * (metry / 100); }
+
+### r11_q05
+var pozemky = new List<int>();
+string radek;
+while ((radek = Console.ReadLine()) != null) { pozemky.Add(int.Parse(radek)); }
+int mestu = pozemky.Sum(metry => Mesto.Dan(metry));
+int krali = pozemky.Sum(metry => Kral.Dan(metry));
+Console.WriteLine($"městu: {mestu}");
+Console.WriteLine($"králi: {krali}");
+static class Mesto { public static int Dan(int metry) => 2 * metry; }
+static class Kral { public static int Dan(int metry) { int stovky = metry / 100; return stovky * 5; } }
+
+### r11_q07
+string Hlaseni(string udalosti)
+{
+    var hlasky = new List<string>();
+    foreach (string udalost in udalosti.Split(',')) {
+        IHlasic hlasic = null;
+        if (udalost == "pozar") { hlasic = new Pozarni(); }
+        if (udalost == "vlk") { hlasic = new Lesni(); }
+        if (hlasic != null) { hlasky.Add(hlasic.Volej()); }
+    }
+    return string.Join(" | ", hlasky);
+}
+interface IHlasic { string Volej(); }
+class Pozarni : IHlasic { public string Volej() => "Hoří!"; }
+class Lesni : IHlasic { public string Volej() => "Vlk!"; }
+
+### r11_q07
+string Hlaseni(string udalosti)
+{
+    string text = "";
+    foreach (string udalost in udalosti.Split(',')) {
+        IHlasic hlasic;
+        switch (udalost) {
+            case "pozar": hlasic = new Pozarni(); break;
+            case "vlk": hlasic = new Lesni(); break;
+            default: continue;
+        }
+        if (text.Length > 0) { text += " | "; }
+        text += hlasic.Volej();
+    }
+    return text;
+}
+interface IHlasic { string Volej(); }
+class Pozarni : IHlasic { public string Volej() => "Hoří!"; }
+class Lesni : IHlasic { public string Volej() => "Vlk!"; }
+
+### r11_boss
+var ulice = new List<Ulice>();
+for (string radek = Console.ReadLine(); radek != "konec"; radek = Console.ReadLine()) {
+    var casti = radek.Split(' ');
+    ulice.Add(new Ulice(casti[0], int.Parse(casti[1])));
+}
+Console.WriteLine("lidí: " + Statistika.Soucet(ulice));
+Console.WriteLine("nejvíc: " + Statistika.Nejvetsi(ulice));
+Console.WriteLine("nad průměrem: " + Statistika.NadPrumerem(ulice));
+record Ulice(string Nazev, int Lidi);
+static class Statistika
+{
+    public static int Soucet(List<Ulice> ulice) => ulice.Sum(u => u.Lidi);
+    public static string Nejvetsi(List<Ulice> ulice) => ulice.Count == 0 ? "-" : ulice.OrderByDescending(u => u.Lidi).First().Nazev;
+    public static int NadPrumerem(List<Ulice> ulice)
+    {
+        if (ulice.Count == 0) { return 0; }
+        double prumer = (double)Soucet(ulice) / ulice.Count;
+        return ulice.Count(u => u.Lidi > prumer);
+    }
+}
+
+### r11_boss
+var ulice = new List<Ulice>();
+string radek;
+while ((radek = Console.ReadLine()) != "konec") {
+    var casti = radek.Split(' ');
+    ulice.Add(new Ulice(casti[0], int.Parse(casti[1])));
+}
+Statistika.Vypis(ulice);
+record Ulice(string Nazev, int Lidi);
+static class Statistika
+{
+    public static void Vypis(List<Ulice> ulice)
+    {
+        int soucet = 0;
+        Ulice nej = null;
+        foreach (Ulice u in ulice) {
+            soucet += u.Lidi;
+            if (nej == null || u.Lidi > nej.Lidi) { nej = u; }
+        }
+        int nad = 0;
+        foreach (Ulice u in ulice) {
+            if ((long)u.Lidi * ulice.Count > soucet) { nad++; }
+        }
+        Console.WriteLine($"lidí: {soucet}");
+        Console.WriteLine($"nejvíc: {nej?.Nazev ?? "-"}");
+        Console.WriteLine($"nad průměrem: {nad}");
+    }
+}
+
+### field_11_1
+int Baliky(int kg, int kusy) => new Soupis(kg, kusy).Kusy;
+record Soupis(int Kg, int Kusy);
+
+### field_11_2
+int Cena(int cena, int kusy)
+{
+    cena += Clo.ZaKus(kusy);
+    return cena;
+}
+static class Clo { public static int ZaKus(int kusy) => 2 * kusy; }
+
+### field_11_3
+int Cislo(int cislo, int castka)
+{
+    var doklad = new Doklad(Cislo: cislo, Castka: castka);
+    return doklad.Cislo;
+}
+record Doklad(int Cislo, int Castka);
+
+### field_11_4
+int Rozestup(int a, int b) => Math.Abs(Merka.Odecti(a, b));
+static class Merka { public static int Odecti(int a, int b) => a - b; }
+
+### field_11_5
+bool Shoda(int a, int b, int x, int y)
+{
+    var prvni = new Listina(a, b);
+    var druha = new Listina(x, y);
+    return prvni.Cislo == druha.Cislo && prvni.Castka == druha.Castka;
+}
+record Listina(int Cislo, int Castka);
+
+### field_11_6
+int Dvojnasobek(int x)
+{
+    int vysledek = Pomoc.Dvoj(x);
+    return vysledek;
+}
+static class Pomoc { public static int Dvoj(int x) => x + x; }
+
+### r12_q02
+int Peceti(int[] cisla)
+{
+    var peceti = new HashSet<int>(cisla);
+    return peceti.Count;
+}
+
+### r12_q02
+int Peceti(int[] cisla)
+{
+    var peceti = new HashSet<int>();
+    int ruznych = 0;
+    foreach (int cislo in cisla) { if (peceti.Add(cislo)) { ruznych++; } }
+    return ruznych;
+}
+
+### r12_q03
+int Cetnost(int[] znacky, int hledana)
+{
+    var pocty = new Dictionary<int, int>();
+    foreach (int znacka in znacky) {
+        pocty.TryGetValue(znacka, out int stary);
+        pocty[znacka] = stary + 1;
+    }
+    return pocty.TryGetValue(hledana, out int pocet) ? pocet : 0;
+}
+
+### r12_q03
+int Cetnost(int[] znacky, int hledana)
+{
+    var pocty = new Dictionary<int, int>();
+    foreach (int znacka in znacky) {
+        if (!pocty.ContainsKey(znacka)) { pocty[znacka] = 0; }
+        pocty[znacka] += 1;
+    }
+    return pocty.ContainsKey(hledana) ? pocty[hledana] : 0;
+}
+
+### r12_q04
+int Odbav(int[] listky)
+{
+    var fronta = new Queue<int>(listky);
+    if (fronta.Count == 0) { return -1; }
+    return fronta.Dequeue();
+}
+
+### r12_q04
+int Odbav(int[] listky)
+{
+    var fronta = new Queue<int>();
+    for (int i = 0; i < listky.Length; i++) { fronta.Enqueue(listky[i]); }
+    return fronta.TryDequeue(out int listek) ? listek : -1;
+}
+
+### r12_q05
+bool Uzavreno(int[] ruch)
+{
+    var zasobnik = new Stack<int>();
+    foreach (int cislo in ruch) {
+        if (cislo > 0) { zasobnik.Push(cislo); continue; }
+        if (zasobnik.Count == 0 || zasobnik.Pop() != -cislo) { return false; }
+    }
+    return zasobnik.Count == 0;
+}
+
+### r12_q05
+bool Uzavreno(int[] ruch)
+{
+    var otevrene = new List<int>();
+    foreach (int cislo in ruch) {
+        if (cislo > 0) { otevrene.Add(cislo); }
+        else {
+            int posledni = otevrene.Count - 1;
+            if (posledni < 0 || otevrene[posledni] != -cislo) { return false; }
+            otevrene.RemoveAt(posledni);
+        }
+    }
+    return otevrene.Count == 0;
+}
+
+### r12_boss
+int[] Vyprav(int[] voziky, int limit)
+{
+    var vyjely = new List<int>();
+    foreach (int vozik in voziky) {
+        if (vyjely.Count == limit) { break; }
+        if (!vyjely.Contains(vozik)) { vyjely.Add(vozik); }
+    }
+    return vyjely.ToArray();
+}
+
+### r12_boss
+int[] Vyprav(int[] voziky, int limit)
+{
+    return voziky.Distinct().Take(limit).ToArray();
+}
+
+### field_12_1
+int Najdi(string klic)
+{
+    var mapa = new Dictionary<string, int>();
+    mapa.Add("a", 8);
+    mapa.TryGetValue(klic, out int hodnota);
+    return hodnota;
+}
+
+### field_12_2
+int Prvni(int a, int b)
+{
+    var fronta = new Queue<int>(new int[] { a, b });
+    return fronta.Peek();
+}
+
+### field_12_3
+int Nove(int a, int b)
+{
+    var zasobnik = new Stack<int>(new int[] { a, b });
+    return zasobnik.Peek();
+}
+
+### field_12_4
+bool Ruzna(int a, int b)
+{
+    var mnozina = new HashSet<int>();
+    mnozina.Add(a);
+    bool pridano = mnozina.Add(b);
+    return pridano;
+}
+
+### field_12_5
+int Cena(string nazev)
+{
+    var cenik = new Dictionary<string, int>();
+    cenik.Add("med", 4);
+    cenik.Add("sul", 2);
+    return cenik.ContainsKey(nazev) ? cenik[nazev] : -1;
+}
+
+### field_12_6
+int Pocet(List<string> zbozi, string nazev)
+{
+    return zbozi.Count(kus => kus == nazev);
+}

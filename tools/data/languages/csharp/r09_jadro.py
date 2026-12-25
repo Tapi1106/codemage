@@ -385,7 +385,8 @@ def fill(cs):
                 }
             }
         """),
-        uses=[rule(r"class\s+BranaChyba\s*:\s*Exception", "Udělej vlastní výjimku BranaChyba.", "Make your own exception BranaChyba.")],
+        uses=[rule(r"class\s+BranaChyba\s*:\s*(?:System\s*\.\s*)?Exception\b",
+                   "Udělej vlastní výjimku BranaChyba.", "Make your own exception BranaChyba.")],
         tests=[show([4, False], "brána 4 zavřeno"), show([1, True], "prošla"), hide([0, False], "brána 0 zavřeno", "nultá brána"), hide([12, False], "brána 12 zavřeno")],
         hints=[("Konstruktor vlastní výjimky může dostat cokoli a zprávu si z toho poskládat.", "The constructor of your exception may take anything and build the message from it."),
                ("Text se znakem $ pošli konstruktoru předka přes base.", "Send a $ text to the base constructor through base.")])
