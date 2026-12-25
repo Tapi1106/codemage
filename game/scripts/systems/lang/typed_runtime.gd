@@ -163,7 +163,11 @@ func from_game(v: Variant, type: V.Type, depth := 0) -> Variant:
 		for i in v.size():
 			out.a.append(from_game(v[i], type.args[i], depth + 1))
 		return out
+	if (v is Array or v is Dictionary) and v.size() > 64 and not spend(v.size() >> 2):
+		return null
 	if v is Array and (type.kind == V.ARRAY or type.kind == V.CLASS and type.args.size() == 1):
+		if type.kind == V.ARRAY and type.rank > 1:
+			return _table_from_game(v, type, depth)
 		var items := []
 		for x in v:
 			items.append(from_game(x, type.args[0], depth + 1))
@@ -174,7 +178,7 @@ func from_game(v: Variant, type: V.Type, depth := 0) -> Variant:
 		return _wrong_argument()
 	var info := type.info
 	if info == L.object_t.info or type.kind == V.VAR:
-		return v
+		return _untyped(v, depth)
 	if info == L.string_t.info:
 		if not v is String:
 			return _wrong_argument()
@@ -204,6 +208,36 @@ func from_game(v: Variant, type: V.Type, depth := 0) -> Variant:
 	if v is Handle and v.kind == info.name or v is Vector2 and info.name == "Vec2":
 		return v
 	return _wrong_argument()
+
+
+## Vnořená pole hry jako pole C# [,]. Řádky musí být stejně dlouhé.
+func _table_from_game(v: Array, type: V.Type, depth: int) -> Variant:
+	var dims := [v.size()]
+	var rows := v
+	while dims.size() < type.rank:
+		var inner := []
+		for row in rows:
+			if not row is Array or not rows[0] is Array or row.size() != rows[0].size():
+				return _wrong_argument()
+			inner.append_array(row)
+		dims.append(rows[0].size() if not rows.is_empty() else 0)
+		rows = inner
+	if not reserve(rows.size()):
+		return null
+	var out: V.Arr = new_array(type, rows.map(func(x): return from_game(x, type.args[0], depth + 1)))
+	out.dims = dims
+	return null if _failed else out
+
+
+## Hodnota hry pro proměnnou typu Object.
+func _untyped(v: Variant, depth: int) -> Variant:
+	if v is String:
+		return V.JStr.new(v) if java else v
+	if v is Array:
+		return from_game(v, L.make(L.info("ArrayList" if java else "List`1"), [L.object_t]), depth)
+	if v is Dictionary:
+		return from_game(v, L.make(L.info("HashMap" if java else "Dictionary`2"), [L.string_t, L.object_t]), depth)
+	return v
 
 
 func _wrong_argument() -> Variant:
@@ -299,4 +333,15 @@ func _data_to_game(v: Variant, depth: int) -> Variant:
 		out.append(to_game(x, depth + 1))
 		if _failed or not reserve(1):
 			return null
+	return _rows_of(out, v.dims) if v is V.Arr else out
+
+
+## Pole C# [,] uložené za sebou jako vnořená pole.
+func _rows_of(items: Array, dims: Array) -> Array:
+	if dims.size() < 2:
+		return items
+	var out := []
+	var step := items.size() / maxi(dims[0], 1)
+	for i: int in dims[0]:
+		out.append(_rows_of(items.slice(i * step, (i + 1) * step), dims.slice(1)))
 	return out

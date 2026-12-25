@@ -7,6 +7,7 @@ const SIZES := {"sbyte": 1, "byte": 1, "short": 2, "ushort": 2, "char": 2, "int"
 const LOGICAL := ["bin", "un", "is"]
 
 var _level := 0
+var _deep := 0                  ## totéž bez ohledu na zásobníky
 
 
 # ---------------------------------------------------------------- vstupní body
@@ -23,8 +24,11 @@ func expr(a: Dictionary, want: Type = null) -> Expr:
 
 func operand(a: Dictionary, want: Type = null) -> Expr:
 	_level += 1
+	_deep += 1
 	var n: Expr
-	if _level > LEVELS:
+	if _deep > TOO_HIGH:
+		n = null
+	elif _level > LEVELS:
 		var saved := _level
 		_level = 1
 		n = rt.on_fresh_stack(func() -> Expr: return _operand(a, want))
@@ -32,9 +36,10 @@ func operand(a: Dictionary, want: Type = null) -> Expr:
 	else:
 		n = _operand(a, want)
 	_level -= 1
+	_deep -= 1
 	if not a.k in LOGICAL:
 		split = null
-	if n.h > TOO_HIGH:
+	if n == null or n.h > TOO_HIGH:
 		err(a, "Výraz je příliš dlouhý.", "The expression is too long.", "Rozděl ho na víc příkazů.", "Split it into several statements.")
 		return bad()
 	return n

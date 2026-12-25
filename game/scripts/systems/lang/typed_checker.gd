@@ -71,6 +71,8 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 		compile_class(info)
 	out.main = main
 	_find_entries(out, roots)
+	if summons:
+		_check_familiar(out)
 	out.infos = infos
 	out.trash = trash
 	errors.sort_custom(func(a, b): return a[0] < b[0] or a[0] == b[0] and a[1] < b[1])
@@ -162,6 +164,30 @@ func _find_entries(out: Program, roots: Array) -> void:
 			for m: Method in info.methods[name]:
 				if m.code != null and not out.entries.has(name) and (first or name.to_lower() == "main" and (m.is_static or java)):
 					out.entries[name] = m
+
+
+## Pomocníka volá hra, a tak musí mít parametry, které mu umí předat.
+func _check_familiar(out: Program) -> void:
+	var state := "Map<String, Integer> memory" if java else "Dictionary<string, int> memory"
+	var update := "update" if java else "Update"
+	for entry in [[update, ["Familiar", "World", ""]], ["onFinish" if java else "OnFinish", [""]]]:
+		var m: Method = out.entries.get(entry[0])
+		if m == null or m.params.size() != entry[1].size() and entry[0] == update:
+			continue
+		var fits: bool = m.params.size() == entry[1].size() and m.tparams.is_empty()
+		for i in m.params.size():
+			fits = fits and m.params[i].mode == "" and (_is_memory(m.params[i].type) if entry[1][i] == "" else m.params[i].type.key == entry[1][i])
+		if not fits:
+			var shown: String = entry[0] + ("(Familiar owl, World world, %s)" % state if entry[0] == update else "(%s)" % state)
+			_statement_failed = false
+			err(m.ast, "Funkci %s volá hra s jinými parametry." % entry[0], "The game calls %s with different parameters." % entry[0], "Napiš %s." % shown, "Write %s." % shown)
+
+
+func _is_memory(t: Type) -> bool:
+	if t.kind != CLASS or not t.info.lib or t.args.size() != 2 or t.args[0].key != "String":
+		return false
+	var v: Type = t.args[1]
+	return v.kind == PRIM or v.key in ["String", "Object"] or java and L.unboxed(v) != null
 
 
 # ---------------------------------------------------------------- using a import

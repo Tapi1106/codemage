@@ -323,6 +323,7 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 	var n: Call
 	var kids := nodes.duplicate()
 	if m.api != "":
+		summons = summons or m.api == "World.summon"
 		if not rt.api_available(m.api):
 			err(at, "Volání %s ještě nemáš odemčené." % rt._api_label(m.api), "You have not unlocked %s yet." % rt._api_label(m.api), "Odemkneš ho v příběhu.", "You unlock it in the story.", "locked")
 		n = CallGame.new()

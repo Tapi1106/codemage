@@ -269,6 +269,8 @@ func formatted(v: Variant, format: String, type: V.Type = null) -> String:
 		return enum_text(v)
 	if v is bool or v is Vector2i:
 		return text(v)
+	if format.length() > 100 and not spend(format.length() * format.length() >> 8):
+		return ""
 	if v is int or v is float or v is Vector3 or v is Big or v is V.Boxed:
 		var kind := "int"
 		if v is V.Boxed:

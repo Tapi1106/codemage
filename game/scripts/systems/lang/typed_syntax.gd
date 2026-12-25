@@ -789,6 +789,13 @@ func _holes(t: Token) -> Dictionary:
 
 # ---------------------------------------------------------------- tečky, závorky a indexy za výrazem
 
+func _after_question(first: Dictionary) -> Dictionary:
+	_deeper()
+	var out := _postfix(first)
+	_depth -= 1
+	return out
+
+
 func _postfix(out: Dictionary) -> Dictionary:
 	while not bad:
 		var t := here()
@@ -804,7 +811,7 @@ func _postfix(out: Dictionary) -> Dictionary:
 				take()
 				var n := node("cond", t)
 				n.a = out
-				n.b = _postfix(_member(node("it", t), t))
+				n.b = _after_question(_member(node("it", t), t))
 				return n
 			"?":
 				if java or here(1).s != "[" or not _touch(0) or not _is_safe_index():
@@ -812,7 +819,7 @@ func _postfix(out: Dictionary) -> Dictionary:
 				take()
 				var n := node("cond", t)
 				n.a = out
-				n.b = _postfix(_index_of(node("it", t)))
+				n.b = _after_question(_index_of(node("it", t)))
 				return n
 			"[":
 				out = _index_of(out)

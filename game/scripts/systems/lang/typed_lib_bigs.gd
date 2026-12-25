@@ -58,10 +58,12 @@ static func big_tEN(rt, _o, _a: Array) -> Variant:
 
 
 static func _calculated(rt, op: String, x: Variant, y: Variant) -> Variant:
+	if x == null or rt._failed:
+		return null
 	if y == null:
 		rt.null_error()
 		return null
-	if not rt.spend((x.m.size() * y.m.size()) >> 6):
+	if not rt.spend(1 + (x.m.size() + y.m.size() >> 5) + (x.m.size() * y.m.size() >> 5)):
 		return null
 	var out: Big = Decimal.calculate(op, x, y)
 	if out == null:

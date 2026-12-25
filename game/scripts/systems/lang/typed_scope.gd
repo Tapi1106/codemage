@@ -59,6 +59,7 @@ var ctx: Context
 var globals := {}               ## jméno -> Info tříd programu
 var infos: Array = []           ## všechny třídy hráče
 var short := {}                 ## import java.util.Map.Entry: Entry -> Info
+var summons := false            ## program vyvolává pomocníka
 var spaces := {}                ## načtené jmenné prostory C#
 var imported: Array = []        ## třídy z using static
 var trash: Array = []           ## objekty s kruhovými odkazy, které se po použití programu rozpojí

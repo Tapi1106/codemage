@@ -349,7 +349,7 @@ func call_fn(fn: Variant, args: Array) -> Variant:
 		var last: Variant = null
 		for one in fn.many:
 			last = call_fn(one, args)
-			if _failed:
+			if not spend():
 				return null
 		return last
 	if fn.native.is_valid():
