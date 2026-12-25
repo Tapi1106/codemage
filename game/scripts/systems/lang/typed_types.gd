@@ -144,7 +144,7 @@ func array(element: Type, rank := 1) -> Type:
 
 
 func nullable(value: Type) -> Type:
-	if value.kind == NULLABLE or is_ref(value) or value.kind == ERR:
+	if value.kind == NULLABLE or is_ref(value) or value.kind == ERR or value.kind == VAR and not "struct" in value.rules:
 		return value
 	var t := _keep(value.id + "?", _is_lib(value))
 	if t.args.is_empty():

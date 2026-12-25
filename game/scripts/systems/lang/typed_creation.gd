@@ -87,7 +87,9 @@ func _assign_missing(a: Dictionary) -> Expr:
 
 ## x += y, x++ a podobné. b = {} znamená jedničku.
 func compound(e: Dictionary, op: String, b: Dictionary, at: Dictionary, post: bool) -> Expr:
+	subscribing = op in ["+", "-"] and not b.is_empty()
 	var to := place(e, true)
+	subscribing = false
 	if to.t.kind == ERR:
 		if not b.is_empty():
 			expr(b)
@@ -274,8 +276,6 @@ func create(a: Dictionary, want: Type) -> Expr:
 	if t.kind == ERR:
 		_lost_arguments(a.get("args", []))
 		return bad()
-	if t.info != null and a.has("ty"):
-		check_space(t.info, a.ty)
 	if a.has("body"):
 		return anonymous_object(a, t, want, open)
 	if open and t.kind == CLASS and t.info.tparams.is_empty():

@@ -357,6 +357,11 @@ func _unary() -> Dictionary:
 				if not java:
 					var n := node("from_end", take())
 					n.a = _unary()
+					if n.a.k == "range":                 # ^3.. začíná třetím prvkem od konce
+						var all: Dictionary = n.a
+						n.a = all.a
+						all.a = n
+						return all
 					return _range(n)
 			"..":
 				if not java:

@@ -7,9 +7,22 @@ var _loop_label := ""           ## návěstí Javy před právě překládaným 
 # ---------------------------------------------------------------- blok
 
 func block(list: Array, own := true) -> Block:
-	var b := Block.new()
-	_fill_block(b, list, own)
-	return b
+	var marks := {}
+	if not java:
+		for s in list:
+			if s.k == "label":
+				if marks.has(s.name):
+					err(s, "Návěstí %s je tu dvakrát." % s.name, "The label %s is repeated." % s.name, "Přejmenuj jedno z nich.", "Rename one of them.")
+				marks[s.name] = {"kind": "mark", "label": s.name, "state": null}
+	if marks.is_empty():
+		var b := Block.new()
+		_fill_block(b, list, own)
+		return b
+	var out := MarkedBlock.new()
+	ctx.loops.append_array(marks.values())
+	_fill_block(out, list, own)
+	ctx.loops = ctx.loops.slice(0, ctx.loops.size() - marks.size())
+	return out
 
 
 ## Blok iterátoru C#, který obsahuje yield, umí po přerušení pokračovat.
@@ -35,6 +48,14 @@ func _fill_block(b: Stmt, list: Array, own: bool) -> void:
 	for i in list.size():
 		var s: Dictionary = list[i]
 		_statement_failed = false
+		if s.k == "label" and b is MarkedBlock:
+			b.marks[s.name] = b.list.size()
+			for entry in ctx.loops:
+				if entry.kind == "mark" and entry.label == s.name:
+					u = join(u, entry.state)
+			s = s.body
+			if s.is_empty():
+				continue
 		if u == null and s.k not in ["func", "class_s"]:
 			_unreachable(s)
 			if s.k == "empty":
@@ -528,6 +549,15 @@ func _labeled(s: Dictionary) -> Stmt:
 
 func _goto(s: Dictionary) -> Stmt:
 	var n := Goto.new()
+	if s.has("to"):
+		n.to = s.to
+		var marks := ctx.loops.filter(func(entry): return entry.kind == "mark" and entry.label == s.to)
+		if marks.is_empty():
+			err(s, "Návěstí %s tu není." % s.to, "There is no label %s here." % s.to, "Napiš na cílový řádek %s: a příkaz." % s.to, "Write %s: and a statement on the target line." % s.to)
+		else:
+			marks[-1].state = join(marks[-1].state, u)
+		u = null
+		return n
 	if s.has("e"):
 		n.a = expr(s.e)
 	if not ctx.loops.any(func(entry): return entry.kind == "switch"):

@@ -251,6 +251,8 @@ func _infer(m: Method, vars: Array, args: Array, choice: Choice, want: Type, res
 			L.infer(p, x.n.t, 0 if x.mode != "" else 1, bounds)
 		elif x.kind != "declared":
 			pending.append([x, p])
+		elif x.e.ty.get("s", "") != "var":
+			L.infer(p, attempt(func(): return type_of(x.e.ty))[0], 0, bounds)
 	if java and want != null and want.kind not in [VOID, HOLE, ERR] and result != null:
 		L.infer(L.subst(result, choice.map), want, -1, bounds)
 	while not pending.is_empty():
@@ -432,6 +434,8 @@ func methods_of(t: Type, name: String) -> Array:
 	if info == null:
 		return out
 	_collect(info, name, out, {})
+	if not java and info.kind == "enum":
+		_collect(L.info("Enum"), name, out, {})
 	if info.kind == "interface" or info.kind == "delegate":
 		_collect(L.object_t.info, name, out, {})
 	return out

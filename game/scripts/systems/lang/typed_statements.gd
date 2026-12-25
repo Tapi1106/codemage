@@ -28,6 +28,25 @@ class Block extends Stmt:
 		return NORMAL
 
 
+class MarkedBlock extends Block:        ## blok s cíli příkazu goto
+	var marks := {}                 ## návěstí -> pořadí příkazu
+
+	func exec(rt, f: Array) -> int:
+		var at := 0
+		while at < list.size():
+			if not rt.step(list[at].l):
+				return FAIL
+			var end: int = list[at].exec(rt, f)
+			if end == GOTO and marks.has(rt._label):
+				at = marks[rt._label]
+				rt._label = ""
+				continue
+			if end != NORMAL:
+				return end
+			at += 1
+		return NORMAL
+
+
 class Run extends Stmt:                 ## výraz jako příkaz
 	var a: Expr
 
@@ -266,7 +285,7 @@ class Switch extends Stmt:
 		var at := find(rt, f, v)
 		while at >= 0:
 			var end: int = arms[at][2].exec(rt, f)
-			if end == GOTO:
+			if end == GOTO and rt._label == "":
 				at = find(rt, f, rt._value, true)
 				continue
 			if end == BREAK and rt._label == "":
@@ -316,10 +335,14 @@ class MakeConstant extends Stmt:        ## konstanta výčtu Javy, při první p
 		method = null
 
 
-class Goto extends Stmt:                ## goto case x; goto default;
+class Goto extends Stmt:                ## goto case x; goto default; goto konec;
 	var a: Expr = null
+	var to := ""
 
 	func exec(rt, f: Array) -> int:
+		if to != "":
+			rt._label = to
+			return GOTO
 		rt._value = a.eval(rt, f) if a != null else []
 		return FAIL if rt._failed else GOTO
 
@@ -641,7 +664,7 @@ class Relation extends Pattern:
 		if v == null:
 			return false
 		var other: Variant = a.eval(rt, f)
-		if v is Boxed:
+		if v is Boxed or v is EnumVal:
 			v = v.v
 		if typeof(v) != typeof(other):
 			return false

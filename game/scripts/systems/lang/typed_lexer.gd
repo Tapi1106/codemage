@@ -2,6 +2,7 @@ extends RefCounted
 ## Rozdělí kód C# nebo Javy na slova a znaky. Vložené výrazy v $"…" se rozdělí rovnou na místě, aby chyba uvnitř
 ## ukazovala na správný sloupec.
 
+const Num = preload("res://scripts/systems/lang/js_number.gd")
 const PATTERN := r"""\G(?:[ \t\r\f]+|\n|//[^\n]*|/\*|[\p{L}_][\p{L}\p{N}_]*|0[xX][a-fA-F0-9_]*[lLuU]{0,2}|0[bB][01_]*[lLuU]{0,2}|(?:\d[\d_]*(?:\.\d[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d+)?[lLdDfFmMuU]{0,2}|\?\?=|>>>=|<<=|\.\.\.|\.\.|\+\+|--|=>|->|::|\?\?|\?\.(?!\d)|&&|\|\||[-+*/%!=<>&|^]=|<<|.)"""
 const JAVA_KEYWORDS := ["abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue",
 	"default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "goto", "if", "implements", "import",
@@ -169,7 +170,7 @@ func _number(t: Token, next: String) -> void:
 			t.value = body
 			return
 		t.type = "float" if suffix == "f" else "double"
-		t.value = body.to_float()
+		t.value = Num.parse(body)
 		if not is_finite(t.value):
 			fail(t, "Číslo je mimo rozsah %s." % t.type, "The number is outside the range of %s." % t.type)
 		return

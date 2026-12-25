@@ -127,6 +127,10 @@ func _relation_pattern(p: Dictionary, t: Type) -> Array:
 	if n.t.kind == ERR:
 		return [null, {}]
 	var goal: Type = t.args[0] if t.kind == NULLABLE else t
+	if n is EnumAt and is_enum(n.t):
+		n = enum_number(n, p.a)
+		if goal.key == t.key and is_enum(goal):
+			goal = n.t
 	if n.cv == null or not L.is_number(n.t):
 		err(p.a, "Za %s patří pevné číslo." % p.s, "A constant number belongs after %s." % p.s)
 		return [null, {}]

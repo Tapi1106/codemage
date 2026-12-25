@@ -274,7 +274,7 @@ static func num_tryBool(_rt, _o, a: Array) -> Variant:
 # ---------------------------------------------------------------- konstanty a otázky
 
 static func num_epsilon(_rt, _o, _a: Array) -> Variant:
-	return 4.94065645841246544e-324
+	return Num.parse("5e-324")
 
 
 static func num_nan(_rt, _o, _a: Array) -> Variant:

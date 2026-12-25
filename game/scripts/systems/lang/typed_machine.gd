@@ -407,6 +407,8 @@ func method_named(o: V.Obj, name: String, count: int) -> V.Method:
 	var info: V.Info = o.t.info
 	while info != null and out == null:
 		for m: V.Method in info.methods.get(name, []):
+			if not java and count == 0 and name in ["ToString", "GetHashCode"] and not "override" in m.mods:
+				continue                             # metoda s new se přes předka nevolá
 			if m.params.size() == count and not m.is_static and (m.code != null or m.field != null):
 				out = m
 				if m.tparams.is_empty():

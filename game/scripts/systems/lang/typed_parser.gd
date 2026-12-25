@@ -111,8 +111,7 @@ func _java_top() -> void:
 
 func _csharp_top() -> void:
 	var start := index
-	annotations()
-	var mods := modifiers()
+	var mods := annotations() + modifiers()
 	if _is_type_start():
 		types.append(declaration(mods))
 		return
@@ -996,8 +995,10 @@ func _keyword_statement(t: Token, s: String) -> Dictionary:
 			if peek() == "case":
 				take()
 				n.e = _binary(1)
+			elif is_word():
+				n.to = take().s
 			elif not eat("default"):
-				fail(t, "Skok goto na návěstí hra nezná.", "Jumping to a label with goto is not supported.", "Použij cyklus, break nebo metodu.", "Use a loop, break or a method.")
+				fail(t, "Za goto patří návěstí, case nebo default.", "goto needs a label, case or default.", "Napiš goto konec; a na cílový řádek konec:", "Write goto end; and put end: on the target line.")
 			need(";")
 			return n
 		"else":

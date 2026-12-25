@@ -350,6 +350,9 @@ func _path(a: Dictionary) -> String:
 	return ""
 
 
+var subscribing := false       ## vlevo od += nebo -=: k události smí i cizí třída
+
+
 func member_node(a: Dictionary, reading := true, call := false) -> Expr:
 	var path := _path(a.a)
 	if path.get_slice(".", 0) in (["java", "javax"] if java else ["System", "CodeMageGame"]):
@@ -481,7 +484,7 @@ func _field_of(o: Expr, f: Field, t: Type, a: Dictionary, reading: bool) -> Expr
 	if f.is_static and not java:
 		err(a, "%s patří třídě, ne objektu." % f.name, "%s belongs to the class, not to an object." % f.name, "Napiš %s.%s." % [f.owner.name, f.name], "Write %s.%s." % [f.owner.name, f.name])
 		return bad()
-	if f.event and not can_access("private", f.owner, t) and reading:
+	if f.event and not can_access("private", f.owner, t) and reading and not subscribing:
 		err(a, "Událost %s jde zvenku jen přidat nebo odebrat." % f.name, "The event %s can only be subscribed to from outside." % f.name, "Použij += nebo -=.", "Use += or -=.")
 		return bad()
 	if o is This and java and reading:

@@ -518,6 +518,7 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 	if info == null:
 		_unknown_type(a, name)
 		return L.err_t
+	check_space(info, a)
 	if java and a.has("generic") and args.is_empty() and not a.has("diamond"):
 		err(a, "Do <> patří typ.", "A type belongs inside <>.", "Napiš například %s<Integer>." % name, "Write for example %s<Integer>." % name)
 	if args.size() != info.tparams.size() and not (java and args.is_empty()) and not a.has("generic_open"):
@@ -674,5 +675,5 @@ func check_space(info: Info, a: Dictionary) -> void:
 	if java or not info.lib or spaces.is_empty() or "." in a.get("s", ""):
 		return
 	var space := info.full.get_basename()
-	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel"] and not spaces.has(space):
+	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel", "System.Collections"] and not spaces.has(space):
 		err(a, "Pro %s chybí using." % info.name, "%s needs a using directive." % info.name, "Na začátek programu napiš using %s;" % space, "Write using %s; at the start of the program." % space, "name")

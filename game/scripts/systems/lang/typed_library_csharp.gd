@@ -27,13 +27,13 @@ interface IDisposable
 	!Dispose() = any_dispose
 interface ICloneable
 	!Clone(): Object = any_clone
-interface IEnumerator
+interface IEnumerator @System.Collections
 	!MoveNext(): bool = iter_moveNext; Current: Object = iter_current; !Reset() = iter_reset
-interface IEnumerator<+T> : IEnumerator, IDisposable
+interface IEnumerator<+T> : IEnumerator, IDisposable @System.Collections.Generic
 	Current: T = iter_current
-interface IEnumerable
+interface IEnumerable @System.Collections
 	!GetEnumerator(): IEnumerator = any_getEnumerator
-interface IEnumerable<+T> : IEnumerable
+interface IEnumerable<+T> : IEnumerable @System.Collections.Generic
 	!GetEnumerator(): IEnumerator<T> = any_getEnumerator
 interface ICollection<T> : IEnumerable<T> = col
 	Count: int; !Add(T) = col_add; !Contains(T): bool = col_contains; !Remove(T): bool = col_remove; !Clear() = col_clear; !CopyTo(T[], int) = col_copyTo; IsReadOnly: bool
@@ -249,6 +249,8 @@ class SortedSet<T> : ISet<T>, IReadOnlySet<T> = set @System.Collections.Generic
 class Lazy<T> = lazy
 	new(Func<T>); Value: T; IsValueCreated: bool
 struct Index = obj
+class HashCode = hashcode
+	new(); Add<T>(T); ToHashCode(): int; .Combine<A>(A): int; .Combine<A,B>(A, B): int; .Combine<A,B,C>(A, B, C): int; .Combine<A,B,C,D>(A, B, C, D): int; .Combine<A,B,C,D,E>(A, B, C, D, E): int; .Combine<A,B,C,D,E,F>(A, B, C, D, E, F): int
 struct Range = obj
 class Stopwatch = watch @System.Diagnostics
 	.StartNew(): Stopwatch; new(); Start() = console_nothing; Stop() = console_nothing; Restart() = console_nothing; Reset() = console_nothing; ElapsedMilliseconds: long; ElapsedTicks: long = watch_elapsedMilliseconds

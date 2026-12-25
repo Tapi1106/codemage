@@ -744,3 +744,25 @@ static func objects_checkIndex(rt, _o, a: Array) -> Variant:
 	if a[0] < 0 or a[0] >= a[1]:
 		rt.fail("IndexOutOfBoundsException", "Index %d out of bounds for length %d" % [a[0], a[1]], "Index %d je mimo délku %d." % [a[0], a[1]], "Index %d is outside the length %d." % [a[0], a[1]])
 	return a[0]
+
+
+# ---------------------------------------------------------------- HashCode v C#
+
+static func hashcode_new(rt, _o, _a: Array) -> Variant:
+	return rt.new_holder("HashCode", [17])
+
+
+static func hashcode_add(rt, o, a: Array) -> Variant:
+	o.d[0] = (o.d[0] * 31 + rt.hash_of(a[0])) & 0x7FFFFFFF
+	return null
+
+
+static func hashcode_toHashCode(_rt, o, _a: Array) -> Variant:
+	return o.d[0]
+
+
+static func hashcode_combine(rt, _o, a: Array) -> Variant:
+	var out := 17
+	for x in a:
+		out = (out * 31 + rt.hash_of(x)) & 0x7FFFFFFF
+	return out

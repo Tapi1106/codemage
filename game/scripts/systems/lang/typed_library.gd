@@ -19,6 +19,7 @@ const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), pre
 	preload("res://scripts/systems/lang/typed_lib_streams.gd"), preload("res://scripts/systems/lang/typed_lib_functions.gd"),
 	preload("res://scripts/systems/lang/typed_lib_console.gd"), preload("res://scripts/systems/lang/typed_lib_objects.gd"),
 	preload("res://scripts/systems/lang/typed_lib_game.gd")]
+const Num = preload("res://scripts/systems/lang/js_number.gd")
 const KINDS := ["class", "interface", "struct", "delegate", "enum", "exception", "static"]
 
 static var _shared := {}
@@ -327,7 +328,7 @@ static func _constant(text: String, t: Type) -> Variant:
 		return Vector2i(text.to_int(), 1)
 	if t.name == "float":
 		return Vector3(text.to_float(), 0, 0)
-	return text.to_float() if t.name == "double" else text.to_int()
+	return Num.parse(text.to_lower()) if t.name == "double" else text.to_int()
 
 
 static func _lower(name: String) -> String:

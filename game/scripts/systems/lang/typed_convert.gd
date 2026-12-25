@@ -680,6 +680,8 @@ func equality(x: Expr, y: Expr, different: bool, at: Dictionary) -> Expr:
 		x = coerce(x, b, at) if not is_enum(a) else x
 		y = coerce(y, a, at) if not is_enum(b) else y
 		n = Same.new()
+	elif not java and a.key == b.key and a.kind == CLASS and a.info.kind == "record struct":
+		n = Equal.new()
 	elif not java and (not _is_reference(a, b) or not _is_reference(b, a)):
 		return _incomparable(x, y, at)
 	else:
