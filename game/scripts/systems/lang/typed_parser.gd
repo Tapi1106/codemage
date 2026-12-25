@@ -189,7 +189,9 @@ func modifiers() -> Array:
 			fail(here(), "Modifikátor %s je tu dvakrát." % s, "The modifier %s is repeated." % s, "Jeden smaž.", "Remove one of them.")
 		out.append(s)
 		take()
-	var access := out.filter(func(m): return m in ["public", "private", "protected"])
+	var access := out.filter(func(m): return m in ["public", "private", "protected", "internal"])
+	if not java and access.size() > 1 and not bad and not (access.size() == 2 and "protected" in access and not "public" in access):
+		fail(here(-1), "Viditelnost smí být jen jedna.", "Only one access modifier is allowed.", "Nech jen %s." % access[0], "Keep only %s." % access[0])
 	if access.size() > 1 and java and not bad:
 		fail(here(-1), "Viditelnost smí být jen jedna.", "Only one access modifier is allowed.", "Nech jen %s." % access[0], "Keep only %s." % access[0])
 	return out
@@ -755,7 +757,7 @@ func _statement() -> Dictionary:
 			return n
 		if s == ";":
 			take()
-			return {}
+			return node("empty", t) if java else {}      # v Javě je i prázdný příkaz za return nedosažitelný
 	if java and s == "@":
 		annotations()
 		return _statement()
@@ -1019,7 +1021,7 @@ func _if(t: Token) -> Dictionary:
 		statements += 1
 		var test := _condition()
 		if peek() == ";" and here(1).s == "{" and not bad:
-			fail(here(), "Středník za podmínkou ukončí if dřív, než začne.", "The semicolon after the condition ends the if too early.", "Smaž středník.", "Remove the semicolon.")
+			n.early = node("empty", here())
 		n.tests.append(test)
 		n.bodies.append(_body())
 		if not eat("else"):

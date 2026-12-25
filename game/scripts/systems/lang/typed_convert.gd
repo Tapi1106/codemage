@@ -388,7 +388,8 @@ func _wrong_operands(op: String, x: Expr, y: Expr, at: Dictionary) -> Expr:
 	var a := show(x.t) if x.t != null else "?"
 	var b := show(y.t) if y.t != null else "?"
 	if x is Group or y is Group:
-		var name: String = (x if x is Group else y).methods[0].name
+		var group: Group = x if x is Group else y
+		var name: String = (group.methods + group.more)[0].name
 		err(at, "Metodě %s chybí závorky." % name, "The method %s is missing its brackets." % name, "Napiš %s()." % name, "Write %s()." % name)
 		return bad()
 	var cs := "Hodnoty %s a %s nejde %s." % [a, b, OPERATOR_NAMES.get(op, "spojit operátorem " + op)]

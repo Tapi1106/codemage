@@ -37,6 +37,8 @@ func _fill_block(b: Stmt, list: Array, own: bool) -> void:
 		_statement_failed = false
 		if u == null and s.k not in ["func", "class_s"]:
 			_unreachable(s)
+			if s.k == "empty":
+				u = null
 		var n: Stmt = _using(s, list.slice(i + 1)) if s.k == "using" else statement(s)
 		if n != null:
 			n.l = s.l
@@ -76,6 +78,8 @@ func statement(s: Dictionary) -> Stmt:
 	var label := _loop_label
 	_loop_label = ""
 	match s.k:
+		"empty":
+			return null
 		"expr":
 			return _expression_statement(s)
 		"decl":
@@ -253,6 +257,8 @@ func _inferred_type(n: Expr, v: Dictionary) -> Type:
 # ---------------------------------------------------------------- if a cykly
 
 func _if(s: Dictionary) -> Stmt:
+	if s.has("early"):
+		warn(s.early, "Středník za podmínkou ukončí if dřív, než začne.", "The semicolon after the condition ends the if too early.", "Smaž středník.", "Remove the semicolon.")
 	var tests := []
 	var bodies := []
 	var end: Variant = null

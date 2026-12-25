@@ -518,10 +518,10 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 	if info == null:
 		_unknown_type(a, name)
 		return L.err_t
+	if java and a.has("generic") and args.is_empty() and not a.has("diamond"):
+		err(a, "Do <> patří typ.", "A type belongs inside <>.", "Napiš například %s<Integer>." % name, "Write for example %s<Integer>." % name)
 	if args.size() != info.tparams.size() and not (java and args.is_empty()) and not a.has("generic_open"):
 		var count := info.tparams.size()
-		if java and a.has("generic") and args.is_empty():
-			return L.make(info)
 		if count == 0:
 			err(a, "Typ %s nemá typové parametry." % info.name, "The type %s takes no type arguments." % info.name, "Smaž <…>.", "Remove <…>.")
 		else:

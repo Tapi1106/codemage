@@ -558,7 +558,21 @@ func static_member(t: Type, a: Dictionary, call: bool) -> Expr:
 
 
 ## Rozšiřující metody C#: knihovní (LINQ) i hráčovy.
-func extensions(name: String, _t: Type) -> Array:
+## Hodí se objekt před tečkou do prvního parametru rozšiřující metody?
+func _receiver_fits(m: Method, t: Type) -> bool:
+	var p: Type = m.params[0].type
+	if L.conversion(t, L.object_t) == NO:
+		return false
+	if p.kind == VAR:
+		return m.tparams.all(func(v): return v.key != p.key or L.allowed(v, t, {}) or v.bounds.any(func(b): return b.open))
+	if p.kind == ARRAY:
+		return t.kind == ARRAY
+	if p.info != null and not p.args.is_empty():
+		return L.as_super(t, p.info) != null if t.kind != NULLABLE else false
+	return L.conversion(t, p) != NO
+
+
+func extensions(name: String, t: Type) -> Array:
 	var out := []
 	for info: Info in infos:
 		if info.is_static():
@@ -566,7 +580,7 @@ func extensions(name: String, _t: Type) -> Array:
 	for lib in ["Enumerable", "CollectionExtensions"]:
 		if L.known(lib):
 			out.append_array(L.members(L.info(lib)).methods.get(name, []).filter(func(m): return m.extension))
-	return out
+	return out.filter(func(m): return _receiver_fits(m, t))
 
 
 func unknown_member(t: Type, name: String, at: Dictionary, call: bool, is_static := false) -> void:

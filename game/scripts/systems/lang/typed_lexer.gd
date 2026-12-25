@@ -249,6 +249,9 @@ func _quoted(pos: int) -> int:
 				return found.get_end()
 		return pos
 	var t := _token(HOLES if holes else TEXT, _code.substr(pos, at + 1 - pos), pos)
+	if (_code[pos] + _code[pos + 1] == "$$" or at - pos > 2) and _code.substr(at, 3) != '"""':
+		fail(t, "Před uvozovku patří jen jeden znak $.", "Only one $ belongs before the quote.", "Napiš $\"…\".", "Write $\"…\".")
+		return at
 	if _code.substr(at, 3) == '"""':
 		return _raw(t, at, pos)
 	var parts := []

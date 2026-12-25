@@ -644,6 +644,8 @@ func _keyword(t: Token) -> Dictionary:
 				return n
 		"throw":
 			if not java:
+				if not here(-1).s in ["?", ":", "??", "=>"]:
+					fail(t, "Slovo throw tu být nemůže.", "throw cannot be used here.", "Napiš ho na začátek příkazu, za ??, za => nebo do větve ? :.", "Put it at the start of a statement, after ??, after => or in a branch of ? :.")
 				var n := node("throw_e", take())
 				n.a = expression()
 				return n

@@ -262,6 +262,7 @@ func create(a: Dictionary, want: Type) -> Expr:
 		open = a.ty.has("generic") and a.ty.args.is_empty()
 		holder = o
 	elif a.has("ty"):
+		a.ty.diamond = true
 		t = type_of(a.ty)
 		open = java and a.ty.has("generic") and a.ty.args.is_empty()
 	elif t == null or t.kind in [HOLE, ERR]:

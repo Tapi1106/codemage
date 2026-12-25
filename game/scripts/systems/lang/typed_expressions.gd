@@ -284,7 +284,7 @@ func _throw_expression(a: Dictionary) -> Expr:
 
 ## Hodnota za throw musí být výjimka.
 func thrown_value(e: Dictionary) -> Expr:
-	var n := expr(e)
+	var n := expr(e, null if java else L.make(L.info("Exception")))
 	if n.t.kind == ERR:
 		return n
 	if not L.sub(n.t, L.make(L.info("Throwable" if java else "Exception"))) or n.t.kind == PRIM:
@@ -648,7 +648,7 @@ func _choose_extension(g: Group, args: Array, targs: Array, want: Type, at: Dict
 	first.e = first.a
 	first.n = g.target
 	var all: Array = [first] + args
-	var fitting := g.more.filter(func(m): return L.conversion(g.target.t, L.object_t) != NO and _receiver_fits(m, g.target))
+	var fitting := g.more.filter(func(m): return _receiver_fits(m, g.target.t))
 	if fitting.is_empty():
 		if open.is_empty():
 			unknown_member(g.target.t, g.more[0].name, at, true)
@@ -657,18 +657,6 @@ func _choose_extension(g: Group, args: Array, targs: Array, want: Type, at: Dict
 		return null
 	var c := choose(fitting, null, all, targs, want, at)
 	return call_node(c, null, all, at, null) if c != null else (bad() if open.is_empty() else null)
-
-
-## Hodí se objekt před tečkou do prvního parametru rozšiřující metody?
-func _receiver_fits(m: Method, target: Expr) -> bool:
-	var p: Type = m.params[0].type
-	if p.kind == VAR:
-		return m.tparams.all(func(v): return v.key != p.key or L.allowed(v, target.t, {}) or v.bounds.any(func(b): return b.open))
-	if p.kind == ARRAY:
-		return target.t.kind == ARRAY
-	if p.info != null and not p.args.is_empty():
-		return L.as_super(target.t, p.info) != null if target.t.kind != NULLABLE else false
-	return L.conversion(target.t, p) != NO
 
 
 func _check_target(m: Method, g: Group, at: Dictionary) -> bool:
