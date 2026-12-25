@@ -35,6 +35,7 @@ var sector_origin := Vector3.ZERO
 var terrain: WorldTerrain
 var _switching_sector := false
 var _arrived_by_road := false
+const WildSpawner = preload("res://scripts/world/wild_spawner.gd")
 const LocalMap = preload("res://scripts/ui/local_map.gd")
 const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
@@ -48,6 +49,7 @@ var ui: CanvasLayer
 var hud: Hud
 var spell_editor: SpellEditor
 var enemies: Array = []
+var wild_spawner: WildSpawner            ## monstra v krajině mimo regiony (D-270)
 var boss: Boss
 var hack_system: HackSystem
 var hack_editor: HackEditor
@@ -305,6 +307,9 @@ func _ready() -> void:
 		root3d.add_child(p)
 	if world_mode:
 		_place_wild_places()
+		wild_spawner = WildSpawner.new()
+		wild_spawner.game = self
+		add_child(wild_spawner)
 	if world.waystone != Vector3.INF:
 		var stone := TravelObelisk.new()
 		stone.position = world.waystone

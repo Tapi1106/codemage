@@ -7,10 +7,36 @@ FAMILIES = [
     ("slime_blue", "slime_blue", "enemies", "Křišťálový sliz", "Crystal slime"),
     ("bug", "bug", "enemies", "Brouk", "Beetle"),
     ("wolf", "wolf", "enemies", "Vlk", "Wolf"),
-    ("skeleton", "enemy_skeleton", "characters", "Kostlivec", "Skeleton"),
-    ("goblin", "enemy_goblin", "characters", "Skřet", "Goblin"),
+    ("skeleton", "skeleton", "enemies", "Kostlivec", "Skeleton"),
+    ("goblin", "goblin", "enemies", "Skřet", "Goblin"),
     ("bandit", "enemy_bandit", "characters", "Bandita", "Bandit"),
     ("golem", "golem", "enemies", "Golem", "Golem"),
+]
+# D-270: monstra z divočiny. Nemají značku v mapách (značky FAMILIES se nesmí posunout), hledají se podle id.
+# Poslední sloupec = podoby (pořadí v THEMES), po jedné z každé síly.
+WILD_FAMILIES = [
+    ("boar", "Kanec", "Boar", (0, 7, 8)),
+    ("spider", "Pavouk", "Spider", (2, 5, 9)),
+    ("mushroom", "Houbák", "Shroom", (3, 5, 10)),
+    ("treant", "Pařezák", "Treant", (1, 7, 11)),
+    ("bat", "Netopýr", "Bat", (2, 7, 9)),
+    ("scorpion", "Štír", "Scorpion", (1, 5, 8)),
+    ("crab", "Krab", "Crab", (1, 4, 10)),
+    ("snake", "Kobra", "Cobra", (1, 7, 9)),
+    ("toad", "Ropušák", "Toad", (0, 5, 11)),
+    ("wisp", "Bludička", "Wisp", (0, 6, 11)),
+    ("ghost", "Přízrak", "Ghost", (3, 7, 9)),
+    ("harpy", "Harpyje", "Harpy", (2, 4, 10)),
+    ("imp", "Rarach", "Imp", (2, 6, 9)),
+    ("salamander", "Lávový ještěr", "Lava lizard", (3, 7, 10)),
+    ("gargoyle", "Chrlič", "Gargoyle", (0, 4, 8)),
+    ("yeti", "Yetti", "Yeti", (3, 7, 8)),
+    ("ogre", "Zlobr", "Ogre", (0, 5, 11)),
+    ("mimic", "Mimik", "Mimic", (3, 6, 9)),
+    ("armor", "Oživlé brnění", "Living armour", (1, 7, 8)),
+    ("bear", "Medvěd", "Bear", (2, 4, 9)),
+    ("mantis", "Kudlanka", "Mantis", (1, 5, 11)),
+    ("eyeball", "Zírač", "Gazer", (3, 7, 10)),
 ]
 THEMES = [
     ("Trní", "Briar", "forest", "leaf", "glow", "thorn", 4, 1),
@@ -41,6 +67,22 @@ def variants():
                 "family": family,
                 "sprite": sprite,
                 "directory": directory,
+                "name_cs": f"{noun_cs} {cs}",
+                "name_en": f"{en} {noun_en.lower()}",
+                "theme": index,
+                "weakness": weakness,
+                "resist": resist,
+                "rank": index // 4,
+            }
+    for family, noun_cs, noun_en, looks in WILD_FAMILIES:
+        for index in looks:
+            cs, en, weakness, resist = THEMES[index][0], THEMES[index][1], THEMES[index][6], THEMES[index][7]
+            yield {
+                "marker": f"{family}_{index + 1:02}",
+                "id": f"{family}_{index + 1:02}",
+                "family": family,
+                "sprite": family,
+                "directory": "enemies",
                 "name_cs": f"{noun_cs} {cs}",
                 "name_en": f"{en} {noun_en.lower()}",
                 "theme": index,

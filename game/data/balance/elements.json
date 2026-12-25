@@ -46,7 +46,11 @@
   "undead_mult": 2.0,
   "undead": [
    "skeleton",
-   "golem"
+   "golem",
+   "ghost",
+   "wisp",
+   "armor",
+   "gargoyle"
   ]
  },
  "shadow": {

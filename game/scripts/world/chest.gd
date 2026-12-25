@@ -9,6 +9,7 @@ const CampEscort = preload("res://scripts/world/camp_escort.gd")
 const LootPickup = preload("res://scripts/world/loot_pickup.gd")
 const HINGE := Vector3(0, 0.43, -0.31)
 const OPEN_ANGLE := -105.0
+const BODY := Vector3(1.0, 0.72, 0.72)   ## pevná část truhly (D-271)
 
 const LOCKS := {
 	"iron": {"entry": "unlock", "phase": 1,
@@ -45,6 +46,7 @@ var _prisoner: Node3D
 var _model: Node3D
 var _guarded_key := ""
 var _open_key := ""
+var _solid: CollisionShape3D
 
 
 func _ready() -> void:
@@ -56,6 +58,7 @@ func _ready() -> void:
 	is_open = _open_key in GameState.flags
 	_model = make_model(_model_kind(), is_open)
 	add_child(_model)
+	_build_body()
 	if not objective.is_empty() and not is_open:
 		_camp_marker = Label3D.new()
 		_camp_marker.position.y = 1.4
@@ -70,6 +73,31 @@ func _ready() -> void:
 			_prisoner = CampEscort.Member.new()
 			_prisoner.position = Vector3(0.75, 0.0, 0.5)
 			add_child(_prisoner)
+
+
+## Truhlou se nedá projít. Zpevní se, až když v ní hráč nestojí (uložená pozice, truhla po bossovi), aby ho neuvěznila.
+func _build_body() -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	_solid = CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = BODY
+	_solid.shape = box
+	_solid.position.y = BODY.y * 0.5
+	_solid.disabled = true
+	body.add_child(_solid)
+	add_child(body)
+
+
+func _physics_process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player:
+		var offset := to_local(player.global_position)
+		if absf(offset.x) < BODY.x * 0.5 + 0.3 and absf(offset.z) < BODY.z * 0.5 + 0.3 and absf(offset.y) < 1.5:
+			return
+	_solid.disabled = false
+	set_physics_process(false)
 
 
 func _objective_name() -> String:

@@ -1,5 +1,13 @@
 # WorkLog
 
+## 2026-12-25 · Nová monstra, živá divočina a pevné truhly (D-270, D-271)
+
+- 22 nových druhů, překreslený brouk, vlk, golem, kostlivec a skřet. Slizy a bandita beze změny. 66 nových podob.
+- Divočina: 3840 smeček na celé mapě (dřív 136), z každého volného místa je nějaká do 60 m. Kolem hráče bývá 25 až 40 monster, hledání smeček zabere v testu nejvýš 1,3 ms ve snímku.
+- Varování před útokem leželo ve výšce nula a v krajině s kopci nebylo vidět. Teď leží na zemi i ve svahu.
+- Monstra kreslená z boku se otáčejí podle obrazovky, ne podle osy světa.
+- Truhlou se nedá projít (`test_solid_chests.gd`). Monstra a divočinu hlídá `test_wild_monsters.gd`.
+
 ## 2026-12-25 · Vydání v0.1.38-playtest
 
 - Vydání (D-268, D-269) je na commitu bb04367. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.

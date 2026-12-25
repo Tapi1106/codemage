@@ -167,8 +167,10 @@ static func telegraph(parent: Node, from: Vector3, to: Vector3, width: float, se
 	var root := Node3D.new()
 	root.name = "Telegraph"
 	parent.add_child(root)
-	var flat_from := Vector3(from.x, 0.06, from.z)
-	var flat_to := Vector3(to.x, 0.06, to.z)
+	var world := GridWorld.terrain_of(parent)
+	var lift := 0.16 if world != null and world.has_relief() else 0.06
+	var flat_from := _ground_at(parent, from, lift)      # ve svahu leží varování na zemi, ne ve výšce nula
+	var flat_to := _ground_at(parent, to, lift)
 	var length := maxf(0.5, flat_from.distance_to(flat_to))
 	root.global_position = flat_from
 	if flat_to.distance_to(flat_from) > 0.01:

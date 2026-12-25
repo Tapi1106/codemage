@@ -19,6 +19,12 @@ static func entry(marker: String) -> Dictionary:
 	return _entries.get(marker, {})
 
 
+## Všechny podoby jednoho druhu (slime, boar…).
+static func of_family(family: String) -> Array:
+	entry("-")
+	return _entries.values().filter(func(e: Dictionary) -> bool: return e.family == family)
+
+
 static func frames(variation: Dictionary) -> SpriteFrames:
 	var id: String = variation.id
 	if not _frames.has(id):

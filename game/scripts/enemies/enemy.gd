@@ -17,19 +17,64 @@ const KINDS := {
 	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 1, "resist": 2, "damage": 10, "range": 0.9,
 		"sight": 6.0, "cooldown": 1.3, "size": 48, "name": "Modrý Slime", "xp": 14, "windup": 0.42, "lunge": 4.0, "slash": "#6fd0f0"},
 	"bug": {"sprite": "bug", "hp": 22, "speed": 2.6, "weakness": 1, "resist": -1, "damage": 6, "range": 0.8, "sight": 7.0,
-		"cooldown": 0.9, "size": 48, "name": "Bug", "xp": 12, "windup": 0.26, "lunge": 5.5, "slash": "#e590e6"},
+		"cooldown": 0.9, "size": 64, "name": "Bug", "xp": 12, "side_view": true, "scale": 0.8, "body": 0.5, "windup": 0.26, "lunge": 5.5, "slash": "#e590e6"},
 	"wolf": {"sprite": "wolf", "hp": 28, "speed": 3.2, "weakness": 1, "resist": 2, "damage": 7, "range": 1.0, "sight": 8.0,
 		"cooldown": 1.0, "size": 64, "name": "Vlk", "xp": 12, "side_view": true, "windup": 0.3, "lunge": 7.0, "slash": "#f7a33b"},
-	"skeleton": {"sprite": "enemy_skeleton", "hp": 34, "speed": 1.8, "weakness": 4, "resist": 1, "damage": 9, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.2, "size": 64, "name": "Kostlivec", "xp": 15, "humanoid": true, "windup": 0.36, "lunge": 3.5, "slash": "#c2c0d6"},
-	"goblin": {"sprite": "enemy_goblin", "hp": 26, "speed": 2.4, "weakness": 0, "resist": -1, "damage": 8, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.0, "size": 64, "name": "Skřet", "xp": 12, "humanoid": true, "windup": 0.3, "lunge": 4.5, "slash": "#9bd45c"},
+	"skeleton": {"sprite": "skeleton", "hp": 34, "speed": 1.8, "weakness": 4, "resist": 1, "damage": 9, "range": 1.0,
+		"sight": 7.0, "cooldown": 1.2, "size": 64, "name": "Kostlivec", "xp": 15, "side_view": true, "body": 0.86, "windup": 0.36, "lunge": 3.5, "slash": "#c2c0d6"},
+	"goblin": {"sprite": "goblin", "hp": 26, "speed": 2.4, "weakness": 0, "resist": -1, "damage": 8, "range": 1.0,
+		"sight": 7.0, "cooldown": 1.0, "size": 64, "name": "Skřet", "xp": 12, "side_view": true, "body": 0.7, "windup": 0.3, "lunge": 4.5, "slash": "#9bd45c"},
 	"bandit": {"sprite": "enemy_bandit", "hp": 38, "speed": 2.2, "weakness": 3, "resist": -1, "damage": 10, "range": 1.0,
 		"sight": 7.0, "cooldown": 1.1, "size": 64, "name": "Bandita", "xp": 16, "humanoid": true, "windup": 0.34, "lunge": 4.5, "slash": "#f4f1ea"},
 	"dummy": {"sprite": "dummy", "hp": 12, "speed": 0.0, "weakness": -1, "resist": -1, "damage": 0, "range": 0.0,
 		"sight": 0.0, "cooldown": 99.0, "size": 48, "name": "Cvičný panák", "xp": 0, "respawn": 3.0, "no_loot": true},
 	"golem": {"sprite": "golem", "hp": 80, "speed": 1.0, "weakness": 3, "resist": 4, "damage": 16, "range": 1.4, "sight": 6.0,
-		"cooldown": 1.8, "size": 96, "name": "Golem", "xp": 30, "scale": 1.1, "windup": 0.62, "lunge": 3.0, "slash": "#9bd45c"},
+		"cooldown": 1.8, "size": 96, "name": "Golem", "xp": 30, "side_view": true, "scale": 1.1, "windup": 0.62, "lunge": 3.0, "slash": "#9bd45c"},
+	# D-270: monstra z divočiny. ranged = element střely, still = netoulá se, body = výška těla vůči rámečku
+	"boar": {"sprite": "boar", "hp": 34, "speed": 2.4, "weakness": 1, "resist": 4, "damage": 9, "range": 2.2, "sight": 8.0,
+		"cooldown": 1.8, "size": 64, "name": "Kanec", "name_en": "Boar", "xp": 14, "side_view": true, "windup": 0.6, "lunge": 11.0, "slash": "#d99a6c", "body": 0.5},
+	"spider": {"sprite": "spider", "hp": 26, "speed": 2.9, "weakness": 1, "resist": -1, "damage": 7, "range": 1.0, "sight": 7.0,
+		"cooldown": 0.9, "size": 64, "name": "Pavouk", "name_en": "Spider", "xp": 13, "side_view": true, "windup": 0.3, "lunge": 6.5, "slash": "#a95bd1", "body": 0.5},
+	"mushroom": {"sprite": "mushroom", "hp": 30, "speed": 1.5, "weakness": 1, "resist": 4, "damage": 8, "range": 1.1, "sight": 6.0,
+		"cooldown": 1.4, "size": 64, "name": "Houbák", "name_en": "Shroom", "xp": 12, "side_view": true, "windup": 0.45, "lunge": 3.5, "slash": "#9bd45c", "body": 0.7},
+	"treant": {"sprite": "treant", "hp": 60, "speed": 1.0, "weakness": 1, "resist": 4, "damage": 13, "range": 1.4, "sight": 6.0,
+		"cooldown": 1.7, "size": 80, "name": "Pařezák", "name_en": "Treant", "xp": 24, "side_view": true, "windup": 0.6, "lunge": 2.5, "slash": "#5aa346", "body": 0.75, "still": true},
+	"bat": {"sprite": "bat", "hp": 18, "speed": 3.4, "weakness": 3, "resist": -1, "damage": 6, "range": 0.9, "sight": 8.0,
+		"cooldown": 0.9, "size": 64, "name": "Netopýr", "name_en": "Bat", "xp": 10, "side_view": true, "windup": 0.24, "lunge": 6.0, "slash": "#a95bd1", "body": 0.7, "scale": 0.8},
+	"scorpion": {"sprite": "scorpion", "hp": 36, "speed": 2.0, "weakness": 2, "resist": 1, "damage": 10, "range": 1.1, "sight": 7.0,
+		"cooldown": 1.2, "size": 64, "name": "Štír", "name_en": "Scorpion", "xp": 17, "side_view": true, "windup": 0.42, "lunge": 4.5, "slash": "#9bd45c", "body": 0.5},
+	"crab": {"sprite": "crab", "hp": 38, "speed": 1.7, "weakness": 3, "resist": 2, "damage": 9, "range": 1.0, "sight": 6.0,
+		"cooldown": 1.3, "size": 64, "name": "Krab", "name_en": "Crab", "xp": 14, "side_view": true, "windup": 0.42, "lunge": 3.5, "slash": "#8fe0c8", "body": 0.5},
+	"snake": {"sprite": "snake", "hp": 26, "speed": 1.7, "weakness": 2, "resist": 4, "damage": 7, "range": 5.0, "sight": 8.0,
+		"cooldown": 1.9, "size": 64, "name": "Kobra", "name_en": "Cobra", "xp": 15, "side_view": true, "windup": 0.5, "lunge": 0.0, "slash": "#9bd45c", "body": 0.6, "ranged": 5},
+	"toad": {"sprite": "toad", "hp": 32, "speed": 1.6, "weakness": 3, "resist": 2, "damage": 8, "range": 1.8, "sight": 6.5,
+		"cooldown": 1.4, "size": 64, "name": "Ropušák", "name_en": "Toad", "xp": 12, "side_view": true, "windup": 0.4, "lunge": 2.0, "slash": "#c2353f", "body": 0.5},
+	"wisp": {"sprite": "wisp", "hp": 22, "speed": 2.2, "weakness": 4, "resist": 3, "damage": 7, "range": 5.5, "sight": 8.0,
+		"cooldown": 1.8, "size": 64, "name": "Bludička", "name_en": "Wisp", "xp": 16, "side_view": true, "windup": 0.45, "lunge": 0.0, "slash": "#6fd0f0", "body": 0.7, "ranged": 2, "scale": 0.85},
+	"ghost": {"sprite": "ghost", "hp": 36, "speed": 2.1, "weakness": 3, "resist": 0, "damage": 10, "range": 1.2, "sight": 8.0,
+		"cooldown": 1.3, "size": 64, "name": "Přízrak", "name_en": "Ghost", "xp": 20, "side_view": true, "windup": 0.45, "lunge": 5.0, "slash": "#e590e6", "body": 0.85},
+	"harpy": {"sprite": "harpy", "hp": 32, "speed": 3.0, "weakness": 3, "resist": 4, "damage": 9, "range": 1.1, "sight": 9.0,
+		"cooldown": 1.2, "size": 72, "name": "Harpyje", "name_en": "Harpy", "xp": 18, "side_view": true, "windup": 0.36, "lunge": 8.0, "slash": "#e8b23a", "body": 0.7},
+	"imp": {"sprite": "imp", "hp": 28, "speed": 2.3, "weakness": 2, "resist": 1, "damage": 9, "range": 5.5, "sight": 8.5,
+		"cooldown": 1.7, "size": 64, "name": "Rarach", "name_en": "Imp", "xp": 18, "side_view": true, "windup": 0.5, "lunge": 0.0, "slash": "#f06e3c", "body": 0.75, "ranged": 1},
+	"salamander": {"sprite": "salamander", "hp": 44, "speed": 1.8, "weakness": 2, "resist": 1, "damage": 12, "range": 1.2, "sight": 7.0,
+		"cooldown": 1.4, "size": 64, "name": "Lávový ještěr", "name_en": "Lava lizard", "xp": 22, "side_view": true, "windup": 0.45, "lunge": 4.5, "slash": "#f7a33b", "body": 0.4},
+	"gargoyle": {"sprite": "gargoyle", "hp": 58, "speed": 1.9, "weakness": 4, "resist": 3, "damage": 13, "range": 1.3, "sight": 7.5,
+		"cooldown": 1.5, "size": 88, "name": "Chrlič", "name_en": "Gargoyle", "xp": 26, "side_view": true, "windup": 0.5, "lunge": 6.0, "slash": "#8a86a3", "body": 0.75},
+	"yeti": {"sprite": "yeti", "hp": 72, "speed": 1.8, "weakness": 1, "resist": 2, "damage": 15, "range": 1.5, "sight": 7.5,
+		"cooldown": 1.7, "size": 88, "name": "Yetti", "name_en": "Yeti", "xp": 30, "side_view": true, "windup": 0.6, "lunge": 5.0, "slash": "#c5f2ff", "body": 0.8},
+	"ogre": {"sprite": "ogre", "hp": 78, "speed": 1.4, "weakness": 0, "resist": 4, "damage": 17, "range": 1.6, "sight": 7.0,
+		"cooldown": 1.9, "size": 88, "name": "Zlobr", "name_en": "Ogre", "xp": 32, "side_view": true, "windup": 0.68, "lunge": 4.0, "slash": "#d99a6c", "body": 0.75},
+	"mimic": {"sprite": "mimic", "hp": 50, "speed": 2.4, "weakness": 1, "resist": -1, "damage": 13, "range": 1.2, "sight": 3.5,
+		"cooldown": 1.2, "size": 64, "name": "Mimik", "name_en": "Mimic", "xp": 28, "side_view": true, "windup": 0.36, "lunge": 7.0, "slash": "#e8b23a", "body": 0.6, "still": true, "scale": 0.85},
+	"armor": {"sprite": "armor", "hp": 56, "speed": 1.6, "weakness": 3, "resist": 0, "damage": 13, "range": 1.4, "sight": 7.0,
+		"cooldown": 1.5, "size": 72, "name": "Oživlé brnění", "name_en": "Living armour", "xp": 26, "side_view": true, "windup": 0.55, "lunge": 4.0, "slash": "#e590e6", "body": 0.75},
+	"bear": {"sprite": "bear", "hp": 64, "speed": 2.1, "weakness": 1, "resist": 2, "damage": 14, "range": 1.3, "sight": 7.0,
+		"cooldown": 1.6, "size": 80, "name": "Medvěd", "name_en": "Bear", "xp": 26, "side_view": true, "windup": 0.6, "lunge": 6.0, "slash": "#a8603f", "body": 0.55},
+	"mantis": {"sprite": "mantis", "hp": 34, "speed": 2.5, "weakness": 1, "resist": 4, "damage": 10, "range": 1.2, "sight": 7.5,
+		"cooldown": 1.1, "size": 64, "name": "Kudlanka", "name_en": "Mantis", "xp": 17, "side_view": true, "windup": 0.34, "lunge": 6.0, "slash": "#9bd45c", "body": 0.7},
+	"eyeball": {"sprite": "eyeball", "hp": 40, "speed": 1.6, "weakness": 3, "resist": 8, "damage": 11, "range": 6.0, "sight": 9.0,
+		"cooldown": 2.0, "size": 64, "name": "Zírač", "name_en": "Gazer", "xp": 26, "side_view": true, "windup": 0.6, "lunge": 0.0, "slash": "#e590e6", "body": 0.8, "ranged": 8},
 }
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
 const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
@@ -82,6 +127,9 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	var variation: Dictionary = Bestiary.entry(variant)
 	config = KINDS[kind]
+	if Loc.language != "cs" and config.has("name_en"):
+		config = config.duplicate()
+		config.name = config.name_en
 	if not variation.is_empty():
 		config = config.duplicate()
 		config.name = Loc.pick(variation, "name")
@@ -104,7 +152,7 @@ func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.35
 	var frame_height := float(config.size) * Visual.SPRITE_PIXEL * Visual.billboard_y_scale()
-	var body_fraction := 0.86 if config.get("humanoid", false) else 0.56
+	var body_fraction := float(config.get("body", 0.86 if config.get("humanoid", false) else 0.56))
 	capsule.height = maxf(0.9, frame_height * float(config.get("scale", 1.0)) * body_fraction)
 	shape.shape = capsule
 	shape.position.y = capsule.height * 0.5
@@ -139,7 +187,11 @@ func _ready() -> void:
 	_play("idle")
 
 
+static var _frames_cache: Dictionary = {}      ## v divočině vzniká smečka za smečkou, snímky stačí složit jednou
+
 static func _load_frames(sprite_name: String) -> SpriteFrames:
+	if _frames_cache.has(sprite_name):
+		return _frames_cache[sprite_name]
 	# stejný formát jako postavy, jen jiná složka
 	var base := "res://assets/sprites/enemies/%s" % sprite_name
 	var texture: Texture2D = load(base + ".png")
@@ -159,6 +211,7 @@ static func _load_frames(sprite_name: String) -> SpriteFrames:
 			at.atlas = texture
 			at.region = Rect2(i * fw, int(info.row) * fh, fw, fh)
 			frames.add_frame(n, at)
+	_frames_cache[sprite_name] = frames
 	return frames
 
 
@@ -309,6 +362,8 @@ func _begin_attack(to_target: Vector3) -> void:
 				color = Color("#73edff")
 			"skeleton":
 				color = Color("#c59bff")
+	if config.has("ranged"):
+		_locked_attack = to_target.normalized()
 	var aim := _locked_attack if _locked_attack != Vector3.ZERO else to_target.normalized()
 	_face(aim)
 	sprite.play(_anim_name("attack"))
@@ -330,6 +385,9 @@ func _strike() -> void:
 		_locked_attack = Vector3.ZERO
 	if not variant.is_empty() and kind == "skeleton":
 		_ward_ally()
+	if config.has("ranged"):
+		_shoot(dir)
+		return
 	_lunge_vel = dir * float(config.get("lunge", 3.0))
 	_lunge_time = 0.13
 	Audio.play_sfx_at("swing", global_position, -4.0, randf_range(0.9, 1.15))
@@ -340,6 +398,14 @@ func _strike() -> void:
 		return
 	if to.length() <= float(config.range) * 1.5 and (to.length() < 0.3 or to.normalized().dot(dir) >= 0.8):
 		target.take_damage(config.damage, 0, self)
+
+
+## Střelec (D-270) vystřelí tam, kde hráč stál při nápřahu; střele se dá uhnout, přeskočit i schovat za strom.
+func _shoot(dir: Vector3) -> void:
+	var from := global_position + Vector3(0, 0.75, 0) + dir * 0.6
+	var aim := (target.global_position + Vector3(0, 0.6, 0) - from)
+	aim = Vector3(dir.x, clampf(aim.y / maxf(1.0, Vector2(aim.x, aim.z).length()), -0.6, 0.6), dir.z)
+	Projectile.spawn(get_parent(), self, from, aim, int(config.damage), int(config.ranged), "enemy", float(config.range) * 1.7)
 
 
 func _steam_obscures(player_pos: Vector3) -> bool:
@@ -364,11 +430,21 @@ func _ward_ally() -> void:
 
 
 func _face(to_target: Vector3) -> void:
-	if config.get("side_view", false) and absf(to_target.x) > 0.05:
-		sprite.flip_h = to_target.x < 0.0
+	if not config.get("side_view", false):
+		return
+	# vpravo a vlevo podle obrazovky: i s otočenou kamerou jde monstrum hlavou napřed
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var side := to_target.dot(camera.global_basis.x) if camera else to_target.x
+	if absf(side) > 0.05:
+		sprite.flip_h = side < 0.0
 
 
 func _do_wander(delta: float) -> void:
+	if config.get("still", false):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_play("idle")
+		return
 	_wander_time -= delta
 	if _wander_time <= 0.0:
 		_wander_time = _rng.randf_range(1.0, 2.5)
@@ -391,8 +467,7 @@ func _anim_name(anim: String) -> String:
 		elif velocity.z < -0.1:
 			dir = "up"
 		return "%s_%s" % [HUMANOID_ANIMS[anim], dir]
-	if config.get("side_view", false) and absf(velocity.x) > 0.05:
-		sprite.flip_h = velocity.x < 0.0
+	_face(Vector3(velocity.x, 0.0, velocity.z))
 	return anim + "_down"
 
 

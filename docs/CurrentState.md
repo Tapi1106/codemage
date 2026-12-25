@@ -1,5 +1,9 @@
 # CurrentState
 
+## Monstra a divočina (D-270, D-271)
+
+Ve hře je 30 druhů monster a 162 jejich podob. 22 druhů je nových, brouk, vlk, golem, kostlivec a skřet jsou překreslení a nepodobají se bossům. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), v městech, osadách a u domů je klid. Truhly jsou pevné předměty.
+
 ## Slabší notebooky, uložené hry a nové rozhraní (D-263 až D-267)
 
 Hra má jeden úsporný vykreslovač, tři kvality grafiky a hlídání plynulosti, bloky světa se staví ve vlákně. Notebook s grafikou v procesoru začíná v kvalitě Výkon. Uložených pozic je libovolně mnoho a mají obrázky, F5 a F9 rychle ukládá a načítá. Všechna okna mají jednotný vzhled podle [UI.md](UI.md). Rozhraní se samo zvětší podle monitoru a hráč si v Nastavení upraví velikost celku i jednotlivých částí obrazovky. Na cílovém notebooku (Latitude 7320 Detachable) zatím neměřeno.

@@ -14,7 +14,10 @@
     "final_boss":   {"drop_chance": 100, "tiers": [0, 0, 0, 40, 50, 10]}
   },
   "monster_sources": {
-    "skeleton": "veteran", "slime_blue": "veteran", "bandit": "elite", "golem": "elite"
+    "skeleton": "veteran", "slime_blue": "veteran", "bandit": "elite", "golem": "elite",
+    "treant": "veteran", "scorpion": "veteran", "wisp": "veteran", "ghost": "veteran", "harpy": "veteran", "imp": "veteran",
+    "salamander": "veteran", "mantis": "veteran", "gargoyle": "elite", "yeti": "elite", "ogre": "elite", "mimic": "elite",
+    "armor": "elite", "bear": "elite", "eyeball": "elite"
   },
   "slots": {"armor": 20, "helmet": 15, "boots": 15, "gloves": 15, "wand": 15, "ring": 12, "amulet": 8},
   "pity": {"rare_after": 10, "legendary_after": 40},

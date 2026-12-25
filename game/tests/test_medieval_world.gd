@@ -67,9 +67,9 @@ func test_forest_has_wolves_conifers_and_music() -> void:
 
 func test_humanoid_enemies_use_directional_sprites() -> void:
 	var f = await _load("res://scenes/main/forest.tscn")
-	var goblins: Array = f.enemies.filter(func(e): return e.kind == "goblin")
-	assert_false(goblins.is_empty())
-	assert_true(goblins[0].sprite.sprite_frames.has_animation("walk_side"))
+	var bandits: Array = f.enemies.filter(func(e): return e.kind == "bandit")
+	assert_false(bandits.is_empty())
+	assert_true(bandits[0].sprite.sprite_frames.has_animation("walk_side"))
 
 
 func test_all_audio_assets_exist() -> void:

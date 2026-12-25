@@ -1670,3 +1670,16 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Polní úkoly nového jazyka jsou vlastní (`game/data/languages/<id>/field_quests.json`), ne přetextované ze společných. Místa se berou z původního katalogu, protože u nich je ověřená dostupnost, a rozdělí se v každém jazyce jinak. Součet odměn oblasti je stejný, takže obtížnost bossů platí dál.
 - Nové druhy úkolů jsou hledání, obrana a hádanka z kódu (`field_errand.gd`), lov může mít pojmenovaného vůdce. Hádanka jde řešit znovu, po chybě dá radu.
 - C++ a Python se nemění.
+
+## D-270 – Monstra po celé mapě a nové druhy
+
+- Monstrum v terénu nesmí vypadat jako boss. Všechna kromě slizů a bandity mají vlastní kresbu v `tools/art/beasts.py`, bossové zůstávají v `bosses.py`. Druhy, značky v mapách a jména původních monster se nemění, visí na nich úkoly a uložené hry.
+- Ručně rozmístěné smečky stačí pro regiony, ne pro svět 2 × 2 km. Krajina je proto rozdělená na políčka 24 × 24 m a obsah políčka se počítá z jeho souřadnic (`WildSpawner.pack_of`). Nic se neukládá do mapy ani do uložené hry. Ve hře jsou jen smečky do 74 m od hráče, nejvýš 26 až 40 monster podle kvality grafiky.
+- Zabité monstrum se vrátí po 8 minutách, a to jen když je hráč pryč. Nikdo se neobjeví blíž než 26 m od hráče.
+- Druh určuje krajina (louka, les, hory, břeh, písek, bažina) a nálada blízkého regionu (temno, oheň). Sílu omezuje pořadí nejbližšího regionu v příběhu: u Vesnice žijí jen slabá monstra.
+- Nové podoby v `bestiary.json` nemají značku mapy a hledají se podle id. Značky 0xE100 až 0xE15F se nesmí posunout.
+- Kobra, bludička, rarach a zírač střílejí. Míří tam, kde hráč stál při nápřahu, takže se dá uhnout.
+
+## D-271 – Pevné truhly
+
+- Truhla má kolizi jako bedna. Zapne se, až když v ní hráč nestojí, aby ho neuvěznila po načtení staré pozice nebo po porážce bosse. Kontrola map: žádná truhla neuzavírá průchod.

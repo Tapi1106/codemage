@@ -245,7 +245,7 @@ func test_new_guarded_camps_cover_the_whole_bestiary() -> void:
 				camps += 1
 		map.free()
 	assert_eq(placed.size(), 96)
-	assert_eq(placed.size(), catalog.size())
+	assert_eq(placed.size(), catalog.keys().filter(Enemy.Bestiary.is_marker).size(), "divočina (D-270) má podoby bez značky v mapě")
 	assert_eq(camps, 24)
 
 
