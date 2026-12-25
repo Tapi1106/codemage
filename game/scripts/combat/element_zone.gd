@@ -83,11 +83,7 @@ func push_cloud(direction: Vector3) -> void:
 		_drift = direction * 3.2
 
 
-func _physics_process(delta: float) -> void:
-	_life += delta
-	if _life >= seconds:
-		queue_free()
-		return
+func _move_cloud(delta: float) -> void:
 	if _drift.length_squared() > 0.01:
 		var step := _drift * delta
 		var height := Vector3.UP * 0.6
@@ -97,6 +93,14 @@ func _physics_process(delta: float) -> void:
 			_drift = _drift.move_toward(Vector3.ZERO, delta * 4.0)
 		else:
 			_drift = Vector3.ZERO
+
+
+func _physics_process(delta: float) -> void:
+	_life += delta
+	if _life >= seconds:
+		queue_free()
+		return
+	_move_cloud(delta)
 	_mat.albedo_color.a = 0.55 * (1.0 - _life / seconds) + 0.1 * sin(_life * 9.0)
 	_tick -= delta
 	if _tick > 0.0:

@@ -22,6 +22,8 @@ var shield_points := 0
 var _guard_recovery_cd := 0.0
 var _shield_time := 0.0
 var _stun_time := 0.0
+var slow_time := 0.0
+var gust := Vector3.ZERO
 var _invuln := 0.0
 var caster: SpellCaster
 var world: GridWorld
@@ -154,8 +156,11 @@ func _physics_process(delta: float) -> void:
 		velocity = _dash_dir * dash_speed
 	else:
 		var pace := speed * (SWIM_SPEED if is_swimming() else (WADE_SPEED if is_wading() else 1.0))
-		velocity.x = world_dir.x * pace
-		velocity.z = world_dir.z * pace
+		if slow_time > 0.0:
+			pace *= 0.65
+		velocity.x = world_dir.x * pace + gust.x
+		velocity.z = world_dir.z * pace + gust.z
+	gust = gust.move_toward(Vector3.ZERO, delta * 12.0)
 	var grounded := is_on_floor()
 	if grounded and velocity.y <= 0.0:
 		velocity.y = 0.0
@@ -418,6 +423,7 @@ func apply_stats(s: Dictionary) -> void:
 
 func _tick_stats(delta: float) -> void:
 	_stun_time = maxf(0.0, _stun_time - delta)
+	slow_time = maxf(0.0, slow_time - delta)
 	_invuln = maxf(0.0, _invuln - delta)
 	glow_time = maxf(0.0, glow_time - delta)
 	_guard_recovery_cd = maxf(0.0, _guard_recovery_cd - delta)
