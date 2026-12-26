@@ -67,6 +67,8 @@ static func content(rt: Object, name: String) -> Variant:
 		"copy":
 			return {"_parts": O.native("parts", _parts, 1, 1), "_put": O.native("put", _put, 2, 2)}
 		"abc":
+			if not rt.ABC_META.data.has("__dict__"):   # metatřída zdědí datové atributy typu (__dict__, __mro__…)
+				O.seal(rt.ABC_META)
 			return {"ABCMeta": rt.ABC_META}
 		"types":
 			return {"FunctionType": O.FUNCTION, "LambdaType": O.FUNCTION, "MethodType": O.METHOD, "BuiltinFunctionType": O.NATIVE, "GeneratorType": O.GENERATOR,

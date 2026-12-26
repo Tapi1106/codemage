@@ -1766,3 +1766,33 @@ def onTick(me, dt):
 def cast(me, world):
     e = world.nearest_enemy()
     print(e)
+#### dataclass odvozená od ABC: asdict, pole a __dict__ třídy
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, asdict, fields
+@dataclass
+class Predmet(ABC):
+    jmeno: str
+    zaklad: int
+    @abstractmethod
+    def popis(self): ...
+@dataclass
+class Zbran(Predmet):
+    utok: int = 1
+    def popis(self): return f"{self.jmeno} ({self.utok})"
+z = Zbran("Meč", 40, 5)
+print(asdict(z), [f.name for f in fields(z)], z.popis())
+print('popis' in Predmet.__dict__, '__dataclass_fields__' in ABC.__dict__, Predmet.__mro__[1].__name__)
+try: Predmet("x", 1)
+except TypeError: print('abstraktní')
+#### csv: čtení bez newline převede konce řádků na \n
+import csv
+with open("a.csv", "w", encoding="utf-8", newline="") as f:
+    csv.writer(f).writerows([["a", "b"], ["x,y", 2]])
+with open("a.csv", encoding="utf-8") as f:
+    print(repr(f.read()))
+with open("a.csv", encoding="utf-8", newline="") as f:
+    print(repr(f.read()))
+    f.seek(0)
+    print(list(csv.reader(f)))
+with open("a.csv", encoding="utf-8") as f:
+    print([radek for radek in f])

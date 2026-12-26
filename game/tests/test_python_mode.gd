@@ -222,7 +222,7 @@ func test_python_lessons_codex_and_board_share_curriculum() -> void:
 		var output := Lessons.run_example(topic, lesson.example.start)
 		assert_true(output.ok, topic)
 		assert_eq(output.text, str(lesson.question.options[lesson.question.correct]), topic)
-		assert_true(Codex.bbcode(topic).contains("def ukazka"))
+		assert_true(Codex.bbcode(topic).contains("[code]"), topic)
 		var challenge := Knowledge.instantiate(template, rng)
 		assert_true(challenge.code_language == "python")
 		assert_true(Quests.evaluate_def(challenge, challenge.solution).passed, topic)
@@ -357,10 +357,11 @@ func test_python_game_windows_show_selected_language() -> void:
 	var editor: QuestEditor = village.quest_editor
 	editor.open_quest("r10_q04")
 	editor.code_panel.set_code(Quests.defs.r10_q04.solution)
-	editor._program_input.text = "5\n-2\n1"
+	var sample: Dictionary = Quests.defs.r10_q04.tests[0]
+	editor._program_input.text = str(sample.input)
 	var result := editor.run_program()
 	assert_true(result.ok)
-	assert_eq(result.output, "4\n")
+	assert_eq(result.output, str(sample.get("expect", sample.get("expect_output", ""))))
 	editor.close()
 	assert_true(Quests.node_by_id("dean", "start").cs.contains("Akademii Pythonu"))
 

@@ -1226,5 +1226,13 @@
   {
     "source": "def cast(me, world):\n    e = world.nearest_enemy()\n    print(e)",
     "output": ""
+  },
+  {
+    "source": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, asdict, fields\n@dataclass\nclass Predmet(ABC):\n    jmeno: str\n    zaklad: int\n    @abstractmethod\n    def popis(self): ...\n@dataclass\nclass Zbran(Predmet):\n    utok: int = 1\n    def popis(self): return f\"{self.jmeno} ({self.utok})\"\nz = Zbran(\"Meč\", 40, 5)\nprint(asdict(z), [f.name for f in fields(z)], z.popis())\nprint('popis' in Predmet.__dict__, '__dataclass_fields__' in ABC.__dict__, Predmet.__mro__[1].__name__)\ntry: Predmet(\"x\", 1)\nexcept TypeError: print('abstraktní')",
+    "output": "{'jmeno': 'Meč', 'zaklad': 40, 'utok': 5} ['jmeno', 'zaklad', 'utok'] Meč (5)\nTrue False ABC\nabstraktní\n"
+  },
+  {
+    "source": "import csv\nwith open(\"a.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerows([[\"a\", \"b\"], [\"x,y\", 2]])\nwith open(\"a.csv\", encoding=\"utf-8\") as f:\n    print(repr(f.read()))\nwith open(\"a.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    print(repr(f.read()))\n    f.seek(0)\n    print(list(csv.reader(f)))\nwith open(\"a.csv\", encoding=\"utf-8\") as f:\n    print([radek for radek in f])",
+    "output": "'a,b\\n\"x,y\",2\\n'\n'a,b\\r\\n\"x,y\",2\\r\\n'\n[['a', 'b'], ['x,y', '2']]\n['a,b\\n', '\"x,y\",2\\n']\n"
   }
 ]

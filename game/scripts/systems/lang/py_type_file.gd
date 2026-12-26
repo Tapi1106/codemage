@@ -233,6 +233,9 @@ static func open(rt: Object, args: Array, kw: Variant) -> Variant:
 	out.mode = mode
 	out.stored = true
 	out.text = str(rt.files[path])
+	# Čtení bez newline= převádí konce řádků na \n jako Python (soubor zapsaný přes csv s newline="" má \r\n).
+	if kind == "r" and (kw == null or kw.get("newline") == null) and out.text.contains("\r"):
+		out.text = out.text.replace("\r\n", "\n").replace("\r", "\n")
 	out.size = out.text.length()
 	out.at = out.size if kind == "a" else 0
 	rt.open_files.append(out)

@@ -297,6 +297,8 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 		var args: Array = []
 		for a in tt.get("args", []):
 			args.append(_argument(a, sub))
+		if t.has("code_language"):   # stejně jako při kontrole řešení: 3.0 z JSON je celé číslo 3
+			args = Quests.json_value(args)
 		var test: Dictionary = tt.duplicate(true)
 		test.args = args
 		test.visible = tt.get("visible", true)
