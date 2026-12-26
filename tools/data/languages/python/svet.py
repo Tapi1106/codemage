@@ -294,6 +294,21 @@ PRIRUCKA = {
     "What Act 2 covers": ("Vstup a soubory, moduly a typové anotace, datové struktury a cena algoritmu, kopie a uzávěry, with a ověření vstupu, vlastní testy a ladění, generátory a dekorátory a nakonec velký program s ukládáním. Mezitím roste Kniha cechu, tvůj první opravdový projekt. Po závěru se otevře osm výzev na Tabuli Mistrů.",
         "Input and files, modules and type hints, data structures and the cost of algorithms, copies and closures, with and input checks, your own tests and debugging, generators and decorators, and finally a large program that stores its data. Meanwhile the Guild Ledger grows, your first real project. Finishing opens eight challenges on the Masters' Board.",
         None, None),
+    "Python outside the game": ("Všechno, co ses naučil, funguje i mimo hru. Takhle začneš na vlastním počítači:\n1. Python stáhni z python.org. Ve Windows se pak spouští příkazem py, jinde python3. Příkaz py --version vypíše verzi.\n2. Program napiš v obyčejném editoru a ulož jako main.py. V příkazovém řádku přejdi do jeho složky (cd cesta) a spusť py main.py, jinde python3 main.py.\n3. Samotné py otevře interaktivní režim: napíšeš výraz a hned vidíš výsledek. Skončíš příkazem exit().\n4. Když nevíš, co funkce umí, zeptej se v něm help(str.split). Celá dokumentace je na docs.python.org.\n\nVětší program rozděl do souborů ve stejné složce a spoj je příkazem import, stejně jako ve hře. Testy dej do souboru, jehož jméno začíná test, a spusť je přes py -m unittest (python3 -m unittest). Cizí balíčky instaluje pip do virtuálního prostředí projektu, které založíš příkazem py -m venv .venv.\n\nHra má vlastní Python a drží se verze 3.12. Neumí jen pár věcí, které v kurzu nepotřebuješ: bytes a encode, komplexní čísla, async, except*, moduly decimal a logging, os.remove a cizí balíčky. Skutečný Python umí i ty.\n\nPrvní vlastní programy si vyzkoušej v projektech mimo hru. Otevírají se v deníku postupně podle Knihy cechu: Vlastní dílna, Kam mizí peníze?, Rezervace klubovny a nakonec tvůj vlastní nápad.",
+        "Everything you have learned works outside the game too. This is how to start on your own computer:\n1. Download Python from python.org. On Windows you then run it with the command py, elsewhere python3. The command py --version prints the version.\n2. Write a program in any plain editor and save it as main.py. In the command line go to its folder (cd path) and run py main.py, elsewhere python3 main.py.\n3. py alone opens the interactive mode: type an expression and see the result at once. Leave it with exit().\n4. When you do not know what a function does, ask help(str.split) there. The full documentation is at docs.python.org.\n\nSplit a larger program into files in the same folder and connect them with import, just as in the game. Put tests in a file whose name starts with test and run them with py -m unittest (python3 -m unittest). Third-party packages are installed by pip into the project's virtual environment, which you create with py -m venv .venv.\n\nThe game has its own Python that follows version 3.12. It lacks only a few things you do not need in the course: bytes and encode, complex numbers, async, except*, the modules decimal and logging, os.remove and third-party packages. Real Python has them too.\n\nTry your first own programs in the projects outside the game. They open in the journal gradually along with the Guild Ledger: Your workshop, Where does the money go?, Clubroom bookings and finally your own idea.",
+        code("""
+        # ceny.py
+        def sleva(cena):
+            return cena * 9 // 10
+
+        # test_ceny.py
+        import unittest
+        from ceny import sleva
+
+        class TestCeny(unittest.TestCase):
+            def test_sleva(self):
+                self.assertEqual(sleva(50), 45)
+    """), ("Python mimo hru", "Python outside the game"), "What Act 2 covers"),
 }
 
 
