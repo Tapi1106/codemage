@@ -205,6 +205,8 @@ def load(language, data_root, wanted):
         for i, lesson in enumerate(tasks, 1):
             job_id = "field_%02d_%d" % (int(region), i)
             add(lambda: function_jobs(job_id, "field_quests", lesson["solution"], lesson["entry"], lesson["tests"], language), job_id)
+    for job_id, lesson in read(folder / "field_lessons.json", {}).items():   # Python má místa a postavy společné s C++
+        add(lambda: function_jobs(job_id, "field_lessons", lesson["solution"], lesson["entry"], lesson["tests"], language), job_id)
     for q in field.get("quests", []):
         if "riddle" in q:
             riddle = q["riddle"]

@@ -27,7 +27,7 @@ from reflect import reflectable  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "game" / "data"
-IDS = ["javascript", "csharp", "java", "c", "sql"]
+IDS = ["python", "javascript", "csharp", "java", "c", "sql"]
 CODE_TYPES = {"write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack", "parsons", "demo",
               "modify", "program", "native"}
 
@@ -135,6 +135,9 @@ class Language:
         self.regions, self.dialogue, self.repairs, self.boss_spells = {}, {}, {}, {}
         self.challenges, self.guide, self.prologue_edit, self.practised = {}, {}, None, {}
         self.chains, self.guild_def, self.mains = [], None, {}
+        self.extra = {}
+        # Python prožívá stejný příběh a polní úkoly jako C++, vlastní má jen kód (jinak by staré hry ztratily rozdělané úkoly).
+        self.shared_story = language_id == "python"
         self.errors = []
 
     # ------------------------------------------------------------ úkoly oblastí
@@ -275,6 +278,14 @@ class Language:
                             "task": pair(task), "starter": starter, "solution": solution, "entry": entry,
                             "tests": tests, "params": params, "main": main, "columns": columns})
 
+    def practice(self, topic_id, title, task, starter, solution, entry="cviceni", tests=None, params=None):
+        """Další úloha k tématu na nástěnku a ke zkoušce. Téma jich má mít s tou z topic() aspoň tři, každou jinak postavenou.
+
+        Text v args, expect i tables smí obsahovat {jméno} parametru z params={"a": [od, do]}; hra ho losuje.
+        """
+        self.extra.setdefault(topic_id, []).append({"title": pair(title), "task": pair(task), "starter": starter,
+            "solution": solution, "entry": entry, "tests": tests, "params": params, "start": 5})
+
     def region(self, region, name):
         """Jméno oblasti ve Stromu Znalostí. Klíče: 1 až 8, jadro, 9 až 15, finale2 (viz knowledge/python.json)."""
         self.regions[str(region)] = pair(name)
@@ -324,14 +335,16 @@ class Language:
                 previous = [t["id"]]
             region = int(t["region"])
             primary.setdefault(region, t["id"])
-            tests = t["tests"]
-            if tests is None:
-                tests = [{"args": ["{a}"], "visible": True}, {"args": [t["start"]], "visible": True}, {"args": ["{b}"], "visible": False}]
-            phase = min(region, 8)
-            challenges.append({"id": "k_%s_%s" % (self.id, t["id"]), "code_language": self.id, "entry": t["entry"],
-                "concepts": [t["id"]], "phase": phase, "title": t["name"], "story": t["task"], "params": t["params"] or {"a": [2, 9], "b": [3, 20]},
-                "signature": "" if self.id == "sql" else self._signature(t["starter"], t["entry"]),
-                "starter_code": t["starter"], "solution": t["solution"], "tests": tests})
+            first = {**t, "title": t["name"]}
+            for number, c in enumerate([first, *self.extra.get(t["id"], [])], 1):
+                tests = c["tests"]
+                if tests is None:
+                    tests = [{"args": ["{a}"], "visible": True}, {"args": [c["start"]], "visible": True}, {"args": ["{b}"], "visible": False}]
+                challenges.append({"id": "k_%s_%s%s" % (self.id, t["id"], "_%d" % number if number > 1 else ""), "code_language": self.id,
+                    "entry": c["entry"], "concepts": [t["id"]], "phase": min(region, 8), "title": c["title"], "story": c["task"],
+                    "params": c["params"] or {"a": [2, 9], "b": [3, 20]},
+                    "signature": "" if self.id == "sql" else self._signature(c["starter"], c["entry"]),
+                    "starter_code": c["starter"], "solution": c["solution"], "tests": tests})
         out = {"lessons": lessons, "aliases": {"expressions": "variables", "vector": "arrays", "game_vs_cpp": "variables", "hacking": "conditions",
                "nested_loops": "loops", "logic": "short_circuit", "string_index": "string"}, "primary": primary, "concepts": concepts,
                "regions": {**original["regions"], **self.regions}, "region_order": original["region_order"], "challenges": challenges}
@@ -370,9 +383,9 @@ class Language:
         errors = list(self.errors)
         errors += ["chybí úkol %s" % i for i in SLOTS if i not in self.quests]
         for region in range(1, 18):
-            pool = self.pools.get(region, [])
-            if len(pool) < 5:
-                errors.append("oblast %d má %d polních úloh, má jich být aspoň 5" % (region, len(pool)))
+            pool, least = self.pools.get(region, []), 9 if self.shared_story else 5
+            if len(pool) < least:
+                errors.append("oblast %d má %d polních úloh, má jich být aspoň %d" % (region, len(pool), least))
             for lesson in pool:
                 if sum(t["visible"] for t in lesson["tests"]) < 2 or lesson["template"] == lesson["solution"]:
                     errors.append("polní úloha %s v oblasti %d: chce 2 viditelné testy a šablonu jinou než řešení" % (lesson["entry"], region))
@@ -404,12 +417,26 @@ class Language:
         errors += ["chybí výzva %s" % q["id"] for q in load("master/challenges.json")["challenges"] if q["id"] not in self.challenges]
         if self.prologue_edit is None:
             errors.append("chybí prolog")
+        errors += ["practice: téma %s neexistuje" % i for i in self.extra if i not in {t["id"] for t in self.topics}]
+        if self.shared_story:
+            return errors
         story, broken = self._field_story()
         errors += broken + errands.check(story["quests"], self.chains)
         errors += ["chybí příběh %s" % i for i in MAINS if i not in self.mains]
         if self.guild_def is None:
             errors.append("chybí cech")
         return errors
+
+    def _field_lessons(self):
+        """Polní úkoly společné s C++ dostanou po řadě úlohy z field() své oblasti."""
+        lessons, turn = {}, {}
+        for q in load("field_quests.json"):
+            region = int(q["region"])
+            pool = self.pools.get(region)
+            if "lesson" in q and pool:
+                at = turn[region] = turn.get(region, -1) + 1
+                lessons[q["id"]] = {"code_language": self.id, **pool[at % len(pool)]}
+        return lessons
 
     def _check_concepts(self):
         errors, regions = [], {t["id"]: int(t["region"]) for t in self.topics}
@@ -433,7 +460,8 @@ class Language:
         for quest_id, topics in self.practised.items():
             if quest_id in self.quests:
                 self.quests[quest_id]["topics"] = topics
-        files = {"quests": {**self.quests, **self.mains}, "field_quests": self._field_story()[0], "curriculum": self._curriculum(), "dialogue": self.dialogue,
+        field = {"field_lessons": self._field_lessons()} if self.shared_story else {"field_quests": self._field_story()[0]}
+        files = {"quests": {**self.quests, **self.mains}, **field, "curriculum": self._curriculum(), "dialogue": self.dialogue,
                  "repairs": self.repairs, "boss_spells": self.boss_spells, "master": self._master(), "guidebook": self._guidebook()}
         if self.prologue_edit:
             files["prologue"] = self.prologue_edit(load("tutorial/prologue.json"))

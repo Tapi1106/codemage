@@ -1,6 +1,6 @@
 """Sestaví obsah jazyků do game/data/languages/<id>/.
 
-py -3.12 tools/data/languages/build.py [javascript csharp java c sql]
+py -3.12 tools/data/languages/build.py [python javascript csharp java c sql]
 
 Bez argumentů sestaví všechny jazyky, které mají složku. Chyby vypíše a skončí s kódem 1, soubory přesto zapíše,
 aby šla rozpracovaná část zkoušet ve hře i přes verify.py.

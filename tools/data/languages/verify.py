@@ -1,10 +1,10 @@
 """Ověří vzorová řešení úkolů skutečnými překladači (docs/LANGUAGES.md, Obsah jazyka).
 
-py -3.12 tools/data/languages/verify.py <javascript|csharp|java|c|sql> [id …] [--data <složka>] [--alternatives]
+py -3.12 tools/data/languages/verify.py <python|javascript|csharp|java|c|sql> [id …] [--data <složka>] [--alternatives]
 
 id je úkol, polní úkol, oprava (entry), výzva Mistrů, lekce, výzva nástěnky nebo kouzlo bosse.
 --data je složka s podsložkami <jazyk>/*.json místo game/data/languages. Kód 1 = neshoda.
-Potřebuje: node (javascript), gcc (c), Docker s obrazem jazyka (csharp, java).
+Potřebuje: Python 3.12 (python), node (javascript), gcc (c), Docker s obrazem jazyka (csharp, java).
 """
 import argparse
 import importlib
@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE))
 
 from real import common, content  # noqa: E402
 
-LANGUAGES = ["javascript", "csharp", "java", "c", "sql"]
+LANGUAGES = ["python", "javascript", "csharp", "java", "c", "sql"]
 
 
 def main():
