@@ -325,7 +325,7 @@ def prolog(data):
                 s["solution"]["holes"] = ["ICE"]
             case "first_error":
                 s["template"] = HEADER + "\n    me.shoot(Element.ICE, me.facing(), 10[[)]]\n"
-                s["trigger"]["code"] = "python"
+                s["trigger"]["code"] = "SyntaxError"
                 s["ada"] = pair("Smaž poslední závorku a podívej se, co ti editor řekne.", "Remove the final parenthesis and read what the editor says.")
                 s["goal"] = pair("Smaž závorku a pak ji vrať.", "Remove the parenthesis, then add it back.")
                 s["help"] = s["goal"]

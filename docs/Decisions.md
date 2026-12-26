@@ -1820,3 +1820,9 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - Obsah píše `tools/data/languages/python` stejným nástrojem jako ostatní jazyky a hra ho čte z `game/data/languages/python`. Staré soubory `python_*.json` a generátory `tools/data/python_*.py` zanikly. Jména oblastí, seznam kouzel bossů a oprav bere `kit.py` z dat C++.
 - Hotové úkoly zůstávají hotové. Rozepsaný kód ke starému zadání se nemaže: úkol se otevře s novým zadáním a starý kód je pod ním v komentáři.
 - Úloha na nástěnce smí mít čísla k dosazení i uvnitř seznamů a slovníků (`"{a}"` je tam číslo, jiný text zůstane textem).
+
+## D-291 – Mezikroky 2. dějství C++
+
+- Oblasti 11 až 17 mají v C++ 32 nepovinných menších úkolů (`rN_pM`, data v `game/data/practice/`). Vedou od jedné věci k celému programu, v oblasti 17 se po krocích staví jeden větší program. Úkol s otevřeným návrhem popisuje jen chování a příklady.
+- Nezadává je hlavní postava oblasti jako povinnost: v rozhovoru má povinný úkol vždy přednost a k mezikroku vede odpověď „Máš něco menšího na procvičení?“. Nic na nich nezávisí a jdou dodělat i po dokončení oblasti, takže uložené hry a příběh se nemění.
+- Rady v oblastech 10 až 17 už nedávají celé řešení. Píše je `tools/data/act2_practice.py`, který spouští `region1_content.py`; po něm je nutné spustit `boss_hints.py`.

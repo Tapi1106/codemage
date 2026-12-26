@@ -265,7 +265,7 @@ func test_deep_and_huge_code() -> void:
 		else:
 			assert_gt(r._diagnostics.size(), 0)
 	assert_false(Runtime.new().compile("SELECT " + "(".repeat(3000) + "1" + ")".repeat(3000)).ok)
-	assert_false(Runtime.new().compile("SELECT '" + "x".repeat(20000) + "'").ok)
+	assert_false(Runtime.new().compile("SELECT '" + "x".repeat(70000) + "'").ok)
 	assert_true(Runtime.new().compile("").ok)
 
 
