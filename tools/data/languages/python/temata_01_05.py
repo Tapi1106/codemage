@@ -590,11 +590,15 @@ def fill(py):
     # ---------------------------------------------------------------- oblast 5
     tema("arrays", 5, ("Seznamy a indexy", "Lists and indexes"),
         ("Seznam drží víc hodnot v pořadí: runy = [3, 8, 1]. Prvky se číslují od nuly, takže runy[0] je první a runy[-1] "
-         "poslední. len(runy) je počet prvků, append přidá na konec a for runa in runy: projde prvky jeden po druhém. "
-         "Vestavěné sum, max a min spočítají součet, největší a nejmenší.",
+         "poslední. len(runy) je počet prvků a for runa in runy: projde prvky jeden po druhém. Seznam se mění na místě: "
+         "runy.append(5) přidá pětku na konec, runy.insert(0, 5) ji vloží na pozici 0 a ostatní posune a runy.pop(0) prvek z pozice 0 "
+         "vyjme a vrátí. runy.index(8) řekne, na které pozici je osmička poprvé, a 8 in runy, jestli tam vůbec je. "
+         "sum(runy), max(runy) a min(runy) dají součet, největší a nejmenší prvek. max(a, b) a min(a, b) vyberou i ze dvou čísel.",
          "A list holds several values in order: runy = [3, 8, 1]. Items are numbered from zero, so runy[0] is the first and runy[-1] "
-         "the last. len(runy) is the number of items, append adds to the end and for runa in runy: visits the items one by one. "
-         "The built-ins sum, max and min give the total, the largest and the smallest."),
+         "the last. len(runy) is the number of items and for runa in runy: visits the items one by one. A list changes in place: "
+         "runy.append(5) adds five to the end, runy.insert(0, 5) puts it at position 0 and shifts the others, and runy.pop(0) takes the item "
+         "at position 0 out and returns it. runy.index(8) tells the first position of eight and 8 in runy whether it is there at all. "
+         "sum(runy), max(runy) and min(runy) give the total, the largest and the smallest item. max(a, b) and min(a, b) choose from two numbers too."),
         ("Index rovný délce už neexistuje a spadne to s IndexError.", "An index equal to the length does not exist and raises IndexError."),
         """
             runy = [3, 8]
@@ -634,19 +638,27 @@ def fill(py):
         """, [seen([4, 9, 2]), seen([7]), unseen([]), unseen([1, 2, 3, 4])])
 
     tema("string", 5, ("Metody textu", "Text methods"),
-        ("Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metody vracejí nový text: "
-         "upper a lower mění velikost písmen, strip ořízne okolní mezery a replace nahradí. split rozdělí text na slova "
-         "a \" \".join(slova) je zase spojí. startswith a count odpoví na otázky o obsahu.",
-         "Text can be indexed and looped like a list, but its characters cannot be replaced. Methods return a new text: "
-         "upper and lower change the case, strip trims surrounding spaces and replace substitutes. split breaks text into words "
-         "and \" \".join(words) joins them again. startswith and count answer questions about the content."),
+        ("Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metoda se píše za text s tečkou a vrátí "
+         "novou hodnotu. slovo.upper() a slovo.lower() mění velikost písmen, slovo.title() dá velké první písmeno, slovo.strip() "
+         "ořízne mezery na krajích a slovo.replace(\"a\", \"o\") nahradí každé a písmenem o. veta.split() rozdělí větu na seznam slov, "
+         "veta.split(\",\") ji dělí u čárek a \" \".join(slova) slova zase spojí mezerou. Na obsah se ptáš takhle: slovo.startswith(\"k\") "
+         "a slovo.endswith(\"k\") vrátí True, nebo False, slovo.count(\"a\") spočítá výskyty. slovo.isalpha() platí, když jsou v textu jen "
+         "písmena, i ta s háčky a čárkami, a slovo.isdigit(), když jen číslice. Pro prázdný text neplatí ani jedno.",
+         "Text can be indexed and looped like a list, but its characters cannot be replaced. A method is written after the text with a dot "
+         "and returns a new value. word.upper() and word.lower() change the case, word.title() gives a capital first letter, word.strip() trims "
+         "the spaces at the ends and word.replace(\"a\", \"o\") changes every a to o. sentence.split() breaks a sentence into a list of words, "
+         "sentence.split(\",\") breaks it at commas and \" \".join(words) joins the words with a space again. You ask about the content like this: "
+         "word.startswith(\"k\") and word.endswith(\"k\") return True or False, word.count(\"a\") counts occurrences. word.isalpha() holds when the text "
+         "has only letters, accented ones included, and word.isdigit() when it has only digits. Neither holds for an empty text."),
         ("Metoda text původní text nezmění, výsledek musíš uložit nebo vrátit.",
          "A method does not change the original text, you must store or return the result."),
         """
             veta = "ohen led {v}"
-            print(len(veta.split()))
-        """, 5, ["2", "3", "10"], 1,
-        ("split rozdělí věty u mezer na tři kousky.", "split breaks the sentence at spaces into three pieces."),
+            slova = veta.split()
+            print(len(slova), slova[2].isdigit())
+        """, 5, ["2 True", "3 True", "3 False"], 1,
+        ("split rozdělí větu u mezer na tři kousky a třetí z nich, text 5, je z číslic.",
+         "split breaks the sentence at spaces into three pieces and the third one, the text 5, is made of digits."),
         ("Funkce dostane seznam slov. Spoj je pomlčkami a vrať velkými písmeny.",
          "The function gets a list of words. Join them with dashes and return them in capitals."),
         """
@@ -679,6 +691,32 @@ def fill(py):
                     vysledek.append(jmeno.strip().title())
                 return vysledek
         """, [seen(["  ADA ", "lexa"]), seen(["vela"]), unseen([]), unseen([" orm ", " RUNA"])])
+
+    cviceni("string", ("Písmena, nebo číslice", "Letters or digits"),
+        ("Funkce dostane seznam textů. Vrať seznam dvou čísel: kolik textů je jen z písmen a kolik jen z číslic.",
+         "The function gets a list of texts. Return a list of two numbers: how many texts are only letters and how many only digits."),
+        "roztrid", "texty", """
+            def roztrid(texty):
+                pismena = 0
+                cislice = 0
+                for text in texty:
+                    if text.isalpha():
+                        pismena += 1
+                    elif text.isdigit():
+                        cislice += 1
+                return [pismena, cislice]
+        """, [seen(["runa", "42", "a1"]), seen(["žába"]), unseen([]), unseen(["", " ", "7", "Žofie", "dva draci"])])
+
+    cviceni("string", ("Čitelné štítky", "Readable labels"),
+        ("Písař psal na štítky místo mezer pomlčky. Vrať nový seznam, ve kterém jsou v každém textu pomlčky nahrazené mezerami.",
+         "The clerk wrote dashes on the labels instead of spaces. Return a new list where every dash in every text is replaced by a space."),
+        "stitky", "texty", """
+            def stitky(texty):
+                vysledek = []
+                for text in texty:
+                    vysledek.append(text.replace("-", " "))
+                return vysledek
+        """, [seen(["rudý-drak", "sůl"]), seen(["a-b-c"]), unseen([]), unseen(["", "--"])])
 
     tema("py_slices", 5, ("Řezy seznamů a textu", "Slicing lists and text"),
         ("hodnoty[od:do] vybere kus od indexu od po index do, který už do výběru nepatří. Vynechané od znamená začátek "

@@ -125,7 +125,7 @@ def fill(py):
                     {"nazev": "Koruna", "kameny": [{"druh": "jantar", "karaty": 1}, {"druh": "opál", "karaty": 2}]}, "výměna navzájem"),
                hide([{"nazev": "A", "kameny": [{"druh": "topaz", "karaty": 5}]}, "B", {}], {"nazev": "B", "kameny": [{"druh": "topaz", "karaty": 5}]}, "prázdná výměna")],
         hints=[("Metoda copy vytvoří nový vnější slovník. Kolik seznamů kamenů pak existuje?", "The copy method makes a new outer dictionary. How many lists of stones exist then?"),
-               ("Buď zkopíruj všechny úrovně najednou, nebo postav nový seznam z nových kamenů.", "Either copy all levels at once, or build a new list from new stones.")],
+               ("Buď zkopíruj všechny úrovně najednou (deepcopy z modulu copy), nebo postav nový seznam z nových kamenů.", "Either copy all levels at once (deepcopy from the copy module), or build a new list from new stones.")],
         similar=vzor(("Dvě mapy pokladu", "Two treasure maps"), """
             from copy import deepcopy
 

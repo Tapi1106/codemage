@@ -63,18 +63,21 @@ def fill(py):
         """), tests=zkus(["{a}"], [16], ["{b}"], [0], [1000001]), params={"a": [2, 60], "b": [1000, 9000]})
 
     py.topic("py_collections", 12, ("Hotové kolekce", "Ready-made collections"),
-        ("Modul collections má kolekce pro časté práce. Counter počítá výskyty, defaultdict si chybějící hodnotu sám založí a deque rychle přidává i ubírá na obou koncích. Modul heapq udrží v seznamu haldu, ze které heappop vždy vydá nejmenší prvek.",
-         "The collections module has collections for common jobs. Counter counts occurrences, defaultdict creates a missing value by itself and deque quickly adds and removes at both ends. The heapq module keeps a heap in a list, from which heappop always takes the smallest item."),
+        ("Modul collections má kolekce pro časté práce. Counter(data) spočítá výskyty: pocty[x] je počet, neznámé x má 0 a pocty.most_common(3) vrátí tři nejčastější dvojice (hodnota, počet). defaultdict(list) si pro nový klíč sám založí prázdný seznam. deque(data) je fronta, která rychle pracuje na obou koncích: append a pop vpravo, appendleft a popleft vlevo, remove(x) vyjme první výskyt x (a skončí ValueError, když tam není). Modul heapq udrží v seznamu haldu: heapify(seznam) ji vytvoří, heappush(halda, x) přidá a heappop(halda) vydá vždy nejmenší prvek. heapq.nsmallest(3, data) a nlargest(3, data) vyberou pár krajních hodnot bez řazení všeho a umějí i key.",
+         "The collections module has collections for common jobs. Counter(data) counts occurrences: pocty[x] is the count, an unknown x has 0 and pocty.most_common(3) returns the three most frequent pairs (value, count). defaultdict(list) creates an empty list for a new key by itself. deque(data) is a queue that works quickly at both ends: append and pop on the right, appendleft and popleft on the left, remove(x) takes out the first x (and ends with a ValueError when it is not there). The heapq module keeps a heap in a list: heapify(seznam) makes it, heappush(halda, x) adds and heappop(halda) always gives the smallest item. heapq.nsmallest(3, data) and nlargest(3, data) pick a few extreme values without sorting everything, and they accept key too."),
         ("Halda není seřazený seznam. Jistý je jen první prvek, zbytek vydá popořadě teprve heappop.", "A heap is not a sorted list. Only the first item is certain; the rest comes in order only through heappop."),
         code("""
-            import heapq
+            from collections import Counter, deque
 
-            halda = [7, 3, {v}]
-            heapq.heapify(halda)
-            heapq.heappop(halda)
-            print(heapq.heappop(halda))
-        """), 5, ["5", "3", "7"],
-        ("První heappop vydá trojku a zahodí ji. Druhý vydá nejmenší ze zbylých, tedy 5.", "The first heappop gives three and drops it. The second gives the smallest of the rest, which is 5."),
+            fronta = deque(["Eva", "Ota"])
+            fronta.append("Jan")
+            fronta.appendleft("Iva")
+            prvni = fronta.popleft()
+
+            pocty = Counter([1, 2, 1, {v}])
+            print(prvni, len(fronta), pocty[1])
+        """), 1, ["Iva 3 3", "Eva 3 3", "Iva 4 2"],
+        ("Iva se postavila dopředu, a proto odešla první. Zbyli tři. Jednička je v seznamu třikrát.", "Iva stepped to the front, so she left first. Three remained. The number one is in the list three times."),
         ("Vrať hodnoty, které jsou v seznamu právě jednou, vzestupně seřazené.", "Return the values that occur in the list exactly once, sorted ascending."),
         "def cviceni(hodnoty):\n    pass\n", code("""
             from collections import Counter
@@ -160,8 +163,8 @@ def fill(py):
 
     # ---------------------------------------------------------------- oblast 13
     py.topic("py_mutability", 13, ("Co se mění a co ne", "What changes and what does not"),
-        ("Seznam, slovník a množina se mění na místě a změnu vidí každé jméno, které na ně ukazuje. Číslo, text a n-tice se nemění, operace vrátí novou hodnotu. copy() kopíruje jen vnější úroveň, copy.deepcopy všechny. @dataclass(frozen=True) vyrobí objekt, do kterého už nejde zapsat, a replace z něj udělá upravenou kopii.",
-         "A list, a dictionary and a set change in place, and every name pointing at them sees the change. A number, a text and a tuple do not change; operations return a new value. copy() copies only the outer level, copy.deepcopy all of them. @dataclass(frozen=True) makes an object that cannot be written to, and replace makes an altered copy of it."),
+        ("Seznam, slovník a množina se mění na místě a změnu vidí každé jméno, které na ně ukazuje. Číslo, text a n-tice se nemění, operace vrátí novou hodnotu. seznam.copy() kopíruje jen vnější úroveň, deepcopy(seznam) všechny, přineseš ji přes from copy import deepcopy. @dataclass(frozen=True) vyrobí objekt, do kterého už nejde zapsat, a replace(objekt, vek=5) z modulu dataclasses z něj udělá upravenou kopii.",
+         "A list, a dictionary and a set change in place, and every name pointing at them sees the change. A number, a text and a tuple do not change; operations return a new value. seznam.copy() copies only the outer level, deepcopy(seznam) all of them; you get it with from copy import deepcopy. @dataclass(frozen=True) makes an object that cannot be written to, and replace(objekt, vek=5) from the dataclasses module makes an altered copy of it."),
         ("Výchozí hodnota parametru vznikne jednou. def pridej(x, seznam=[]) používá při všech voláních tentýž seznam, správně je seznam=None.",
          "A parameter's default value is created once. def pridej(x, seznam=[]) uses the same list in every call; the right way is seznam=None."),
         code("""
@@ -279,21 +282,30 @@ def fill(py):
 
     # ---------------------------------------------------------------- oblast 14
     py.topic("py_cleanup", 14, ("Úklid za všech okolností", "Clean-up under all circumstances"),
-        ("Co otevřeš, musíš zavřít, i když uprostřed nastane chyba. Příkaz with to pohlídá: na začátku zavolá __enter__ a při odchodu z bloku vždy __exit__. Vlastní kontext napíšeš jako třídu s těmito metodami, nebo jako generátor s dekorátorem contextlib.contextmanager. Pro jednorázový úklid stačí finally.",
-         "What you open you must close, even when an error happens in the middle. The with statement takes care of it: it calls __enter__ at the start and always __exit__ on leaving the block. You write your own context as a class with these methods, or as a generator with the decorator contextlib.contextmanager. For a one-off clean-up finally is enough."),
+        ("Co otevřeš, musíš zavřít, i když uprostřed nastane chyba. Příkaz with to pohlídá. Vlastní kontext napíšeš jako třídu se dvěma metodami. __enter__(self) proběhne na začátku bloku a co vrátí, uloží se do jména za as. __exit__(self, druh, chyba, stopa) proběhne při odchodu z bloku vždycky. Její tři parametry popisují výjimku, která blok přerušila: druh je třída výjimky, chyba výjimka sama a stopa místo v programu. Když blok skončil v pořádku, jsou všechny tři None. Podmínka if druh is not None tedy znamená „stala se chyba“. Pro jednorázový úklid stačí finally. V oblasti 16 poznáš yield a s ním kratší zápis kontextu, dekorátor contextlib.contextmanager.",
+         "What you open you must close, even when an error happens in the middle. The with statement takes care of it. You write your own context as a class with two methods. __enter__(self) runs at the start of the block and what it returns goes to the name after as. __exit__(self, druh, chyba, stopa) always runs on leaving the block. Its three parameters describe the exception that broke the block: druh is the class of the exception, chyba the exception itself and stopa the place in the program. When the block ended well, all three are None. The condition if druh is not None therefore means “an error happened”. For a one-off clean-up finally is enough. In region 16 you will meet yield and with it a shorter way to write a context, the decorator contextlib.contextmanager."),
         ("Když __exit__ vrátí True, výjimka se tiše ztratí. Běžný úklid nevrací nic a chybu pustí dál.", "When __exit__ returns True, the exception silently disappears. Ordinary clean-up returns nothing and lets the error through."),
         code("""
             denik = []
+
+            class Dvere:
+                def __enter__(self):
+                    denik.append("odemčeno")
+
+                def __exit__(self, druh, chyba, stopa):
+                    if druh is None:
+                        denik.append("zamčeno")
+                    else:
+                        denik.append("zamčeno po chybě")
+
             try:
-                try:
-                    denik.append({v} // 0)
-                finally:
-                    denik.append("úklid")
+                with Dvere():
+                    denik.append(str(10 // {v}))
             except ZeroDivisionError:
                 denik.append("chyba")
             print(", ".join(denik))
-        """), 3, ["úklid, chyba", "chyba, úklid", "chyba"],
-        ("finally proběhne při odchodu z vnitřního bloku, tedy dřív, než se k výjimce dostane vnější except.", "finally runs on leaving the inner block, before the outer except gets to the exception."),
+        """), 0, ["odemčeno, zamčeno po chybě, chyba", "odemčeno, chyba, zamčeno po chybě", "odemčeno, chyba"],
+        ("Dělení nulou přeruší blok. Nejdřív proběhne __exit__ a teprve potom se výjimka dostane k except.", "Division by zero breaks the block. First __exit__ runs and only then does the exception get to except."),
         ("Napiš kontext Kohoutek, který při vstupu zvýší stav[\"otevreno\"] o 1 a při odchodu ho o 1 sníží. Pro každé číslo spočítej uvnitř with podíl 100 // číslo, při dělení nulou si zapiš None. Vrať dvojici seznam výsledků a stav[\"otevreno\"] na konci.",
          "Write a context Kohoutek that raises stav[\"otevreno\"] by 1 on entering and lowers it by 1 on leaving. For each number compute 100 // number inside with; for division by zero note down None. Return a pair: the list of results and stav[\"otevreno\"] at the end."),
         code("""
@@ -332,29 +344,29 @@ def fill(py):
                 return vysledky, stav["otevreno"]
         """), correct=0, tests=zkus([[5, 0, 20]], [["{a}"]], [[7, 50]], [[0, 0]], [[-3, 0]]))
     py.practice("py_cleanup", ("Dočasné nastavení", "A temporary setting"),
-        ("Napiš kontext docasne(nastaveni, hodnota) s dekorátorem contextmanager. Uvnitř bloku má klíč \"jas\" novou hodnotu, po něm zase tu původní. Když klíč předtím chyběl, zase zmizí. Vrať trojici: jas uvnitř bloku, slovník po normálním konci bloku a slovník po bloku, ve kterém nastala chyba ValueError.",
-         "Write a context docasne(nastaveni, hodnota) with the decorator contextmanager. Inside the block the key \"jas\" has the new value, after it the original one again. If the key was missing before, it disappears again. Return a triple: jas inside the block, the dictionary after the block ends normally and the dictionary after a block in which a ValueError occurred."),
+        ("Napiš kontext Docasne(nastaveni, hodnota) jako třídu s metodami __enter__ a __exit__. Uvnitř bloku má klíč \"jas\" novou hodnotu, po něm zase tu původní. Když klíč předtím chyběl, zase zmizí. Pomůže ti kopie slovníku: nastaveni.clear() slovník vyprázdní a nastaveni.update(kopie) ho z kopie znovu naplní. Vrať trojici: jas uvnitř bloku, slovník po normálním konci bloku a slovník po bloku, ve kterém nastala chyba ValueError.",
+         "Write a context Docasne(nastaveni, hodnota) as a class with the methods __enter__ and __exit__. Inside the block the key \"jas\" has the new value, after it the original one again. If the key was missing before, it disappears again. A copy of the dictionary helps: nastaveni.clear() empties the dictionary and nastaveni.update(kopie) fills it again from the copy. Return a triple: jas inside the block, the dictionary after the block ends normally and the dictionary after a block in which a ValueError occurred."),
         "def cviceni(nastaveni, hodnota):\n    pass\n", code("""
-            from contextlib import contextmanager
+            class Docasne:
+                def __init__(self, nastaveni, hodnota):
+                    self.nastaveni = nastaveni
+                    self.hodnota = hodnota
 
+                def __enter__(self):
+                    self.puvodni = self.nastaveni.copy()
+                    self.nastaveni["jas"] = self.hodnota
 
-            @contextmanager
-            def docasne(nastaveni, hodnota):
-                puvodni = dict(nastaveni)
-                nastaveni["jas"] = hodnota
-                try:
-                    yield nastaveni
-                finally:
-                    nastaveni.clear()
-                    nastaveni.update(puvodni)
+                def __exit__(self, druh, chyba, stopa):
+                    self.nastaveni.clear()
+                    self.nastaveni.update(self.puvodni)
 
 
             def cviceni(nastaveni, hodnota):
-                with docasne(nastaveni, hodnota):
+                with Docasne(nastaveni, hodnota):
                     uvnitr = nastaveni["jas"]
                 po_konci = dict(nastaveni)
                 try:
-                    with docasne(nastaveni, hodnota):
+                    with Docasne(nastaveni, hodnota):
                         raise ValueError("zkouška")
                 except ValueError:
                     pass
@@ -382,18 +394,18 @@ def fill(py):
         """), tests=zkus([["4", "x"]], [["1", "stop", "2"]], [[]], [["stop"]], [["", "0", "7"]]))
 
     py.topic("py_validation", 14, ("Nevěř cizím datům", "Do not trust foreign data"),
-        ("Vstup od lidí kontroluj na jednom místě, hned na kraji programu, a dál už pracuj jen s hotovými správnými hodnotami. Ověř postupně, že údaj existuje, má správný typ, správný tvar a rozumný rozsah. Tvar textu popíše vzor: re.fullmatch(r\"[0-9]{1,3}\", text) pustí jen jednu až tři číslice.",
-         "Check input from people in one place, right at the edge of the program, and work only with finished valid values from there on. Verify step by step that the item exists, has the right type, the right shape and a sensible range. A pattern describes the shape of a text: re.fullmatch(r\"[0-9]{1,3}\", text) lets through only one to three digits."),
+        ("Vstup od lidí kontroluj na jednom místě, hned na kraji programu, a dál už pracuj jen s hotovými správnými hodnotami. Ověř postupně, že údaj existuje, má správný typ, správný tvar a rozumný rozsah. Typ zjistí isinstance(vek, int), odpoví True, nebo False. Tvar textu popíše vzor z modulu re. [0-9] je jedna číslice, [A-Z] jedno velké písmeno a [abc] jeden z vyjmenovaných znaků. Značka za znakem nebo závorkou říká, kolikrát tam smí být: ? nejvýš jednou, + aspoň jednou, * kolikrát chceš, i ani jednou, {2} přesně dvakrát a {1,3} jednou až třikrát. re.fullmatch(r\"-?[0-9]{1,3}\", text) tedy pustí nepovinné minus a za ním jednu až tři číslice. Pro text, který nesedí, vrátí None.",
+         "Check input from people in one place, right at the edge of the program, and work only with finished valid values from there on. Verify step by step that the item exists, has the right type, the right shape and a sensible range. isinstance(vek, int) checks the type and answers True or False. A pattern from the re module describes the shape of a text. [0-9] is one digit, [A-Z] one capital letter and [abc] one of the listed characters. A mark after a character or bracket says how many times it may occur: ? at most once, + at least once, * any number of times, even none, {2} exactly twice and {1,3} one to three times. So re.fullmatch(r\"-?[0-9]{1,3}\", text) lets through an optional minus followed by one to three digits. For a text that does not fit it returns None."),
         ("re.match hlídá jen začátek textu, takže pustí i „12abc“. Na kontrolu celého textu patří re.fullmatch.", "re.match watches only the start of the text, so it lets “12abc” through. To check the whole text use re.fullmatch."),
         code("""
             import re
 
             text = str({v})
-            print(bool(re.fullmatch(r"[1-9][0-9]", text)))
-        """), 7, ["True", "None", "False"],
-        ("Vzor chce dva znaky, první od 1 do 9 a druhý od 0 do 9. Samotná sedmička je krátká.", "The pattern wants two characters, the first 1 to 9 and the second 0 to 9. A single seven is too short."),
-        ("Seznam má obsahovat hody kostkou, tedy celá čísla 1 až 6. Vrať indexy všeho, co hodem není: jiná čísla, texty, None i True a False.",
-         "The list should contain dice rolls, whole numbers 1 to 6. Return the indexes of everything that is not a roll: other numbers, texts, None and also True and False."),
+            print(bool(re.fullmatch(r"-?[1-9][0-9]*", text)))
+        """), 0, ["True", "None", "False"],
+        ("Minus je nepovinné a hvězdička dovolí i žádnou další číslici. První číslice ale musí být od 1 do 9, a proto nula nesedí.", "The minus is optional and the star allows no further digit at all. But the first digit must be 1 to 9, so zero does not fit."),
+        ("Seznam má obsahovat hody kostkou, tedy celá čísla 1 až 6. Vrať indexy všeho, co hodem není: jiná čísla, texty, None i True a False. Pozor, isinstance(True, int) platí, bool je druh celého čísla.",
+         "The list should contain dice rolls, whole numbers 1 to 6. Return the indexes of everything that is not a roll: other numbers, texts, None and also True and False. Beware, isinstance(True, int) holds, bool is a kind of whole number."),
         "def cviceni(hody):\n    pass\n", code("""
             def je_hod(hodnota):
                 return isinstance(hodnota, int) and not isinstance(hodnota, bool) and 1 <= hodnota <= 6
@@ -436,20 +448,26 @@ def fill(py):
 
     # ---------------------------------------------------------------- oblast 15
     py.topic("py_testing", 15, ("Testy, které něco hlídají", "Tests that guard something"),
-        ("Test spustí kousek programu a porovná výsledek s tím, co má vyjít. Stačí na to assert, ve větším projektu třída odvozená od unittest.TestCase: každá metoda test_… je jedna zkouška, setUp připraví data a assertEqual nebo assertRaises porovnává. Zkoušej běžný případ, obě strany každé hranice a prázdný vstup.",
-         "A test runs a piece of the program and compares the result with what should come out. assert is enough for that; in a larger project use a class derived from unittest.TestCase: every method test_… is one test, setUp prepares the data and assertEqual or assertRaises compares. Try the usual case, both sides of every boundary and an empty input."),
+        ("Test spustí kousek programu a porovná výsledek s tím, co má vyjít. Stačí na to assert podmínka, která při nepravdě vyvolá AssertionError. Ve větším projektu napiš třídu odvozenou od unittest.TestCase: každá metoda test_… je jedna zkouška a setUp připraví data před každou z nich. self.assertEqual(výsledek, očekávání) porovná dvě hodnoty, self.assertTrue(x) čeká pravdu a blok with self.assertRaises(ValueError): projde, jen když v něm ta výjimka nastane. Zkoušej běžný případ, obě strany každé hranice a prázdný vstup.",
+         "A test runs a piece of the program and compares the result with what should come out. assert condition is enough for that; it raises AssertionError when the condition is false. In a larger project write a class derived from unittest.TestCase: every method test_… is one test and setUp prepares the data before each of them. self.assertEqual(result, expected) compares two values, self.assertTrue(x) wants a true value and the block with self.assertRaises(ValueError): passes only when that exception happens inside it. Try the usual case, both sides of every boundary and an empty input."),
         ("Test, který nikdy neselhal, nemusí nic hlídat. Zkus funkci schválně pokazit a podívej se, jestli zčervená.", "A test that has never failed may guard nothing. Break the function on purpose and see whether the test turns red."),
         code("""
+            import unittest
+
             def vstupne(vek):
                 return 0 if vek < 6 else 10
 
+            class TestVstupneho(unittest.TestCase):
+                def test_dite(self):
+                    self.assertEqual(vstupne({v}), 0)
+
             try:
-                assert vstupne({v}) == 0
+                TestVstupneho().test_dite()
                 print("prošel")
-            except AssertionError:
-                print("selhal")
-        """), 6, ["prošel", "selhal", "0"],
-        ("Šestiletý už platí, protože podmínka chce ostře méně než 6. Test proto selhal a hranici odhalil.", "A six-year-old already pays because the condition wants strictly less than 6. So the test failed and revealed the boundary."),
+            except AssertionError as chyba:
+                print("selhal:", chyba)
+        """), 6, ["prošel", "selhal: 10 != 0", "selhal: 0 != 10"],
+        ("Šestiletý už platí, protože podmínka chce ostře méně než 6. assertEqual ukáže nejdřív výsledek a pak očekávání. Doma testy spustí příkaz python -m unittest.", "A six-year-old already pays because the condition wants strictly less than 6. assertEqual shows the result first and then the expectation. At home the command python -m unittest runs the tests."),
         ("Pravidlo platí pro celá čísla od dolní do horní meze včetně. Vrať vzestupně čísla, kterými ho vyzkoušíš: obě meze a jejich sousedy těsně venku. Každé číslo uveď jednou.",
          "A rule holds for whole numbers from the lower to the upper limit inclusive. Return, ascending, the numbers to test it with: both limits and their neighbours just outside. List each number once."),
         "def cviceni(dolni, horni):\n    pass\n", code("""
@@ -663,21 +681,38 @@ def fill(py):
         """), tests=zkus([{"jmeno": "hrad", "deti": [{"jmeno": "věž"}, {"jmeno": "sklep"}]}], [{"jmeno": "les"}], [{"jmeno": "a", "deti": [{"jmeno": "b", "deti": [{"jmeno": "c"}]}, {"jmeno": "d"}]}], [{"jmeno": "x", "deti": []}]))
 
     py.topic("py_protocols", 16, ("Společné rozhraní", "A common interface"),
-        ("Python se neptá, čím objekt je, ale co umí. Když mají třídy stejné metody, může s nimi pracovat jeden kód. Protocol z modulu typing takovou dohodu popíše pro čtenáře a kontrolu typů, třídy ho dědit nemusejí. ABC s @abstractmethod je přísnější: potomek, kterému metoda chybí, vůbec nevznikne. Stejně fungují i zvláštní metody: s __len__ jde na objekt použít len, s __iter__ ho projde for a s __lt__ ho seřadí sorted.",
-         "Python does not ask what an object is but what it can do. When classes have the same methods, one piece of code can work with them all. Protocol from the typing module describes such an agreement for readers and type checkers; classes need not inherit from it. An ABC with @abstractmethod is stricter: a child missing the method cannot be created at all. Special methods work the same way: __len__ makes len usable on an object, __iter__ lets for walk through it and __lt__ lets sorted order it."),
+        ("Python se neptá, čím objekt je, ale co umí. Když mají třídy stejné metody, může s nimi pracovat jeden kód. Dohodu, co mají umět, zapíšeš dvěma způsoby. Protocol z modulu typing ji popíše pro čtenáře a kontrolu typů, třídy ho dědit nemusejí. ABC z modulu abc je přísnější: třídy od něj dědí a potomek, kterému chybí metoda označená @abstractmethod, vůbec nevznikne. Stejně fungují i zvláštní metody: s __len__ jde na objekt použít len, s __iter__ ho projde for a s __lt__ ho seřadí sorted. Když údaje pro novou věc přijdou jako slovník, rozlož ho dvěma hvězdičkami: Sova(**{\"jmeno\": \"Hú\", \"vek\": 3}) je totéž co Sova(jmeno=\"Hú\", vek=3). Chybějící nebo přebytečný údaj skončí chybou TypeError. Jedna hvězdička stejně rozloží seznam: Sova(*[\"Hú\", 3]).",
+         "Python does not ask what an object is but what it can do. When classes have the same methods, one piece of code can work with them all. You can write down the agreement on what they must do in two ways. Protocol from the typing module describes it for readers and type checkers; classes need not inherit from it. ABC from the abc module is stricter: classes inherit from it and a child missing a method marked @abstractmethod cannot be created at all. Special methods work the same way: __len__ makes len usable on an object, __iter__ lets for walk through it and __lt__ lets sorted order it. When the data for a new thing arrive as a dictionary, spread it with two asterisks: Sova(**{\"jmeno\": \"Hú\", \"vek\": 3}) is the same as Sova(jmeno=\"Hú\", vek=3). A missing or extra value ends with a TypeError. One asterisk spreads a list the same way: Sova(*[\"Hú\", 3])."),
         ("Řada větví if isinstance(…) znamená, že chybí společná metoda. Nový druh pak musíš dopsat na všechna místa.", "A chain of if isinstance(…) branches means a common method is missing. A new kind then has to be added everywhere."),
         code("""
-            class Pes:
+            from abc import ABC, abstractmethod
+            from typing import Protocol
+
+            class Hlasity(Protocol):
+                def hlasitost(self) -> int: ...
+
+            class Zvire(ABC):
+                @abstractmethod
+                def hlasitost(self): ...
+
+            class Pes(Zvire):
                 def hlasitost(self):
                     return 1
 
-            class Drak:
+            class Drak(Zvire):
                 def hlasitost(self):
                     return {v}
 
-            print(sum(zvire.hlasitost() for zvire in [Pes(), Drak(), Pes()]))
-        """), 5, ["7", "6", "3"],
-        ("Dva psi po jedné a drak za 5. Sčítání se nestará, která třída odpovídá.", "Two dogs with one each and a dragon with 5. The summing does not care which class answers."),
+            class Zvon:
+                def hlasitost(self):
+                    return 3
+
+            def hluk(zdroje: list[Hlasity]) -> int:
+                return sum(zdroj.hlasitost() for zdroj in zdroje)
+
+            print(hluk([Pes(), Drak(), Zvon()]))
+        """), 5, ["9", "6", "8"],
+        ("Pes 1, drak 5 a zvon 3. Zvon od nikoho nedědí, ale metodu hlasitost má, a víc funkce hluk nechce. Samotné Zvire() by skončilo chybou, je abstraktní.", "The dog 1, the dragon 5 and the bell 3. Zvon inherits from nothing, but it has the method hlasitost and hluk wants no more. Zvire() alone would end with an error because it is abstract."),
         ("Pozemky jsou zapsané jako [\"obdelnik\", a, b] nebo [\"trojuhelnik\", zakladna, vyska]. Napiš pro oba druhy třídu s metodou obsah a vrať součet obsahů (trojúhelník má základna · výška / 2). Součet nesmí rozlišovat, o jaký druh jde.",
          "Plots are written as [\"obdelnik\", a, b] or [\"trojuhelnik\", base, height]. Write a class with the method obsah for each kind and return the sum of the areas (a triangle has base · height / 2). The summing must not distinguish which kind it is."),
         "def cviceni(pozemky):\n    pass\n", code("""
@@ -968,17 +1003,25 @@ def fill(py):
                          [[{"druh": "b", "castka": 2, "mesic": 5}, {"druh": "a", "castka": 2, "mesic": 5}], 5], [[{"druh": "a", "castka": 2, "mesic": 5}], 6]))
 
     py.topic("py_storage", 17, ("Ukládání: json a csv", "Storage: json and csv"),
-        ("Aby si program pamatoval data i po skončení, zapiš je do souboru. Pro celý stav programu se hodí JSON: json.dumps udělá ze slovníků a seznamů text, json.loads z něj udělá zase data. Tabulku pro lidi a tabulkové programy zapisuje modul csv, který správně obalí i hodnoty s čárkou. Vlastní objekty před uložením převeď na slovníky, u dataclass to umí asdict.",
-         "For a program to remember data after it ends, write them to a file. JSON suits the whole state of a program: json.dumps turns dictionaries and lists into text, json.loads turns it back into data. A table for people and spreadsheet programs is written by the csv module, which also quotes values with a comma correctly. Convert your own objects to dictionaries before saving; asdict does it for a dataclass."),
+        ("Aby si program pamatoval data i po skončení, zapiš je do souboru. Pro celý stav programu se hodí JSON: json.dumps(data) udělá ze slovníků a seznamů text a json.loads(text) z něj udělá zase data. S ensure_ascii=False zůstanou v textu háčky a čárky čitelné. Poškozený text ohlásí json.loads výjimkou json.JSONDecodeError, což je druh ValueError. Vlastní objekty před uložením převeď na slovníky, u dataclass to umí asdict(objekt) z modulu dataclasses. Tabulku pro lidi a tabulkové programy zapisuje modul csv. Soubor otevři s newline=\"\", vyrob si zapisovač tabulka = csv.writer(soubor) a každý řádek mu předej jako seznam: tabulka.writerow([\"Eva\", 2]). Hodnotu s čárkou sám obalí uvozovkami. Zpátky čte csv.reader(soubor), každý řádek je seznam textů, nebo csv.DictReader(soubor), tam je každý řádek slovník podle hlavičky.",
+         "For a program to remember data after it ends, write them to a file. JSON suits the whole state of a program: json.dumps(data) turns dictionaries and lists into text and json.loads(text) turns it back into data. With ensure_ascii=False accented letters stay readable in the text. json.loads reports a damaged text with the exception json.JSONDecodeError, a kind of ValueError. Convert your own objects to dictionaries before saving; asdict(objekt) from the dataclasses module does it for a dataclass. A table for people and spreadsheet programs is written by the csv module. Open the file with newline=\"\", make a writer tabulka = csv.writer(soubor) and hand it each row as a list: tabulka.writerow([\"Eva\", 2]). It quotes a value with a comma by itself. csv.reader(soubor) reads it back, each row being a list of texts, or csv.DictReader(soubor), where each row is a dictionary by the header."),
         ("Z CSV se všechno vrátí jako text, takže čísla převeď. V JSON jsou klíče vždy texty a z n-tice se stane seznam.", "Everything comes back from CSV as text, so convert the numbers. In JSON keys are always texts and a tuple becomes a list."),
         code("""
+            import csv
             import json
 
-            stav = {"patro": 2, "klice": (1, {v})}
-            nacteny = json.loads(json.dumps(stav))
-            print(nacteny["klice"])
-        """), 7, ["[1, 7]", "(1, 7)", "\"[1, 7]\""],
-        ("JSON n-tici nezná, uloží ji jako seznam a seznam se také vrátí.", "JSON does not know tuples; it stores a list, and a list comes back."),
+            with open("hoste.csv", "w", encoding="utf-8", newline="") as soubor:
+                tabulka = csv.writer(soubor)
+                tabulka.writerow(["jmeno", "noci"])
+                tabulka.writerow(["Eva", {v}])
+
+            with open("hoste.csv", encoding="utf-8", newline="") as soubor:
+                radky = list(csv.reader(soubor))
+
+            text = json.dumps(["Eva", {v}])
+            print(radky[1], json.loads(text))
+        """), 7, ["['Eva', '7'] ['Eva', 7]", "['Eva', 7] ['Eva', 7]", "['jmeno', 'noci'] ['Eva', 7]"],
+        ("radky[0] je hlavička, radky[1] Eva. CSV vrátí všechno jako text, JSON si čísla pamatuje.", "radky[0] is the header, radky[1] is Eva. CSV returns everything as text, JSON remembers numbers."),
         ("Každý text v seznamu je jeden uložený záznam ve formátu JSON. Vrať součet hodnot klíče zlato. Poškozený text a záznam bez zlata přeskoč.",
          "Each text in the list is one stored record in JSON. Return the sum of the values of the key zlato. Skip a damaged text and a record without zlato."),
         "def cviceni(texty):\n    pass\n", code("""

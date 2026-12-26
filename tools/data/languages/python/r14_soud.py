@@ -115,7 +115,7 @@ def fill(py):
         uses=[rule(r"class\s+NeplatnaZaloba\s*\(", "Napiš vlastní druh výjimky NeplatnaZaloba.", "Write your own exception type NeplatnaZaloba."),
               rule(r"\braise\b", "Chybu ohlas přes raise.", "Report the error with raise.")],
         hints=[("Kontrola jen vyvolá výjimku. Kdo ji zachytí, si z ní vezme obě hodnoty.", "The check only raises. Whoever catches the exception takes both values from it."),
-               ("V __init__ výjimky předej zprávu předkovi přes super() a ulož si pole a duvod do self. Chybějící klíč přečti metodou get.", "In the exception's __init__ pass a message to the parent through super() and store pole and duvod in self. Read a possibly missing key with get.")],
+               ("V __init__ výjimky předej zprávu předkovi přes super() a ulož si pole a duvod do self. Chybějící klíč přečti metodou get a celé číslo poznáš přes isinstance(castka, int).", "In the exception's __init__ pass a message to the parent through super() and store pole and duvod in self. Read a possibly missing key with get and recognise a whole number with isinstance(castka, int).")],
         similar=vzor(("Strážný u mostu", "The bridge guard"), """
             class ZakazVstupu(Exception):
                 def __init__(self, kdo, vek):
@@ -158,7 +158,7 @@ def fill(py):
                hide([["", "-", "--5", "5-"]], [None, None, None, None], "samotné minus"), hide([["999999", "1000000", "-999999"]], [999999, None, -999999], "délka čísla"),
                hide([["007", "0", "-0"]], [7, 0, 0], "nuly"), hide([["3.0", "1e3", "٣"]], [None, None, None], "jiné zápisy čísel"), hide([[]], [], "žádný zápis")],
         hints=[("Nejdřív rozhodni, jestli má text povolený tvar, a teprve pak převáděj.", "First decide whether the text has an allowed shape, only then convert."),
-               ("re.fullmatch zkouší celý text. Vzor má dvě části: nepovinné minus a skupinu znaků s počtem opakování.", "re.fullmatch tries the whole text. The pattern has two parts: an optional minus and a character group with a repeat count.")],
+               ("re.fullmatch zkouší celý text. Vzor má dvě části: nepovinné minus (otazník za znakem znamená „nejvýš jednou“) a skupinu [0-9] s počtem opakování ve složených závorkách.", "re.fullmatch tries the whole text. The pattern has two parts: an optional minus (a question mark after a character means “at most once”) and the group [0-9] with a repeat count in braces.")],
         similar=vzor(("Značka vozu", "The cart plate"), """
             import re
 
@@ -258,26 +258,25 @@ def fill(py):
                   "with calls __enter__ at the start and __exit__ at the end, even when an error happens in the block. __exit__ returned nothing, so the exception flies on to except.")))
 
     py.write("r14_q05", "bailiff", ("Napiš: archiv, který drží slib", "Write: the archive that keeps its promise"),
-        ("Archiv slibuje: dávka změn se provede celá, nebo vůbec. Napiš vlastní kontext transakce(archiv). Když blok with skončí v pořádku, změny zůstanou. Když v něm nastane výjimka, vrátí archiv do stavu před blokem a výjimku pustí dál. Funkce zpracuj(archiv, davky) provede dávky po řadě. Dávka je seznam změn [spis, o kolik listů]. Spis, který v archivu není, má 0 listů. Když by počet listů klesl pod nulu, vyvolej ValueError. Vrať dvojici: archiv na konci a seznam True/False, zda dávka prošla.",
-         "The archive promises: a batch of changes happens whole or not at all. Write your own context transakce(archiv). When the with block ends well, the changes stay. When an exception happens inside, it returns the archive to the state before the block and lets the exception through. The function zpracuj(archiv, davky) carries out the batches in order. A batch is a list of changes [file, by how many sheets]. A file not in the archive has 0 sheets. If the number of sheets would drop below zero, raise ValueError. Return a pair: the final archive and a list of True/False saying whether each batch went through."),
+        ("Archiv slibuje: dávka změn se provede celá, nebo vůbec. Napiš vlastní kontext, třídu Transakce(archiv) s metodami __enter__ a __exit__. Když blok with skončí v pořádku, změny zůstanou. Když v něm nastane výjimka, vrátí archiv do stavu před blokem a výjimku pustí dál. Funkce zpracuj(archiv, davky) provede dávky po řadě. Dávka je seznam změn [spis, o kolik listů]. Spis, který v archivu není, má 0 listů. Když by počet listů klesl pod nulu, vyvolej ValueError. Vrať dvojici: archiv na konci a seznam True/False, zda dávka prošla.",
+         "The archive promises: a batch of changes happens whole or not at all. Write your own context, a class Transakce(archiv) with the methods __enter__ and __exit__. When the with block ends well, the changes stay. When an exception happens inside, it returns the archive to the state before the block and lets the exception through. The function zpracuj(archiv, davky) carries out the batches in order. A batch is a list of changes [file, by how many sheets]. A file not in the archive has 0 sheets. If the number of sheets would drop below zero, raise ValueError. Return a pair: the final archive and a list of True/False saying whether each batch went through."),
         entry="zpracuj",
         starter=code("""
             def zpracuj(archiv, davky):
                 pass
         """),
         solution=code("""
-            from contextlib import contextmanager
+            class Transakce:
+                def __init__(self, archiv):
+                    self.archiv = archiv
 
+                def __enter__(self):
+                    self.zaloha = self.archiv.copy()
 
-            @contextmanager
-            def transakce(archiv):
-                zaloha = dict(archiv)
-                try:
-                    yield archiv
-                except Exception:
-                    archiv.clear()
-                    archiv.update(zaloha)
-                    raise
+                def __exit__(self, druh, chyba, stopa):
+                    if druh is not None:
+                        self.archiv.clear()
+                        self.archiv.update(self.zaloha)
 
 
             def proved(archiv, davka):
@@ -292,7 +291,7 @@ def fill(py):
                 vysledky = []
                 for davka in davky:
                     try:
-                        with transakce(archiv):
+                        with Transakce(archiv):
                             proved(archiv, davka)
                     except ValueError:
                         vysledky.append(False)
@@ -304,24 +303,30 @@ def fill(py):
                show([{"mlýn": 5}, [[["mlýn", 3], ["most", -1]], [["mlýn", -5]]]], [{"mlýn": 0}, [False, True]]),
                hide([{}, []], [{}, []], "nic k práci"), hide([{"a": 1}, [[]]], [{"a": 1}, [True]], "prázdná dávka"),
                hide([{"a": 1}, [[["b", 4], ["a", -2]], [["b", 1]], [["b", -2]]]], [{"a": 1, "b": 1}, [False, True, False]], "nový spis se vrátí")],
-        uses=[rule(r"\bwith\s+transakce\b", "Dávku proveď uvnitř with transakce(…).", "Carry out the batch inside with transakce(…).")],
-        hints=[("Kontext potřebuje dvě chvíle: před blokem si uloží zálohu, po chybě ji vrátí do téhož slovníku.", "The context needs two moments: before the block it stores a backup, after an error it puts it back into the same dictionary."),
-               ("Přiřazení archiv = zaloha by změnilo jen místní jméno. V contextmanageru dej yield do try a výjimku pusť dál samotným raise.", "Assigning archiv = zaloha would change only the local name. In a contextmanager put yield in try and let the exception through with a bare raise.")],
+        uses=[rule(r"\bwith\s+[Tt]ransakce\b", "Dávku proveď uvnitř with Transakce(…).", "Carry out the batch inside with Transakce(…).")],
+        hints=[("Kontext potřebuje dvě chvíle: __enter__ si uloží kopii archivu do self a __exit__ ji po chybě vrátí do téhož slovníku. Že se stala chyba, poznáš podle parametru druh, v pořádku je None.", "The context needs two moments: __enter__ stores a copy of the archive in self and __exit__ puts it back into the same dictionary after an error. The parameter druh tells you that an error happened; when all is well it is None."),
+               ("Přiřazení self.archiv = zaloha by změnilo jen jméno. Slovník vyprázdní self.archiv.clear() a z kopie ho znovu naplní self.archiv.update(self.zaloha). __exit__ nic nevrací, a tak výjimka letí dál k except.", "Assigning self.archiv = zaloha would change only the name. self.archiv.clear() empties the dictionary and self.archiv.update(self.zaloha) fills it again from the copy. __exit__ returns nothing, so the exception flies on to except.")],
         similar=vzor(("Ticho v síni", "Silence in the hall"), """
-            from contextlib import contextmanager
+            class Ticho:
+                def __init__(self, zapis):
+                    self.zapis = zapis
 
-            @contextmanager
-            def ticho(misto):
-                print("ticho,", misto)
-                try:
-                    yield len(misto)
-                finally:
-                    print("můžete mluvit")
+                def __enter__(self):
+                    self.delka = len(self.zapis)
 
-            with ticho("síň") as pismen:
-                print("rozsudek", pismen)
-            """, ("Kód před yield proběhne při vstupu, hodnota za yield se uloží do proměnné za as. Kód po yield proběhne při odchodu a finally zaručí, že i po chybě.",
-                  "Code before yield runs on entering, the value after yield goes to the variable after as. Code after yield runs on leaving, and finally guarantees that even after an error.")))
+                def __exit__(self, druh, chyba, stopa):
+                    if druh is not None:
+                        print("nový křik:", len(self.zapis) - self.delka)
+
+            zapis = ["začátek"]
+            try:
+                with Ticho(zapis):
+                    zapis.append("křik")
+                    raise ValueError("rušení")
+            except ValueError as chyba:
+                print("vyveden:", chyba)
+            """, ("__enter__ si do self poznamená stav před blokem a __exit__ s ním po chybě srovná ten nový. Nejdřív se vypíše „nový křik: 1“ a teprve potom „vyveden: rušení“.",
+                  "__enter__ notes the state before the block in self and __exit__ compares it with the new one after an error. First it prints “nový křik: 1” and only then “vyveden: rušení”.")))
 
     py.program("r14_boss", "judge", ("Zkouška: kniha, která nespadne", "Trial: a ledger that never crashes"),
         ("Soudkyně Lex ti svěří soudní knihu. Zápisy píší lidé, s překlepy a chybějícími slovy, a program nesmí spadnout na žádný vstup. Čti řádky do konce vstupu, prázdné přeskoč, ale počítej je do čísla řádku. Platný zápis je „dluh jméno částka“ nebo „splatka jméno částka“, slova dělí mezery. U chybného vypiš hned „Řádek N: důvod“ s prvním důvodem, který platí:\n„počet slov“: slov není přesně tři.\n„úkon“: první slovo není dluh ani splatka.\n„jméno“: jméno není jen z písmen.\n„částka“: není to 1 až 7 číslic 0 až 9, nebo je to nula.\n„dlužník“: splátka od někoho, kdo nic nedluží.\n„přeplatek“: splátka je větší než dluh.\nChybný zápis nic nezmění. Na konci vypiš dluhy větší než nula jako „jméno: částka“ od největšího, při shodě podle abecedy, a nakonec „Zamítnuto: X“.",
@@ -376,18 +381,16 @@ def fill(py):
                     return sorted(nezaplacene, key=lambda polozka: (-polozka[1], polozka[0]))
 
 
-            def radky():
-                while True:
-                    try:
-                        yield input()
-                    except EOFError:
-                        return
-
-
             def main():
                 kniha = Kniha()
                 zamitnuto = 0
-                for cislo, radek in enumerate(radky(), 1):
+                cislo = 0
+                while True:
+                    try:
+                        radek = input()
+                    except EOFError:
+                        break
+                    cislo += 1
                     if not radek.strip():
                         continue
                     try:
@@ -410,8 +413,8 @@ def fill(py):
                io("  dluh   Žofie   7 \ndluh Bo 7\ndluh Adam 7\ndluh Bo 9999999\ndluh Bo 10000000\n", "Řádek 5: částka\nBo: 10000006\nAdam: 7\nŽofie: 7\nZamítnuto: 1\n", False),
                io("dluh Eva 3\nsplatka Eva 3\nsplatka Eva 1\ndluh Eva 2\ndluh Eva 1 navíc\n", "Řádek 3: dlužník\nŘádek 5: počet slov\nEva: 2\nZamítnuto: 2\n", False)],
         max_steps=60000,
-        hints=[("Odděl tvar řádku od pravidel knihy. Obojí ale může hlásit chybu stejným druhem výjimky.", "Separate the shape of a line from the rules of the ledger. Both can report an error with the same exception type."),
-               ("Důvod nese zpráva výjimky a vypisuje ho jediné místo, hlavní cyklus. Pořadí kontrol určí, který důvod vyhraje.", "The reason travels in the exception's message and one place prints it, the main loop. The order of checks decides which reason wins.")],
+        hints=[("Odděl tvar řádku od pravidel knihy. Obojí ale může hlásit chybu stejným druhem výjimky, důvod nese její zpráva.", "Separate the shape of a line from the rules of the ledger. Both can report an error with the same exception type, whose message carries the reason."),
+               ("Postup: 1. Napiš vlastní výjimku. 2. Funkce rozeber(radek) ověří počet slov, úkon, jméno (jmeno.isalpha()) a částku (re.fullmatch) přesně v pořadí ze zadání a vrátí tři údaje. 3. Další funkce změní slovník jméno: dluh, předtím ale ověří dlužníka a přeplatek. 4. Hlavní cyklus počítá řádky i s prázdnými, výjimku chytí na jediném místě a vypíše důvod. 5. Nakonec seřaď dluhy větší než nula klíčem (-dluh, jméno).", "Steps: 1. Write your own exception. 2. A function rozeber(radek) checks the word count, the first word, the name (jmeno.isalpha()) and the amount (re.fullmatch) exactly in the order of the task and returns three values. 3. Another function changes a dictionary name: debt, but checks the debtor and the overpayment first. 4. The main loop counts lines including empty ones, catches the exception in a single place and prints the reason. 5. Finally sort the debts above zero by the key (-debt, name).")],
         similar=vzor(("Lístky na trh", "Market tickets"), """
             def rozeber(text):
                 casti = text.split(":")

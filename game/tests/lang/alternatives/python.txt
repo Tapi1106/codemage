@@ -1643,18 +1643,20 @@ def prohlidka(pozadavky):
             denik.append("chyba")
     return denik
 ### r14_q05
-class transakce:
+class Transakce:
     def __init__(self, archiv):
         self.archiv = archiv
 
     def __enter__(self):
-        self.puvodni = self.archiv.copy()
+        self.puvodni = dict(self.archiv)
         return self.archiv
 
     def __exit__(self, druh, chyba, stopa):
-        if druh is not None:
-            self.archiv.clear()
-            self.archiv.update(self.puvodni)
+        if chyba is not None:
+            for spis in list(self.archiv):
+                del self.archiv[spis]
+            for spis, listu in self.puvodni.items():
+                self.archiv[spis] = listu
         return False
 
 
@@ -1662,16 +1664,50 @@ def zpracuj(archiv, davky):
     vysledky = []
     for davka in davky:
         try:
-            with transakce(archiv):
+            with Transakce(archiv) as kniha:
                 for spis, zmena in davka:
-                    if spis not in archiv:
-                        archiv[spis] = 0
-                    archiv[spis] += zmena
-                    if archiv[spis] < 0:
+                    if spis not in kniha:
+                        kniha[spis] = 0
+                    kniha[spis] += zmena
+                    if kniha[spis] < 0:
                         raise ValueError("pod nulou")
             vysledky.append(True)
         except ValueError:
             vysledky.append(False)
+    return archiv, vysledky
+### r14_q05
+from contextlib import contextmanager
+
+
+@contextmanager
+def transakce(archiv):
+    zaloha = dict(archiv)
+    try:
+        yield archiv
+    except Exception:
+        archiv.clear()
+        archiv.update(zaloha)
+        raise
+
+
+def proved(archiv, davka):
+    for spis, listu in davka:
+        novy = archiv.get(spis, 0) + listu
+        if novy < 0:
+            raise ValueError(f"{spis}: chybí listy")
+        archiv[spis] = novy
+
+
+def zpracuj(archiv, davky):
+    vysledky = []
+    for davka in davky:
+        try:
+            with transakce(archiv):
+                proved(archiv, davka)
+        except ValueError:
+            vysledky.append(False)
+        else:
+            vysledky.append(True)
     return archiv, vysledky
 ### r14_boss
 def duvod_chyby(slova, dluhy):

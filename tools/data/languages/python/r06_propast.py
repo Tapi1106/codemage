@@ -71,7 +71,7 @@ def fill(py):
                hide([[], "tábor", 0], ["tábor"], "prázdná mapa"),
                changed([["most", "věž"], "most", 0], [["most", "věž"], "most", 0], False)],
         hints=[("Které jméno smíš měnit, aby originál zůstal beze změny?", "Which name may you change so that the original stays the same?"),
-               ("Nejdřív potřebuješ samostatný seznam se stejným obsahem, teprve do něj vkládej.", "First you need a separate list with the same contents, only then insert into it.")],
+               ("Nejdřív potřebuješ samostatný seznam se stejným obsahem, teprve do něj vkládej. Seznam má metodu insert(pozice, prvek).", "First you need a separate list with the same contents, only then insert into it. A list has the method insert(position, item).")],
         similar=vzor(("Seznam bez prvního", "A list without the first item"), """
             def bez_prvniho(fronta):
                 zbytek = fronta.copy()

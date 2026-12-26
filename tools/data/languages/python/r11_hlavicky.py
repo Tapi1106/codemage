@@ -324,7 +324,7 @@ def fill(py):
                hide([[], 5], {"drzi": [], "praskne": []}, "žádný pilíř"), hide([[["z", 1], ["k", 0], ["m", 2]], 3], {"drzi": [], "praskne": ["k", "m", "z"]})],
         uses=[rule(r"def\s+posudek\s*\(\s*pilire\s*:.+,\s*vaha\s*:.+\)\s*->", "Napiš typy obou parametrů i návratové hodnoty.", "Write the types of both parameters and of the return value.")],
         hints=[("Začni hlavičkou: z čeho se skládá seznam pilířů a co je pod klíči výsledku?", "Start with the header: what does the list of pillars consist of and what is under the keys of the result?"),
-               ("Vnořené typy se píšou do hranatých závorek, například list[int]. Typ výsledku stojí za šipkou před dvojtečkou.", "Nested types go in square brackets, for example list[int]. The type of the result stands after an arrow before the colon.")],
+               ("Vnořené typy se píšou do hranatých závorek, například list[int]. Dvojice textu a čísla je tuple[str, int]. Typ výsledku stojí za šipkou před dvojtečkou.", "Nested types go in square brackets, for example list[int]. A pair of text and number is tuple[str, int]. The type of the result stands after an arrow before the colon.")],
         similar=vzor(("Typy pro kuchyni", "Types for the kitchen"), """
             def dochazi(zasoby: dict[str, int], hranice: int = 2) -> list[str]:
                 return sorted(vec for vec, kusu in zasoby.items() if kusu < hranice)

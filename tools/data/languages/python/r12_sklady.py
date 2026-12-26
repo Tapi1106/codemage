@@ -45,7 +45,7 @@ def fill(py):
                hide([list(range(300)) + [299, 0]], {"ruznych": 300, "opakovane": [299, 0]}, "dlouhý seznam")],
         max_steps=20000,
         hints=[("Kterou kolekci se zeptáš „je to v tobě?“ stejně rychle, ať má tři prvky, nebo sto tisíc?", "Which collection answers “is this in you?” equally fast with three items or a hundred thousand?"),
-               ("Množina si nepamatuje pořadí. Opakované kódy proto ukládej do seznamu, a zvlášť si pamatuj, které už v něm jsou.", "A set does not remember order. Store repeated codes in a list and separately remember which ones are already there.")],
+               ("Prázdnou množinu založí set() a přidává do ní add. Množina si nepamatuje pořadí. Opakované kódy proto ukládej do seznamu, a zvlášť si pamatuj, které už v něm jsou.", "set() makes an empty set and add puts items in. A set does not remember order. Store repeated codes in a list and separately remember which ones are already there.")],
         similar=vzor(("Hosté u brány", "Guests at the gate"), """
             def novi_hoste(prichody):
                 znami = set()
@@ -173,7 +173,7 @@ def fill(py):
         uses=[rule(r"\bdeque\s*\(", "Frontu drž v deque.", "Keep the queue in a deque.")],
         avoid=[rule(r"\.pop\s*\(\s*0\s*\)", "pop(0) posouvá celý seznam. Použij operaci fronty.", "pop(0) shifts the whole list. Use the queue operation.")],
         hints=[("deque má pro každý konec vlastní dvojici metod. Který konec je u okénka?", "deque has a separate pair of methods for each end. Which end is at the counter?"),
-               ("remove skončí chybou, když jméno chybí. Napřed se zeptej.", "remove ends with an error when the name is missing. Ask first.")],
+               ("append a pop pracují vpravo, appendleft a popleft vlevo. Kohokoli zprostředka vyřadí remove(jméno), ale skončí chybou, když tam není. Napřed se zeptej přes in.", "append and pop work on the right, appendleft and popleft on the left. remove(name) takes anyone out of the middle but ends with an error when the name is missing. Ask with in first.")],
         similar=vzor(("Vagony na koleji", "Wagons on the track"), """
             from collections import deque
 

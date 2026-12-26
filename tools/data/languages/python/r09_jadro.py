@@ -311,7 +311,7 @@ def fill(py):
         tests=[show(["Rok Hada"], "rok hada"), show(["Rok#1"], ["nečitelné", "# na místě 3"]), hide([""], "", "prázdný text"), hide(["?dub!"], ["nečitelné", "? na místě 0"], "první ze dvou chyb"),
                hide(["Stará Věž 7"], ["nečitelné", "7 na místě 10"], "číslice na konci")],
         hints=[("Kronika čte jen zprávu výjimky. Které dva údaje do ní musíš dostat?", "Kronika only reads the message of the exception. Which two values must you get into it?"),
-               ("Vlastní výjimce stačí předek Exception a prázdné tělo. enumerate ti dá pozici i znak najednou.", "Your own exception only needs the parent Exception and an empty body. enumerate gives you position and character together.")],
+               ("Vlastní výjimce stačí předek Exception a prázdné tělo. enumerate ti dá pozici i znak najednou a znak.isalpha() řekne, zda je to písmeno, i s háčkem nebo čárkou.", "Your own exception only needs the parent Exception and an empty body. enumerate gives you position and character together and znak.isalpha() tells whether it is a letter, accented ones included.")],
         similar=vzor(("Málo zlata", "Not enough gold"), """
             class MaloZlata(Exception):
                 pass
@@ -490,7 +490,7 @@ def fill(py):
         uses=[rule(r"\bclass\s+\w+\s*\(\s*\w*(?:Exception|Error)\s*\)", "Zaveď vlastní třídu výjimky.", "Introduce your own exception class."),
               rule(r"\braise\b", "Vadný záznam ohlas pomocí raise.", "Report a bad record with raise.")],
         hints=[("Odděl čtení jednoho záznamu od počítání celého hlášení.", "Separate reading a single record from computing the whole report."),
-               ("Funkce pro jeden záznam vrátí kroky, nebo vyhodí tvou výjimku, ať byl důvod jakýkoli. Cyklus pak chytá jen ji.", "The function for one record returns the steps or raises your exception whatever the reason. The loop then catches only that.")],
+               ("Funkce pro jeden záznam vrátí kroky, nebo vyhodí tvou výjimku, ať byl důvod jakýkoli. Cyklus pak chytá jen ji a čísla od 1 mu dá enumerate(zaznamy, start=1).", "The function for one record returns the steps or raises your exception whatever the reason. The loop then catches only that and enumerate(zaznamy, start=1) gives it numbers from 1.")],
         similar=vzor(("Kontrola lístků", "Checking tickets"), """
             class NeplatnyListek(Exception):
                 pass

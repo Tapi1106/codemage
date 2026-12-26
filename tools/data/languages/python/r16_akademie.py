@@ -402,7 +402,7 @@ def fill(py):
                 return KusZdarma(udaje[0], int(udaje[1]))
 
 
-            class NeznameZbozi(LookupError):
+            class NeznameZbozi(Exception):
                 pass
 
 
@@ -469,7 +469,7 @@ def fill(py):
         uses=[rule(r"\bProtocol\b|\bABC\b", "Popiš, co umí každá sleva, přes Protocol nebo ABC.", "Describe what every discount can do with Protocol or ABC.")],
         max_steps=80000,
         hints=[("Zeptej se každé slevy stejnou otázkou: kolik bys z tohohle nákupu odečetla? Pokladna pak jen vybere největší odpověď.", "Ask every discount the same question: how much would you take off this purchase? The till then just picks the largest answer."),
-               ("Která sleva potřebuje počty kusů, která jen součet? Společná metoda dostane všechno a každá třída si vezme své.", "Which discount needs piece counts and which only the sum? The common method receives everything and each class takes what it needs.")],
+               ("Která sleva potřebuje počty kusů, která jen součet? Společná metoda dostane všechno a každá třída si vezme své. Kusy spočítá Counter(nazvy). Dokud žádná sleva není, max by nad prázdnými odpověďmi spadlo, max(odpovedi, default=0) vrátí nulu.", "Which discount needs piece counts and which only the sum? The common method receives everything and each class takes what it needs. Counter(nazvy) counts the pieces. While there is no discount, max would crash on no answers; max(odpovedi, default=0) returns zero.")],
         similar=vzor(("Mýtné", "The toll"), """
             from abc import ABC, abstractmethod
 
@@ -494,8 +494,8 @@ def fill(py):
                   "The search for the cheapest toll knows no concrete class. Myto() itself cannot be created, nor can a child without the method cena, so you learn about the mistake as soon as the object is made.")))
 
     py.program("r16_boss", "dean", ("Zkouška: refaktor starého svitku", "Trial: refactor the old scroll"),
-        ("Děkanka ti dá starý program z knihovny. Jména delší než osm znaků usekává, zná jen jeden výpis a všechno drží v globálních proměnných. Napiš ho znovu.\nPrvní řádek vstupu je formát: tabulka, csv nebo json. Další řádky do konce vstupu jsou „jméno;předmět;body“. Platný řádek má tři neprázdné části a body jsou celé číslo 0 až 100. Neplatný (i prázdný) řádek vynech a počítej. Nový zápis téhož studenta a předmětu nahradí starý.\nO každém studentovi zjisti průměr bodů na jedno desetinné místo a nejlepší předmět (při shodě první podle abecedy). Studenty seřaď od nejvyššího průměru, při stejném zobrazeném průměru podle abecedy.\ntabulka: „jméno průměr předmět“, jméno doplněné mezerami na délku nejdelšího jména, průměr zarovnaný vpravo na 5 znaků, mezi sloupci jedna mezera. Nakonec „Vynecháno: N“.\ncsv: řádek „jmeno,prumer,nejlepsi“ a pak řádky studentů. Čárka se ve jménech ani předmětech nevyskytuje.\njson: na jednom řádku {\"studenti\": [{\"jmeno\": …, \"prumer\": …, \"nejlepsi\": …}], \"vynechano\": N}, háčky a čárky ponech.\nDalší formát se musí dát přidat bez zásahu do ostatního kódu: napiš dekorátor vypis(nazev), který funkci zapíše do slovníku formátů.",
-         "The Dean hands you an old program from the library. It cuts names longer than eight characters, knows only one output and keeps everything in global variables. Write it anew.\nThe first input line is the format: tabulka, csv or json. Further lines until the end of the input are “name;subject;points”. A valid line has three non-empty parts and the points are a whole number 0 to 100. Leave out an invalid (or empty) line and count it. A new record of the same student and subject replaces the old one.\nFor each student find the mean of the points to one decimal place and the best subject (on a tie the first alphabetically). Sort students from the highest mean, equal displayed means alphabetically.\ntabulka: “name mean subject”, the name padded with spaces to the longest name's length, the mean right-aligned to 5 characters, one space between columns. Finally “Vynecháno: N”.\ncsv: the line “jmeno,prumer,nejlepsi” followed by the students. No comma occurs in names or subjects.\njson: on one line {\"studenti\": [{\"jmeno\": …, \"prumer\": …, \"nejlepsi\": …}], \"vynechano\": N}, keep accented letters.\nIt must be possible to add another format without touching the other code: write a decorator vypis(nazev) that records a function in the dictionary of formats."),
+        ("Děkanka ti dá starý program z knihovny. Jména delší než osm znaků usekává, zná jen jeden výpis a všechno drží v globálních proměnných. Napiš ho znovu.\nPrvní řádek vstupu je formát: tabulka, csv nebo json. Další řádky do konce vstupu jsou „jméno;předmět;body“. Platný řádek má tři neprázdné části a body jsou celé číslo 0 až 100. Neplatný (i prázdný) řádek vynech a počítej. Nový zápis téhož studenta a předmětu nahradí starý.\nO každém studentovi zjisti průměr bodů na jedno desetinné místo a nejlepší předmět (při shodě první podle abecedy). Studenty seřaď od nejvyššího průměru, při stejném zobrazeném průměru podle abecedy.\ntabulka: „jméno průměr předmět“, jméno doplněné mezerami na délku nejdelšího jména, průměr zarovnaný vpravo na 5 znaků, mezi sloupci jedna mezera. Nakonec „Vynecháno: N“.\ncsv: řádek „jmeno,prumer,nejlepsi“ a pak řádky studentů. Čárka se ve jménech ani předmětech nevyskytuje.\njson: na jednom řádku {\"studenti\": [{\"jmeno\": …, \"prumer\": …, \"nejlepsi\": …}], \"vynechano\": N}, háčky a čárky ponech. JSON je zápis dat jako text a vyrobí ho modul json: po import json vrátí json.dumps({\"jmeno\": \"Bořek\", \"body\": [1, 2.5]}, ensure_ascii=False) text {\"jmeno\": \"Bořek\", \"body\": [1, 2.5]}. Bez ensure_ascii=False by místo ř stál kód.\nDalší formát se musí dát přidat bez zásahu do ostatního kódu: napiš dekorátor vypis(nazev), který funkci zapíše do slovníku formátů.",
+         "The Dean hands you an old program from the library. It cuts names longer than eight characters, knows only one output and keeps everything in global variables. Write it anew.\nThe first input line is the format: tabulka, csv or json. Further lines until the end of the input are “name;subject;points”. A valid line has three non-empty parts and the points are a whole number 0 to 100. Leave out an invalid (or empty) line and count it. A new record of the same student and subject replaces the old one.\nFor each student find the mean of the points to one decimal place and the best subject (on a tie the first alphabetically). Sort students from the highest mean, equal displayed means alphabetically.\ntabulka: “name mean subject”, the name padded with spaces to the longest name's length, the mean right-aligned to 5 characters, one space between columns. Finally “Vynecháno: N”.\ncsv: the line “jmeno,prumer,nejlepsi” followed by the students. No comma occurs in names or subjects.\njson: on one line {\"studenti\": [{\"jmeno\": …, \"prumer\": …, \"nejlepsi\": …}], \"vynechano\": N}, keep accented letters. JSON is a way to write data as text and the json module makes it: after import json, json.dumps({\"jmeno\": \"Bořek\", \"body\": [1, 2.5]}, ensure_ascii=False) returns the text {\"jmeno\": \"Bořek\", \"body\": [1, 2.5]}. Without ensure_ascii=False a code would stand in place of ř.\nIt must be possible to add another format without touching the other code: write a decorator vypis(nazev) that records a function in the dictionary of formats."),
         starter=code("""
             jmena = []
             soucty = []
@@ -527,7 +527,7 @@ def fill(py):
         solution=code("""
             import json
             from collections import defaultdict
-            from dataclasses import asdict, dataclass
+            from dataclasses import dataclass
 
             FORMATY = {}
 
@@ -551,7 +551,7 @@ def fill(py):
             def tabulka(studenti, vynechano):
                 sirka = max((len(s.jmeno) for s in studenti), default=0)
                 for s in studenti:
-                    yield f"{s.jmeno.ljust(sirka)} {s.prumer:5.1f} {s.nejlepsi}"
+                    yield f"{s.jmeno:<{sirka}} {s.prumer:>5.1f} {s.nejlepsi}"
                 yield f"Vynecháno: {vynechano}"
 
 
@@ -564,12 +564,13 @@ def fill(py):
 
             @vypis("json")
             def zaznamy(studenti, vynechano):
-                yield json.dumps({"studenti": [asdict(s) for s in studenti], "vynechano": vynechano}, ensure_ascii=False)
+                seznam = [{"jmeno": s.jmeno, "prumer": s.prumer, "nejlepsi": s.nejlepsi} for s in studenti]
+                yield json.dumps({"studenti": seznam, "vynechano": vynechano}, ensure_ascii=False)
 
 
             def rozeber(radek):
                 casti = [cast.strip() for cast in radek.split(";")]
-                if len(casti) != 3 or not all(casti):
+                if len(casti) != 3 or "" in casti:
                     raise ValueError("tvar")
                 jmeno, predmet, body = casti
                 if not 0 <= int(body) <= 100:
@@ -627,8 +628,8 @@ def fill(py):
         uses=[rule(r"@\s*vypis\s*\(", "Formáty zapisuj dekorátorem @vypis(…).", "Register the formats with the decorator @vypis(…).")],
         avoid=[rule(r"\bglobal\b", "Děkanka globální proměnné nechce, předávej hodnoty parametry.", "The Dean wants no global variables, pass values as parameters.")],
         max_steps=100000,
-        hints=[("Rozděl práci na čtyři díly: rozbor řádku, sesbírání známek, výpočet přehledu a výpis. Který z nich ví o formátu?", "Split the work into four parts: parsing a line, collecting marks, computing the summary and output. Which one knows about the format?"),
-               ("Dekorátor s parametrem je funkce, která vrátí dekorátor. Ten funkci uloží do slovníku a vrátí ji beze změny.", "A decorator with a parameter is a function that returns a decorator. That one stores the function in a dictionary and returns it unchanged.")],
+        hints=[("Rozděl práci na čtyři díly: rozbor řádku, sesbírání známek, výpočet přehledu a výpis. O formátu ví jen výpis: každý formát je funkce, která dostane hotový seznam studentů a počet vynechaných.", "Split the work into four parts: parsing a line, collecting marks, computing the summary and output. Only the output knows about the format: each format is a function that receives the finished list of students and the number left out."),
+               ("Postup: 1. rozeber(radek) vrátí jméno, předmět a body, nebo vyvolá ValueError. 2. Známky ukládej do slovníku ve slovníku, znamky[jmeno][predmet] = body, nový zápis tak starý nahradí sám. 3. Průměr je round(součet / počet, 1), studenty seřaď klíčem (-průměr, jméno). 4. vypis(nazev) je funkce, která vrátí dekorátor. Ten udělá FORMATY[nazev] = funkce a vrátí funkci beze změny, hlavní program pak zavolá FORMATY[format_vypisu](…). 5. Šířku prvního sloupce spočítej přes max(…, default=0) a dosaď f\"{jmeno:<{sirka}}\".", "Steps: 1. rozeber(radek) returns the name, subject and points or raises ValueError. 2. Keep marks in a dictionary inside a dictionary, znamky[jmeno][predmet] = body, so a new record replaces the old one by itself. 3. The mean is round(sum / count, 1), sort students by the key (-mean, name). 4. vypis(nazev) is a function that returns a decorator. That one does FORMATY[nazev] = funkce and returns the function unchanged; the main program then calls FORMATY[format_vypisu](…). 5. Compute the width of the first column with max(…, default=0) and use f\"{jmeno:<{sirka}}\".")],
         similar=vzor(("Seznam kouzel", "The spell register"), """
             KNIHA = {}
 

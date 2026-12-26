@@ -153,7 +153,7 @@ def fill(py):
                io("stav\nkonec\nstav\n", "Uvnitř: 0\n", False), io("vejde\nvejde pět\nodejde 0\nstav", "Nerozumím: vejde\nNerozumím: vejde pět\nUvnitř: 0\n", False),
                io("", "", False), io("vejde 3\nodejde 3\nstav\n", "Uvnitř: 0\n", False)],
         hints=[("Každý řádek rozděl na slova. Které tvary jsou platné a co mají společného?", "Split each line into words. Which forms are valid and what do they share?"),
-               ("Nejdřív ověř tvar povelu i číslo, teprve pak měň stav. Všechno, co ověřením neprojde, patří do jediné větve else.", "First check the form of the command and the number, only then change the state. Everything that fails the check belongs in a single else branch.")],
+               ("Nejdřív ověř tvar povelu i číslo (text.isdigit() platí pro samé číslice), teprve pak měň stav. Všechno, co ověřením neprojde, patří do jediné větve else.", "First check the form of the command and the number (text.isdigit() holds for digits only), only then change the state. Everything that fails the check belongs in a single else branch.")],
         similar=vzor(("Povely pro loď", "Commands for a ship"), """
             hloubka = 0
             for radek in ["klesej 4", "stoupej 1", "pluj"]:
