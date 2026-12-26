@@ -1,0 +1,75 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "practice": true,
+  "id": "r17_p2",
+  "giver": "artisan",
+  "concepts": [
+    "masterwork",
+    "unit_tests",
+    "stl_algorithms"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"vyveska.h\"\n\nTEST_CASE(\"přidání čísluje od jedné\") {\n    Vyveska v;\n    CHECK(v.pridej(3, \"oprav most\") == 1);\n    CHECK(v.pridej(5, \"uhas ohen\") == 2);\n    CHECK(v.vse().size() == 2u);   // 2u je číslo bez znaménka, stejně jako size()\n}\n\n// TODO: TEST_CASE pro dokonci (neznámé číslo, první dokončení, druhé dokončení)\n// TODO: TEST_CASE pro cekajici (pořadí, stejná důležitost, hotová práce zmizí)\n// ===== soubor: vyveska.h =====\n#pragma once\n#include <cstddef>\n#include <string>\n#include <vector>\n\nstruct Prace {\n    int cislo = 0;         // čísluje se od 1 v pořadí přidání\n    int dulezitost = 1;    // 1 až 5, 5 je nejdůležitější\n    std::string popis;\n    bool hotovo = false;\n};\n\nclass Vyveska {\npublic:\n    int pridej(int dulezitost, std::string popis);   // vrátí číslo nové práce\n    bool dokonci(int cislo);                         // false: takové číslo není, nebo už je hotové\n    std::vector<Prace> cekajici() const;             // nehotové, nejdůležitější první, při shodě nižší číslo\n    const std::vector<Prace>& vse() const;           // všechny v pořadí přidání\n\nprivate:\n    std::vector<Prace> prace_;\n};\n// ===== soubor: vyveska.cpp =====\n#include \"vyveska.h\"\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    // TODO: najdi nehotovou práci s tímto číslem a označ ji\n    return cislo < 0;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    // TODO: jen nehotové, seřazené podle popisu v hlavičce\n    return prace_;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n",
+  "constraints": {
+    "werror": true
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "visible": true,
+      "category": "tvoje testy na tvém modulu"
+    },
+    {
+      "input": "",
+      "mutant": {
+        "vyveska.cpp": "#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: práci jde dokončit dvakrát",
+      "message": "Tvoje testy neodhalily vývěsku, na které jde stejná práce dokončit dvakrát. Zavolej dokonci dvakrát a zkontroluj druhý výsledek."
+    },
+    {
+      "input": "",
+      "mutant": {
+        "vyveska.cpp": "#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: důležitost se ignoruje",
+      "message": "Tvoje testy neodhalily seznam, který nehledí na důležitost. Přidej nejdřív méně důležitou práci a ověř pořadí."
+    },
+    {
+      "input": "",
+      "mutant": {
+        "vyveska.cpp": "#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: hotové práce nezmizí",
+      "message": "Tvoje testy neodhalily seznam, ve kterém zůstávají hotové práce. Po dokončení zkontroluj cekajici()."
+    }
+  ],
+  "rewards": {
+    "xp": 70,
+    "gold": 32
+  },
+  "prerequisites": [
+    "r17_p1"
+  ],
+  "solution": "// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"vyveska.h\"\n\nTEST_CASE(\"přidání čísluje od jedné\") {\n    Vyveska v;\n    CHECK(v.pridej(3, \"oprav most\") == 1);\n    CHECK(v.pridej(5, \"uhas ohen\") == 2);\n    CHECK(v.vse().size() == 2u);   // 2u je číslo bez znaménka, stejně jako size()\n}\n\nTEST_CASE(\"dokončení\") {\n    Vyveska v;\n    v.pridej(3, \"oprav most\");\n    CHECK_FALSE(v.dokonci(7));\n    CHECK(v.dokonci(1));\n    CHECK_FALSE(v.dokonci(1));\n}\n\nTEST_CASE(\"čekající práce\") {\n    Vyveska v;\n    v.pridej(2, \"a\");\n    v.pridej(5, \"b\");\n    v.pridej(5, \"c\");\n    v.pridej(1, \"d\");\n    v.dokonci(4);\n    auto c = v.cekajici();\n    REQUIRE(c.size() == 3u);\n    CHECK(c[0].popis == \"b\");\n    CHECK(c[1].popis == \"c\");\n    CHECK(c[2].popis == \"a\");\n}\n// ===== soubor: vyveska.h =====\n#pragma once\n#include <cstddef>\n#include <string>\n#include <vector>\n\nstruct Prace {\n    int cislo = 0;         // čísluje se od 1 v pořadí přidání\n    int dulezitost = 1;    // 1 až 5, 5 je nejdůležitější\n    std::string popis;\n    bool hotovo = false;\n};\n\nclass Vyveska {\npublic:\n    int pridej(int dulezitost, std::string popis);   // vrátí číslo nové práce\n    bool dokonci(int cislo);                         // false: takové číslo není, nebo už je hotové\n    std::vector<Prace> cekajici() const;             // nehotové, nejdůležitější první, při shodě nižší číslo\n    const std::vector<Prace>& vse() const;           // všechny v pořadí přidání\n\nprivate:\n    std::vector<Prace> prace_;\n};\n// ===== soubor: vyveska.cpp =====\n#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n",
+  "title_key": "quest.r17_p2.title",
+  "story_key": "quest.r17_p2.story",
+  "hints": [
+    "hint.r17_p2.1",
+    "hint.r17_p2.2",
+    "hint.r17_p2.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

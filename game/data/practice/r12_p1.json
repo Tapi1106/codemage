@@ -1,0 +1,45 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "practice": true,
+  "id": "r12_p1",
+  "giver": "clerk",
+  "concepts": [
+    "container_choice",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n#include <unordered_set>\n\n// Příklad práce s množinou:\n//   std::unordered_set<int> videna;\n//   videna.insert(7);        // vloží 7 (podruhé už nic nezmění)\n//   videna.count(7)          // 1, protože tam 7 je\n//   videna.count(8)          // 0\nint main() {\n    std::unordered_set<std::string> videni;\n    std::string jmeno;\n    while (std::cin >> jmeno) {\n        if (videni.count(jmeno) > 0) {\n            std::cout << jmeno << \" znovu\\n\";\n        } else {\n            std::cout << jmeno << \" poprve\\n\";\n        }\n    }\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "Ada Bo Ada\n",
+      "expect_output": "Ada poprve\nBo poprve\nAda znovu\n",
+      "visible": true
+    },
+    {
+      "input": "x x x\n",
+      "expect_output": "x poprve\nx znovu\nx znovu\n",
+      "visible": false,
+      "category": "stejné jméno třikrát"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 18
+  },
+  "solution": "#include <iostream>\n#include <string>\n#include <unordered_set>\n\n// Příklad práce s množinou:\n//   std::unordered_set<int> videna;\n//   videna.insert(7);        // vloží 7 (podruhé už nic nezmění)\n//   videna.count(7)          // 1, protože tam 7 je\n//   videna.count(8)          // 0\nint main() {\n    std::unordered_set<std::string> videni;\n    std::string jmeno;\n    while (std::cin >> jmeno) {\n        if (videni.count(jmeno) > 0) {\n            std::cout << jmeno << \" znovu\\n\";\n        } else {\n            std::cout << jmeno << \" poprve\\n\";\n            videni.insert(jmeno);\n        }\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r12_p1.title",
+  "story_key": "quest.r12_p1.story",
+  "hints": [
+    "hint.r12_p1.1",
+    "hint.r12_p1.2",
+    "hint.r12_p1.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

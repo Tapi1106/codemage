@@ -1,0 +1,86 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "practice": true,
+  "id": "r17_p6",
+  "giver": "artisan",
+  "concepts": [
+    "masterwork",
+    "unit_tests",
+    "functions"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include <string>\n#include \"prikazy.h\"\n#include \"vyveska.h\"\n\n// Vývěska prací. Příkazy po řádcích, prázdné řádky přeskoč:\n//   pridej <1-5> <popis>  → \"pridano <cislo>\"\n//   hotovo <cislo>        → \"hotovo <cislo>\", nebo \"chyba: prace <cislo> neceka\"\n//   seznam                → čekající práce, každá jako \"#2 [5] uhas ohen\"; když žádná není, \"nic neceka\"\n//   cokoli jiného         → \"chyba: neplatny prikaz\"\nint main() {\n    Vyveska vyveska;\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        if (radek.find_first_not_of(\" \\t\\r\") == std::string::npos) continue;\n        auto p = precti_prikaz(radek);\n        if (!p) {\n            std::cout << \"chyba: neplatny prikaz\\n\";\n        } else if (p->druh == Druh::Pridej) {\n            std::cout << \"pridano \" << vyveska.pridej(p->cislo, p->popis) << \"\\n\";\n        } else if (p->druh == Druh::Hotovo) {\n            if (vyveska.dokonci(p->cislo)) {\n                std::cout << \"hotovo \" << p->cislo << \"\\n\";\n            } else {\n                std::cout << \"chyba: prace \" << p->cislo << \" neceka\\n\";\n            }\n        } else {\n            auto cekajici = vyveska.cekajici();\n            if (cekajici.empty()) std::cout << \"nic neceka\\n\";\n            for (const Prace& x : cekajici) std::cout << \"#\" << x.cislo << \" [\" << x.dulezitost << \"] \" << x.popis << \"\\n\";\n        }\n    }\n    return 0;\n}\n// ===== soubor: aplikace.h =====\n#pragma once\n#include <iosfwd>\n#include <string>\n#include \"vyveska.h\"\n\n// Provede jeden řádek od uživatele a odpověď napíše do out. Prázdný řádek nic nedělá.\nvoid proved(Vyveska& vyveska, const std::string& radek, std::ostream& out);\n// ===== soubor: aplikace.cpp =====\n#include \"aplikace.h\"\n#include <ostream>\n#include \"prikazy.h\"\n\n// TODO: přestěhuj sem práci s příkazy z main.cpp; místo std::cout piš do out\n// ===== soubor: vyveska.h =====\n#pragma once\n#include <cstddef>\n#include <string>\n#include <vector>\n\nstruct Prace {\n    int cislo = 0;         // čísluje se od 1 v pořadí přidání\n    int dulezitost = 1;    // 1 až 5, 5 je nejdůležitější\n    std::string popis;\n    bool hotovo = false;\n};\n\nclass Vyveska {\npublic:\n    int pridej(int dulezitost, std::string popis);   // vrátí číslo nové práce\n    bool dokonci(int cislo);                         // false: takové číslo není, nebo už je hotové\n    std::vector<Prace> cekajici() const;             // nehotové, nejdůležitější první, při shodě nižší číslo\n    const std::vector<Prace>& vse() const;           // všechny v pořadí přidání\n\nprivate:\n    std::vector<Prace> prace_;\n};\n// ===== soubor: vyveska.cpp =====\n#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n// ===== soubor: prikazy.h =====\n#pragma once\n#include <optional>\n#include <string>\n\n// Výčet: proměnná typu Druh má vždy právě jednu z těchto hodnot. Píše se Druh::Pridej.\nenum class Druh { Pridej, Hotovo, Seznam };\n\nstruct Prikaz {\n    Druh druh = Druh::Seznam;\n    int cislo = 0;        // Pridej: důležitost 1 až 5, Hotovo: číslo práce (aspoň 1)\n    std::string popis;    // jen Pridej, nesmí být prázdný\n};\n\n// \"pridej 5 oprav most\", \"hotovo 2\", \"seznam\". Cokoli jiného: std::nullopt.\nstd::optional<Prikaz> precti_prikaz(const std::string& radek);\n// ===== soubor: prikazy.cpp =====\n#include \"prikazy.h\"\n#include <sstream>\n\nstatic std::optional<int> cislo(const std::string& s, int max) {\n    try {\n        std::size_t pouzito = 0;\n        int v = std::stoi(s, &pouzito);\n        if (pouzito != s.size() || v < 1 || v > max) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nstd::optional<Prikaz> precti_prikaz(const std::string& radek) {\n    std::istringstream in(radek);\n    std::string slovo, hodnota, zbytek;\n    in >> slovo;\n    if (slovo == \"seznam\") {\n        if (in >> zbytek) return std::nullopt;\n        return Prikaz{Druh::Seznam, 0, \"\"};\n    }\n    in >> hodnota;\n    std::getline(in >> std::ws, zbytek);\n    if (slovo == \"pridej\") {\n        auto dulezitost = cislo(hodnota, 5);\n        if (!dulezitost || zbytek.empty()) return std::nullopt;\n        return Prikaz{Druh::Pridej, *dulezitost, zbytek};\n    }\n    if (slovo == \"hotovo\") {\n        auto c = cislo(hodnota, 1000000);\n        if (!c || !zbytek.empty()) return std::nullopt;\n        return Prikaz{Druh::Hotovo, *c, \"\"};\n    }\n    return std::nullopt;\n}\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include <sstream>\n#include \"aplikace.h\"\n\nstatic std::string odpoved(Vyveska& v, const std::string& radek) {\n    std::ostringstream out;\n    proved(v, radek, out);\n    return out.str();\n}\n\nTEST_CASE(\"celý rozhovor bez klávesnice\") {\n    Vyveska v;\n    CHECK(odpoved(v, \"seznam\") == \"nic neceka\\n\");\n    CHECK(odpoved(v, \"pridej 2 zamet\") == \"pridano 1\\n\");\n    CHECK(odpoved(v, \"pridej 5 uhas ohen\") == \"pridano 2\\n\");\n    CHECK(odpoved(v, \"seznam\") == \"#2 [5] uhas ohen\\n#1 [2] zamet\\n\");\n    CHECK(odpoved(v, \"hotovo 2\") == \"hotovo 2\\n\");\n    CHECK(odpoved(v, \"hotovo 2\") == \"chyba: prace 2 neceka\\n\");\n    CHECK(odpoved(v, \"  \") == \"\");\n    CHECK(odpoved(v, \"let\") == \"chyba: neplatny prikaz\\n\");\n}\n",
+  "constraints": {
+    "werror": true,
+    "files": [
+      {
+        "file": "main.cpp",
+        "forbid": [
+          "Druh::",
+          "precti_prikaz"
+        ],
+        "message": "main.cpp má jen číst řádky a volat proved, rozhodování patří do aplikace.cpp"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "visible": true,
+      "category": "unit testy (doctest)",
+      "sources": [
+        "testy.cpp",
+        "aplikace.cpp",
+        "vyveska.cpp",
+        "prikazy.cpp"
+      ]
+    },
+    {
+      "input": "pridej 2 zamet dvur\npridej 5 uhas ohen\nseznam\nhotovo 2\nseznam\n",
+      "expect_output": "pridano 1\npridano 2\n#2 [5] uhas ohen\n#1 [2] zamet dvur\nhotovo 2\n#1 [2] zamet dvur\n",
+      "visible": true,
+      "sources": [
+        "main.cpp",
+        "vyveska.cpp",
+        "prikazy.cpp",
+        "aplikace.cpp"
+      ]
+    },
+    {
+      "input": "seznam\nhotovo 1\nlet\npridej 9 x\n\npridej 1 x\nhotovo 1\nhotovo 1\n",
+      "expect_output": "nic neceka\nchyba: prace 1 neceka\nchyba: neplatny prikaz\nchyba: neplatny prikaz\npridano 1\nhotovo 1\nchyba: prace 1 neceka\n",
+      "visible": true,
+      "sources": [
+        "main.cpp",
+        "vyveska.cpp",
+        "prikazy.cpp",
+        "aplikace.cpp"
+      ]
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "gold": 38
+  },
+  "prerequisites": [
+    "r17_p5"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include <string>\n#include \"aplikace.h\"\n\nint main() {\n    Vyveska vyveska;\n    std::string radek;\n    while (std::getline(std::cin, radek)) proved(vyveska, radek, std::cout);\n    return 0;\n}\n// ===== soubor: aplikace.h =====\n#pragma once\n#include <iosfwd>\n#include <string>\n#include \"vyveska.h\"\n\n// Provede jeden řádek od uživatele a odpověď napíše do out. Prázdný řádek nic nedělá.\nvoid proved(Vyveska& vyveska, const std::string& radek, std::ostream& out);\n// ===== soubor: aplikace.cpp =====\n#include \"aplikace.h\"\n#include <ostream>\n#include \"prikazy.h\"\n\nstatic void vypis_cekajici(const Vyveska& vyveska, std::ostream& out) {\n    auto cekajici = vyveska.cekajici();\n    if (cekajici.empty()) out << \"nic neceka\\n\";\n    for (const Prace& x : cekajici) out << \"#\" << x.cislo << \" [\" << x.dulezitost << \"] \" << x.popis << \"\\n\";\n}\n\nstatic void dokonci(Vyveska& vyveska, int cislo, std::ostream& out) {\n    if (vyveska.dokonci(cislo)) {\n        out << \"hotovo \" << cislo << \"\\n\";\n    } else {\n        out << \"chyba: prace \" << cislo << \" neceka\\n\";\n    }\n}\n\nvoid proved(Vyveska& vyveska, const std::string& radek, std::ostream& out) {\n    if (radek.find_first_not_of(\" \\t\\r\") == std::string::npos) return;\n    auto p = precti_prikaz(radek);\n    if (!p) {\n        out << \"chyba: neplatny prikaz\\n\";\n        return;\n    }\n    switch (p->druh) {\n        case Druh::Pridej: out << \"pridano \" << vyveska.pridej(p->cislo, p->popis) << \"\\n\"; break;\n        case Druh::Hotovo: dokonci(vyveska, p->cislo, out); break;\n        case Druh::Seznam: vypis_cekajici(vyveska, out); break;\n    }\n}\n// ===== soubor: vyveska.h =====\n#pragma once\n#include <cstddef>\n#include <string>\n#include <vector>\n\nstruct Prace {\n    int cislo = 0;         // čísluje se od 1 v pořadí přidání\n    int dulezitost = 1;    // 1 až 5, 5 je nejdůležitější\n    std::string popis;\n    bool hotovo = false;\n};\n\nclass Vyveska {\npublic:\n    int pridej(int dulezitost, std::string popis);   // vrátí číslo nové práce\n    bool dokonci(int cislo);                         // false: takové číslo není, nebo už je hotové\n    std::vector<Prace> cekajici() const;             // nehotové, nejdůležitější první, při shodě nižší číslo\n    const std::vector<Prace>& vse() const;           // všechny v pořadí přidání\n\nprivate:\n    std::vector<Prace> prace_;\n};\n// ===== soubor: vyveska.cpp =====\n#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n// ===== soubor: prikazy.h =====\n#pragma once\n#include <optional>\n#include <string>\n\n// Výčet: proměnná typu Druh má vždy právě jednu z těchto hodnot. Píše se Druh::Pridej.\nenum class Druh { Pridej, Hotovo, Seznam };\n\nstruct Prikaz {\n    Druh druh = Druh::Seznam;\n    int cislo = 0;        // Pridej: důležitost 1 až 5, Hotovo: číslo práce (aspoň 1)\n    std::string popis;    // jen Pridej, nesmí být prázdný\n};\n\n// \"pridej 5 oprav most\", \"hotovo 2\", \"seznam\". Cokoli jiného: std::nullopt.\nstd::optional<Prikaz> precti_prikaz(const std::string& radek);\n// ===== soubor: prikazy.cpp =====\n#include \"prikazy.h\"\n#include <sstream>\n\nstatic std::optional<int> cislo(const std::string& s, int max) {\n    try {\n        std::size_t pouzito = 0;\n        int v = std::stoi(s, &pouzito);\n        if (pouzito != s.size() || v < 1 || v > max) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nstd::optional<Prikaz> precti_prikaz(const std::string& radek) {\n    std::istringstream in(radek);\n    std::string slovo, hodnota, zbytek;\n    in >> slovo;\n    if (slovo == \"seznam\") {\n        if (in >> zbytek) return std::nullopt;\n        return Prikaz{Druh::Seznam, 0, \"\"};\n    }\n    in >> hodnota;\n    std::getline(in >> std::ws, zbytek);\n    if (slovo == \"pridej\") {\n        auto dulezitost = cislo(hodnota, 5);\n        if (!dulezitost || zbytek.empty()) return std::nullopt;\n        return Prikaz{Druh::Pridej, *dulezitost, zbytek};\n    }\n    if (slovo == \"hotovo\") {\n        auto c = cislo(hodnota, 1000000);\n        if (!c || !zbytek.empty()) return std::nullopt;\n        return Prikaz{Druh::Hotovo, *c, \"\"};\n    }\n    return std::nullopt;\n}\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include <sstream>\n#include \"aplikace.h\"\n\nstatic std::string odpoved(Vyveska& v, const std::string& radek) {\n    std::ostringstream out;\n    proved(v, radek, out);\n    return out.str();\n}\n\nTEST_CASE(\"celý rozhovor bez klávesnice\") {\n    Vyveska v;\n    CHECK(odpoved(v, \"seznam\") == \"nic neceka\\n\");\n    CHECK(odpoved(v, \"pridej 2 zamet\") == \"pridano 1\\n\");\n    CHECK(odpoved(v, \"pridej 5 uhas ohen\") == \"pridano 2\\n\");\n    CHECK(odpoved(v, \"seznam\") == \"#2 [5] uhas ohen\\n#1 [2] zamet\\n\");\n    CHECK(odpoved(v, \"hotovo 2\") == \"hotovo 2\\n\");\n    CHECK(odpoved(v, \"hotovo 2\") == \"chyba: prace 2 neceka\\n\");\n    CHECK(odpoved(v, \"  \") == \"\");\n    CHECK(odpoved(v, \"let\") == \"chyba: neplatny prikaz\\n\");\n}\n",
+  "title_key": "quest.r17_p6.title",
+  "story_key": "quest.r17_p6.story",
+  "hints": [
+    "hint.r17_p6.1",
+    "hint.r17_p6.2",
+    "hint.r17_p6.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -9,7 +9,14 @@
       "quests": [
         "r17_q01",
         "r17_q02",
-        "r17_boss"
+        "r17_boss",
+        "r17_p1",
+        "r17_p2",
+        "r17_p3",
+        "r17_p4",
+        "r17_p5",
+        "r17_p6",
+        "r17_p7"
       ],
       "note_key": "codex.masterwork.note"
     }

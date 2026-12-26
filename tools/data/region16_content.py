@@ -328,7 +328,7 @@ int main() {
              "static_assert checks a condition while compiling – so it may only call functions that can run inside the compiler. Mark mocnina as constexpr (and MILION too) so the table is computed before the program even starts."),
             [("Kodex: constexpr.", "Codex: constexpr."),
              ("Chyba „call to non-'constexpr' function“ říká přesně, co chybí.", "The error 'call to non-constexpr function' says exactly what's missing."),
-             ("constexpr long long mocnina(long long zaklad, int exponent) { … }", "constexpr long long mocnina(…) { … }")]),
+             ("Stejné slovo patří na dvě místa: před návratový typ funkce a ke konstantě MILION.", "The same word belongs in two places: before the function's return type and at the constant MILION.")]),
         q16({
             "id": "r16_q02", "giver": "lecturer", "concepts": ["structured_bindings", "containers"],
             "starter_code": sb_start,
@@ -342,7 +342,7 @@ int main() {
              "The score list works, but par.first and par.second say nothing. Structured bindings unpack the pair straight into named variables: for (const auto& [student, soucet] : body)."),
             [("Kodex: Structured bindings.", "Codex: Structured bindings."),
              ("Jména v [ ] si vybereš sám – pojmenuj je podle významu.", "You pick the names in [ ] – name them by meaning."),
-             ("for (const auto& [student, soucet] : body) std::cout << student << …", "for (const auto& [student, soucet] : body) …")]),
+             ("for (const auto& [____, ____] : body) – uvnitř cyklu pak piš jen tahle jména.", "for (const auto& [____, ____] : body) – then use only these names inside the loop.")]),
         q16({
             "id": "r16_q03", "giver": "student", "concepts": ["string_view_span"],
             "starter_code": sv_start,
@@ -356,7 +356,7 @@ int main() {
              "The function gets a copy of the line and substr makes another – just to look at 4 characters. std::string_view is only a view on someone else's text (pointer + length), copying nothing. And C++20 has starts_with."),
             [("Kodex: string_view, span.", "Codex: string_view, span."),
              ("#include <string_view> a parametr std::string_view radek.", "#include <string_view> and the parameter std::string_view radek."),
-             ("return radek.starts_with(\"abra\");", "return radek.starts_with(\"abra\");")]),
+             ("Místo vyřezávání prvních čtyř znaků se pohledu rovnou zeptej: radek.____(\"abra\")", "Instead of cutting out the first four characters, ask the view directly: radek.____(\"abra\")")]),
         q16({
             "id": "r16_q04", "giver": "student", "concepts": ["string_view_span", "ranges"],
             "starter_code": span_start,
@@ -373,7 +373,7 @@ int main() {
              "Two nearly identical functions – one for a pointer+length array, one for a vector. std::span<const int> is a view on any contiguous run of ints: array, vector or std::array. And std::ranges::max finds the largest without a hand-written loop."),
             [("Kodex: string_view, span.", "Codex: string_view, span."),
              ("Pole i vector se na span převedou samy: nejsilnejsi(zakladni), nejsilnejsi(nove).", "Arrays and vectors convert to span automatically."),
-             ("int nejsilnejsi(std::span<const int> sily) { return std::ranges::max(sily); }", "int nejsilnejsi(std::span<const int> s) { return std::ranges::max(s); }")]),
+             ("int nejsilnejsi(std::span<const int> sily) { return ____; }\nDruhou funkci smaž, volání v main se skoro nezmění.", "int nejsilnejsi(std::span<const int> sily) { return ____; }\nDelete the second function; the calls in main barely change.")]),
         q16({
             "id": "r16_q05", "giver": "examiner", "concepts": ["ranges", "lambdas"],
             "starter_code": views_start,
@@ -391,7 +391,7 @@ int main() {
              "Ranges chain steps like a spell chain: v | std::views::filter(…) | std::views::transform(…). Nothing is copied until you read the result. Rewrite picking evens and squaring them as views and sort with std::ranges::sort."),
             [("Kodex: Ranges.", "Codex: Ranges."),
              ("#include <ranges>; pohled projdeš range-for a výsledky přidáš do vectoru.", "#include <ranges>; iterate the view with range-for and push results into a vector."),
-             ("auto r = v | std::views::filter([](int n) { return n % 2 == 0; }) | std::views::transform([](int n) { return n * n; });", "auto r = v | views::filter(…) | views::transform(…);")]),
+             ("auto r = v | std::views::filter([](int n) { return ____; })\n           | std::views::transform([](int n) { return ____; });", "auto r = v | std::views::filter([](int n) { return ____; })\n           | std::views::transform([](int n) { return ____; });")]),
         q16({
             "id": "r16_q06", "giver": "examiner", "concepts": ["ranges", "structured_bindings", "constexpr"],
             "starter_code": shop_start,
@@ -406,11 +406,11 @@ int main() {
             "prerequisites": ["r16_q04", "r16_q05"],
             "solution": shop_ok,
         }, ("Uprav: pokladna Akademie", "Modify: the Academy till"),
-            ("Pokladna funguje, ale je psaná postaru: číslo 100 uprostřed kódu, ruční smyčky a .first/.second. Dej limit do constexpr konstanty, spočítej drahé nákupy přes std::ranges::count_if a nejdražší nákup najdi přes std::ranges::max_element a rozbal ho.",
-             "The till works but is old-style: a bare 100 in the code, hand-written loops and .first/.second. Put the limit into a constexpr constant, count expensive purchases with std::ranges::count_if, find the priciest with std::ranges::max_element and unpack it."),
+            ("Pokladna funguje, ale je psaná postaru: číslo 100 uprostřed kódu, ruční smyčky a .first/.second. Dej limit do constexpr konstanty, spočítej drahé nákupy přes std::ranges::count_if a nejdražší nákup najdi přes std::ranges::max_element a rozbal ho. max_element vrací iterátor, k nákupu se dostaneš hvězdičkou. Třetí argument je projekce: lambda, která řekne, podle čeho se má porovnávat.",
+             "The till works but is old-style: a bare 100 in the code, hand-written loops and .first/.second. Put the limit into a constexpr constant, count expensive purchases with std::ranges::count_if, find the priciest with std::ranges::max_element and unpack it. max_element returns an iterator; a star gets you the purchase. The third argument is a projection: a lambda that says what to compare by."),
             [("Kodex: Ranges.", "Codex: Ranges."),
-             ("Projekce: std::ranges::max_element(nakupy, {}, [](const auto& n) { return n.second; }) porovnává jen ceny.", "Projection: std::ranges::max_element(v, {}, [](const auto& n) { return n.second; }) compares prices only."),
-             ("const auto& [nazev, nejvyssi] = *std::ranges::max_element(…);", "const auto& [name, price] = *std::ranges::max_element(…);")]),
+             ("Podmínka pro count_if vrací ano, nebo ne. Projekce pro max_element vrací z nákupu jen cenu a samotné porovnání nech výchozí: {}.", "The condition for count_if returns yes or no. The projection for max_element returns only the price of a purchase; leave the comparison default: {}."),
+             ("auto drahych = std::ranges::count_if(nakupy, ____);\nconst auto& [nazev, nejvyssi] = *std::ranges::max_element(nakupy, {}, ____);", "auto drahych = std::ranges::count_if(nakupy, ____);\nconst auto& [nazev, nejvyssi] = *std::ranges::max_element(nakupy, {}, ____);")]),
         q16({
             "id": "r16_boss", "giver": "dean", "main": True, "concepts": ["ranges", "string_view_span", "structured_bindings", "constexpr"],
             "starter_code": old_code,

@@ -1,0 +1,49 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "practice": true,
+  "id": "r17_p1",
+  "giver": "artisan",
+  "concepts": [
+    "masterwork",
+    "multi_file",
+    "classes"
+  ],
+  "starter_code": "// ===== soubor: vyveska.h =====\n#pragma once\n\n// TODO: struct Prace – cislo, dulezitost, popis a hotovo (v tomto pořadí)\n// TODO: class Vyveska – čtyři metody podle main.cpp a vyveska.cpp, data soukromá ve vectoru prace_\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"vyveska.h\"\n\n// Takhle se má vývěska používat. Podle toho navrhni vyveska.h.\nint main() {\n    Vyveska v;\n    int most = v.pridej(3, \"oprav most\");      // důležitost a popis → číslo práce\n    v.pridej(5, \"uhas ohen\");\n    if (v.dokonci(most)) std::cout << \"hotovo \" << most << \"\\n\";\n    if (!v.dokonci(99)) std::cout << \"99 neni\\n\";\n\n    const Vyveska& jen_ke_cteni = v;           // i odtud musí jít zavolat cekajici() a vse()\n    for (const Prace& p : jen_ke_cteni.cekajici()) {\n        std::cout << \"#\" << p.cislo << \" [\" << p.dulezitost << \"] \" << p.popis << \"\\n\";\n    }\n    std::cout << \"celkem \" << jen_ke_cteni.vse().size() << \"\\n\";\n    return 0;\n}\n// ===== soubor: vyveska.cpp =====\n#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n",
+  "constraints": {
+    "werror": true,
+    "files": [
+      {
+        "file": "vyveska.h",
+        "matches": "private\\s*:",
+        "message": "data vývěsky mají být soukromá (private:)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_output": "hotovo 1\n99 neni\n#2 [5] uhas ohen\ncelkem 2\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28
+  },
+  "solution": "// ===== soubor: vyveska.h =====\n#pragma once\n#include <cstddef>\n#include <string>\n#include <vector>\n\nstruct Prace {\n    int cislo = 0;         // čísluje se od 1 v pořadí přidání\n    int dulezitost = 1;    // 1 až 5, 5 je nejdůležitější\n    std::string popis;\n    bool hotovo = false;\n};\n\nclass Vyveska {\npublic:\n    int pridej(int dulezitost, std::string popis);   // vrátí číslo nové práce\n    bool dokonci(int cislo);                         // false: takové číslo není, nebo už je hotové\n    std::vector<Prace> cekajici() const;             // nehotové, nejdůležitější první, při shodě nižší číslo\n    const std::vector<Prace>& vse() const;           // všechny v pořadí přidání\n\nprivate:\n    std::vector<Prace> prace_;\n};\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"vyveska.h\"\n\n// Takhle se má vývěska používat. Podle toho navrhni vyveska.h.\nint main() {\n    Vyveska v;\n    int most = v.pridej(3, \"oprav most\");      // důležitost a popis → číslo práce\n    v.pridej(5, \"uhas ohen\");\n    if (v.dokonci(most)) std::cout << \"hotovo \" << most << \"\\n\";\n    if (!v.dokonci(99)) std::cout << \"99 neni\\n\";\n\n    const Vyveska& jen_ke_cteni = v;           // i odtud musí jít zavolat cekajici() a vse()\n    for (const Prace& p : jen_ke_cteni.cekajici()) {\n        std::cout << \"#\" << p.cislo << \" [\" << p.dulezitost << \"] \" << p.popis << \"\\n\";\n    }\n    std::cout << \"celkem \" << jen_ke_cteni.vse().size() << \"\\n\";\n    return 0;\n}\n// ===== soubor: vyveska.cpp =====\n#include \"vyveska.h\"\n#include <algorithm>\n#include <utility>\n\nint Vyveska::pridej(int dulezitost, std::string popis) {\n    int cislo = static_cast<int>(prace_.size()) + 1;\n    prace_.push_back(Prace{cislo, dulezitost, std::move(popis), false});\n    return cislo;\n}\n\nbool Vyveska::dokonci(int cislo) {\n    for (Prace& p : prace_) {\n        if (p.cislo == cislo && !p.hotovo) {\n            p.hotovo = true;\n            return true;\n        }\n    }\n    return false;\n}\n\nstd::vector<Prace> Vyveska::cekajici() const {\n    std::vector<Prace> out;\n    for (const Prace& p : prace_) {\n        if (!p.hotovo) out.push_back(p);\n    }\n    std::ranges::sort(out, [](const Prace& a, const Prace& b) {\n        if (a.dulezitost != b.dulezitost) return a.dulezitost > b.dulezitost;\n        return a.cislo < b.cislo;\n    });\n    return out;\n}\n\nconst std::vector<Prace>& Vyveska::vse() const {\n    return prace_;\n}\n",
+  "title_key": "quest.r17_p1.title",
+  "story_key": "quest.r17_p1.story",
+  "hints": [
+    "hint.r17_p1.1",
+    "hint.r17_p1.2",
+    "hint.r17_p1.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

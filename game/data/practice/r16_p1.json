@@ -1,0 +1,52 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "practice": true,
+  "id": "r16_p1",
+  "giver": "lecturer",
+  "concepts": [
+    "constexpr"
+  ],
+  "starter_code": "#include <array>\n#include <iostream>\n\n// std::array je pole pevné délky. Délka je součást typu, proto ji překladač musí znát už při překladu.\n// Příklad: std::array<int, 3> body = {};   // tři nuly\nint main() {\n    int dni;\n    dni = 7;\n    std::array<int, dni> hodiny = {};\n    int den, h;\n    while (std::cin >> den >> h) hodiny[(den - 1) % dni] += h;\n    for (int x : hodiny) std::cout << x << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "\\bconstexpr\\b",
+        "message": "délku pole označ constexpr"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "1 3\n7 2\n8 4\n",
+      "expect_output": "7 0 0 0 0 0 2 \n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "0 0 0 0 0 0 0 \n",
+      "visible": false,
+      "category": "volný týden"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "solution": "#include <array>\n#include <iostream>\n\n// std::array je pole pevné délky. Délka je součást typu, proto ji překladač musí znát už při překladu.\n// Příklad: std::array<int, 3> body = {};   // tři nuly\nint main() {\n    constexpr int dni = 7;\n    std::array<int, dni> hodiny = {};\n    int den, h;\n    while (std::cin >> den >> h) hodiny[(den - 1) % dni] += h;\n    for (int x : hodiny) std::cout << x << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_p1.title",
+  "story_key": "quest.r16_p1.story",
+  "hints": [
+    "hint.r16_p1.1",
+    "hint.r16_p1.2",
+    "hint.r16_p1.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "practice": true,
+  "id": "r13_p3",
+  "giver": "assayer",
+  "concepts": [
+    "smart_pointers",
+    "move",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n#include <map>\n#include <memory>\n#include <string>\n#include <utility>\n\nint main() {\n    std::map<int, std::unique_ptr<std::string>> dilna, vitrina;\n    std::string prikaz;\n    int cislo;\n    while (std::cin >> prikaz >> cislo) {\n        if (prikaz == \"vyrob\") {\n            std::string jmeno;\n            std::cin >> jmeno;\n            dilna[cislo] = std::make_unique<std::string>(jmeno);\n        } else if (prikaz == \"vystav\") {\n            auto it = dilna.find(cislo);   // it->first je číslo, it->second šperk\n            if (it != dilna.end()) {\n                vitrina[cislo] = std::move(it->second);\n                // TODO: v dílně zůstal záznam s prázdným ukazatelem\n            }\n        } else if (prikaz == \"vrat\") {\n            // TODO: opačný směr, z vitríny do dílny\n        }\n    }\n    std::cout << \"dilna:\";\n    for (const auto& [c, sperk] : dilna) std::cout << \" \" << *sperk;\n    std::cout << \"\\nvitrina:\";\n    for (const auto& [c, sperk] : vitrina) std::cout << \" \" << *sperk;\n    std::cout << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "tests": [
+    {
+      "input": "vyrob 1 prsten\nvyrob 2 koruna\nvystav 1\n",
+      "expect_output": "dilna: koruna\nvitrina: prsten\n",
+      "visible": true
+    },
+    {
+      "input": "vyrob 1 prsten\nvystav 1\nvrat 1\n",
+      "expect_output": "dilna: prsten\nvitrina:\n",
+      "visible": true
+    },
+    {
+      "input": "vystav 9\nvrat 9\nvyrob 3 brosna\nvystav 3\nvystav 3\n",
+      "expect_output": "dilna:\nvitrina: brosna\n",
+      "visible": false,
+      "category": "čísla, která tam nejsou"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r13_q05"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <memory>\n#include <string>\n#include <utility>\n\nint main() {\n    std::map<int, std::unique_ptr<std::string>> dilna, vitrina;\n    std::string prikaz;\n    int cislo;\n    while (std::cin >> prikaz >> cislo) {\n        if (prikaz == \"vyrob\") {\n            std::string jmeno;\n            std::cin >> jmeno;\n            dilna[cislo] = std::make_unique<std::string>(jmeno);\n        } else if (prikaz == \"vystav\") {\n            auto it = dilna.find(cislo);   // it->first je číslo, it->second šperk\n            if (it != dilna.end()) {\n                vitrina[cislo] = std::move(it->second);\n                dilna.erase(it);\n            }\n        } else if (prikaz == \"vrat\") {\n            auto it = vitrina.find(cislo);\n            if (it != vitrina.end()) {\n                dilna[cislo] = std::move(it->second);\n                vitrina.erase(it);\n            }\n        }\n    }\n    std::cout << \"dilna:\";\n    for (const auto& [c, sperk] : dilna) std::cout << \" \" << *sperk;\n    std::cout << \"\\nvitrina:\";\n    for (const auto& [c, sperk] : vitrina) std::cout << \" \" << *sperk;\n    std::cout << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_p3.title",
+  "story_key": "quest.r13_p3.story",
+  "hints": [
+    "hint.r13_p3.1",
+    "hint.r13_p3.2",
+    "hint.r13_p3.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

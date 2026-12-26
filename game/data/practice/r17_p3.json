@@ -1,0 +1,49 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "practice": true,
+  "id": "r17_p3",
+  "giver": "artisan",
+  "concepts": [
+    "masterwork",
+    "error_handling",
+    "optional",
+    "enum_class"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: prikazy.cpp =====\n#include \"prikazy.h\"\n#include <sstream>\n\n// Příklad: zbytek řádku za prvním slovem, bez mezer na začátku:\n//   std::string slovo, zbytek;\n//   in >> slovo;\n//   std::getline(in >> std::ws, zbytek);     // std::ws přeskočí mezery\nstd::optional<Prikaz> precti_prikaz(const std::string& radek) {\n    std::istringstream in(radek);\n    std::string slovo;\n    in >> slovo;\n    if (slovo == \"seznam\") return Prikaz{Druh::Seznam, 0, \"\"};\n    // TODO: pridej a hotovo; slova navíc za seznam a hotovo jsou chyba\n    return std::nullopt;\n}\n// ===== soubor: prikazy.h =====\n#pragma once\n#include <optional>\n#include <string>\n\n// Výčet: proměnná typu Druh má vždy právě jednu z těchto hodnot. Píše se Druh::Pridej.\nenum class Druh { Pridej, Hotovo, Seznam };\n\nstruct Prikaz {\n    Druh druh = Druh::Seznam;\n    int cislo = 0;        // Pridej: důležitost 1 až 5, Hotovo: číslo práce (aspoň 1)\n    std::string popis;    // jen Pridej, nesmí být prázdný\n};\n\n// \"pridej 5 oprav most\", \"hotovo 2\", \"seznam\". Cokoli jiného: std::nullopt.\nstd::optional<Prikaz> precti_prikaz(const std::string& radek);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"prikazy.h\"\n\nTEST_CASE(\"platné příkazy\") {\n    auto p = precti_prikaz(\"pridej 5 oprav stary most\");\n    REQUIRE(p.has_value());          // když neplatí, test skončí a níž už se nesahá do prázdna\n    CHECK(p->druh == Druh::Pridej);\n    CHECK(p->cislo == 5);\n    CHECK(p->popis == \"oprav stary most\");\n\n    auto h = precti_prikaz(\"  hotovo   2\");\n    REQUIRE(h.has_value());\n    CHECK(h->druh == Druh::Hotovo);\n    CHECK(h->cislo == 2);\n\n    auto s = precti_prikaz(\"seznam\");\n    REQUIRE(s.has_value());\n    CHECK(s->druh == Druh::Seznam);\n}\n\nTEST_CASE(\"neplatné příkazy\") {\n    for (const char* radek : {\"\", \"ahoj\", \"pridej\", \"pridej 5\", \"pridej 0 x\", \"pridej 6 x\", \"pridej 3x most\",\n                              \"hotovo\", \"hotovo abc\", \"hotovo 0\", \"hotovo 1 2\", \"seznam vse\"}) {\n        CAPTURE(radek);              // při chybě ukáže, který řádek to byl\n        CHECK_FALSE(precti_prikaz(radek).has_value());\n    }\n}\n",
+  "constraints": {
+    "werror": true
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "visible": true,
+      "category": "unit testy (doctest)"
+    }
+  ],
+  "rewards": {
+    "xp": 75,
+    "gold": 35
+  },
+  "prerequisites": [
+    "r17_p2"
+  ],
+  "solution": "// ===== soubor: prikazy.cpp =====\n#include \"prikazy.h\"\n#include <sstream>\n\nstatic std::optional<int> cislo(const std::string& s, int max) {\n    try {\n        std::size_t pouzito = 0;\n        int v = std::stoi(s, &pouzito);\n        if (pouzito != s.size() || v < 1 || v > max) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nstd::optional<Prikaz> precti_prikaz(const std::string& radek) {\n    std::istringstream in(radek);\n    std::string slovo, hodnota, zbytek;\n    in >> slovo;\n    if (slovo == \"seznam\") {\n        if (in >> zbytek) return std::nullopt;\n        return Prikaz{Druh::Seznam, 0, \"\"};\n    }\n    in >> hodnota;\n    std::getline(in >> std::ws, zbytek);\n    if (slovo == \"pridej\") {\n        auto dulezitost = cislo(hodnota, 5);\n        if (!dulezitost || zbytek.empty()) return std::nullopt;\n        return Prikaz{Druh::Pridej, *dulezitost, zbytek};\n    }\n    if (slovo == \"hotovo\") {\n        auto c = cislo(hodnota, 1000000);\n        if (!c || !zbytek.empty()) return std::nullopt;\n        return Prikaz{Druh::Hotovo, *c, \"\"};\n    }\n    return std::nullopt;\n}\n// ===== soubor: prikazy.h =====\n#pragma once\n#include <optional>\n#include <string>\n\n// Výčet: proměnná typu Druh má vždy právě jednu z těchto hodnot. Píše se Druh::Pridej.\nenum class Druh { Pridej, Hotovo, Seznam };\n\nstruct Prikaz {\n    Druh druh = Druh::Seznam;\n    int cislo = 0;        // Pridej: důležitost 1 až 5, Hotovo: číslo práce (aspoň 1)\n    std::string popis;    // jen Pridej, nesmí být prázdný\n};\n\n// \"pridej 5 oprav most\", \"hotovo 2\", \"seznam\". Cokoli jiného: std::nullopt.\nstd::optional<Prikaz> precti_prikaz(const std::string& radek);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"prikazy.h\"\n\nTEST_CASE(\"platné příkazy\") {\n    auto p = precti_prikaz(\"pridej 5 oprav stary most\");\n    REQUIRE(p.has_value());          // když neplatí, test skončí a níž už se nesahá do prázdna\n    CHECK(p->druh == Druh::Pridej);\n    CHECK(p->cislo == 5);\n    CHECK(p->popis == \"oprav stary most\");\n\n    auto h = precti_prikaz(\"  hotovo   2\");\n    REQUIRE(h.has_value());\n    CHECK(h->druh == Druh::Hotovo);\n    CHECK(h->cislo == 2);\n\n    auto s = precti_prikaz(\"seznam\");\n    REQUIRE(s.has_value());\n    CHECK(s->druh == Druh::Seznam);\n}\n\nTEST_CASE(\"neplatné příkazy\") {\n    for (const char* radek : {\"\", \"ahoj\", \"pridej\", \"pridej 5\", \"pridej 0 x\", \"pridej 6 x\", \"pridej 3x most\",\n                              \"hotovo\", \"hotovo abc\", \"hotovo 0\", \"hotovo 1 2\", \"seznam vse\"}) {\n        CAPTURE(radek);              // při chybě ukáže, který řádek to byl\n        CHECK_FALSE(precti_prikaz(radek).has_value());\n    }\n}\n",
+  "title_key": "quest.r17_p3.title",
+  "story_key": "quest.r17_p3.story",
+  "hints": [
+    "hint.r17_p3.1",
+    "hint.r17_p3.2",
+    "hint.r17_p3.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

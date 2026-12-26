@@ -1,0 +1,77 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "practice": true,
+  "id": "r15_p3",
+  "giver": "tester",
+  "concepts": [
+    "cmake",
+    "unit_tests"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Obchod CXX)\nset(CMAKE_CXX_STANDARD 20)\n\n# Knihovna: společný kód přeložený jednou. Programy se k ní jen připojí.\nadd_library(jadro cena.cpp)\n\nadd_executable(obchod main.cpp)\ntarget_link_libraries(obchod PRIVATE jadro)\n\n# TODO: druhý program testy ze souboru testy.cpp, připojený ke stejné knihovně\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"cena.h\"\n\nint main() {\n    int kusy, za_kus;\n    std::cin >> kusy >> za_kus;\n    std::cout << cena(kusy, za_kus) << \"\\n\";\n    return 0;\n}\n// ===== soubor: cena.h =====\n#pragma once\n\n// Cena po slevě: od 10 kusů o desetinu méně (zaokrouhleno dolů).\nint cena(int kusy, int za_kus);\n// ===== soubor: cena.cpp =====\n#include \"cena.h\"\n\nint cena(int kusy, int za_kus) {\n    int celkem = kusy * za_kus;\n    return kusy >= 10 ? celkem * 9 / 10 : celkem;\n}\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"cena.h\"\n\nTEST_CASE(\"sleva\") {\n    CHECK(cena(9, 10) == 90);\n    CHECK(cena(10, 10) == 90);\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_library\\s*\\(\\s*jadro[^)]*\\bcena\\.cpp\\b",
+        "message": "knihovna jadro má obsahovat cena.cpp"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_executable\\s*\\(\\s*testy[^)]*\\btesty\\.cpp\\b",
+        "message": "přidej program testy ze souboru testy.cpp"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "target_link_libraries\\s*\\(\\s*testy[^)]*\\bjadro\\b",
+        "message": "připoj program testy ke knihovně jadro"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "sources": [
+        "testy.cpp",
+        "cena.cpp"
+      ],
+      "visible": true,
+      "category": "unit testy (doctest)"
+    },
+    {
+      "input": "20 5\n",
+      "expect_output": "90\n",
+      "sources": [
+        "main.cpp",
+        "cena.cpp"
+      ],
+      "visible": false,
+      "category": "program obchod"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 22
+  },
+  "prerequisites": [
+    "r15_q06"
+  ],
+  "solution": "// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Obchod CXX)\nset(CMAKE_CXX_STANDARD 20)\n\n# Knihovna: společný kód přeložený jednou. Programy se k ní jen připojí.\nadd_library(jadro cena.cpp)\n\nadd_executable(obchod main.cpp)\ntarget_link_libraries(obchod PRIVATE jadro)\n\nadd_executable(testy testy.cpp)\ntarget_link_libraries(testy PRIVATE jadro)\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"cena.h\"\n\nint main() {\n    int kusy, za_kus;\n    std::cin >> kusy >> za_kus;\n    std::cout << cena(kusy, za_kus) << \"\\n\";\n    return 0;\n}\n// ===== soubor: cena.h =====\n#pragma once\n\n// Cena po slevě: od 10 kusů o desetinu méně (zaokrouhleno dolů).\nint cena(int kusy, int za_kus);\n// ===== soubor: cena.cpp =====\n#include \"cena.h\"\n\nint cena(int kusy, int za_kus) {\n    int celkem = kusy * za_kus;\n    return kusy >= 10 ? celkem * 9 / 10 : celkem;\n}\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"cena.h\"\n\nTEST_CASE(\"sleva\") {\n    CHECK(cena(9, 10) == 90);\n    CHECK(cena(10, 10) == 90);\n}\n",
+  "title_key": "quest.r15_p3.title",
+  "story_key": "quest.r15_p3.story",
+  "hints": [
+    "hint.r15_p3.1",
+    "hint.r15_p3.2",
+    "hint.r15_p3.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

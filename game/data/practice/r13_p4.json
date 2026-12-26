@@ -1,0 +1,61 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "practice": true,
+  "id": "r13_p4",
+  "giver": "melter",
+  "concepts": [
+    "sanitizers",
+    "move",
+    "vector"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "tests": [
+    {
+      "input": "poloz mec 5\npoloz stit 8\nvaha\nvezmi\nvaha\n",
+      "expect_output": "vaha 13\nberu stit\nvaha 5\n",
+      "visible": true
+    },
+    {
+      "input": "poloz mec 5\npoloz stit 8\nprohod\nvezmi\nvezmi\nvezmi\n",
+      "expect_output": "beru mec\nberu stit\nnic tu neni\n",
+      "visible": true
+    },
+    {
+      "input": "vezmi\nprohod\nvaha\n",
+      "expect_output": "nic tu neni\nneni co prohodit\nvaha 0\n",
+      "visible": false,
+      "category": "prázdná hromada"
+    },
+    {
+      "input": "poloz a 1\nprohod\npoloz b 2\npoloz c 3\nprohod\nvezmi\nvaha\n",
+      "expect_output": "neni co prohodit\nberu b\nvaha 4\n",
+      "visible": false,
+      "category": "jediný kus a prohození nahoře"
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30
+  },
+  "prerequisites": [
+    "r13_q02"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nstruct Kus {\n    std::string jmeno;\n    int vaha;\n};\n\nint main() {\n    std::vector<Kus> hromada;   // poslední prvek leží nahoře\n    std::string prikaz;\n    while (std::cin >> prikaz) {\n        if (prikaz == \"poloz\") {\n            Kus k;\n            std::cin >> k.jmeno >> k.vaha;\n            hromada.push_back(std::move(k));\n        } else if (prikaz == \"vezmi\") {\n            if (hromada.empty()) {\n                std::cout << \"nic tu neni\\n\";\n            } else {\n                std::cout << \"beru \" << hromada.back().jmeno << \"\\n\";\n                hromada.pop_back();\n            }\n        } else if (prikaz == \"prohod\") {\n            if (hromada.size() < 2) {\n                std::cout << \"neni co prohodit\\n\";\n            } else {\n                std::swap(hromada[hromada.size() - 1], hromada[hromada.size() - 2]);\n            }\n        } else if (prikaz == \"vaha\") {\n            int celkem = 0;\n            for (const Kus& k : hromada) celkem += k.vaha;\n            std::cout << \"vaha \" << celkem << \"\\n\";\n        }\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r13_p4.title",
+  "story_key": "quest.r13_p4.story",
+  "hints": [
+    "hint.r13_p4.1",
+    "hint.r13_p4.2",
+    "hint.r13_p4.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

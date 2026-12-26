@@ -1,0 +1,55 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "practice": true,
+  "id": "r14_p2",
+  "giver": "advocate",
+  "concepts": [
+    "exceptions",
+    "error_handling"
+  ],
+  "starter_code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\n// Vrátí délku trestu ve dnech, když je v rozsahu 1 až 30.\n// Příklad vyhození: throw std::invalid_argument(\"text pro cloveka\");\nint trest(int dny) {\n    // TODO: méně než 1 → std::invalid_argument se zprávou \"trest musi mit aspon den\"\n    // TODO: víc než 30 → std::out_of_range se zprávou \"trest je moc dlouhy\"\n    return dny;\n}\n\nint main() {\n    int dny;\n    while (std::cin >> dny) {\n        // TODO: zachyť výjimku a vypiš \"zamitnuto: \" a její zprávu\n        const int potvrzeno = trest(dny);   // nejdřív výsledek, teprve pak výpis, jinak by se vypsala půlka řádku\n        std::cout << \"potvrzeno \" << potvrzeno << \"\\n\";\n    }\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "\\bthrow\\b",
+        "message": "chybu má funkce trest ohlásit výjimkou (throw)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "5 0 31\n",
+      "expect_output": "potvrzeno 5\nzamitnuto: trest musi mit aspon den\nzamitnuto: trest je moc dlouhy\n",
+      "visible": true
+    },
+    {
+      "input": "1 30 -4\n",
+      "expect_output": "potvrzeno 1\npotvrzeno 30\nzamitnuto: trest musi mit aspon den\n",
+      "visible": false,
+      "category": "krajní hodnoty"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r14_q01"
+  ],
+  "solution": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\n// Vrátí délku trestu ve dnech, když je v rozsahu 1 až 30.\n// Příklad vyhození: throw std::invalid_argument(\"text pro cloveka\");\nint trest(int dny) {\n    if (dny < 1) throw std::invalid_argument(\"trest musi mit aspon den\");\n    if (dny > 30) throw std::out_of_range(\"trest je moc dlouhy\");\n    return dny;\n}\n\nint main() {\n    int dny;\n    while (std::cin >> dny) {\n        try {\n            const int potvrzeno = trest(dny);\n            std::cout << \"potvrzeno \" << potvrzeno << \"\\n\";\n        } catch (const std::exception& e) {\n            std::cout << \"zamitnuto: \" << e.what() << \"\\n\";\n        }\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r14_p2.title",
+  "story_key": "quest.r14_p2.story",
+  "hints": [
+    "hint.r14_p2.1",
+    "hint.r14_p2.2",
+    "hint.r14_p2.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

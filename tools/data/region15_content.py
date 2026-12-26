@@ -258,7 +258,7 @@ int main() {
              "The meter sums energy and shows a negative number for big values. Watch celkem in the debugger (gdb: watch celkem) and see when it 'wraps' negative: int has only 32 bits. int overflow is undefined behaviour – use a bigger type."),
             [("Kodex: Debugger.", "Codex: Debugger."),
              ("Největší int je 2 147 483 647.", "The largest int is 2,147,483,647."),
-             ("long long celkem = 0;", "long long celkem = 0;")]),
+             ("Změň jediné slovo: typ proměnné celkem. Potřebuješ celé číslo s 64 bity.", "Change a single thing: the type of celkem. You need a 64-bit integer.")]),
         q15({
             "id": "r15_q04", "giver": "inspector", "concepts": ["warnings"],
             "starter_code": warn_start, "constraints": {"werror": True},
@@ -274,7 +274,7 @@ int main() {
              "The inspector compiles with -Werror (MSVC: /WX) – every warning is an error. The program 'works', but the compiler sees three problems: an unused variable, comparing int with size_t and an assignment in a condition. Fix them all."),
             [("Kodex: Kompilační flagy a varování.", "Codex: Flags and warnings."),
              ("Čti hlášky odshora – každá má v hranatých závorkách jméno varování, např. [-Wunused-variable].", "Read the messages from the top – each names its warning in brackets, e.g. [-Wunused-variable]."),
-             ("for (std::size_t i = 0; i < v.size(); i++) … a if (rezim == 1) – nebo podmínku úplně vynech.", "for (std::size_t i = 0; …) and if (rezim == 1) – or drop the condition entirely.")]),
+             ("Nepoužitou proměnnou smaž, index měj ve stejném typu jako size() a u podmínky si řekni, jestli má přiřazovat, nebo porovnávat.", "Delete the unused variable, keep the index in the same type as size(), and ask whether the condition should assign or compare.")]),
         q15({
             "id": "r15_q05", "giver": "toolmaster", "concepts": ["cmake", "multi_file"],
             "starter_code": files(("CMakeLists.txt", cmake_start), ("main.cpp", gear_main), ("prevod.h", gear_h), ("prevod.cpp", gear_cpp)),
@@ -292,7 +292,7 @@ int main() {
              "CMake is a recipe for building a project: which files, which standard, which programs. The gearbox won't build – the recipe lacks prevod.cpp (the linker would report undefined reference) and C++20. Fix CMakeLists.txt. At home: cmake -S . -B build and cmake --build build."),
             [("Kodex: CMake.", "Codex: CMake."),
              ("add_executable(jméno soubory…) – vypiš všechny .cpp, které program potřebuje (.h ne).", "add_executable(name files…) – list every .cpp the program needs (not .h)."),
-             ("set(CMAKE_CXX_STANDARD 20) a add_executable(prevodovka main.cpp prevod.cpp)", "set(CMAKE_CXX_STANDARD 20) and add_executable(prevodovka main.cpp prevod.cpp)")]),
+             ("set(CMAKE_CXX_STANDARD ____)\nadd_executable(prevodovka main.cpp ____)", "set(CMAKE_CXX_STANDARD ____)\nadd_executable(prevodovka main.cpp ____)")]),
         q15({
             "id": "r15_q06", "giver": "tester", "concepts": ["unit_tests", "cmake"], "bundled": ["doctest.h"],
             "starter_code": clock_proj(clock_bug),
@@ -308,7 +308,7 @@ int main() {
              "The project has two programs (see CMakeLists.txt): hodiny and testy. The tests use the doctest library – each CHECK is one check. The over-midnight tests fail. Read which CHECK failed with which values and fix hodiny.cpp. Don't change the tests!"),
             [("Kodex: Unit testy.", "Codex: Unit tests."),
              ("23:30 → 0:15 dá rozdíl −1395 minut; den má 1440 minut.", "23:30 → 0:15 gives −1395 minutes; a day has 1440 minutes."),
-             ("return (rozdil % 1440 + 1440) % 1440;", "return (diff % 1440 + 1440) % 1440;")]),
+             ("Zbytek po dělení záporného čísla je v C++ záporný. Přičti k rozdílu celý den a zbytek po dělení dnem udělej až potom, tak zůstane kladný i mezi 0 a 1439.", "In C++ the remainder of a negative number is negative. Add a whole day to the difference and take the remainder by a day only then; it stays between 0 and 1439.")]),
         q15({
             "id": "r15_q07", "giver": "tester", "concepts": ["unit_tests", "cmake"], "bundled": ["doctest.h"],
             "starter_code": scale_proj(scale_tests_start),
@@ -329,7 +329,7 @@ int main() {
              "The scale rounds parcels up to 5 kg and works correctly. Write tests for it – good ones: the tester then runs your tests against two broken versions of the scale, and your tests must catch both (fail). Watch the boundaries: 0, exactly 5, 6 …"),
             [("Kodex: Unit testy.", "Codex: Unit tests."),
              ("Dobrý test hlídá hranice – tam se chyby schovávají nejčastěji.", "A good test checks boundaries – that's where bugs hide."),
-             ("CHECK(zaokrouhli_na_5(0) == 0); CHECK(zaokrouhli_na_5(5) == 5); CHECK(zaokrouhli_na_5(6) == 10);", "CHECK(f(0) == 0); CHECK(f(5) == 5); CHECK(f(6) == 10);")]),
+             ("CHECK(zaokrouhli_na_5(____) == ____);\nZkus nulu, přesný násobek pěti a číslo hned za ním.", "CHECK(zaokrouhli_na_5(____) == ____);\nTry zero, an exact multiple of five and the number right after it.")]),
         q15({
             "id": "r15_boss", "giver": "toolmaster", "main": True, "concepts": ["unit_tests", "cmake", "warnings"], "bundled": ["doctest.h"],
             "starter_code": stat_proj(stat_bug, stat_tests_start, stat_cmake_start),

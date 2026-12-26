@@ -1,0 +1,45 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "practice": true,
+  "id": "r14_p1",
+  "giver": "recorder",
+  "concepts": [
+    "error_handling",
+    "cin"
+  ],
+  "starter_code": "#include <iostream>\n#include <sstream>\n#include <string>\n\n// Příklad: std::istringstream čte z textu stejně, jako std::cin čte ze vstupu.\n//   std::istringstream in(\"Jan 20\");\n//   std::string jmeno;  int rok;\n//   in >> jmeno >> rok;          // Jan, 20\n//   if (in >> jmeno) …           // nepravda: slova došla\nint main() {\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        std::istringstream in(radek);\n        std::string jmeno, castka;\n        in >> jmeno >> castka;\n        std::cout << jmeno << \" dluzi \" << castka << \"\\n\";\n    }\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "Jan 20\nEva\nPetr 5\n",
+      "expect_output": "Jan dluzi 20\nneuplny zapis\nPetr dluzi 5\n",
+      "visible": true
+    },
+    {
+      "input": "\nIva 1\n",
+      "expect_output": "neuplny zapis\nIva dluzi 1\n",
+      "visible": false,
+      "category": "prázdný řádek"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "solution": "#include <iostream>\n#include <sstream>\n#include <string>\n\n// Příklad: std::istringstream čte z textu stejně, jako std::cin čte ze vstupu.\n//   std::istringstream in(\"Jan 20\");\n//   std::string jmeno;  int rok;\n//   in >> jmeno >> rok;          // Jan, 20\n//   if (in >> jmeno) …           // nepravda: slova došla\nint main() {\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        std::istringstream in(radek);\n        std::string jmeno, castka;\n        if (in >> jmeno >> castka) {\n            std::cout << jmeno << \" dluzi \" << castka << \"\\n\";\n        } else {\n            std::cout << \"neuplny zapis\\n\";\n        }\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r14_p1.title",
+  "story_key": "quest.r14_p1.story",
+  "hints": [
+    "hint.r14_p1.1",
+    "hint.r14_p1.2",
+    "hint.r14_p1.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

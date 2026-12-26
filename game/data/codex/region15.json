@@ -9,7 +9,9 @@
       "quests": [
         "r15_q01",
         "r15_q02",
-        "r15_q03"
+        "r15_q03",
+        "r15_p2",
+        "r15_p5"
       ],
       "note_key": "codex.debugger.note"
     },
@@ -21,7 +23,9 @@
       "mistake_key": "codex.warnings.mistake",
       "quests": [
         "r15_q04",
-        "r15_boss"
+        "r15_boss",
+        "r15_p1",
+        "r15_p5"
       ],
       "note_key": "codex.warnings.note"
     },
@@ -35,7 +39,8 @@
         "r15_q05",
         "r15_q06",
         "r15_q07",
-        "r15_boss"
+        "r15_boss",
+        "r15_p3"
       ],
       "note_key": "codex.cmake.note"
     },
@@ -48,7 +53,9 @@
       "quests": [
         "r15_q06",
         "r15_q07",
-        "r15_boss"
+        "r15_boss",
+        "r15_p3",
+        "r15_p4"
       ],
       "note_key": "codex.unit_tests.note"
     }

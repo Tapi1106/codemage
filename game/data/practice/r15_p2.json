@@ -1,0 +1,57 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "practice": true,
+  "id": "r15_p2",
+  "giver": "mechanic",
+  "concepts": [
+    "debugger"
+  ],
+  "starter_code": "#include <iostream>\n\n// Stroj hledá druhou nejvyšší teplotu. Někdy se trefí, někdy ne. Kdy?\n// Zastav se v cyklu (gdb: break 13, run, pak next) a po každém kroku si vypiš: print x, print nejvyssi, print druha\nint main() {\n    int n;\n    std::cin >> n;\n    int nejvyssi = -1000;\n    int druha = -1000;\n    for (int i = 0; i < n; i++) {\n        int x;\n        std::cin >> x;\n        if (x > nejvyssi) {\n            nejvyssi = x;\n        } else if (x > druha) {\n            druha = x;\n        }\n    }\n    std::cout << druha << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3\n9 5 7\n",
+      "expect_output": "7\n",
+      "visible": true
+    },
+    {
+      "input": "3\n5 7 9\n",
+      "expect_output": "7\n",
+      "visible": true
+    },
+    {
+      "input": "4\n1 9 2 10\n",
+      "expect_output": "9\n",
+      "visible": false,
+      "category": "rekord až na konci"
+    },
+    {
+      "input": "2\n-5 -8\n",
+      "expect_output": "-8\n",
+      "visible": false,
+      "category": "mráz"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 22
+  },
+  "prerequisites": [
+    "r15_q02"
+  ],
+  "solution": "#include <iostream>\n\n// Stroj hledá druhou nejvyšší teplotu. Někdy se trefí, někdy ne. Kdy?\n// Zastav se v cyklu (gdb: break 13, run, pak next) a po každém kroku si vypiš: print x, print nejvyssi, print druha\nint main() {\n    int n;\n    std::cin >> n;\n    int nejvyssi = -1000;\n    int druha = -1000;\n    for (int i = 0; i < n; i++) {\n        int x;\n        std::cin >> x;\n        if (x > nejvyssi) {\n            druha = nejvyssi;\n            nejvyssi = x;\n        } else if (x > druha) {\n            druha = x;\n        }\n    }\n    std::cout << druha << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r15_p2.title",
+  "story_key": "quest.r15_p2.story",
+  "hints": [
+    "hint.r15_p2.1",
+    "hint.r15_p2.2",
+    "hint.r15_p2.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

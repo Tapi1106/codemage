@@ -1,0 +1,48 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "practice": true,
+  "id": "r15_p1",
+  "giver": "inspector",
+  "concepts": [
+    "warnings"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n\n// Barva kontrolky podle teploty: do 40 zelená, do 80 žlutá, jinak červená.\nstd::string kontrolka(int teplota) {\n    if (teplota <= 40) {\n        return \"zelena\";\n    }\n    if (teplota <= 80) {\n        return \"zluta\";\n    }\n}\n\nint main() {\n    int teplota;\n    while (std::cin >> teplota) {\n        std::cout << kontrolka(teplota) << \"\\n\";\n    }\n    return 0;\n}\n",
+  "constraints": {
+    "werror": true
+  },
+  "tests": [
+    {
+      "input": "20 60 95\n",
+      "expect_output": "zelena\nzluta\ncervena\n",
+      "visible": true
+    },
+    {
+      "input": "40 41 80 81\n",
+      "expect_output": "zelena\nzluta\nzluta\ncervena\n",
+      "visible": false,
+      "category": "přesně na hranici"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r15_q01"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\n// Barva kontrolky podle teploty: do 40 zelená, do 80 žlutá, jinak červená.\nstd::string kontrolka(int teplota) {\n    if (teplota <= 40) {\n        return \"zelena\";\n    }\n    if (teplota <= 80) {\n        return \"zluta\";\n    }\n    return \"cervena\";\n}\n\nint main() {\n    int teplota;\n    while (std::cin >> teplota) {\n        std::cout << kontrolka(teplota) << \"\\n\";\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r15_p1.title",
+  "story_key": "quest.r15_p1.story",
+  "hints": [
+    "hint.r15_p1.1",
+    "hint.r15_p1.2",
+    "hint.r15_p1.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

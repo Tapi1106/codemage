@@ -1,0 +1,61 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "practice": true,
+  "id": "r11_p3",
+  "giver": "surveyor",
+  "concepts": [
+    "linking",
+    "namespace",
+    "multi_file"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"vaha.h\"\n\nint main() {\n    int gramy;\n    while (std::cin >> gramy) {\n        std::cout << vaha::popis(gramy) << \", platis za \" << vaha::uctovana_kila(gramy) << \" kg\\n\";\n    }\n    return 0;\n}\n// ===== soubor: vaha.h =====\n#pragma once\n\n// TODO\n// ===== soubor: vaha.cpp =====\n#include \"vaha.h\"\n\n// TODO\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "vaha.h",
+        "matches": "namespace\\s+vaha",
+        "message": "funkce patří do namespace vaha"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "2300\n",
+      "expect_output": "2 kg 300 g, platis za 3 kg\n",
+      "visible": true
+    },
+    {
+      "input": "4000 1\n",
+      "expect_output": "4 kg 0 g, platis za 4 kg\n0 kg 1 g, platis za 1 kg\n",
+      "visible": true
+    },
+    {
+      "input": "0 999 1001\n",
+      "expect_output": "0 kg 0 g, platis za 0 kg\n0 kg 999 g, platis za 1 kg\n1 kg 1 g, platis za 2 kg\n",
+      "visible": false,
+      "category": "hranice kila"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 22
+  },
+  "prerequisites": [
+    "r11_q05"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"vaha.h\"\n\nint main() {\n    int gramy;\n    while (std::cin >> gramy) {\n        std::cout << vaha::popis(gramy) << \", platis za \" << vaha::uctovana_kila(gramy) << \" kg\\n\";\n    }\n    return 0;\n}\n// ===== soubor: vaha.h =====\n#pragma once\n#include <string>\n\nnamespace vaha {\nstd::string popis(int gramy);\nint uctovana_kila(int gramy);\n}\n// ===== soubor: vaha.cpp =====\n#include \"vaha.h\"\n\nnamespace vaha {\n\nstatic int cela_kila(int gramy) {   // jen pro tento soubor\n    return gramy / 1000;\n}\n\nstd::string popis(int gramy) {\n    return std::to_string(cela_kila(gramy)) + \" kg \" + std::to_string(gramy % 1000) + \" g\";\n}\n\nint uctovana_kila(int gramy) {\n    int kila = cela_kila(gramy);\n    if (gramy % 1000 > 0) kila++;\n    return kila;\n}\n\n}\n",
+  "title_key": "quest.r11_p3.title",
+  "story_key": "quest.r11_p3.story",
+  "hints": [
+    "hint.r11_p3.1",
+    "hint.r11_p3.2",
+    "hint.r11_p3.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

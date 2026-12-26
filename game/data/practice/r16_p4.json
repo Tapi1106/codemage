@@ -1,0 +1,65 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "practice": true,
+  "id": "r16_p4",
+  "giver": "examiner",
+  "concepts": [
+    "ranges",
+    "lambdas"
+  ],
+  "starter_code": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Student {\n    std::string jmeno;\n    int body = 0;\n};\n\nint main() {\n    std::vector<Student> studenti;\n    Student s;\n    while (std::cin >> s.jmeno >> s.body) studenti.push_back(s);\n\n    // Příklad: std::ranges::sort(cisla, [](int a, int b) { return a > b; });      // celý kontejner, bez begin a end\n    // Příklad: std::ranges::count_if(cisla, [](int x) { return x > 0; })          // kolik jich splní podmínku\n    // Příklad: std::ranges::sort(slova, {}, [](const std::string& w) { return w.size(); });\n    //          třetí argument je projekce: podle čeho se porovnává (tady podle délky)\n    // TODO: seřaď od nejvíc bodů, při shodě podle jména\n    // TODO: spočítej, kolik studentů má aspoň 50 bodů\n    long long uspelo = 0;\n\n    for (const Student& x : studenti) std::cout << x.jmeno << \" \" << x.body << \"\\n\";\n    std::cout << \"uspelo: \" << uspelo << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "std::ranges::sort\\s*\\(\\s*studenti",
+        "message": "seřaď studenty přes std::ranges::sort"
+      },
+      {
+        "file": "main.cpp",
+        "matches": "std::ranges::count_if\\s*\\(\\s*studenti",
+        "message": "spočítej úspěšné přes std::ranges::count_if"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "Iva 40\nJan 90\nEva 60\n",
+      "expect_output": "Jan 90\nEva 60\nIva 40\nuspelo: 2\n",
+      "visible": true
+    },
+    {
+      "input": "Petr 50\nAda 50\nBo 49\n",
+      "expect_output": "Ada 50\nPetr 50\nBo 49\nuspelo: 2\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "uspelo: 0\n",
+      "visible": false,
+      "category": "prázdná třída"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r16_q05"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Student {\n    std::string jmeno;\n    int body = 0;\n};\n\nint main() {\n    std::vector<Student> studenti;\n    Student s;\n    while (std::cin >> s.jmeno >> s.body) studenti.push_back(s);\n\n    // Příklad: std::ranges::sort(cisla, [](int a, int b) { return a > b; });      // celý kontejner, bez begin a end\n    // Příklad: std::ranges::count_if(cisla, [](int x) { return x > 0; })          // kolik jich splní podmínku\n    // Příklad: std::ranges::sort(slova, {}, [](const std::string& w) { return w.size(); });\n    //          třetí argument je projekce: podle čeho se porovnává (tady podle délky)\n    std::ranges::sort(studenti, [](const Student& a, const Student& b) {\n        if (a.body != b.body) return a.body > b.body;\n        return a.jmeno < b.jmeno;\n    });\n    auto uspelo = std::ranges::count_if(studenti, [](const Student& x) { return x.body >= 50; });\n\n    for (const Student& x : studenti) std::cout << x.jmeno << \" \" << x.body << \"\\n\";\n    std::cout << \"uspelo: \" << uspelo << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_p4.title",
+  "story_key": "quest.r16_p4.story",
+  "hints": [
+    "hint.r16_p4.1",
+    "hint.r16_p4.2",
+    "hint.r16_p4.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

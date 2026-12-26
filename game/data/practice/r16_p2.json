@@ -1,0 +1,54 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "practice": true,
+  "id": "r16_p2",
+  "giver": "lecturer",
+  "concepts": [
+    "structured_bindings"
+  ],
+  "starter_code": "#include <iostream>\n\n// Funkce smí vrátit jen jednu hodnotu. Když potřebuješ dvě, zabal je do struktury:\nstruct Cas {\n    int hodiny;\n    int minuty;\n};\n\nCas rozdel(int minut) {\n    // TODO: vrať hodiny a zbylé minuty, například return {1, 30};\n    return {0, minut};\n}\n\nint main() {\n    int celkem;\n    while (std::cin >> celkem) {\n        // Příklad rozbalení: auto [a, b] = funkce();\n        Cas vysledek = rozdel(celkem);   // TODO: rozbal do proměnných h a m\n        std::cout << vysledek.hodiny << \" h \" << vysledek.minuty << \" min\\n\";\n    }\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "auto\\s*&?\\s*\\[\\s*\\w+\\s*,\\s*\\w+\\s*\\]\\s*=\\s*rozdel",
+        "message": "výsledek rozbal: auto [h, m] = rozdel(…)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "90 45\n",
+      "expect_output": "1 h 30 min\n0 h 45 min\n",
+      "visible": true
+    },
+    {
+      "input": "0 60 1441\n",
+      "expect_output": "0 h 0 min\n1 h 0 min\n24 h 1 min\n",
+      "visible": false,
+      "category": "celé hodiny"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r16_q02"
+  ],
+  "solution": "#include <iostream>\n\n// Funkce smí vrátit jen jednu hodnotu. Když potřebuješ dvě, zabal je do struktury:\nstruct Cas {\n    int hodiny;\n    int minuty;\n};\n\nCas rozdel(int minut) {\n    return {minut / 60, minut % 60};\n}\n\nint main() {\n    int celkem;\n    while (std::cin >> celkem) {\n        auto [h, m] = rozdel(celkem);\n        std::cout << h << \" h \" << m << \" min\\n\";\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r16_p2.title",
+  "story_key": "quest.r16_p2.story",
+  "hints": [
+    "hint.r16_p2.1",
+    "hint.r16_p2.2",
+    "hint.r16_p2.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

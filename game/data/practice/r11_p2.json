@@ -1,0 +1,65 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "practice": true,
+  "id": "r11_p2",
+  "giver": "notary",
+  "concepts": [
+    "multi_file",
+    "include_guards"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"stanek.h\"\n\nint main() {\n    Stanek s;\n    std::cin >> s.delka >> s.sirka;\n    std::cout << plocha(s) << \" \" << najem(s) << \"\\n\";\n    return 0;\n}\n// ===== soubor: stanek.h =====\n// TODO: ochrana proti dvojímu vložení, struktura Stanek (delka, sirka) a deklarace dvou funkcí\n// ===== soubor: stanek.cpp =====\n#include \"stanek.h\"\n\n// TODO: plocha = delka * sirka\n// TODO: najem = 3 za každý dílek plochy, nejméně 30\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "stanek.h",
+        "matches": "#pragma\\s+once|#ifndef",
+        "message": "stanek.h potřebuje #pragma once nebo include guard"
+      },
+      {
+        "file": "stanek.cpp",
+        "matches": "int\\s+najem\\s*\\([^)]*\\)\\s*\\{",
+        "message": "těla funkcí patří do stanek.cpp"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "5 4\n",
+      "expect_output": "20 60\n",
+      "visible": true
+    },
+    {
+      "input": "2 3\n",
+      "expect_output": "6 30\n",
+      "visible": true
+    },
+    {
+      "input": "5 2\n",
+      "expect_output": "10 30\n",
+      "visible": false,
+      "category": "přesně nejnižší nájem"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r11_q01"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"stanek.h\"\n\nint main() {\n    Stanek s;\n    std::cin >> s.delka >> s.sirka;\n    std::cout << plocha(s) << \" \" << najem(s) << \"\\n\";\n    return 0;\n}\n// ===== soubor: stanek.h =====\n#pragma once\n\nstruct Stanek {\n    int delka = 0;\n    int sirka = 0;\n};\n\nint plocha(const Stanek& s);\nint najem(const Stanek& s);\n// ===== soubor: stanek.cpp =====\n#include \"stanek.h\"\n\nint plocha(const Stanek& s) {\n    return s.delka * s.sirka;\n}\n\nint najem(const Stanek& s) {\n    int cena = plocha(s) * 3;\n    return cena < 30 ? 30 : cena;\n}\n",
+  "title_key": "quest.r11_p2.title",
+  "story_key": "quest.r11_p2.story",
+  "hints": [
+    "hint.r11_p2.1",
+    "hint.r11_p2.2",
+    "hint.r11_p2.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

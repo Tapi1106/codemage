@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "practice": true,
+  "id": "r12_p2",
+  "giver": "accountant",
+  "concepts": [
+    "container_choice",
+    "stl_algorithms",
+    "lambdas"
+  ],
+  "starter_code": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nint main() {\n    std::vector<std::pair<std::string, int>> zbozi;   // dvojice: first = název, second = cena\n    std::string nazev;\n    int cena;\n    while (std::cin >> nazev >> cena) zbozi.push_back({nazev, cena});\n\n    // Příklad: řazení podle názvu. Lambda odpovídá na otázku „má a stát před b?“\n    std::sort(zbozi.begin(), zbozi.end(), [](const auto& a, const auto& b) {\n        return a.first < b.first;\n    });\n\n    for (const auto& z : zbozi) std::cout << z.first << \" \" << z.second << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "sul 5\nmed 9\nchleba 2\n",
+      "expect_output": "med 9\nsul 5\nchleba 2\n",
+      "visible": true
+    },
+    {
+      "input": "vino 9\nsul 5\nmed 9\n",
+      "expect_output": "med 9\nvino 9\nsul 5\n",
+      "visible": true
+    },
+    {
+      "input": "c 1\nb 1\na 1\n",
+      "expect_output": "a 1\nb 1\nc 1\n",
+      "visible": false,
+      "category": "všechno za stejnou cenu"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r12_q02"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nint main() {\n    std::vector<std::pair<std::string, int>> zbozi;   // dvojice: first = název, second = cena\n    std::string nazev;\n    int cena;\n    while (std::cin >> nazev >> cena) zbozi.push_back({nazev, cena});\n\n    std::sort(zbozi.begin(), zbozi.end(), [](const auto& a, const auto& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first < b.first;\n    });\n\n    for (const auto& z : zbozi) std::cout << z.first << \" \" << z.second << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r12_p2.title",
+  "story_key": "quest.r12_p2.story",
+  "hints": [
+    "hint.r12_p2.1",
+    "hint.r12_p2.2",
+    "hint.r12_p2.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
