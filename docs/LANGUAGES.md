@@ -35,24 +35,28 @@ Všechny interprety mají stejné metody jako `python_runtime.gd` a dědí je z 
 
 ## Python 3.12
 
-Python má vlastní lexer a parser (`py_parser.gd`), vyhodnocení stromu příkazů (`py_eval.gd`), hodnoty, formátování a vestavěné funkce (`py_values.gd`, `py_text.gd`, `py_builtins.gd`). Knihovnu tvoří funkce GDScriptu v `py_modules.gd` a krátké programy v `py_stdlib.gd`, které procházejí stejným interpretem a limitem kroků jako hráčův kód.
+Interpret se drží CPythonu 3.12: stejný výpis, stejné `repr`, stejné anglické texty výjimek v `str(e)`. Hláška pro hráče mimo program má tvar `Typ: původní zpráva. Vysvětlení v jazyce hry` a v `hint` radu.
+
+Cesta programu: `py_lexer.gd` a `py_parser.gd` (strom), `py_symbols.gd` (komu patří které jméno), `py_compiler.gd` (registrový bajtkód, instrukce popisuje `py_ops.gd`), `py_machine.gd` (smyčka, která ho provádí). Volání funkcí v Pythonu nezanořuje GDScript. Chování hodnot drží řetěz dědičnosti `py_core → py_equal → py_format → py_attributes → py_calls → py_operators → py_actions → py_machine → python_runtime`. Hodnoty jsou v `py_objects.gd`, velká čísla v `py_numbers.gd`, metody vestavěných typů v `py_type_*.gd`. Knihovna je napsaná převážně v Pythonu (`py_stdlib.gd`, `py_stdlib_types.gd`) a běží stejným interpretem, jen nativní části jsou v `py_modules.gd`, `py_json.gd` a `py_regex.gd`.
 
 | Oblast | Co lze použít | Omezení proti CPythonu |
 |---|---|---|
-| Hodnoty | `int`, `float`, `bool`, `str`, `None`, seznamy, n-tice, množiny, `frozenset`, slovníky, `range`, řezy, rozbalování, bitové operace, řetězená porovnání, `:=`, podmíněný výraz | Znaménková celá čísla mají 64 bitů, přetečení hlásí `OverflowError`. Chybí komplexní čísla, `bytes` a znak NUL. Pohledy slovníků jsou kopie. Pořadí množin a hodnoty `hash` a `id` se mohou lišit. |
-| Text | Trojité uvozovky, raw řetězce, f-stringy s `!r`, `=`, šířkou, zarovnáním, oddělovačem tisíců a přesností, `str.format`, základní `%` | Chybí dynamická šířka ve vnořeném formátu, část převodů a úplná pravidla Unicode. Odsazuj mezerami. |
-| Funkce | Pojmenované a výchozí argumenty, `*args`, `**kwargs`, dekorátory, uzávěry, `global`, `nonlocal`, lambda, generátory s `yield` a `yield from`, generátorové výrazy a tvorba kolekcí pomocí `for` ve výrazu | Anotace se nekontrolují. Generátory nepodporují `send`, `throw` ani explicitní `close`. Chybí `async`, `await`, vlákna a dynamické spouštění kódu. |
-| Třídy | Atributy, metody, dědičnost, `super()`, vlastnosti se setterem, statické a třídní metody, běžné speciální metody pro operátory, volání, iteraci a kontexty, `dataclass`, `Enum`, `ABC` | Zjednodušené násobné dědění, datové třídy a obsluha výjimek. Chybí metatřídy a obecné deskriptory. |
-| Příkazy | `if/elif/else`, `for` a `while` s `else`, `break`, `continue`, `pass`, `try/except/else/finally`, `raise from`, vlastní výjimky, `assert`, `del`, `with`, `match/case` s podmínkami a vzory pro hodnoty, posloupnosti, mapy a třídy | Bez skupin výjimek a `except*`. Některé neplatné zápisy a argumenty se odhalí až při běhu. |
-| Moduly | Vybrané funkce `math`, `random`, `collections`, `itertools`, `functools`, `dataclasses`, `enum`, `abc`, `typing`, `json`, `copy`, `string`, `statistics`, `csv`, `re`, `pathlib`, `sys`, `os.path`, `datetime`, `time`, `unittest` | Jde o vestavěné napodobeniny. Regulární výrazy používají Godot RegEx s mezí počtu pokusů. Náhodná čísla mají seed běhu a vlastní posloupnost. `date.today()` vrací 1. ledna 2000, `sleep` pouze posune virtuální čas. `unittest.main()` spustí metody i funkce `test_*` a skončí při první chybě. |
+| Hodnoty | `int` libovolné velikosti, `float` včetně `inf` a `nan`, `bool`, `str`, `None`, seznamy, n-tice, množiny, `frozenset`, slovníky s živými pohledy, `range`, řezy, rozbalování, `:=` | Chybí `complex`, `bytes` a znak NUL. Pořadí množin a hodnoty `hash` a `id` se mohou lišit. |
+| Text | Celý formátovací minijazyk včetně vnořené šířky, f-stringy podle 3.12, `str.format`, `%`, raw řetězce, escapy | Chybí `encode`. |
+| Funkce | Poziční i jen pojmenované parametry, dekorátory, uzávěry, `global`, `nonlocal`, lambda, generátory se `send`, `throw`, `close` a `yield from`. Rekurze zhruba do 1000 úrovní, pak `RecursionError`. | Anotace se nekontrolují. Chybí `async`, vlákna a dynamické spouštění kódu. |
+| Třídy | Násobné dědění (C3), `super()`, metatřídy, deskriptory, `property`, `__new__`, `__getattr__`, `__setattr__`, dědění od vestavěných typů, reflektované operátory, `class X[T]` | Chybí `__traceback__`. |
+| Příkazy | Všechny příkazy 3.12 včetně `match` se všemi vzory, `raise from`, `finally` s `return` v cyklu, `type` | Bez skupin výjimek a `except*`. |
+| Moduly | `abc`, `bisect`, `collections`, `collections.abc`, `contextlib`, `copy`, `csv`, `dataclasses`, `datetime`, `enum`, `fnmatch`, `functools`, `heapq`, `io`, `itertools`, `json`, `math`, `operator`, `os`, `os.path`, `pathlib`, `random`, `re`, `statistics`, `string`, `sys`, `textwrap`, `time`, `types`, `typing`, `unittest` | Z modulů je jen běžně používaná část. Náhodná čísla mají seed běhu a vlastní posloupnost. `date.today()` vrací 1. ledna 2000, `sleep` pouze posune virtuální čas. `unittest.main()` skončí při první chybě. `os.remove` chybí. |
+
+**Kroky.** Jeden krok je přibližně jeden příkaz, osm průchodů vnitřní smyčky vestavěné funkce, nebo odpovídající práce knihovny. Sledování (`trace`) počet kroků nemění. Založení třídy dekorátorem `dataclass`, `namedtuple` nebo `Enum` stojí jeden příkaz. Program s 200 000 kroky běží podle druhu práce 0,1 až 1,2 s.
 
 `run("", [], opts)` provede příkazy modulu. `run("main", [], opts)` navíc zavolá případnou funkci `main`, pokud ji modul již nezavolal. Kouzla, háčky a jiné pojmenované vstupy běží po inicializaci modulu. Jména metod hry přijímají oba zápisy, například `nearest_enemy()` i `nearestEnemy()`.
 
-Více zdrojů odděl značkami `// ===== soubor: main.py =====` a `// ===== soubor: sklad.py =====` na samostatných řádcích podle `CompilerBackend.split_files`. Zdrojové moduly se načítají přes `import` jednou za běh. Diagnostika uvádí `file` a řádek v daném souboru. Celý vstup má nejvýš 16 000 znaků. Výchozí limit je 10 000 kroků. Příliš hluboká rekurze končí výjimkou `RecursionError`.
+Více zdrojů odděl značkami `// ===== soubor: main.py =====` a `// ===== soubor: sklad.py =====` na samostatných řádcích podle `CompilerBackend.split_files`. Zdrojové moduly se načítají přes `import` jednou za běh. Diagnostika uvádí `file` a řádek v daném souboru, chyba uvnitř knihovny ukazuje na řádek hráčova volání. Celý vstup má nejvýš `LangRuntime.MAX_CODE` (60 000) znaků. Výchozí limit je 10 000 kroků.
 
 `opts.files` je slovník názvů a textů. `open` v režimech `r`, `w`, `a` a `Path` pracují výhradně s kopií v paměti. Výsledek `run` ji vrací v `files`. Další běh začne znovu z předaného vstupu. Zdrojové moduly a tyto datové soubory jsou oddělené.
 
-Referenční výpisy přepočítá `py -3.12 game/tests/lang/python/expected.py`. Se skutečným Pythonem je porovnává `test_lang_python.gd`, mezní případy kontroluje `test_lang_python_limits.gd`.
+Referenční výpisy přepočítá `py -3.12 game/tests/lang/python/expected.py`, delší programy čte z `programs.txt` vedle sebe. Se skutečným Pythonem je porovnává `test_lang_python.gd`. Kroky, hloubku volání, hlášky a typy hodnot kontroluje `test_lang_python_core.gd`, mezní případy `test_lang_python_limits.gd`.
 
 ## JavaScript, C#, Java a C
 

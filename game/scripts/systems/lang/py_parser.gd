@@ -69,7 +69,21 @@ func parse(source: String) -> Array:
 	tokens = lexer.tokens
 	_type = tokens[0][0]
 	var body := _block("END")
+	_check_future(body)
 	return [] if failed else body
+
+
+## from __future__ import … patří na začátek, před ním smí být jen dokumentace.
+func _check_future(body: Array) -> void:
+	for i in body.size():
+		var n: Ast = body[i]
+		if n.t == "from" and n.a == "__future__":
+			continue
+		if i > 0 or n.t != "expr" or n.a.t != "const":
+			for later: Ast in body.slice(i + 1):
+				if later.t == "from" and later.a == "__future__":
+					error_at(later, "Import z __future__ musí být úplně nahoře.", "from __future__ imports must occur at the beginning of the file", "Přesuň ho na první řádek.", "Move it to the first line.")
+			return
 
 
 # ---------------------------------------------------------------- tokeny a chyby
@@ -327,6 +341,8 @@ func _parameters(end: String) -> Array:
 	var with_default := false
 	while _type != end and not failed:
 		if _type == "/":
+			if not out.is_empty() and out[0].only:
+				error("Lomítko smí být mezi parametry jen jednou.", "/ may appear only once", "Druhé lomítko smaž.", "Remove the second slash.")
 			if out.is_empty() or keyword_only:
 				unexpected()
 			_next()
@@ -334,6 +350,8 @@ func _parameters(end: String) -> Array:
 				p.only = true
 		else:
 			var star := _type if _type == "*" or _type == "**" else ""
+			if star == "*" and keyword_only:
+				error("Hvězdička smí být mezi parametry jen jednou.", "* argument may appear only once", "Druhou hvězdičku smaž.", "Remove the second star.")
 			if star != "":
 				_next()
 			if star == "*" and _type == ",":
@@ -498,6 +516,7 @@ func _simple() -> Ast:
 			_next()
 			if not _at_end():
 				n.a = _star_expressions()
+				_no_star(n.a)
 		"raise":
 			_next()
 			if not _at_end():
@@ -579,8 +598,7 @@ func _expression_statement() -> Ast:
 		n.c = _star_expressions()
 		return n
 	if _type != "=":
-		if first.t == "star":
-			error_at(first, "Hvězdička tady nemá co rozbalit.", "can't use starred expression here", "Napiš třeba [*x].", "Write for example [*x].")
+		_no_star(first)
 		return n
 	n.t = "assign"
 	n.a = []
@@ -588,10 +606,14 @@ func _expression_statement() -> Ast:
 	while _eat("="):
 		n.a.append(_to_target(value))
 		value = _star_expressions()
-	if value.t == "star":
-		error_at(value, "Hvězdička tady nemá co rozbalit.", "can't use starred expression here", "Napiš třeba [*x].", "Write for example [*x].")
+	_no_star(value)
 	n.b = value
 	return n
+
+
+func _no_star(value: Ast) -> void:
+	if value.t == "star":
+		error_at(value, "Hvězdička tady nemá co rozbalit.", "can't use starred expression here", "Napiš třeba [*x].", "Write for example [*x].")
 
 
 func _dotted() -> String:
@@ -715,19 +737,26 @@ static func _describe(n: Ast) -> String:
 
 # ---------------------------------------------------------------- výrazy
 
-## Výraz nebo n-tice bez závorek.
-func _star_expressions() -> Ast:
+## Výraz nebo n-tice bez závorek. Samotné := v něm smí být jen za match.
+func _star_expressions(item := _expression_or_hint) -> Ast:
 	if _type == "yield":
 		return _yield()
-	var first := _star_or(_named)
+	var first := _star_or(item)
 	if _type != "," or failed:
 		return first
 	var items := [first]
 	while _eat(","):
 		if _at_end() or _type in ["=", ")", "]", "}", ":"] or _type in AUGMENTED:
 			break
-		items.append(_star_or(_named))
+		items.append(_star_or(item))
 	return _node("tuple", items, null, null, null, first)
+
+
+func _expression_or_hint() -> Ast:
+	if _type == "NAME" and _peek() == ":=":
+		_next()
+		error("Přiřazení := tady musí být v závorkách.", "invalid syntax", "Pro obyčejné přiřazení použij =.", "Use = for a plain assignment.")
+	return _checked(_expression())
 
 
 func _star_or(what: Callable) -> Ast:
@@ -749,7 +778,10 @@ func _named() -> Ast:
 		n.b = _expression()
 		n.tall = n.b.tall + 1
 		return n
-	var out := _expression()
+	return _checked(_expression())
+
+
+func _checked(out: Ast) -> Ast:
 	if _type == "=" and not failed and out.t == "compare":
 		error("Tady nejde přiřazovat.", "invalid syntax. Maybe you meant '==' or ':=' instead of '='?", "Pro porovnání použij ==.", "Use == to compare.")
 	return out
@@ -1208,6 +1240,7 @@ func _field(field: Dictionary) -> Ast:
 	var value := _star_expressions()
 	if not failed and _type != "NEWLINE":
 		unexpected()
+	_no_star(value)
 	tokens = outer
 	_at = at
 	_type = tokens[_at][0] if not failed else "END"
@@ -1244,7 +1277,7 @@ func _match() -> Ast:
 	var n := _node("match")
 	count += 1
 	_next()
-	n.a = _star_expressions()
+	n.a = _star_expressions(_named)
 	n.b = []
 	_need_colon("match")
 	_need("NEWLINE")
@@ -1259,19 +1292,67 @@ func _match() -> Ast:
 		var line: int = tokens[_at][2]
 		_next()
 		var pattern := _open_pattern()
+		if not failed:
+			_captures(pattern)
 		var guard: Variant = _named() if _eat("if") else null
 		if not n.b.is_empty() and n.b.back()[1] == null and _catches_all(n.b.back()[0]):
-			var last: Ast = n.b.back()[0]
-			error_at(last, "Tenhle case zachytí všechno, další se neprovedou.",
-				"wildcard makes remaining patterns unreachable" if last.a == null else "name capture '%s' makes remaining patterns unreachable" % last.a,
-				"Přesuň ho na konec. Konstantu piš s tečkou, třeba Barva.CERVENA.", "Move it to the end. Write a constant with a dot, such as Color.RED.")
+			_unreachable(n.b.back()[0])
 		n.b.append([pattern, guard, _suite("'case' statement", line)])
 	_eat("DEDENT")
 	return n
 
 
 static func _catches_all(pattern: Ast) -> bool:
-	return pattern.t == "p_name"
+	return pattern.t == "p_name" or pattern.t == "p_or" and pattern.a.back().t == "p_name"
+
+
+func _unreachable(pattern: Ast) -> void:
+	var last: Ast = pattern.a.back() if pattern.t == "p_or" else pattern
+	error_at(last, "Tenhle vzor zachytí všechno, další se neprovedou.",
+		"wildcard makes remaining patterns unreachable" if last.a == null else "name capture '%s' makes remaining patterns unreachable" % last.a,
+		"Přesuň ho na konec. Konstantu piš s tečkou, třeba Barva.CERVENA.", "Move it to the end. Write a constant with a dot, such as Color.RED.")
+
+
+## Jména, která vzor zachytí. Žádné se nesmí opakovat a možnosti oddělené | musí zachytit stejná.
+func _captures(pattern: Ast) -> Dictionary:
+	var out := {}
+	match pattern.t:
+		"p_name", "p_star":
+			if pattern.a != null:
+				out[pattern.a] = true
+		"p_seq":
+			for part: Ast in pattern.a:
+				_merge_captures(out, _captures(part), part)
+		"p_map":
+			for pair: Array in pattern.a:
+				_merge_captures(out, _captures(pair[1]), pair[1])
+			if pattern.b != null:
+				_merge_captures(out, {pattern.b: true}, pattern)
+		"p_class":
+			for part: Ast in pattern.b:
+				_merge_captures(out, _captures(part), part)
+			for pair: Array in pattern.c:
+				_merge_captures(out, _captures(pair[1]), pair[1])
+		"p_as":
+			out = _captures(pattern.a)
+			_merge_captures(out, {pattern.b: true}, pattern)
+		"p_or":
+			out = _captures(pattern.a[0])
+			for i in pattern.a.size():
+				var part: Ast = pattern.a[i]
+				if part.t == "p_name" and i < pattern.a.size() - 1:
+					_unreachable(part)
+				var found := _captures(part)
+				if found.size() != out.size() or not out.has_all(found.keys()):
+					error_at(part, "Možnosti oddělené | musí zachytit stejná jména.", "alternative patterns bind different names", "Použij v každé možnosti stejné proměnné.", "Use the same variables in every alternative.")
+	return out
+
+
+func _merge_captures(all: Dictionary, found: Dictionary, at: Ast) -> void:
+	for key: String in found:
+		if all.has(key):
+			error_at(at, "Jméno %s je ve vzoru dvakrát." % key, "multiple assignments to name '%s' in pattern" % key, "Přejmenuj jedno z nich.", "Rename one of them.")
+		all[key] = true
 
 
 func _open_pattern() -> Ast:
@@ -1319,6 +1400,8 @@ func _closed_pattern() -> Ast:
 			return at
 		"NUMBER", "STRING", "FSTRING", "-":
 			at.a = _bitwise(5)
+			if not at.a.t in ["const", "join"] and not failed:
+				error_at(at.a, "Ve vzoru nejde počítat.", "patterns may only match literals and attribute lookups", "Spočítej hodnotu předem, nebo použij case x if podmínka.", "Compute the value first, or use case x if condition.")
 			return at
 		"(", "[":
 			var end := ")" if _type == "(" else "]"

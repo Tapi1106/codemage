@@ -172,6 +172,8 @@ func _visit(n: Ast) -> void:
 			_walk(n.b)
 			var owner := _scope
 			while owner.kind == "comp":
+				if owner.bound.has(n.a):
+					parser.error_at(n, "%s je proměnná toho for, := ji měnit nesmí." % n.a, "assignment expression cannot rebind comprehension iteration variable '%s'" % n.a, "Zvol jiné jméno.", "Choose another name.")
 				owner.nonlocals[n.a] = n
 				owner.walrus = true
 				owner = owner.parent

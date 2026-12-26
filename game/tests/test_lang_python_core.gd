@@ -187,6 +187,24 @@ func test_messages_explain_the_mistake():
 				assert_gt(result.diagnostics[0].hint.length(), 5, source)
 
 
+## Co odmítne Python, odmítne i hra, a stejnými slovy.
+func test_invalid_programs_are_refused():
+	for row in [
+		["def f(*a, *b): pass", "* argument may appear only once"], ["def f(a, /, b, /): pass", "/ may appear only once"], ["def f(a=1, b): pass", "parameter without a default"],
+		["def f(): return *a", "can't use starred expression here"], ["x := 1", "invalid syntax"], ["[x := 1 for x in y]", "cannot rebind comprehension iteration variable 'x'"],
+		["match x:\n    case a | 1: pass", "name capture 'a' makes remaining patterns unreachable"], ["match x:\n    case [a, a]: pass", "multiple assignments to name 'a' in pattern"],
+		["match x:\n    case [a] | [b]: pass", "alternative patterns bind different names"], ["x = 1\nfrom __future__ import annotations", "must occur at the beginning of the file"],
+		["f(a=1, 2)", "positional argument follows keyword argument"], ["def f():\n    print(x)\n    global x", "name 'x' is used prior to global declaration"], ["def f():\n    nonlocal x", "no binding for nonlocal 'x' found"],
+	]:
+		var result = Runtime.new().compile(row[0], {}, "en")
+		assert_false(result.ok, row[0])
+		if not result.ok:
+			assert_string_contains(result.diagnostics[0].message, row[1])
+	for source in ["match x:\n    case [a, 1] | [1, a]: pass\n    case -1 | \"a\" | None: pass\n    case _: pass", "if (x := 1) and [y := 2]: pass", "f(x := 1)", "\"doc\"\nfrom __future__ import annotations", "def f(a, /, b, *, c): return *a, b"]:
+		var result = Runtime.new().compile(source, {}, "en")
+		assert_true(result.ok, source + " " + str(result.get("diagnostics")))
+
+
 ## Hledání buď najde správný výsledek, nebo skončí jasnou chybou.
 func test_regex_long_repeats():
 	var run = _run("""import re
