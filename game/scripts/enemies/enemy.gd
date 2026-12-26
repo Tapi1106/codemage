@@ -829,14 +829,17 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 	SpellEffects.impact(parent, global_position, last_element, 1.8)
 	# D-151: vlastní zvuk a tvar každé rodiny reakcí
 	Audio.play_sfx_at("rx_" + str(r.get("sound", "zap")), global_position, -3.0, randf_range(0.95, 1.05))
-	SpellEffects.reaction_shape(parent, global_position, str(r.get("shape", "ring")), Skills.element_color(last_element))
+	var place: Node = parent
+	if r.has("zone"):
+		place = SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source)
+		for part in place.get_children():        # oblast hlídá zásahy, vzhled jí dá reakce
+			part.hide()
+	MonsterMagic.show_reaction(place, global_position, r, last_element, 3.5 if r.has("zone") else 1.4)
 	if r.has("explode"):
 		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
-	if r.has("zone"):
-		SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source)
-		if r.zone == "steam":
-			wet_time = maxf(wet_time, 3.5)
-			Audio.play_sfx("charge", -12.0, 1.6)
+	if r.get("zone") == "steam":
+		wet_time = maxf(wet_time, 3.5)
+		Audio.play_sfx("charge", -12.0, 1.6)
 	if r.has("stun"):
 		if r.id == "glacier":
 			freeze(float(r.stun))

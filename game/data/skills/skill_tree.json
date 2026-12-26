@@ -145,6 +145,10 @@
    "desc": {
     "cs": "Oheň + led: pára zakryje výhled a navlhčí nepřátele. Vítr oblak posune.",
     "en": "Fire + ice: steam blocks sight and wets enemies. Wind moves the cloud."
+   },
+   "use": {
+    "cs": "Když potřebuješ zmizet: přes páru tě monstra v dálce nevidí. Blesk na mokrém cíli přeskakuje dál a méně slábne.",
+    "en": "When you need to vanish: distant monsters can't see you through steam. Lightning on a wet target jumps farther and fades less."
    }
   },
   {
@@ -164,6 +168,10 @@
    "desc": {
     "cs": "Oheň + blesk: plazmová exploze zasáhne i okolí.",
     "en": "Fire + lightning: a plasma explosion hits nearby enemies too."
+   },
+   "use": {
+    "cs": "Na skupinku u sebe. Miř na nepřítele uprostřed.",
+    "en": "Against a tight group. Aim at the enemy in the middle."
    }
   },
   {
@@ -183,6 +191,10 @@
    "desc": {
     "cs": "Oheň + země: pod cílem zůstane žhnoucí magma.",
     "en": "Fire + earth: glowing magma stays under the target."
+   },
+   "use": {
+    "cs": "Na pomalé a silné nepřátele, kteří zůstanou stát na místě.",
+    "en": "Against slow, tough enemies that stay in one place."
    }
   },
   {
@@ -190,8 +202,8 @@
    "sound": "toxic",
    "shape": "bubbles",
    "pair": [
-    "fire",
-    "poison"
+    "poison",
+    "fire"
    ],
    "name": {
     "cs": "Toxický plamen",
@@ -200,8 +212,12 @@
    "mult": 1.2,
    "detonate": 6,
    "desc": {
-    "cs": "Oheň + jed: jed vzplane – každá dávka jedu udělí 6 poškození najednou.",
-    "en": "Fire + poison: the poison ignites – each stack deals 6 at once."
+    "cs": "Jed + oheň: jed vzplane – každá dávka jedu udělí 6 poškození najednou.",
+    "en": "Poison + fire: the poison ignites – each stack deals 6 at once."
+   },
+   "use": {
+    "cs": "Začni jedem a zasáhni víckrát, oheň si nech nakonec. Čím víc dávek jedu, tím větší rána.",
+    "en": "Start with poison and hit several times, keep fire for last. More poison stacks mean a bigger hit."
    }
   },
   {
@@ -221,6 +237,10 @@
    "desc": {
     "cs": "Oheň + vítr: plameny se rozšíří na nepřátele kolem.",
     "en": "Fire + wind: flames spread to enemies around."
+   },
+   "use": {
+    "cs": "Na smečku, která na tebe běží. Zapálí i ty, které jsi netrefil.",
+    "en": "Against a pack running at you. It also ignites those you missed."
    }
   },
   {
@@ -240,6 +260,10 @@
    "desc": {
     "cs": "Led + blesk: poškození ×1,8 a cíl na chvíli ztuhne.",
     "en": "Ice + lightning: damage ×1.8 and the target freezes for a moment."
+   },
+   "use": {
+    "cs": "Na jednoho silného nepřítele. Když ztuhne, máš čas na další kouzlo.",
+    "en": "Against one strong enemy. While it is frozen you have time for another spell."
    }
   },
   {
@@ -259,6 +283,10 @@
    "desc": {
     "cs": "Led + země: cíl zamrzne v ledu na 2 s.",
     "en": "Ice + earth: the target is frozen solid for 2 s."
+   },
+   "use": {
+    "cs": "Na nebezpečné útočníky zblízka. Dvě vteřiny neudělají nic.",
+    "en": "Against dangerous melee attackers. They do nothing for two seconds."
    }
   },
   {
@@ -278,6 +306,10 @@
    "desc": {
     "cs": "Led + vítr: vánice zpomalí všechny kolem.",
     "en": "Ice + wind: a blizzard slows everyone around."
+   },
+   "use": {
+    "cs": "Když potřebuješ utéct, nebo si udržet odstup od skupiny.",
+    "en": "When you need to escape or keep a group at a distance."
    }
   },
   {
@@ -298,6 +330,10 @@
    "desc": {
     "cs": "Blesk + země: otřes omráčí cíl a odhodí okolí.",
     "en": "Lightning + earth: a quake stuns the target and throws back those around."
+   },
+   "use": {
+    "cs": "Když tě obklíčí. Okolní nepřátele odhodí a získáš místo.",
+    "en": "When you are surrounded. It throws nearby enemies back and gives you room."
    }
   },
   {
@@ -317,6 +353,10 @@
    "desc": {
     "cs": "Blesk + vítr: blesk přeskočí na 3 další cíle.",
     "en": "Lightning + wind: lightning chains to 3 more targets."
+   },
+   "use": {
+    "cs": "Na nepřátele rozptýlené do 6 metrů od sebe.",
+    "en": "Against enemies spread up to 6 metres apart."
    }
   },
   {
@@ -336,6 +376,10 @@
    "desc": {
     "cs": "Jed + vítr: vznikne jedový mrak, který otravuje všechny uvnitř.",
     "en": "Poison + wind: a toxic cloud poisons everyone inside."
+   },
+   "use": {
+    "cs": "Do úzkého průchodu nebo na nepřítele, který stojí a střílí.",
+    "en": "In a narrow passage, or on an enemy that stands and shoots."
    }
   },
   {
@@ -355,6 +399,10 @@
    "desc": {
     "cs": "Jed + země: jedovatý močál zpomaluje a otravuje.",
     "en": "Poison + earth: a toxic bog slows and poisons."
+   },
+   "use": {
+    "cs": "Na rychlé nepřátele. Zpomalí je a cíl navlhne, takže se vyplatí přidat blesk.",
+    "en": "Against fast enemies. It slows and wets them, so lightning is a good follow-up."
    }
   },
   {
@@ -373,6 +421,10 @@
    "desc": {
     "cs": "Jed + led: jed proleze zmrzlou kůží, poškození ×1,5.",
     "en": "Poison + ice: poison seeps through frozen skin, damage ×1.5."
+   },
+   "use": {
+    "cs": "Když chceš prostě větší ránu jednomu cíli.",
+    "en": "When you simply want a bigger hit on one target."
    }
   },
   {
@@ -392,6 +444,10 @@
    "desc": {
     "cs": "Světlo + blesk: oslepující záře zasáhne okolí.",
     "en": "Light + lightning: a blinding flash hits the area."
+   },
+   "use": {
+    "cs": "Na skupinku, když potřebuješ zároveň doplnit životy světlem.",
+    "en": "Against a group when you also need light to heal you."
    }
   },
   {
@@ -410,6 +466,10 @@
    "desc": {
     "cs": "Světlo + stín: zatmění – poškození ×2,2.",
     "en": "Light + shadow: an eclipse – damage ×2.2."
+   },
+   "use": {
+    "cs": "Nejsilnější reakce ze všech. Nech si ji na bosse a odolná monstra.",
+    "en": "The strongest reaction of all. Save it for bosses and tough monsters."
    }
   },
   {
@@ -429,6 +489,10 @@
    "desc": {
     "cs": "Stín + oheň: černý oheň hoří dál pod cílem.",
     "en": "Shadow + fire: black fire keeps burning under the target."
+   },
+   "use": {
+    "cs": "Na oslabeného nepřítele: stín ho dorazí a oheň hoří dál.",
+    "en": "Against a weakened enemy: shadow finishes it and the fire keeps burning."
    }
   }
  ],

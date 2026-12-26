@@ -1,8 +1,10 @@
 class_name MonsterMagic
 extends "res://scripts/combat/element_zone.gd"
 ## Stopa po středové střele salvy. S hráčovou oblastí sdílí pohyb páry, zasahuje jen hráče.
+## show_reaction() dá stejný vzhled i reakci, kterou namíchal hráč; ta nikoho nezasahuje.
 
 const GROUP := &"monster_zones"
+const LOOKS := &"reaction_looks"
 const LIMIT := 6
 const FROST := ["ice", "blizzard", "glacier", "superconduct", "frostbite"]
 const FLAMES := ["fire", "magma", "toxic_flame", "firestorm", "nightfire"]
@@ -21,6 +23,7 @@ var damage := 1
 var _terrain: GridWorld
 var _color: Color
 var _simple := false
+var _look_only := false
 static var _textures := {}
 static var _flame: SpriteFrames
 static var _parts: SpriteFrames
@@ -86,7 +89,33 @@ static func spawn(parent: Node, pos: Vector3, first: int, mix: int, power: int, 
 	return zone
 
 
+## Jen vzhled reakce, zásahy a oblasti řeší Enemy._apply_reaction. Pod oblastí se posouvá s ní.
+static func show_reaction(parent: Node, pos: Vector3, reaction: Dictionary, last: int, time: float) -> MonsterMagic:
+	if parent == null or not parent.is_inside_tree():
+		return null
+	var tree := parent.get_tree()
+	if tree.get_node_count_in_group(LOOKS) >= LIMIT:
+		(tree.get_first_node_in_group(LOOKS) as MonsterMagic)._expire()
+	var look := MonsterMagic.new()
+	look._look_only = true
+	look.kind = reaction.id
+	look.element = last
+	look.radius = 1.55
+	look.seconds = time
+	look._terrain = GridWorld.terrain_of(parent)
+	look._color = COLORS[reaction.id]
+	parent.add_child(look)
+	look.global_position = SpellEffects._ground_at(parent, pos, 0.055)
+	look._build()
+	if not reaction.shape in ["cloud", "vortex"]:
+		SpellEffects.reaction_shape(look, pos, reaction.shape, look._color)
+	return look
+
+
 func _ready() -> void:
+	if _look_only:
+		add_to_group(LOOKS)
+		return
 	add_to_group(GROUP)
 	if kind == "steam":
 		add_to_group("steam_clouds")
@@ -94,8 +123,8 @@ func _ready() -> void:
 
 
 func _expire() -> void:
-	remove_from_group(GROUP)
-	if kind == "steam":
+	remove_from_group(LOOKS if _look_only else GROUP)
+	if kind == "steam" and not _look_only:
 		remove_from_group("steam_clouds")
 	hide()
 	set_physics_process(false)
@@ -108,6 +137,8 @@ func _physics_process(delta: float) -> void:
 		_expire()
 		return
 	_mat.albedo_color.a = minf(1.0, (seconds - _life) * 2.0)
+	if _look_only:
+		return
 	if kind == "steam":
 		if _drift.length_squared() > 0.01:
 			_move_cloud(delta)

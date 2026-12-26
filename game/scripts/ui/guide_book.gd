@@ -80,6 +80,8 @@ func _on_open() -> void:
 		_chapters = JSON.parse_string(FileAccess.get_file_as_string(CONTENT)) if language.is_cpp() else language.data("guidebook").duplicate()
 		if language.id == "python":
 			_chapters.push_front(_python_chapter())
+		var elements := _chapters.find_custom(func(chapter): return chapter.title_en == "Elements")
+		_chapters.insert(elements + 1, _mixing_chapter(_chapters[elements]))
 		var group := ButtonGroup.new()
 		for i in _chapters.size():
 			var button := UiTheme.make_menu_item(Button.new())
@@ -103,6 +105,12 @@ func _on_open() -> void:
 			_buttons.append(button)
 		show_chapter(_selected)
 	_buttons[_selected].grab_focus()
+
+
+## Otevře příručku rovnou na kapitole, třeba ze stromu dovedností.
+func open_at(title_en: String) -> void:
+	open()
+	show_chapter(_chapters.find_custom(func(chapter): return chapter.title_en == title_en))
 
 
 func show_chapter(index: int) -> void:
@@ -169,7 +177,19 @@ func _render_sections(sections: Array) -> void:
 			column = VBoxContainer.new()
 			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(column)
+		if section.has("clip"):
+			var flow := HFlowContainer.new()       # v úzkém okně text přejde pod video
+			flow.add_theme_constant_override("h_separation", 18)
+			flow.add_theme_constant_override("v_separation", 8)
+			_page.add_child(flow)
+			flow.add_child(ClipPlayer.make("reactions", section.clip, 384))
+			column = VBoxContainer.new()
+			column.custom_minimum_size.x = 300
+			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			flow.add_child(column)
 		_add_text(column, Loc.pick(section, "heading"), UiTheme.TITLE_SIZE, Color("#6c2430"))
+		if section.has("pair"):
+			column.add_child(_pair_row(section.pair))
 		_add_text(column, Loc.pick(section, "text"), UiTheme.FONT_SIZE, UiTheme.INK)
 		var example: String = section.get("code", "")
 		if not slot.is_empty():
@@ -182,7 +202,84 @@ func _render_sections(sections: Array) -> void:
 				example = str(template.sample if slot == "armor" else template.signature)
 		if not example.is_empty():
 			_add_text(column, example, UiTheme.FONT_SIZE, Color("#314c38"))
+		if section.has("gallery"):
+			var gallery := HFlowContainer.new()
+			gallery.add_theme_constant_override("h_separation", 14)
+			gallery.add_theme_constant_override("v_separation", 12)
+			_page.add_child(gallery)
+			for element: int in section.gallery:
+				var cell := VBoxContainer.new()
+				cell.custom_minimum_size.x = 224
+				gallery.add_child(cell)
+				cell.add_child(ClipPlayer.make("elements", Skills.element_id(element), 224))
+				_add_text(cell, Skills.element_name(element), UiTheme.FONT_SIZE, UiTheme.INK)
 	_scroll.scroll_vertical = 0
+
+
+## Ikona a název prvního elementu + ikona a název druhého.
+func _pair_row(pair: Array) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for i in pair.size():
+		var element := Skills.element_index(pair[i])
+		if i > 0:
+			row.add_child(_ink_word("+"))
+		var cut := AtlasTexture.new()
+		cut.atlas = UiTheme.ui_texture("element_icons", 2)
+		cut.region = Rect2(Hud.ELEMENT_ICON[element] * 32, 0, 32, 32)
+		var icon := TextureRect.new()
+		icon.texture = cut
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		row.add_child(icon)
+		row.add_child(_ink_word(Skills.element_name(element)))
+	return row
+
+
+func _ink_word(text: String) -> Label:
+	var word := label(text)
+	word.autowrap_mode = TextServer.AUTOWRAP_OFF
+	word.add_theme_color_override("font_color", UiTheme.INK)
+	return word
+
+
+## Kapitola se skládá z dat reakcí, takže platí pro všechny jazyky a nová reakce v ní nechybí.
+## Příklad kódu si bere z oddílu Mixing elements v daném jazyce a mění v něm Led a Oheň za svou dvojici.
+func _mixing_chapter(elements: Dictionary) -> Dictionary:
+	var sample := ""
+	for section: Dictionary in elements.sections:
+		if section.heading_en == "Mixing elements":
+			sample = str(section.get("code", "")).strip_edges()
+	var sections: Array = [
+		{"heading_cs": "Jak míchat kouzla", "heading_en": "How to mix spells",
+			"text_cs": "1. Zasáhni nepřítele jedním elementem. Na %d sekundy zůstane označený.\n2. Než značka zmizí, zasáhni ho jiným elementem. Vznikne reakce a rána je silnější.\n\nNejjednodušší je napsat do jednoho kouzla dvě střely za sebou. Nebo si dej každý element do jiného slotu a sešli je rychle po sobě. Musíš umět oba elementy: Oheň a Led máš od začátku, další odemkneš ve Stromu dovedností (%s). Uzly Alchymie reakce zesilují." % [int(Skills.MARK_SECONDS), Controls.key_caption("skill_tree")],
+			"text_en": "1. Hit an enemy with one element. It stays marked for %d seconds.\n2. Before the mark fades, hit it with a different element. A reaction happens and the hit is stronger.\n\nThe easiest way is two shots in one spell. Or put each element in a different slot and cast them quickly one after the other. You need to know both elements: you start with Fire and Ice and unlock more in the Skill tree (%s). Alchemy nodes make reactions stronger." % [int(Skills.MARK_SECONDS), Controls.key_caption("skill_tree")]},
+	]
+	for reaction: Dictionary in Skills.reaction_list():
+		var section := {"clip": reaction.id, "pair": reaction.pair, "code": _mixed_code(sample, reaction.pair)}
+		for lang in ["cs", "en"]:
+			var times := str(reaction.mult)
+			section["heading_" + lang] = reaction.name[lang]
+			section["text_" + lang] = ("%s\nPoškození druhého zásahu: ×%s\nKdy se hodí: %s" if lang == "cs" else "%s\nSecond hit damage: ×%s\nWhen to use it: %s") % [
+				reaction.desc[lang], times.replace(".", ",") if lang == "cs" else times, reaction.use[lang]]
+		sections.append(section)
+	sections.append({"heading_cs": "Kouzla monster", "heading_en": "Monster spells",
+		"text_cs": "Monstra, která střílí, nechávají na zemi stopu svého elementu. Oheň zapálí zem, led zpomalí, vítr tě odhodí. Některá umí i míchat, poznáš je podle dvou barevných kuliček kolem střely. Stopa začne zraňovat až po půl vteřině, takže z ní stihneš uskočit nebo vyskočit.",
+		"text_en": "Monsters that shoot leave a trace of their element on the ground. Fire burns, ice slows, wind throws you away. Some can mix too: look for two coloured orbs circling the shot. A trace starts hurting only after half a second, so you can dodge or jump out.",
+		"gallery": range(Skills.element_ids.size())})
+	return {"title_cs": "Míchání kouzel", "title_en": "Mixing spells", "sections": sections}
+
+
+## Led = první element dvojice, Oheň = druhý; zachová zápis Ice / ICE / ice podle jazyka.
+func _mixed_code(sample: String, pair: Array) -> String:
+	var code := sample
+	var forms := func(word: String) -> Array: return [word.capitalize(), word.to_upper(), word]
+	for i in 2:
+		for k in 3:
+			code = code.replace(forms.call(["ice", "fire"][i])[k], "<%d%d>" % [i, k])
+	for i in 2:
+		for k in 3:
+			code = code.replace("<%d%d>" % [i, k], forms.call(pair[i])[k])
+	return code
 
 
 func _python_chapter() -> Dictionary:
