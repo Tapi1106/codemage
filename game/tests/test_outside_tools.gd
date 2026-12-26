@@ -50,7 +50,7 @@ func test_tool(lang = use_parameters(["cpp", "c", "python", "javascript", "cshar
 	assert_true(runner.points.all(func(p): return p.ok), str(runner.points))
 
 
-func test_booking_and_persistence(lang = use_parameters(["cpp", "python", "javascript"])) -> void:
+func test_booking_and_persistence(lang = use_parameters(["cpp", "python", "javascript", "csharp"])) -> void:
 	GameState.new_game(lang)
 	var runner := ProjectRunner.new(lang, Quests.outside_task("venku_cizi"), true)
 	var tool := runner.detect()
