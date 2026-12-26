@@ -8,7 +8,7 @@ signal request_ui(kind: String, arg: String)     ## open_quest / open_smithy / o
 signal reward_message(text: String)
 
 const DIR := "res://data/quests/"
-const PRACTICE_DIR := "res://data/practice/"   ## nepovinné mezikroky 2. dějství, jen C++ (tools/data/act2_practice.py)
+const PRACTICE_DIR := "res://data/practice/"   ## nepovinné mezikroky 2. dějství v C++ (tools/data/act2_practice.py), jazyk na ně smí mít vlastní variantu
 const PROJECT := "res://data/projects/ledger.json"
 const OUTSIDE := "res://data/projects/outside.json"
 const BLANK := "____"
@@ -128,9 +128,13 @@ func _town_quests() -> Array:
 func load_defs(code_language := "cpp") -> void:
 	defs.clear()
 	var language := CodeLanguage.of(code_language)
-	for dir: String in [DIR, PRACTICE_DIR] if language.is_cpp() else [DIR]:
+	var variants: Dictionary = {} if language.is_cpp() else language.data("quests")
+	for dir: String in [DIR, PRACTICE_DIR]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".json"):
+				# mezikrok, který jazyk nemá vlastní, by zůstal v C++, proto se v něm nenačte
+				if dir == PRACTICE_DIR and not language.is_cpp() and not variants.get(f.get_basename(), {}).has("solution"):
+					continue
 				var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + f))
 				defs[q.id] = q
 	field_by_map.clear()
@@ -141,7 +145,6 @@ func load_defs(code_language := "cpp") -> void:
 			field_by_map[q.map] = []
 		field_by_map[q.map].append(q)
 	if not language.is_cpp():
-		var variants: Dictionary = language.data("quests")
 		for id in variants:
 			if not defs.has(id):
 				continue
@@ -243,8 +246,12 @@ func outside_task(id: String) -> Dictionary:
 
 
 ## Kód, se kterým se úkol poprvé otevře: u projektu vlastní řešení předchozího kroku, jinak zadání.
+## Mezikrok s continues pokračuje v souborech hráče z předchozího kroku, ze zadání přibudou jen soubory, které ještě nemá.
 func starting_code(id: String) -> String:
 	var q: Dictionary = defs[id]
+	if q.has("continues") and solutions.has(q.continues):
+		var files := ProjectFiles.split(CodeLanguage.for_quest(q).id, solutions[q.continues])
+		return CompilerBackend.join_files(files.merged(CompilerBackend.split_files(q.starter_code)))
 	if q.get("project", false) and not q.prerequisites.is_empty():
 		return str(solutions.get(q.prerequisites[0], q.starter_code))
 	return str(q.get("starter_code", ""))
