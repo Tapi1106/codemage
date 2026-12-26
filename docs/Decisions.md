@@ -1732,3 +1732,37 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 
 - Kořist v divočině určuje oblast, kde monstrum žije, ne jen postup v příběhu: každá další přidá 1 % k šanci na epický, legendární i mýtický předmět a 10 % zlata.
 - Počítá se nejvýš tři oblasti před postupem hráče. Kdo na začátku doběhne na konec světa, výstroj z konce hry tam nezíská.
+
+## D-279 – Přes 160 druhů monster
+
+- Divočina má 162 druhů místo 47. Nejsou to barevné varianty, každý má vlastní kresbu a pět animací po osmi snímcích (`tools/art/wildlife.py`, `casters.py`).
+- Vlastnosti, jména a domovy jsou v tabulce `tools/data/species.py`, která píše `game/data/monsters/species.json`. `Enemy.KINDS` je spojuje s ručně psanými druhy, `wild_spawner.gd` podle nich doplňuje krajiny. Nový druh = kresba a jeden řádek tabulky.
+- Velikost rámečku a nápřah si tabulka bere z kresby, rána proto padne vždy na snímek úderu.
+- Síla má šest stupňů místo čtyř, takže nové druhy přibývají až do konce příběhu. Druhy, které v dřívější oblasti nežily, se objevují častěji.
+- 61 nových druhů střílí, každý z devíti elementů aspoň tři. Žádný nestřílí elementem, který je jeho slabinou.
+
+## D-280 – Kouzla monster nechávají následky a míchají elementy
+
+- Středová střela monstra nechá po dopadu na zemi na chvíli stopu svého elementu: oheň hořící zem, led krystaly a zpomalení, vítr odhodí (`monster_magic.gd`). Stopa zraňuje jen hráče a až po půl vteřině, takže se dá uskočit nebo přeskočit.
+- 29 druhů míchá dva elementy (`mix` v tabulce druhů). Vznikne stejná reakce jako u hráče, například oheň a led dají páru. Platí pro všech 16 dvojic.
+- Nová stopa nahradí tu pod sebou a najednou jich je nejvýš šest. Zranění se nesčítá a postava zůstane vidět. Mraky a smrště jsou ze stejného důvodu průhledné.
+- Kouzla monster nemají popisek reakce, na přání zadavatele. U hráčových kouzel zůstal.
+- Ve městech a vesnicích stopa nevznikne.
+
+## D-281 – Tvar střely podle monstra
+
+- 31 tvarů střel (nota, trojzubec, mince, lebka…) kreslí `tools/art/shots.py`, přiřazení druhům je v `monster_shot.gd`. Barvu a stopu dává element, takže slabina i odraz se čtou jako dřív.
+- Stejný tvar má i střela, kterou jde hacknout.
+
+## D-282 – Ukázková videa dovedností a míchání
+
+- Strom dovedností nemá postranní panel. Po najetí na uzel se vedle něj ukáže karta (`skill_card.gd`): video, úroveň, cena, předchozí dovednosti a tlačítko Naučit se. Kliknutí ji připne.
+- Příručka má kapitolu Míchání kouzel: všech 16 dvojic s videem, výsledkem, radou, kdy se hodí, a kódem ve zvoleném jazyce. Skládá se z dat reakcí (`use` v `skills_content.py`), takže nová reakce v ní nechybí.
+- 68 videí (43 dovedností, 16 reakcí, 9 stop elementů) natáčí `game/tools/clips.gd` z první osoby na rovné louce bez HUD, `tools/art/build_clips.py` je rozstříhá. Po změně vzhledu kouzla se dá přetočit jen vybraná ukázka.
+- `ClipPlayer` přehrává jen videa ve viditelné části okna, aby příručka nezatížila slabší počítač.
+- Oblasti a reakce hráče mají stejný vzhled jako kouzla monster (`MonsterMagic.show_look`). Zásahy se nezměnily.
+- Hoření, zmrazení a omráčení jsou na monstru vidět jako plamínky, led a hvězdičky (`status_look.gd`).
+- Karta píše příklady i názvy elementů v jazyce hry (`codes` skládá `skills_content.py` z C++ vzoru, test je v každém jazyce přeloží).
+- Na ovladači se mezi oddíly přechází tlačítky LB a RB a strom dovedností jde projít bez myši.
+- Hráče ve městě nezraní ani střela nebo rána, kterou monstrum začalo venku (`Enemy.spares`). Souboje vyvolané úkolem ve městě platí dál.
+- Víc stop kolem hráče zraňuje stejně často jako jedna.

@@ -144,3 +144,20 @@ func _press(code: Key) -> void:
 	event.keycode = code
 	event.pressed = true
 	get_viewport().push_input(event)
+
+
+func test_shoulder_buttons_walk_through_the_sections() -> void:
+	game.journal.open()
+	var press := InputEventJoypadButton.new()
+	press.pressed = true
+	press.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	var order: Array = game.journal.sections.windows.keys()
+	game.journal._input(press)
+	var next: GameWindow = game.journal.sections.windows[order[(order.find("journal") + 1) % order.size()]]
+	assert_false(game.journal.visible)
+	assert_true(next.visible)
+	press.button_index = JOY_BUTTON_LEFT_SHOULDER
+	next._input(press)
+	assert_true(game.journal.visible)
+	game.journal.close()
+	assert_false(get_tree().paused)

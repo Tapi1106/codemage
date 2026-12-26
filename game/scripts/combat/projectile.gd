@@ -11,6 +11,9 @@ const ELEMENT_NAMES := ["neutral", "fire", "water", "lightning", "earth", "heal"
 var direction := Vector3.FORWARD
 var damage := 8
 var element := 0
+var shape := ""                 ## vlastní tvar střely monstra (MonsterShot), prázdný = podle elementu
+var leaves_zone := false
+var mix := -1
 var team := "player"           ## player | enemy
 var source: Node
 var cast_id := 0
@@ -26,7 +29,7 @@ var _speed := SPEED
 static var _frames: SpriteFrames
 
 
-static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_damage: int, p_element: int, p_team: String, p_range := -1.0) -> Projectile:
+static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_damage: int, p_element: int, p_team: String, p_range := -1.0, p_shape := "") -> Projectile:
 	var p := Projectile.new()
 	p.source = p_source
 	p.direction = dir.normalized() if dir.length() > 0.001 else Vector3.FORWARD
@@ -34,6 +37,7 @@ static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_da
 	p.element = clampi(p_element, 0, 8)
 	p.team = p_team
 	p._range = p_range
+	p.shape = p_shape
 	parent.add_child(p)
 	p.global_position = pos
 	if p_team == "player":
@@ -63,11 +67,11 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1 | (4 if team == "player" else 2)
 	monitoring = true
-	var shape := CollisionShape3D.new()
+	var body := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 0.22
-	shape.shape = sphere
-	add_child(shape)
+	body.shape = sphere
+	add_child(body)
 	var sprite := AnimatedSprite3D.new()
 	sprite.sprite_frames = frames()
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -78,16 +82,20 @@ func _ready() -> void:
 	sprite.shaded = false
 	var color: Color = Skills.element_color(element)
 	sprite.modulate = Color.WHITE.lerp(color, 0.6)
-	sprite.visible = element in [3, 6]   # D-176: tvar dělá SpellLook; pixelový sprite zůstává jen u blesku a větru
+	sprite.visible = shape == "" and element in [3, 6]   # D-176: tvar dělá SpellLook; pixelový sprite zůstává jen u blesku a větru
 	sprite.play(ELEMENT_NAMES[Fx.vis(element)])
 	add_child(sprite)
 	if element != 8:   # stín nezáří
 		add_child(_halo(color.darkened(0.25), 0.7 if epic else 0.55))
-	SpellLook.dress(self, element, epic)   # D-176: tvar střely podle elementu
+	if shape == "":
+		SpellLook.dress(self, element, epic)   # D-176: tvar střely podle elementu
+	else:
+		MonsterShot.dress(self, shape, element)
 	add_child(Fx.trail(Fx.vis(element), color.lerp(Color.WHITE, 0.5), 40 if epic else 32))
-	var light := Fx.glow(Fx.vis(element), 1.1 if epic else 0.8, 3.0)
-	light.light_color = color
-	add_child(light)
+	if team == "player" or Settings.graphics_quality != Settings.Graphics.PERFORMANCE:
+		var light := Fx.glow(Fx.vis(element), 1.1 if epic else 0.8, 3.0)
+		light.light_color = color
+		add_child(light)
 	if element == 6:
 		_pierce = int(Balance.elements.wind.pierce) + int(Skills.param("wind_gust", "pierce", 0))
 		_speed = SPEED * float(Skills.param("wind_tornado", "speed_mult", 1.0))
@@ -218,6 +226,7 @@ func _physics_process(delta: float) -> void:
 
 func _fade_out() -> void:
 	_fading = true
+	_leave_zone()
 	set_physics_process(false)
 	set_deferred("monitoring", false)
 	if team == "player" and _hit.is_empty():
@@ -245,6 +254,11 @@ func _refund_at_range() -> void:
 func _record_outcome(outcome: String) -> void:
 	if team == "player" and is_instance_valid(source) and source is Player:
 		source.caster.record_projectile(cast_id, outcome)
+
+
+func _leave_zone() -> void:
+	if leaves_zone and team == "enemy":
+		MonsterMagic.spawn(get_parent(), global_position, element, mix, damage, source if is_instance_valid(source) else null)
 
 
 func _on_body_entered(body: Node) -> void:
@@ -279,8 +293,11 @@ func _on_body_entered(body: Node) -> void:
 				return
 			queue_free()
 	elif team == "enemy" and body.is_in_group("player"):
-		body.take_damage(damage, element, source)
+		_leave_zone()
+		if not Enemy.protected_by_town(source, body):
+			body.take_damage(damage, element, source)
 		queue_free()
 	elif body is GridMap or body is StaticBody3D:
+		_leave_zone()
 		_record_outcome("Střelu zastavila překážka." if Loc.language == "cs" else "An obstacle stopped the shot.")
 		queue_free()

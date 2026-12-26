@@ -8,9 +8,9 @@ Ve světě pracuje 519 lidí 29 řemesel s vlastní animací, nejvíc ve třech 
 
 Hacknout jde kouzlo každého bosse a zhruba každá druhá salva střílejících monster. Hra při tom stojí a upravit jde cokoliv v rámci Hack Points. Učeň vidí, kde upravovat, vyšší obtížnosti ne. Kód s chybou vybuchne hráči v rukou, každý element jinak. Omráčí jen odražené kouzlo. Příručka má kapitolu Hackování. Později naučené elementy jsou silnější a posilují i ostatní, divočina sílí s příběhem a každá oblast má vlastní monstrum.
 
-## Monstra a divočina (D-270 až D-272)
+## Monstra a divočina (D-270 až D-279)
 
-Ve hře je 30 druhů monster a 162 jejich podob. 22 druhů je nových, brouk, vlk, golem, kostlivec a skřet jsou překreslení a nepodobají se bossům. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), ve městech a vesnicích monstra nejsou a ani tam nevejdou. Truhly jsou pevné předměty.
+V divočině žije 162 druhů monster (D-279), 71 z nich střílí různými tvary střel (D-281), kouzla nechávají na zemi následky a 29 druhů míchá dva elementy (D-280). Dovednosti a všech 16 reakcí mají ukázková videa z první osoby, v kartě ve stromu a v kapitole Míchání kouzel (D-282). Prvních 30 druhů má navíc barevné podoby z bestiáře. Divočina je zalidněná po celé mapě i mimo cesty (`wild_spawner.gd`), ve městech a vesnicích monstra nejsou a ani tam nevejdou. Truhly jsou pevné předměty.
 
 ## Slabší notebooky, uložené hry a nové rozhraní (D-263 až D-267)
 

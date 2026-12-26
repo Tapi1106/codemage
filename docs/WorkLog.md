@@ -6,6 +6,11 @@
 - `release_local.py` prošel celý, `test_update.py` prošel na Windows.
 - Zkouška z veřejné adresy: Windows 8/8, čisté Ubuntu 24.04 (headless) 7/7. Uložené hry beze změny. První pokus o novou instalaci na Windows spadl jen na příliš dlouhé cestě zkušební složky.
 - Neověřeno: plynulost na Latitude 7320 Detachable, úplně čistý počítač s Windows.
+## 2026-12-26 · 162 druhů monster, míchání kouzel a videa dovedností (D-279 až D-282)
+
+- D-279 až D-281: 115 nových druhů, kouzla monster nechávají stopy a míchají elementy, 31 tvarů střel.
+- D-282: karta dovednosti s videem, kapitola Míchání kouzel, 68 videí z první osoby. Všechna prohlédnutá na kontaktních arších, okna při 1280 × 720 a 1920 × 1080.
+- Kontrola druhým agentem našla pět věcí (rány ve městě, častější zranění z víc stop, ovladač, příklady jen v C++, dvě nepoužité reakce), všechny jsou opravené a hlídají je testy.
 
 ## 2026-12-25 · Živá města, monstra oblastí, hackování a lidé při práci (D-273 až D-277)
 

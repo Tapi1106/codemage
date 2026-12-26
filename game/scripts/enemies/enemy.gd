@@ -11,7 +11,7 @@ enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 
 ## Typy nepřátel. weakness/resist = pořadí enumu Element { Arcane, Fire, Ice, Lightning, Earth } (DESIGN 3.3),
 ## resist -1 = žádná odolnost.
-const KINDS := {
+const BASE_KINDS := {
 	"slime": {"sprite": "slime", "hp": 30, "speed": 1.6, "weakness": 2, "resist": 1, "damage": 8, "range": 0.9, "sight": 6.0,
 		"cooldown": 1.3, "size": 48, "name": "Glitch Slime", "xp": 10, "windup": 0.38, "lunge": 4.5, "slash": "#9bd45c"},
 	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 1, "resist": 2, "damage": 10, "range": 0.9,
@@ -111,6 +111,8 @@ const KINDS := {
 	"triwyrm": {"sprite": "triwyrm", "hp": 176, "speed": 1.9, "weakness": 2, "resist": 1, "damage": 22, "range": 5.5, "sight": 9.5,
 		"cooldown": 2.4, "size": 104, "name": "Trojhlavá saň", "name_en": "Three-headed wyrm", "xp": 80, "side_view": true, "windup": 0.8, "lunge": 0.0, "slash": "#f06e3c", "body": 0.7, "ranged": 1, "volley": 3},
 }
+## Všechny druhy: ručně psané výše a ty z data/monsters/species.json (D-279, generuje tools/data/species.py).
+static var KINDS: Dictionary = BASE_KINDS.merged(species())
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
 const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
 
@@ -138,6 +140,8 @@ var poison_time := 0.0
 var _poison_acc := 0.0
 var stun_time := 0.0             ## omráčení / zmrazení – nepřítel se nehýbe ani neútočí
 var frozen := false
+var _status := ""
+var _status_look: StatusLook
 var fear_time := 0.0             ## Hrůza (stín): nepřítel utíká
 var mark_element := -1           ## značka elementu pro reakce (mixování), platí Skills.MARK_SECONDS
 var mark_time := 0.0
@@ -259,6 +263,16 @@ static func _load_frames(sprite_name: String) -> SpriteFrames:
 			frames.add_frame(n, at)
 	_frames_cache[sprite_name] = frames
 	return frames
+
+
+## Druhy divočiny; JSON zná jen desetinná čísla, pořadí elementů a podobné hodnoty se vrací jako celá.
+static func species() -> Dictionary:
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters/species.json"))
+	for row: Dictionary in rows.values():
+		for key: String in ["hp", "damage", "xp", "size", "weakness", "resist", "tier", "pack", "ranged", "mix", "volley"]:
+			if row.has(key):
+				row[key] = int(row[key])
+	return rows
 
 
 func is_alive() -> bool:
@@ -398,6 +412,15 @@ func _barred_from_town() -> bool:
 	return _town_native == 0
 
 
+## Hráč ve městě nebo vesnici je v bezpečí i před útokem, který monstrum začalo venku (platí i pro letící střely).
+func spares(victim: Node3D) -> bool:
+	return _barred_from_town() and victim == target and target.world.is_settled(victim.global_position.x, victim.global_position.z)
+
+
+static func protected_by_town(attacker: Variant, victim: Node3D) -> bool:
+	return is_instance_valid(attacker) and attacker is Enemy and attacker.spares(victim)
+
+
 func _keep_out_of_town() -> void:
 	if Vector2(velocity.x, velocity.z).length_squared() < 0.01 or not _barred_from_town():
 		return
@@ -473,6 +496,8 @@ func _strike() -> void:
 	if target is Player and target.is_jumping() and target.jump_height() >= Player.JUMP_CLEAR:
 		SpellEffects.float_text(get_parent(), target.global_position + Vector3(0, 1.6, 0), "Přeskočeno!" if Loc.language == "cs" else "Jumped!", Color("#9ef0ff"))
 		return
+	if spares(target):
+		return
 	if to.length() <= float(config.range) * 1.5 and (to.length() < 0.3 or to.normalized().dot(dir) >= 0.8):
 		target.take_damage(config.damage, 0, self)
 
@@ -486,8 +511,12 @@ func _shoot(dir: Vector3) -> void:
 	for i in shots:
 		if i == shots / 2 and _cast_hackable(from, aim):
 			continue
-		Projectile.spawn(get_parent(), self, from, aim.rotated(Vector3.UP, (i - (shots - 1) * 0.5) * 0.3), int(config.damage),
-			int(config.ranged), "enemy", float(config.range) * 1.7)
+		var shot := Projectile.spawn(get_parent(), self, from, aim.rotated(Vector3.UP, (i - (shots - 1) * 0.5) * 0.3), int(config.damage),
+			int(config.ranged), "enemy", float(config.range) * 1.7, MonsterShot.shape_of(kind))
+		if story >= 0:
+			shot.leaves_zone = i == shots / 2
+			shot.mix = int(config.get("mix", -1))
+			MonsterMagic.decorate(shot, shot.mix)
 
 
 ## Každá druhá salva nese střelu, která se dá hacknout jako kouzlo bosse (D-275). Naráz letí nejvýš HACKABLE_LIMIT
@@ -507,6 +536,11 @@ func _cast_hackable(from: Vector3, aim: Vector3) -> bool:
 	bolt._direction = aim.normalized()
 	get_parent().add_child(bolt)
 	bolt.global_position = from
+	bolt.wear(MonsterShot.shape_of(kind))
+	if story >= 0:
+		bolt.leaves_zone = true
+		bolt.mix = int(config.get("mix", -1))
+		MonsterMagic.decorate(bolt, bolt.mix)
 	return true
 
 
@@ -610,6 +644,16 @@ func element_multiplier(element: int) -> float:
 	return 1.0
 
 
+## Hoření, zmrazení a omráčení jsou na monstru vidět, nejen barvou (StatusLook).
+func _show_status(status: String) -> void:
+	if status == _status:
+		return
+	_status = status
+	if is_instance_valid(_status_look):
+		_status_look.queue_free()
+	_status_look = StatusLook.make(self, status, health_bar.position.y if health_bar else 1.2) if status != "" else null
+
+
 func _tick_elements(delta: float) -> void:
 	slow_time = maxf(0.0, slow_time - delta)
 	mark_time = maxf(0.0, mark_time - delta)
@@ -631,6 +675,7 @@ func _tick_elements(delta: float) -> void:
 		elif burn_time > 0.0:
 			tint = Color(1.25, 0.85, 0.7)
 		sprite.modulate = tint
+		_show_status("" if stun_time <= 0.0 and burn_time <= 0.0 else ("burn" if stun_time <= 0.0 else ("frozen" if frozen else "stun")))
 	if poison_time > 0.0:
 		poison_time -= delta
 		_poison_acc += float(Balance.elements.poison.dps_per_stack) * poison_stacks * delta
@@ -808,14 +853,15 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 	SpellEffects.impact(parent, global_position, last_element, 1.8)
 	# D-151: vlastní zvuk a tvar každé rodiny reakcí
 	Audio.play_sfx_at("rx_" + str(r.get("sound", "zap")), global_position, -3.0, randf_range(0.95, 1.05))
-	SpellEffects.reaction_shape(parent, global_position, str(r.get("shape", "ring")), Skills.element_color(last_element))
+	if r.has("zone"):
+		SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source, r.id)
+	else:
+		MonsterMagic.show_look(parent, global_position, r.id, 1.55, 1.4)
 	if r.has("explode"):
 		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
-	if r.has("zone"):
-		SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source)
-		if r.zone == "steam":
-			wet_time = maxf(wet_time, 3.5)
-			Audio.play_sfx("charge", -12.0, 1.6)
+	if r.get("zone") == "steam":
+		wet_time = maxf(wet_time, 3.5)
+		Audio.play_sfx("charge", -12.0, 1.6)
 	if r.has("stun"):
 		if r.id == "glacier":
 			freeze(float(r.stun))
@@ -888,6 +934,7 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	collision_layer = 0
 	remove_from_group("enemies")
+	_show_status("")
 	sprite.play(_anim_name("death"))
 	if _variant_label:
 		_variant_label.hide()
@@ -902,7 +949,7 @@ func _die() -> void:
 	if p:
 		Equipment.fire_event(Equipment.RingEvent.ENEMY_KILLED, p)
 	if p and not config.get("no_loot", false):
-		var source: String = LootSystem.tables().monster_sources.get(kind, "enemy")
+		var source: String = LootSystem.tables().monster_sources.get(kind, config.get("source", "enemy"))
 		if not variant.is_empty():
 			source = "elite" if int(Bestiary.entry(variant).get("rank", 0)) >= 2 or source == "elite" else "veteran"
 		var position_on_ground := global_position + Vector3.UP * 0.44
@@ -929,7 +976,7 @@ func _die() -> void:
 			ScrollPickup.spawn(get_parent(), global_position + Vector3.UP * 0.5, p, scroll)
 	if poison_stacks > 0 and Skills.has("poison_cloud"):
 		SpellEffects.zone(get_parent(), global_position, "poison", float(Skills.param("poison_cloud", "radius", 1.6)),
-			float(Skills.param("poison_cloud", "seconds", 3.0)), p)
+			float(Skills.param("poison_cloud", "seconds", 3.0)), p, "toxic_cloud")
 	if last_element == 8 and Skills.has("shadow_dread"):
 		for e in SpellEffects.enemies_near(get_tree(), global_position, float(Skills.param("shadow_dread", "radius", 4.0)), self):
 			e.fear_time = float(Skills.param("shadow_dread", "seconds", 2.0))

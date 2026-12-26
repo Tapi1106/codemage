@@ -10,6 +10,8 @@ var boss: Node3D
 var player: Node3D
 var code := ""                 ## aktuální kód (po hacku upravený)
 var hacked := false
+var leaves_zone := false     ## jen středová střela monstra z divočiny
+var mix := -1
 var spell: Dictionary = {}     ## vyhodnocený Spell {hit, damage, element, target}
 var speed := 3.0
 var _target_node: Node3D
@@ -70,6 +72,14 @@ func _ready() -> void:
 	if _windup > 0.0:
 		_charge_ring = _make_ring(Color("#ff8b38"))
 		_beam_ring = _make_ring(Color("#ffcf67"))
+
+
+## Střela monstra má jeho vlastní tvar, záře hacknutelnosti zůstává (D-281).
+func wear(shape: String) -> void:
+	var look := MonsterShot.dress(self, shape, int(spell.get("element", 0)), 1.25)
+	if look:
+		sprite.queue_free()
+		sprite = look as AnimatedSprite3D
 
 
 func _build_aim() -> MeshInstance3D:
@@ -247,6 +257,8 @@ func _defuse(reason: String) -> void:
 func _physics_process(delta: float) -> void:
 	_life -= delta
 	if _life <= 0.0 or not is_instance_valid(boss):      # padlé monstrum bere svou střelu s sebou
+		if is_instance_valid(boss) and not _missed:
+			_leave_zone(global_position)
 		queue_free()
 		return
 	aura.frame = int(Time.get_ticks_msec() / 90) % 4
@@ -309,6 +321,11 @@ func _animate_windup() -> void:
 	sprite.scale = Vector3.ONE * lerpf(0.65, 1.6, progress) * pulse
 
 
+func _leave_zone(pos: Vector3) -> void:
+	if leaves_zone and not (hacked or _harmless or _returning or practice):
+		MonsterMagic.spawn(get_parent(), pos, int(spell.element), mix, int(spell.damage), boss)
+
+
 func _fly_straight(delta: float, goal: Vector3) -> void:
 	if _direction == Vector3.ZERO:
 		_direction = (goal - global_position).normalized()
@@ -316,6 +333,7 @@ func _fly_straight(delta: float, goal: Vector3) -> void:
 	var collision := get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(global_position, next, 1))
 	if not collision.is_empty():
+		_leave_zone(collision.position)
 		Fx.burst(get_parent(), collision.position, Fx.vis(int(spell.get("element", 0))), 12)
 		if not _harmless:
 			resolved.emit(self, "miss")
@@ -383,6 +401,9 @@ func _land(node: Node3D) -> void:
 		else:
 			boss.on_spell_reflected(maxi(0, dmg), element)
 	elif node != boss and node.has_method("take_damage"):
-		node.take_damage(maxi(0, dmg), element, boss)
+		if node == player:
+			_leave_zone(global_position)
+		if not Enemy.protected_by_town(boss, node):
+			node.take_damage(maxi(0, dmg), element, boss)
 	resolved.emit(self, outcome)
 	queue_free()

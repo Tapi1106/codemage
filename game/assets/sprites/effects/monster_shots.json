@@ -1,0 +1,188 @@
+{
+  "stone": {
+    "row": 0,
+    "frames": 4,
+    "fps": 10,
+    "spin": true
+  },
+  "note": {
+    "row": 1,
+    "frames": 4,
+    "fps": 8,
+    "spin": false
+  },
+  "fluff": {
+    "row": 2,
+    "frames": 4,
+    "fps": 10,
+    "spin": false
+  },
+  "gust": {
+    "row": 3,
+    "frames": 4,
+    "fps": 14,
+    "spin": false
+  },
+  "beam": {
+    "row": 4,
+    "frames": 4,
+    "fps": 16,
+    "spin": false
+  },
+  "coin": {
+    "row": 5,
+    "frames": 4,
+    "fps": 12,
+    "spin": true
+  },
+  "acorn": {
+    "row": 6,
+    "frames": 4,
+    "fps": 8,
+    "spin": true
+  },
+  "nut": {
+    "row": 7,
+    "frames": 4,
+    "fps": 8,
+    "spin": true
+  },
+  "star": {
+    "row": 8,
+    "frames": 4,
+    "fps": 12,
+    "spin": true
+  },
+  "arrow": {
+    "row": 9,
+    "frames": 4,
+    "fps": 12,
+    "spin": false
+  },
+  "slime": {
+    "row": 10,
+    "frames": 4,
+    "fps": 12,
+    "spin": false
+  },
+  "bee": {
+    "row": 11,
+    "frames": 4,
+    "fps": 16,
+    "spin": false
+  },
+  "snowball": {
+    "row": 12,
+    "frames": 4,
+    "fps": 10,
+    "spin": true
+  },
+  "ice_cube": {
+    "row": 13,
+    "frames": 4,
+    "fps": 8,
+    "spin": true
+  },
+  "crystal": {
+    "row": 14,
+    "frames": 4,
+    "fps": 10,
+    "spin": false
+  },
+  "lightning": {
+    "row": 15,
+    "frames": 4,
+    "fps": 16,
+    "spin": false
+  },
+  "dynamite": {
+    "row": 16,
+    "frames": 4,
+    "fps": 14,
+    "spin": true
+  },
+  "bubble": {
+    "row": 17,
+    "frames": 4,
+    "fps": 10,
+    "spin": false
+  },
+  "spine": {
+    "row": 18,
+    "frames": 4,
+    "fps": 12,
+    "spin": false
+  },
+  "pearl": {
+    "row": 19,
+    "frames": 4,
+    "fps": 10,
+    "spin": false
+  },
+  "fish": {
+    "row": 20,
+    "frames": 4,
+    "fps": 12,
+    "spin": false
+  },
+  "trident": {
+    "row": 21,
+    "frames": 4,
+    "fps": 10,
+    "spin": false
+  },
+  "sun": {
+    "row": 22,
+    "frames": 4,
+    "fps": 12,
+    "spin": true
+  },
+  "rune": {
+    "row": 23,
+    "frames": 4,
+    "fps": 10,
+    "spin": true
+  },
+  "flask": {
+    "row": 24,
+    "frames": 4,
+    "fps": 10,
+    "spin": true
+  },
+  "skull": {
+    "row": 25,
+    "frames": 4,
+    "fps": 8,
+    "spin": false
+  },
+  "shadow": {
+    "row": 26,
+    "frames": 4,
+    "fps": 14,
+    "spin": false
+  },
+  "clock": {
+    "row": 27,
+    "frames": 4,
+    "fps": 8,
+    "spin": false
+  },
+  "cannonball": {
+    "row": 28,
+    "frames": 4,
+    "fps": 10,
+    "spin": true
+  },
+  "ember": {
+    "row": 29,
+    "frames": 4,
+    "fps": 14,
+    "spin": false
+  },
+  "mirror_shard": {
+    "row": 30,
+    "frames": 4,
+    "fps": 12,
+    "spin": true
+  }
+}

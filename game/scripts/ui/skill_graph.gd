@@ -1,6 +1,9 @@
 extends "res://scripts/ui/graph_canvas.gd"
 ## Vždy zobrazí celou jednu větev; názvy uzlů se vejdou i při čitelném písmu.
 
+signal hovered(id: String)
+signal focused(id: String)
+
 const CARD := Vector2(188, 68)
 const GAP := 20.0
 
@@ -36,6 +39,8 @@ func _add_node(node: Dictionary) -> void:
 	button.size = CARD
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.pressed.connect(chosen.emit.bind(str(node.id)))
+	button.mouse_entered.connect(hovered.emit.bind(str(node.id)))
+	button.focus_entered.connect(focused.emit.bind(str(node.id)))
 	var marker := TextureRect.new()
 	marker.name = "NodeState"
 	marker.position = Vector2(6, (CARD.y - 16) / 2.0)
@@ -100,6 +105,25 @@ func focus_node(id: String) -> void:
 	reset_zoom()
 
 
+func focused_id() -> String:
+	var id: Variant = buttons.find_key(get_viewport().gui_get_focus_owner())
+	return "" if id == null else str(id)
+
+
+func reveal_node(id: String) -> void:
+	var button := buttons.get(id) as Button
+	if button and not get_global_rect().intersects(button.get_global_rect()):
+		focus_point(_positions[id], _zoom)
+
+
+func highlight(id: String) -> void:
+	var previous := _selected
+	_selected = id
+	for changed: String in [previous, id]:
+		if _state.has(changed):
+			_style_node(buttons[changed], _state[changed], changed == id, _known(changed))
+
+
 func refresh(selected: String) -> void:
 	_selected = selected
 	for id: String in buttons:
@@ -116,7 +140,6 @@ func refresh(selected: String) -> void:
 		title.text = Skills.txt(node.name)
 		title.add_theme_color_override("font_color", UiTheme.TEXT if known or reason.is_empty() else UiTheme.DIM)
 		button.accessibility_name = title.text
-		button.tooltip_text = title.text + "\n" + (Skills.txt(node.desc) if reason.is_empty() else reason)
 		_style_node(button, tint, id == _selected, known)
 	queue_redraw()
 
