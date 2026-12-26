@@ -130,7 +130,9 @@ static func friendly(diag: Dictionary) -> Dictionary:
 	if e.is_empty():
 		return {}
 	var lang := Loc.language if Loc.language in ["cs", "en"] else "cs"
-	return {"title": str(e.get("title_" + lang, e.get("title_cs", ""))), "how": str(e.get("how_" + lang, e.get("how_cs", ""))),
+	# hláška jmenuje funkci, která chybí, a to v zápisu jazyka hry
+	var title := str(diag.message) if code == "missing_entry" and diag.get("message", "") != "" else str(e.get("title_" + lang, e.get("title_cs", "")))
+	return {"title": title, "how": str(e.get("how_" + lang, e.get("how_cs", ""))),
 		"codex": str(e.get("codex", ""))}
 
 

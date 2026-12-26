@@ -570,6 +570,8 @@ func _trace_name(f: O.Frame, pc: int) -> Variant:
 		return null
 	var name: String = f.r[f.code.ops[pc + 2]]
 	var value: Variant = f.r[f.code.ops[pc + 3]]
+	if value is O.Func or value is O.Type or value is O.Module or value is O.Native:
+		return null   # def, class a import nejsou krabičky s hodnotou
 	var steps := _steps
 	var spare := _spare
 	_quiet = true

@@ -793,8 +793,8 @@
    {
     "heading_cs": "Aktualizace",
     "heading_en": "Updates",
-    "text_cs": "Spouštěč při startu zkontroluje novou verzi v soukromém repozitáři. Potřebuje GitHub CLI přihlášené jednou příkazem gh auth login. Když přístup chybí, hra spustí nainstalovanou verzi. Uložené pozice aktualizace nemaže.",
-    "text_en": "The launcher checks the private repository for a new version on start. It needs the GitHub CLI logged in once with gh auth login. Without access the installed version runs. Updates keep your saves."
+    "text_cs": "Spouštěč při startu zkontroluje, jestli nevyšla nová verze, a sám ji stáhne. Účet ani přihlášení nepotřebuje. Bez internetu spustí nainstalovanou verzi. Uložené pozice aktualizace nemaže.",
+    "text_en": "The launcher checks for a new version on start and downloads it by itself. No account or login is needed. Without internet the installed version runs. Updates keep your saves."
    }
   ]
  }

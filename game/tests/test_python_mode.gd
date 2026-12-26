@@ -396,6 +396,24 @@ func test_outdated_draft_stays_under_the_new_assignment() -> void:
 		assert_true(int(Quests.defs[id].get("lesson", Quests.defs[id]).get("revision", 1)) <= Quests.ASSIGNMENTS, id)
 
 
+## Rada k chybě mluví jazykem hráče i jazykem hry.
+func test_missing_function_is_explained_without_cpp() -> void:
+	GameState.new_game("python")
+	var editor := QuestEditor.new()
+	add_child_autofree(editor)
+	Quests.start("r1_q02")
+	editor.open_quest("r1_q02")
+	editor.code_panel.set_code("def jina():\n    return 1\n")
+	editor.code_panel.compile_now()
+	var shown: String = editor.code_panel.diagnostics_view.get_parsed_text()
+	assert_true(shown.contains(str(Quests.defs["r1_q02"].entry)), shown)
+	assert_false(shown.contains("void") or shown.contains("&"), shown)
+	var mistakes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/codex/mistakes.json")).mistakes
+	for code in mistakes:
+		for key in ["title", "how"]:
+			assert_ne(mistakes[code][key + "_en"], mistakes[code][key + "_cs"], code + " nemá anglický text")
+
+
 ## Hra z v0.1.41 měla v Pythonu 23 pojmů. Titul zůstane a nové pojmy hotových úkolů nabídne nástěnka.
 func test_old_python_save_keeps_the_title_and_learns_new_topics() -> void:
 	GameState.new_game("python")

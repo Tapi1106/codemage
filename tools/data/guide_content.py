@@ -294,8 +294,8 @@ ADVANCED = ("Pokročilé a 2. dějství", "Advanced and Act 2", [
      "Město Hlaviček: více souborů, include guards a linkování. Sklady STL: složitost a výběr kontejneru, výkonové testy proti referenci. Kovárna Paměti: RAII, chytré ukazatele, move a kontrola úniků (sanitizer funguje na Linuxu). Soud Výjimek: výjimky, optional a noexcept. Dílna Nástrojů: debugger, -Werror, CMake, doctest a mutační testy. Akademie: constexpr, string_view, span a ranges. Finále: celé dílo s CMake, testy a sanitizerem.",
      "City of Headers: multiple files, include guards and linking. STL Warehouses: complexity and choosing containers, performance tests against a reference. Memory Forge: RAII, smart pointers, move and leak checks (the sanitizer works on Linux). Court of Exceptions: exceptions, optional and noexcept. Tool Workshop: debugger, -Werror, CMake, doctest and mutation tests. Academy: constexpr, string_view, span and ranges. Finale: a whole project with CMake, tests and a sanitizer."),
     ("Aktualizace", "Updates",
-     "Spouštěč při startu zkontroluje novou verzi v soukromém repozitáři. Potřebuje GitHub CLI přihlášené jednou příkazem gh auth login. Když přístup chybí, hra spustí nainstalovanou verzi. Uložené pozice aktualizace nemaže.",
-     "The launcher checks the private repository for a new version on start. It needs the GitHub CLI logged in once with gh auth login. Without access the installed version runs. Updates keep your saves."),
+     "Spouštěč při startu zkontroluje, jestli nevyšla nová verze, a sám ji stáhne. Účet ani přihlášení nepotřebuje. Bez internetu spustí nainstalovanou verzi. Uložené pozice aktualizace nemaže.",
+     "The launcher checks for a new version on start and downloads it by itself. No account or login is needed. Without internet the installed version runs. Updates keep your saves."),
 ])
 
 GEAR = ("Programování výbavy", "Programming gear", [
