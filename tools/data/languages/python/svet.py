@@ -1,7 +1,7 @@
 """Repliky, příručka a Adin úvod pro průchod v Pythonu."""
 import re
 
-from kit import code
+from kit import code, hide, show
 
 
 def pair(cs, en):
@@ -295,3 +295,14 @@ def fill(p):
     for heading, data in PRIRUCKA.items():
         p.guide_section(heading, *data)
     p.prologue(prolog)
+    # Zkoušky v terénu patří k příběhu místa, běžná úloha oblasti by k nim neseděla.
+    p.field(2, ("Druh 1 je vlk a druh 2 pocestný. Vrať True jen pro vlka.", "Kind 1 is a wolf and kind 2 is a traveller. Return True only for the wolf."),
+        entry="straz",
+        starter="def straz(druh):\n    return True\n",
+        solution="def straz(druh):\n    return druh == 1\n",
+        tests=[show([1], True), show([2], False), hide([3], False)], quest="field_02_trial")
+    p.field(3, ("Sečti čísla od 1 do počtu run včetně. Pro 0 run vrať 0.", "Add the numbers from 1 to the number of runes inclusive. Return 0 for no runes."),
+        entry="pulzy",
+        starter="def pulzy(pocet):\n    return pocet\n",
+        solution="def pulzy(pocet):\n    return sum(range(1, pocet + 1))\n",
+        tests=[show([1], 1), show([3], 6), hide([0], 0), hide([10], 55)], quest="field_03_trial")

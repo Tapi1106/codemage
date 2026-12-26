@@ -38,6 +38,10 @@ func _initialize() -> void:
 			var id := "field_%02d_%d" % [int(region), i + 1]
 			if _wanted(id, only):
 				_solve(id, _exercise(language, field.tasks[region][i]))
+	var lessons := _json(dir + "field_lessons.json")      # Python má polní úkoly společné s C++
+	for id: String in lessons:
+		if _wanted(id, only):
+			_solve(id, _exercise(language, lessons[id]))
 	for quest in field.get("quests", []):
 		if quest.has("riddle") and (_wanted("riddles", only) or _wanted(quest.id, only)):
 			_solve(quest.id, riddle_quest(language, quest.riddle))

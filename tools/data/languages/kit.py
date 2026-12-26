@@ -132,6 +132,7 @@ class Language:
     def __init__(self, language_id):
         self.id = language_id
         self.quests, self.pools, self.topics = {}, {}, []
+        self.own_field = {}          # {id polního úkolu: úloha jen pro něj}
         self.regions, self.dialogue, self.repairs, self.boss_spells = {}, {}, {}, {}
         self.challenges, self.guide, self.prologue_edit, self.practised = {}, {}, None, {}
         self.chains, self.guild_def, self.mains = [], None, {}
@@ -233,13 +234,17 @@ class Language:
 
     # ------------------------------------------------------------ ostatní části
 
-    def field(self, region, desc, entry="main", starter="", solution="", tests=()):
+    def field(self, region, desc, entry="main", starter="", solution="", tests=(), quest=None):
         """Malá úloha pro polní úkoly oblasti (zámek bedny, oprava kouzla u překážky): krátká chyba nebo doplnění.
 
         Úlohy oblasti se rozdělí jejím polním úkolům po řadě dokola, proto jich má být v oblasti aspoň pět
-        a nesmějí mluvit o konkrétním místě ani postavě.
+        a nesmějí mluvit o konkrétním místě ani postavě. quest dá úlohu jen jednomu polnímu úkolu (Python).
         """
-        self.pools.setdefault(region, []).append(errands.task(desc, entry, starter, solution, tests))
+        task = errands.task(desc, entry, starter, solution, tests)
+        if quest:
+            self.own_field[quest] = task
+        else:
+            self.pools.setdefault(region, []).append(task)
 
     def guild(self, name, about, relic, slot="amulet"):
         """Cech, jehož příběh se táhne všemi oblastmi. relic=(cs, en) je předmět za poslední kapitolu."""
@@ -433,7 +438,9 @@ class Language:
         for q in load("field_quests.json"):
             region = int(q["region"])
             pool = self.pools.get(region)
-            if "lesson" in q and pool:
+            if q["id"] in self.own_field:
+                lessons[q["id"]] = {"code_language": self.id, **self.own_field[q["id"]]}
+            elif "lesson" in q and pool:
                 at = turn[region] = turn.get(region, -1) + 1
                 lessons[q["id"]] = {"code_language": self.id, **pool[at % len(pool)]}
         return lessons
