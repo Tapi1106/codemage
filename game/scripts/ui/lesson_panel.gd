@@ -2,6 +2,7 @@ class_name LessonPanel
 extends PanelContainer
 ## D-155: minilekce před úkolem. Postava, která úkol zadává, vysvětlí nový pojem ve 2–3 větách, hráč si
 ## v živém příkladu změní číslo a hned vidí výsledek, pak odpoví na jednu rychlou otázku. Teprve potom úkol.
+## Program 2. dějství se jen ukáže s výstupem. Obsah roluje, tlačítka zůstávají dole vždy vidět.
 
 signal finished
 
@@ -12,9 +13,12 @@ var answered := false
 var _title: Label
 var _text: RichTextLabel
 var _code: CodeEdit
+var _scroll: ScrollContainer
+var _try_label: Label
 var _value: SpinBox
 var _result: RichTextLabel
 var _note: Label
+var _mistake: RichTextLabel
 var _question: Label
 var _options: HFlowContainer
 var _feedback: RichTextLabel
@@ -30,9 +34,19 @@ func _init() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 12)
 	add_child(margin)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 12)
+	margin.add_child(outer)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(_scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 12)
-	margin.add_child(box)
+	_scroll.add_child(box)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	_title.add_theme_color_override("font_color", Color("#7a1f2b"))
@@ -47,6 +61,7 @@ func _init() -> void:
 	_code.editable = false
 	_code.custom_minimum_size = Vector2(340, 200)
 	_code.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_code.scroll_fit_content_height = true
 	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_code.syntax_highlighter = LanguageHighlighter.new(CodeLanguage.current())
 	_code.gutters_draw_line_numbers = true
@@ -64,10 +79,10 @@ func _init() -> void:
 	side.custom_minimum_size = Vector2(300, 0)
 	side.add_theme_constant_override("separation", 10)
 	row.add_child(side)
-	var try_label := Label.new()
-	try_label.text = "Zkus změnit číslo:" if Loc.language == "cs" else "Try changing the number:"
-	try_label.add_theme_color_override("font_color", UiTheme.INK)
-	side.add_child(try_label)
+	_try_label = Label.new()
+	_try_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_try_label.add_theme_color_override("font_color", UiTheme.INK)
+	side.add_child(_try_label)
 	_value = SpinBox.new()
 	_value.min_value = -50
 	_value.max_value = 100
@@ -80,6 +95,8 @@ func _init() -> void:
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.add_theme_color_override("font_color", Color("#5b4a33"))
 	side.add_child(_note)
+	_mistake = _rich(22)
+	box.add_child(_mistake)
 	_question = Label.new()
 	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_question.add_theme_color_override("font_color", UiTheme.INK)
@@ -92,7 +109,7 @@ func _init() -> void:
 	box.add_child(_feedback)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
-	box.add_child(buttons)
+	outer.add_child(buttons)
 	var skip := Button.new()
 	skip.text = "Přeskočit lekci" if Loc.language == "cs" else "Skip lesson"
 	skip.flat = true
@@ -144,8 +161,18 @@ func _show() -> void:
 	var who := ("[b]%s:[/b] " % speaker) if speaker != "" else ""
 	_text.text = who + Lessons.txt(l.text).replace("[", "[lb]")
 	var ex: Dictionary = l.example
-	_value.set_value_no_signal(float(ex.start))
+	var live := Lessons.is_live(c)
+	_value.visible = live
+	if live:
+		_value.set_value_no_signal(float(ex.start))
+		_try_label.text = "Zkus změnit číslo:" if cs else "Try changing the number:"
+	else:
+		_try_label.text = "Program pro skutečný kompilátor." if cs else "A program for a real compiler."
+		if ex.has("stdin"):
+			_try_label.text += ("\nVstup: " if cs else "\nInput: ") + str(ex.stdin).strip_edges()
 	_note.text = Lessons.txt(ex.note)
+	_mistake.text = ("[b]Častá chyba:[/b] " if cs else "[b]Common mistake:[/b] ") + Lessons.txt(l.mistake).replace("[", "[lb]")
+	_scroll.scroll_vertical = 0
 	_run()
 	var q: Dictionary = l.question
 	_question.text = ("Rychlá otázka: " if Loc.language == "cs" else "Quick question: ") + Lessons.txt(q.q)

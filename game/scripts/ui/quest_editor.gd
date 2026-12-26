@@ -349,7 +349,7 @@ static func uses_guided_template(q: Dictionary, code: String) -> bool:
 
 ## D-155: úkol přináší pojem, který hráč ještě nezná → nejdřív minilekce (jednou na pojem).
 func _maybe_lesson(q: Dictionary) -> void:
-	if q.get("type", "") in ["talk", "boss", "combat", "hack", "native", "program"]:
+	if q.get("type", "") in Lessons.WITHOUT_LESSON:
 		return
 	var fresh := Lessons.new_concepts(q.get("concepts", []))
 	if fresh.is_empty():
