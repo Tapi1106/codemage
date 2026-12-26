@@ -84,7 +84,8 @@ static func alternatives(language: String) -> Array:
 
 func _alternatives(language: String, only: PackedStringArray) -> void:
 	var variants := _json("res://data/languages/%s/quests.json" % language)
-	var tasks: Dictionary = _json("res://data/languages/%s/field_quests.json" % language).tasks
+	var tasks: Dictionary = _json("res://data/languages/%s/field_quests.json" % language).get("tasks", {})
+	var lessons := _json("res://data/languages/%s/field_lessons.json" % language)   # Python: úlohy podle id polního úkolu
 	for pair in alternatives(language):
 		var id: String = pair[0]
 		if not _wanted(id, only):
@@ -92,6 +93,8 @@ func _alternatives(language: String, only: PackedStringArray) -> void:
 		var quest := _json("res://data/quests/%s.json" % id)
 		if variants.has(id):
 			quest.merge(variants[id], true)
+		elif lessons.has(id):
+			quest = _exercise(language, lessons[id])
 		elif id.begins_with("field_"):
 			var place := id.split("_")
 			quest = _exercise(language, tasks[str(int(place[1]))][int(place[2]) - 1])

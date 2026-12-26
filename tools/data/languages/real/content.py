@@ -159,7 +159,8 @@ def alternatives(language):
 def load_alternatives(language, data_root, wanted):
     """Totéž co load, ale místo vzorových řešení ta jiná."""
     folder = (data_root or DATA / "languages") / language
-    quests, tasks = read(folder / "quests.json"), read(folder / "field_quests.json")["tasks"]
+    quests, tasks = read(folder / "quests.json"), read(folder / "field_quests.json", {}).get("tasks", {})
+    lessons = read(folder / "field_lessons.json", {})   # Python: úlohy podle id polního úkolu
     jobs, problems, found = [], [], set()
     for number, (name, code) in enumerate(alternatives(language), 1):
         name = name.strip()
@@ -168,7 +169,10 @@ def load_alternatives(language, data_root, wanted):
         found.add(name)
         job_id = "%s (%d. v souboru)" % (name, number)
         try:
-            if name.startswith("field_"):
+            if name in lessons:
+                lesson = lessons[name]
+                jobs += function_jobs(job_id, "alternatives", code, lesson["entry"], lesson["tests"], language)
+            elif name.startswith("field_"):
                 _, region, index = name.split("_")
                 lesson = tasks[str(int(region))][int(index) - 1]
                 jobs += function_jobs(job_id, "alternatives", code, lesson["entry"], lesson["tests"], language)
