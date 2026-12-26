@@ -120,16 +120,11 @@ def fill(s):
         hints=[("Nejdřív rozhodni, kdo se do knihy vůbec dostane.", "First decide who gets into the book at all."),
                ("Součtový řádek je druhý dotaz nad hotovou knihou.", "The total row is a second query over the finished book.")])
 
-    s.blanks("r10_q05", "forgemaster", ("Doplň: směnový zápis výhně", "Fill in: the forge shift record"),
-        ("Kovář Překladače sčítá odlitky ze směny (tabulka smena se sloupci kov a kusy) po kovech. Jeden stříbrný kus si hned vezme zkoušeč. Doplň do skriptu chybějící slova.",
-         "The forgemaster adds up the castings of a shift (table smena with the columns kov, metal, and kusy, pieces) by metal. The assayer takes one silver piece right away. Fill in the missing words of the script."),
+    s.write("r10_q05", "forgemaster", ("Napiš: směnový zápis výhně", "Write: the forge shift record"),
+        ("Kovář Překladače sčítá odlitky ze směny (tabulka smena se sloupci kov a kusy) po kovech. Tabulka odlitky má po skriptu mít jeden řádek na kov se součtem kusů. Jeden stříbrný kus si hned vezme zkoušeč, takže v tabulce u stříbra chybí. Nakonec tabulku vypiš.",
+         "The forgemaster adds up the castings of a shift (table smena with the columns kov, metal, and kusy, pieces) by metal. After the script the table odlitky should hold one row per metal with the total number of pieces. The assayer takes one silver piece right away, so silver is one short in the table. Finally print the table."),
         starter=code("""
             CREATE TABLE odlitky (kov TEXT PRIMARY KEY, kusy INTEGER);
-
-            INSERT ____ odlitky
-            SELECT kov, SUM(kusy) FROM smena ____ BY kov;
-
-            UPDATE odlitky ____ kusy = kusy - 1 WHERE kov = 'stříbro';
 
             SELECT kov, kusy FROM odlitky;
         """),
@@ -146,8 +141,8 @@ def fill(s):
         tests=[show_rows({"smena": table("kov kusy", ["měď", 3], ["stříbro", 2], ["měď", 4])}, [["měď", 7], ["stříbro", 1]]),
                show_rows({"smena": table("kov kusy", ["cín", 5])}, [["cín", 5]]),
                hide_rows({"smena": table("kov kusy", ["stříbro", 1])}, [["stříbro", 0]], "poslední stříbrný kus")],
-        hints=[("Každé prázdné místo je jedno klíčové slovo příkazu nad ním.", "Each gap is one keyword of the statement around it."),
-               ("Vzpomeň si, jak se říká „vlož do“, „seskup podle“ a „nastav“.", "Recall how you say insert into, group by and set.")])
+        hints=[("Skript má tři kroky: naplnit souhrnem, upravit jeden řádek a vypsat.", "The script has three steps: fill it with totals, change one row and print."),
+               ("Do tabulky se dá vložit rovnou výsledek seskupeného dotazu.", "The result of a grouped query can be inserted straight into the table.")])
 
     s.parsons("r10_q06", "linker", ("Seřaď: cesty bez koleček", "Put in order: paths without loops"),
         ("Spojovač opisuje cesty (tabulka cesty se sloupci odkud a cil) do tabulky spoje a maže z ní ty, které vedou tam, kde začaly. Potom vypíše, co zbylo. Seřaď řádky, dva nepatří nikam.",

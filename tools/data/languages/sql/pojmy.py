@@ -175,7 +175,7 @@ def fill(lang):
         "r13_q05": ["sql_transaction", "sql_subquery", "sql_modify"],
         # oblast 14
         "r14_boss": ["sql_trigger", "sql_modify", "sql_subquery"],
-        "r14_q01": ["sql_trigger", "sql_modify", "variables"],
+        "r14_q01": ["sql_trigger", "familiar", "sql_modify"],
         "r14_q02": ["sql_trigger", "sql_modify", "sql_subquery"],
         "r14_q03": ["sql_trigger", "sql_subquery"],
         "r14_q04": ["sql_trigger"],

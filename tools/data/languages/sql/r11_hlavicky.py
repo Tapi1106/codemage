@@ -99,23 +99,15 @@ def fill(s):
         hints=[("Odkaz REFERENCES hlídá, že cílový řádek už existuje ve chvíli vkládání.", "REFERENCES makes sure the target row already exists at the moment of insert."),
                ("Nejdřív rodič, potom potomek.", "The parent first, then the child.")])
 
-    s.blanks("r11_q04", "notary", ("Doplň: dluhy poplatníků", "Fill in: what taxpayers owe"),
-        ("Notářka si chce pořádně založit daňovou knihu a mít pohled dluh se součtem dlužných částek pro každého, i pro toho, kdo nic nedluží (0). Zdrojem jsou tabulky lide (id, jmeno) a vydaje (poplatnik, castka). Doplň chybějící slova.",
-         "The notary wants a proper tax book and a view dluh (debt) with the sum each person owes, including people who owe nothing (0). The sources are the tables lide (id, jmeno) and vydaje (poplatnik, castka). Fill in the missing words."),
+    s.write("r11_q04", "notary", ("Napiš: dluhy poplatníků", "Write: what taxpayers owe"),
+        ("Notářka si chce pořádně založit daňovou knihu a mít pohled dluh se součtem dlužných částek pro každého, i pro toho, kdo nic nedluží (0). Zdrojem jsou tabulky lide (id, jmeno) a vydaje (poplatnik, castka). Tabulky poplatnici a platby založ tak, aby platba směla patřit jen existujícímu poplatníkovi (REFERENCES). Pohled dluh má sloupce jmeno a celkem. Připravené INSERTy nech být.",
+         "The notary wants a proper tax book and a view dluh (debt) with the sum each person owes, including people who owe nothing (0). The sources are the tables lide (id, jmeno) and vydaje (poplatnik, castka). Create the tables poplatnici and platby so that a payment may belong only to an existing taxpayer (REFERENCES). The view dluh has the columns jmeno and celkem. Leave the prepared INSERTs alone."),
         starter=code("""
             CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);
-            CREATE TABLE platby (poplatnik INTEGER ____ poplatnici (id), castka INTEGER);
+            CREATE TABLE platby (poplatnik INTEGER, castka INTEGER);
 
             INSERT INTO poplatnici SELECT id, jmeno FROM lide;
             INSERT INTO platby SELECT poplatnik, castka FROM vydaje;
-
-            CREATE ____ dluh AS
-            SELECT p.jmeno, COALESCE(SUM(d.castka), 0) AS celkem
-            FROM poplatnici AS p
-            ____ JOIN platby AS d ON d.poplatnik = p.id
-            GROUP BY p.id;
-
-            SELECT jmeno, celkem FROM dluh;
         """),
         solution=code("""
             CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);
@@ -133,11 +125,12 @@ def fill(s):
             SELECT jmeno, celkem FROM dluh;
         """),
         tests=[show_rows({"lide": table("id jmeno", [1, "Vlasta"], [2, "Kamil"]), "vydaje": table("poplatnik castka", [1, 8], [1, 3])},
-                         [["Vlasta", 11], ["Kamil", 0]]),
-               show_rows({"lide": table("id jmeno", [3, "Dana"]), "vydaje": table("poplatnik castka", [3, 5])}, [["Dana", 5]]),
+                         [["Vlasta", 11], ["Kamil", 0]], check="SELECT jmeno, celkem FROM dluh"),
+               show_rows({"lide": table("id jmeno", [3, "Dana"]), "vydaje": table("poplatnik castka", [3, 5])}, [["Dana", 5]], check="SELECT jmeno, celkem FROM dluh"),
                hide_rows({"lide": table("id jmeno", [1, "Eliška"], [2, "Eliška"]), "vydaje": table("poplatnik castka")},
-                         [["Eliška", 0], ["Eliška", 0]], "dva stejného jména")],
-        hints=[("Jedno slovo dělá odkaz na jinou tabulku, druhé pojmenovaný dotaz, třetí ponechá i lidi bez plateb.", "One word makes a reference to another table, one makes a named query, one keeps people with no payments."),
+                         [["Eliška", 0], ["Eliška", 0]], "dva stejného jména", check="SELECT jmeno, celkem FROM dluh")],
+        uses=[rule(r"(?i)\bREFERENCES\b", "Sloupec poplatnik má mít odkaz REFERENCES na tabulku poplatnici.", "The column poplatnik needs a REFERENCES link to the table poplatnici.")],
+        hints=[("Odkaz patří ke sloupci v platbách a lidé bez plateb nesmějí z přehledu vypadnout.", "The reference belongs to the column in the payments and people with no payments must not drop out of the overview."),
                ("Pohled se zakládá jako tabulka, jen místo sloupců napíšeš dotaz.", "A view is made like a table, only you write a query instead of columns.")])
 
     s.modify("r11_q05", "bridgekeeper", ("Uprav: co vynesly mosty", "Modify: what the bridges earned"),
