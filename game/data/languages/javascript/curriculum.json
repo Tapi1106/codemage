@@ -1600,6 +1600,120 @@
    ]
   },
   {
+   "id": "k_javascript_variables_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav pokladničku",
+    "en": "Fix the till"
+   },
+   "story": {
+    "cs": "V pokladně je 20 mincí. Kupec zaplatí n mincí a pak si vezme zpátky 3. Funkce má vrátit, kolik mincí v pokladně zůstane, ale spadne. Oprav ji.",
+    "en": "The till holds 20 coins. A merchant pays n coins and then takes 3 back. The function should return how many coins the till holds, but it crashes. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    const pokladna = 20;\n    pokladna += n;\n    pokladna -= 3;\n    return pokladna;\n}\n",
+   "solution": "function cviceni(n) {\n    let pokladna = 20;\n    pokladna += n;\n    pokladna -= 3;\n    return pokladna;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_variables_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Cena s drobnými",
+    "en": "Price with a fee"
+   },
+   "story": {
+    "cs": "Napiš funkci: balík stojí kus krát cena a poslíček si připlácí 2 mince. Vrať celkovou částku. První číslo je počet kusů, druhé cena za kus.",
+    "en": "Write the function: a parcel costs the number of pieces times the price, and the courier charges 2 more coins. Return the total. The first number is the piece count, the second the price per piece."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(kusy, cena)",
+   "starter_code": "function cviceni(kusy, cena) {\n    return 0;\n}\n",
+   "solution": "function cviceni(kusy, cena) {\n    const balik = kusy * cena;\n    const celkem = balik + 2;\n    return celkem;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}",
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      4,
+      5
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      9
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_integer_division",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -1645,6 +1759,130 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_integer_division_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav celé vozy",
+    "en": "Fix the whole carts"
+   },
+   "story": {
+    "cs": "Na vůz se vejde 6 beden. Funkce má vrátit, kolik vozů se naplní úplně, jenže vrací i zlomky. Oprav ji.",
+    "en": "A cart holds 6 crates. The function should return how many carts are filled completely, but it returns fractions too. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(bedny)",
+   "starter_code": "function cviceni(bedny) {\n    return bedny / 6;\n}\n",
+   "solution": "function cviceni(bedny) {\n    return Math.floor(bedny / 6);\n}\n",
+   "tests": [
+    {
+     "args": [
+      12
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_integer_division_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Mince na hlavu",
+    "en": "Coins per head"
+   },
+   "story": {
+    "cs": "Kořist se dělí rovným dílem. Vrať, kolik celých mincí dostane každý z členů výpravy, když má družina n mincí a k nim 10 z truhly. Druhé číslo je počet členů.",
+    "en": "The loot is split evenly. Return how many whole coins each member of the party gets when they have n coins plus 10 from a chest. The second number is the number of members."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n, clenu)",
+   "starter_code": "function cviceni(n, clenu) {\n    return 0;\n}\n",
+   "solution": "function cviceni(n, clenu) {\n    return Math.trunc((n + 10) / clenu);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5,
+      4
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1,
+      12
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -1700,6 +1938,126 @@
    ]
   },
   {
+   "id": "k_javascript_modulo_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav zbytek na poličce",
+    "en": "Fix the leftover shelf"
+   },
+   "story": {
+    "cs": "Jablka se dávají po 7 do košů. Funkce má vrátit, kolik jablek zůstane mimo koše, ale vrací počet košů. Oprav ji.",
+    "en": "Apples go into baskets of 7. The function should return how many apples are left out of the baskets, but it returns the number of baskets. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(jablka)",
+   "starter_code": "function cviceni(jablka) {\n    return Math.floor(jablka / 7);\n}\n",
+   "solution": "function cviceni(jablka) {\n    return jablka % 7;\n}\n",
+   "tests": [
+    {
+     "args": [
+      10
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      14
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_modulo_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Koše a zbytek",
+    "en": "Baskets and the rest"
+   },
+   "story": {
+    "cs": "Vrať text ve tvaru „3 koše, 2 navíc“ pro n hrušek, když se do koše vejde pět. Přesně tak piš i pro nulu nebo jeden koš: „0 koše, 4 navíc“.",
+    "en": "Return a text shaped like “3 koše, 2 navíc” (baskets, extra) for n pears when a basket holds five. Keep the same shape for zero or one basket: “0 koše, 4 navíc”."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    return \"\";\n}\n",
+   "solution": "function cviceni(n) {\n    return `${Math.floor(n / 5)} koše, ${n % 5} navíc`;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      17
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_conditions",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -1745,6 +2103,133 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_conditions_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav strážní mez",
+    "en": "Fix the guard's limit"
+   },
+   "story": {
+    "cs": "Do brány smí jen poutník s nejméně 10 mincemi. Funkce má vrátit „vstup“ nebo „ven“, ale pouští špatně toho, kdo má přesně deset. Oprav ji.",
+    "en": "Only a traveller with at least 10 coins may enter. The function should return “vstup” (enter) or “ven” (out), but it treats someone with exactly ten wrongly. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(mince)",
+   "starter_code": "function cviceni(mince) {\n    if (mince > 10) {\n        return \"vstup\";\n    }\n    return \"ven\";\n}\n",
+   "solution": "function cviceni(mince) {\n    if (mince >= 10) {\n        return \"vstup\";\n    }\n    return \"ven\";\n}\n",
+   "tests": [
+    {
+     "args": [
+      10
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      9
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      11
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_conditions_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Cena podle váhy",
+    "en": "Price by weight"
+   },
+   "story": {
+    "cs": "Posel účtuje podle váhy: do 5 kg včetně stojí 3 mince, do 15 kg včetně 7 mincí a těžší zásilka 12 mincí. Vrať cenu.",
+    "en": "The courier charges by weight: up to 5 kg inclusive costs 3 coins, up to 15 kg inclusive 7 coins and anything heavier 12 coins. Return the price."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(kg)",
+   "starter_code": "function cviceni(kg) {\n    return 0;\n}\n",
+   "solution": "function cviceni(kg) {\n    if (kg <= 5) {\n        return 3;\n    }\n    if (kg <= 15) {\n        return 7;\n    }\n    return 12;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      15
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      16
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -1800,6 +2285,134 @@
    ]
   },
   {
+   "id": "k_javascript_short_circuit_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav klíč i mince",
+    "en": "Fix the key and coins"
+   },
+   "story": {
+    "cs": "Truhlu otevře jen ten, kdo má klíč i aspoň 5 mincí. Funkce má vrátit true nebo false, ale stačí jí cokoli z toho. Oprav ji.",
+    "en": "Only someone with a key and at least 5 coins can open the chest. The function should return true or false, but either one is enough for it. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(klic, mince)",
+   "starter_code": "function cviceni(klic, mince) {\n    return klic || mince >= 5;\n}\n",
+   "solution": "function cviceni(klic, mince) {\n    return klic && mince >= 5;\n}\n",
+   "tests": [
+    {
+     "args": [
+      true,
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      false,
+      20
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      true,
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      true,
+      5
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_short_circuit_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Náhradní počet",
+    "en": "Fallback count"
+   },
+   "story": {
+    "cs": "Na lístku stojí počet porcí. Když je nula, znamená to „jako obvykle“, tedy číslo zapsané jako druhé. Vrať platný počet porcí zdvojnásobený.",
+    "en": "A slip shows the number of portions. Zero means “the usual”, which is the second number. Return the valid portion count, doubled."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(porce, obvykle)",
+   "starter_code": "function cviceni(porce, obvykle) {\n    return 0;\n}\n",
+   "solution": "function cviceni(porce, obvykle) {\n    return (porce || obvykle) * 2;\n}\n",
+   "tests": [
+    {
+     "args": [
+      0,
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{a}",
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1,
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0,
+      3
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_loops",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -1845,6 +2458,116 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_loops_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Oprav sčítání beden",
+    "en": "Fix the crate count"
+   },
+   "story": {
+    "cs": "Sklad sčítá bedny čísla 1 až n, každá váží tolik kilogramů, kolik má číslo. Funkce vynechá poslední. Oprav ji. Pro nulu vyjde nula.",
+    "en": "The warehouse adds up crates numbered 1 to n, each weighing as many kilograms as its number. The function misses the last one. Fix it. Zero crates weigh zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    let vaha = 0;\n    for (let i = 1; i < n; i++) {\n        vaha += i;\n    }\n    return vaha;\n}\n",
+   "solution": "function cviceni(n) {\n    let vaha = 0;\n    for (let i = 1; i <= n; i++) {\n        vaha += i;\n    }\n    return vaha;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_loops_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Kolikrát půlit",
+    "en": "How many halvings"
+   },
+   "story": {
+    "cs": "Lano se půlí, dokud není kratší než 2 metry. Vrať, kolikrát se muselo půlit. Celá čísla stačí, zbytek metru se zahazuje.",
+    "en": "A rope is halved until it is shorter than 2 metres. Return how many halvings were needed. Whole metres are enough, the leftover is discarded."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(delka)",
+   "starter_code": "function cviceni(delka) {\n    return 0;\n}\n",
+   "solution": "function cviceni(delka) {\n    let pocet = 0;\n    while (delka >= 2) {\n        delka = Math.floor(delka / 2);\n        pocet++;\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      16
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -1900,6 +2623,134 @@
    ]
   },
   {
+   "id": "k_javascript_functions_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav pomocnou funkci",
+    "en": "Fix the helper"
+   },
+   "story": {
+    "cs": "Funkce obsah má vrátit plochu obdélníku, ale cviceni z ní dostane undefined. Oprav ji.",
+    "en": "The function obsah should return the area of a rectangle, but cviceni receives undefined from it. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(sirka, vyska)",
+   "starter_code": "function obsah(sirka, vyska) {\n    const plocha = sirka * vyska;\n}\n\nfunction cviceni(sirka, vyska) {\n    return obsah(sirka, vyska);\n}\n",
+   "solution": "function obsah(sirka, vyska) {\n    return sirka * vyska;\n}\n\nfunction cviceni(sirka, vyska) {\n    return obsah(sirka, vyska);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}",
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      4,
+      5
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      7
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1,
+      "{a}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_functions_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Sleva s výchozí hodnotou",
+    "en": "A discount with a default"
+   },
+   "story": {
+    "cs": "Napiš funkci cena(zaklad, sleva), kde sleva je ve výchozím stavu 2 a cena nikdy neklesne pod nulu. Funkce cviceni vrátí součet ceny bez uvedené slevy a ceny se slevou d.",
+    "en": "Write cena(zaklad, sleva), where sleva defaults to 2 and the price never drops below zero. The function cviceni returns the price with no discount given plus the price with discount d."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n, d)",
+   "starter_code": "function cena(zaklad, sleva) {\n    return 0;\n}\n\nfunction cviceni(n, d) {\n    return cena(n) + cena(n, d);\n}\n",
+   "solution": "function cena(zaklad, sleva = 2) {\n    return zaklad > sleva ? zaklad - sleva : 0;\n}\n\nfunction cviceni(n, d) {\n    return cena(n) + cena(n, d);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      10,
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1,
+      5
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      2,
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_recursion",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -1945,6 +2796,126 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_recursion_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav odpočet",
+    "en": "Fix the countdown"
+   },
+   "story": {
+    "cs": "Funkce má rekurzí spočítat, kolik schodů je n až 1 dohromady, ale běží donekonečna. Doplň správný konec. Pro nulu vyjde nula.",
+    "en": "The function should use recursion to add the steps n down to 1, but it runs forever. Add the correct stopping case. Zero gives zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    if (n === 1) {\n        return 1;\n    }\n    return n + cviceni(n - 2);\n}\n",
+   "solution": "function cviceni(n) {\n    if (n <= 0) {\n        return 0;\n    }\n    return n + cviceni(n - 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_recursion_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Číslice pozpátku",
+    "en": "Digits backwards"
+   },
+   "story": {
+    "cs": "Rekurzí otoč číslice kladného čísla: z 1230 bude 321 (úvodní nuly zmizí). Pro nulu vrať nulu.",
+    "en": "Use recursion to reverse the digits of a positive number: 1230 becomes 321 (leading zeroes vanish). Return zero for zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function otoc(n, zatim) {\n    return 0;\n}\n\nfunction cviceni(n) {\n    return otoc(n, 0);\n}\n",
+   "solution": "function otoc(n, zatim) {\n    if (n === 0) {\n        return zatim;\n    }\n    return otoc(Math.floor(n / 10), zatim * 10 + (n % 10));\n}\n\nfunction cviceni(n) {\n    return otoc(n, 0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      1230
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      907
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2000,6 +2971,130 @@
    ]
   },
   {
+   "id": "k_javascript_js_closures_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_closures"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav počítadlo návštěv",
+    "en": "Fix the visit counter"
+   },
+   "story": {
+    "cs": "Funkce vytvor má vrátit počítadlo, které při každém zavolání přidá jedna. Teď pokaždé vrací 1. Oprav ji. cviceni počítadlo zavolá n-krát a vrátí poslední číslo (pro nulu 0).",
+    "en": "The function vytvor should return a counter that adds one each time it is called. Right now it returns 1 every time. Fix it. cviceni calls the counter n times and returns the last number (0 for zero)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function vytvor() {\n    return () => {\n        let pocet = 0;\n        pocet++;\n        return pocet;\n    };\n}\n\nfunction cviceni(n) {\n    const dalsi = vytvor();\n    let posledni = 0;\n    for (let i = 0; i < n; i++) {\n        posledni = dalsi();\n    }\n    return posledni;\n}\n",
+   "solution": "function vytvor() {\n    let pocet = 0;\n    return () => {\n        pocet++;\n        return pocet;\n    };\n}\n\nfunction cviceni(n) {\n    const dalsi = vytvor();\n    let posledni = 0;\n    for (let i = 0; i < n; i++) {\n        posledni = dalsi();\n    }\n    return posledni;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_closures_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_closures"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Hranice na míru",
+    "en": "A limit of your own"
+   },
+   "story": {
+    "cs": "Napiš hlidac(mez): vrátí funkci, která o čísle řekne, jestli je větší než mez. cviceni s ní spočítá, kolik čísel od 1 do n projde.",
+    "en": "Write hlidac(mez): it returns a function saying whether a number is greater than mez. cviceni uses it to count how many numbers from 1 to n pass."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n, mez)",
+   "starter_code": "function hlidac(mez) {\n    return (x) => false;\n}\n\nfunction cviceni(n, mez) {\n    const projde = hlidac(mez);\n    let pocet = 0;\n    for (let i = 1; i <= n; i++) {\n        if (projde(i)) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "solution": "function hlidac(mez) {\n    return (x) => x > mez;\n}\n\nfunction cviceni(n, mez) {\n    const projde = hlidac(mez);\n    let pocet = 0;\n    for (let i = 1; i <= n; i++) {\n        if (projde(i)) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5,
+      0
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      3,
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0,
+      1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_arrays",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2045,6 +3140,150 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_arrays_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Oprav poslední kus",
+    "en": "Fix the last item"
+   },
+   "story": {
+    "cs": "Funkce má vrátit poslední prvek pole, ale vrací undefined. Pro prázdné pole vrať -1.",
+    "en": "The function should return the last item of the array, but it returns undefined. For an empty array return -1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(vahy)",
+   "starter_code": "function cviceni(vahy) {\n    if (vahy.length === 0) {\n        return -1;\n    }\n    return vahy[vahy.length];\n}\n",
+   "solution": "function cviceni(vahy) {\n    if (vahy.length === 0) {\n        return -1;\n    }\n    return vahy[vahy.length - 1];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       9,
+       2
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       1,
+       8
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_arrays_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Jen dost těžké",
+    "en": "Only the heavy ones"
+   },
+   "story": {
+    "cs": "Vrať nové pole s vahami, které jsou aspoň tak velké jako mez. Pořadí zůstane. Když žádná nevyhoví, vrať prázdné pole.",
+    "en": "Return a new array with the weights at least as big as the limit. Keep their order. If none pass, return an empty array."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(vahy, mez)",
+   "starter_code": "function cviceni(vahy, mez) {\n    return [];\n}\n",
+   "solution": "function cviceni(vahy, mez) {\n    const vybrane = [];\n    for (const vaha of vahy) {\n        if (vaha >= mez) {\n            vybrane.push(vaha);\n        }\n    }\n    return vybrane;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       9,
+       2,
+       7
+      ],
+      7
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       5,
+       5
+      ],
+      5
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2100,6 +3339,143 @@
    ]
   },
   {
+   "id": "k_javascript_string_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Oprav velké písmeno",
+    "en": "Fix the capital letter"
+   },
+   "story": {
+    "cs": "Funkce má vrátit slova v seznamu s velkým prvním písmenem, ale první písmeno se nemění. Oprav ji. Slova nejsou prázdná.",
+    "en": "The function should return the words with a capital first letter, but the first letter stays as it was. Fix it. No word is empty."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(slova)",
+   "starter_code": "function cviceni(slova) {\n    const vysledek = [];\n    for (const slovo of slova) {\n        slovo.charAt(0).toUpperCase();\n        vysledek.push(slovo);\n    }\n    return vysledek;\n}\n",
+   "solution": "function cviceni(slova) {\n    const vysledek = [];\n    for (const slovo of slova) {\n        vysledek.push(slovo.charAt(0).toUpperCase() + slovo.slice(1));\n    }\n    return vysledek;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "runa",
+       "led"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "oheň"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a",
+       "Bob"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_string_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Iniciály družiny",
+    "en": "The party's initials"
+   },
+   "story": {
+    "cs": "Ze seznamu jmen udělej text z jejich prvních písmen, velkých a oddělených tečkou: [\"eva\", \"ota\"] dá „E.O.“. Prázdné jméno vynech, pro prázdný seznam vrať prázdný text.",
+    "en": "Turn a list of names into their first letters, capitalised and each followed by a dot: [\"eva\", \"ota\"] gives “E.O.”. Skip empty names; an empty list gives an empty text."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(jmena)",
+   "starter_code": "function cviceni(jmena) {\n    return \"\";\n}\n",
+   "solution": "function cviceni(jmena) {\n    let zkratka = \"\";\n    for (const jmeno of jmena) {\n        if (jmeno !== \"\") {\n            zkratka += jmeno.charAt(0).toUpperCase() + \".\";\n        }\n    }\n    return zkratka;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "eva",
+       "ota"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "Jan"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "",
+       "bo",
+       ""
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_references",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2145,6 +3521,133 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_references_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_references"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Oprav sdílený seznam",
+    "en": "Fix the shared list"
+   },
+   "story": {
+    "cs": "Funkce má vrátit původní nákup a novou kopii s přidaným chlebem, jenže chleba se objeví v obou. Oprav ji.",
+    "en": "The function should return the original shopping list and a copy with bread added, but the bread turns up in both. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(zbozi)",
+   "starter_code": "function cviceni(zbozi) {\n    const novy = zbozi;\n    novy.push(\"chleba\");\n    return [zbozi, novy];\n}\n",
+   "solution": "function cviceni(zbozi) {\n    const novy = [...zbozi];\n    novy.push(\"chleba\");\n    return [zbozi, novy];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "sůl"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "med",
+       "čaj"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_references_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_references"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Stejná truhla, nebo jiná?",
+    "en": "The same chest or another?"
+   },
+   "story": {
+    "cs": "Dostaneš pole. Pojmenuj ho ještě jedním jménem a udělej jeho kopii. Pod druhým jménem přidej číslo 1, do kopie čísla 2 a 3. Vrať čtyři věci: původní pole, kopii, zda je druhé jméno totéž pole a zda je kopie totéž pole.",
+    "en": "You get an array. Give it a second name and make a copy of it. Add the number 1 through the second name and the numbers 2 and 3 to the copy. Return four things: the original array, the copy, whether the second name is the same array and whether the copy is the same array."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(truhla)",
+   "starter_code": "function cviceni(truhla) {\n    return [];\n}\n",
+   "solution": "function cviceni(truhla) {\n    const jine = truhla;\n    const kopie = [...truhla];\n    jine.push(1);\n    kopie.push(2, 3);\n    return [truhla, kopie, jine === truhla, kopie === truhla];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       7,
+       8
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2200,6 +3703,151 @@
    ]
   },
   {
+   "id": "k_javascript_js_undefined_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_undefined"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Oprav výchozí výdrž",
+    "en": "Fix the default health"
+   },
+   "story": {
+    "cs": "Záznam golema nemusí mít vydrz. Chybějící výdrž znamená 10, ale vydrz 0 je platná. Funkce chybu dělá u nuly. Oprav ji.",
+    "en": "A golem record may lack vydrz (health). A missing value means 10, but a health of 0 is valid. The function gets zero wrong. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(golem)",
+   "starter_code": "function cviceni(golem) {\n    return golem.vydrz || 10;\n}\n",
+   "solution": "function cviceni(golem) {\n    return golem.vydrz ?? 10;\n}\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "vydrz": 0
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {
+       "vydrz": 7
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {}
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      {
+       "vydrz": null
+      }
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_undefined_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_undefined"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Jméno majitele lodi",
+    "en": "The boat's owner"
+   },
+   "story": {
+    "cs": "Záznam přívozu může mít lod a ta majitel se jmeno. Vrať jméno, nebo „neznámý“, když kterákoli část chybí nebo je null.",
+    "en": "A ferry record may have a boat (lod) with an owner (majitel) with a name (jmeno). Return the name, or “neznámý” (unknown) if any part is missing or null."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(privoz)",
+   "starter_code": "function cviceni(privoz) {\n    return \"\";\n}\n",
+   "solution": "function cviceni(privoz) {\n    return privoz?.lod?.majitel?.jmeno ?? \"neznámý\";\n}\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "lod": {
+        "majitel": {
+         "jmeno": "Vit"
+        }
+       }
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {
+       "lod": {}
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      null
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      {
+       "lod": {
+        "majitel": null
+       }
+      }
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      {}
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_objects",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2238,6 +3886,106 @@
     {
      "args": [
       6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_objects_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_objects"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Oprav lampu",
+    "en": "Fix the lamp"
+   },
+   "story": {
+    "cs": "Lampa má po každém dolití hlídat, kolik má oleje. Metoda dolij spadne, protože se o vlastnosti objektu neví. Oprav ji. cviceni dolije dvakrát n a vrátí olej.",
+    "en": "The lamp should keep track of its oil after every refill. The method dolij crashes because it does not know about the object's property. Fix it. cviceni refills n twice and returns the oil."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "class Lampa {\n    constructor() {\n        this.olej = 1;\n    }\n\n    dolij(davka) {\n        olej += davka;\n    }\n}\n\nfunction cviceni(n) {\n    const lampa = new Lampa();\n    lampa.dolij(n);\n    lampa.dolij(n);\n    return lampa.olej;\n}\n",
+   "solution": "class Lampa {\n    constructor() {\n        this.olej = 1;\n    }\n\n    dolij(davka) {\n        this.olej += davka;\n    }\n}\n\nfunction cviceni(n) {\n    const lampa = new Lampa();\n    lampa.dolij(n);\n    lampa.dolij(n);\n    return lampa.olej;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_objects_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_objects"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Drahý druh zboží",
+    "en": "The pricier goods"
+   },
+   "story": {
+    "cs": "Třída Zbozi má cenu a metodu cena(). Potomek Vzacne má cenu() o polovinu větší (celé číslo dolů). Vrať součet ceny obyčejného a vzácného kusu se základem n.",
+    "en": "Class Zbozi has a price and a method cena(). The child class Vzacne has a cena() that is half as much again (rounded down). Return the price of an ordinary plus a rare item with base n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "class Zbozi {\n    constructor(zaklad) {\n        this.zaklad = zaklad;\n    }\n\n    cena() {\n        return this.zaklad;\n    }\n}\n\nclass Vzacne extends Zbozi {\n}\n\nfunction cviceni(n) {\n    return new Zbozi(n).cena() + new Vzacne(n).cena();\n}\n",
+   "solution": "class Zbozi {\n    constructor(zaklad) {\n        this.zaklad = zaklad;\n    }\n\n    cena() {\n        return this.zaklad;\n    }\n}\n\nclass Vzacne extends Zbozi {\n    cena() {\n        return super.cena() + Math.floor(super.cena() / 2);\n    }\n}\n\nfunction cviceni(n) {\n    return new Zbozi(n).cena() + new Vzacne(n).cena();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2300,6 +4048,119 @@
    ]
   },
   {
+   "id": "k_javascript_familiar_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Oprav paměť sovy",
+    "en": "Fix the owl's memory"
+   },
+   "story": {
+    "cs": "Sova počítá, kolikrát ji kdo zavolal. Paměť je ze začátku prázdná a funkce z ní vrací NaN. Oprav zapis, aby chybějící hodnota začala na nule.",
+    "en": "The owl counts how often she has been called. Her memory starts empty and the function returns NaN. Fix zapis so that a missing value starts at zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function zapis(state) {\n    state.volani = state.volani + 1;\n}\n\nfunction cviceni(n) {\n    const state = {};\n    for (let i = 0; i < n; i++) {\n        zapis(state);\n    }\n    return state.volani ?? 0;\n}\n",
+   "solution": "function zapis(state) {\n    state.volani = (state.volani ?? 0) + 1;\n}\n\nfunction cviceni(n) {\n    const state = {};\n    for (let i = 0; i < n; i++) {\n        zapis(state);\n    }\n    return state.volani ?? 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_familiar_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Nabíjení mezi voláními",
+    "en": "Charging between calls"
+   },
+   "story": {
+    "cs": "Sova se nabíjí: update přidá do paměti jeden dílek. Při třetím dílku vystřelí, vrátí true a začne znovu od nuly, jinak vrátí false. cviceni ji zavolá n-krát a vrátí počet výstřelů.",
+    "en": "The owl charges up: update adds one unit to her memory. On the third unit she fires, returns true and starts again from zero, otherwise returns false. cviceni calls her n times and returns the number of shots."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function update(state) {\n    return false;\n}\n\nfunction cviceni(n) {\n    const state = {};\n    let strely = 0;\n    for (let i = 0; i < n; i++) {\n        if (update(state)) {\n            strely++;\n        }\n    }\n    return strely;\n}\n",
+   "solution": "function update(state) {\n    state.dilky = (state.dilky ?? 0) + 1;\n    if (state.dilky === 3) {\n        state.dilky = 0;\n        return true;\n    }\n    return false;\n}\n\nfunction cviceni(n) {\n    const state = {};\n    let strely = 0;\n    for (let i = 0; i < n; i++) {\n        if (update(state)) {\n            strely++;\n        }\n    }\n    return strely;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_array_methods",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2345,6 +4206,165 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_array_methods_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_array_methods"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav řazení vah",
+    "en": "Fix the sorting of weights"
+   },
+   "story": {
+    "cs": "Funkce má vrátit váhy od nejlehčí po nejtěžší a pole, které dostala, nechat být. Řadí ale čísla jako texty a přepisuje originál. Oprav obojí.",
+    "en": "The function should return the weights from lightest to heaviest and leave the array it received alone. It sorts numbers as text and rewrites the original. Fix both."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(vahy)",
+   "starter_code": "function cviceni(vahy) {\n    const serazene = vahy.sort();\n    return [serazene, vahy];\n}\n",
+   "solution": "function cviceni(vahy) {\n    const serazene = [...vahy].sort((a, b) => a - b);\n    return [serazene, vahy];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       10,
+       9,
+       2
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5,
+       100,
+       20
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       3,
+       3,
+       1
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_array_methods_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_array_methods"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejlepší z turnaje",
+    "en": "The best in the tournament"
+   },
+   "story": {
+    "cs": "Dostaneš záznamy { jmeno, body }. Vrať jména těch, kdo mají aspoň 50 bodů, od nejlepšího. Při shodě bodů zůstane pořadí ze vstupu. Cykly nepotřebuješ.",
+    "en": "You get records { jmeno, body }. Return the names of those with at least 50 points, best first. Equal scores keep the input order. No loops needed."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(hraci)",
+   "starter_code": "function cviceni(hraci) {\n    return [];\n}\n",
+   "solution": "function cviceni(hraci) {\n    return hraci\n        .filter((h) => h.body >= 50)\n        .sort((a, b) => b.body - a.body)\n        .map((h) => h.jmeno);\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       {
+        "jmeno": "Eva",
+        "body": 60
+       },
+       {
+        "jmeno": "Ota",
+        "body": 90
+       },
+       {
+        "jmeno": "Jan",
+        "body": 40
+       }
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       {
+        "jmeno": "Bo",
+        "body": 50
+       }
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       {
+        "jmeno": "A",
+        "body": 70
+       },
+       {
+        "jmeno": "B",
+        "body": 70
+       }
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2400,6 +4420,137 @@
    ]
   },
   {
+   "id": "k_javascript_js_errors_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_errors"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav úklid po chybě",
+    "en": "Fix the cleanup after an error"
+   },
+   "story": {
+    "cs": "Brána se má zavřít, ať otevření dopadne jakkoli. Funkce ji zavře, jen když se nic nepokazí. Oprav ji. Vrací [stav, zavřeno].",
+    "en": "The gate must close however the opening goes. The function closes it only when nothing goes wrong. Fix it. It returns [state, closed]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "function cviceni(n) {\n    let stav = \"ok\";\n    let zavreno = false;\n    try {\n        if (n > 5) {\n            throw new Error(\"moc\");\n        }\n        zavreno = true;\n    } catch (chyba) {\n        stav = chyba.message;\n    }\n    return [stav, zavreno];\n}\n",
+   "solution": "function cviceni(n) {\n    let stav = \"ok\";\n    let zavreno = false;\n    try {\n        if (n > 5) {\n            throw new Error(\"moc\");\n        }\n    } catch (chyba) {\n        stav = chyba.message;\n    } finally {\n        zavreno = true;\n    }\n    return [stav, zavreno];\n}\n",
+   "tests": [
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_errors_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_errors"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Součet platných kusů",
+    "en": "Summing the valid pieces"
+   },
+   "story": {
+    "cs": "Funkce over(n) vyhodí chybu pro záporné číslo, jinak ho vrátí. Sečti platná čísla v seznamu a spočítej chybná. Vrať [součet, počet chyb].",
+    "en": "The function over(n) throws for a negative number and returns it otherwise. Add up the valid numbers in the list and count the bad ones. Return [sum, errors]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(cisla)",
+   "starter_code": "function over(n) {\n    if (n < 0) {\n        throw new Error(\"záporné\");\n    }\n    return n;\n}\n\nfunction cviceni(cisla) {\n    return [0, 0];\n}\n",
+   "solution": "function over(n) {\n    if (n < 0) {\n        throw new Error(\"záporné\");\n    }\n    return n;\n}\n\nfunction cviceni(cisla) {\n    let soucet = 0;\n    let chyby = 0;\n    for (const cislo of cisla) {\n        try {\n            soucet += over(cislo);\n        } catch (chyba) {\n            chyby++;\n        }\n    }\n    return [soucet, chyby];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       2,
+       -1,
+       3
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       -4,
+       -5
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       0,
+       0,
+       7
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_input",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2445,6 +4596,154 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_input_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_input"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav sčítání řádků",
+    "en": "Fix the adding of lines"
+   },
+   "story": {
+    "cs": "Program dostal řádky s čísly jako texty. Funkce je má sečíst, ale spojuje je za sebou. Oprav ji. Pro prázdný seznam vrať nulu.",
+    "en": "The program got lines with numbers as text. The function should add them but glues them together. Fix it. Return zero for an empty list."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(radky)",
+   "starter_code": "function cviceni(radky) {\n    let soucet = 0;\n    for (const radek of radky) {\n        soucet += radek;\n    }\n    return soucet;\n}\n",
+   "solution": "function cviceni(radky) {\n    let soucet = 0;\n    for (const radek of radky) {\n        soucet += Number(radek);\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "2",
+       "3"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "10"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "0",
+       "5",
+       "7"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_input_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_input"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Řádek o zásobě",
+    "en": "A stock line"
+   },
+   "story": {
+    "cs": "Každý řádek má tvar „název kusy“ (název bez mezer, kusy celé číslo). Vrať název, kterého je nejvíc, při shodě první. Pro prázdný seznam vrať „nic“.",
+    "en": "Each line looks like “name pieces” (a name without spaces, a whole number). Return the name with the most pieces, the first one on a tie. For an empty list return “nic” (nothing)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(radky)",
+   "starter_code": "function cviceni(radky) {\n    return \"nic\";\n}\n",
+   "solution": "function cviceni(radky) {\n    let nejvic = \"nic\";\n    let kusu = -1;\n    for (const radek of radky) {\n        const casti = radek.split(\" \");\n        if (Number(casti[1]) > kusu) {\n            nejvic = casti[0];\n            kusu = Number(casti[1]);\n        }\n    }\n    return nejvic;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "sul 3",
+       "med 12",
+       "caj 5"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "lano 1"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a 9",
+       "b 10"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "x 0",
+       "y 0"
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2500,6 +4799,138 @@
    ]
   },
   {
+   "id": "k_javascript_js_destructuring_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_destructuring"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav rozklad záznamu",
+    "en": "Fix the record unpacking"
+   },
+   "story": {
+    "cs": "Funkce má ze záznamu { jmeno, mesto } udělat text „jméno z města“, ale vypíše undefined. Chybějící město je „neznáma“. Oprav ji.",
+    "en": "The function should turn a record { jmeno, mesto } into “name z city” but shows undefined. A missing city is “neznáma” (unknown). Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(zaznam)",
+   "starter_code": "function cviceni(zaznam) {\n    const { name, mesto = \"neznáma\" } = zaznam;\n    return `${name} z ${mesto}`;\n}\n",
+   "solution": "function cviceni(zaznam) {\n    const { jmeno, mesto = \"neznáma\" } = zaznam;\n    return `${jmeno} z ${mesto}`;\n}\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "jmeno": "Eva",
+       "mesto": "Lípy"
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {
+       "jmeno": "Jan"
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {
+       "jmeno": "Ota",
+       "mesto": "Brodu"
+      }
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_destructuring_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_destructuring"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "První a zbytek štafety",
+    "en": "The first and the rest of the relay"
+   },
+   "story": {
+    "cs": "Dostaneš pole časů. Vrať [první, součet ostatních, počet ostatních]. Prázdné pole dá [0, 0, 0]. Použij rozklad se třemi tečkami.",
+    "en": "You get an array of times. Return [first, sum of the others, number of the others]. An empty array gives [0, 0, 0]. Use destructuring with three dots."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(casy)",
+   "starter_code": "function cviceni(casy) {\n    return [0, 0, 0];\n}\n",
+   "solution": "function cviceni(casy) {\n    const [prvni = 0, ...ostatni] = casy;\n    let soucet = 0;\n    for (const cas of ostatni) {\n        soucet += cas;\n    }\n    return [prvni, soucet, ostatni.length];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       5,
+       2,
+       3
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       9
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_map_set",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2545,6 +4976,158 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_map_set_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_map_set"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav počítání hlasů",
+    "en": "Fix the vote counting"
+   },
+   "story": {
+    "cs": "Funkce má spočítat hlasy pro každé jméno, ale do mapy zapisuje hranatými závorkami. Oprav ji. Vrací počet hlasů pro „eva“.",
+    "en": "The function should count votes for each name but writes into the map with square brackets. Fix it. It returns the number of votes for “eva”."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(hlasy)",
+   "starter_code": "function cviceni(hlasy) {\n    const pocty = new Map();\n    for (const jmeno of hlasy) {\n        pocty[jmeno] = (pocty[jmeno] ?? 0) + 1;\n    }\n    return pocty.get(\"eva\") ?? 0;\n}\n",
+   "solution": "function cviceni(hlasy) {\n    const pocty = new Map();\n    for (const jmeno of hlasy) {\n        pocty.set(jmeno, (pocty.get(jmeno) ?? 0) + 1);\n    }\n    return pocty.get(\"eva\") ?? 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "eva",
+       "ota",
+       "eva"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "ota"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "eva"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_map_set_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_map_set"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Společné znaky",
+    "en": "Shared marks"
+   },
+   "story": {
+    "cs": "Dostaneš dva seznamy značek. Vrať značky, které jsou v obou, každou jen jednou, v pořadí prvního seznamu. Použij Set.",
+    "en": "You get two lists of marks. Return the marks found in both, each once, in the order of the first list. Use a Set."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(prvni, druhy)",
+   "starter_code": "function cviceni(prvni, druhy) {\n    return [];\n}\n",
+   "solution": "function cviceni(prvni, druhy) {\n    const vDruhem = new Set(druhy);\n    const spolecne = new Set();\n    for (const znacka of prvni) {\n        if (vDruhem.has(znacka)) {\n            spolecne.add(znacka);\n        }\n    }\n    return [...spolecne];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      [
+       "c",
+       "a"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "x"
+      ],
+      [
+       "y"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      [
+       "a"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a",
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2600,6 +5183,156 @@
    ]
   },
   {
+   "id": "k_javascript_js_copies_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_copies"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav hluboké kopie",
+    "en": "Fix the deep copy"
+   },
+   "story": {
+    "cs": "Funkce má vrátit [původní, upravenou] dílnu a do upravené přidat nářadí. Mělká kopie ale mění obě. Oprav ji.",
+    "en": "The function should return [original, changed] workshop and add a tool to the changed one. The shallow copy changes both. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(dilna)",
+   "starter_code": "function cviceni(dilna) {\n    const nova = { ...dilna };\n    nova.naradi.push(\"pila\");\n    return [dilna, nova];\n}\n",
+   "solution": "function cviceni(dilna) {\n    const nova = { ...dilna, naradi: [...dilna.naradi] };\n    nova.naradi.push(\"pila\");\n    return [dilna, nova];\n}\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "jmeno": "A",
+       "naradi": [
+        "klíč"
+       ]
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {
+       "jmeno": "B",
+       "naradi": []
+      }
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      {
+       "jmeno": "C",
+       "naradi": [
+        "dláto",
+        "brus"
+       ]
+      }
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_copies_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_copies"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zvýšení v kopii",
+    "en": "A raise in the copy"
+   },
+   "story": {
+    "cs": "Dostaneš záznamy { jmeno, plat }. Vrať [původní pole, nové pole], kde v novém má každý o přidavek víc. Žádný záznam z původního pole se nesmí změnit.",
+    "en": "You get records { jmeno, plat }. Return [original array, new array], where in the new one everyone earns the bonus more. No original record may change."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(lide, pridavek)",
+   "starter_code": "function cviceni(lide, pridavek) {\n    return [lide, []];\n}\n",
+   "solution": "function cviceni(lide, pridavek) {\n    const nove = lide.map((clovek) => ({ ...clovek, plat: clovek.plat + pridavek }));\n    return [lide, nove];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       {
+        "jmeno": "Eva",
+        "plat": 10
+       }
+      ],
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       {
+        "jmeno": "A",
+        "plat": 1
+       },
+       {
+        "jmeno": "B",
+        "plat": 2
+       }
+      ],
+      5
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       {
+        "jmeno": "Ota",
+        "plat": 7
+       }
+      ],
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_validation",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2645,6 +5378,159 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_validation_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_validation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav prázdný vstup",
+    "en": "Fix the empty input"
+   },
+   "story": {
+    "cs": "Funkce má z textu přečíst kladné celé číslo, jinak vrátit -1. Prázdný text a samé mezery ale dá jako 0. Vstup dostaneš v seznamu jako jediný prvek.",
+    "en": "The function should read a positive whole number from the text, otherwise return -1. It turns empty or blank text into 0. The input is the only item of a list."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(vstup)",
+   "starter_code": "function cviceni(vstup) {\n    const cislo = Number(vstup[0]);\n    if (!Number.isInteger(cislo) || cislo < 0) {\n        return -1;\n    }\n    return cislo;\n}\n",
+   "solution": "function cviceni(vstup) {\n    const cislo = Number(vstup[0]);\n    if (vstup[0].trim() === \"\" || !Number.isInteger(cislo) || cislo <= 0) {\n        return -1;\n    }\n    return cislo;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "12"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       ""
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "   "
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "-3"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "0"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "2.5"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_validation_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_validation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Vlastní chyba zásilky",
+    "en": "A parcel error of your own"
+   },
+   "story": {
+    "cs": "Napiš třídu ChybaZasilky, která dědí z Error, a funkci over(kusy), která ji vyhodí se zprávou „málo“ pro číslo pod 1 a „moc“ nad 20. cviceni vrátí „ok“ nebo zprávu chyby.",
+    "en": "Write a class ChybaZasilky that extends Error and a function over(kusy) that throws it with the message “málo” (too few) below 1 and “moc” (too many) above 20. cviceni returns “ok” or the error message."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(kusy)",
+   "starter_code": "function over(kusy) {\n}\n\nfunction cviceni(kusy) {\n    try {\n        over(kusy);\n        return \"ok\";\n    } catch (chyba) {\n        if (chyba instanceof ChybaZasilky) {\n            return chyba.message;\n        }\n        throw chyba;\n    }\n}\n",
+   "solution": "class ChybaZasilky extends Error {}\n\nfunction over(kusy) {\n    if (kusy < 1) {\n        throw new ChybaZasilky(\"málo\");\n    }\n    if (kusy > 20) {\n        throw new ChybaZasilky(\"moc\");\n    }\n}\n\nfunction cviceni(kusy) {\n    try {\n        over(kusy);\n        return \"ok\";\n    } catch (chyba) {\n        if (chyba instanceof ChybaZasilky) {\n            return chyba.message;\n        }\n        throw chyba;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      20
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      21
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2700,6 +5586,126 @@
    ]
   },
   {
+   "id": "k_javascript_js_testing_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_testing"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Napiš zkoušky ke slevě",
+    "en": "Write checks for the discount"
+   },
+   "story": {
+    "cs": "sleva(cena) má odečíst 10 od ceny 100 a víc, jinak nic. Napiš kontrola(sleva), která vyhodí Error, když se kandidát chová jinak, i přesně na hranici. cviceni vrátí „ok“ nebo „chyba“.",
+    "en": "sleva(cena) should take 10 off a price of 100 or more and nothing otherwise. Write kontrola(sleva) that throws an Error when the candidate behaves differently, right on the boundary too. cviceni returns “ok” or “chyba” (error)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(cislo)",
+   "starter_code": "const kandidati = [\n    (cena) => (cena >= 100 ? cena - 10 : cena),\n    (cena) => (cena > 100 ? cena - 10 : cena),\n    (cena) => cena - 10,\n];\n\nfunction kontrola(sleva) {\n}\n\nfunction cviceni(cislo) {\n    try {\n        kontrola(kandidati[cislo]);\n        return \"ok\";\n    } catch (chyba) {\n        return \"chyba\";\n    }\n}\n",
+   "solution": "const kandidati = [\n    (cena) => (cena >= 100 ? cena - 10 : cena),\n    (cena) => (cena > 100 ? cena - 10 : cena),\n    (cena) => cena - 10,\n];\n\nfunction kontrola(sleva) {\n    if (sleva(100) !== 90 || sleva(50) !== 50 || sleva(200) !== 190) {\n        throw new Error(\"špatná sleva\");\n    }\n}\n\nfunction cviceni(cislo) {\n    try {\n        kontrola(kandidati[cislo]);\n        return \"ok\";\n    } catch (chyba) {\n        return \"chyba\";\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_testing_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_testing"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Najdi chybu na hranici",
+    "en": "Find the boundary bug"
+   },
+   "story": {
+    "cs": "Funkce pocetBeden(kusy) má vrátit, kolik beden po 4 je potřeba (nula kusů nula beden). Pro násobek čtyř vrací o jednu víc. Najdi to a oprav.",
+    "en": "pocetBeden(kusy) should return how many crates of 4 are needed (no pieces, no crates). For a multiple of four it returns one too many. Find it and fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(kusy)",
+   "starter_code": "function cviceni(kusy) {\n    return Math.floor(kusy / 4) + 1;\n}\n",
+   "solution": "function cviceni(kusy) {\n    return Math.ceil(kusy / 4);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_composition",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2745,6 +5751,135 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_composition_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_composition"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav pořadí kroků",
+    "en": "Fix the order of steps"
+   },
+   "story": {
+    "cs": "Nejdřív se má odečíst 2 a pak výsledek zdvojit. Funkce slozit to dělá obráceně. Oprav ji, funkce kroků nech být.",
+    "en": "First 2 should be subtracted and then the result doubled. The function slozit does it the other way round. Fix it and leave the step functions alone."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(n)",
+   "starter_code": "const uber = (x) => x - 2;\nconst zdvoj = (x) => x * 2;\n\nfunction slozit(prvni, druhy) {\n    return (x) => prvni(druhy(x));\n}\n\nfunction cviceni(n) {\n    return slozit(uber, zdvoj)(n);\n}\n",
+   "solution": "const uber = (x) => x - 2;\nconst zdvoj = (x) => x * 2;\n\nfunction slozit(prvni, druhy) {\n    return (x) => druhy(prvni(x));\n}\n\nfunction cviceni(n) {\n    return slozit(uber, zdvoj)(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_composition_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_composition"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Rozbalené balíčky",
+    "en": "Unpacked bundles"
+   },
+   "story": {
+    "cs": "Každý balíček má tvar { druh, kusy }. Vrať pole, kde je druh tolikrát, kolik má kusů, v pořadí balíčků. Balíček s nulou nedá nic. Použij flatMap.",
+    "en": "Each bundle looks like { druh, kusy } (kind, pieces). Return an array holding each kind as many times as it has pieces, in bundle order. A bundle with zero adds nothing. Use flatMap."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(balicky)",
+   "starter_code": "function cviceni(balicky) {\n    return [];\n}\n",
+   "solution": "function cviceni(balicky) {\n    return balicky.flatMap(({ druh, kusy }) => Array.from({ length: kusy }, () => druh));\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       {
+        "druh": "a",
+        "kusy": 2
+       },
+       {
+        "druh": "b",
+        "kusy": 1
+       }
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       {
+        "druh": "x",
+        "kusy": 0
+       }
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       {
+        "druh": "c",
+        "kusy": 3
+       }
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2800,6 +5935,153 @@
    ]
   },
   {
+   "id": "k_javascript_js_async_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_async"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav zapomenutý await",
+    "en": "Fix the forgotten await"
+   },
+   "story": {
+    "cs": "Funkce nacti(n) vrací slib čísla n, pro záporné číslo slib odmítne. Funkce má vrátit dvojnásobek nebo -1, ale chyba z odmítnutého slibu uniká. Oprav ji.",
+    "en": "nacti(n) returns a promise of the number n and rejects for a negative number. The function should return twice the number or -1, but the rejection escapes. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "async function cviceni(n)",
+   "starter_code": "function nacti(n) {\n    return n < 0 ? Promise.reject(new Error(\"záporné\")) : Promise.resolve(n);\n}\n\nasync function cviceni(n) {\n    try {\n        const cislo = nacti(n);\n        return cislo * 2;\n    } catch (chyba) {\n        return -1;\n    }\n}\n",
+   "solution": "function nacti(n) {\n    return n < 0 ? Promise.reject(new Error(\"záporné\")) : Promise.resolve(n);\n}\n\nasync function cviceni(n) {\n    try {\n        const cislo = await nacti(n);\n        return cislo * 2;\n    } catch (chyba) {\n        return -1;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      -3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      -1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_async_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_async"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Kdo přijde dřív",
+    "en": "Who arrives first"
+   },
+   "story": {
+    "cs": "Poslíci běží naráz, každý po zadané době zapíše své jméno. Vrať pole jmen v pořadí doručení, stejně rychlí v pořadí startu. Počkej, až doběhnou všichni.",
+    "en": "Couriers run at the same time and each records their name after the given time. Return the names in order of delivery, equally fast ones in order of starting. Wait until all have arrived."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "async function cviceni(behy)",
+   "starter_code": "function posel(jmeno, doba, denik) {\n    return new Promise((hotovo) => setTimeout(() => {\n        denik.push(jmeno);\n        hotovo();\n    }, doba));\n}\n\nasync function cviceni(behy) {\n    return [];\n}\n",
+   "solution": "function posel(jmeno, doba, denik) {\n    return new Promise((hotovo) => setTimeout(() => {\n        denik.push(jmeno);\n        hotovo();\n    }, doba));\n}\n\nasync function cviceni(behy) {\n    const denik = [];\n    await Promise.all(behy.map(([jmeno, doba]) => posel(jmeno, doba, denik)));\n    return denik;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        "a",
+        30
+       ],
+       [
+        "b",
+        10
+       ],
+       [
+        "c",
+        20
+       ]
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       [
+        "x",
+        5
+       ],
+       [
+        "y",
+        5
+       ]
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       [
+        "m",
+        1
+       ]
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_javascript_js_records",
    "code_language": "javascript",
    "entry": "cviceni",
@@ -2845,6 +6127,184 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_records_2",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav přepsaný záznam",
+    "en": "Fix the overwritten record"
+   },
+   "story": {
+    "cs": "Do evidence se smí zapsat jen nové číslo. Funkce obsazené číslo přepíše a tváří se, že je všechno v pořádku. Oprav ji. Vrací [počet záznamů, hodnota čísla 1, odmítnuté].",
+    "en": "Only a new number may be recorded. The function overwrites a taken number and pretends all is well. Fix it. It returns [record count, value of number 1, rejected]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(zapisy)",
+   "starter_code": "function cviceni(zapisy) {\n    const evidence = new Map();\n    let odmitnuto = 0;\n    for (const [cislo, hodnota] of zapisy) {\n        evidence.set(cislo, hodnota);\n    }\n    return [evidence.size, evidence.get(1) ?? 0, odmitnuto];\n}\n",
+   "solution": "function cviceni(zapisy) {\n    const evidence = new Map();\n    let odmitnuto = 0;\n    for (const [cislo, hodnota] of zapisy) {\n        if (evidence.has(cislo)) {\n            odmitnuto++;\n            continue;\n        }\n        evidence.set(cislo, hodnota);\n    }\n    return [evidence.size, evidence.get(1) ?? 0, odmitnuto];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        1,
+        9
+       ]
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       [
+        2,
+        1
+       ]
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_javascript_js_records_3",
+   "code_language": "javascript",
+   "entry": "cviceni",
+   "concepts": [
+    "js_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přehled cechů",
+    "en": "A report by guild"
+   },
+   "story": {
+    "cs": "Záznamy jsou { cech, castka }. Vrať pole [cech, součet] seřazené od největšího součtu, při shodě dřív ten cech, který se objevil dřív. Částky jsou kladné.",
+    "en": "Records are { cech, castka } (guild, amount). Return an array of [guild, total] ordered from the largest total, on a tie the guild seen first. Amounts are positive."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "function cviceni(zaznamy)",
+   "starter_code": "function cviceni(zaznamy) {\n    return [];\n}\n",
+   "solution": "function cviceni(zaznamy) {\n    const soucty = new Map();\n    for (const { cech, castka } of zaznamy) {\n        soucty.set(cech, (soucty.get(cech) ?? 0) + castka);\n    }\n    return [...soucty].sort((a, b) => b[1] - a[1]);\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       {
+        "cech": "a",
+        "castka": 2
+       },
+       {
+        "cech": "b",
+        "castka": 5
+       },
+       {
+        "cech": "a",
+        "castka": 1
+       }
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       {
+        "cech": "x",
+        "castka": 4
+       },
+       {
+        "cech": "y",
+        "castka": 4
+       }
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       {
+        "cech": "z",
+        "castka": 1
+       }
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
