@@ -59,6 +59,10 @@
   "solution": "#include <iostream>\n#include <map>\n#include <memory>\n#include <string>\n\nstruct Artefakt {\n    std::string jmeno;\n    int sila;\n};\n\nint main() {\n    std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;\n    std::string prikaz;\n    while (std::cin >> prikaz) {\n        int id;\n        std::cin >> id;\n        if (prikaz == \"new\") {\n            std::string jmeno;\n            int sila;\n            std::cin >> jmeno >> sila;\n            dilna[id] = std::make_unique<Artefakt>(Artefakt{jmeno, sila});\n        } else if (prikaz == \"give\") {\n            auto it = dilna.find(id);\n            if (it != dilna.end()) {\n                pokladnice[id] = std::move(it->second);\n                dilna.erase(it);\n            }\n        } else if (prikaz == \"melt\") {\n            dilna.erase(id);\n        }\n    }\n    int sila = 0;\n    for (const auto& [id, a] : pokladnice) sila += a->sila;\n    std::cout << dilna.size() << \" \" << pokladnice.size() << \" \" << sila << \"\\n\";\n    return 0;\n}\n",
   "title_key": "quest.r13_boss.title",
   "story_key": "quest.r13_boss.story",
-  "hints": [],
+  "hints": [
+    "hint.r13_boss.1",
+    "hint.r13_boss.2",
+    "hint.r13_boss.3"
+  ],
   "features_required": []
 }

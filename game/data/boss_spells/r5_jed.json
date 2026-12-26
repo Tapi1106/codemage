@@ -5,13 +5,13 @@
   "entry": "jed",
   "phase": 5,
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.2,
     "element": 4,
     "scale": 1.6
   },
-  "hint": "Poškození je délka řetězce krát 5. Jakou délku má prázdný řetězec \"\"?",
+  "hint": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Řetězec jde číst po znacích jako pole. A jak dlouhý je prázdný řetězec?",
   "codex": "string",
   "reflectable": true
 }

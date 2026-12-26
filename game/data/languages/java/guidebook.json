@@ -471,8 +471,8 @@
    {
     "heading_cs": "Boj s bossy",
     "heading_en": "Boss encounters",
-    "text_cs": "Když se nabídne hack (F), hra se zastaví a ty smíš změnit cokoliv, jen hlídej počet bodů. Kód s chybou ti vybuchne v rukou. Štít Strážce Typů tlumí tvoje zásahy. Odraz provedeš změnou `Target cil = t` na `Target cil = strazce`. Odražené kouzlo omráčí strážce na 3,5 sekundy, takže můžeš udeřit naplno. Dvojitý náboj se odrazí jen při síle nejvýš 40.",
-    "text_en": "When a hack is offered (F), the game stops and you may edit anything within your points. Broken code explodes in your hands. The Type Guardian's shield softens your hits. To reflect his spell, change `Target cil = t` to `Target cil = strazce`. A reflected spell stuns him for 3.5 seconds, giving you time to strike at full power. The Twin Charge reflects at power 40 or below."
+    "text_cs": "Když se nabídne hack (F), hra se zastaví a ty smíš změnit cokoliv, jen hlídej počet bodů. Kód s chybou ti vybuchne v rukou. Štít Strážce Typů tlumí tvoje zásahy. Odraz provedeš změnou `Target cil = t` na `Target cil = strazce`. Samotná změna cíle nestačí: pojistka vrací kouzlo na tebe, dokud v kódu neopravíš i chybu z látky oblasti. Odražené kouzlo omráčí strážce na 3,5 sekundy, takže můžeš udeřit naplno. Dvojitý náboj se odrazí jen při síle nejvýš 40.",
+    "text_en": "When a hack is offered (F), the game stops and you may edit anything within your points. Broken code explodes in your hands. The Type Guardian's shield softens your hits. To reflect his spell, change `Target cil = t` to `Target cil = strazce`. Changing the target alone is not enough: a safeguard returns the spell to you until you also fix the mistake from the region's topic. A reflected spell stuns him for 3.5 seconds, giving you time to strike at full power. The Twin Charge reflects at power 40 or below."
    },
    {
     "heading_cs": "Typy kouzel",
@@ -551,10 +551,10 @@
    {
     "heading_cs": "Příklad krok za krokem",
     "heading_en": "A worked example",
-    "text_cs": "Takhle vypadá kouzlo Tlak od Strážce Typů. Nejdřív najdi tři věci: zásah (trefí se?), sílu (kolik ubere) a cíl (na koho letí). Síla se tu počítá jako 100 děleno trojkou, tedy 33.\n• Místo 3 napiš 200: celočíselně vyjde 0 a kouzlo ti nic neudělá.\n• U cíle vyměň hráče za strazce: kouzlo se otočí a zasáhne toho, kdo ho seslal.\n• Zapomeň středník, závorku nebo překlep v názvu: kouzlo ti vybuchne v rukou.",
-    "text_en": "This is the Type Guardian's Pressure spell. First find three things: the hit (does it connect?), the power (how much it hurts) and the target (who it flies at). The power here is 100 divided by 3, which is 33.\n• Write 200 instead of 3: integer division gives 0 and the spell does nothing to you.\n• Swap the player for strazce in the target: the spell turns around and hits its caster.\n• Forget a semicolon, a bracket or misspell a name: the spell explodes in your hands.",
+    "text_cs": "Takhle vypadá kouzlo Tlak od Strážce Typů. Nejdřív najdi tři věci: zásah (trefí se?), sílu (kolik ubere) a cíl (na koho letí). Síla se tu počítá jako 100 děleno trojkou, tedy 33.\n• Místo 3 napiš 200: celočíselně vyjde 0 a kouzlo ti nic neudělá.\n• U cíle vyměň hráče za strazce a oprav dělení, aby vyšlo beze zbytku: kouzlo se otočí a zasáhne toho, kdo ho seslal. Dokud zbytek zbývá, pojistka na konci vrátí cíl na tebe.\n• Zapomeň středník, závorku nebo překlep v názvu: kouzlo ti vybuchne v rukou.",
+    "text_en": "This is the Type Guardian's Pressure spell. First find three things: the hit (does it connect?), the power (how much it hurts) and the target (who it flies at). The power here is 100 divided by 3, which is 33.\n• Write 200 instead of 3: integer division gives 0 and the spell does nothing to you.\n• Swap the player for strazce in the target and fix the division so that nothing remains: the spell turns around and hits its caster. While there is a remainder, the safeguard at the end sets the target back to you.\n• Forget a semicolon, a bracket or misspell a name: the spell explodes in your hands.",
     "spell": "r1_tlak",
-    "code": "Spell tlak(Target t, Target strazce) {\n    int stit = 3; // [EDIT]\n    int sila = 100 / stit; // [EDIT]\n    Target cil = t; // [EDIT]\n    return new Spell(true, sila, Element.EARTH, cil);\n}"
+    "code": "Spell tlak(Target t, Target strazce) {\n    int stit = 3; // [EDIT]\n    int sila = 100 / stit; // [EDIT]\n    Target cil = t; // [EDIT]\n    Spell s = new Spell(true, sila, Element.EARTH, cil);\n    // pojistka: dokud po dělení zbývá zbytek, vrací se tlak na tebe\n    while (s.target == strazce && 100 % stit != 0) s.target = t;\n    return s;\n}"
    },
    {
     "heading_cs": "Zneškodnění: síla 0 nebo vedle",
@@ -571,8 +571,8 @@
    {
     "heading_cs": "Odraz a omráčení",
     "heading_en": "Reflecting and stunning",
-    "text_cs": "Odraz je nejsilnější hack a jediný, který omráčí. Na řádku s cílem vyměň hráče za sesílatele: u bossů se jmenuje strazce, u střel monster monstrum (v SQL vždy 'guardian'). Stojí to jeden bod. Kouzlo se otočí, zasáhne sesílatele jeho vlastní silou a na 3 až 3,5 sekundy ho omráčí. Bossovi tím spadne štít, tak hned sesílej svoje nejsilnější kouzla. Sílu odraženého kouzla můžeš zvýšit nejvýš na dvojnásobek.",
-    "text_en": "Reflecting is the strongest hack and the only one that stuns. On the target line swap the player for the caster, named strazce for bosses and monstrum for monster bolts (always 'guardian' in SQL). It costs one point. The spell turns around, hits its caster with its own power and stuns them for 3 to 3.5 seconds. A boss drops its shield, so cast your strongest spells right away. A reflected spell can be boosted to twice its power at most."
+    "text_cs": "Odraz je nejsilnější hack a jediný, který omráčí. Na řádku s cílem vyměň hráče za sesílatele: u bossů se jmenuje strazce, u střel monster monstrum (v SQL vždy 'guardian'). U střely monstra to stačí. Kouzlo bosse má navíc pojistku, která vrací cíl na tebe, dokud neopravíš i chybu z látky oblasti. Přečti si její podmínku, poznáš z ní, co hledat. Opravené kouzlo se otočí, zasáhne sesílatele jeho vlastní silou a na 3 až 3,5 sekundy ho omráčí. Bossovi tím spadne štít, tak hned sesílej svoje nejsilnější kouzla. Sílu odraženého kouzla můžeš zvýšit nejvýš na dvojnásobek.",
+    "text_en": "Reflecting is the strongest hack and the only one that stuns. On the target line swap the player for the caster, named strazce for bosses and monstrum for monster bolts (always 'guardian' in SQL). For a monster bolt that is enough. A boss spell also has a safeguard that sets the target back to you until you fix the mistake from the region's topic. Read its condition, it tells you what to look for. The fixed spell turns around, hits its caster with its own power and stuns them for 3 to 3.5 seconds. A boss drops its shield, so cast your strongest spells right away. A reflected spell can be boosted to twice its power at most."
    },
    {
     "heading_cs": "Když se hack nepovede",

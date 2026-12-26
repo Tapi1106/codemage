@@ -361,24 +361,24 @@ def build(quest, tr) -> dict:
 
 BOSS_SPELLS = {
     "r5_hlavy": {
-        "cpp": "// Hydra – Útok všech hlav\nSpell hlavy(Target& t) {\n    int kousnuti[3] = {6, 8, 10};\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 3; i++) {   // [EDIT]\n        s.damage += kousnuti[i];\n    }\n    s.element = Element::Ice;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Hydra – Útok všech hlav\nSpell hlavy(Target& t, Target& strazce) {\n    Spell s;\n    int kousnuti[3] = {6, 8, 10};\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 3; i++) {   // [EDIT]\n        s.damage += kousnuti[i];\n    }\n    int vudce = kousnuti[1];        // [EDIT] vede poslední hlava\n    s.element = Element::Ice;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud nevede hlava se silou 10, vrací se útok na tebe\n    while (s.target.isBoss() && vudce < 10) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r5_hlavy", "name": "Útok všech hlav", "source": "r5_hlavy.cpp", "entry": "hlavy", "phase": 5,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.0, "element": 2, "scale": 1.8},
-                 "hint": "Každá hlava z pole kousne. Kolik kol proběhne s jinou mezí? A co hlava kousnuti[3], která neexistuje?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.0, "element": 2, "scale": 1.8},
+                 "hint": "Hydru vede poslední hlava, ale kouzlo se ptá jiné. První prvek má index 0. Jaký index má poslední ze tří?",
                  "codex": "arrays"},
     },
     "r5_jed": {
-        "cpp": "// Hydra – Jedovatý dech\nSpell jed(Target& t) {\n    std::string dech = \"sssss\";   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = dech.size() * 5;\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Hydra – Jedovatý dech\nSpell jed(Target& t, Target& strazce) {\n    Spell s;\n    std::string dech = \"sssss\";   // [EDIT]\n    s.hit = true;\n    s.damage = dech.size() * 5;\n    s.element = Element::Earth;\n    s.target = t;   // [EDIT]\n    // pojistka: dech se stejným prvním a posledním písmenem se vrací na tebe\n    while (s.target.isBoss() && dech[0] == dech[dech.size() - 1]) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r5_jed", "name": "Jedovatý dech", "source": "r5_jed.cpp", "entry": "jed", "phase": 5,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.2, "element": 4, "scale": 1.6},
-                 "hint": "Poškození je délka řetězce krát 5. Jakou délku má prázdný řetězec \"\"?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.2, "element": 4, "scale": 1.6},
+                 "hint": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Řetězec jde číst po znacích jako pole. A jak dlouhý je prázdný řetězec?",
                  "codex": "string"},
     },
     "r5_utoky": {
-        "cpp": "// Hydra – Dvojitý úder\nSpell utoky(Target& t) {\n    std::vector<int> udery;\n    udery.push_back(7);\n    udery.push_back(9);   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = udery[0] + udery[1];\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Hydra – Dvojitý úder\nSpell utoky(Target& t, Target& strazce) {\n    Spell s;\n    std::vector<int> udery;\n    udery.push_back(7);   // [EDIT]\n    udery.push_back(9);   // [EDIT]\n    s.hit = true;\n    s.damage = udery[0] + udery[1];\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je první úder slabší než druhý, vrací se na tebe\n    while (s.target.isBoss() && udery[0] < udery[1]) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r5_utoky", "name": "Dvojitý úder", "source": "r5_utoky.cpp", "entry": "utoky", "phase": 5,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.5, "element": 3, "scale": 2.0},
-                 "hint": "Kouzlo sčítá udery[0] a udery[1]. Co když druhý úder zeslabíš – nebo ho do vectoru vůbec nepřidáš?",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.5, "element": 3, "scale": 2.0},
+                 "hint": "Pojistka porovnává dva prvky: dokud je první úder slabší než druhý, kouzlo se vrací. Změň hodnoty nebo pořadí, v jakém se do seznamu dostanou.",
                  "codex": "out_of_bounds"},
     },
 }

@@ -5,13 +5,13 @@
   "entry": "valouny",
   "phase": 3,
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.0,
     "element": 4,
     "scale": 1.7
   },
-  "hint": "Cyklus skončí, až vyska klesne na 0. Co když bude vyska místo klesání růst? Nekonečnou smyčku hra zastaví a kouzlo se rozpadne.",
+  "hint": "Pojistka povolí, když valoun skončí pod nulou. Projdi si hodnoty výšky krok za krokem: na čem se cyklus zastaví teď a na čem by se zastavil s jiným krokem?",
   "codex": "infinite_loop",
   "reflectable": true
 }

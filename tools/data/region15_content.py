@@ -356,7 +356,12 @@ int main() {
         }, ("Zkouška: rozbitý stroj", "Trial: the broken machine"),
             ("Mistryně Ida ti dá rozbitý stroj na statistiku: dva programy, chybný kód, nedopsaný recept CMake a málo testů. Překládá se s -Werror. Oprav průměr i medián, doplň CMakeLists.txt (programy statistika a testy, C++20) a napiš testy mediánu tak dobré, aby odhalily i medián, který zapomene řadit.",
              "Master Ida gives you a broken statistics machine: two programs, buggy code, an unfinished CMake recipe and too few tests. It's compiled with -Werror. Fix the mean and the median, complete CMakeLists.txt (programs statistika and testy, C++20) and write median tests good enough to catch a median that forgets to sort."),
-            []),
+            [("Stroj má čtyři závady: průměr, medián, testy a CMakeLists.txt. S -Werror je chybou i každé varování, takže si přečti, na co si překladač stěžuje, a oprav to po jednom.",
+              "The machine has four faults: the mean, the median, the tests and CMakeLists.txt. With -Werror every warning is an error, so read what the compiler complains about and fix it one by one."),
+             ("Průměr dělí celá čísla, součet může přetéct a index se porovnává s číslem bez znaménka. Medián bere prostřední prvek neseřazeného seznamu. Tvůj test má takovou chybu odhalit, proto potřebuje vstup, kde prostřední prvek před seřazením není správná odpověď.",
+              "The mean divides whole numbers, the sum can overflow and the index is compared with an unsigned number. The median takes the middle of an unsorted list. Your test should reveal such a bug, so it needs input where the middle element before sorting is not the right answer."),
+             ("// statistika.cpp, prumer:\n/* TODO: typ, do kterého se součet vejde */ soucet = 0;\nfor (std::size_t i = 0; i < v.size(); i++) soucet += v[i];\nreturn /* TODO: dělení desetinných čísel */;\n// median: TODO: co chybí před výběrem prostředního prvku?\n\n// testy.cpp\nTEST_CASE(\"medián\") {\n    CHECK(median({}) == 0);\n    // TODO: neseřazený seznam a sudý počet\n}\n\n# CMakeLists.txt\nset(CMAKE_CXX_STANDARD TODO)\nadd_executable(statistika main.cpp TODO)\n# TODO: program testy",
+              "// statistika.cpp, prumer:\n/* TODO: a type the sum fits into */ soucet = 0;\nfor (std::size_t i = 0; i < v.size(); i++) soucet += v[i];\nreturn /* TODO: division of decimal numbers */;\n// median: TODO: what is missing before picking the middle element?\n\n// testy.cpp\nTEST_CASE(\"medián\") {\n    CHECK(median({}) == 0);\n    // TODO: an unsorted list and an even count\n}\n\n# CMakeLists.txt\nset(CMAKE_CXX_STANDARD TODO)\nadd_executable(statistika main.cpp TODO)\n# TODO: the testy program")]),
     ]
 
     codex = [

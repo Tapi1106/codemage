@@ -2,6 +2,9 @@ extends GutTest
 ## M8 – Region 8 „Věž Šablon“: lidé u věže, hlavní quest arcimága, všechny questy přes dialog,
 ## cesta z citadely a Generický Mág (šablona, lambda a mapa jdou rozbít hackem).
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
+
+
 func before_each() -> void:
 	Settings.difficulty = "kouzelnik"
 	GameState.new_game()
@@ -82,8 +85,8 @@ func test_region8_full_playthrough() -> void:
 	await wait_physics_frames(2)
 	assert_eq(arena.boss.boss_id, "generic_mage")
 	arena.boss.set_physics_process(false)
-	var hacks := {"r8_sablona": ["zdvoj(9.5);", "zdvoj<int>(0.5);"],
-		"r8_lambda": ["nasobek = 5;", "nasobek = 0;"],
+	var hacks := {"r8_sablona": ["pulka(38);", "pulka(1);"],
+		"r8_lambda": ["uder(4);", "uder(0);"],
 		"r8_mapa": ["runy.at(\"ohen\")", "runy.at(\"blesk\")"]}
 	var rounds := 0
 	while arena.boss.is_alive() and rounds < 24:
@@ -100,7 +103,7 @@ func test_region8_full_playthrough() -> void:
 		if arena.boss.is_alive():
 			p = arena.boss.cast_spell(id)
 			arena.hack_system.start(p)
-			arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+			arena.hack_editor.code_panel.set_code(Solutions.solve(arena.hack_editor.code_panel.get_code(), id))
 			assert_eq(arena.hack_editor.submit().get("outcome", ""), "reflected", id + " jde odrazit")
 			p._land(arena.boss)
 		if arena.boss.is_alive():

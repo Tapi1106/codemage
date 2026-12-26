@@ -10,5 +10,7 @@ Spell valouny(Target& t, Target& strazce) {
     }
     s.element = Element::Earth;
     s.target = t;   // [EDIT]
+    // pojistka: dokud valoun neskončí pod nulou, vrací se na tebe
+    while (s.target.isBoss() && vyska >= 0) s.target = t;
     return s;
 }

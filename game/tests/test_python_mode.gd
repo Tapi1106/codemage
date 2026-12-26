@@ -1,5 +1,6 @@
 extends GutTest
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
 const Runtime = preload("res://scripts/systems/python_runtime.gd")
 
 
@@ -87,9 +88,9 @@ func test_python_boss_spells_preserve_unedited_combat() -> void:
 			for key in ["hit", "damage", "element", "target"]:
 				assert_eq(result.spell[key], cpp[id].spell[key], "%s %s" % [id, key])
 	var pressure := BossSpellDef.load_def("r1_tlak")
-	var redirect := pressure.source.replace("target = t  # [EDIT]", "target = strazce  # [EDIT]")
+	var redirect := Solutions.solve(pressure.source, "r1_tlak", "python")
 	assert_true(pressure.respects_locks(redirect))
-	assert_eq(pressure.hack_points_used(redirect), 1)
+	assert_eq(pressure.hack_points_used(redirect), 2)
 	var reflected := pressure.evaluate(redirect, 80, host, 81)
 	assert_true(reflected.ok)
 	assert_eq(reflected.spell.target, 81)

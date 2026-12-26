@@ -101,6 +101,10 @@
   "solution": "#include <algorithm>\n#include <iostream>\n#include <ranges>\n#include <string>\n#include <string_view>\n#include <vector>\n\nconstexpr int NEJLEPSICH = 3;\n\nstruct Kouzlo {\n    std::string jmeno;\n    int sila = 0;\n};\n\nbool je_ohnive(std::string_view jmeno) {\n    return jmeno.starts_with(\"ohn\");\n}\n\nint main() {\n    std::vector<Kouzlo> kniha;\n    Kouzlo k;\n    while (std::cin >> k.jmeno >> k.sila) kniha.push_back(k);\n    std::ranges::sort(kniha, [](const Kouzlo& a, const Kouzlo& b) {\n        return a.sila != b.sila ? a.sila > b.sila : a.jmeno < b.jmeno;\n    });\n    int ohnive = 0;\n    for (const auto& [jmeno, sila] : kniha | std::views::filter([](const Kouzlo& x) { return je_ohnive(x.jmeno); })) {\n        ohnive += sila;\n    }\n    for (const auto& [jmeno, sila] : kniha | std::views::take(NEJLEPSICH)) {\n        std::cout << jmeno << \" \" << sila << \"\\n\";\n    }\n    std::cout << \"ohnive: \" << ohnive << \"\\n\";\n    return 0;\n}\n",
   "title_key": "quest.r16_boss.title",
   "story_key": "quest.r16_boss.story",
-  "hints": [],
+  "hints": [
+    "hint.r16_boss.1",
+    "hint.r16_boss.2",
+    "hint.r16_boss.3"
+  ],
   "features_required": []
 }

@@ -2,6 +2,9 @@ extends GutTest
 ## M8 – Region 2 „Les Podmínek“: postavy v lese, hlavní quest hraničářky, všechny questy přes dialog,
 ## brána k bossovi a Dvouhlavý Vlk (kouzla s &&/||, ! a switch se dají rozbít hackem).
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
+
+
 func before_each() -> void:
 	Settings.difficulty = "kouzelnik"
 	GameState.new_game()
@@ -91,7 +94,7 @@ func test_region2_full_playthrough() -> void:
 		if arena.boss.is_alive():
 			p = arena.boss.cast_spell(id)
 			arena.hack_system.start(p)
-			arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+			arena.hack_editor.code_panel.set_code(Solutions.solve(arena.hack_editor.code_panel.get_code(), id))
 			assert_eq(arena.hack_editor.submit().get("outcome", ""), "reflected", id + " jde odrazit")
 			p._land(arena.boss)
 		if arena.boss.is_alive():

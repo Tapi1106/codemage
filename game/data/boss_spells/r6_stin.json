@@ -5,13 +5,13 @@
   "entry": "stin",
   "phase": 6,
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.0,
     "element": 5,
     "scale": 1.8
   },
-  "hint": "Poškození je *p. Kam ukazuje p? A co když neukazuje nikam (nullptr)?",
+  "hint": "Zápis přes odkaz změní to, na co odkaz ukazuje. Teď se přepisuje rána, ale otevřít se má zámek.",
   "codex": "pointers",
   "reflectable": true
 }

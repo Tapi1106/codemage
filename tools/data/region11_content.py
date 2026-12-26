@@ -241,7 +241,12 @@ def build(quest, tr) -> dict:
         }, ("Zkouška: projekt ze tří souborů", "Trial: a three-file project"),
             ("Starostka chce městskou statistiku jako samostatnou knihovnu: statistika.h (deklarace v namespace stat, #pragma once) a statistika.cpp (definice). main.cpp je hotový a nic v něm neměň. Funkce: soucet, maximum a nad_prumerem – kolik čísel je ostře větších než průměr.",
              "The mayor wants city statistics as a separate library: statistika.h (declarations in namespace stat, #pragma once) and statistika.cpp (definitions). main.cpp is done – don't change it. Functions: soucet, maximum and nad_prumerem – how many numbers are strictly greater than the average."),
-            []),
+            [("main.cpp už volá stat::soucet, stat::maximum a stat::nad_prumerem. Hlavička slibuje, že existují, a statistika.cpp je dodá. Pozor na samá záporná čísla a na průměr, který není celý.",
+              "main.cpp already calls stat::soucet, stat::maximum and stat::nad_prumerem. The header promises they exist and statistika.cpp delivers them. Mind all-negative input and an average that is not whole."),
+             ("Začni hlavičkou: ochrana proti dvojímu vložení, #include <vector> a tři deklarace v namespace stat. Definice pak musí být ve stejném namespace. Dělení celých čísel průměr usekne, ale porovnání x > součet / počet jde násobením upravit tak, aby se nedělilo vůbec.",
+              "Start with the header: a guard against double inclusion, #include <vector> and three declarations in namespace stat. The definitions must sit in the same namespace. Whole number division cuts the average, but x > sum / count can be rearranged by multiplying so that nothing is divided."),
+             ("// statistika.h\n#pragma once\n#include <vector>\nnamespace stat {\nint soucet(const std::vector<int>& v);\n// TODO: zbylé dvě deklarace\n}\n\n// statistika.cpp\n#include \"statistika.h\"\nnamespace stat {\nint soucet(const std::vector<int>& v) { /* TODO */ }\nint maximum(const std::vector<int>& v) {\n    int m = /* TODO: čím začít, když jsou všechna čísla záporná? */;\n    // TODO\n}\nint nad_prumerem(const std::vector<int>& v) { /* TODO: porovnání bez dělení */ }\n}",
+              "// statistika.h\n#pragma once\n#include <vector>\nnamespace stat {\nint soucet(const std::vector<int>& v);\n// TODO: the other two declarations\n}\n\n// statistika.cpp\n#include \"statistika.h\"\nnamespace stat {\nint soucet(const std::vector<int>& v) { /* TODO */ }\nint maximum(const std::vector<int>& v) {\n    int m = /* TODO: what to start with when all numbers are negative? */;\n    // TODO\n}\nint nad_prumerem(const std::vector<int>& v) { /* TODO: a comparison without division */ }\n}")]),
     ]
 
     codex = [

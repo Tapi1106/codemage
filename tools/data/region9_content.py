@@ -308,24 +308,24 @@ def build(quest, tr) -> dict:
 
 BOSS_SPELLS = {
     "r9_nahoda": {
-        "cpp": "// Undefined Behavior – Náhodná rána\nSpell nahoda(Target& t) {\n    int sila = 14;   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = sila * 2;\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Undefined Behavior – Náhodná rána\nSpell nahoda(Target& t, Target& strazce) {\n    Spell s;\n    int sila = 14;   // [EDIT]\n    int klic;        // zatím v něm je, co v paměti zbylo\n    if (sila > 14) klic = sila;   // [EDIT] klíč se má nastavit\n    s.hit = true;\n    s.damage = sila * 2;\n    s.element = Element::Arcane;\n    s.target = t;   // [EDIT]\n    // pojistka: na Strážce smí jen klíč, který se rovná síle\n    while (s.target.isBoss() && klic != sila) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r9_nahoda", "name": "Náhodná rána", "source": "r9_nahoda.cpp", "entry": "nahoda", "phase": 8,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.4, "element": 5, "scale": 1.9},
-                 "hint": "Síla má hodnotu 14. Co když hodnotu nedostane vůbec? Čtení neinicializované proměnné je nedefinované chování – a kouzlo se zhroutí.",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.4, "element": 5, "scale": 1.9},
+                 "hint": "Proměnná bez počáteční hodnoty obsahuje cokoliv. Dokud kouzlo letí na tebe, nikdo klíč nečte, ale jak ho otočíš, čtení je nedefinované chování a kouzlo se zhroutí. Zjisti, proč se klíč nenastavil.",
                  "codex": "exceptions"},
     },
     "r9_vyjimka": {
-        "cpp": "// Undefined Behavior – Odražená výjimka\nint utok(int x) {\n    if (x > 10) throw std::out_of_range(\"příliš silné\");\n    return x * 3;\n}\n\nSpell vyjimka(Target& t) {\n    Spell s;\n    s.hit = true;\n    try {\n        s.damage = utok(9);   // [EDIT]\n    } catch (const std::exception& e) {\n        s.damage = 0;\n    }\n    s.element = Element::Fire;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Undefined Behavior – Odražená výjimka\nint utok(int x) {\n    if (x > 10) throw std::out_of_range(\"příliš silné\");\n    return x * 3;\n}\n\nSpell vyjimka(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = utok(9);   // [EDIT]\n    s.element = Element::Fire;\n    bool zamek = true;\n    try {\n        utok(9);          // [EDIT] pokusný útok má selhat\n    } catch (const std::exception& e) {\n        zamek = false;\n    }\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je zamčeno, vrací se útok na tebe\n    while (s.target.isBoss() && zamek) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r9_vyjimka", "name": "Odražená výjimka", "source": "r9_vyjimka.cpp", "entry": "vyjimka", "phase": 8,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.6, "element": 1, "scale": 1.8},
-                 "hint": "utok vyhodí výjimku pro x > 10 – a catch pak poškození vynuluje.",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.6, "element": 1, "scale": 1.8},
+                 "hint": "Zámek se otevře jen v bloku catch. Tam se program dostane, když pokusný útok vyhodí výjimku. Které vstupy k ní vedou?",
                  "codex": "exceptions"},
     },
     "r9_preteceni": {
-        "cpp": "// Undefined Behavior – Sáhnutí za okraj\nSpell preteceni(Target& t) {\n    int rany[3] = {5, 6, 7};\n    Spell s;\n    s.hit = true;\n    s.damage = rany[2] * 3;   // [EDIT]\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Undefined Behavior – Sáhnutí za okraj\nSpell preteceni(Target& t, Target& strazce) {\n    Spell s;\n    int rany[3] = {5, 6, 7};\n    s.hit = true;\n    s.damage = rany[2] * 3;   // [EDIT]\n    int nejvic = 0;\n    for (int i = 0; i < 2; i++) {   // [EDIT] má projít všechny rány\n        if (rany[i] > nejvic) nejvic = rany[i];\n    }\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud se nenašla nejsilnější rána, vrací se na tebe\n    while (s.target.isBoss() && nejvic < 7) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r9_preteceni", "name": "Sáhnutí za okraj", "source": "r9_preteceni.cpp", "entry": "preteceni", "phase": 8,
-                 "time_limit": 16, "hack_points": 2, "projectile": {"speed": 3.8, "element": 3, "scale": 2.1},
-                 "hint": "Pole má indexy 0, 1, 2. Co leží za ním?",
+                 "time_limit": 16, "hack_points": 3, "projectile": {"speed": 3.8, "element": 3, "scale": 2.1},
+                 "hint": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celé pole. Pozor, o jeden krok dál už pole není.",
                  "codex": "out_of_bounds"},
     },
 }

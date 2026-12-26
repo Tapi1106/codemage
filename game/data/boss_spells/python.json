@@ -9,226 +9,226 @@
   },
   "r1_tlak": {
     "entry": "tlak",
-    "source": "def tlak(t, strazce):\n    stit = 3  # [EDIT]\n    damage = 100 // stit  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n",
+    "source": "def tlak(t, strazce):\n    stit = 3  # [EDIT]\n    damage = 100 // stit  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: dokud po dělení zbývá zbytek, vrací se tlak na tebe\n    while s[\"target\"] == strazce and 100 % stit != 0:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Odraz nastav pomocí target = strazce. Operátor // dělení zaokrouhluje dolů.",
-      "en": "Reflect by setting target = strazce. The // operator rounds division down."
+      "cs": "Pojistka drží kouzlo na tobě, dokud po dělení stovky štítem zbývá zbytek (%). Kterým číslem jde sto rozdělit beze zbytku? Hodně velký dělitel zase srazí sílu na nulu.",
+      "en": "The safeguard keeps the spell on you while dividing one hundred by the shield leaves a remainder (%). Which number divides one hundred evenly? A very large divisor drops the power to zero instead."
     }
   },
   "r1_naboj": {
     "entry": "naboj",
-    "source": "def naboj(t, strazce):\n    levy = 10  # [EDIT]\n    pravy = 12  # [EDIT]\n    damage = 240 // max(1, levy) + 240 // max(1, pravy)\n    target = t  # [EDIT]\n    if damage > 40:\n        target = t\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n",
+    "source": "def naboj(t, strazce):\n    levy = 10  # [EDIT]\n    pravy = 12  # [EDIT]\n    damage = 240 // max(1, levy) + 240 // max(1, pravy)\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud je náboj přetížený (víc než 40), vrací se na tebe\n    while s[\"target\"] == strazce and damage > 40:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Zvětši oba dělitele a nastav target = strazce. Poškození musí být nejvýš 40.",
-      "en": "Increase both divisors and set target = strazce. Damage must be at most 40."
+      "cs": "Přetížený náboj, tedy silnější než 40, se vždycky vrátí na tebe. Nejdřív ho zeslab přes dělitele, potom teprve má smysl měnit cíl.",
+      "en": "An overloaded charge, stronger than 40, always returns to you. Weaken it through the divisors first; only then does changing the target make sense."
     }
   },
   "r1_presnost": {
     "entry": "presnost",
-    "source": "def presnost(t, strazce):\n    vzdalenost = 3.5\n    hit = vzdalenost < 5  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": hit, \"damage\": 18, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def presnost(t, strazce):\n    vzdalenost = 7 // 2  # [EDIT] má to být 3.5\n    zasah = vzdalenost < 5  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": zasah, \"damage\": 18, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud je vzdálenost změřená nepřesně, vrací se rána na tebe\n    while s[\"target\"] == strazce and vzdalenost < 3.5:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Změň podmínku hit nebo přesměruj target na strazce.",
-      "en": "Change the hit condition or redirect target to strazce."
+      "cs": "Operátor // zahodí desetinnou část, a tak ze vzdálenosti zbylo jen celé číslo. Nepřesná rána se vrací na tebe. Který operátor dělí přesně?",
+      "en": "The // operator throws the fraction away, so only a whole number is left of the distance. An imprecise strike returns to you. Which operator divides exactly?"
     }
   },
   "r1_obr": {
     "entry": "obr",
-    "source": "def obr(t, strazce):\n    rana = 25  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": rana, \"element\": Element.FIRE, \"target\": target}\n",
+    "source": "def obr(t, strazce):\n    obr = 125  # [EDIT]\n    damage = obr % 100\n    stovky = obr // 100\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud má Obr aspoň jednu celou stovku, vrací se na tebe\n    while s[\"target\"] == strazce and stovky > 0:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav hodnotu rana nebo přesměruj target. Celá čísla v Pythonu nemají hranici typu int z C++.",
-      "en": "Change rana or redirect target. Python integers do not have the C++ int limit."
+      "cs": "Znak % dá zbytek po dělení a // počet celých stovek. Obr zasáhne zbytkem, ale drží ho stovky. Jaké číslo nemá ani jednu celou stovku, a přitom mu zbytek zůstane?",
+      "en": "The % sign gives the remainder and // the number of whole hundreds. The Giant hits with the remainder but the hundreds hold him. Which number has no whole hundred and still leaves a remainder?"
     }
   },
   "r2_kousnuti": {
     "entry": "kousnuti",
-    "source": "def kousnuti(t, strazce):\n    vzdalenost = 6.0\n    zivoty = 40\n    hit = vzdalenost < 4 or zivoty < 50  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": hit, \"damage\": 20, \"element\": Element.EARTH, \"target\": target}\n",
+    "source": "def kousnuti(t, strazce):\n    vzdalenost = 6.0\n    zivoty = 40\n    zasah = vzdalenost < 4 or zivoty < 50  # [EDIT]\n    daleko = vzdalenost < 5  # [EDIT] stojíš dál než 5 sáhů?\n    target = t  # [EDIT]\n    s = {\"hit\": zasah, \"damage\": 20, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: dokud nejsi daleko, vrací se kousnutí na tebe\n    while s[\"target\"] == strazce and not daleko:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Vlk pustí kouzlo zpátky, jen když stojíš daleko. Přečti nahlas porovnání, které to má zjistit: neptá se náhodou na opak? Kousnutí samo platí, když vyjde aspoň jedna strana podmínky.",
+      "en": "The wolf lets the spell go back only when you stand far away. Read aloud the comparison that should find out: does it ask the opposite? The bite itself holds when at least one side of its condition is true."
     }
   },
   "r2_obe_hlavy": {
     "entry": "skok",
-    "source": "def skok(t, strazce):\n    stit = False\n    blizko = True\n    hit = not (stit and blizko)  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": hit, \"damage\": 25, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def skok(t, strazce):\n    stit = False\n    blizko = True\n    zasah = not (stit and blizko)  # [EDIT]\n    volno = not stit and not blizko  # [EDIT] má znamenat totéž co not (stit and blizko)\n    target = t  # [EDIT]\n    s = {\"hit\": zasah, \"damage\": 25, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud není volno, vrací se skok na tebe\n    while s[\"target\"] == strazce and not volno:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "„Neplatí obojí najednou“ je něco jiného než „neplatí ani jedno“. Když negaci rozdělíš na obě části podmínky, změní se i spojka mezi nimi.",
+      "en": "\"Not both at once\" differs from \"neither of them\". When you split a negation over both parts of a condition, the operator between them changes too."
     }
   },
   "r2_vyti": {
     "entry": "vyti",
-    "source": "def vyti(t, strazce):\n    mesic = 2\n    ucinky = {0: 5, 1: 10, 2: 35}  # [EDIT]\n    damage = ucinky.get(mesic, 5)\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ICE, \"target\": target}\n",
+    "source": "def vyti(t, strazce):\n    mesic = 2  # 0 nov, 1 čtvrť, 2 úplněk\n    damage = 35  # [EDIT]\n    klid = False\n    if mesic >= 1:  # [EDIT] čtvrť klid nepřinese\n        klid = False\n    elif mesic == 2:\n        klid = True\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.ICE, \"target\": target}\n    # pojistka: dokud měsíc nepřinese klid, vrací se vytí na tebe\n    while s[\"target\"] == strazce and not klid:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Větve if a elif se zkoušejí shora a provede se jen první, která platí. Úplněk má svou větev, ale nikdy se na ni nedostane. Která podmínka ho chytí dřív?",
+      "en": "The if and elif branches are tried from the top and only the first true one runs. The full moon has its own branch but never reaches it. Which condition catches it earlier?"
     }
   },
   "r3_lavina": {
     "entry": "lavina",
-    "source": "def lavina(t, strazce):\n    damage = 0\n    for i in range(5):  # [EDIT]\n        damage += 6\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n",
+    "source": "def lavina(t, strazce):\n    damage = 0\n    for i in range(5):  # [EDIT] čtyři balvany po šesti\n        damage += 6\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: balvan navíc strhne lavinu zpátky na tebe\n    while s[\"target\"] == strazce and damage > 24:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Lavina má mít čtyři balvany po šesti. Spočítej na prstech, kolikrát cyklus opravdu proběhne. Balvan navíc strhne kouzlo zpátky na tebe.",
+      "en": "The avalanche should have four boulders of six. Count on your fingers how many times the loop really runs. An extra boulder drags the spell back to you."
     }
   },
   "r3_otresy": {
     "entry": "otresy",
-    "source": "def otresy(t, strazce):\n    damage = 0\n    for r in range(3):\n        for k in range(3):  # [EDIT]\n            damage += 3\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def otresy(t, strazce):\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": 0, \"element\": Element.LIGHTNING, \"target\": target}\n    for r in range(3):\n        for k in range(3):  # [EDIT]\n            s[\"damage\"] += 3\n            # pojistka: třetí otřes v řadě (k = 2) vrací cíl na tebe\n            while s[\"target\"] == strazce and k == 2:\n                s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Třetí otřes v každé řadě přepíše cíl zpátky na tebe, a to při každém průchodu vnějšího cyklu. Co když se vnitřní cyklus k třetímu otřesu vůbec nedostane?",
+      "en": "The third tremor in each row sets the target back to you, on every pass of the outer loop. What if the inner loop never gets to a third tremor?"
     }
   },
   "r3_valouny": {
     "entry": "valouny",
-    "source": "def valouny(t, strazce):\n    damage = 0\n    vyska = 10\n    while vyska > 0:\n        damage += 4\n        vyska -= 2  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n",
+    "source": "def valouny(t, strazce):\n    damage = 0\n    vyska = 10\n    while vyska > 0:\n        damage += 4\n        vyska -= 2  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: dokud valoun neskončí pod nulou, vrací se na tebe\n    while s[\"target\"] == strazce and vyska >= 0:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Pojistka povolí, když valoun skončí pod nulou. Projdi si hodnoty výšky krok za krokem: na čem se cyklus zastaví teď a na čem by se zastavil s jiným krokem?",
+      "en": "The safeguard lets go when the boulder ends below zero. Follow the height step by step: where does the loop stop now and where would it stop with a different step?"
     }
   },
   "r4_katalog": {
     "entry": "katalog",
-    "source": "def katalog(t, strazce):\n    damage = svazky(6)  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n\ndef svazky(police):\n    if police == 0:\n        return 0\n    return 4 + svazky(police - 1)\n",
+    "source": "def katalog(t, strazce):\n    damage = svazky(6)  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n    # pojistka: dokud je katalog silnější než 20, vrací se na tebe\n    while s[\"target\"] == strazce and damage > 20:\n        s[\"target\"] = t\n    return s\n\ndef svazky(police):\n    if police == 0:\n        return 0\n    return 4 + svazky(police - 1)\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Funkce volá sama sebe a každá police přidá 4. Katalog silnější než 20 se vrací na tebe. Kolik polic smíš předat? A kolik vrátí nula polic?",
+      "en": "The function calls itself and each shelf adds 4. A catalogue stronger than 20 returns to you. How many shelves may you pass? And what do zero shelves return?"
     }
   },
   "r4_odkaz": {
     "entry": "odkaz",
-    "source": "def odkaz(t, strazce):\n    rana = 24\n    damage = rana  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n",
+    "source": "def odkaz(t, strazce):\n    damage = oslab(24)\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud je kletba silnější než 20, vrací se na tebe\n    while s[\"target\"] == strazce and damage > 20:\n        s[\"target\"] = t\n    return s\n\ndef oslab(sila):\n    puvodni = sila\n    sila = sila - 10\n    return puvodni  # [EDIT]\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Funkce ránu opravdu zeslabí, jen se o tom kouzlo nedozví. Sleduj, kterou hodnotu vrací: tu původní, nebo tu změněnou?",
+      "en": "The function does weaken the blow, but the spell never learns about it. Watch which value it returns: the original one or the changed one?"
     }
   },
   "r4_pretizeni": {
     "entry": "pretizeni",
-    "source": "def pretizeni(t, strazce):\n    damage = uder(10)  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n\ndef uder(sila):\n    if sila == int(sila):\n        return int(sila) * 3\n    return 0\n",
+    "source": "def pretizeni(t, strazce):\n    damage = uder(10, 0)  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud je kletba silnější než 20, vrací se na tebe\n    while s[\"target\"] == strazce and damage > 20:\n        s[\"target\"] = t\n    return s\n\ndef uder(sila, brzda):\n    return sila * 3 - brzda\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Funkce má dva parametry a hodnoty se do nich přiřadí podle pořadí. Zjisti, co s kterým funkce udělá. Kletba silnější než 20 se vrací na tebe.",
+      "en": "The function has two parameters and the values are assigned to them in order. Find out what the function does with each. A curse stronger than 20 returns to you."
     }
   },
   "r5_hlavy": {
     "entry": "hlavy",
-    "source": "def hlavy(t, strazce):\n    damage = 0\n    kousnuti = [6, 8, 10]\n    for i in range(3):  # [EDIT]\n        damage += kousnuti[i]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ICE, \"target\": target}\n",
+    "source": "def hlavy(t, strazce):\n    kousnuti = [6, 8, 10]\n    damage = 0\n    for i in range(3):  # [EDIT]\n        damage += kousnuti[i]\n    vudce = kousnuti[1]  # [EDIT] vede poslední hlava\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.ICE, \"target\": target}\n    # pojistka: dokud nevede hlava se silou 10, vrací se útok na tebe\n    while s[\"target\"] == strazce and vudce < 10:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Hydru vede poslední hlava, ale kouzlo se ptá jiné. První prvek má index 0. Jaký index má poslední ze tří?",
+      "en": "The last head leads the Hydra, but the spell asks a different one. The first element has index 0. Which index has the last of three?"
     }
   },
   "r5_jed": {
     "entry": "jed",
-    "source": "def jed(t, strazce):\n    dech = \"sssss\"  # [EDIT]\n    damage = len(dech) * 5\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n",
+    "source": "def jed(t, strazce):\n    dech = \"sssss\"  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": len(dech) * 5, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: dech se stejným prvním a posledním písmenem se vrací na tebe\n    while s[\"target\"] == strazce and dech[0] == dech[-1]:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Řetězec jde číst po znacích jako pole. A jak dlouhý je prázdný řetězec?",
+      "en": "A breath that starts and ends with the same letter curls back to you. A string can be read character by character like an array. And how long is an empty string?"
     }
   },
   "r5_utoky": {
     "entry": "utoky",
-    "source": "def utoky(t, strazce):\n    udery = [7]\n    udery.append(9)  # [EDIT]\n    damage = udery[0] + udery[1]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def utoky(t, strazce):\n    udery = [7]\n    udery.append(9)  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": udery[0] + udery[1], \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud je první úder slabší než druhý, vrací se na tebe\n    while s[\"target\"] == strazce and udery[0] < udery[1]:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Pojistka porovnává dva prvky: dokud je první úder slabší než druhý, kouzlo se vrací. Změň hodnoty nebo pořadí, v jakém se do seznamu dostanou.",
+      "en": "The safeguard compares two elements: while the first blow is weaker than the second, the spell returns. Change the values or the order in which they enter the list."
     }
   },
   "r6_halda": {
     "entry": "halda",
-    "source": "def halda(t, strazce):\n    rany = [5, 7, 9]  # [EDIT]\n    damage = 0\n    for rana in rany:\n        damage += rana\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n",
+    "source": "def halda(t, strazce):\n    puvodni = [7, 7, 9]\n    kopie = sorted(puvodni)\n    rany = puvodni  # [EDIT] originál má zůstat celý\n    rany[0] = 5\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rany[0] + rany[1] + rany[2], \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud se s ranami změnil i originál, vrací se na tebe\n    while s[\"target\"] == strazce and puvodni[0] != 7:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Dvě jména nemusí znamenat dvě pole. Když se rána přepíše přes jedno jméno, uvidíš změnu i přes druhé a pojistka to pozná. Se kterým polem máš pracovat, aby originál zůstal celý?",
+      "en": "Two names need not mean two arrays. When a blow is overwritten through one name, the change shows through the other too, and the safeguard notices. Which array should you work with so that the original stays intact?"
     }
   },
   "r6_presun": {
     "entry": "presun",
-    "source": "def presun(t, strazce):\n    uder = 25\n    vybrane = uder  # [EDIT]\n    damage = vybrane\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def presun(t, strazce):\n    odemceno = None  # [EDIT]\n    zamek = odemceno\n    if zamek is None:\n        zamek = 3\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": 25, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud zámek není nula, vrací se úder na tebe\n    while s[\"target\"] == strazce and zamek != 0:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "None znamená, že hodnota chybí, a kouzlo za ni dosadí trojku. Nula je naopak hodnota jako každá jiná. Co musí proměnná obsahovat, aby se náhrada nepoužila?",
+      "en": "None means the value is missing, and the spell puts three in its place. Zero, on the other hand, is a value like any other. What must the variable hold so that the fallback is not used?"
     }
   },
   "r6_stin": {
     "entry": "stin",
-    "source": "def stin(t, strazce):\n    rany = {'stín': 18, 'světlo': 0}\n    volba = 'stín'  # [EDIT]\n    damage = rany[volba]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n",
+    "source": "def stin(t, strazce):\n    rana = [18]\n    zamek = [0]\n    odkaz = rana  # [EDIT] má ukazovat na zámek\n    odkaz[0] = 18\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rana[0], \"element\": Element.ARCANE, \"target\": target}\n    # pojistka: dokud je v zámku nula, vrací se rána na tebe\n    while s[\"target\"] == strazce and zamek[0] == 0:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Zápis přes ukazatel nebo odkaz změní to, na co míří. Teď se přepisuje rána, ale otevřít se má zámek.",
+      "en": "Writing through a pointer or a reference changes whatever it refers to. Right now the blow is overwritten, but the lock is what should open."
     }
   },
   "r7_dedictvi": {
     "entry": "dedictvi",
-    "source": "def dedictvi(t, strazce):\n    zaklad = 6\n    damage = zaklad * 3  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n",
+    "source": "def dedictvi(t, strazce):\n    predek = {\"rana\": 6}\n    rytir = {\"rana\": predek[\"rana\"] * 3}  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rytir[\"rana\"], \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud rytíř přeroste předka víc než dvakrát, vrací se na tebe\n    while s[\"target\"] == strazce and rytir[\"rana\"] > 2 * predek[\"rana\"]:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Nový záznam se skládá z hodnot toho původního. Když rytíř předka přeroste víc než dvakrát, kouzlo se vrací na tebe. Kterou položku záznamu násobíš a čím?",
+      "en": "The new record is built from the values of the original one. When the knight outgrows the ancestor more than twice, the spell returns to you. Which entry of the record do you multiply, and by what?"
     }
   },
   "r7_pancir": {
     "entry": "pancir",
-    "source": "def pancir(t, strazce):\n    platy = 9  # [EDIT]\n    damage = 2 * platy\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n",
+    "source": "def pancir(t, strazce):\n    p = postav(9, False)\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": p[\"platy\"] * 2, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: dokud je pancíř pevný, vrací se náraz na tebe\n    while s[\"target\"] == strazce and p[\"pevny\"]:\n        s[\"target\"] = t\n    return s\n\ndef postav(platy, pevny):\n    return {\"platy\": platy, \"pevny\": True}  # [EDIT]\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Funkce staví záznam z parametrů, ale jeden z nich úplně přehlíží. Porovnej, co do ní jde a co je potom v záznamu.",
+      "en": "The function builds a record from its parameters, but it ignores one of them completely. Compare what goes in with what the record then holds."
     }
   },
   "r7_uder": {
     "entry": "uder",
-    "source": "def uder(t, strazce):\n    utoky = {'kopi': 20, 'cvicny': 0}\n    zbran = 'kopi'  # [EDIT]\n    damage = utoky[zbran]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def uder(t, strazce):\n    kopi = {\"sila\": 20, \"poslusne\": False}\n    kopi[\"poslusny\"] = True  # [EDIT] kopí má poslechnout\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": kopi[\"sila\"], \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud kopí neposlechne, vrací se úder na tebe\n    while s[\"target\"] == strazce and not kopi[\"poslusne\"]:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Zápis do slovníku pod neznámým klíčem neohlásí chybu, jen přidá novou položku. Porovnej oba klíče písmeno po písmenu.",
+      "en": "Writing to a dictionary under an unknown key reports no error, it just adds a new entry. Compare the two keys letter by letter."
     }
   },
   "r8_lambda": {
     "entry": "vypocet",
-    "source": "def vypocet(t, strazce):\n    nasobek = 5  # [EDIT]\n    damage = uder(4, nasobek)\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n\ndef uder(hodnota, nasobek):\n    return hodnota * nasobek\n",
+    "source": "def vypocet(t, strazce):\n    nasobky = sorted([5, 2, 4])\n    nasobek = nasobky[-1]  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": nasobek * 4, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud se násobí víc než čtyřmi, vrací se úder na tebe\n    while s[\"target\"] == strazce and nasobek > 4:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "sorted seřadí čísla od nejmenšího a index -1 vezme poslední, tedy největší. Úder se vrací na tebe, dokud se násobí víc než čtyřmi. Na kterých místech leží menší násobky?",
+      "en": "sorted puts the numbers from the smallest and index -1 takes the last one, the largest. The blow returns to you while it multiplies by more than four. Where do the smaller multipliers sit?"
     }
   },
   "r8_mapa": {
     "entry": "mapa",
-    "source": "def mapa(t, strazce):\n    runy = {'ohen': 12, 'led': 9}\n    damage = runy['ohen'] + runy['led']  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n",
+    "source": "def mapa(t, strazce):\n    sily = {\"ohen\": 6, \"led\": 9}\n    damage = 0\n    pocty = {}\n    for runa in [\"ohen\", \"led\", \"ohen\"]:\n        damage += sily[runa]\n        pocty[runa] = pocty.get(runa, 1) + 1  # [EDIT] kolikrát se runa objevila\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud počet ohnivých run nesedí, vrací se kouzlo na tebe\n    while s[\"target\"] == strazce and pocty[\"ohen\"] != 2:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "get vrátí náhradní hodnotu, když klíč ve slovníku ještě není. Projdi si počítání ohně od začátku: od jakého čísla se začíná, když jsi žádnou runu neviděl?",
+      "en": "get returns the fallback when the key is not in the dictionary yet. Walk through counting fire from the start: which number do you begin with when you have seen no rune?"
     }
   },
   "r8_sablona": {
     "entry": "sablona",
-    "source": "def sablona(t, strazce):\n    damage = int(zdvoj(9.5))  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n\ndef zdvoj(sila):\n    return sila * 2\n",
+    "source": "def sablona(t, strazce):\n    damage = zdvoj(9) + 1  # [EDIT]\n    nejvic = 0\n    for sila in [9, 19, 4]:\n        if sila < nejvic:  # [EDIT] hledá nejsilnější runu\n            nejvic = sila\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n    # pojistka: dokud se nenašla runa 19, vrací se kouzlo na tebe\n    while s[\"target\"] == strazce and nejvic != 19:\n        s[\"target\"] = t\n    return s\n\ndef zdvoj(sila):\n    return sila * 2\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Při hledání největší hodnoty si pamatuješ zatím nejlepší a měníš ji, jen když narazíš na větší. Dosaď první runu do podmínky a zkus, jestli projde.",
+      "en": "When looking for the largest value you remember the best so far and change it only when you meet a larger one. Put the first rune into the condition and see whether it passes."
     }
   },
   "r9_nahoda": {
     "entry": "nahoda",
-    "source": "def nahoda(t, strazce):\n    sila = 14  # [EDIT]\n    damage = sila * 2\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n",
+    "source": "def nahoda(t, strazce):\n    damage = zdroj(14)  # [EDIT]\n    klic = 0\n    try:\n        klic = zdroj(-14)  # [EDIT]\n    except ValueError:\n        klic = 0  # chyba se tiše ztratí\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": target}\n    # pojistka: dokud je klíč prázdný, vrací se rána na tebe\n    while s[\"target\"] == strazce and klic == 0:\n        s[\"target\"] = t\n    return s\n\ndef zdroj(x):\n    if x < 0:\n        raise ValueError(\"záporná síla\")\n    return x * 2\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Zdroj odmítl zadání výjimkou, except ji mlčky spolkl a klíč zůstal prázdný. Jaké zadání zdroj přijme?",
+      "en": "The source rejected the input with an exception, except swallowed it silently and the key stayed empty. Which input does the source accept?"
     }
   },
   "r9_preteceni": {
     "entry": "preteceni",
-    "source": "def preteceni(t, strazce):\n    rany = [5, 6, 7]\n    damage = rany[2] * 3  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "source": "def preteceni(t, strazce):\n    rany = [5, 6, 7]\n    nejvic = 0\n    for i in range(2):  # [EDIT] má projít všechny rány\n        nejvic = max(nejvic, rany[i])\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rany[2] * 3, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud se nenašla nejsilnější rána, vrací se na tebe\n    while s[\"target\"] == strazce and nejvic < 7:\n        s[\"target\"] = t\n    return s\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celé pole. Pozor, o jeden krok dál už pole není.",
+      "en": "The safeguard looks for the strongest blow, but the loop stops before it has visited the whole array. Careful, one step further there is no array."
     }
   },
   "r9_vyjimka": {
     "entry": "vyjimka",
-    "source": "def vyjimka(t, strazce):\n    damage = utok(9)  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n\ndef utok(sila):\n    if sila > 10:\n        return 0\n    return sila * 3\n",
+    "source": "def vyjimka(t, strazce):\n    damage = utok(9)  # [EDIT]\n    zamek = True\n    try:\n        utok(9)  # [EDIT] pokusný útok má selhat\n    except ValueError:\n        zamek = False\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud je zamčeno, vrací se útok na tebe\n    while s[\"target\"] == strazce and zamek:\n        s[\"target\"] = t\n    return s\n\ndef utok(x):\n    if x > 10:\n        raise ValueError(\"příliš silné\")\n    return x * 3\n",
     "hint": {
-      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
-      "en": "Edit the unlocked line so the spell misses or deals less damage."
+      "cs": "Zámek se otevře jen v bloku except. Tam se program dostane, když pokusný útok vyhodí výjimku. Které vstupy k ní vedou?",
+      "en": "The lock opens only in the except block. The program gets there when the trial attack throws. Which inputs lead to that?"
     }
   }
 }

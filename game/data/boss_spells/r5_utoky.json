@@ -5,13 +5,13 @@
   "entry": "utoky",
   "phase": 5,
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.5,
     "element": 3,
     "scale": 2.0
   },
-  "hint": "Kouzlo sčítá udery[0] a udery[1]. Co když druhý úder zeslabíš – nebo ho do vectoru vůbec nepřidáš?",
+  "hint": "Pojistka porovnává dva prvky: dokud je první úder slabší než druhý, kouzlo se vrací. Změň hodnoty nebo pořadí, v jakém se do seznamu dostanou.",
   "codex": "out_of_bounds",
   "reflectable": true
 }

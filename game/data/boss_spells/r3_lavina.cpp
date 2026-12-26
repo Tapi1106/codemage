@@ -1,4 +1,4 @@
-// Lavinový Golem – Lavina
+// Lavinový Golem – Lavina (čtyři balvany po šesti)
 Spell lavina(Target& t, Target& strazce) {
     Spell s;
     s.hit = true;
@@ -8,5 +8,7 @@ Spell lavina(Target& t, Target& strazce) {
     }
     s.element = Element::Earth;
     s.target = t;   // [EDIT]
+    // pojistka: balvan navíc strhne lavinu zpátky na tebe
+    while (s.target.isBoss() && s.damage > 24) s.target = t;
     return s;
 }

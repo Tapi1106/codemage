@@ -2,6 +2,9 @@ extends GutTest
 ## M8 – Region 6 „Propast Ukazatelů“: lidé na římsách, hlavní quest strážkyně, všechny questy přes dialog,
 ## cesta z bažiny a Stín Dangling (ukazatel, halda a unique_ptr jdou rozbít hackem).
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
+
+
 func before_each() -> void:
 	Settings.difficulty = "kouzelnik"
 	GameState.new_game()
@@ -85,7 +88,7 @@ func test_region6_full_playthrough() -> void:
 	arena.boss.set_physics_process(false)
 	var hacks := {"r6_stin": ["&rana;", "nullptr;"],
 		"r6_halda": ["{5, 7, 9}", "{0, 0, 0}"],
-		"r6_presun": ["std::make_unique<int>(0);", "std::move(uder);"]}
+		"r6_presun": ["s.damage = *uder;", "s.damage = *zbytek;"]}
 	var rounds := 0
 	while arena.boss.is_alive() and rounds < 24:
 		var id: String = hacks.keys()[rounds % 3]
@@ -101,7 +104,7 @@ func test_region6_full_playthrough() -> void:
 		if arena.boss.is_alive():
 			p = arena.boss.cast_spell(id)
 			arena.hack_system.start(p)
-			arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+			arena.hack_editor.code_panel.set_code(Solutions.solve(arena.hack_editor.code_panel.get_code(), id))
 			assert_eq(arena.hack_editor.submit().get("outcome", ""), "reflected", id + " jde odrazit")
 			p._land(arena.boss)
 		if arena.boss.is_alive():

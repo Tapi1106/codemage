@@ -356,24 +356,24 @@ def build(quest, tr) -> dict:
 
 BOSS_SPELLS = {
     "r3_lavina": {
-        "cpp": "// Lavinový Golem – Lavina\nSpell lavina(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i <= 4; i++) {   // [EDIT]\n        s.damage += 6;\n    }\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Lavinový Golem – Lavina (čtyři balvany po šesti)\nSpell lavina(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i <= 4; i++) {   // [EDIT]\n        s.damage += 6;\n    }\n    s.element = Element::Earth;\n    s.target = t;   // [EDIT]\n    // pojistka: balvan navíc strhne lavinu zpátky na tebe\n    while (s.target.isBoss() && s.damage > 24) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r3_lavina", "name": "Lavina", "source": "r3_lavina.cpp", "entry": "lavina", "phase": 3,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 2.8, "element": 4, "scale": 2.0},
-                 "hint": "Každé kolo cyklu přidá 6 poškození. Kolik kol proběhne? Co když podmínka neplatí hned na začátku?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 2.8, "element": 4, "scale": 2.0},
+                 "hint": "Lavina má mít čtyři balvany po šesti. Spočítej na prstech, kolikrát cyklus opravdu proběhne. Balvan navíc strhne kouzlo zpátky na tebe.",
                  "codex": "loops"},
     },
     "r3_valouny": {
-        "cpp": "// Lavinový Golem – Valouny\nSpell valouny(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        s.damage += 4;\n        vyska -= 2;          // [EDIT]\n    }\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Lavinový Golem – Valouny\nSpell valouny(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        s.damage += 4;\n        vyska -= 2;          // [EDIT]\n    }\n    s.element = Element::Earth;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud valoun neskončí pod nulou, vrací se na tebe\n    while (s.target.isBoss() && vyska >= 0) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r3_valouny", "name": "Valouny", "source": "r3_valouny.cpp", "entry": "valouny", "phase": 3,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.0, "element": 4, "scale": 1.7},
-                 "hint": "Cyklus skončí, až vyska klesne na 0. Co když bude vyska místo klesání růst? Nekonečnou smyčku hra zastaví a kouzlo se rozpadne.",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.0, "element": 4, "scale": 1.7},
+                 "hint": "Pojistka povolí, když valoun skončí pod nulou. Projdi si hodnoty výšky krok za krokem: na čem se cyklus zastaví teď a na čem by se zastavil s jiným krokem?",
                  "codex": "infinite_loop"},
     },
     "r3_otresy": {
-        "cpp": "// Lavinový Golem – Otřesy\nSpell otresy(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int r = 0; r < 3; r++) {\n        for (int k = 0; k < 3; k++) {   // [EDIT]\n            s.damage += 3;\n        }\n    }\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Lavinový Golem – Otřesy\nSpell otresy(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    for (int r = 0; r < 3; r++) {\n        for (int k = 0; k < 3; k++) {   // [EDIT]\n            s.damage += 3;\n            // pojistka: třetí otřes v řadě (k = 2) vrací cíl na tebe\n            while (s.target.isBoss() && k == 2) s.target = t;\n        }\n    }\n    return s;\n}\n",
         "json": {"id": "r3_otresy", "name": "Otřesy", "source": "r3_otresy.cpp", "entry": "otresy", "phase": 3,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.4, "element": 3, "scale": 2.2},
-                 "hint": "3 × 3 kola po 3 poškození. Vnitřní cyklus můžeš změnit – co když nikdy neproběhne?",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.4, "element": 3, "scale": 2.2},
+                 "hint": "Třetí otřes v každé řadě přepíše cíl zpátky na tebe, a to při každém průchodu vnějšího cyklu. Co když se vnitřní cyklus k třetímu otřesu vůbec nedostane?",
                  "codex": "nested_loops"},
     },
 }

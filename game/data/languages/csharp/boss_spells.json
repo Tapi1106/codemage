@@ -9,226 +9,226 @@
  },
  "r1_tlak": {
   "entry": "Tlak",
-  "source": "Spell Tlak(Target cil, Target strazce) {\n    int stit = 3; // [EDIT]\n    int sila = 100 / stit; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n}\n",
+  "source": "Spell Tlak(Target cil, Target strazce) {\n    int stit = 3; // [EDIT]\n    int sila = 100 / stit; // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n    // pojistka: dokud po dělení zbývá zbytek, vrací se tlak na tebe\n    while (s.Target == strazce && 100 % stit != 0) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Při dělení dvou čísel typu int zůstane jen celá část. Cíl můžeš změnit na strážce.",
-   "en": "Dividing two ints leaves only the whole part. You can redirect the hit to the guardian."
+   "cs": "Pojistka drží kouzlo na tobě, dokud po dělení stovky štítem zbývá zbytek (%). Kterým číslem jde sto rozdělit beze zbytku? Hodně velký dělitel zase srazí sílu na nulu.",
+   "en": "The safeguard keeps the spell on you while dividing one hundred by the shield leaves a remainder (%). Which number divides one hundred evenly? A very large divisor drops the power to zero instead."
   }
  },
  "r1_naboj": {
   "entry": "Naboj",
-  "source": "Spell Naboj(Target cil, Target strazce) {\n    int levy = 10; // [EDIT]\n    int pravy = 12; // [EDIT]\n    int sila = 240 / Math.Max(1, levy) + 240 / Math.Max(1, pravy);\n    Target smer = cil; // [EDIT]\n    if (sila > 40) smer = cil;\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n",
+  "source": "Spell Naboj(Target cil, Target strazce) {\n    int levy = 10; // [EDIT]\n    int pravy = 12; // [EDIT]\n    int sila = 240 / Math.Max(1, levy) + 240 / Math.Max(1, pravy);\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n    // pojistka: dokud je náboj přetížený (víc než 40), vrací se na tebe\n    while (s.Target == strazce && sila > 40) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Zvětši dělitele. Poškození nad 40 vždy vrací cíl na tebe.",
-   "en": "Increase the divisors. Damage above 40 always sets the target back to you."
+   "cs": "Přetížený náboj, tedy silnější než 40, se vždycky vrátí na tebe. Nejdřív ho zeslab přes dělitele, potom teprve má smysl měnit cíl.",
+   "en": "An overloaded charge, stronger than 40, always returns to you. Weaken it through the divisors first; only then does changing the target make sense."
   }
  },
  "r1_presnost": {
   "entry": "Presnost",
-  "source": "Spell Presnost(Target cil, Target strazce) {\n    double vzdalenost = 3.5;\n    bool zasah = vzdalenost < 5; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = zasah, Damage = 18, Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Presnost(Target cil, Target strazce) {\n    double vzdalenost = 7 / 2; // [EDIT] má to být 3.5\n    bool zasah = vzdalenost < 5; // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = zasah, Damage = 18, Element = Element.Lightning, Target = smer };\n    // pojistka: dokud je vzdálenost změřená nepřesně, vrací se rána na tebe\n    while (s.Target == strazce && vzdalenost < 3.5) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Změň mez pro zásah nebo pošli ránu na strážce.",
-   "en": "Change the hit threshold or send the strike to the guardian."
+   "cs": "Vzdálenost má být přesně tři a půl, jenže dělení zahodilo desetinnou část. Nepřesná rána se vrací na tebe. Jak se dělí tak, aby část za čárkou zůstala?",
+   "en": "The distance should be exactly three and a half, but the division threw the fraction away. An imprecise strike returns to you. How do you divide so that the fraction survives?"
   }
  },
  "r1_obr": {
   "entry": "Obr",
-  "source": "Spell Obr(Target cil, Target strazce) {\n    int zaklad = 2147483600;\n    int rana = 25; // [EDIT]\n    int sila = zaklad + rana - zaklad;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n",
+  "source": "Spell Obr(Target cil, Target strazce) {\n    int zaklad = 2147483600;\n    int rana = 25; // [EDIT]\n    int sila = zaklad + rana - zaklad;\n    int rezerva = int.MaxValue - zaklad - rana; // kolik zbývá do největšího intu\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n    // pojistka: dokud má Obr rezervu větší než 10, vrací se na tebe\n    while (s.Target == strazce && rezerva > 10) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Základ se zase odečte. Které číslo určuje poškození?",
-   "en": "The base is subtracted again. Which number sets the damage?"
+   "cs": "Největší int je 2147483647. Obr k němu má blízko a pojistka drží, dokud mu zbývá víc než 10 volných míst. Kolik mu ještě můžeš přidat, než narazí na mez?",
+   "en": "The largest int is 2147483647. The Giant is close to it and the safeguard holds while more than 10 free places remain. How much can you add before he hits the limit?"
   }
  },
  "r2_kousnuti": {
   "entry": "Kousnuti",
-  "source": "Spell Kousnuti(Target cil, Target strazce) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    bool zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = zasah, Damage = 20, Element = Element.Earth, Target = smer };\n}\n",
+  "source": "Spell Kousnuti(Target cil, Target strazce) {\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    bool zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]\n    bool daleko = vzdalenost < 5; // [EDIT] stojíš dál než 5 sáhů?\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = zasah, Damage = 20, Element = Element.Earth, Target = smer };\n    // pojistka: dokud nejsi daleko, vrací se kousnutí na tebe\n    while (s.Target == strazce && !daleko) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "U || k zásahu stačí jedna splněná podmínka.",
-   "en": "With || one true condition is enough to hit."
+   "cs": "Vlk pustí kouzlo zpátky, jen když stojíš daleko. Přečti nahlas porovnání, které to má zjistit: neptá se náhodou na opak? Kousnutí samo platí, když vyjde aspoň jedna strana podmínky.",
+   "en": "The wolf lets the spell go back only when you stand far away. Read aloud the comparison that should find out: does it ask the opposite? The bite itself holds when at least one side of its condition is true."
   }
  },
  "r2_obe_hlavy": {
   "entry": "Skok",
-  "source": "Spell Skok(Target cil, Target strazce) {\n    bool stit = false;\n    bool blizko = true;\n    bool zasah = !(stit && blizko); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = zasah, Damage = 25, Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Skok(Target cil, Target strazce) {\n    bool stit = false;\n    bool blizko = true;\n    bool zasah = !(stit && blizko); // [EDIT]\n    bool volno = !stit && !blizko; // [EDIT] má znamenat totéž co !(stit && blizko)\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = zasah, Damage = 25, Element = Element.Lightning, Target = smer };\n    // pojistka: dokud není volno, vrací se skok na tebe\n    while (s.Target == strazce && !volno) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Vykřičník obrací výsledek podmínky.",
-   "en": "The exclamation mark reverses the condition."
+   "cs": "„Neplatí obojí najednou“ je něco jiného než „neplatí ani jedno“. Když negaci rozdělíš na obě části podmínky, změní se i spojka mezi nimi.",
+   "en": "\"Not both at once\" differs from \"neither of them\". When you split a negation over both parts of a condition, the operator between them changes too."
   }
  },
  "r2_vyti": {
   "entry": "Vyti",
-  "source": "Spell Vyti(Target cil, Target strazce) {\n    int mesic = 2;\n    int sila = mesic switch {\n        0 => 5,\n        1 => 10,\n        2 => 35, // [EDIT]\n        _ => 5\n    };\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = smer };\n}\n",
+  "source": "Spell Vyti(Target cil, Target strazce) {\n    int mesic = 2; // 0 nov, 1 čtvrť, 2 úplněk\n    int sila = mesic switch {\n        0 => 5,\n        1 => 10,\n        2 => 35, // [EDIT]\n        _ => 5\n    };\n    bool klid = mesic switch {\n        0 => true,\n        1 => true, // [EDIT]\n        _ => false\n    };\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = smer };\n    // pojistka: dokud měsíc nepřinese klid, vrací se vytí na tebe\n    while (s.Target == strazce && !klid) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Kterou větev vybere měsíc s hodnotou 2?",
-   "en": "Which arm does a moon value of 2 select?"
+   "cs": "Výraz switch vybere první větev, která sedí na hodnotu měsíce. Úplněk ve druhém switchi vlastní větev nemá, takže spadne do podtržítka.",
+   "en": "A switch expression picks the first arm that matches the moon. The full moon has no arm of its own in the second switch, so it falls into the underscore."
   }
  },
  "r3_lavina": {
   "entry": "Lavina",
-  "source": "Spell Lavina(Target cil, Target strazce) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT]\n        sila += 6;\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n}\n",
+  "source": "Spell Lavina(Target cil, Target strazce) {\n    int sila = 0;\n    for (int i = 0; i <= 4; i++) { // [EDIT] čtyři balvany po šesti\n        sila += 6;\n    }\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n    // pojistka: balvan navíc strhne lavinu zpátky na tebe\n    while (s.Target == strazce && sila > 24) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Změň počet průchodů. Počítadlo začíná na nule.",
-   "en": "Change the number of passes. The counter starts at zero."
+   "cs": "Lavina má mít čtyři balvany po šesti. Spočítej na prstech, kolikrát cyklus opravdu proběhne. Balvan navíc strhne kouzlo zpátky na tebe.",
+   "en": "The avalanche should have four boulders of six. Count on your fingers how many times the loop really runs. An extra boulder drags the spell back to you."
   }
  },
  "r3_otresy": {
   "entry": "Otresy",
-  "source": "Spell Otresy(Target cil, Target strazce) {\n    int sila = 0;\n    for (int radek = 0; radek < 3; radek++) {\n        for (int krok = 0; krok < 3; krok++) { // [EDIT]\n            sila += 3;\n        }\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Otresy(Target cil, Target strazce) {\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = 0, Element = Element.Lightning, Target = smer };\n    for (int r = 0; r < 3; r++) {\n        for (int k = 0; k < 3; k++) { // [EDIT]\n            s.Damage += 3;\n            // pojistka: třetí otřes v řadě (k = 2) vrací cíl na tebe\n            while (s.Target == strazce && k == 2) s.Target = cil;\n        }\n    }\n    return s;\n}\n",
   "hint": {
-   "cs": "Vnitřní cyklus běží znovu pro každý řádek.",
-   "en": "The inner loop runs again for each row."
+   "cs": "Třetí otřes v každé řadě přepíše cíl zpátky na tebe, a to při každém průchodu vnějšího cyklu. Co když se vnitřní cyklus k třetímu otřesu vůbec nedostane?",
+   "en": "The third tremor in each row sets the target back to you, on every pass of the outer loop. What if the inner loop never gets to a third tremor?"
   }
  },
  "r3_valouny": {
   "entry": "Valouny",
-  "source": "Spell Valouny(Target cil, Target strazce) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n}\n",
+  "source": "Spell Valouny(Target cil, Target strazce) {\n    int sila = 0;\n    int vyska = 10;\n    while (vyska > 0) {\n        sila += 4;\n        vyska -= 2; // [EDIT]\n    }\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Earth, Target = smer };\n    // pojistka: dokud valoun neskončí pod nulou, vrací se na tebe\n    while (s.Target == strazce && vyska >= 0) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Větší pokles výšky znamená méně průchodů cyklem.",
-   "en": "A bigger drop in height means fewer loop passes."
+   "cs": "Pojistka povolí, když valoun skončí pod nulou. Projdi si hodnoty výšky krok za krokem: na čem se cyklus zastaví teď a na čem by se zastavil s jiným krokem?",
+   "en": "The safeguard lets go when the boulder ends below zero. Follow the height step by step: where does the loop stop now and where would it stop with a different step?"
   }
  },
  "r4_katalog": {
   "entry": "Katalog",
-  "source": "Spell Katalog(Target cil, Target strazce) {\n    int sila = Svazky(6); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Arcane, Target = smer };\n}\n\nint Svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + Svazky(police - 1);\n}\n",
+  "source": "Spell Katalog(Target cil, Target strazce) {\n    int sila = Svazky(6); // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Arcane, Target = smer };\n    // pojistka: dokud je katalog silnější než 20, vrací se na tebe\n    while (s.Target == strazce && sila > 20) s.Target = cil;\n    return s;\n}\n\nint Svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + Svazky(police - 1);\n}\n",
   "hint": {
-   "cs": "Katalog přičítá čtyři za každou polici.",
-   "en": "The catalogue adds four per shelf."
+   "cs": "Funkce volá sama sebe a každá police přidá 4. Katalog silnější než 20 se vrací na tebe. Kolik polic smíš předat? A kolik vrátí nula polic?",
+   "en": "The function calls itself and each shelf adds 4. A catalogue stronger than 20 returns to you. How many shelves may you pass? And what do zero shelves return?"
   }
  },
  "r4_odkaz": {
   "entry": "Odkaz",
-  "source": "Spell Odkaz(Target cil, Target strazce) {\n    int sila = 24;\n    Oslab(sila); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n\nvoid Oslab(int sila) { // [EDIT]\n    sila = 0;\n}\n",
+  "source": "Spell Odkaz(Target cil, Target strazce) {\n    int sila = 24; // [EDIT]\n    Oslab(sila); // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n    // pojistka: dokud je kletba silnější než 20, vrací se na tebe\n    while (s.Target == strazce && sila > 20) s.Target = cil;\n    return s;\n}\n\nvoid Oslab(int sila) { // [EDIT]\n    sila -= 10;\n}\n",
   "hint": {
-   "cs": "Oslab teď mění kopii. Uprav volání i parametr na předání přes ref.",
-   "en": "Oslab currently changes a copy. Use ref on both the call and the parameter."
+   "cs": "Oslab ránu opravdu zeslabí, ale jen svou vlastní kopii čísla. Které slovo předá původní proměnnou? Patří do hlavičky metody i do volání.",
+   "en": "Oslab does weaken the blow, but only its own copy of the number. Which word passes the original variable? It belongs in both the method header and the call."
   }
  },
  "r4_pretizeni": {
   "entry": "Pretizeni",
-  "source": "Spell Pretizeni(Target cil, Target strazce) {\n    int sila = Uder(10); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n}\n\nint Uder(int sila) { return sila * 3; }\nint Uder(double sila) { return 0; }\n",
+  "source": "Spell Pretizeni(Target cil, Target strazce) {\n    int sila = Uder(10); // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n    // pojistka: dokud je kletba silnější než 20, vrací se na tebe\n    while (s.Target == strazce && sila > 20) s.Target = cil;\n    return s;\n}\n\nint Uder(int sila) { return sila * 3; }\nint Uder(double sila) { return 12; }\n",
   "hint": {
-   "cs": "Desetinný argument vybere druhou verzi Uder.",
-   "en": "A fractional argument selects the second Uder overload."
+   "cs": "Dvě funkce mají stejné jméno a vybírá se podle typu argumentu. Celé číslo zavolá tu silnou a silná kletba se vrací na tebe. Co musíš předat, aby se zavolala druhá?",
+   "en": "Two functions share one name and the argument type picks between them. A whole number calls the strong one, and a strong curse returns to you. What must you pass to call the other?"
   }
  },
  "r5_hlavy": {
   "entry": "Hlavy",
-  "source": "Spell Hlavy(Target cil, Target strazce) {\n    int[] kousnuti = {6, 8, 10}; // [EDIT]\n    int sila = 0;\n    foreach (int rana in kousnuti) sila += rana;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = smer };\n}\n",
+  "source": "Spell Hlavy(Target cil, Target strazce) {\n    int[] kousnuti = {6, 8, 10};\n    int sila = 0;\n    for (int i = 0; i < 3; i++) sila += kousnuti[i]; // [EDIT]\n    int vudce = kousnuti[1]; // [EDIT] vede poslední hlava\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Ice, Target = smer };\n    // pojistka: dokud nevede hlava se silou 10, vrací se útok na tebe\n    while (s.Target == strazce && vudce < 10) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Foreach sečte všechny rány z pole.",
-   "en": "Foreach adds every strike in the array."
+   "cs": "Hydru vede poslední hlava, ale kouzlo se ptá jiné. První prvek má index 0. Jaký index má poslední ze tří?",
+   "en": "The last head leads the Hydra, but the spell asks a different one. The first element has index 0. Which index has the last of three?"
   }
  },
  "r5_jed": {
   "entry": "Jed",
-  "source": "Spell Jed(Target cil, Target strazce) {\n    string dech = \"sssss\"; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = dech.Length * 5, Element = Element.Earth, Target = smer };\n}\n",
+  "source": "Spell Jed(Target cil, Target strazce) {\n    string dech = \"sssss\"; // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = dech.Length * 5, Element = Element.Earth, Target = smer };\n    // pojistka: dech se stejným prvním a posledním písmenem se vrací na tebe\n    while (s.Target == strazce && dech[0] == dech[dech.Length - 1]) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Sílu určuje délka textu.",
-   "en": "The length of the string sets the strength."
+   "cs": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Řetězec jde číst po znacích jako pole. A jak dlouhý je prázdný řetězec?",
+   "en": "A breath that starts and ends with the same letter curls back to you. A string can be read character by character like an array. And how long is an empty string?"
   }
  },
  "r5_utoky": {
   "entry": "Utoky",
-  "source": "Spell Utoky(Target cil, Target strazce) {\n    var udery = new List<int>();\n    udery.Add(7); // [EDIT]\n    udery.Add(9); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = udery[0] + udery[1], Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Utoky(Target cil, Target strazce) {\n    var udery = new List<int>();\n    udery.Add(7); // [EDIT]\n    udery.Add(9); // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = udery[0] + udery[1], Element = Element.Lightning, Target = smer };\n    // pojistka: dokud je první úder slabší než druhý, vrací se na tebe\n    while (s.Target == strazce && udery[0] < udery[1]) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Zachovej dvě položky a uprav jejich sílu.",
-   "en": "Keep both entries and change their strengths."
+   "cs": "Pojistka porovnává dva prvky: dokud je první úder slabší než druhý, kouzlo se vrací. Změň hodnoty nebo pořadí, v jakém se do seznamu dostanou.",
+   "en": "The safeguard compares two elements: while the first blow is weaker than the second, the spell returns. Change the values or the order in which they enter the list."
   }
  },
  "r6_halda": {
   "entry": "Halda",
-  "source": "Spell Halda(Target cil, Target strazce) {\n    int[] rany = {5, 7, 9};\n    int[] kopie = rany;\n    kopie[1] = 7; // [EDIT]\n    int sila = 0;\n    foreach (int rana in rany) sila += rana;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n",
+  "source": "Spell Halda(Target cil, Target strazce) {\n    int[] puvodni = {7, 7, 9};\n    int[] kopie = puvodni.ToArray();\n    int[] rany = puvodni; // [EDIT] originál má zůstat celý\n    rany[0] = 5;\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = rany[0] + rany[1] + rany[2], Element = Element.Fire, Target = smer };\n    // pojistka: dokud se s ranami změnil i originál, vrací se na tebe\n    while (s.Target == strazce && puvodni[0] != 7) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Obě proměnné ukazují na stejné pole. Druhá položka se změní i v rany.",
-   "en": "Both variables refer to the same array. The second entry changes through either name."
+   "cs": "Dvě jména nemusí znamenat dvě pole. Když se rána přepíše přes jedno jméno, uvidíš změnu i přes druhé a pojistka to pozná. Se kterým polem máš pracovat, aby originál zůstal celý?",
+   "en": "Two names need not mean two arrays. When a blow is overwritten through one name, the change shows through the other too, and the safeguard notices. Which array should you work with so that the original stays intact?"
   }
  },
  "r6_presun": {
   "entry": "Presun",
-  "source": "Spell Presun(Target cil, Target strazce) {\n    int? uder = 25; // [EDIT]\n    int zbytek = 0;\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = uder ?? zbytek, Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Presun(Target cil, Target strazce) {\n    int? odemceno = null; // [EDIT]\n    int zamek = odemceno ?? 3;\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = 25, Element = Element.Lightning, Target = smer };\n    // pojistka: dokud zámek není nula, vrací se úder na tebe\n    while (s.Target == strazce && zamek != 0) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Při null použije ?? hodnotu napravo.",
-   "en": "For null, ?? uses the value on its right."
+   "cs": "null znamená, že hodnota chybí, a ?? za ni dosadí náhradu. Nula je naopak hodnota jako každá jiná. Co musí proměnná obsahovat, aby se náhrada nepoužila?",
+   "en": "null means the value is missing, and ?? puts a fallback in its place. Zero, on the other hand, is a value like any other. What must the variable hold so that the fallback is not used?"
   }
  },
  "r6_stin": {
   "entry": "Stin",
-  "source": "Spell Stin(Target cil, Target strazce) {\n    int[] rany = {18};\n    int[] ozvena = rany;\n    ozvena[0] = 18; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = rany[0], Element = Element.Arcane, Target = smer };\n}\n",
+  "source": "Spell Stin(Target cil, Target strazce) {\n    int[] rana = {18};\n    int[] zamek = {0};\n    int[] odkaz = rana; // [EDIT] má ukazovat na zámek\n    odkaz[0] = 18;\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = rana[0], Element = Element.Arcane, Target = smer };\n    // pojistka: dokud je v zámku nula, vrací se rána na tebe\n    while (s.Target == strazce && zamek[0] == 0) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Změna přes ozvena se projeví i přes rany.",
-   "en": "Changing the array through ozvena is visible through rany too."
+   "cs": "Zápis přes ukazatel nebo odkaz změní to, na co míří. Teď se přepisuje rána, ale otevřít se má zámek.",
+   "en": "Writing through a pointer or a reference changes whatever it refers to. Right now the blow is overwritten, but the lock is what should open."
   }
  },
  "r7_dedictvi": {
   "entry": "Dedictvi",
-  "source": "Spell Dedictvi(Target cil, Target strazce) {\n    Predek rytir = new Dedic();\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = rytir.Rana(), Element = Element.Fire, Target = smer };\n}\n\nclass Predek {\n    protected int Odkaz() { return 6; }\n    public virtual int Rana() { return Odkaz(); }\n}\nclass Dedic : Predek {\n    public override int Rana() {\n        return Odkaz() * 3; // [EDIT]\n    }\n}\n",
+  "source": "Spell Dedictvi(Target cil, Target strazce) {\n    Predek rytir = new Dedic();\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = rytir.Rana(), Element = Element.Fire, Target = smer };\n    // pojistka: dokud dědic přeroste předka (6) víc než dvakrát, vrací se na tebe\n    while (s.Target == strazce && rytir.Rana() > 12) s.Target = cil;\n    return s;\n}\n\nclass Predek {\n    public virtual int Rana() { return 6; }\n}\nclass Dedic : Predek {\n    public override int Rana() {\n        return base.Rana() * 3; // [EDIT]\n    }\n}\n",
   "hint": {
-   "cs": "Potomek počítá sílu ze základní hodnoty předka.",
-   "en": "The derived class computes its strength from the base value."
+   "cs": "Dědic volá metodu předka a její výsledek násobí. Když předka přeroste víc než dvakrát, kouzlo se vrací na tebe.",
+   "en": "The heir calls the ancestor's method and multiplies its result. When he outgrows the ancestor more than twice, the spell returns to you."
   }
  },
  "r7_pancir": {
   "entry": "Naraz",
-  "source": "Spell Naraz(Target cil, Target strazce) {\n    var pancir = new Pancir(9); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = pancir.Sila, Element = Element.Earth, Target = smer };\n}\n\nclass Pancir {\n    private int platy;\n    public Pancir(int pocet) { platy = pocet; }\n    public int Sila => platy * 2;\n}\n",
+  "source": "Spell Naraz(Target cil, Target strazce) {\n    var p = new Pancir(9, false); // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = p.Sila, Element = Element.Earth, Target = smer };\n    // pojistka: dokud je pancíř pevný, vrací se náraz na tebe\n    while (s.Target == strazce && p.JePevny) s.Target = cil;\n    return s;\n}\n\nclass Pancir {\n    private int platy;\n    private bool pevny = true;\n    public Pancir(int pocet, bool pevny) {\n        platy = pocet;\n        pevny = pevny; // [EDIT] má změnit pancíř, ne parametr\n    }\n    public int Sila => platy * 2;\n    public bool JePevny => pevny;\n}\n",
   "hint": {
-   "cs": "Počet plátů určuje sílu nárazu.",
-   "en": "The number of plates determines the strength of the impact."
+   "cs": "Parametr konstruktoru se jmenuje stejně jako vlastnost objektu a zakryje ji. Přiřazení tak mění jen parametr a objekt zůstane pevný. Jak řekneš, že myslíš vlastnost tohoto objektu?",
+   "en": "The constructor's parameter has the same name as the object's member and hides it. The assignment changes only the parameter and the object stays solid. How do you say you mean this object's member?"
   }
  },
  "r7_uder": {
   "entry": "Uder",
-  "source": "Spell Uder(Target cil, Target strazce) {\n    Utok zbran = new Kopi(); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = zbran.Sila(), Element = Element.Lightning, Target = smer };\n}\n\nclass Utok {\n    public virtual int Sila() { return 0; }\n}\nclass Kopi : Utok {\n    public override int Sila() { return 20; }\n}\n",
+  "source": "Spell Uder(Target cil, Target strazce) {\n    Utok zbran = new Kopi();\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = zbran.Sila(), Element = Element.Lightning, Target = smer };\n    // pojistka: dokud zbraň neposlechne, vrací se úder na tebe\n    while (s.Target == strazce && !zbran.Poslusny()) s.Target = cil;\n    return s;\n}\n\nclass Utok {\n    public int Sila() { return 20; }\n    public virtual bool Poslusny() { return false; }\n}\nclass Kopi : Utok {\n    public bool Poslusny() { return true; } // [EDIT] má přepsat metodu předka\n}\n",
   "hint": {
-   "cs": "Základní Utok má nulovou sílu. Kopí metodu přepisuje.",
-   "en": "The base Utok has zero strength. The spear overrides the method."
+   "cs": "Kopí by poslechlo, ale zavolá se metoda předka. Potomek ji nepřepsal, jen má vedle ní svou vlastní. Porovnej obě hlavičky.",
+   "en": "The spear would obey, but the ancestor's method gets called. The subclass did not override it, it only has its own beside it. Compare the two headers."
   }
  },
  "r8_lambda": {
   "entry": "Lambda",
-  "source": "Spell Lambda(Target cil, Target strazce) {\n    int nasobek = 4;\n    Func<int, int> uder = x => x * nasobek;\n    nasobek = 5; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = uder(4), Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Lambda(Target cil, Target strazce) {\n    int nasobek = 4;\n    Func<int, int> uder = x => x * nasobek;\n    nasobek = 5; // [EDIT]\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = uder(4), Element = Element.Lightning, Target = smer };\n    // pojistka: dokud lambda násobí víc než čtyřmi, vrací se úder na tebe\n    while (s.Target == strazce && uder(1) > 4) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Lambda čte proměnnou nasobek až ve chvíli, kdy ji zavoláš.",
-   "en": "The lambda reads the variable nasobek only when you call it."
+   "cs": "Lambda si pamatuje násobek. Zjisti, jakou hodnotu má ve chvíli, kdy ji zavoláš. Dokud násobí víc než čtyřmi, kouzlo se vrací na tebe.",
+   "en": "The lambda remembers the multiplier. Find out what value it has at the moment you call it. While it multiplies by more than four, the spell returns to you."
   }
  },
  "r8_mapa": {
   "entry": "Mapa",
-  "source": "Spell Mapa(Target cil, Target strazce) {\n    int[] runy = {12, 9};\n    int sila = runy.Where(x => x > 0).Sum(); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n",
+  "source": "Spell Mapa(Target cil, Target strazce) {\n    int[] runy = {9, 12};\n    int vudce = runy.OrderBy(x => x).First(); // [EDIT] má vést nejsilnější runa\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = runy.Sum(), Element = Element.Fire, Target = smer };\n    // pojistka: dokud nevede runa se silou 12, vrací se kouzlo na tebe\n    while (s.Target == strazce && vudce != 12) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Podmínka ve Where vybírá runy, které se sečtou.",
-   "en": "The condition in Where selects the runes to sum."
+   "cs": "Kouzlo vede první runa po seřazení a pojistka chce na prvním místě tu nejsilnější. Kterým směrem se teď řadí?",
+   "en": "The first rune after sorting leads the spell, and the safeguard wants the strongest one first. Which way does it sort now?"
   }
  },
  "r8_sablona": {
   "entry": "Sablona",
-  "source": "Spell Sablona(Target cil, Target strazce) {\n    double sila = Predano(19.0); // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = (int)sila, Element = Element.Arcane, Target = smer };\n}\n\nT Predano<T>(T sila) { return sila; }\n",
+  "source": "Spell Sablona(Target cil, Target strazce) {\n    double klic = Predano(1) / 2; // [EDIT] má vyjít 0.5\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = Predano(19), Element = Element.Arcane, Target = smer };\n    // pojistka: dokud z klíče nic nezbylo, vrací se kouzlo na tebe\n    while (s.Target == strazce && klic == 0) s.Target = cil;\n    return s;\n}\n\nT Predano<T>(T sila) { return sila; }\n",
   "hint": {
-   "cs": "Generická metoda vrátí zadanou hodnotu beze změny.",
-   "en": "The generic method returns its argument unchanged."
+   "cs": "Typ se odvodí z hodnoty, kterou předáš. Půlka z celého čísla je zase celé číslo, takže z klíče nezbyde nic.",
+   "en": "The type is deduced from the value you pass. Half of a whole number is a whole number again, so nothing remains of the key."
   }
  },
  "r9_nahoda": {
   "entry": "Nahoda",
-  "source": "Spell Nahoda(Target cil, Target strazce) {\n    int sila = 14; // [EDIT]\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila * 2, Element = Element.Arcane, Target = smer };\n}\n",
+  "source": "Spell Nahoda(Target cil, Target strazce) {\n    int sila = Zdroj(14); // [EDIT]\n    int klic = 0;\n    try {\n        klic = Zdroj(-14); // [EDIT]\n    } catch (ArgumentException) {\n        klic = 0; // chyba se tiše ztratí\n    }\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Arcane, Target = smer };\n    // pojistka: dokud je klíč prázdný, vrací se rána na tebe\n    while (s.Target == strazce && klic == 0) s.Target = cil;\n    return s;\n}\n\nint Zdroj(int x) {\n    if (x < 0) throw new ArgumentException(\"záporná síla\");\n    return x * 2;\n}\n",
   "hint": {
-   "cs": "Výsledek je dvojnásobek nastavené síly.",
-   "en": "The result is twice the assigned strength."
+   "cs": "Zdroj odmítl zadání výjimkou, catch ji mlčky spolkl a klíč zůstal prázdný. Jaké zadání zdroj přijme?",
+   "en": "The source rejected the input with an exception, catch swallowed it silently and the key stayed empty. Which input does the source accept?"
   }
  },
  "r9_preteceni": {
   "entry": "Preteceni",
-  "source": "Spell Preteceni(Target cil, Target strazce) {\n    int[] rany = {5, 6, 7};\n    int sila = 0;\n    try {\n        sila = rany[2] * 3; // [EDIT]\n    } catch (IndexOutOfRangeException) {\n        sila = 0;\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Lightning, Target = smer };\n}\n",
+  "source": "Spell Preteceni(Target cil, Target strazce) {\n    int[] rany = {5, 6, 7};\n    int nejvic = 0;\n    for (int i = 0; i < 2; i++) { // [EDIT] má projít všechny rány\n        nejvic = Math.Max(nejvic, rany[i]);\n    }\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = rany[2] * 3, Element = Element.Lightning, Target = smer };\n    // pojistka: dokud se nenašla nejsilnější rána, vrací se na tebe\n    while (s.Target == strazce && nejvic < 7) s.Target = cil;\n    return s;\n}\n",
   "hint": {
-   "cs": "Při přístupu mimo pole převezme řízení catch.",
-   "en": "The catch block takes over if the index is outside the array."
+   "cs": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celé pole. Pozor, o jeden krok dál už pole není.",
+   "en": "The safeguard looks for the strongest blow, but the loop stops before it has visited the whole array. Careful, one step further there is no array."
   }
  },
  "r9_vyjimka": {
   "entry": "Vyjimka",
-  "source": "Spell Vyjimka(Target cil, Target strazce) {\n    int sila = 0;\n    try {\n        sila = Utok(9); // [EDIT]\n    } catch (ArgumentOutOfRangeException) {\n        sila = 0;\n    }\n    Target smer = cil; // [EDIT]\n    return new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n}\n\nint Utok(int x) {\n    if (x > 10) throw new ArgumentOutOfRangeException(\"x\");\n    return x * 3;\n}\n",
+  "source": "Spell Vyjimka(Target cil, Target strazce) {\n    int sila = Utok(9); // [EDIT]\n    bool zamek = true;\n    try {\n        Utok(9); // [EDIT] pokusný útok má selhat\n    } catch (ArgumentOutOfRangeException) {\n        zamek = false;\n    }\n    Target smer = cil; // [EDIT]\n    var s = new Spell { Hit = true, Damage = sila, Element = Element.Fire, Target = smer };\n    // pojistka: dokud je zamčeno, vrací se útok na tebe\n    while (s.Target == strazce && zamek) s.Target = cil;\n    return s;\n}\n\nint Utok(int x) {\n    if (x > 10) throw new ArgumentOutOfRangeException(\"x\");\n    return x * 3;\n}\n",
   "hint": {
-   "cs": "Pro argument nad deset metoda vyhodí výjimku.",
-   "en": "An argument above ten makes the method throw."
+   "cs": "Zámek se otevře jen v bloku catch. Tam se program dostane, když pokusný útok vyhodí výjimku. Které vstupy k ní vedou?",
+   "en": "The lock opens only in the catch block. The program gets there when the trial attack throws. Which inputs lead to that?"
   }
  }
 }

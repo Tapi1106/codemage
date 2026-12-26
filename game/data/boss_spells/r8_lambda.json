@@ -5,13 +5,13 @@
   "entry": "lambda",
   "phase": 8,
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.4,
     "element": 3,
     "scale": 1.7
   },
-  "hint": "Lambda si násobek jen půjčila (&) – vidí každou jeho pozdější změnu.",
+  "hint": "Lambda si násobek zkopírovala, a tak neví, že se potom změnil. Čím se liší zachycení hodnotou a referencí? Dokud násobí víc než čtyřmi, úder se vrací na tebe.",
   "codex": "lambdas",
   "reflectable": true
 }

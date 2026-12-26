@@ -1,9 +1,10 @@
 extends GutTest
 ## Strážce Typů (DESIGN 5 + D-025, D-119): kouzla tlak / obr / přesná rána / dvojitý náboj. Rozbité kouzlo
 ## (poškození ≤ 0, přetečení / dělení nulou, minutí) se jen zruší; omráčí ho až odražené kouzlo
-## (s.target = strazce), které mu ubere svou sílu. Během omráčení hráč útočí plnou silou.
+## (oprava tématu a s.target = strazce), které mu ubere svou sílu. Během omráčení hráč útočí plnou silou.
 
 const Arena := preload("res://scenes/main/boss_r1.tscn")
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
 
 var game: Node
 var boss: Boss
@@ -37,6 +38,13 @@ func _hack(p: BossProjectile, find: String, replace: String) -> Dictionary:
 	var code: String = game.hack_editor.code_panel.get_code()
 	assert_true(code.contains(find), "kód obsahuje " + find)
 	game.hack_editor.code_panel.set_code(code.replace(find, replace))
+	return game.hack_editor.submit()
+
+
+## Vzorové řešení: opraví téma kouzla a pošle ho na sesílatele.
+func _reflect(p: BossProjectile) -> Dictionary:
+	game.hack_system.start(p)
+	game.hack_editor.code_panel.set_code(Solutions.solve(game.hack_editor.code_panel.get_code(), p.def.id))
 	return game.hack_editor.submit()
 
 
@@ -100,13 +108,24 @@ func _await_resolved(p: BossProjectile) -> void:
 
 func test_reflected_spell_hits_guardian_and_stuns() -> void:
 	var p := _cast("r1_tlak")
-	var r := _hack(p, "s.target = t;", "s.target = strazce;")
-	assert_eq(r.outcome, "reflected", "jediná změna: cíl = sesílatel")
+	var r := _reflect(p)
+	assert_eq(r.outcome, "reflected", "dělení beze zbytku a cíl = sesílatel")
 	await _await_resolved(p)
 	assert_true(boss.is_stunned(), "odraz omráčí")
-	assert_eq(boss.hp, boss.max_hp - 33, "vlastní kouzlo mu ubere svou sílu (100 / 3) mimo štít")
+	assert_eq(boss.hp, boss.max_hp - 25, "vlastní kouzlo mu ubere svou sílu (100 / 4) mimo štít")
 	assert_eq(game.hud.banner_text(), "Odraženo!")
 	assert_eq(player.hp, player.max_hp)
+
+
+func test_changing_only_the_target_keeps_the_spell_on_the_player() -> void:
+	var p := _cast("r1_tlak")
+	game.hack_system.start(p)
+	game.hack_editor.code_panel.set_code(Solutions.retarget(game.hack_editor.code_panel.get_code()))
+	var r: Dictionary = game.hack_editor.submit()
+	assert_eq(r.outcome, "applied", "pojistka vrátí cíl na hráče, dokud 100 / 3 nevychází")
+	await _await_resolved(p)
+	assert_false(boss.is_stunned())
+	assert_eq(boss.hp, boss.max_hp)
 
 
 func test_division_by_zero_breaks_spell() -> void:
@@ -142,7 +161,7 @@ func test_bool_condition_makes_spell_miss_without_stun() -> void:
 
 func test_stunned_boss_takes_player_damage_then_recovers() -> void:
 	var p := _cast("r1_tlak")
-	_hack(p, "s.target = t;", "s.target = strazce;")
+	_reflect(p)
 	await _await_resolved(p)
 	assert_true(boss.is_stunned())
 	var hp_before := boss.hp
@@ -227,7 +246,7 @@ func test_boss_defeated_by_reflecting_spells_and_hitting_while_stunned() -> void
 	var rounds := 0
 	while boss.is_alive() and rounds < 20:
 		var p := _cast(["r1_tlak", "r1_obr", "r1_presnost"][rounds % 3])
-		_hack(p, "s.target = t;", "s.target = strazce;")
+		_reflect(p)
 		await _await_resolved(p)
 		if boss.is_alive():
 			assert_true(boss.is_stunned())
@@ -284,11 +303,10 @@ func test_charge_is_hackable_and_needs_both_divisors() -> void:
 
 func test_charge_reflects_only_when_weakened() -> void:
 	var p := _cast("r1_naboj")
-	var reflect_only := p.code.replace("s.target = t;               // [EDIT]", "s.target = strazce;         // [EDIT]")
-	var host := func(_name, _args): return null
-	var r1 := p.def.evaluate(reflect_only, Entities.id_of(player), host, Entities.id_of(boss))
+	var host := Solutions.host(Entities.id_of(boss))
+	var r1 := p.def.evaluate(Solutions.retarget(p.code), Entities.id_of(player), host, Entities.id_of(boss))
 	assert_eq(int(r1.spell.target), Entities.id_of(player), "přetížený náboj (44) se neodrazí")
-	var weakened := reflect_only.replace("levy = 10", "levy = 12")
+	var weakened := Solutions.solve(p.code, "r1_naboj")
 	var r2 := p.def.evaluate(weakened, Entities.id_of(player), host, Entities.id_of(boss))
 	assert_eq(int(r2.spell.damage), 40)
 	assert_eq(int(r2.spell.target), Entities.id_of(boss))
@@ -425,35 +443,6 @@ func test_projectile_hack_highlight_matches_the_interaction_range() -> void:
 	shot._refresh_combat_signs()
 	assert_false(shot.aura.visible)
 	assert_null(game.hack_system.nearest_hackable())
-
-
-func test_every_boss_spell_can_be_reflected_in_every_language() -> void:
-	var before: String = GameState.coding_language
-	var none := func(_f, _a): return null
-	for language in ["cpp", "python", "c", "csharp", "java", "javascript", "sql"]:
-		GameState.coding_language = language
-		for file in DirAccess.get_files_at("res://data/boss_spells"):
-			if not file.ends_with(".json") or not file.begins_with("r"):
-				continue
-			var d := BossSpellDef.load_def(file.get_basename())
-			var name := "%s %s" % [language, d.id]
-			var plain := d.evaluate(d.source, 1, none, 2)
-			assert_true(plain.ok, "%s: %s" % [name, plain.get("message", "")])
-			assert_eq(int(plain.get("spell", {}).get("target", 0)), 1, name)
-			if d.id == "r1_naboj":
-				continue      # přetížený náboj potřebuje dvě úpravy
-			var lines := d.source.split("\n")
-			for i in d.editable_lines:
-				var own: String = lines[i]
-				if language == "sql":
-					lines[i] = own.replace("'player'", "'guardian'")
-				else:
-					lines[i] = RegEx.create_from_string("(target\\s*[=:]|cil =|smer =)\\s*(t|cil)\\b").sub(own, "$1 strazce")
-			var hacked := "\n".join(lines)
-			var back := d.evaluate(hacked, 1, none, 2)
-			assert_eq(int(back.get("spell", {}).get("target", 0)), 2, "%s: odraz %s" % [name, back.get("message", "")])
-			assert_lte(d.hack_points_used(hacked), 1, name + ": odraz stojí jeden bod")
-	GameState.coding_language = before
 
 
 func test_spell_without_power_still_flies_but_does_nothing() -> void:

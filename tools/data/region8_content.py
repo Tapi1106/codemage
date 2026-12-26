@@ -341,24 +341,24 @@ def build(quest, tr) -> dict:
 
 BOSS_SPELLS = {
     "r8_sablona": {
-        "cpp": "// Generický Mág – Kouzlo pro každý typ\ntemplate<typename T>\nT zdvoj(T sila) {\n    return sila * 2;\n}\n\nSpell sablona(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = zdvoj(9.5);   // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Generický Mág – Kouzlo pro každý typ\ntemplate<typename T>\nT pulka(T sila) {\n    return sila / 2;\n}\n\nSpell sablona(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = pulka(38);      // [EDIT]\n    double klic = pulka(1);    // [EDIT] má vyjít 0.5\n    s.element = Element::Arcane;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud z klíče nic nezbylo, vrací se kouzlo na tebe\n    while (s.target.isBoss() && klic == 0) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r8_sablona", "name": "Kouzlo pro každý typ", "source": "r8_sablona.cpp", "entry": "sablona", "phase": 8,
-                 "time_limit": 20, "hack_points": 4, "projectile": {"speed": 3.2, "element": 5, "scale": 1.8},
-                 "hint": "Šablona si typ T odvodí z argumentu (9.5 → double). Co když jí typ vnutíš: zdvoj<int>(…)? Celé číslo z 0.5 je 0.",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.2, "element": 5, "scale": 1.8},
+                 "hint": "Typ se odvodí z hodnoty, kterou předáš. Půlka z celého čísla je zase celé číslo, takže z klíče nezbyde nic.",
                  "codex": "templates"},
     },
     "r8_lambda": {
-        "cpp": "// Generický Mág – Půjčená síla\nSpell lambda(Target& t) {\n    int nasobek = 4;\n    auto uder = [&nasobek](int x) { return x * nasobek; };\n    nasobek = 5;   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = uder(4);\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Generický Mág – Půjčená síla\nSpell lambda(Target& t, Target& strazce) {\n    Spell s;\n    int nasobek = 5;\n    auto uder = [nasobek](int x) { return x * nasobek; };   // [EDIT]\n    nasobek = 3;   // o tomhle zeslabení se lambda má dozvědět\n    s.hit = true;\n    s.damage = uder(4);   // [EDIT]\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud lambda násobí víc než čtyřmi, vrací se úder na tebe\n    while (s.target.isBoss() && uder(1) > 4) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r8_lambda", "name": "Půjčená síla", "source": "r8_lambda.cpp", "entry": "lambda", "phase": 8,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.4, "element": 3, "scale": 1.7},
-                 "hint": "Lambda si násobek jen půjčila (&) – vidí každou jeho pozdější změnu.",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.4, "element": 3, "scale": 1.7},
+                 "hint": "Lambda si násobek zkopírovala, a tak neví, že se potom změnil. Čím se liší zachycení hodnotou a referencí? Dokud násobí víc než čtyřmi, úder se vrací na tebe.",
                  "codex": "lambdas"},
     },
     "r8_mapa": {
-        "cpp": "// Generický Mág – Runy z mapy\nSpell mapa(Target& t) {\n    std::map<std::string, int> runy = {{\"ohen\", 12}, {\"led\", 9}};\n    Spell s;\n    s.hit = true;\n    s.damage = runy.at(\"ohen\") + runy.at(\"led\");   // [EDIT]\n    s.element = Element::Fire;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Generický Mág – Runy z mapy\nSpell mapa(Target& t, Target& strazce) {\n    Spell s;\n    std::map<std::string, int> runy = {{\"ohen\", 12}, {\"led\", 9}};\n    s.hit = true;\n    s.damage = runy.at(\"ohen\") + runy.at(\"led\");   // [EDIT]\n    int klic = runy[\"Ohen\"];   // [EDIT] síla ohnivé runy\n    s.element = Element::Fire;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud má klíč nulovou sílu, vrací se kouzlo na tebe\n    while (s.target.isBoss() && klic == 0) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r8_mapa", "name": "Runy z mapy", "source": "r8_mapa.cpp", "entry": "mapa", "phase": 8,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.6, "element": 1, "scale": 2.0},
-                 "hint": "at() hledá klíč v mapě. Co se stane, když hledáš runu, která v mapě není?",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.6, "element": 1, "scale": 2.0},
+                 "hint": "Hranaté závorky u mapy nehlásí chybu: když klíč neexistuje, založí ho s nulou. Porovnej jména klíčů písmeno po písmenu. at() by se na chybějícím klíči zastavilo.",
                  "codex": "containers"},
     },
 }

@@ -5,13 +5,13 @@
   "entry": "mapa",
   "phase": 8,
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.6,
     "element": 1,
     "scale": 2.0
   },
-  "hint": "at() hledá klíč v mapě. Co se stane, když hledáš runu, která v mapě není?",
+  "hint": "Hranaté závorky u mapy nehlásí chybu: když klíč neexistuje, založí ho s nulou. Porovnej jména klíčů písmeno po písmenu. at() by se na chybějícím klíči zastavilo.",
   "codex": "containers",
   "reflectable": true
 }

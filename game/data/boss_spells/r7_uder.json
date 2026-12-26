@@ -11,7 +11,7 @@
     "element": 3,
     "scale": 1.8
   },
-  "hint": "u je reference na předka, ale ukazuje na kopí – virtuální volání najde kopí. Co když u nebude reference, ale kopie typu Utok?",
+  "hint": "u je reference na předka. Které poslusny se přes ni zavolá, když metoda není virtuální? Rozhoduje typ reference, dokud předek neřekne, že se smí přepsat.",
   "codex": "virtual",
   "reflectable": true
 }

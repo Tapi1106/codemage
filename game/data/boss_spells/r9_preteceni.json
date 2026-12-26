@@ -5,13 +5,13 @@
   "entry": "preteceni",
   "phase": 8,
   "time_limit": 16,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.8,
     "element": 3,
     "scale": 2.1
   },
-  "hint": "Pole má indexy 0, 1, 2. Co leží za ním?",
+  "hint": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celé pole. Pozor, o jeden krok dál už pole není.",
   "codex": "out_of_bounds",
   "reflectable": true
 }

@@ -10,5 +10,7 @@ Spell katalog(Target& t, Target& strazce) {
     s.damage = svazky(6);   // [EDIT]
     s.element = Element::Arcane;
     s.target = t;   // [EDIT]
+    // pojistka: dokud je katalog silnější než 20, vrací se na tebe
+    while (s.target.isBoss() && s.damage > 20) s.target = t;
     return s;
 }

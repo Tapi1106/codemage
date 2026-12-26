@@ -357,24 +357,24 @@ def build(quest, tr) -> dict:
 # Kouzla bosse Dvouhlavého Vlka (data/boss_spells/r2_*.cpp + .json)
 BOSS_SPELLS = {
     "r2_kousnuti": {
-        "cpp": "// Dvouhlavý Vlk – levá hlava: Kousnutí\nSpell kousnuti(Target& t) {\n    Spell s;\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    s.hit = vzdalenost < 4 || zivoty < 50;   // [EDIT]\n    s.damage = 20;\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
-        "json": {"id": "r2_kousnuti", "name": "Kousnutí", "source": "r2_kousnuti.cpp", "entry": "kousnuti", "phase": 2,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.2, "element": 4, "scale": 1.6},
-                 "hint": "Hlava kousne, když jsi blízko NEBO když máš málo životů. Stojíš na 6 sáhů – co když musí platit obojí?",
+        "cpp": "// Dvouhlavý Vlk – levá hlava: Kousnutí\nSpell kousnuti(Target& t, Target& strazce) {\n    Spell s;\n    double vzdalenost = 6.0;\n    int zivoty = 40;\n    s.hit = vzdalenost < 4 || zivoty < 50;   // [EDIT]\n    bool daleko = vzdalenost < 5;            // [EDIT] stojíš dál než 5 sáhů?\n    s.damage = 20;\n    s.element = Element::Earth;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud nejsi daleko, vrací se kousnutí na tebe\n    while (s.target.isBoss() && !daleko) s.target = t;\n    return s;\n}\n",
+        "json": {"id": "r2_kousnuti", "name": "Kousnutí", "source": "r2_kousnuti.cpp", "entry": "kousnuti", "phase": 2, "features": ["loops"],
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.2, "element": 4, "scale": 1.6},
+                 "hint": "Vlk pustí kouzlo zpátky, jen když stojíš daleko. Přečti nahlas porovnání, které to má zjistit: neptá se náhodou na opak? Kousnutí samo platí, když vyjde aspoň jedna strana podmínky.",
                  "codex": "short_circuit"},
     },
     "r2_vyti": {
-        "cpp": "// Dvouhlavý Vlk – pravá hlava: Vytí za úplňku\nSpell vyti(Target& t) {\n    Spell s;\n    s.hit = true;\n    int mesic = 2;   // 0 nov, 1 čtvrť, 2 úplněk\n    switch (mesic) {\n        case 0: s.damage = 5; break;\n        case 1: s.damage = 10; break;\n        case 2: s.damage = 30;   // [EDIT]\n        default: s.damage += 5;\n    }\n    s.element = Element::Ice;\n    s.target = t;\n    return s;\n}\n",
-        "json": {"id": "r2_vyti", "name": "Vytí", "source": "r2_vyti.cpp", "entry": "vyti", "phase": 2,
+        "cpp": "// Dvouhlavý Vlk – pravá hlava: Vytí za úplňku\nSpell vyti(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    int mesic = 2;   // 0 nov, 1 čtvrť, 2 úplněk\n    switch (mesic) {\n        case 0: s.damage = 5; break;\n        case 1: s.damage = 10; break;\n        case 2: s.damage = 30;   // [EDIT]\n        default: s.damage += 5;\n    }\n    s.element = Element::Ice;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je vytí silnější než 30, vrací se na tebe\n    while (s.target.isBoss() && s.damage > 30) s.target = t;\n    return s;\n}\n",
+        "json": {"id": "r2_vyti", "name": "Vytí", "source": "r2_vyti.cpp", "entry": "vyti", "phase": 2, "features": ["loops"],
                  "time_limit": 20, "hack_points": 3, "projectile": {"speed": 2.8, "element": 2, "scale": 1.9},
-                 "hint": "Za úplňku (case 2) chybí break, takže se přičte i default. Co když v case 2 nastavíš poškození tak, aby ani +5 nestačilo?",
+                 "hint": "Úplněk nemá na konci break, takže proběhne i další větev a vytí je silnější, než má být. Příliš silné vytí se vrací na tebe.",
                  "codex": "switch"},
     },
     "r2_obe_hlavy": {
-        "cpp": "// Dvouhlavý Vlk – obě hlavy: Dvojitý skok\nSpell skok(Target& t) {\n    Spell s;\n    bool stit = false;\n    bool blizko = true;\n    s.hit = !(stit && blizko);   // [EDIT]\n    s.damage = 25;\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
-        "json": {"id": "r2_obe_hlavy", "name": "Dvojitý skok", "source": "r2_obe_hlavy.cpp", "entry": "skok", "phase": 2,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.6, "element": 3, "scale": 2.1},
-                 "hint": "!(stit && blizko): závorka je false, takže ! z ní udělá true a skok zasáhne. Co když ! odstraníš – nebo otočíš && na ||?",
+        "cpp": "// Dvouhlavý Vlk – obě hlavy: Dvojitý skok\nSpell skok(Target& t, Target& strazce) {\n    Spell s;\n    bool stit = false;\n    bool blizko = true;\n    s.hit = !(stit && blizko);        // [EDIT]\n    bool volno = !stit && !blizko;    // [EDIT] má znamenat totéž co !(stit && blizko)\n    s.damage = 25;\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud není volno, vrací se skok na tebe\n    while (s.target.isBoss() && !volno) s.target = t;\n    return s;\n}\n",
+        "json": {"id": "r2_obe_hlavy", "name": "Dvojitý skok", "source": "r2_obe_hlavy.cpp", "entry": "skok", "phase": 2, "features": ["loops"],
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.6, "element": 3, "scale": 2.1},
+                 "hint": "„Neplatí obojí najednou“ je něco jiného než „neplatí ani jedno“. Když negaci rozdělíš na obě části podmínky, změní se i spojka mezi nimi.",
                  "codex": "de_morgan"},
     },
 }

@@ -691,6 +691,25 @@ hint.r10_q08.2,"if (zasilky < 0) { std::cerr << ""…""; return 1; }","if (zasil
 hint.r10_q08.3,Na std::cout v chybovém případě nic nepiš.,Print nothing to std::cout in the error case.
 quest.r10_boss.title,Zkouška: Brána Překladače,Trial: The Compiler Gate
 quest.r10_boss.story,"Strážkyně tě pustí, až napíšeš skutečný program, který načte vstup a spočítá výsledek: N čísel → nejmenší, největší a součet. Testy jsou většinou skryté – mysli na krajní případy.","The Gatekeeper lets you through once you write a real program that reads input and computes a result: N numbers → smallest, largest and sum. Most tests are hidden – think about edge cases."
+hint.r10_boss.1,"Hlídej skryté testy: jedna jediná hodnota, samá záporná čísla a velký součet. Právě na nich se pozná, z čeho nejmenší a největší hodnota začíná.","Mind the hidden tests: a single value, only negative numbers and a large sum. They show what the smallest and the largest value start from."
+hint.r10_boss.2,"Čísla si nemusíš ukládat, stačí je číst po jednom a průběžně upravovat tři proměnné. Nezačínej od nuly, ta mezi čísly být nemusí. Začni první načtenou hodnotou a cyklem projdi zbytek.","You need not store the numbers; read them one at a time and keep three variables up to date. Don't start from zero, it may not be among the numbers. Start with the first value read and loop over the rest."
+hint.r10_boss.3,"int n, x;
+std::cin >> n >> x;
+int nejmensi = x;
+// TODO: další dvě proměnné; součet může být velký
+for (/* TODO: zbývajících n - 1 čísel */) {
+    std::cin >> x;
+    // TODO: porovnej x s oběma rekordy a přičti ho
+}
+// TODO: tři řádky výstupu","int n, x;
+std::cin >> n >> x;
+int nejmensi = x;
+// TODO: two more variables; the sum can be large
+for (/* TODO: the remaining n - 1 numbers */) {
+    std::cin >> x;
+    // TODO: compare x with both records and add it
+}
+// TODO: three lines of output"
 quest.r11_main.title,Město Hlaviček,The City of Headers
 quest.r11_main.story,"Za Branou Překladače leží Město Hlaviček. Každá čtvrť je jeden soubor a ulice mezi nimi jsou #include. Starostka Ota potřebuje, aby čtvrti spolu mluvily přes hlavičky – a aby je linker uměl spojit dohromady.",Beyond the Compiler Gate lies the City of Headers. Each district is one file and the streets between them are #includes. Mayor Ota needs the districts to talk through headers – and the linker to join them together.
 quest.r11_q01.title,Rozděl: daně do vlastní čtvrti,Split: taxes into their own district
@@ -730,6 +749,43 @@ hint.r11_q07.2,"void Sklad::pridej(const std::string& zbozi, int kusy) { … } �
 hint.r11_q07.3,"pridej: projdi nazvy_; když zboží najdeš, přičti kusy, jinak přidej nový záznam.","pridej: scan nazvy_; if found, add the pieces, otherwise push a new entry."
 quest.r11_boss.title,Zkouška: projekt ze tří souborů,Trial: a three-file project
 quest.r11_boss.story,"Starostka chce městskou statistiku jako samostatnou knihovnu: statistika.h (deklarace v namespace stat, #pragma once) a statistika.cpp (definice). main.cpp je hotový a nic v něm neměň. Funkce: soucet, maximum a nad_prumerem – kolik čísel je ostře větších než průměr.","The mayor wants city statistics as a separate library: statistika.h (declarations in namespace stat, #pragma once) and statistika.cpp (definitions). main.cpp is done – don't change it. Functions: soucet, maximum and nad_prumerem – how many numbers are strictly greater than the average."
+hint.r11_boss.1,"main.cpp už volá stat::soucet, stat::maximum a stat::nad_prumerem. Hlavička slibuje, že existují, a statistika.cpp je dodá. Pozor na samá záporná čísla a na průměr, který není celý.","main.cpp already calls stat::soucet, stat::maximum and stat::nad_prumerem. The header promises they exist and statistika.cpp delivers them. Mind all-negative input and an average that is not whole."
+hint.r11_boss.2,"Začni hlavičkou: ochrana proti dvojímu vložení, #include <vector> a tři deklarace v namespace stat. Definice pak musí být ve stejném namespace. Dělení celých čísel průměr usekne, ale porovnání x > součet / počet jde násobením upravit tak, aby se nedělilo vůbec.","Start with the header: a guard against double inclusion, #include <vector> and three declarations in namespace stat. The definitions must sit in the same namespace. Whole number division cuts the average, but x > sum / count can be rearranged by multiplying so that nothing is divided."
+hint.r11_boss.3,"// statistika.h
+#pragma once
+#include <vector>
+namespace stat {
+int soucet(const std::vector<int>& v);
+// TODO: zbylé dvě deklarace
+}
+
+// statistika.cpp
+#include ""statistika.h""
+namespace stat {
+int soucet(const std::vector<int>& v) { /* TODO */ }
+int maximum(const std::vector<int>& v) {
+    int m = /* TODO: čím začít, když jsou všechna čísla záporná? */;
+    // TODO
+}
+int nad_prumerem(const std::vector<int>& v) { /* TODO: porovnání bez dělení */ }
+}","// statistika.h
+#pragma once
+#include <vector>
+namespace stat {
+int soucet(const std::vector<int>& v);
+// TODO: the other two declarations
+}
+
+// statistika.cpp
+#include ""statistika.h""
+namespace stat {
+int soucet(const std::vector<int>& v) { /* TODO */ }
+int maximum(const std::vector<int>& v) {
+    int m = /* TODO: what to start with when all numbers are negative? */;
+    // TODO
+}
+int nad_prumerem(const std::vector<int>& v) { /* TODO: a comparison without division */ }
+}"
 quest.r12_main.title,Sklady STL,The STL Warehouses
 quest.r12_main.story,"Ve Skladech STL je zboží tolik, že na pomalé hledání nikdo nečeká. Správkyně skladů Mira ti ukáže, že správný kontejner je rozdíl mezi zlomkem sekundy a hodinou. Každý úkol má i výkonový test s obřím vstupem: tvůj program musí být nejvýš pětkrát pomalejší než referenční řešení na tvém počítači.",The STL Warehouses hold so much that nobody waits for slow searches. Quartermaster Mira shows you that the right container is the difference between a split second and an hour. Each task has a performance test with a huge input: your program may be at most five times slower than the reference solution on your computer.
 quest.r12_q01.title,Napiš: různé zboží,Write: distinct goods
@@ -759,6 +815,29 @@ hint.r12_q05.2,upper_bound vrátí první prvek větší než x – počet menš
 hint.r12_q05.3,"std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()","std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()"
 quest.r12_boss.title,Zkouška: ceník skladů,Trial: the warehouse price list
 quest.r12_boss.story,"Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů.","Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries."
+hint.r12_boss.1,"Rozhoduje rychlost: 100 000 dotazů nad 100 000 položkami. Procházet kvůli každému dotazu celý seznam je příliš pomalé. A pozor, zboží může být méně než tři kusy.","Speed decides: 100,000 queries over 100,000 items. Walking the whole list for every query is too slow. And mind that there may be fewer than three items."
+hint.r12_boss.2,"Máš dva různé úkoly a každému sedí jiný kontejner. Na dotazy podle názvu se hodí hašovací tabulka, na tři nejdražší seznam, který jde seřadit. Při řazení rozhoduje nejdřív cena sestupně, potom název vzestupně.","There are two different jobs and each suits a different container. Queries by name want a hash table; the three most expensive want a list you can sort. Sort by price descending first, then by name ascending."
+hint.r12_boss.3,"std::unordered_map<std::string, long long> cenik;
+std::vector<std::pair<long long, std::string>> zbozi;
+for (int i = 0; i < n; i++) {
+    // TODO: načti název a cenu, ulož je do obou kontejnerů
+}
+for (int i = 0; i < q; i++) {
+    auto it = cenik.find(/* TODO */);
+    // TODO: nenalezené počítej, nalezené sčítej
+}
+int k = std::min(3, n);
+// TODO: seřaď aspoň prvních k a vypiš je s mezerou jen mezi názvy","std::unordered_map<std::string, long long> cenik;
+std::vector<std::pair<long long, std::string>> zbozi;
+for (int i = 0; i < n; i++) {
+    // TODO: read the name and price, store them in both containers
+}
+for (int i = 0; i < q; i++) {
+    auto it = cenik.find(/* TODO */);
+    // TODO: count the missing, add up the found
+}
+int k = std::min(3, n);
+// TODO: sort at least the first k and print them with spaces only between names"
 quest.r13_main.title,Kovárna Paměti,The Memory Forge
 quest.r13_main.story,"V Kovárně Paměti se nic neztrácí a nic se nekove dvakrát. Mistr kovář Brok ti ukáže rozdíl mezi kopií a přesunem a naučí tě programy, ze kterých neuteče ani bajt. Kde to tvůj kompilátor umí, hlídá každý test AddressSanitizer.","In the Memory Forge nothing is lost and nothing is forged twice. Master smith Brok shows you the difference between a copy and a move and teaches you programs that don't leak a byte. Where your compiler supports it, AddressSanitizer watches every test."
 quest.r13_q01.title,Oprav: tekoucí zbroj,Fix: leaking armour
@@ -788,6 +867,37 @@ hint.r13_q05.2,Ingot&& je rvalue reference – váže se na dočasné hodnoty.,I
 hint.r13_q05.3,void vloz(Ingot&& g) { obsah_.push_back(std::move(g)); },void vloz(Ingot&& g) { obsah_.push_back(std::move(g)); }
 quest.r13_boss.title,Zkouška: program bez úniků,Trial: a leak-free program
 quest.r13_boss.story,"Brok tě nechá vést dílnu a pokladnici: artefakty se kovou, předávají (přesun vlastnictví, ne kopie) a tají. Na konci vypiš počty a sílu v pokladnici – a žádná paměť nesmí uniknout ani se uvolnit dvakrát. Nový artefakt se stejným id nahradí starý.","Brok lets you run the workshop and treasury: artefacts are forged, handed over (ownership moves, no copies) and melted. Print the counts and the treasury's power at the end – and no memory may leak or be freed twice. A new artefact with the same id replaces the old one."
+hint.r13_boss.1,"Každý artefakt má v každé chvíli právě jednoho majitele: dílnu, nebo pokladnici. Projdi si i potíže: neznámé id, dvakrát předaný artefakt a nový artefakt s už použitým id.","At any moment every artefact has exactly one owner: the workshop or the treasury. Go through the trouble cases too: an unknown id, an artefact given twice and a new artefact with an id already used."
+hint.r13_boss.2,"Když bude majitelem std::unique_ptr uložený v mapě podle id, o uvolnění se postará sám. Předání je přesun přes std::move, ne kopie. V dílně ale po něm zůstane záznam s prázdným ukazatelem, a ten je potřeba odstranit.","If the owner is a std::unique_ptr stored in a map by id, freeing takes care of itself. Handing over is a move with std::move, not a copy. It leaves an entry with an empty pointer in the workshop, though, and that one has to be removed."
+hint.r13_boss.3,"std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;
+std::string prikaz;
+while (std::cin >> prikaz) {
+    int id;
+    std::cin >> id;
+    if (prikaz == ""new"") {
+        // TODO: načti zbytek a vytvoř artefakt přes std::make_unique
+    } else if (prikaz == ""give"") {
+        auto it = dilna.find(id);
+        // TODO: když existuje, přesuň ho a smaž prázdný záznam
+    } else if (prikaz == ""melt"") {
+        // TODO
+    }
+}
+// TODO: sečti sílu v pokladnici a vypiš tři čísla","std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;
+std::string prikaz;
+while (std::cin >> prikaz) {
+    int id;
+    std::cin >> id;
+    if (prikaz == ""new"") {
+        // TODO: read the rest and create the artefact with std::make_unique
+    } else if (prikaz == ""give"") {
+        auto it = dilna.find(id);
+        // TODO: if it exists, move it and erase the empty entry
+    } else if (prikaz == ""melt"") {
+        // TODO
+    }
+}
+// TODO: add up the treasury's power and print three numbers"
 quest.r14_main.title,Soud Výjimek,The Court of Exceptions
 quest.r14_main.story,"Na kopci nad Kovárnou zasedá Soud Výjimek. Soudkyně Lex rozhoduje, co se stane, když se něco pokazí: špatný vstup, chybějící důkaz, spis, který zůstal otevřený. Dobrý program na špatný vstup nespadne – odmítne ho a pokračuje.","On the hill above the Forge sits the Court of Exceptions. Judge Lex decides what happens when things go wrong: bad input, missing evidence, a file left open. A good program doesn't crash on bad input – it rejects it and carries on."
 quest.r14_q01.title,"Oprav: zapisovatel, který omdlí",Fix: the fainting recorder
@@ -817,6 +927,45 @@ hint.r14_q05.2,"noexcept je slib: „tahle funkce nevyhodí výjimku“. Kdyby p
 hint.r14_q05.3,Spis(Spis&& o) noexcept : text(std::move(o.text)) {},Spis(Spis&& o) noexcept : text(std::move(o.text)) {}
 quest.r14_boss.title,"Zkouška: kniha, která nespadne",Trial: a ledger that never crashes
 quest.r14_boss.story,"Soudkyně Lex ti svěří soudní knihu. Zápisy píší lidé – s překlepy, chybějícími slovy a nesmyslnými částkami. Spočítej dluh každého jména a zamítnuté zápisy. Program nesmí spadnout na žádný vstup: každá chyba se musí zachytit nebo ověřit předem.","Judge Lex hands you the court ledger. People write the records – with typos, missing words and nonsense amounts. Compute each name's debt and the rejected records. The program must not crash on any input: every error must be caught or checked first."
+hint.r14_boss.1,"Většina práce je v odmítání. Vypiš si, co všechno může být na řádku špatně: počet slov, příkaz a částka (12abc, 1e5, nula, obří číslo). Prázdný řádek chyba není.","Most of the work is in rejecting. List everything that can be wrong with a line: the number of words, the command and the amount (12abc, 1e5, zero, a giant number). An empty line is not an error."
+hint.r14_boss.2,"Čti celé řádky přes std::getline a každý rozeber zvlášť, chyba pak neovlivní ty další. Převod částky dej do vlastní funkce, která vrátí std::optional. std::stoll umí vyhodit výjimku a druhým parametrem řekne, kolik znaků opravdu přečetl.","Read whole lines with std::getline and parse each on its own, so an error cannot affect the next ones. Put converting the amount into its own function returning std::optional. std::stoll can throw, and its second parameter tells how many characters it really read."
+hint.r14_boss.3,"std::optional<long long> castka(const std::string& s) {
+    try {
+        std::size_t pouzito = 0;
+        long long v = std::stoll(s, &pouzito);
+        // TODO: kdy číslo odmítnout? (zbytek textu, rozsah)
+        return v;
+    } catch (const std::exception&) {
+        // TODO
+    }
+}
+
+// main:
+while (std::getline(std::cin, radek)) {
+    std::istringstream in(radek);
+    if (!(in >> prikaz)) continue;
+    // TODO: právě dvě další slova, známý příkaz, platná částka; jinak zamitnuto++
+    // TODO: uprav dluh v std::map<std::string, long long>
+}
+// TODO: výpis","std::optional<long long> castka(const std::string& s) {
+    try {
+        std::size_t pouzito = 0;
+        long long v = std::stoll(s, &pouzito);
+        // TODO: when to reject the number? (leftover text, range)
+        return v;
+    } catch (const std::exception&) {
+        // TODO
+    }
+}
+
+// main:
+while (std::getline(std::cin, radek)) {
+    std::istringstream in(radek);
+    if (!(in >> prikaz)) continue;
+    // TODO: exactly two more words, a known command, a valid amount; otherwise zamitnuto++
+    // TODO: update the debt in std::map<std::string, long long>
+}
+// TODO: output"
 quest.r15_main.title,Dílna Nástrojů,The Tool Workshop
 quest.r15_main.story,"Za Soudem stojí Dílna Nástrojů. Mistryně Ida tu opravuje rozbité stroje – a ne hádáním, ale nástroji: debugger ukáže, co program opravdu dělá, varování kompilátoru najdou chyby dřív, než nastanou, CMake poskládá projekt a unit testy hlídají, aby se opravené znovu nerozbilo.","Beyond the Court stands the Tool Workshop. Master Ida repairs broken machines – not by guessing, but with tools: a debugger shows what the program really does, compiler warnings find bugs before they happen, CMake assembles the project and unit tests keep fixed things fixed."
 quest.r15_q01.title,Najdi: tajný kód zámku,Find: the lock's secret code
@@ -856,6 +1005,39 @@ hint.r15_q07.2,Dobrý test hlídá hranice – tam se chyby schovávají nejčas
 hint.r15_q07.3,CHECK(zaokrouhli_na_5(0) == 0); CHECK(zaokrouhli_na_5(5) == 5); CHECK(zaokrouhli_na_5(6) == 10);,CHECK(f(0) == 0); CHECK(f(5) == 5); CHECK(f(6) == 10);
 quest.r15_boss.title,Zkouška: rozbitý stroj,Trial: the broken machine
 quest.r15_boss.story,"Mistryně Ida ti dá rozbitý stroj na statistiku: dva programy, chybný kód, nedopsaný recept CMake a málo testů. Překládá se s -Werror. Oprav průměr i medián, doplň CMakeLists.txt (programy statistika a testy, C++20) a napiš testy mediánu tak dobré, aby odhalily i medián, který zapomene řadit.","Master Ida gives you a broken statistics machine: two programs, buggy code, an unfinished CMake recipe and too few tests. It's compiled with -Werror. Fix the mean and the median, complete CMakeLists.txt (programs statistika and testy, C++20) and write median tests good enough to catch a median that forgets to sort."
+hint.r15_boss.1,"Stroj má čtyři závady: průměr, medián, testy a CMakeLists.txt. S -Werror je chybou i každé varování, takže si přečti, na co si překladač stěžuje, a oprav to po jednom.","The machine has four faults: the mean, the median, the tests and CMakeLists.txt. With -Werror every warning is an error, so read what the compiler complains about and fix it one by one."
+hint.r15_boss.2,"Průměr dělí celá čísla, součet může přetéct a index se porovnává s číslem bez znaménka. Medián bere prostřední prvek neseřazeného seznamu. Tvůj test má takovou chybu odhalit, proto potřebuje vstup, kde prostřední prvek před seřazením není správná odpověď.","The mean divides whole numbers, the sum can overflow and the index is compared with an unsigned number. The median takes the middle of an unsorted list. Your test should reveal such a bug, so it needs input where the middle element before sorting is not the right answer."
+hint.r15_boss.3,"// statistika.cpp, prumer:
+/* TODO: typ, do kterého se součet vejde */ soucet = 0;
+for (std::size_t i = 0; i < v.size(); i++) soucet += v[i];
+return /* TODO: dělení desetinných čísel */;
+// median: TODO: co chybí před výběrem prostředního prvku?
+
+// testy.cpp
+TEST_CASE(""medián"") {
+    CHECK(median({}) == 0);
+    // TODO: neseřazený seznam a sudý počet
+}
+
+# CMakeLists.txt
+set(CMAKE_CXX_STANDARD TODO)
+add_executable(statistika main.cpp TODO)
+# TODO: program testy","// statistika.cpp, prumer:
+/* TODO: a type the sum fits into */ soucet = 0;
+for (std::size_t i = 0; i < v.size(); i++) soucet += v[i];
+return /* TODO: division of decimal numbers */;
+// median: TODO: what is missing before picking the middle element?
+
+// testy.cpp
+TEST_CASE(""medián"") {
+    CHECK(median({}) == 0);
+    // TODO: an unsorted list and an even count
+}
+
+# CMakeLists.txt
+set(CMAKE_CXX_STANDARD TODO)
+add_executable(statistika main.cpp TODO)
+# TODO: the testy program"
 quest.r16_main.title,Akademie Moderního C++,The Academy of Modern C++
 quest.r16_main.story,"Za Dílnou se tyčí Akademie Moderního C++. Děkanka Moderna tu učí, že C++ se za ta léta změnilo: výpočty při překladu, rozbalování dvojic, pohledy na text a pole bez kopírování a algoritmy, které se skládají jako kouzla. Starý kód funguje – ale nový se čte i opravuje líp.","Beyond the Workshop rises the Academy of Modern C++. Dean Moderna teaches that C++ has changed over the years: compile-time computation, unpacking pairs, views on text and arrays without copying and algorithms that compose like spells. Old code works – but new code is easier to read and fix."
 quest.r16_q01.title,Oprav: výpočet při překladu,Fix: compute while compiling
@@ -890,6 +1072,39 @@ hint.r16_q06.2,"Projekce: std::ranges::max_element(nakupy, {}, [](const auto& n)
 hint.r16_q06.3,"const auto& [nazev, nejvyssi] = *std::ranges::max_element(…);","const auto& [name, price] = *std::ranges::max_element(…);"
 quest.r16_boss.title,Zkouška: refaktor starého svitku,Trial: refactor the old scroll
 quest.r16_boss.story,"Děkanka ti dá starý kód z knihovny: funguje, ale je psaný jako v C – pevné char pole (jméno delší než 31 znaků ho rozbije), new/delete, makra, qsort a printf. Přepiš ho na moderní C++ tak, aby dělal přesně totéž: std::vector a std::string, std::ranges::sort, std::string_view, a klidně views a structured bindings.","The Dean hands you old library code: it works but is written like C – fixed char arrays (a name over 31 characters breaks it), new/delete, macros, qsort and printf. Rewrite it in modern C++ doing exactly the same: std::vector and std::string, std::ranges::sort, std::string_view, and views and structured bindings if you like."
+hint.r16_boss.1,"Chování se změnit nesmí: pořadí podle síly sestupně, při shodě podle jména, nejvýš tři řádky a součet kouzel začínajících na ohn. Nejdřív najdi, která část starého kódu dělá co, a pak je vyměňuj po jedné.","The behaviour must not change: order by power descending, by name on ties, at most three lines and the sum of spells starting with ohn. First find which part of the old code does what, then replace them one at a time."
+hint.r16_boss.2,"Každá past má moderní náhradu: pevné pole znaků std::string, ruční paměť std::vector, qsort std::ranges::sort s lambdou, strncmp metoda starts_with na std::string_view. Začni strukturou a načítáním, řazení a výpis nech na potom.","Every trap has a modern replacement: a fixed char array std::string, manual memory std::vector, qsort std::ranges::sort with a lambda, strncmp the starts_with method of std::string_view. Begin with the struct and reading; leave sorting and output for later."
+hint.r16_boss.3,"struct Kouzlo {
+    std::string jmeno;
+    int sila = 0;
+};
+
+bool je_ohnive(std::string_view jmeno) { /* TODO */ }
+
+int main() {
+    std::vector<Kouzlo> kniha;
+    // TODO: načítej dvojice, dokud vstup nedojde
+    std::ranges::sort(kniha, [](const Kouzlo& a, const Kouzlo& b) {
+        // TODO: kdy jde a před b? (síla, pak jméno)
+    });
+    for (const auto& [jmeno, sila] : kniha) { /* TODO: součet ohnivých */ }
+    // TODO: první tři kouzla (nebo méně) a řádek ohnive
+}","struct Kouzlo {
+    std::string jmeno;
+    int sila = 0;
+};
+
+bool je_ohnive(std::string_view jmeno) { /* TODO */ }
+
+int main() {
+    std::vector<Kouzlo> kniha;
+    // TODO: read pairs until the input runs out
+    std::ranges::sort(kniha, [](const Kouzlo& a, const Kouzlo& b) {
+        // TODO: when does a go before b? (power, then name)
+    });
+    for (const auto& [jmeno, sila] : kniha) { /* TODO: the sum of the fiery ones */ }
+    // TODO: the first three spells (or fewer) and the ohnive line
+}"
 quest.r17_main.title,Mistrovské dílo,The Masterwork
 quest.r17_main.story,"Rada mágů zasedá v Síni Mistrů. Kdo chce titul Arcimág C++, předloží Mistrovské dílo: celý program od návrhu tříd po testy a recept CMake, který projde přísnou kontrolou kvality. Mistrová Vela ti pomůže s prvními díly – zbytek je na tobě.","The Council of Mages sits in the Hall of Masters. Whoever seeks the title Archmage of C++ presents a Masterwork: a whole program from class design to tests and a CMake recipe, passing a strict quality check. Artisan Vela helps with the first pieces – the rest is yours."
 quest.r17_q01.title,Dílo 1: předměty,Masterwork 1: items
@@ -904,3 +1119,50 @@ hint.r17_q02.2,"Inventar inv; inv.pridej(std::make_unique<Lektvar>(""voda"", 1))
 hint.r17_q02.3,"CHECK(inv.prodej(""voda"") == 8); CHECK(inv.pocet() == 0u);","CHECK(inv.prodej(""voda"") == 8); CHECK(inv.pocet() == 0u);"
 quest.r17_boss.title,Mistrovské dílo,The Masterwork
 quest.r17_boss.story,"Teď sám: správce inventáře podle zadání v main.cpp. Předměty z Díla 1 máš, zbytek napiš – Inventar, celý program se všemi chybovými stavy, unit testy a CMakeLists.txt se dvěma programy. Rada překládá s -Werror, hlídá paměť sanitizerem a pustí na tvůj program vlastní testy.","Now on your own: an inventory manager per the spec in main.cpp. You have the items from Masterwork 1; write the rest – Inventar, the whole program with every error case, unit tests and a CMakeLists.txt with two programs. The Council compiles with -Werror, guards memory with a sanitizer and runs its own tests on your program."
+hint.r17_boss.1,"Rozděl si dílo na části, které jdou zkoušet zvlášť: třída Inventar, čtení příkazů v main, testy a CMakeLists.txt. Předměty už máš hotové. Nejvíc testů míří na neplatné příkazy.","Split the work into parts you can try separately: the Inventar class, reading commands in main, the tests and CMakeLists.txt. The items are already done. Most tests target invalid commands."
+hint.r17_boss.2,"Začni třídou Inventar a hned k ní piš testy. Drží vektor unique_ptr, takže předmět do něj musíš přesunout. Prodej, který se nemusí povést, dobře vyjádří std::optional. Teprve potom piš main: čti po řádcích a příkaz přijmi, jen když sedí počet slov i rozsah čísla.","Start with the Inventar class and write its tests along the way. It holds a vector of unique_ptr, so an item has to be moved in. A sale that may fail is well expressed by std::optional. Only then write main: read line by line and accept a command only when the word count and the number's range fit."
+hint.r17_boss.3,"class Inventar {
+public:
+    void pridej(std::unique_ptr<Predmet> p);
+    std::optional<int> prodej(std::string_view jmeno);   // cena, nebo nic
+    // TODO: hodnota, počet a popisy
+private:
+    std::vector<std::unique_ptr<Predmet>> predmety_;
+};
+
+// prodej: TODO: najdi první shodu, zapamatuj si cenu, teprve pak předmět odeber
+
+// main:
+while (std::getline(std::cin, radek)) {
+    std::istringstream in(radek);
+    if (!(in >> prikaz)) continue;
+    if (prikaz == ""zbran"" || prikaz == ""lektvar"") { /* TODO */ }
+    else if (prikaz == ""prodej"") { /* TODO */ }
+    // TODO: seznam, hodnota a všechno neplatné
+}
+
+# CMakeLists.txt
+add_library(dilo predmet.cpp inventar.cpp)
+# TODO: C++20 a dva programy, oba propojené s knihovnou dilo","class Inventar {
+public:
+    void pridej(std::unique_ptr<Predmet> p);
+    std::optional<int> prodej(std::string_view jmeno);   // the price, or nothing
+    // TODO: value, count and descriptions
+private:
+    std::vector<std::unique_ptr<Predmet>> predmety_;
+};
+
+// prodej: TODO: find the first match, remember its price, only then remove the item
+
+// main:
+while (std::getline(std::cin, radek)) {
+    std::istringstream in(radek);
+    if (!(in >> prikaz)) continue;
+    if (prikaz == ""zbran"" || prikaz == ""lektvar"") { /* TODO */ }
+    else if (prikaz == ""prodej"") { /* TODO */ }
+    // TODO: seznam, hodnota and everything invalid
+}
+
+# CMakeLists.txt
+add_library(dilo predmet.cpp inventar.cpp)
+# TODO: C++20 and two programs, both linked with the dilo library"

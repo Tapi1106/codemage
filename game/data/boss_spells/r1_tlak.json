@@ -4,6 +4,10 @@
   "source": "r1_tlak.cpp",
   "entry": "tlak",
   "phase": 1,
+  "features": [
+    "conditions",
+    "loops"
+  ],
   "time_limit": 20,
   "hack_points": 3,
   "projectile": {
@@ -12,7 +16,7 @@
     "element": 4,
     "scale": 1.8
   },
-  "hint": "Odraz (omráčí Strážce): s.target = strazce. Jen zrušení: poškození 100 / stit – co když je dělitel větší než 100? (celočíselné dělení)",
+  "hint": "Pojistka drží kouzlo na tobě, dokud po dělení stovky štítem zbývá zbytek (%). Kterým číslem jde sto rozdělit beze zbytku? Hodně velký dělitel zase srazí sílu na nulu.",
   "codex": "integer_division",
   "reflectable": true
 }

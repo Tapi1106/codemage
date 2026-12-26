@@ -2,6 +2,9 @@ extends GutTest
 ## M8 – Region 7 „Citadela Tříd“: lidé na hradě, hlavní quest kastelánky, všechny questy přes dialog,
 ## cesta z propasti a Rytíř Dědičnosti (virtual, konstruktor a přepsaná metoda jdou rozbít hackem).
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
+
+
 func before_each() -> void:
 	Settings.difficulty = "kouzelnik"
 	GameState.new_game()
@@ -83,8 +86,8 @@ func test_region7_full_playthrough() -> void:
 	await wait_physics_frames(2)
 	assert_eq(arena.boss.boss_id, "inheritance_knight")
 	arena.boss.set_physics_process(false)
-	var hacks := {"r7_uder": ["const Utok& u = kopi;", "Utok u = kopi;"],
-		"r7_pancir": ["Pancir p(9);", "Pancir p(0);"],
+	var hacks := {"r7_uder": ["return 20;", "return 0;"],
+		"r7_pancir": ["Pancir p(9, false);", "Pancir p(0, false);"],
 		"r7_dedictvi": ["Predek::rana() * 3;", "Predek::rana() * 0;"]}
 	var rounds := 0
 	while arena.boss.is_alive() and rounds < 24:
@@ -101,7 +104,7 @@ func test_region7_full_playthrough() -> void:
 		if arena.boss.is_alive():
 			p = arena.boss.cast_spell(id)
 			arena.hack_system.start(p)
-			arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+			arena.hack_editor.code_panel.set_code(Solutions.solve(arena.hack_editor.code_panel.get_code(), id))
 			assert_eq(arena.hack_editor.submit().get("outcome", ""), "reflected", id + " jde odrazit")
 			p._land(arena.boss)
 		if arena.boss.is_alive():

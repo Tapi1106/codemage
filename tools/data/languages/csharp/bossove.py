@@ -1,86 +1,101 @@
-"""Kouzla bossů v C#. Značky [EDIT] označují řádky přístupné hráči."""
+"""Kouzla bossů v C#. Značky [EDIT] označují řádky, které stojí za úpravu.
+
+Každé kouzlo drží cíl na hráči pojistka (while na konci), dokud je v programu chyba z látky oblasti.
+"""
+from boss_hints import HINTS
 from kit import code
 
 
 def fill(lang):
-    def spell(key, entry, element, body, damage, hint, *, hit="true",
-              target="cil", guardian=False, helpers=""):
-        args = "Target cil, Target strazce" if guardian else "Target cil"
+    lang.boss_spell("p_ada_cvicne", "Cvicne", code("""
+        Spell Cvicne(Target cil) {
+            int sila = 10; // [EDIT]
+            return new Spell { Hit = true, Damage = sila, Element = Element.Arcane, Target = cil };
+        }
+    """), ("Nastav sila na nulu.", "Set sila to zero."))
+
+    def spell(key, entry, element, body, damage, note, lock, *, hint=None, hit="true", helpers=""):
+        """lock je podmínka pojistky, note ji vysvětlí hráči."""
         statements = "".join(f"    {line}\n" for line in code(body).splitlines())
-        source = (f"Spell {entry}({args}) {{\n{statements}"
-                  f"    return new Spell {{ Hit = {hit}, Damage = {damage}, "
-                  f"Element = Element.{element}, Target = {target} }};\n}}\n")
+        source = (f"Spell {entry}(Target cil, Target strazce) {{\n{statements}"
+                  "    Target smer = cil; // [EDIT]\n"
+                  f"    var s = new Spell {{ Hit = {hit}, Damage = {damage}, Element = Element.{element}, Target = smer }};\n"
+                  f"    // pojistka: {note}\n"
+                  f"    while (s.Target == strazce && {lock}) s.Target = cil;\n"
+                  "    return s;\n}\n")
         if helpers:
             source += "\n" + code(helpers)
-        lang.boss_spell(key, entry, source, hint)
+        lang.boss_spell(key, entry, source, hint or HINTS[key])
 
-    spell("p_ada_cvicne", "Cvicne", "Arcane", "int sila = 10; // [EDIT]", "sila",
-          ("Nastav sila na nulu.", "Set sila to zero."))
     spell("r1_tlak", "Tlak", "Earth", """
         int stit = 3; // [EDIT]
         int sila = 100 / stit; // [EDIT]
-        Target smer = cil; // [EDIT]
-    """, "sila", ("Při dělení dvou čísel typu int zůstane jen celá část. Cíl můžeš změnit na strážce.",
-                  "Dividing two ints leaves only the whole part. You can redirect the hit to the guardian."),
-          target="smer", guardian=True)
+    """, "sila", "dokud po dělení zbývá zbytek, vrací se tlak na tebe", "100 % stit != 0")
     spell("r1_naboj", "Naboj", "Fire", """
         int levy = 10; // [EDIT]
         int pravy = 12; // [EDIT]
         int sila = 240 / Math.Max(1, levy) + 240 / Math.Max(1, pravy);
-        Target smer = cil; // [EDIT]
-        if (sila > 40) smer = cil;
-    """, "sila", ("Zvětši dělitele. Poškození nad 40 vždy vrací cíl na tebe.",
-                  "Increase the divisors. Damage above 40 always sets the target back to you."),
-          target="smer", guardian=True)
+    """, "sila", "dokud je náboj přetížený (víc než 40), vrací se na tebe", "sila > 40")
     spell("r1_presnost", "Presnost", "Lightning", """
-        double vzdalenost = 3.5;
+        double vzdalenost = 7 / 2; // [EDIT] má to být 3.5
         bool zasah = vzdalenost < 5; // [EDIT]
-        Target smer = cil; // [EDIT]
-    """, "18", ("Změň mez pro zásah nebo pošli ránu na strážce.",
-                "Change the hit threshold or send the strike to the guardian."),
-          hit="zasah", target="smer", guardian=True)
+    """, "18", "dokud je vzdálenost změřená nepřesně, vrací se rána na tebe", "vzdalenost < 3.5", hit="zasah")
     spell("r1_obr", "Obr", "Fire", """
         int zaklad = 2147483600;
         int rana = 25; // [EDIT]
         int sila = zaklad + rana - zaklad;
-        Target smer = cil; // [EDIT]
-    """, "sila", ("Základ se zase odečte. Které číslo určuje poškození?",
-                  "The base is subtracted again. Which number sets the damage?"),
-          target="smer", guardian=True)
+        int rezerva = int.MaxValue - zaklad - rana; // kolik zbývá do největšího intu
+    """, "sila", "dokud má Obr rezervu větší než 10, vrací se na tebe", "rezerva > 10")
+
     spell("r2_kousnuti", "Kousnuti", "Earth", """
         double vzdalenost = 6.0;
         int zivoty = 40;
         bool zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]
-    """, "20", ("U || k zásahu stačí jedna splněná podmínka.",
-                 "With || one true condition is enough to hit."), hit="zasah")
+        bool daleko = vzdalenost < 5; // [EDIT] stojíš dál než 5 sáhů?
+    """, "20", "dokud nejsi daleko, vrací se kousnutí na tebe", "!daleko", hit="zasah")
     spell("r2_obe_hlavy", "Skok", "Lightning", """
         bool stit = false;
         bool blizko = true;
         bool zasah = !(stit && blizko); // [EDIT]
-    """, "25", ("Vykřičník obrací výsledek podmínky.", "The exclamation mark reverses the condition."), hit="zasah")
+        bool volno = !stit && !blizko; // [EDIT] má znamenat totéž co !(stit && blizko)
+    """, "25", "dokud není volno, vrací se skok na tebe", "!volno", hit="zasah")
     spell("r2_vyti", "Vyti", "Ice", """
-        int mesic = 2;
+        int mesic = 2; // 0 nov, 1 čtvrť, 2 úplněk
         int sila = mesic switch {
             0 => 5,
             1 => 10,
             2 => 35, // [EDIT]
             _ => 5
         };
-    """, "sila", ("Kterou větev vybere měsíc s hodnotou 2?", "Which arm does a moon value of 2 select?"))
+        bool klid = mesic switch {
+            0 => true,
+            1 => true, // [EDIT]
+            _ => false
+        };
+    """, "sila", "dokud měsíc nepřinese klid, vrací se vytí na tebe", "!klid",
+          hint=("Výraz switch vybere první větev, která sedí na hodnotu měsíce. Úplněk ve druhém switchi vlastní větev nemá, takže spadne do podtržítka.",
+                "A switch expression picks the first arm that matches the moon. The full moon has no arm of its own in the second switch, so it falls into the underscore."))
+
     spell("r3_lavina", "Lavina", "Earth", """
         int sila = 0;
-        for (int i = 0; i <= 4; i++) { // [EDIT]
+        for (int i = 0; i <= 4; i++) { // [EDIT] čtyři balvany po šesti
             sila += 6;
         }
-    """, "sila", ("Změň počet průchodů. Počítadlo začíná na nule.", "Change the number of passes. The counter starts at zero."))
-    spell("r3_otresy", "Otresy", "Lightning", """
-        int sila = 0;
-        for (int radek = 0; radek < 3; radek++) {
-            for (int krok = 0; krok < 3; krok++) { // [EDIT]
-                sila += 3;
+    """, "sila", "balvan navíc strhne lavinu zpátky na tebe", "sila > 24")
+    lang.boss_spell("r3_otresy", "Otresy", code("""
+        Spell Otresy(Target cil, Target strazce) {
+            Target smer = cil; // [EDIT]
+            var s = new Spell { Hit = true, Damage = 0, Element = Element.Lightning, Target = smer };
+            for (int r = 0; r < 3; r++) {
+                for (int k = 0; k < 3; k++) { // [EDIT]
+                    s.Damage += 3;
+                    // pojistka: třetí otřes v řadě (k = 2) vrací cíl na tebe
+                    while (s.Target == strazce && k == 2) s.Target = cil;
+                }
             }
+            return s;
         }
-    """, "sila", ("Vnitřní cyklus běží znovu pro každý řádek.", "The inner loop runs again for each row."))
+    """), HINTS["r3_otresy"])
     spell("r3_valouny", "Valouny", "Earth", """
         int sila = 0;
         int vyska = 10;
@@ -88,124 +103,142 @@ def fill(lang):
             sila += 4;
             vyska -= 2; // [EDIT]
         }
-    """, "sila", ("Větší pokles výšky znamená méně průchodů cyklem.", "A bigger drop in height means fewer loop passes."))
+    """, "sila", "dokud valoun neskončí pod nulou, vrací se na tebe", "vyska >= 0")
+
     spell("r4_katalog", "Katalog", "Arcane", "int sila = Svazky(6); // [EDIT]", "sila",
-          ("Katalog přičítá čtyři za každou polici.", "The catalogue adds four per shelf."),
-          helpers="""
+          "dokud je katalog silnější než 20, vrací se na tebe", "sila > 20", helpers="""
               int Svazky(int police) {
                   if (police == 0) return 0;
                   return 4 + Svazky(police - 1);
               }
           """)
     spell("r4_odkaz", "Odkaz", "Fire", """
-        int sila = 24;
+        int sila = 24; // [EDIT]
         Oslab(sila); // [EDIT]
-    """, "sila", ("Oslab teď mění kopii. Uprav volání i parametr na předání přes ref.",
-                  "Oslab currently changes a copy. Use ref on both the call and the parameter."),
+    """, "sila", "dokud je kletba silnější než 20, vrací se na tebe", "sila > 20",
+          hint=("Oslab ránu opravdu zeslabí, ale jen svou vlastní kopii čísla. Které slovo předá původní proměnnou? Patří do hlavičky metody i do volání.",
+                "Oslab does weaken the blow, but only its own copy of the number. Which word passes the original variable? It belongs in both the method header and the call."),
           helpers="""
               void Oslab(int sila) { // [EDIT]
-                  sila = 0;
+                  sila -= 10;
               }
           """)
     spell("r4_pretizeni", "Pretizeni", "Lightning", "int sila = Uder(10); // [EDIT]", "sila",
-          ("Desetinný argument vybere druhou verzi Uder.", "A fractional argument selects the second Uder overload."),
-          helpers="""
+          "dokud je kletba silnější než 20, vrací se na tebe", "sila > 20", helpers="""
               int Uder(int sila) { return sila * 3; }
-              int Uder(double sila) { return 0; }
+              int Uder(double sila) { return 12; }
           """)
+
     spell("r5_hlavy", "Hlavy", "Ice", """
-        int[] kousnuti = {6, 8, 10}; // [EDIT]
+        int[] kousnuti = {6, 8, 10};
         int sila = 0;
-        foreach (int rana in kousnuti) sila += rana;
-    """, "sila", ("Foreach sečte všechny rány z pole.", "Foreach adds every strike in the array."))
+        for (int i = 0; i < 3; i++) sila += kousnuti[i]; // [EDIT]
+        int vudce = kousnuti[1]; // [EDIT] vede poslední hlava
+    """, "sila", "dokud nevede hlava se silou 10, vrací se útok na tebe", "vudce < 10")
     spell("r5_jed", "Jed", "Earth", 'string dech = "sssss"; // [EDIT]', "dech.Length * 5",
-          ("Sílu určuje délka textu.", "The length of the string sets the strength."))
+          "dech se stejným prvním a posledním písmenem se vrací na tebe", "dech[0] == dech[dech.Length - 1]")
     spell("r5_utoky", "Utoky", "Lightning", """
         var udery = new List<int>();
         udery.Add(7); // [EDIT]
         udery.Add(9); // [EDIT]
-    """, "udery[0] + udery[1]", ("Zachovej dvě položky a uprav jejich sílu.", "Keep both entries and change their strengths."))
+    """, "udery[0] + udery[1]", "dokud je první úder slabší než druhý, vrací se na tebe", "udery[0] < udery[1]")
+
     spell("r6_halda", "Halda", "Fire", """
-        int[] rany = {5, 7, 9};
-        int[] kopie = rany;
-        kopie[1] = 7; // [EDIT]
-        int sila = 0;
-        foreach (int rana in rany) sila += rana;
-    """, "sila", ("Obě proměnné ukazují na stejné pole. Druhá položka se změní i v rany.",
-                  "Both variables refer to the same array. The second entry changes through either name."))
+        int[] puvodni = {7, 7, 9};
+        int[] kopie = puvodni.ToArray();
+        int[] rany = puvodni; // [EDIT] originál má zůstat celý
+        rany[0] = 5;
+    """, "rany[0] + rany[1] + rany[2]", "dokud se s ranami změnil i originál, vrací se na tebe", "puvodni[0] != 7", hint=HINTS["r6_halda_kopie"])
     spell("r6_presun", "Presun", "Lightning", """
-        int? uder = 25; // [EDIT]
-        int zbytek = 0;
-    """, "uder ?? zbytek", ("Při null použije ?? hodnotu napravo.", "For null, ?? uses the value on its right."))
+        int? odemceno = null; // [EDIT]
+        int zamek = odemceno ?? 3;
+    """, "25", "dokud zámek není nula, vrací se úder na tebe", "zamek != 0",
+          hint=("null znamená, že hodnota chybí, a ?? za ni dosadí náhradu. Nula je naopak hodnota jako každá jiná. Co musí proměnná obsahovat, aby se náhrada nepoužila?",
+                "null means the value is missing, and ?? puts a fallback in its place. Zero, on the other hand, is a value like any other. What must the variable hold so that the fallback is not used?"))
     spell("r6_stin", "Stin", "Arcane", """
-        int[] rany = {18};
-        int[] ozvena = rany;
-        ozvena[0] = 18; // [EDIT]
-    """, "rany[0]", ("Změna přes ozvena se projeví i přes rany.", "Changing the array through ozvena is visible through rany too."))
+        int[] rana = {18};
+        int[] zamek = {0};
+        int[] odkaz = rana; // [EDIT] má ukazovat na zámek
+        odkaz[0] = 18;
+    """, "rana[0]", "dokud je v zámku nula, vrací se rána na tebe", "zamek[0] == 0")
+
     spell("r7_dedictvi", "Dedictvi", "Fire", "Predek rytir = new Dedic();", "rytir.Rana()",
-          ("Potomek počítá sílu ze základní hodnoty předka.", "The derived class computes its strength from the base value."),
-          helpers="""
+          "dokud dědic přeroste předka (6) víc než dvakrát, vrací se na tebe", "rytir.Rana() > 12", helpers="""
               class Predek {
-                  protected int Odkaz() { return 6; }
-                  public virtual int Rana() { return Odkaz(); }
+                  public virtual int Rana() { return 6; }
               }
               class Dedic : Predek {
                   public override int Rana() {
-                      return Odkaz() * 3; // [EDIT]
+                      return base.Rana() * 3; // [EDIT]
                   }
               }
           """)
-    spell("r7_pancir", "Naraz", "Earth", "var pancir = new Pancir(9); // [EDIT]", "pancir.Sila",
-          ("Počet plátů určuje sílu nárazu.", "The number of plates determines the strength of the impact."),
-          helpers="""
+    spell("r7_pancir", "Naraz", "Earth", "var p = new Pancir(9, false); // [EDIT]", "p.Sila",
+          "dokud je pancíř pevný, vrací se náraz na tebe", "p.JePevny", helpers="""
               class Pancir {
                   private int platy;
-                  public Pancir(int pocet) { platy = pocet; }
+                  private bool pevny = true;
+                  public Pancir(int pocet, bool pevny) {
+                      platy = pocet;
+                      pevny = pevny; // [EDIT] má změnit pancíř, ne parametr
+                  }
                   public int Sila => platy * 2;
+                  public bool JePevny => pevny;
               }
           """)
-    spell("r7_uder", "Uder", "Lightning", "Utok zbran = new Kopi(); // [EDIT]", "zbran.Sila()",
-          ("Základní Utok má nulovou sílu. Kopí metodu přepisuje.", "The base Utok has zero strength. The spear overrides the method."),
-          helpers="""
+    spell("r7_uder", "Uder", "Lightning", "Utok zbran = new Kopi();", "zbran.Sila()",
+          "dokud zbraň neposlechne, vrací se úder na tebe", "!zbran.Poslusny()", helpers="""
               class Utok {
-                  public virtual int Sila() { return 0; }
+                  public int Sila() { return 20; }
+                  public virtual bool Poslusny() { return false; }
               }
               class Kopi : Utok {
-                  public override int Sila() { return 20; }
+                  public bool Poslusny() { return true; } // [EDIT] má přepsat metodu předka
               }
           """)
+
     spell("r8_lambda", "Lambda", "Lightning", """
         int nasobek = 4;
         Func<int, int> uder = x => x * nasobek;
         nasobek = 5; // [EDIT]
-    """, "uder(4)", ("Lambda čte proměnnou nasobek až ve chvíli, kdy ji zavoláš.", "The lambda reads the variable nasobek only when you call it."))
+    """, "uder(4)", "dokud lambda násobí víc než čtyřmi, vrací se úder na tebe", "uder(1) > 4")
     spell("r8_mapa", "Mapa", "Fire", """
-        int[] runy = {12, 9};
-        int sila = runy.Where(x => x > 0).Sum(); // [EDIT]
-    """, "sila", ("Podmínka ve Where vybírá runy, které se sečtou.", "The condition in Where selects the runes to sum."))
-    spell("r8_sablona", "Sablona", "Arcane", "double sila = Predano(19.0); // [EDIT]", "(int)sila",
-          ("Generická metoda vrátí zadanou hodnotu beze změny.", "The generic method returns its argument unchanged."),
-          helpers="T Predano<T>(T sila) { return sila; }")
-    spell("r9_nahoda", "Nahoda", "Arcane", "int sila = 14; // [EDIT]", "sila * 2",
-          ("Výsledek je dvojnásobek nastavené síly.", "The result is twice the assigned strength."))
+        int[] runy = {9, 12};
+        int vudce = runy.OrderBy(x => x).First(); // [EDIT] má vést nejsilnější runa
+    """, "runy.Sum()", "dokud nevede runa se silou 12, vrací se kouzlo na tebe", "vudce != 12")
+    spell("r8_sablona", "Sablona", "Arcane", "double klic = Predano(1) / 2; // [EDIT] má vyjít 0.5", "Predano(19)",
+          "dokud z klíče nic nezbylo, vrací se kouzlo na tebe", "klic == 0", helpers="T Predano<T>(T sila) { return sila; }")
+
+    spell("r9_nahoda", "Nahoda", "Arcane", """
+        int sila = Zdroj(14); // [EDIT]
+        int klic = 0;
+        try {
+            klic = Zdroj(-14); // [EDIT]
+        } catch (ArgumentException) {
+            klic = 0; // chyba se tiše ztratí
+        }
+    """, "sila", "dokud je klíč prázdný, vrací se rána na tebe", "klic == 0", helpers="""
+              int Zdroj(int x) {
+                  if (x < 0) throw new ArgumentException("záporná síla");
+                  return x * 2;
+              }
+          """)
     spell("r9_preteceni", "Preteceni", "Lightning", """
         int[] rany = {5, 6, 7};
-        int sila = 0;
-        try {
-            sila = rany[2] * 3; // [EDIT]
-        } catch (IndexOutOfRangeException) {
-            sila = 0;
+        int nejvic = 0;
+        for (int i = 0; i < 2; i++) { // [EDIT] má projít všechny rány
+            nejvic = Math.Max(nejvic, rany[i]);
         }
-    """, "sila", ("Při přístupu mimo pole převezme řízení catch.", "The catch block takes over if the index is outside the array."))
+    """, "rany[2] * 3", "dokud se nenašla nejsilnější rána, vrací se na tebe", "nejvic < 7")
     spell("r9_vyjimka", "Vyjimka", "Fire", """
-        int sila = 0;
+        int sila = Utok(9); // [EDIT]
+        bool zamek = true;
         try {
-            sila = Utok(9); // [EDIT]
+            Utok(9); // [EDIT] pokusný útok má selhat
         } catch (ArgumentOutOfRangeException) {
-            sila = 0;
+            zamek = false;
         }
-    """, "sila", ("Pro argument nad deset metoda vyhodí výjimku.", "An argument above ten makes the method throw."),
-          helpers="""
+    """, "sila", "dokud je zamčeno, vrací se útok na tebe", "zamek", helpers="""
               int Utok(int x) {
                   if (x > 10) throw new ArgumentOutOfRangeException("x");
                   return x * 3;
