@@ -176,6 +176,8 @@ Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://test
 
 Hráč nenapíše totéž co autor, proto `game/tests/lang/alternatives/<id>.txt` drží i jiná správná řešení (řádek `### id úkolu`, pod ním kód). Ve hře je zkouší `check_content.gd -- c alternatives` a `test_languages.gd`, skutečným překladačem `verify.py c --alternatives`. Když řešení projde překladačem a hrou ne, oprav úkol nebo interpret, ne seznam.
 
+Když vydanému úkolu změníš zadání tak, že starý kód neplatí, přidej ho do `REVISED` v `kit.py` pod vyšší verzi a zvyš `Quests.ASSIGNMENTS` (D-293). Jazyk smí mít i vlastní mezikroky `rN_pM` (D-294, vzor `python/mezikroky.py`).
+
 Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`, pro SQL `tools/data/languages/sql/r01_vesnice.py`.
 
 Jazyk má:

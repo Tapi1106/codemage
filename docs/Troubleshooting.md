@@ -1,5 +1,14 @@
 # Troubleshooting
 
+## 2. dějství C++ nespustí žádný program, překladač „chybí“ (Windows, do v0.1.41)
+
+Jméno profilu má háček nebo čárku (`C:\Users\Jiří`). `cmd` čte dávku v kódování konzole (852), hra ji píše v UTF-8, takže cestu nenajde. Stejně zkomolí cestu výstup příkazu `where`, a winget instaluje WinLibs právě do profilu.
+
+- Do dávky nepatří cesta hráče: použij `%~dp0`. Když jinak nejde (vcvars), začni `chcp 65001`.
+- Program hledej průchodem `PATH`, ne přes `where`.
+- Dávku s argumenty spouštěj přes `CompilerBackend.run_batch`. Bez `/s` a krajních uvozovek `cmd` rozbije cestu s mezerou nebo `&`. Přepínače nech bez uvozovek, `py "-3"` nefunguje.
+- Složka z OneDrive má příznak odkazu (`is_link`), i když vede sama na sebe. Rozhoduje `ProjectFiles.leads_away`.
+
 ## Pod hradbami a věžemi byly trojúhelníkové mezery (D-259)
 
 ![Hradba Citadely před opravou a po ní](model_audit/hradby_pred_po.jpg)

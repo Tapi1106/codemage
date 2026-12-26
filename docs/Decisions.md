@@ -1818,7 +1818,7 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 
 - Python už není překlad úkolů z C++. Má 181 vlastních úkolů, 48 témat a 165 úloh do terénu, které učí Python tak, jak se v něm opravdu píše (slovníky, výjimky, soubory, třídy, testy, generátory). Příběh, postavy, místa a identifikátory úkolů zůstávají společné s C++, takže uložené hry fungují dál.
 - Obsah píše `tools/data/languages/python` stejným nástrojem jako ostatní jazyky a hra ho čte z `game/data/languages/python`. Staré soubory `python_*.json` a generátory `tools/data/python_*.py` zanikly. Jména oblastí, seznam kouzel bossů a oprav bere `kit.py` z dat C++.
-- Hotové úkoly zůstávají hotové. Rozepsaný kód ke starému zadání se nemaže: úkol se otevře s novým zadáním a starý kód je pod ním v komentáři.
+- Hotové úkoly zůstávají hotové. Rozepsaný kód ke starému zadání se převede podle D-293.
 - Úloha na nástěnce smí mít čísla k dosazení i uvnitř seznamů a slovníků (`"{a}"` je tam číslo, jiný text zůstane textem).
 
 ## D-291 – Mezikroky 2. dějství C++
@@ -1832,3 +1832,18 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - Interpret Pythonu běží na vlastním bajtkódu a chová se jako CPython 3.12 (135 ze 137 dřívějších nálezů dává stejný výpis). Kurz Pythonu ve hře projde celý, včetně 280 jiných správných řešení.
 - Jádro počítá kroky po celých příkazech, takže stejný cyklus stojí zhruba pětinu kroků proti ostatním jazykům. Limity úkolů jsou tím v Pythonu velkorysejší. Do many a cooldownu kouzla se krok Pythonu počítá čtyřikrát (`step_weight` v profilu jazyka), aby stejné kouzlo stálo ve všech jazycích podobně.
 - Neumí: `bytes` a `encode`, `complex`, `async`, `except*`, moduly `decimal` a `logging`, `os.remove`. Kurz je nepotřebuje; projekty mimo hru běží ve skutečném Pythonu.
+
+## D-293 – Verze zadání v uložené hře
+
+- Když vydaný úkol dostane zadání, ke kterému starý kód neplatí, zvýší se jeho `revision` (kód jazyků v `kit.py`, terén C++ ve `field_tasks.py`) a s ní `Quests.ASSIGNMENTS`. Uložená hra si pamatuje, s jakou verzí vznikla.
+- Rozepsaný kód ke staršímu zadání převede hra jednou při načtení: nahoře je nové zadání, starý kód zůstane pod ním v komentáři, nápovědy a neúspěchy začnou znovu. Hacky a otázky začínají od začátku. Hotové úkoly se nemění.
+- Podle jména funkce v kódu to poznat nejde. Kniha cechu a dočasně přejmenovaná funkce tak hráči zakomentovaly i čerstvý kód.
+- Hra z v0.1.41 a starší si nechá titul Arcimág podle tehdejších pojmů. Pojmy, které hotové úkoly dostaly až potom, má jako poznané, takže je nabízí nástěnka.
+
+## D-294 – Python: mezikroky, malé programy a cesta ven ze hry
+
+- Python má 25 vlastních mezikroků oblastí 12 až 17 na místech z D-291 (`tools/data/languages/python/mezikroky.py`). Zadavatel, oblast a odměny jsou společné. Jazyk bez vlastní varianty mezikrok nenačte a povinný úkol na mezikrok nikdy nečeká.
+- Oblast 17 staví po krocích Půjčovnu, jiný program než zkouška oblasti. Krok s `continues` otevře vlastní soubory hráče z předchozího kroku.
+- V každé z oblastí 3 až 9 je aspoň jeden malý celý program se vstupem a výpisem, aby program od nuly v oblasti 10 nebyl skok.
+- Každý příkaz, který vzorové řešení potřebuje, hráč předtím vidí ve výkladu, v zadání nebo v prvních dvou nápovědách. Platí i pro nové úkoly.
+- Příručka má v Pythonu oddíl „Python mimo hru“: instalace, spuštění souboru, `help()`, testy a virtuální prostředí.

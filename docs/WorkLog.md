@@ -1,5 +1,14 @@
 # WorkLog
 
+## 2026-12-27 · Výuka pro samostatné programování (D-283 až D-294)
+
+- Zopakování úkolu, zkoušky s odstupem, Kniha cechu, projekty mimo hru a projekty z více souborů ve všech jazycích (D-283 až D-286, D-289).
+- Kurz Pythonu napsaný znovu, nové jádro interpretu, mezikroky C++ i Pythonu, tři úlohy na téma v ostatních jazycích (D-290 až D-292, D-294).
+- Kontrola kurzu Pythonu očima začátečníka našla 22 věcí, hlavně příkazy použité dřív, než je hráč viděl. Všechny jsou opravené.
+- Nezávislá kontrola kódu našla sedm chyb: zakomentovaný čerstvý kód v Knize cechu, zmrznutí na nedopsaném `import * as`, projekty mimo hru ve složce s mezerou, tiché přepsání kódu ze složky, titul ve starších hrách, rozepsaný kód ke starému zadání (D-293) a obnovené pokusy zkoušky. Všechny jsou opravené a hlídají je testy.
+- Navíc: programy C++ 2. dějství se nespustily hráčům s háčkem v názvu profilu Windows (viz Troubleshooting) a 35 vysvětlení chyb nemělo anglický text.
+- `verify.py python` 642 řešení a 301 jiných řešení, `check_content.gd` python 856 a 281 zkoušek, vše bez chyb. Ostatní jazyky bez chyb.
+
 ## 2026-12-26 · Terénní úlohy C++ (D-288)
 
 V 17 krajích je 153 různých oprav kódu. Zkoušky zůstávají zvlášť. Testy kontrolují témata, vzorová řešení, výchozí chyby a oddělení Pythonu. Všech 155 původních úloh Pythonu má zachované zadání, kód, pojmy i testy.
