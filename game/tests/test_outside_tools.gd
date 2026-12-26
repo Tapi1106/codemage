@@ -108,3 +108,23 @@ func test_limits() -> void:
 	runner.exercise(tool, {"main.py":"while True: pass"})
 	assert_false(runner.points[0].ok)
 	assert_true(runner.points[0].message.contains("čas"), str(runner.points))
+
+
+## C, Java a SQL nemají vzor evidence výdajů, zkouší se jen cizí program.
+func test_booking_starters(lang = use_parameters(["c", "java", "sql"])) -> void:
+	GameState.new_game(lang)
+	var runner := ProjectRunner.new(lang, Quests.outside_task("venku_cizi"), true)
+	var tool := runner.detect()
+	if tool.is_empty():
+		pending(lang)
+		return
+	var temp := DirAccess.create_temp("CodeMageTest")
+	ProjectFiles.documents_override = temp.get_current_dir()
+	ProjectFiles.create(lang, "venku_cizi")
+	var path := ProjectFiles.folder(lang, "venku_cizi")
+	assert_ne(ProjectFiles.read_text(path, "README.md"), "")
+	runner.exercise(tool, ProjectFiles.sources(lang, path))
+	assert_eq(runner.points.map(func(p): return p.ok), [true, true, false, false, false], str(runner.points))
+	runner.points.clear()
+	runner.exercise(tool, ProjectFiles.sources(lang, EXAMPLES + lang + "/cizi"))
+	assert_true(runner.points.all(func(p): return p.ok), str(runner.points))

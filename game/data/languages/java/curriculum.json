@@ -1545,6 +1545,106 @@
    ]
   },
   {
+   "id": "k_java_variables_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Prohození truhel",
+    "en": "Swapping the chests"
+   },
+   "story": {
+    "cs": "V první truhle je `n` mincí, ve druhé 10. Metoda je má prohodit a vrátit první * 100 + druhá. Teď vyjde v obou truhlách totéž, oprav prohození.",
+    "en": "The first chest holds `n` coins, the second 10. The method should swap them and return first * 100 + second. Right now both chests end up equal. Fix the swap."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int prvni = n;\n    int druha = 10;\n    prvni = druha;\n    druha = prvni;\n    return prvni * 100 + druha;\n}\n",
+   "solution": "int cviceni(int n) {\n    int prvni = n;\n    int druha = 10;\n    int odlozena = prvni;\n    prvni = druha;\n    druha = odlozena;\n    return prvni * 100 + druha;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_variables_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Ceník povozu",
+    "en": "The cart price list"
+   },
+   "story": {
+    "cs": "Jedna bedna stojí 7 mincí a za celý povoz se jednou platí mýto 3 mince. Vrať cenu za `n` beden. Obě pevná čísla ulož do proměnných `final`.",
+    "en": "One crate costs 7 coins and the whole cart pays a toll of 3 coins once. Return the price for `n` crates. Keep both fixed numbers in `final` variables."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    final int zaBednu = 7;\n    final int myto = 3;\n    return n * zaBednu + myto;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_integer_division",
    "code_language": "java",
    "entry": "cviceni",
@@ -1583,6 +1683,106 @@
     {
      "args": [
       7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_integer_division_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Průměr dvou vah",
+    "en": "The average of two weights"
+   },
+   "story": {
+    "cs": "Metoda má vrátit průměr čísla `n` a šestky i s desetinnou částí. Teď ji zahodí. Oprav výpočet.",
+    "en": "The method should return the average of `n` and six, fraction included. Right now the fraction is lost. Fix the calculation."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "double cviceni(int n)",
+   "starter_code": "double cviceni(int n) {\n    return (n + 6) / 2;\n}\n",
+   "solution": "double cviceni(int n) {\n    return (n + 6) / 2.0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_integer_division_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Bedny na lahve",
+    "en": "Crates for bottles"
+   },
+   "story": {
+    "cs": "Do bedny se vejdou 4 lahve. Vrať nejmenší počet beden, do kterých se vejde `n` lahví. Poslední bedna nemusí být plná. Jde to i bez podmínky.",
+    "en": "A crate holds 4 bottles. Return the smallest number of crates that fits `n` bottles. The last one need not be full. It works without a condition."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return (n + 3) / 4;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1645,6 +1845,106 @@
    ]
   },
   {
+   "id": "k_java_modulo_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Hodiny na věži",
+    "en": "The tower clock"
+   },
+   "story": {
+    "cs": "Ručička stojí na čísle 10 a posune se o `n` hodin. Vrať číslo, na kterém skončí. Místo dvanáctky vrať 0.",
+    "en": "The hand points at 10 and moves on by `n` hours. Return the number it stops at. Return 0 instead of 12."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return (10 + n) % 12;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_modulo_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Ciferný součet",
+    "en": "Digit sum"
+   },
+   "story": {
+    "cs": "`n` je nezáporné číslo menší než 100. Metoda má sečíst jeho desítky a jednotky. Jedna z číslic se teď počítá špatně.",
+    "en": "`n` is a non-negative number below 100. The method should add its tens and units. One of the digits is read wrongly."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return n / 10 + n / 10;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n / 10 + n % 10;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_conditions",
    "code_language": "java",
    "entry": "cviceni",
@@ -1690,6 +1990,147 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_conditions_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Tři pásma mrazu",
+    "en": "Three frost bands"
+   },
+   "story": {
+    "cs": "Teploměr hlásí `n`. Pod 4 vrať -1, od 4 do 9 vrať 0 a od 10 vrať 1.",
+    "en": "The thermometer reads `n`. Return -1 below 4, 0 from 4 to 9 and 1 from 10."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n < 4) {\n        return -1;\n    }\n    if (n < 10) {\n        return 0;\n    }\n    return 1;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      9
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_conditions_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Pořadí podmínek",
+    "en": "The order of conditions"
+   },
+   "story": {
+    "cs": "Nad 8 má metoda vrátit 2, nad 3 vrátit 1, jinak 0. Na číslo 12 ale odpovídá 1. Oprav ji.",
+    "en": "Above 8 the method should return 2, above 3 it should return 1, otherwise 0. For 12 it answers 1. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    if (n > 3) {\n        return 1;\n    } else if (n > 8) {\n        return 2;\n    }\n    return 0;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n > 8) {\n        return 2;\n    } else if (n > 3) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
      "visible": false
     }
    ]
@@ -1745,6 +2186,126 @@
    ]
   },
   {
+   "id": "k_java_short_circuit_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Prázdný sud",
+    "en": "The empty barrel"
+   },
+   "story": {
+    "cs": "Vrať 1, když je `n` nula nebo je `60 / n` menší než 10. Jinak vrať 0. Nula nesmí dojít k dělení.",
+    "en": "Return 1 if `n` is zero or `60 / n` is below 10. Otherwise return 0. Zero must never reach the division."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n == 0 || 60 / n < 10 ? 1 : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_short_circuit_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Zábrana na špatné straně",
+    "en": "A guard on the wrong side"
+   },
+   "story": {
+    "cs": "Metoda má vrátit 1, když je `100 / n` větší než 10. Pro `n` rovné nule má vrátit 0, ale spadne. Oprav pořadí.",
+    "en": "The method should return 1 if `100 / n` is above 10. For `n` equal to zero it should return 0, but it crashes. Fix the order."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return 100 / n > 10 && n != 0 ? 1 : 0;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n != 0 && 100 / n > 10 ? 1 : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_loops",
    "code_language": "java",
    "entry": "cviceni",
@@ -1783,6 +2344,106 @@
     {
      "args": [
       4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_loops_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Každý třetí sud",
+    "en": "Every third barrel"
+   },
+   "story": {
+    "cs": "Vrať, kolik čísel od 1 do `n` je dělitelných třemi.",
+    "en": "Return how many numbers from 1 to `n` are divisible by three."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int pocet = 0;\n    for (int i = 1; i <= n; i++) {\n        if (i % 3 == 0) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_loops_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Součet čtverců",
+    "en": "Sum of squares"
+   },
+   "story": {
+    "cs": "Metoda má sečíst druhé mocniny čísel od 1 do `n` včetně. Poslední z nich vynechá. Oprav ji.",
+    "en": "The method should add the squares of numbers from 1 to `n` inclusive. It skips the last one. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int soucet = 0;\n    for (int i = 1; i < n; i++) {\n        soucet += i * i;\n    }\n    return soucet;\n}\n",
+   "solution": "int cviceni(int n) {\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) {\n        soucet += i * i;\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1845,6 +2506,106 @@
    ]
   },
   {
+   "id": "k_java_java_while_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_while"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Zdvojovaná zásoba",
+    "en": "Doubling supplies"
+   },
+   "story": {
+    "cs": "Zásoba začíná na `n` a každý den se zdvojnásobí. Vrať, po kolika dnech bude aspoň 100.",
+    "en": "The supply starts at `n` and doubles every day. Return after how many days it reaches at least 100."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int dny = 0;\n    while (n < 100) {\n        n *= 2;\n        dny++;\n    }\n    return dny;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_while_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_while"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Neúplná směna",
+    "en": "The part-filled shift"
+   },
+   "story": {
+    "cs": "Jedna směna zpracuje nejvýš 3 dávky. Metoda má vrátit počet směn na `n` dávek. Poslední neúplnou směnu teď ztrácí.",
+    "en": "One shift handles at most 3 batches. The method should return how many shifts `n` batches need. It loses the last part-filled one."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int smeny = 0;\n    while (n >= 3) {\n        n -= 3;\n        smeny++;\n    }\n    return smeny;\n}\n",
+   "solution": "int cviceni(int n) {\n    int smeny = 0;\n    while (n > 0) {\n        n -= 3;\n        smeny++;\n    }\n    return smeny;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_functions",
    "code_language": "java",
    "entry": "cviceni",
@@ -1883,6 +2644,106 @@
     {
      "args": [
       4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_functions_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Největší ze tří",
+    "en": "Largest of three"
+   },
+   "story": {
+    "cs": "Vrať největší z čísel `n`, 8 a `2 * n - 7`. Použij dvakrát hotovou metodu `vetsi`.",
+    "en": "Return the largest of `n`, 8 and `2 * n - 7`. Call the given method `vetsi` (larger) twice."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int vetsi(int x, int y) {\n    return x > y ? x : y;\n}\n\nint cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int vetsi(int x, int y) {\n    return x > y ? x : y;\n}\n\nint cviceni(int n) {\n    return vetsi(vetsi(n, 8), 2 * n - 7);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_functions_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Kopie argumentu",
+    "en": "A copy of the argument"
+   },
+   "story": {
+    "cs": "Po zásobení má být v zásobě o 5 víc. Metoda `pridej` ale mění jen svou kopii. Uprav obě metody tak, aby se nová hodnota vrátila.",
+    "en": "After restocking the supply should be 5 larger. The method `pridej` (add) only changes its own copy. Change both methods so the new value comes back."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void pridej(int zasoba) {\n    zasoba += 5;\n}\n\nint cviceni(int n) {\n    pridej(n);\n    return n;\n}\n",
+   "solution": "int pridej(int zasoba) {\n    return zasoba + 5;\n}\n\nint cviceni(int n) {\n    return pridej(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1945,6 +2806,106 @@
    ]
   },
   {
+   "id": "k_java_recursion_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Zdvojování bez konce",
+    "en": "Doubling from nothing"
+   },
+   "story": {
+    "cs": "Metoda má rekurzí spočítat 2 na `n` (součin `n` dvojek). Pro všechno vrací nulu. Oprav ukončovací případ.",
+    "en": "The method should compute 2 to the power `n` (the product of `n` twos) recursively. It returns zero for everything. Fix the base case."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return 2 * cviceni(n - 1);\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n == 0) {\n        return 1;\n    }\n    return 2 * cviceni(n - 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_recursion_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Cifry pečeti",
+    "en": "The digits of a seal"
+   },
+   "story": {
+    "cs": "Číslo pečeti je `n * 137`. Vrať součet jeho číslic. Napiš si k tomu rekurzivní metodu, která z čísla po jedné odebírá poslední číslici.",
+    "en": "The seal number is `n * 137`. Return the sum of its digits. Write a recursive method that takes off the last digit one at a time."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return -99;\n}\n",
+   "solution": "int soucetCislic(int x) {\n    if (x < 10) {\n        return x;\n    }\n    return x % 10 + soucetCislic(x / 10);\n}\n\nint cviceni(int n) {\n    return soucetCislic(n * 137);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_arrays",
    "code_language": "java",
    "entry": "cviceni",
@@ -1990,6 +2951,149 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_arrays_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Nejhlubší měření",
+    "en": "The deepest reading"
+   },
+   "story": {
+    "cs": "Vrať největší hodnotu v neprázdném poli zmenšenou o `n`. Pole smí obsahovat i samá záporná čísla. Teď pro ně odpovídá špatně.",
+    "en": "Return the largest value in a nonempty array minus `n`. The array may hold only negative numbers. It answers wrongly for those."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] hodnoty, int n)",
+   "starter_code": "int cviceni(int[] hodnoty, int n) {\n    int nejvetsi = 0;\n    for (int hodnota : hodnoty) {\n        if (hodnota > nejvetsi) {\n            nejvetsi = hodnota;\n        }\n    }\n    return nejvetsi - n;\n}\n",
+   "solution": "int cviceni(int[] hodnoty, int n) {\n    int nejvetsi = hodnoty[0];\n    for (int hodnota : hodnoty) {\n        if (hodnota > nejvetsi) {\n            nejvetsi = hodnota;\n        }\n    }\n    return nejvetsi - n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       3,
+       9,
+       2
+      ],
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       -4,
+       -1,
+       -9
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       7
+      ],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_arrays_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Nad čarou",
+    "en": "Above the line"
+   },
+   "story": {
+    "cs": "Vrať, kolik čísel v poli je větších než `n`. Prázdné pole dává nulu.",
+    "en": "Return how many numbers in the array are greater than `n`. An empty array gives zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] hodnoty, int n)",
+   "starter_code": "int cviceni(int[] hodnoty, int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(int[] hodnoty, int n) {\n    int pocet = 0;\n    for (int hodnota : hodnoty) {\n        if (hodnota > n) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       11,
+       7,
+       2,
+       19
+      ],
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       5
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       21,
+       30
+      ],
+      "{b}"
+     ],
+     "expect": 0,
      "visible": false
     }
    ]
@@ -2045,6 +3149,152 @@
    ]
   },
   {
+   "id": "k_java_string_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Dlouhá jména",
+    "en": "Long names"
+   },
+   "story": {
+    "cs": "Vrať, kolik jmen v seznamu má víc než `n` znaků.",
+    "en": "Return how many names in the list have more than `n` characters."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(List<String> jmena, int n)",
+   "starter_code": "int cviceni(List<String> jmena, int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(List<String> jmena, int n) {\n    int pocet = 0;\n    for (String jmeno : jmena) {\n        if (jmeno.length() > n) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "Ada",
+       "Borek",
+       "Cyril",
+       "Dorota"
+      ],
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "Eliska",
+       "Bo",
+       "Kvetoslav"
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "Bartolomej"
+      ],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_string_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Poslední písmeno",
+    "en": "The last letter"
+   },
+   "story": {
+    "cs": "Metoda má spočítat slova, která končí na `a`. Při čtení posledního znaku sahá za konec textu. Oprav ji. Slova nejsou prázdná.",
+    "en": "The method should count words ending in `a`. Reading the last character it steps past the end of the text. Fix it. The words are never empty."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(List<String> slova)",
+   "starter_code": "int cviceni(List<String> slova) {\n    int pocet = 0;\n    for (String slovo : slova) {\n        if (slovo.charAt(slovo.length()) == 'a') {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "solution": "int cviceni(List<String> slova) {\n    int pocet = 0;\n    for (String slovo : slova) {\n        if (slovo.charAt(slovo.length() - 1) == 'a') {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "lipa",
+       "dub",
+       "olsa"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "a"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "Ada",
+       "Zora",
+       "Jan",
+       "kosa"
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_references",
    "code_language": "java",
    "entry": "cviceni",
@@ -2083,6 +3333,118 @@
     {
      "args": [
       8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_references_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_references"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Skutečná kopie",
+    "en": "A real copy"
+   },
+   "story": {
+    "cs": "Metoda má první hodnotu zdvojnásobit jen v kopii a vrátit kopie * 1000 + originál. Kopie ale sdílí pole s originálem. Oprav ji.",
+    "en": "The method should double the first value in a copy only and return copy * 1000 + original. The copy shares the array with the original. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] vahy)",
+   "starter_code": "int cviceni(int[] vahy) {\n    int[] kopie = vahy;\n    kopie[0] *= 2;\n    return kopie[0] * 1000 + vahy[0];\n}\n",
+   "solution": "int cviceni(int[] vahy) {\n    int[] kopie = vahy.clone();\n    kopie[0] *= 2;\n    return kopie[0] * 1000 + vahy[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       1
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       1,
+       5,
+       2
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_references_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_references"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Změna přes odkaz",
+    "en": "Changing through a reference"
+   },
+   "story": {
+    "cs": "Doplň metodu `pridej`, která ke každému prvku pole přičte `o`. Pole předané volajícím se tím změní, nic se nevrací.",
+    "en": "Write the method `pridej` (add) that adds `o` to every element of the array. The caller's array changes and nothing is returned."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void pridej(int[] pole, int o) {\n}\n\nint cviceni(int n) {\n    int[] mince = {1, 2, 3};\n    pridej(mince, n);\n    return mince[0] + mince[1] + mince[2];\n}\n",
+   "solution": "void pridej(int[] pole, int o) {\n    for (int i = 0; i < pole.length; i++) {\n        pole[i] += o;\n    }\n}\n\nint cviceni(int n) {\n    int[] mince = {1, 2, 3};\n    pridej(mince, n);\n    return mince[0] + mince[1] + mince[2];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2145,6 +3507,156 @@
    ]
   },
   {
+   "id": "k_java_java_equals_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_equals"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Heslo složené za běhu",
+    "en": "A password built at run time"
+   },
+   "story": {
+    "cs": "Vrať, kolik štítků se shoduje s heslem `klic` a číslo `n`. Metoda porovnává odkazy místo obsahu. Oprav ji.",
+    "en": "Return how many tags match the password `klic` followed by `n`. The method compares references instead of contents. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(List<String> stitky, int n)",
+   "starter_code": "int cviceni(List<String> stitky, int n) {\n    String heslo = \"klic\" + n;\n    int pocet = 0;\n    for (String stitek : stitky) {\n        if (stitek == heslo) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "solution": "int cviceni(List<String> stitky, int n) {\n    String heslo = \"klic\" + n;\n    int pocet = 0;\n    for (String stitek : stitky) {\n        if (stitek.equals(heslo)) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "klic5",
+       "klic7",
+       "klic5"
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "klic2",
+       "klic3",
+       "klic4",
+       "klic9"
+      ],
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "klic1",
+       "klic5"
+      ],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_equals_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_equals"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Chybějící štítek",
+    "en": "A missing tag"
+   },
+   "story": {
+    "cs": "Spočítej štítky se slovem `med`. V poli může být i `null` za chybějící štítek a na tom metoda spadne. Oprav porovnání.",
+    "en": "Count the tags with the word `med`. The array may hold `null` for a missing tag and the method crashes on it. Fix the comparison."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(String[] stitky)",
+   "starter_code": "int cviceni(String[] stitky) {\n    int pocet = 0;\n    for (String stitek : stitky) {\n        if (stitek.equals(\"med\")) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "solution": "int cviceni(String[] stitky) {\n    int pocet = 0;\n    for (String stitek : stitky) {\n        if (\"med\".equals(stitek)) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "med",
+       null,
+       "sul"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "med",
+       "med"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       null
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "sul",
+       "med",
+       null,
+       "med",
+       "med"
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_classes",
    "code_language": "java",
    "entry": "cviceni",
@@ -2183,6 +3695,173 @@
     {
      "args": [
       7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_classes_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Výběr z měšce",
+    "en": "Drawing from the purse"
+   },
+   "story": {
+    "cs": "Doplň metodu `vyplat`: ubere `castka`, jen když je v měšci dost mincí. Jinak se zůstatek nezmění.",
+    "en": "Write the method `vyplat` (pay out): it removes `castka` only if the purse holds enough coins. Otherwise the balance stays."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "class Mesec {\n    private int mince = 10;\n\n    void vyplat(int castka) {\n    }\n\n    int zustatek() {\n        return mince;\n    }\n}\n\nint cviceni(int n) {\n    Mesec mesec = new Mesec();\n    mesec.vyplat(n);\n    return mesec.zustatek();\n}\n",
+   "solution": "class Mesec {\n    private int mince = 10;\n\n    void vyplat(int castka) {\n        if (castka <= mince) {\n            mince -= castka;\n        }\n    }\n\n    int zustatek() {\n        return mince;\n    }\n}\n\nint cviceni(int n) {\n    Mesec mesec = new Mesec();\n    mesec.vyplat(n);\n    return mesec.zustatek();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      11
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_classes_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Zapomenuté this",
+    "en": "The forgotten this"
+   },
+   "story": {
+    "cs": "Počítadlo má začít na hodnotě z konstruktoru a pak se jednou zvýšit. Vrací ale vždy 1. Oprav konstruktor.",
+    "en": "The counter should start at the constructor value and then go up once. It always returns 1. Fix the constructor."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "class Pocitadlo {\n    private int stav;\n\n    Pocitadlo(int stav) {\n        stav = stav;\n    }\n\n    void zvys() {\n        stav++;\n    }\n\n    int stav() {\n        return stav;\n    }\n}\n\nint cviceni(int n) {\n    Pocitadlo pocitadlo = new Pocitadlo(n);\n    pocitadlo.zvys();\n    return pocitadlo.stav();\n}\n",
+   "solution": "class Pocitadlo {\n    private int stav;\n\n    Pocitadlo(int stav) {\n        this.stav = stav;\n    }\n\n    void zvys() {\n        stav++;\n    }\n\n    int stav() {\n        return stav;\n    }\n}\n\nint cviceni(int n) {\n    Pocitadlo pocitadlo = new Pocitadlo(n);\n    pocitadlo.zvys();\n    return pocitadlo.stav();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_classes_4",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Stejná runa v batohu",
+    "en": "The same rune in the bag"
+   },
+   "story": {
+    "cs": "`contains` hledá podle metody `equals`. Bez ní pozná jen tentýž objekt. Doplň do `Runa` metodu `equals`, která porovná znak i sílu.",
+    "en": "`contains` searches using the method `equals`. Without it only the very same object counts. Add `equals` to `Runa` comparing both the sign and the power."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "class Runa {\n    private final String znak;\n    private final int sila;\n\n    Runa(String znak, int sila) {\n        this.znak = znak;\n        this.sila = sila;\n    }\n}\n\nint cviceni(int n) {\n    List<Runa> batoh = new ArrayList<>();\n    batoh.add(new Runa(\"ohen\", 5));\n    return batoh.contains(new Runa(\"ohen\", n)) ? 1 : 0;\n}\n",
+   "solution": "class Runa {\n    private final String znak;\n    private final int sila;\n\n    Runa(String znak, int sila) {\n        this.znak = znak;\n        this.sila = sila;\n    }\n\n    @Override\n    public boolean equals(Object jina) {\n        return jina instanceof Runa runa && runa.sila == sila && runa.znak.equals(znak);\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(znak, sila);\n    }\n}\n\nint cviceni(int n) {\n    List<Runa> batoh = new ArrayList<>();\n    batoh.add(new Runa(\"ohen\", 5));\n    return batoh.contains(new Runa(\"ohen\", n)) ? 1 : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2245,6 +3924,106 @@
    ]
   },
   {
+   "id": "k_java_familiar_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Nejvyšší zahlédnutá hodnota",
+    "en": "The highest value seen"
+   },
+   "story": {
+    "cs": "Doplň `zapis`: do mapy `stav` uloží pod klíč `nej` nejvyšší dosud zapsanou hodnotu.",
+    "en": "Write `zapis` (record): store the highest value written so far in the `stav` map under the key `nej`."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void zapis(Map<String, Integer> stav, int hodnota) {\n}\n\nint cviceni(int n) {\n    Map<String, Integer> stav = new HashMap<>();\n    zapis(stav, 3);\n    zapis(stav, n);\n    zapis(stav, 7);\n    return stav.getOrDefault(\"nej\", 0);\n}\n",
+   "solution": "void zapis(Map<String, Integer> stav, int hodnota) {\n    if (hodnota > stav.getOrDefault(\"nej\", 0)) {\n        stav.put(\"nej\", hodnota);\n    }\n}\n\nint cviceni(int n) {\n    Map<String, Integer> stav = new HashMap<>();\n    zapis(stav, 3);\n    zapis(stav, n);\n    zapis(stav, 7);\n    return stav.getOrDefault(\"nej\", 0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_familiar_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Zapomnětlivá sova",
+    "en": "The forgetful owl"
+   },
+   "story": {
+    "cs": "`tik` má počítat volání v mapě, kterou dostane. Ta ale zůstává prázdná. Oprav metodu `tik`.",
+    "en": "`tik` (tick) should count calls in the map it receives. The map stays empty. Fix the method `tik`."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void tik(Map<String, Integer> stav) {\n    Map<String, Integer> nova = new HashMap<>();\n    nova.put(\"tiky\", nova.getOrDefault(\"tiky\", 0) + 1);\n}\n\nint cviceni(int n) {\n    Map<String, Integer> stav = new HashMap<>();\n    for (int i = 0; i < n; i++) {\n        tik(stav);\n    }\n    return stav.getOrDefault(\"tiky\", 0);\n}\n",
+   "solution": "void tik(Map<String, Integer> stav) {\n    stav.put(\"tiky\", stav.getOrDefault(\"tiky\", 0) + 1);\n}\n\nint cviceni(int n) {\n    Map<String, Integer> stav = new HashMap<>();\n    for (int i = 0; i < n; i++) {\n        tik(stav);\n    }\n    return stav.getOrDefault(\"tiky\", 0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_streams",
    "code_language": "java",
    "entry": "cviceni",
@@ -2290,6 +4069,163 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_streams_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_streams"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Délky dlouhých slov",
+    "en": "Lengths of long words"
+   },
+   "story": {
+    "cs": "Sečti délky slov, která mají víc než `n` znaků. Použij proud.",
+    "en": "Add up the lengths of words that have more than `n` characters. Use a stream."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(List<String> slova, int n)",
+   "starter_code": "int cviceni(List<String> slova, int n) {\n    return -99;\n}\n",
+   "solution": "int cviceni(List<String> slova, int n) {\n    return slova.stream().mapToInt(String::length).filter(delka -> delka > n).sum();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "meč",
+       "kopí",
+       "kladivo",
+       "sekera"
+      ],
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "halapartna",
+       "luk",
+       "praporec"
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "x"
+      ],
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_streams_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_streams"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejtěžší ulovené kusy",
+    "en": "The heaviest catches"
+   },
+   "story": {
+    "cs": "Metoda má sečíst `n` nejvyšších hodnot ze seznamu. Sčítá ale ty nejnižší. Oprav řazení.",
+    "en": "The method should add the `n` highest values of the list. It adds the lowest ones. Fix the sorting."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(List<Integer> vahy, int n)",
+   "starter_code": "int cviceni(List<Integer> vahy, int n) {\n    return vahy.stream().sorted().limit(n).mapToInt(x -> x).sum();\n}\n",
+   "solution": "int cviceni(List<Integer> vahy, int n) {\n    return vahy.stream().sorted(Comparator.reverseOrder()).limit(n).mapToInt(x -> x).sum();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       9,
+       1,
+       7,
+       3,
+       8,
+       2,
+       6,
+       5,
+       10,
+       11,
+       12
+      ],
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       10,
+       2,
+       8,
+       4,
+       6,
+       1,
+       9,
+       3
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5,
+       1,
+       2
+      ],
+      "{b}"
+     ],
+     "expect": 0,
      "visible": false
     }
    ]
@@ -2345,6 +4281,207 @@
    ]
   },
   {
+   "id": "k_java_java_exceptions_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Vlastní odmítnutí",
+    "en": "Your own refusal"
+   },
+   "story": {
+    "cs": "Doplň `zkontroluj`: pro číslo nad 10 vyhodí `IllegalArgumentException`. Volající ho zachytí a vrátí -1.",
+    "en": "Write `zkontroluj` (check): for a number above 10 it throws `IllegalArgumentException`. The caller catches it and returns -1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void zkontroluj(int n) {\n}\n\nint cviceni(int n) {\n    try {\n        zkontroluj(n);\n        return n * 2;\n    } catch (IllegalArgumentException chyba) {\n        return -1;\n    }\n}\n",
+   "solution": "void zkontroluj(int n) {\n    if (n > 10) {\n        throw new IllegalArgumentException(\"moc velké číslo\");\n    }\n}\n\nint cviceni(int n) {\n    try {\n        zkontroluj(n);\n        return n * 2;\n    } catch (IllegalArgumentException chyba) {\n        return -1;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      11
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_exceptions_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Počítadlo ve finally",
+    "en": "A counter in finally"
+   },
+   "story": {
+    "cs": "Každý pokus se má započítat, i když dělení selže. Metoda vrací výsledek * 10 + počet pokusů a při dělení nulou pokus ztrácí.",
+    "en": "Every attempt should be counted, even when the division fails. The method returns result * 10 + attempts and loses the attempt on division by zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int pokusy = 0;\n    int vysledek = -1;\n    try {\n        vysledek = 100 / n;\n        pokusy++;\n    } catch (ArithmeticException chyba) {\n        vysledek = -1;\n    }\n    return vysledek * 10 + pokusy;\n}\n",
+   "solution": "int cviceni(int n) {\n    int pokusy = 0;\n    int vysledek = -1;\n    try {\n        vysledek = 100 / n;\n    } catch (ArithmeticException chyba) {\n        vysledek = -1;\n    } finally {\n        pokusy++;\n    }\n    return vysledek * 10 + pokusy;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_exceptions_4",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Špatný druh výjimky",
+    "en": "The wrong exception type"
+   },
+   "story": {
+    "cs": "Metoda má vrátit prvek pole, a když je index mimo pole, -1. Zachytává ale jinou výjimku, než která vznikne. Oprav `catch`.",
+    "en": "The method should return an array element, or -1 when the index is outside. It catches a different exception from the one thrown. Fix the `catch`."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] zasoby, int index)",
+   "starter_code": "int cviceni(int[] zasoby, int index) {\n    try {\n        return zasoby[index];\n    } catch (ArithmeticException chyba) {\n        return -1;\n    }\n}\n",
+   "solution": "int cviceni(int[] zasoby, int index) {\n    try {\n        return zasoby[index];\n    } catch (ArrayIndexOutOfBoundsException chyba) {\n        return -1;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       8
+      ],
+      1
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       4,
+       8
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       7,
+       2,
+       9
+      ],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_io",
    "code_language": "java",
    "entry": "cviceni",
@@ -2383,6 +4520,125 @@
     {
      "args": [
       12
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_io_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_io"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Součet řádků",
+    "en": "Adding up the lines"
+   },
+   "story": {
+    "cs": "Dostaneš řádky s celými čísly, jak je přečetl `IO.readln`. Vrať jejich součet. Bez řádků je to nula.",
+    "en": "You get lines with whole numbers, as `IO.readln` read them. Return their sum. With no lines it is zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(String[] radky)",
+   "starter_code": "int cviceni(String[] radky) {\n    return -99;\n}\n",
+   "solution": "int cviceni(String[] radky) {\n    int soucet = 0;\n    for (String radek : radky) {\n        soucet += Integer.parseInt(radek);\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "4",
+       "6"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "12",
+       "-2",
+       "5"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "100"
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_io_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_io"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Spojený text",
+    "en": "Glued text"
+   },
+   "story": {
+    "cs": "K číslu přečtenému z textu se mají přičíst 4. Místo toho se čtyřka přilepí na konec textu. Oprav to.",
+    "en": "Four should be added to the number read from text. Instead the digit 4 is glued to the end of the text. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    String text = \"\" + n;\n    return Integer.parseInt(text + 4);\n}\n",
+   "solution": "int cviceni(int n) {\n    String text = \"\" + n;\n    return Integer.parseInt(text) + 4;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2445,6 +4701,106 @@
    ]
   },
   {
+   "id": "k_java_java_records_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Objem bedny",
+    "en": "The volume of a crate"
+   },
+   "story": {
+    "cs": "Doplň metodu `objem` záznamu `Bedna`. Vrací součin šířky, výšky a hloubky.",
+    "en": "Write the method `objem` (volume) of the record `Bedna` (crate). It returns width times height times depth."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "record Bedna(int sirka, int vyska, int hloubka) {\n    int objem() {\n        return 0;\n    }\n}\n\nint cviceni(int n) {\n    return new Bedna(n, 2, 3).objem();\n}\n",
+   "solution": "record Bedna(int sirka, int vyska, int hloubka) {\n    int objem() {\n        return sirka * vyska * hloubka;\n    }\n}\n\nint cviceni(int n) {\n    return new Bedna(n, 2, 3).objem();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_records_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Dva stejné body",
+    "en": "Two equal points"
+   },
+   "story": {
+    "cs": "Záznam si sám vytvoří `equals` i `hashCode` podle údajů. Metoda ale porovnává přes `==`, takže stejný cíl nepozná. Oprav ji.",
+    "en": "A record makes its own `equals` and `hashCode` from its data. The method compares with `==`, so it never recognises an equal target. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "record Bod(int x, int y) {}\n\nint cviceni(int n) {\n    Bod cil = new Bod(5, 1);\n    Bod dopad = new Bod(n, 1);\n    return dopad == cil ? 1 : 0;\n}\n",
+   "solution": "record Bod(int x, int y) {}\n\nint cviceni(int n) {\n    Bod cil = new Bod(5, 1);\n    Bod dopad = new Bod(n, 1);\n    return dopad.equals(cil) ? 1 : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_collections",
    "code_language": "java",
    "entry": "cviceni",
@@ -2483,6 +4839,128 @@
     {
      "args": [
       9
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_collections_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_collections"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejčastější zásilka",
+    "en": "The most frequent parcel"
+   },
+   "story": {
+    "cs": "Vrať, kolikrát se v seznamu objeví slovo, které je v něm nejčastěji. Pro prázdný seznam vrať nulu.",
+    "en": "Return how many times the most frequent word appears in the list. Return zero for an empty list."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(List<String> slova)",
+   "starter_code": "int cviceni(List<String> slova) {\n    return -99;\n}\n",
+   "solution": "int cviceni(List<String> slova) {\n    Map<String, Integer> pocty = new HashMap<>();\n    int nejvic = 0;\n    for (String slovo : slova) {\n        int pocet = pocty.merge(slovo, 1, Integer::sum);\n        nejvic = Math.max(nejvic, pocet);\n    }\n    return nejvic;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "med",
+       "sul",
+       "med"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "lano"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "c",
+       "d",
+       "d",
+       "d",
+       "c"
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_collections_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_collections"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Pečetě v množině",
+    "en": "Seals in a set"
+   },
+   "story": {
+    "cs": "Množina má držet každé číslo pečeti jen jednou. `equals` už porovnává čísla, ale `hashCode` chybí, takže `HashSet` stejné pečetě nenajde. Doplň ho.",
+    "en": "A set should keep each seal number once. `equals` already compares numbers but `hashCode` is missing, so the `HashSet` misses equal seals. Add it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "class Pecet {\n    private final int cislo;\n\n    Pecet(int cislo) {\n        this.cislo = cislo;\n    }\n\n    @Override\n    public boolean equals(Object jina) {\n        return jina instanceof Pecet pecet && pecet.cislo == cislo;\n    }\n}\n\nint cviceni(int n) {\n    Set<Pecet> peceti = new HashSet<>();\n    peceti.add(new Pecet(5));\n    peceti.add(new Pecet(n));\n    return peceti.size();\n}\n",
+   "solution": "class Pecet {\n    private final int cislo;\n\n    Pecet(int cislo) {\n        this.cislo = cislo;\n    }\n\n    @Override\n    public boolean equals(Object jina) {\n        return jina instanceof Pecet pecet && pecet.cislo == cislo;\n    }\n\n    @Override\n    public int hashCode() {\n        return Integer.hashCode(cislo);\n    }\n}\n\nint cviceni(int n) {\n    Set<Pecet> peceti = new HashSet<>();\n    peceti.add(new Pecet(5));\n    peceti.add(new Pecet(n));\n    return peceti.size();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2545,6 +5023,130 @@
    ]
   },
   {
+   "id": "k_java_java_copy_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_copy"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Kopie seznamu",
+    "en": "Copying a list"
+   },
+   "story": {
+    "cs": "Do kopie se má přidat trojka, originál má zůstat s jedinou položkou. Metoda vrací velikost originálu * 100 + velikost kopie * 10 + první položku.",
+    "en": "Three should be added to the copy while the original keeps its single item. The method returns original size * 100 + copy size * 10 + first item."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    List<Integer> puvodni = new ArrayList<>();\n    puvodni.add(n);\n    List<Integer> kopie = puvodni;\n    kopie.add(3);\n    return puvodni.size() * 100 + kopie.size() * 10 + puvodni.get(0);\n}\n",
+   "solution": "int cviceni(int n) {\n    List<Integer> puvodni = new ArrayList<>();\n    puvodni.add(n);\n    List<Integer> kopie = new ArrayList<>(puvodni);\n    kopie.add(3);\n    return puvodni.size() * 100 + kopie.size() * 10 + puvodni.get(0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_copy_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_copy"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Pořadí pozpátku",
+    "en": "Order reversed"
+   },
+   "story": {
+    "cs": "Napiš `otoc`, která vrátí nové pole s prvky v opačném pořadí a původní pole nechá beze změny.",
+    "en": "Write `otoc` (reverse): return a new array with the elements in reverse order and leave the original unchanged."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] cisla)",
+   "starter_code": "int[] otoc(int[] pole) {\n    return pole;\n}\n\nint cviceni(int[] cisla) {\n    int[] obracene = otoc(cisla);\n    return obracene[0] * 10 + cisla[0];\n}\n",
+   "solution": "int[] otoc(int[] pole) {\n    int[] nove = new int[pole.length];\n    for (int i = 0; i < pole.length; i++) {\n        nove[pole.length - 1 - i] = pole[i];\n    }\n    return nove;\n}\n\nint cviceni(int[] cisla) {\n    int[] obracene = otoc(cisla);\n    return obracene[0] * 10 + cisla[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       7,
+       9
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       4
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       7,
+       8
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_resources",
    "code_language": "java",
    "entry": "cviceni",
@@ -2583,6 +5185,106 @@
     {
      "args": [
       7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_resources_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_resources"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Dvoje dveře",
+    "en": "Two doors"
+   },
+   "story": {
+    "cs": "Otevři v jednom `try` nejdřív dveře `A` a potom `B`, do zápisu mezi ně připiš `n` a vrať zápis. Dveře se samy zavřou v opačném pořadí.",
+    "en": "In one `try` open door `A` and then door `B`, append `n` to the log between them and return the log. The doors close by themselves in reverse order."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "String cviceni(int n)",
+   "starter_code": "class Dvere implements AutoCloseable {\n    private final StringBuilder zapis;\n    private final String jmeno;\n\n    Dvere(StringBuilder zapis, String jmeno) {\n        this.zapis = zapis;\n        this.jmeno = jmeno;\n        zapis.append(\"+\" + jmeno);\n    }\n\n    public void close() {\n        zapis.append(\"-\" + jmeno);\n    }\n}\n\nString cviceni(int n) {\n    StringBuilder zapis = new StringBuilder();\n    return zapis.toString();\n}\n",
+   "solution": "class Dvere implements AutoCloseable {\n    private final StringBuilder zapis;\n    private final String jmeno;\n\n    Dvere(StringBuilder zapis, String jmeno) {\n        this.zapis = zapis;\n        this.jmeno = jmeno;\n        zapis.append(\"+\" + jmeno);\n    }\n\n    public void close() {\n        zapis.append(\"-\" + jmeno);\n    }\n}\n\nString cviceni(int n) {\n    StringBuilder zapis = new StringBuilder();\n    try (Dvere prvni = new Dvere(zapis, \"A\"); Dvere druhe = new Dvere(zapis, \"B\")) {\n        zapis.append(n);\n    }\n    return zapis.toString();\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_resources_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_resources"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Svitek zůstal otevřený",
+    "en": "The scroll stayed open"
+   },
+   "story": {
+    "cs": "Čtení pro číslo nad 3 vyhodí výjimku a svitek zůstane otevřený. Metoda vrací 100 za zavřený svitek a k tomu `n`. Zavírání nech na `try` se zdrojem.",
+    "en": "Reading a number above 3 throws and the scroll stays open. The method returns 100 for a closed scroll plus `n`. Leave closing to try-with-resources."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "class Svitek implements AutoCloseable {\n    boolean zavreny;\n\n    public void close() {\n        zavreny = true;\n    }\n}\n\nvoid precti(int n) {\n    if (n > 3) {\n        throw new IllegalStateException(\"moc dlouhé\");\n    }\n}\n\nint cviceni(int n) {\n    Svitek svitek = new Svitek();\n    try {\n        precti(n);\n        svitek.close();\n    } catch (IllegalStateException chyba) {\n        IO.println(chyba.getMessage());\n    }\n    return (svitek.zavreny ? 100 : 0) + n;\n}\n",
+   "solution": "class Svitek implements AutoCloseable {\n    boolean zavreny;\n\n    public void close() {\n        zavreny = true;\n    }\n}\n\nvoid precti(int n) {\n    if (n > 3) {\n        throw new IllegalStateException(\"moc dlouhé\");\n    }\n}\n\nint cviceni(int n) {\n    Svitek svitek = new Svitek();\n    try (Svitek pujcka = svitek) {\n        precti(n);\n    } catch (IllegalStateException chyba) {\n        IO.println(chyba.getMessage());\n    }\n    return (svitek.zavreny ? 100 : 0) + n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2645,6 +5347,162 @@
    ]
   },
   {
+   "id": "k_java_java_tests_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_tests"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Obě meze",
+    "en": "Both boundaries"
+   },
+   "story": {
+    "cs": "Číslo od 1 do 10 včetně má dát 1, ostatní 0. Na hranici 10 metoda chybuje. Oprav ji.",
+    "en": "A number from 1 to 10 inclusive should give 1, anything else 0. The method is wrong at the boundary 10. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    if (n >= 1 && n < 10) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n >= 1 && n <= 10) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      11
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_tests_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_tests"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Kontrolní metoda",
+    "en": "A checking method"
+   },
+   "story": {
+    "cs": "Doplň `over`: při neshodě skutečné a očekávané hodnoty vyhodí `AssertionError`. Metoda `cviceni` spočítá, kolik kontrol selhalo.",
+    "en": "Write `over` (check): on a mismatch between the actual and expected value it throws `AssertionError`. `cviceni` counts how many checks failed."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] skutecne, int[] ocekavane)",
+   "starter_code": "void over(int skutecne, int ocekavane) {\n}\n\nint cviceni(int[] skutecne, int[] ocekavane) {\n    int neshody = 0;\n    for (int i = 0; i < skutecne.length; i++) {\n        try {\n            over(skutecne[i], ocekavane[i]);\n        } catch (AssertionError chyba) {\n            neshody++;\n        }\n    }\n    return neshody;\n}\n",
+   "solution": "void over(int skutecne, int ocekavane) {\n    if (skutecne != ocekavane) {\n        throw new AssertionError(\"čekáno \" + ocekavane + \", vyšlo \" + skutecne);\n    }\n}\n\nint cviceni(int[] skutecne, int[] ocekavane) {\n    int neshody = 0;\n    for (int i = 0; i < skutecne.length; i++) {\n        try {\n            over(skutecne[i], ocekavane[i]);\n        } catch (AssertionError chyba) {\n            neshody++;\n        }\n    }\n    return neshody;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       5,
+       3
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       4
+      ],
+      [
+       4
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_java_java_switch",
    "code_language": "java",
    "entry": "cviceni",
@@ -2683,6 +5541,106 @@
     {
      "args": [
       12
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_switch_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_switch"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Propadávající větve",
+    "en": "Falling-through branches"
+   },
+   "story": {
+    "cs": "Body se mají přidělit jen podle jedné větve. Stará podoba `switch` bez `break` ale propadá dál. Přepiš ho se šipkami.",
+    "en": "Points should come from a single branch. The old `switch` without `break` falls through. Rewrite it with arrows."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int body = 0;\n    switch (n % 4) {\n        case 0:\n            body += 1;\n        case 1:\n            body += 10;\n        case 2:\n            body += 100;\n        default:\n            body += 1000;\n    }\n    return body;\n}\n",
+   "solution": "int cviceni(int n) {\n    return switch (n % 4) {\n        case 0 -> 1;\n        case 1 -> 10;\n        case 2 -> 100;\n        default -> 1000;\n    };\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_switch_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_switch"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Plocha tvarů",
+    "en": "The area of shapes"
+   },
+   "story": {
+    "cs": "Doplň `plocha` pomocí `switch` se vzory: čtverec má plochu strana krát strana, obdélník šířka krát výška.",
+    "en": "Write `plocha` (area) with a pattern `switch`: a square has side times side, a rectangle width times height."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "sealed interface Tvar permits Ctverec, Obdelnik {}\n\nrecord Ctverec(int strana) implements Tvar {}\n\nrecord Obdelnik(int sirka, int vyska) implements Tvar {}\n\nint plocha(Tvar tvar) {\n    return 0;\n}\n\nint cviceni(int n) {\n    return plocha(new Ctverec(n)) + plocha(new Obdelnik(n, 2));\n}\n",
+   "solution": "sealed interface Tvar permits Ctverec, Obdelnik {}\n\nrecord Ctverec(int strana) implements Tvar {}\n\nrecord Obdelnik(int sirka, int vyska) implements Tvar {}\n\nint plocha(Tvar tvar) {\n    return switch (tvar) {\n        case Ctverec ctverec -> ctverec.strana() * ctverec.strana();\n        case Obdelnik obdelnik -> obdelnik.sirka() * obdelnik.vyska();\n    };\n}\n\nint cviceni(int n) {\n    return plocha(new Ctverec(n)) + plocha(new Obdelnik(n, 2));\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2740,6 +5698,145 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_ledger_2",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejvíc dodaného zboží",
+    "en": "The most delivered goods"
+   },
+   "story": {
+    "cs": "Každý záznam je `zboží:kusy`. Sečti kusy po zboží a vrať nejvyšší součet. Bez záznamů je to nula.",
+    "en": "Each entry is `goods:pieces`. Sum the pieces per goods and return the highest total. With no entries it is zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(String[] zaznamy)",
+   "starter_code": "int cviceni(String[] zaznamy) {\n    return -99;\n}\n",
+   "solution": "int cviceni(String[] zaznamy) {\n    Map<String, Integer> soucty = new HashMap<>();\n    for (String zaznam : zaznamy) {\n        String[] casti = zaznam.split(\":\");\n        soucty.merge(casti[0], Integer.parseInt(casti[1]), Integer::sum);\n    }\n    return soucty.values().stream().mapToInt(x -> x).max().orElse(0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "lano:3",
+       "sul:5",
+       "lano:4"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "med:2"
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a:9",
+       "b:4",
+       "b:4"
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_java_java_ledger_3",
+   "code_language": "java",
+   "entry": "cviceni",
+   "concepts": [
+    "java_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přeskočit vadný příjem",
+    "en": "Skip the bad entry"
+   },
+   "story": {
+    "cs": "Záznam `Prijem` odmítne záporný počet výjimkou. Sečti platné dávky a vadnou přeskoč. Teď na první vadné všechno spadne.",
+    "en": "The record `Prijem` rejects a negative count with an exception. Add up the valid batches and skip the bad one. Right now everything crashes at the first bad one."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int[] davky)",
+   "starter_code": "record Prijem(int kusy) {\n    Prijem {\n        if (kusy < 0) {\n            throw new IllegalArgumentException(\"záporný počet\");\n        }\n    }\n}\n\nint cviceni(int[] davky) {\n    int soucet = 0;\n    for (int davka : davky) {\n        soucet += new Prijem(davka).kusy();\n    }\n    return soucet;\n}\n",
+   "solution": "record Prijem(int kusy) {\n    Prijem {\n        if (kusy < 0) {\n            throw new IllegalArgumentException(\"záporný počet\");\n        }\n    }\n}\n\nint cviceni(int[] davky) {\n    int soucet = 0;\n    for (int davka : davky) {\n        try {\n            soucet += new Prijem(davka).kusy();\n        } catch (IllegalArgumentException chyba) {\n            IO.println(chyba.getMessage());\n        }\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       3,
+       -1,
+       5
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       2,
+       2
+      ]
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       -5
+      ]
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": 0,
      "visible": false
     }
    ]

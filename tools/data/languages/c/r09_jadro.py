@@ -240,9 +240,9 @@ def fill(c):
         hints=[("S jakým číslem se volá treti, když druha dostane 2 a 4?", "With what number is treti called when druha gets 2 and 4?"),
                ("Když druha dostane záporný kód, skončí hned a nic dalšího nevypíše.", "When druha gets a negative code it leaves at once and prints nothing more.")])
 
-    c.blanks("r9_q07", "chronicler", ("Doplň: chyby kroniky", "Fill in: errors of the chronicle"),
-        ("Kronikář označuje chyby pojmenovanými hodnotami enum. Pro nekladný počet stran vrať CHYBI_STRANA. Jinak vrať PLNA_KRONIKA, pokud se nové strany nevejdou. Při chybě počet zapsaných stran neměň. Doplň mezery v připravené funkci.",
-         "The chronicler names his errors with an enum. Return CHYBI_STRANA for a non-positive page count. Otherwise return PLNA_KRONIKA if the new pages will not fit. On error, leave the number of recorded pages unchanged. Fill the gaps in the supplied function."),
+    c.write("r9_q07", "chronicler", ("Napiš: chyby kroniky", "Write: errors of the chronicle"),
+        ("Kronikář označuje chyby pojmenovanými hodnotami enum. Funkce zapis má k počtu zapsaných stran přičíst nove. Nekladný počet nových stran je chyba CHYBI_STRANA. Když se nové strany nevejdou do kapacity, vrať PLNA_KRONIKA. Po úspěchu vrať OK. Při chybě se počet zapsaných stran nesmí změnit. Dopiš funkci zapis.",
+         "The chronicler names his errors with an enum. The function zapis should add nove to the number of recorded pages. A non-positive number of new pages is the error CHYBI_STRANA. If the new pages do not fit into the capacity, return PLNA_KRONIKA. On success return OK. On error the number of recorded pages must not change. Write the function zapis."),
         entry="zkus",
         starter=code("""
             typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;
@@ -253,13 +253,9 @@ def fill(c):
             } Vysledek;
 
             Chyba zapis(int *stran, int kapacita, int nove) {
-                if (nove <= 0) {
-                    return ____;
-                }
-                if (*stran + nove > kapacita) {
-                    return ____;
-                }
-                ____ += nove;
+                (void)stran;
+                (void)kapacita;
+                (void)nove;
                 return OK;
             }
 
@@ -294,8 +290,8 @@ def fill(c):
                 return v;
             }
         """),
-        tests=[show([10, 100, 5], {"kod": 0, "stran": 15}), show([10, 100, 0], {"kod": 1, "stran": 10}), show([95, 100, 10], {"kod": 2, "stran": 95}), hide([95, 100, 5], {"kod": 0, "stran": 100}, "vejde se přesně"), hide([0, 0, -3], {"kod": 1, "stran": 0}, "záporný počet")],
-        hints=[("Jména z enum piš rovnou, jsou to čísla se jménem.", "Write enum names directly: they are numbers with a name."),
+        tests=[show([10, 100, 5], {"kod": 0, "stran": 15}), show([10, 100, 0], {"kod": 1, "stran": 10}), show([95, 100, 10], {"kod": 2, "stran": 95}), hide([95, 100, 5], {"kod": 0, "stran": 100}, "vejde se přesně"), hide([0, 0, -3], {"kod": 1, "stran": 0}, "záporný počet"), hide([100, 100, 0], {"kod": 1, "stran": 100}, "plná kronika a nekladný počet"), hide([100, 100, 1], {"kod": 2, "stran": 100}, "už je plno")],
+        hints=[("Nejdřív vyřeš obě chyby a skonči u nich. Zapisuj až nakonec.", "Deal with both errors first and leave there. Record only at the end."),
                ("Parametr stran je ukazatel, takže k hodnotě vede hvězdička.", "The parameter stran is a pointer, so a star leads to the value.")])
 
     c.modify("r9_q08", "sentinel", ("Uprav: rozpis hlídek", "Modify: the watch roster"),

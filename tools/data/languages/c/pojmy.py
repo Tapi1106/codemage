@@ -106,7 +106,7 @@ def fill(lang):
         "r7_q04": ["c_struct", "c_pointers"],
         "r7_q05": ["c_struct"],
         "r7_q06": ["c_struct", "loops"],
-        "r7_q07": ["c_struct", "arrays"],
+        "r7_q07": ["c_struct", "familiar", "arrays"],
         "r7_q08": ["c_struct", "c_pointers", "arrays"],
         "r7_q09": ["c_struct", "arrays"],
         "r7_q10": ["c_struct", "arrays"],

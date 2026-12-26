@@ -1579,21 +1579,27 @@ COMMIT;
 ### r14_q01
 CREATE TABLE spisy (cislo INTEGER, strana TEXT);
 CREATE TABLE denik (zapis TEXT);
+CREATE TABLE stav (pocet INTEGER);
+INSERT INTO stav VALUES (0);
 CREATE TRIGGER zapis_spisu AFTER INSERT ON spisy
 BEGIN
-    INSERT INTO denik VALUES ('přijat spis ' || NEW.cislo || ', strana ' || NEW.strana);
+    UPDATE stav SET pocet = pocet + 1;
+    INSERT INTO denik SELECT pocet || '. přijat spis ' || NEW.cislo || ', strana ' || NEW.strana FROM stav;
 END;
 INSERT INTO spisy SELECT cislo, strana FROM nove;
 
 ### r14_q01
 CREATE TABLE spisy (cislo INTEGER, strana TEXT);
 CREATE TABLE denik (zapis TEXT);
+CREATE TABLE stav (pocet INTEGER);
+INSERT INTO stav VALUES (0);
 CREATE TRIGGER IF NOT EXISTS novy_spis
 AFTER INSERT ON spisy
 FOR EACH ROW
 BEGIN
+    UPDATE stav SET pocet = pocet + 1;
     INSERT INTO denik (zapis)
-    SELECT printf('přijat spis %d, strana %s', NEW.cislo, NEW.strana);
+    SELECT printf('%d. přijat spis %d, strana %s', pocet, NEW.cislo, NEW.strana) FROM stav;
 END;
 INSERT INTO spisy SELECT cislo, strana FROM nove;
 

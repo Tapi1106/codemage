@@ -127,18 +127,15 @@ def fill(lang):
              ("Oba druhy umějí metodu cena, i když její výpočet mají rozdílný.", "Both types provide cena, with different calculations."), prefix=poplatek)
 
     predict(lang, "r7_q07", "armorer", ("Zkušební řežba", "The armour drill"),
-            ("Zbrojíř třikrát zkouší stejný štít. Po každé zkoušce mu metoda odebere dvě jednotky odolnosti a vypíše stav. Jaké tři řádky se objeví?",
-             "The armourer tests the same shield three times. On each test the method removes two units of strength and prints the current state. Which three lines appear?"),
-            "Stit stit = new Stit();\nstit.uder();\nstit.uder();\nstit.uder();", "5\n3\n1",
-            ("Všechna volání pracují s jediným objektem.", "All the calls operate on one object."),
+            ("Zbrojíř třikrát zkouší stejný štít. Po každé zkoušce mu metoda odebere dvě jednotky odolnosti a vypíše stav. Stav si mezi voláními drží v mapě, kterou dostane pokaždé tutéž. Jaké tři řádky se objeví?",
+             "The armourer tests the same shield three times. On each test the method removes two units of strength and prints the current state. It keeps the state between calls in a map, the same one every time. Which three lines appear?"),
+            "Map<String, Integer> pamet = new HashMap<>();\nuder(pamet);\nuder(pamet);\nuder(pamet);", "5\n3\n1",
+            ("Všechna volání čtou a zapisují stejnou mapu.", "Every call reads and writes the same map."),
             prefix=code("""
-                class Stit {
-                    private int stav = 7;
-
-                    void uder() {
-                        stav -= 2;
-                        IO.println(stav);
-                    }
+                void uder(Map<String, Integer> pamet) {
+                    int stav = pamet.getOrDefault("stit", 7) - 2;
+                    pamet.put("stit", stav);
+                    IO.println(stav);
                 }
             """) + "\n")
 

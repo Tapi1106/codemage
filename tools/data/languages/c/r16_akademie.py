@@ -33,12 +33,12 @@ def fill(c):
         hints=[("Co by mělo zbýt po výběru požadovaných bitů?", "What should remain after selecting the required bits?")])
 
     podpis = "unsigned hodnost(unsigned pecet)"
-    c.blanks("r16_q04", "examiner", ("Hodnost pod povrchem", "Rank beneath the surface"),
-        ("U pečeti je hodnost uložená v bitech 3 až 5, počítáno od bitu 0. Doplň dva údaje tak, aby funkce vrátila hodnost 0 až 7 bez okolních příznaků. >> posouvá doprava.",
-         "A seal stores its rank in bits 3 to 5, counted from bit 0. Fill in the two values so the function returns a rank from 0 to 7 without neighbouring flags. >> shifts right."),
-        "hodnost", funkce(podpis, "return (pecet >> ____) & ____;"),
+    c.write("r16_q04", "examiner", ("Hodnost pod povrchem", "Rank beneath the surface"),
+        ("U pečeti je hodnost uložená v bitech 3 až 5, počítáno od bitu 0. Vrať hodnost jako číslo 0 až 7 bez okolních příznaků.",
+         "A seal stores its rank in bits 3 to 5, counted from bit 0. Return the rank as a number from 0 to 7 without the neighbouring flags."),
+        "hodnost", funkce(podpis, "(void)pecet;\nreturn 0;"),
         funkce(podpis, "return (pecet >> 3) & 7u;"),
-        pripady(([48], 6), ([135], 0), ([255], 7), ([8], 1)),
+        pripady(([48], 6), ([135], 0), ([255], 7), ([8], 1), ([0], 0), ([448], 0), ([4294967295], 7)),
         hints=[("Přesuň hodnost k pravému okraji a zakryj zbytek.", "Move the rank to the right edge and mask off the rest.")])
 
     podpis = "int odznaky(const unsigned *svitky, int n, unsigned povinne)"

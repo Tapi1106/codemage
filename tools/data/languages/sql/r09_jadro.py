@@ -117,12 +117,12 @@ def fill(s):
         hints=[("U každého vkládaného řádku se podívej, jestli kdo už v tabulce je.", "For every inserted row check whether kdo is already in the table."),
                ("Jen jedna z variant starý záznam přepíše.", "Only one of the variants overwrites the old record.")])
 
-    s.blanks("r9_q07", "debugger", ("Doplň: vymazat rozbité záznamy", "Fill in: wipe the broken records"),
-        ("Ladička maže z tabulky mereni (sonda, hodnota) všechny nesmyslné záznamy, tedy záporné a ty bez hodnoty. Doplň příkaz.",
-         "The debugger removes from the table mereni (sonda, hodnota) all nonsense records, that is negative ones and those without a value. Complete the statement."),
+    s.write("r9_q07", "debugger", ("Napiš: vymazat rozbité záznamy", "Write: wipe the broken records"),
+        ("V tabulce mereni (sonda, hodnota) zůstaly po poruše nesmyslné záznamy: záporné hodnoty a řádky bez hodnoty. Napiš příkaz, po kterém v tabulce zůstanou jen rozumné záznamy, včetně nul.",
+         "After a fault the table mereni (sonda, hodnota) holds nonsense records: negative values and rows with no value. Write a statement after which only sensible records remain, zeros included."),
         starter=code("""
-            ____ FROM mereni
-            WHERE hodnota < 0 ____ hodnota ____ NULL;
+            SELECT sonda, hodnota
+            FROM mereni;
         """),
         solution=code("""
             DELETE FROM mereni
@@ -131,7 +131,7 @@ def fill(s):
         tests=[show_rows({"mereni": table("sonda hodnota", [1, 12], [2, -4], [3, None])}, [[1, 12]], check="SELECT sonda, hodnota FROM mereni"),
                show_rows({"mereni": table("sonda hodnota", [4, 0], [5, 7])}, [[4, 0], [5, 7]], check="SELECT sonda, hodnota FROM mereni"),
                hide_rows({"mereni": table("sonda hodnota", [6, -1], [7, None])}, [], "samé nesmysly", check="SELECT sonda, hodnota FROM mereni")],
-        hints=[("První slovo říká, co se s řádky udělá.", "The first word says what happens to the rows."),
+        hints=[("Řádky se mají z tabulky opravdu odstranit, ne jen nevypsat.", "The rows have to leave the table, not just be hidden from the output."),
                ("Stačí, aby platila jedna ze dvou podmínek. Na NULL se neptá rovnítko.", "One of the two conditions being true is enough. The equals sign cannot ask about NULL.")])
 
     s.modify("r9_q08", "pilgrim", ("Uprav: přepis deníku", "Modify: copying the journal"),

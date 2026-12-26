@@ -14500,20 +14500,20 @@
   ]
  },
  "r9_q07": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "sql",
   "own_title": {
-   "cs": "Doplň: vymazat rozbité záznamy",
-   "en": "Fill in: wipe the broken records"
+   "cs": "Napiš: vymazat rozbité záznamy",
+   "en": "Write: wipe the broken records"
   },
   "own_story": {
-   "cs": "Ladička maže z tabulky mereni (sonda, hodnota) všechny nesmyslné záznamy, tedy záporné a ty bez hodnoty. Doplň příkaz.",
-   "en": "The debugger removes from the table mereni (sonda, hodnota) all nonsense records, that is negative ones and those without a value. Complete the statement."
+   "cs": "V tabulce mereni (sonda, hodnota) zůstaly po poruše nesmyslné záznamy: záporné hodnoty a řádky bez hodnoty. Napiš příkaz, po kterém v tabulce zůstanou jen rozumné záznamy, včetně nul.",
+   "en": "After a fault the table mereni (sonda, hodnota) holds nonsense records: negative values and rows with no value. Write a statement after which only sensible records remain, zeros included."
   },
   "hints": [
    {
-    "cs": "První slovo říká, co se s řádky udělá.",
-    "en": "The first word says what happens to the rows."
+    "cs": "Řádky se mají z tabulky opravdu odstranit, ne jen nevypsat.",
+    "en": "The rows have to leave the table, not just be hidden from the output."
    },
    {
     "cs": "Stačí, aby platila jedna ze dvou podmínek. Na NULL se neptá rovnítko.",
@@ -14622,7 +14622,7 @@
    }
   ],
   "entry": "main",
-  "starter_code": "____ FROM mereni\nWHERE hodnota < 0 ____ hodnota ____ NULL;\n",
+  "starter_code": "SELECT sonda, hodnota\nFROM mereni;\n",
   "solution": "DELETE FROM mereni\nWHERE hodnota < 0 OR hodnota IS NULL;\n",
   "signature": "",
   "giver": "debugger",
@@ -15786,24 +15786,24 @@
   ]
  },
  "r10_q05": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "sql",
   "own_title": {
-   "cs": "Doplň: směnový zápis výhně",
-   "en": "Fill in: the forge shift record"
+   "cs": "Napiš: směnový zápis výhně",
+   "en": "Write: the forge shift record"
   },
   "own_story": {
-   "cs": "Kovář Překladače sčítá odlitky ze směny (tabulka smena se sloupci kov a kusy) po kovech. Jeden stříbrný kus si hned vezme zkoušeč. Doplň do skriptu chybějící slova.",
-   "en": "The forgemaster adds up the castings of a shift (table smena with the columns kov, metal, and kusy, pieces) by metal. The assayer takes one silver piece right away. Fill in the missing words of the script."
+   "cs": "Kovář Překladače sčítá odlitky ze směny (tabulka smena se sloupci kov a kusy) po kovech. Tabulka odlitky má po skriptu mít jeden řádek na kov se součtem kusů. Jeden stříbrný kus si hned vezme zkoušeč, takže v tabulce u stříbra chybí. Nakonec tabulku vypiš.",
+   "en": "The forgemaster adds up the castings of a shift (table smena with the columns kov, metal, and kusy, pieces) by metal. After the script the table odlitky should hold one row per metal with the total number of pieces. The assayer takes one silver piece right away, so silver is one short in the table. Finally print the table."
   },
   "hints": [
    {
-    "cs": "Každé prázdné místo je jedno klíčové slovo příkazu nad ním.",
-    "en": "Each gap is one keyword of the statement around it."
+    "cs": "Skript má tři kroky: naplnit souhrnem, upravit jeden řádek a vypsat.",
+    "en": "The script has three steps: fill it with totals, change one row and print."
    },
    {
-    "cs": "Vzpomeň si, jak se říká „vlož do“, „seskup podle“ a „nastav“.",
-    "en": "Recall how you say insert into, group by and set."
+    "cs": "Do tabulky se dá vložit rovnou výsledek seskupeného dotazu.",
+    "en": "The result of a grouped query can be inserted straight into the table."
    }
   ],
   "constraints": {},
@@ -15905,7 +15905,7 @@
    }
   ],
   "entry": "main",
-  "starter_code": "CREATE TABLE odlitky (kov TEXT PRIMARY KEY, kusy INTEGER);\n\nINSERT ____ odlitky\nSELECT kov, SUM(kusy) FROM smena ____ BY kov;\n\nUPDATE odlitky ____ kusy = kusy - 1 WHERE kov = 'stříbro';\n\nSELECT kov, kusy FROM odlitky;\n",
+  "starter_code": "CREATE TABLE odlitky (kov TEXT PRIMARY KEY, kusy INTEGER);\n\nSELECT kov, kusy FROM odlitky;\n",
   "solution": "CREATE TABLE odlitky (kov TEXT PRIMARY KEY, kusy INTEGER);\n\nINSERT INTO odlitky\nSELECT kov, SUM(kusy) FROM smena GROUP BY kov;\n\nUPDATE odlitky SET kusy = kusy - 1 WHERE kov = 'stříbro';\n\nSELECT kov, kusy FROM odlitky;\n",
   "signature": "",
   "giver": "forgemaster",
@@ -16936,27 +16936,35 @@
   ]
  },
  "r11_q04": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "sql",
   "own_title": {
-   "cs": "Doplň: dluhy poplatníků",
-   "en": "Fill in: what taxpayers owe"
+   "cs": "Napiš: dluhy poplatníků",
+   "en": "Write: what taxpayers owe"
   },
   "own_story": {
-   "cs": "Notářka si chce pořádně založit daňovou knihu a mít pohled dluh se součtem dlužných částek pro každého, i pro toho, kdo nic nedluží (0). Zdrojem jsou tabulky lide (id, jmeno) a vydaje (poplatnik, castka). Doplň chybějící slova.",
-   "en": "The notary wants a proper tax book and a view dluh (debt) with the sum each person owes, including people who owe nothing (0). The sources are the tables lide (id, jmeno) and vydaje (poplatnik, castka). Fill in the missing words."
+   "cs": "Notářka si chce pořádně založit daňovou knihu a mít pohled dluh se součtem dlužných částek pro každého, i pro toho, kdo nic nedluží (0). Zdrojem jsou tabulky lide (id, jmeno) a vydaje (poplatnik, castka). Tabulky poplatnici a platby založ tak, aby platba směla patřit jen existujícímu poplatníkovi (REFERENCES). Pohled dluh má sloupce jmeno a celkem. Připravené INSERTy nech být.",
+   "en": "The notary wants a proper tax book and a view dluh (debt) with the sum each person owes, including people who owe nothing (0). The sources are the tables lide (id, jmeno) and vydaje (poplatnik, castka). Create the tables poplatnici and platby so that a payment may belong only to an existing taxpayer (REFERENCES). The view dluh has the columns jmeno and celkem. Leave the prepared INSERTs alone."
   },
   "hints": [
    {
-    "cs": "Jedno slovo dělá odkaz na jinou tabulku, druhé pojmenovaný dotaz, třetí ponechá i lidi bez plateb.",
-    "en": "One word makes a reference to another table, one makes a named query, one keeps people with no payments."
+    "cs": "Odkaz patří ke sloupci v platbách a lidé bez plateb nesmějí z přehledu vypadnout.",
+    "en": "The reference belongs to the column in the payments and people with no payments must not drop out of the overview."
    },
    {
     "cs": "Pohled se zakládá jako tabulka, jen místo sloupců napíšeš dotaz.",
     "en": "A view is made like a table, only you write a query instead of columns."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "(?i)\\bREFERENCES\\b",
+     "text_cs": "Sloupec poplatnik má mít odkaz REFERENCES na tabulku poplatnici.",
+     "text_en": "The column poplatnik needs a REFERENCES link to the table poplatnici."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -17009,7 +17017,7 @@
      ]
     ],
     "ordered": false,
-    "check": "",
+    "check": "SELECT jmeno, celkem FROM dluh",
     "visible": true
    },
    {
@@ -17047,7 +17055,7 @@
      ]
     ],
     "ordered": false,
-    "check": "",
+    "check": "SELECT jmeno, celkem FROM dluh",
     "visible": true
    },
    {
@@ -17088,13 +17096,13 @@
      ]
     ],
     "ordered": false,
-    "check": "",
+    "check": "SELECT jmeno, celkem FROM dluh",
     "visible": false,
     "category": "dva stejného jména"
    }
   ],
   "entry": "main",
-  "starter_code": "CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);\nCREATE TABLE platby (poplatnik INTEGER ____ poplatnici (id), castka INTEGER);\n\nINSERT INTO poplatnici SELECT id, jmeno FROM lide;\nINSERT INTO platby SELECT poplatnik, castka FROM vydaje;\n\nCREATE ____ dluh AS\nSELECT p.jmeno, COALESCE(SUM(d.castka), 0) AS celkem\nFROM poplatnici AS p\n____ JOIN platby AS d ON d.poplatnik = p.id\nGROUP BY p.id;\n\nSELECT jmeno, celkem FROM dluh;\n",
+  "starter_code": "CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);\nCREATE TABLE platby (poplatnik INTEGER, castka INTEGER);\n\nINSERT INTO poplatnici SELECT id, jmeno FROM lide;\nINSERT INTO platby SELECT poplatnik, castka FROM vydaje;\n",
   "solution": "CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);\nCREATE TABLE platby (poplatnik INTEGER REFERENCES poplatnici (id), castka INTEGER);\n\nINSERT INTO poplatnici SELECT id, jmeno FROM lide;\nINSERT INTO platby SELECT poplatnik, castka FROM vydaje;\n\nCREATE VIEW dluh AS\nSELECT p.jmeno, COALESCE(SUM(d.castka), 0) AS celkem\nFROM poplatnici AS p\nLEFT JOIN platby AS d ON d.poplatnik = p.id\nGROUP BY p.id;\n\nSELECT jmeno, celkem FROM dluh;\n",
   "signature": "",
   "giver": "notary",
@@ -19772,8 +19780,8 @@
    "en": "The filing log"
   },
   "own_story": {
-   "cs": "Advokát chce, aby se každý nově podaný spis sám zapsal do deníku. Do tabulky spisy (cislo, strana) vkládá skript řádky z tabulky nove. Doplň trigger, který po každém vložení přidá do tabulky denik (sloupec zapis) text jako přijat spis 7, strana Ida. Nové hodnoty jsou v triggeru pod jménem NEW, tedy NEW.cislo. Trigger zapíšeš takto: CREATE TRIGGER jmeno AFTER INSERT ON spisy BEGIN … END;",
-   "en": "The advocate wants every newly filed case to enter the log by itself. The script copies rows from the table nove into the table spisy (cislo, strana). Add a trigger that after every insert puts a text such as přijat spis 7, strana Ida (file 7 received, party Ida) into the table denik (column zapis). Inside the trigger the new values are called NEW, so NEW.cislo. A trigger is written as CREATE TRIGGER name AFTER INSERT ON spisy BEGIN … END;"
+   "cs": "Advokát chce, aby se každý nově podaný spis sám zapsal do deníku. Do tabulky spisy (cislo, strana) vkládá skript řádky z tabulky nove. Doplň trigger, který po každém vložení přidá do tabulky denik (sloupec zapis) text jako 1. přijat spis 7, strana Ida. Číslo na začátku je pořadí podání: kolik jich už přišlo, si pamatuje tabulka stav (sloupec pocet). Nové hodnoty jsou v triggeru pod jménem NEW, tedy NEW.cislo. Trigger zapíšeš takto: CREATE TRIGGER jmeno AFTER INSERT ON spisy BEGIN … END;",
+   "en": "The advocate wants every newly filed case to enter the log by itself. The script copies rows from the table nove into the table spisy (cislo, strana). Add a trigger that after every insert puts a text such as 1. přijat spis 7, strana Ida (file 7 received, party Ida) into the table denik (column zapis). The number at the start is the order of filing: the table stav (column pocet) remembers how many have arrived so far. Inside the trigger the new values are called NEW, so NEW.cislo. A trigger is written as CREATE TRIGGER name AFTER INSERT ON spisy BEGIN … END;"
   },
   "hints": [
    {
@@ -19781,8 +19789,8 @@
     "en": "The log is filled inside the trigger, not after the last INSERT."
    },
    {
-    "cs": "Trigger se musí založit dřív, než do spisů něco přijde.",
-    "en": "The trigger has to exist before anything arrives in the cases."
+    "cs": "Nejdřív v triggeru zvyš počítadlo a teprve potom z něj číslo přečti.",
+    "en": "Inside the trigger raise the counter first and only then read the number from it."
    }
   ],
   "constraints": {
@@ -19821,10 +19829,10 @@
     },
     "expect": [
      [
-      "přijat spis 7, strana Ida"
+      "1. přijat spis 7, strana Ida"
      ],
      [
-      "přijat spis 8, strana Brok"
+      "2. přijat spis 8, strana Brok"
      ]
     ],
     "ordered": false,
@@ -19849,7 +19857,7 @@
     },
     "expect": [
      [
-      "přijat spis 12, strana Ota"
+      "1. přijat spis 12, strana Ota"
      ]
     ],
     "ordered": false,
@@ -19895,10 +19903,10 @@
     },
     "expect": [
      [
-      "přijat spis 3, strana Lex"
+      "1. přijat spis 3, strana Lex"
      ],
      [
-      "přijat spis 3, strana Lex"
+      "2. přijat spis 3, strana Lex"
      ]
     ],
     "ordered": false,
@@ -19908,14 +19916,14 @@
    }
   ],
   "entry": "main",
-  "starter_code": "CREATE TABLE spisy (cislo INTEGER, strana TEXT);\nCREATE TABLE denik (zapis TEXT);\n\n-- Sem patří trigger.\n\nINSERT INTO spisy SELECT cislo, strana FROM nove;\n",
-  "solution": "CREATE TABLE spisy (cislo INTEGER, strana TEXT);\nCREATE TABLE denik (zapis TEXT);\n\nCREATE TRIGGER podano AFTER INSERT ON spisy\nBEGIN\n    INSERT INTO denik VALUES ('přijat spis ' || NEW.cislo || ', strana ' || NEW.strana);\nEND;\n\nINSERT INTO spisy SELECT cislo, strana FROM nove;\n",
+  "starter_code": "CREATE TABLE spisy (cislo INTEGER, strana TEXT);\nCREATE TABLE denik (zapis TEXT);\nCREATE TABLE stav (pocet INTEGER);\nINSERT INTO stav VALUES (0);\n\n-- Sem patří trigger.\n\nINSERT INTO spisy SELECT cislo, strana FROM nove;\n",
+  "solution": "CREATE TABLE spisy (cislo INTEGER, strana TEXT);\nCREATE TABLE denik (zapis TEXT);\nCREATE TABLE stav (pocet INTEGER);\nINSERT INTO stav VALUES (0);\n\nCREATE TRIGGER podano AFTER INSERT ON spisy\nBEGIN\n    UPDATE stav SET pocet = pocet + 1;\n    INSERT INTO denik SELECT pocet || '. přijat spis ' || NEW.cislo || ', strana ' || NEW.strana FROM stav;\nEND;\n\nINSERT INTO spisy SELECT cislo, strana FROM nove;\n",
   "signature": "",
   "giver": "advocate",
   "topics": [
    "sql_trigger",
-   "sql_modify",
-   "variables"
+   "familiar",
+   "sql_modify"
   ]
  },
  "r14_q02": {
@@ -20248,15 +20256,15 @@
   ]
  },
  "r14_q04": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "sql",
   "own_title": {
-   "cs": "Doplň: nesmyslné žaloby",
-   "en": "Fill in: nonsense claims"
+   "cs": "Napiš: nesmyslné žaloby",
+   "en": "Write: nonsense claims"
   },
   "own_story": {
-   "cs": "Advokát chce, aby tabulka zaloby (strana, castka) nepřijala žalobu o nula zlaťáků nebo méně. Trigger ji má tiše zahodit dřív, než se uloží, a ostatní řádky pustit dál. Zdroj je tabulka podani se stejnými sloupci. Doplň.",
-   "en": "The advocate wants the table zaloby (strana, castka) to refuse a claim for zero coins or less. A trigger should silently drop it before it is stored and let the other rows through. The source is the table podani with the same columns. Fill in."
+   "cs": "Advokát chce, aby tabulka zaloby (strana, castka) nepřijala žalobu o nula zlaťáků nebo méně. Trigger ji má tiše zahodit dřív, než se uloží, a ostatní řádky pustit dál. Zdroj je tabulka podani se stejnými sloupci. Napiš ten trigger, zbytek skriptu nech být.",
+   "en": "The advocate wants the table zaloby (strana, castka) to refuse a claim for zero coins or less. A trigger should silently drop it before it is stored and let the other rows through. The source is the table podani with the same columns. Write that trigger and leave the rest of the script alone."
   },
   "hints": [
    {
@@ -20268,7 +20276,15 @@
     "en": "RAISE(IGNORE) drops just that one row and the script carries on."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "(?i)\\bCREATE\\s+TRIGGER\\b",
+     "text_cs": "Zapisovat má trigger (CREATE TRIGGER), ne ruční příkaz.",
+     "text_en": "A trigger (CREATE TRIGGER) has to do the logging, not a manual statement."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -20366,7 +20382,7 @@
    }
   ],
   "entry": "main",
-  "starter_code": "CREATE TABLE zaloby (strana TEXT, castka INTEGER);\n\nCREATE TRIGGER filtr ____ INSERT ON zaloby\nWHEN ____.castka <= 0\nBEGIN\n    SELECT RAISE(____);\nEND;\n\nINSERT INTO zaloby SELECT strana, castka FROM podani;\nSELECT strana, castka FROM zaloby;\n",
+  "starter_code": "CREATE TABLE zaloby (strana TEXT, castka INTEGER);\n\nINSERT INTO zaloby SELECT strana, castka FROM podani;\nSELECT strana, castka FROM zaloby;\n",
   "solution": "CREATE TABLE zaloby (strana TEXT, castka INTEGER);\n\nCREATE TRIGGER filtr BEFORE INSERT ON zaloby\nWHEN NEW.castka <= 0\nBEGIN\n    SELECT RAISE(IGNORE);\nEND;\n\nINSERT INTO zaloby SELECT strana, castka FROM podani;\nSELECT strana, castka FROM zaloby;\n",
   "signature": "",
   "giver": "advocate",
@@ -22186,27 +22202,35 @@
   ]
  },
  "r16_q02": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "sql",
   "own_title": {
-   "cs": "Doplň: čísla zkušebních lístků",
-   "en": "Fill in: exam ticket numbers"
+   "cs": "Napiš: čísla zkušebních lístků",
+   "en": "Write: exam ticket numbers"
   },
   "own_story": {
-   "cs": "Zkoušející chce lístky s čísly od 1 do počtu, který stojí v tabulce pocet (sloupec n). Když je n 0, nevypíše se nic. Rekurze v SQL začíná prvním řádkem a k němu přidává další, dokud to podmínka dovolí. Doplň.",
-   "en": "The examiner wants tickets numbered 1 up to the number in the table pocet (column n). If n is 0, nothing is printed. Recursion in SQL starts with a first row and keeps adding more while the condition allows it. Fill in."
+   "cs": "Zkoušející chce lístky s čísly od 1 do počtu, který stojí v tabulce pocet (sloupec n). Když je n 0, nevypíše se nic. Rekurze v SQL začíná prvním řádkem a k němu přidává další, dokud to podmínka dovolí. Napiš dotaz s WITH RECURSIVE.",
+   "en": "The examiner wants tickets numbered 1 up to the number in the table pocet (column n). If n is 0, nothing is printed. Recursion in SQL starts with a first row and keeps adding more while the condition allows it. Write a query with WITH RECURSIVE."
   },
   "hints": [
    {
-    "cs": "Hned za slovem WITH se řekne, že se dotaz bude odkazovat sám na sebe.",
-    "en": "A word after WITH says the query will refer to itself."
+    "cs": "Začátek i přidávání musí počítat s tím, že lístek nemusí být žádný.",
+    "en": "Both the start and the step have to allow for there being no ticket at all."
    },
    {
     "cs": "Poslední hodnota, ze které se ještě smí přidávat, je o jednu menší než n.",
     "en": "The last value you may still add from is one less than n."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "(?i)\\bWITH\\s+RECURSIVE\\b",
+     "text_cs": "Použij WITH RECURSIVE.",
+     "text_en": "Use WITH RECURSIVE."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -22286,10 +22310,67 @@
     "check": "",
     "visible": false,
     "category": "žádný lístek"
+   },
+   {
+    "args": [],
+    "tables": {
+     "pocet": {
+      "columns": [
+       "n"
+      ],
+      "rows": [
+       [
+        12
+       ]
+      ]
+     }
+    },
+    "expect": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ],
+     [
+      10
+     ],
+     [
+      11
+     ],
+     [
+      12
+     ]
+    ],
+    "ordered": false,
+    "check": "",
+    "visible": false,
+    "category": "víc lístků"
    }
   ],
   "entry": "main",
-  "starter_code": "WITH ____ listky(cislo) AS (\n    SELECT 1 FROM pocet WHERE n >= 1\n    ____ ALL\n    SELECT cislo + 1 FROM listky, pocet WHERE cislo ____ n\n)\nSELECT cislo FROM listky;\n",
+  "starter_code": "SELECT 1\nFROM pocet;\n",
   "solution": "WITH RECURSIVE listky(cislo) AS (\n    SELECT 1 FROM pocet WHERE n >= 1\n    UNION ALL\n    SELECT cislo + 1 FROM listky, pocet WHERE cislo < n\n)\nSELECT cislo FROM listky;\n",
   "signature": "",
   "giver": "examiner",
@@ -23235,27 +23316,35 @@
   ]
  },
  "r17_q01": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "sql",
   "own_title": {
    "cs": "Dílo 1: kniha Rady",
    "en": "Work 1: the Council's book"
   },
   "own_story": {
-   "cs": "První část díla: tabulky evidence Rady s pravidly, která je ochrání. Jména členů musí být vyplněná a různá, stupeň je 1 až 5, hlas patří existujícímu členovi a zasedání, volba je pro, proti nebo zdržel a jeden člen hlasuje na zasedání jednou. Data se nahrávají z tabulek novi_clenove, nova_zasedani a nove_hlasy. Řádky s chybným jménem, stupněm nebo volbou a druhý hlas téhož člena se mají přeskočit. Stupeň i volba jsou v datech vždy vyplněné. Hlasy v datech odkazují jen na řádky, které se opravdu nahrají, protože porušený cizí klíč by skript zastavil i s IGNORE. Doplň chybějící slova.",
-   "en": "The first part of the work: the tables of the Council's register with rules that protect them. Member names must be filled in and unique, the rank is 1 to 5, a vote belongs to an existing member and meeting, the choice is pro (for), proti (against) or zdržel (abstain) and a member votes once per meeting. The data comes from the tables novi_clenove, nova_zasedani and nove_hlasy. Rows with a faulty name, rank or choice and a second vote of the same member should be skipped. The rank and the choice are always filled in. The votes refer only to rows that really get loaded, because a broken foreign key would stop the script even with IGNORE. Fill in the missing words."
+   "cs": "První část díla: tabulky evidence Rady s pravidly, která je ochrání. Jména členů musí být vyplněná a různá, stupeň je 1 až 5, hlas patří existujícímu členovi a zasedání, volba je pro, proti nebo zdržel a jeden člen hlasuje na zasedání jednou. Založ tabulky clenove (id, jmeno, stupen), zasedani (cislo, tema) a hlasy (zasedani, clen, volba). Data se do nich nahrávají z tabulek novi_clenove, nova_zasedani a nove_hlasy a příkazy INSERT jsou připravené. Řádky s chybným jménem, stupněm nebo volbou a druhý hlas téhož člena se mají přeskočit. Stupeň i volba jsou v datech vždy vyplněné. Hlasy v datech odkazují jen na řádky, které se opravdu nahrají, protože porušený cizí klíč by skript zastavil i s IGNORE.",
+   "en": "The first part of the work: the tables of the Council's register with rules that protect them. Member names must be filled in and unique, the rank is 1 to 5, a vote belongs to an existing member and meeting, the choice is pro (for), proti (against) or zdržel (abstain) and a member votes once per meeting. Create the tables clenove (id, jmeno, stupen), zasedani (cislo, tema) and hlasy (zasedani, clen, volba). Data is loaded into them from the tables novi_clenove, nova_zasedani and nove_hlasy and the INSERT statements are prepared. Rows with a faulty name, rank or choice and a second vote of the same member should be skipped. The rank and the choice are always filled in. The votes refer only to rows that really get loaded, because a broken foreign key would stop the script even with IGNORE."
   },
   "hints": [
    {
-    "cs": "Každé prázdné místo je jedno z pravidel nebo jedno slovo, které přeskočí vadný řádek.",
-    "en": "Each gap is one of the rules or one word that skips a faulty row."
+    "cs": "Projdi zadání větu po větě a z každého požadavku udělej pravidlo u sloupce nebo tabulky.",
+    "en": "Go through the task sentence by sentence and turn each demand into a rule on a column or a table."
    },
    {
     "cs": "Pravidla tabulky: povinná hodnota, kontrola rozsahu, odkaz, jedinečná dvojice.",
     "en": "Table rules: a required value, a range check, a reference, a unique pair."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "(?is)\\bREFERENCES\\b.*\\bREFERENCES\\b",
+     "text_cs": "Hlas má odkazem REFERENCES patřit k členovi i k zasedání.",
+     "text_en": "A vote has to point at both a member and a meeting with REFERENCES."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -23489,7 +23578,7 @@
    }
   ],
   "entry": "main",
-  "starter_code": "CREATE TABLE clenove (\n    id INTEGER PRIMARY KEY,\n    jmeno TEXT ____ NULL UNIQUE,\n    stupen INTEGER ____ (stupen BETWEEN 1 AND 5)\n);\nCREATE TABLE zasedani (cislo INTEGER PRIMARY KEY, tema TEXT NOT NULL);\nCREATE TABLE hlasy (\n    zasedani INTEGER REFERENCES zasedani (cislo),\n    clen INTEGER ____ clenove (id),\n    volba TEXT CHECK (volba IN ('pro', 'proti', 'zdržel')),\n    ____ (zasedani, clen)\n);\n\nINSERT OR ____ INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;\nINSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;\nINSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;\n",
+  "starter_code": "INSERT OR IGNORE INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;\nINSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;\nINSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;\n",
   "solution": "CREATE TABLE clenove (\n    id INTEGER PRIMARY KEY,\n    jmeno TEXT NOT NULL UNIQUE,\n    stupen INTEGER CHECK (stupen BETWEEN 1 AND 5)\n);\nCREATE TABLE zasedani (cislo INTEGER PRIMARY KEY, tema TEXT NOT NULL);\nCREATE TABLE hlasy (\n    zasedani INTEGER REFERENCES zasedani (cislo),\n    clen INTEGER REFERENCES clenove (id),\n    volba TEXT CHECK (volba IN ('pro', 'proti', 'zdržel')),\n    UNIQUE (zasedani, clen)\n);\n\nINSERT OR IGNORE INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;\nINSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;\nINSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;\n",
   "signature": "",
   "giver": "artisan",

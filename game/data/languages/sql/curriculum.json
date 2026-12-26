@@ -1749,6 +1749,208 @@
    ]
   },
   {
+   "id": "k_sql_variables_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav: zlato po odměně",
+    "en": "Fix: gold after the reward"
+   },
+   "story": {
+    "cs": "Dotaz má vypsat, kolik zlata bude hrdina mít po odměně, ale vychází jen odměna. Tabulka hrac má sloupce zlato a odmena.",
+    "en": "The query should print how much gold the hero will have after the reward, but only the reward comes out. The table hrac has the columns zlato and odmena."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT 'zlato' + odmena\nFROM hrac;\n",
+   "solution": "SELECT zlato + odmena\nFROM hrac;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "hrac": {
+       "columns": [
+        "zlato",
+        "odmena"
+       ],
+       "rows": [
+        [
+         100,
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hrac": {
+       "columns": [
+        "zlato",
+        "odmena"
+       ],
+       "rows": [
+        [
+         100,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hrac": {
+       "columns": [
+        "zlato",
+        "odmena"
+       ],
+       "rows": [
+        [
+         100,
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_variables_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Obvod a obsah",
+    "en": "Perimeter and area"
+   },
+   "story": {
+    "cs": "Tabulka pole má sloupce sirka a vyska. Ke každému poli vypiš obvod (potřebný plot) a obsah, v tomhle pořadí.",
+    "en": "The table pole has the columns sirka and vyska. For each field print the perimeter (the fence needed) and the area, in this order."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT sirka, vyska\nFROM pole;\n",
+   "solution": "SELECT 2 * (sirka + vyska) AS obvod, sirka * vyska AS obsah\nFROM pole;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "pole": {
+       "columns": [
+        "sirka",
+        "vyska"
+       ],
+       "rows": [
+        [
+         3,
+         "{a}"
+        ],
+        [
+         "{a}",
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pole": {
+       "columns": [
+        "sirka",
+        "vyska"
+       ],
+       "rows": [
+        [
+         3,
+         5
+        ],
+        [
+         5,
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pole": {
+       "columns": [
+        "sirka",
+        "vyska"
+       ],
+       "rows": [
+        [
+         3,
+         "{b}"
+        ],
+        [
+         "{b}",
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_integer_division",
    "code_language": "sql",
    "entry": "cviceni",
@@ -1838,6 +2040,229 @@
    ]
   },
   {
+   "id": "k_sql_integer_division_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav: ztracené půlky",
+    "en": "Fix: the lost halves"
+   },
+   "story": {
+    "cs": "Tabulka vysledky má sloupce prvni a druhy. Dotaz má vypsat jejich průměr, ale půlky se ztrácejí.",
+    "en": "The table vysledky has the columns prvni and druhy. The query should print their average, but the halves get lost."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT (prvni + druhy) / 2\nFROM vysledky;\n",
+   "solution": "SELECT (prvni + druhy) / 2.0\nFROM vysledky;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vysledky": {
+       "columns": [
+        "prvni",
+        "druhy"
+       ],
+       "rows": [
+        [
+         10,
+         "{a}"
+        ],
+        [
+         11,
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vysledky": {
+       "columns": [
+        "prvni",
+        "druhy"
+       ],
+       "rows": [
+        [
+         10,
+         5
+        ],
+        [
+         11,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vysledky": {
+       "columns": [
+        "prvni",
+        "druhy"
+       ],
+       "rows": [
+        [
+         10,
+         "{b}"
+        ],
+        [
+         11,
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_integer_division_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Jen celá balení",
+    "en": "Whole packs only"
+   },
+   "story": {
+    "cs": "Tabulka nakup má sloupce kusu (kolik jich máš), v_baleni a cena (za jedno balení). Prodávají se jen plná balení. Vypiš, kolik za ně dostaneš.",
+    "en": "The table nakup has the columns kusu (how many you have), v_baleni (per pack) and cena (price of one pack). Only full packs are sold. Print how much you get for them."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT kusu\nFROM nakup;\n",
+   "solution": "SELECT kusu / v_baleni * cena\nFROM nakup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "nakup": {
+       "columns": [
+        "kusu",
+        "v_baleni",
+        "cena"
+       ],
+       "rows": [
+        [
+         100,
+         "{a}",
+         7
+        ],
+        [
+         59,
+         "{a}",
+         12
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "nakup": {
+       "columns": [
+        "kusu",
+        "v_baleni",
+        "cena"
+       ],
+       "rows": [
+        [
+         100,
+         5,
+         7
+        ],
+        [
+         59,
+         5,
+         12
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "nakup": {
+       "columns": [
+        "kusu",
+        "v_baleni",
+        "cena"
+       ],
+       "rows": [
+        [
+         100,
+         "{b}",
+         7
+        ],
+        [
+         59,
+         "{b}",
+         12
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_modulo",
    "code_language": "sql",
    "entry": "cviceni",
@@ -1915,6 +2340,220 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_modulo_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav: hodiny přes půlnoc",
+    "en": "Fix: hours past midnight"
+   },
+   "story": {
+    "cs": "Tabulka hlidka má sloupce ted (hodina 0 až 23) a za (za kolik hodin). Dotaz má vypsat, kolik bude hodin, ale přes půlnoc vychází nesmysl.",
+    "en": "The table hlidka has the columns ted (hour 0 to 23) and za (in how many hours). The query should print what hour it will be, but past midnight it gives nonsense."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT ted + za % 24\nFROM hlidka;\n",
+   "solution": "SELECT (ted + za) % 24\nFROM hlidka;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "hlidka": {
+       "columns": [
+        "ted",
+        "za"
+       ],
+       "rows": [
+        [
+         23,
+         "{a}"
+        ],
+        [
+         9,
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hlidka": {
+       "columns": [
+        "ted",
+        "za"
+       ],
+       "rows": [
+        [
+         23,
+         5
+        ],
+        [
+         9,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hlidka": {
+       "columns": [
+        "ted",
+        "za"
+       ],
+       "rows": [
+        [
+         23,
+         "{b}"
+        ],
+        [
+         9,
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_modulo_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Tři brány",
+    "en": "Three gates"
+   },
+   "story": {
+    "cs": "Tabulka listky má sloupec cislo. Lidé jdou po řadě do tří bran: brána je zbytek po dělení třemi plus 1. Vypiš číslo lístku a jeho bránu.",
+    "en": "The table listky has the column cislo. People go in turn to three gates: the gate is the remainder after dividing by three plus 1. Print the ticket number and its gate."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cislo\nFROM listky;\n",
+   "solution": "SELECT cislo, cislo % 3 + 1\nFROM listky;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "listky": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         17
+        ],
+        [
+         "{a}"
+        ],
+        [
+         30
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "listky": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         17
+        ],
+        [
+         5
+        ],
+        [
+         30
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "listky": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         17
+        ],
+        [
+         "{b}"
+        ],
+        [
+         30
         ]
        ]
       }
@@ -2073,6 +2712,298 @@
    ]
   },
   {
+   "id": "k_sql_conditions_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav: co dochází",
+    "en": "Fix: what is running out"
+   },
+   "story": {
+    "cs": "Tabulka zbozi má sloupce nazev, kusy a mez. Dotaz má vypsat názvy zboží, kterého je méně než jeho mez, ale vypisuje to, čeho je dost.",
+    "en": "The table zbozi has the columns nazev, kusy and mez. The query should print the names of goods that are below their limit, but it prints the plentiful ones."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT nazev\nFROM zbozi\nWHERE kusy > mez;\n",
+   "solution": "SELECT nazev\nFROM zbozi\nWHERE kusy < mez;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "kusy",
+        "mez"
+       ],
+       "rows": [
+        [
+         "lano",
+         1,
+         "{a}"
+        ],
+        [
+         "sůl",
+         12,
+         "{a}"
+        ],
+        [
+         "med",
+         "{a}",
+         5
+        ],
+        [
+         "svíčka",
+         4,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "kusy",
+        "mez"
+       ],
+       "rows": [
+        [
+         "lano",
+         1,
+         5
+        ],
+        [
+         "sůl",
+         12,
+         5
+        ],
+        [
+         "med",
+         5,
+         5
+        ],
+        [
+         "svíčka",
+         4,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "kusy",
+        "mez"
+       ],
+       "rows": [
+        [
+         "lano",
+         1,
+         "{b}"
+        ],
+        [
+         "sůl",
+         12,
+         "{b}"
+        ],
+        [
+         "med",
+         "{b}",
+         5
+        ],
+        [
+         "svíčka",
+         4,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_conditions_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Špatné kódy",
+    "en": "Wrong codes"
+   },
+   "story": {
+    "cs": "Tabulka zamky má sloupce dvere, zadany a spravny. Vypiš dveře a zadaný kód všude, kde se zadaný kód se správným neshoduje.",
+    "en": "The table zamky has the columns dvere, zadany and spravny. Print the door and the entered code wherever the entered code does not match the correct one."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT dvere, zadany\nFROM zamky;\n",
+   "solution": "SELECT dvere, zadany\nFROM zamky\nWHERE zadany <> spravny;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zamky": {
+       "columns": [
+        "dvere",
+        "zadany",
+        "spravny"
+       ],
+       "rows": [
+        [
+         "brána",
+         "{a}",
+         4
+        ],
+        [
+         "sklep",
+         7,
+         7
+        ],
+        [
+         "věž",
+         3,
+         "{a}"
+        ],
+        [
+         "stáj",
+         "{a}",
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zamky": {
+       "columns": [
+        "dvere",
+        "zadany",
+        "spravny"
+       ],
+       "rows": [
+        [
+         "brána",
+         5,
+         4
+        ],
+        [
+         "sklep",
+         7,
+         7
+        ],
+        [
+         "věž",
+         3,
+         5
+        ],
+        [
+         "stáj",
+         5,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zamky": {
+       "columns": [
+        "dvere",
+        "zadany",
+        "spravny"
+       ],
+       "rows": [
+        [
+         "brána",
+         "{b}",
+         4
+        ],
+        [
+         "sklep",
+         7,
+         7
+        ],
+        [
+         "věž",
+         3,
+         "{b}"
+        ],
+        [
+         "stáj",
+         "{b}",
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_short_circuit",
    "code_language": "sql",
    "entry": "cviceni",
@@ -2216,6 +3147,310 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_short_circuit_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav: nováček v hlídce",
+    "en": "Fix: a rookie on the watch"
+   },
+   "story": {
+    "cs": "Tabulka vojaci má sloupce jmeno, druh a sluzba (roky). Dotaz má vybrat lučištníky (luk) a kopiníky (kopí) se službou aspoň 5 let, ale pustí i nováčky.",
+    "en": "The table vojaci has the columns jmeno, druh and sluzba (years). The query should pick archers (luk) and spearmen (kopí) with at least 5 years of service, but rookies get through too."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno\nFROM vojaci\nWHERE druh = 'luk' OR druh = 'kopí' AND sluzba >= 5;\n",
+   "solution": "SELECT jmeno\nFROM vojaci\nWHERE (druh = 'luk' OR druh = 'kopí') AND sluzba >= 5;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vojaci": {
+       "columns": [
+        "jmeno",
+        "druh",
+        "sluzba"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "luk",
+         1
+        ],
+        [
+         "Bo",
+         "kopí",
+         "{a}"
+        ],
+        [
+         "Cyr",
+         "luk",
+         "{a}"
+        ],
+        [
+         "Dan",
+         "meč",
+         9
+        ],
+        [
+         "Eda",
+         "kopí",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vojaci": {
+       "columns": [
+        "jmeno",
+        "druh",
+        "sluzba"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "luk",
+         1
+        ],
+        [
+         "Bo",
+         "kopí",
+         5
+        ],
+        [
+         "Cyr",
+         "luk",
+         5
+        ],
+        [
+         "Dan",
+         "meč",
+         9
+        ],
+        [
+         "Eda",
+         "kopí",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vojaci": {
+       "columns": [
+        "jmeno",
+        "druh",
+        "sluzba"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "luk",
+         1
+        ],
+        [
+         "Bo",
+         "kopí",
+         "{b}"
+        ],
+        [
+         "Cyr",
+         "luk",
+         "{b}"
+        ],
+        [
+         "Dan",
+         "meč",
+         9
+        ],
+        [
+         "Eda",
+         "kopí",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_short_circuit_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Vody v polici",
+    "en": "Waters on the shelf"
+   },
+   "story": {
+    "cs": "Tabulka lektvary má sloupce nazev a sila. Vypiš názvy, které končí slovem voda a jejichž síla není od 3 do 6.",
+    "en": "The table lektvary has the columns nazev and sila. Print the names that end with the word voda and whose strength is not from 3 to 6."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT nazev\nFROM lektvary;\n",
+   "solution": "SELECT nazev\nFROM lektvary\nWHERE nazev LIKE '%voda' AND sila NOT BETWEEN 3 AND 6;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "lektvary": {
+       "columns": [
+        "nazev",
+        "sila"
+       ],
+       "rows": [
+        [
+         "živá voda",
+         "{a}"
+        ],
+        [
+         "mrtvá voda",
+         8
+        ],
+        [
+         "voda z ledu",
+         9
+        ],
+        [
+         "medová voda",
+         4
+        ],
+        [
+         "odvar",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lektvary": {
+       "columns": [
+        "nazev",
+        "sila"
+       ],
+       "rows": [
+        [
+         "živá voda",
+         5
+        ],
+        [
+         "mrtvá voda",
+         8
+        ],
+        [
+         "voda z ledu",
+         9
+        ],
+        [
+         "medová voda",
+         4
+        ],
+        [
+         "odvar",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lektvary": {
+       "columns": [
+        "nazev",
+        "sila"
+       ],
+       "rows": [
+        [
+         "živá voda",
+         "{b}"
+        ],
+        [
+         "mrtvá voda",
+         8
+        ],
+        [
+         "voda z ledu",
+         9
+        ],
+        [
+         "medová voda",
+         4
+        ],
+        [
+         "odvar",
+         1
         ]
        ]
       }
@@ -2410,6 +3645,304 @@
    ]
   },
   {
+   "id": "k_sql_loops_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Oprav: stupně vítězů",
+    "en": "Fix: the podium"
+   },
+   "story": {
+    "cs": "Tabulka zavod má sloupce jmeno a cas. Dotaz má vypsat tři nejrychlejší od nejlepšího, ale vypisuje tři nejpomalejší.",
+    "en": "The table zavod has the columns jmeno and cas. The query should print the three fastest, best first, but it prints the three slowest."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, cas\nFROM zavod\nORDER BY cas DESC\nLIMIT 3;\n",
+   "solution": "SELECT jmeno, cas\nFROM zavod\nORDER BY cas\nLIMIT 3;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zavod": {
+       "columns": [
+        "jmeno",
+        "cas"
+       ],
+       "rows": [
+        [
+         "Ada",
+         25
+        ],
+        [
+         "Bo",
+         "{a}"
+        ],
+        [
+         "Cyr",
+         31
+        ],
+        [
+         "Dan",
+         23
+        ],
+        [
+         "Eda",
+         22
+        ],
+        [
+         "Fík",
+         40
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": true,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zavod": {
+       "columns": [
+        "jmeno",
+        "cas"
+       ],
+       "rows": [
+        [
+         "Ada",
+         25
+        ],
+        [
+         "Bo",
+         5
+        ],
+        [
+         "Cyr",
+         31
+        ],
+        [
+         "Dan",
+         23
+        ],
+        [
+         "Eda",
+         22
+        ],
+        [
+         "Fík",
+         40
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": true,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zavod": {
+       "columns": [
+        "jmeno",
+        "cas"
+       ],
+       "rows": [
+        [
+         "Ada",
+         25
+        ],
+        [
+         "Bo",
+         "{b}"
+        ],
+        [
+         "Cyr",
+         31
+        ],
+        [
+         "Dan",
+         23
+        ],
+        [
+         "Eda",
+         22
+        ],
+        [
+         "Fík",
+         40
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": true,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_loops_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Druhý a třetí",
+    "en": "Second and third"
+   },
+   "story": {
+    "cs": "Tabulka hraci má sloupce jmeno a body. Vítěz už cenu dostal. Vypiš jméno a body druhého a třetího v pořadí od nejvyšších bodů.",
+    "en": "The table hraci has the columns jmeno and body. The winner already has a prize. Print the name and points of the second and third, ordered from the highest points."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, body\nFROM hraci\nORDER BY body DESC\nLIMIT 2;\n",
+   "solution": "SELECT jmeno, body\nFROM hraci\nORDER BY body DESC\nLIMIT 2 OFFSET 1;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "hraci": {
+       "columns": [
+        "jmeno",
+        "body"
+       ],
+       "rows": [
+        [
+         "Lex",
+         "{a}"
+        ],
+        [
+         "Ida",
+         60
+        ],
+        [
+         "Ula",
+         1
+        ],
+        [
+         "Ota",
+         41
+        ],
+        [
+         "Rok",
+         0
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": true,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hraci": {
+       "columns": [
+        "jmeno",
+        "body"
+       ],
+       "rows": [
+        [
+         "Lex",
+         5
+        ],
+        [
+         "Ida",
+         60
+        ],
+        [
+         "Ula",
+         1
+        ],
+        [
+         "Ota",
+         41
+        ],
+        [
+         "Rok",
+         0
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": true,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hraci": {
+       "columns": [
+        "jmeno",
+        "body"
+       ],
+       "rows": [
+        [
+         "Lex",
+         "{b}"
+        ],
+        [
+         "Ida",
+         60
+        ],
+        [
+         "Ula",
+         1
+        ],
+        [
+         "Ota",
+         41
+        ],
+        [
+         "Rok",
+         0
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": true,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_aggregates",
    "code_language": "sql",
    "entry": "cviceni",
@@ -2565,6 +4098,277 @@
    ]
   },
   {
+   "id": "k_sql_sql_aggregates_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_aggregates"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Oprav: hosté, ne návštěvy",
+    "en": "Fix: guests, not visits"
+   },
+   "story": {
+    "cs": "Tabulka navstevy má sloupec host s číslem hosta. Dotaz má vypsat počet různých hostů a nejvyšší číslo hosta, ale počítá každou návštěvu.",
+    "en": "The table navstevy has the column host with the guest number. The query should print the number of different guests and the highest guest number, but it counts every visit."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT COUNT(host), MAX(host)\nFROM navstevy;\n",
+   "solution": "SELECT COUNT(DISTINCT host), MAX(host)\nFROM navstevy;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "navstevy": {
+       "columns": [
+        "host"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         "{a}"
+        ],
+        [
+         1
+        ],
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "navstevy": {
+       "columns": [
+        "host"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         5
+        ],
+        [
+         1
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "navstevy": {
+       "columns": [
+        "host"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         "{b}"
+        ],
+        [
+         1
+        ],
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_aggregates_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_aggregates"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Účet z trhu",
+    "en": "The market bill"
+   },
+   "story": {
+    "cs": "Tabulka nakup má sloupce zbozi, kusy a cena (za kus). Vypiš jedním řádkem, kolik stál celý nákup, nejnižší cenu a nejvyšší cenu.",
+    "en": "The table nakup has the columns zbozi, kusy and cena (per piece). Print in one row what the whole purchase cost, the lowest price and the highest price."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT SUM(cena)\nFROM nakup;\n",
+   "solution": "SELECT SUM(kusy * cena), MIN(cena), MAX(cena)\nFROM nakup;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "nakup": {
+       "columns": [
+        "zbozi",
+        "kusy",
+        "cena"
+       ],
+       "rows": [
+        [
+         "chléb",
+         2,
+         3
+        ],
+        [
+         "sůl",
+         "{a}",
+         5
+        ],
+        [
+         "med",
+         1,
+         "{a}"
+        ],
+        [
+         "lano",
+         3,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "nakup": {
+       "columns": [
+        "zbozi",
+        "kusy",
+        "cena"
+       ],
+       "rows": [
+        [
+         "chléb",
+         2,
+         3
+        ],
+        [
+         "sůl",
+         5,
+         5
+        ],
+        [
+         "med",
+         1,
+         5
+        ],
+        [
+         "lano",
+         3,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "nakup": {
+       "columns": [
+        "zbozi",
+        "kusy",
+        "cena"
+       ],
+       "rows": [
+        [
+         "chléb",
+         2,
+         3
+        ],
+        [
+         "sůl",
+         "{b}",
+         5
+        ],
+        [
+         "med",
+         1,
+         "{b}"
+        ],
+        [
+         "lano",
+         3,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_functions",
    "code_language": "sql",
    "entry": "cviceni",
@@ -2642,6 +4446,232 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_functions_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav: zaokrouhlení dolů",
+    "en": "Fix: rounding down"
+   },
+   "story": {
+    "cs": "Tabulka mereni má sloupec soucet tří měření. Dotaz má vypsat jejich průměr (soucet děleno třemi) zaokrouhlený na celé číslo, ale vždy jen usekne desetiny.",
+    "en": "The table mereni has the column soucet, the sum of three readings. The query should print their average (soucet divided by three) rounded to a whole number, but it just cuts the decimals off."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT CAST(soucet / 3.0 AS INTEGER)\nFROM mereni;\n",
+   "solution": "SELECT ROUND(soucet / 3.0)\nFROM mereni;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "soucet"
+       ],
+       "rows": [
+        [
+         8
+        ],
+        [
+         "{a}"
+        ],
+        [
+         20
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "soucet"
+       ],
+       "rows": [
+        [
+         8
+        ],
+        [
+         5
+        ],
+        [
+         20
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "soucet"
+       ],
+       "rows": [
+        [
+         8
+        ],
+        [
+         "{b}"
+        ],
+        [
+         20
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_functions_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Noc a den",
+    "en": "Night and day"
+   },
+   "story": {
+    "cs": "Tabulka teploty má sloupce noc a den. Vypiš jejich rozdíl (vždy kladně) a průměr zaokrouhlený na jedno desetinné místo.",
+    "en": "The table teploty has the columns noc and den. Print their difference (always positive) and the average rounded to one decimal place."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT den - noc\nFROM teploty;\n",
+   "solution": "SELECT ABS(den - noc), ROUND((den + noc) / 2.0, 1)\nFROM teploty;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "teploty": {
+       "columns": [
+        "noc",
+        "den"
+       ],
+       "rows": [
+        [
+         -3,
+         "{a}"
+        ],
+        [
+         10,
+         4
+        ],
+        [
+         "{a}",
+         -2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "teploty": {
+       "columns": [
+        "noc",
+        "den"
+       ],
+       "rows": [
+        [
+         -3,
+         5
+        ],
+        [
+         10,
+         4
+        ],
+        [
+         5,
+         -2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "teploty": {
+       "columns": [
+        "noc",
+        "den"
+       ],
+       "rows": [
+        [
+         -3,
+         "{b}"
+        ],
+        [
+         10,
+         4
+        ],
+        [
+         "{b}",
+         -2
         ]
        ]
       }
@@ -2791,6 +4821,232 @@
    ]
   },
   {
+   "id": "k_sql_string_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav: konec nápisu",
+    "en": "Fix: the end of the inscription"
+   },
+   "story": {
+    "cs": "Tabulka napisy má sloupce text a n. Dotaz má vypsat posledních n znaků každého textu, ale vypisuje trochu jiné.",
+    "en": "The table napisy has the columns text and n. The query should print the last n characters of every text, but it prints slightly different ones."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT SUBSTR(text, LENGTH(text) - n, n)\nFROM napisy;\n",
+   "solution": "SELECT SUBSTR(text, LENGTH(text) - n + 1, n)\nFROM napisy;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "napisy": {
+       "columns": [
+        "text",
+        "n"
+       ],
+       "rows": [
+        [
+         "nejvzácnější lektvar z bažin",
+         "{a}"
+        ],
+        [
+         "nejstarší kronika z citadely",
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "napisy": {
+       "columns": [
+        "text",
+        "n"
+       ],
+       "rows": [
+        [
+         "nejvzácnější lektvar z bažin",
+         5
+        ],
+        [
+         "nejstarší kronika z citadely",
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "napisy": {
+       "columns": [
+        "text",
+        "n"
+       ],
+       "rows": [
+        [
+         "nejvzácnější lektvar z bažin",
+         "{b}"
+        ],
+        [
+         "nejstarší kronika z citadely",
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_string_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Štítky do šatny",
+    "en": "Cloakroom tags"
+   },
+   "story": {
+    "cs": "Tabulka hraci má sloupce prijmeni a cislo. Štítek jsou první tři písmena příjmení velkými a hned za nimi číslo, třeba NOV7. Vypiš štítek a délku příjmení.",
+    "en": "The table hraci has the columns prijmeni and cislo. A tag is the first three letters of the surname in capitals followed by the number, such as NOV7. Print the tag and the length of the surname."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT prijmeni\nFROM hraci;\n",
+   "solution": "SELECT UPPER(SUBSTR(prijmeni, 1, 3)) || cislo, LENGTH(prijmeni)\nFROM hraci;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "hraci": {
+       "columns": [
+        "prijmeni",
+        "cislo"
+       ],
+       "rows": [
+        [
+         "novak",
+         "{a}"
+        ],
+        [
+         "kral",
+         12
+        ],
+        [
+         "dvorakova",
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hraci": {
+       "columns": [
+        "prijmeni",
+        "cislo"
+       ],
+       "rows": [
+        [
+         "novak",
+         5
+        ],
+        [
+         "kral",
+         12
+        ],
+        [
+         "dvorakova",
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hraci": {
+       "columns": [
+        "prijmeni",
+        "cislo"
+       ],
+       "rows": [
+        [
+         "novak",
+         "{b}"
+        ],
+        [
+         "kral",
+         12
+        ],
+        [
+         "dvorakova",
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_case",
    "code_language": "sql",
    "entry": "cviceni",
@@ -2868,6 +5124,241 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_case_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_case"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav: nikdo není výborný",
+    "en": "Fix: nobody is excellent"
+   },
+   "story": {
+    "cs": "Tabulka zkousky má sloupce jmeno a body. Od 90 bodů je hodnocení výborně, od 50 prošel, jinak neprošel. Dotaz ale výborně nikdy nedá.",
+    "en": "The table zkousky has the columns jmeno and body. From 90 points the grade is výborně (excellent), from 50 prošel (passed), otherwise neprošel (failed). But the query never gives výborně."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, body,\n    CASE WHEN body >= 50 THEN 'prošel' WHEN body >= 90 THEN 'výborně' ELSE 'neprošel' END\nFROM zkousky;\n",
+   "solution": "SELECT jmeno, body,\n    CASE WHEN body >= 90 THEN 'výborně' WHEN body >= 50 THEN 'prošel' ELSE 'neprošel' END\nFROM zkousky;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zkousky": {
+       "columns": [
+        "jmeno",
+        "body"
+       ],
+       "rows": [
+        [
+         "Ada",
+         95
+        ],
+        [
+         "Bo",
+         "{a}"
+        ],
+        [
+         "Cyr",
+         60
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zkousky": {
+       "columns": [
+        "jmeno",
+        "body"
+       ],
+       "rows": [
+        [
+         "Ada",
+         95
+        ],
+        [
+         "Bo",
+         5
+        ],
+        [
+         "Cyr",
+         60
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zkousky": {
+       "columns": [
+        "jmeno",
+        "body"
+       ],
+       "rows": [
+        [
+         "Ada",
+         95
+        ],
+        [
+         "Bo",
+         "{b}"
+        ],
+        [
+         "Cyr",
+         60
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_case_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_case"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Poštovné",
+    "en": "Postage"
+   },
+   "story": {
+    "cs": "Tabulka baliky má sloupec vaha. Do 5 včetně se platí 2 groše, do 10 včetně 4 groše a nad 10 ke 4 grošům ještě 1 za každou jednotku navíc. Vypiš váhu a cenu.",
+    "en": "The table baliky has the column vaha (weight). Up to and including 5 costs 2 groats, up to and including 10 costs 4, above 10 it is 4 plus 1 for every extra unit. Print the weight and the price."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT vaha, 2\nFROM baliky;\n",
+   "solution": "SELECT vaha,\n    CASE WHEN vaha <= 5 THEN 2 WHEN vaha <= 10 THEN 4 ELSE 4 + (vaha - 10) END\nFROM baliky;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "baliky": {
+       "columns": [
+        "vaha"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         "{a}"
+        ],
+        [
+         10
+        ],
+        [
+         14
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "baliky": {
+       "columns": [
+        "vaha"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         5
+        ],
+        [
+         10
+        ],
+        [
+         14
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "baliky": {
+       "columns": [
+        "vaha"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         "{b}"
+        ],
+        [
+         10
+        ],
+        [
+         14
         ]
        ]
       }
@@ -3016,6 +5507,441 @@
        ],
        "rows": [
         [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_arrays_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Oprav: sklad po druzích",
+    "en": "Fix: stock by kind"
+   },
+   "story": {
+    "cs": "Tabulka sklad má sloupce druh a kusy, jeden druh je v ní vícekrát. Dotaz má vypsat každý druh jednou s celkovým počtem kusů, ale počet nesedí.",
+    "en": "The table sklad has the columns druh and kusy, one kind appears several times. The query should print every kind once with its total count, but the count is wrong."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT druh, kusy\nFROM sklad\nGROUP BY druh;\n",
+   "solution": "SELECT druh, SUM(kusy)\nFROM sklad\nGROUP BY druh;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "chléb",
+         "{a}"
+        ],
+        [
+         "sýr",
+         4
+        ],
+        [
+         "chléb",
+         7
+        ],
+        [
+         "sýr",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "chléb",
+         5
+        ],
+        [
+         "sýr",
+         4
+        ],
+        [
+         "chléb",
+         7
+        ],
+        [
+         "sýr",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "chléb",
+         "{b}"
+        ],
+        [
+         "sýr",
+         4
+        ],
+        [
+         "chléb",
+         7
+        ],
+        [
+         "sýr",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_arrays_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Služby na věžích",
+    "en": "Tower duty"
+   },
+   "story": {
+    "cs": "Tabulka zaznamy má sloupce vez a hodin, co řádek, to jedna služba. Vypiš ke každé věži počet služeb a jejich průměrnou délku.",
+    "en": "The table zaznamy has the columns vez and hodin, each row is one shift. Print for every tower the number of shifts and their average length."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT vez, COUNT(*)\nFROM zaznamy\nGROUP BY vez;\n",
+   "solution": "SELECT vez, COUNT(*), AVG(hodin)\nFROM zaznamy\nGROUP BY vez;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zaznamy": {
+       "columns": [
+        "vez",
+        "hodin"
+       ],
+       "rows": [
+        [
+         "sever",
+         "{a}"
+        ],
+        [
+         "jih",
+         4
+        ],
+        [
+         "sever",
+         9
+        ],
+        [
+         "jih",
+         6
+        ],
+        [
+         "sever",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zaznamy": {
+       "columns": [
+        "vez",
+        "hodin"
+       ],
+       "rows": [
+        [
+         "sever",
+         5
+        ],
+        [
+         "jih",
+         4
+        ],
+        [
+         "sever",
+         9
+        ],
+        [
+         "jih",
+         6
+        ],
+        [
+         "sever",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zaznamy": {
+       "columns": [
+        "vez",
+        "hodin"
+       ],
+       "rows": [
+        [
+         "sever",
+         "{b}"
+        ],
+        [
+         "jih",
+         4
+        ],
+        [
+         "sever",
+         9
+        ],
+        [
+         "jih",
+         6
+        ],
+        [
+         "sever",
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_arrays_4",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Stráže po dnech a branách",
+    "en": "Guards by day and gate"
+   },
+   "story": {
+    "cs": "Tabulka hlidky má sloupce den, brana a straze. Vypiš pro každou dvojici dne a brány, kolik strážných tam dohromady stálo.",
+    "en": "The table hlidky has the columns den (day), brana (gate) and straze (guards). Print for every pair of day and gate how many guards stood there in total."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT den, SUM(straze)\nFROM hlidky\nGROUP BY den;\n",
+   "solution": "SELECT den, brana, SUM(straze)\nFROM hlidky\nGROUP BY den, brana;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "hlidky": {
+       "columns": [
+        "den",
+        "brana",
+        "straze"
+       ],
+       "rows": [
+        [
+         "po",
+         "sever",
+         "{a}"
+        ],
+        [
+         "po",
+         "sever",
+         2
+        ],
+        [
+         "po",
+         "jih",
+         1
+        ],
+        [
+         "út",
+         "sever",
+         3
+        ],
+        [
+         "út",
+         "sever",
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hlidky": {
+       "columns": [
+        "den",
+        "brana",
+        "straze"
+       ],
+       "rows": [
+        [
+         "po",
+         "sever",
+         5
+        ],
+        [
+         "po",
+         "sever",
+         2
+        ],
+        [
+         "po",
+         "jih",
+         1
+        ],
+        [
+         "út",
+         "sever",
+         3
+        ],
+        [
+         "út",
+         "sever",
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "hlidky": {
+       "columns": [
+        "den",
+        "brana",
+        "straze"
+       ],
+       "rows": [
+        [
+         "po",
+         "sever",
+         "{b}"
+        ],
+        [
+         "po",
+         "sever",
+         2
+        ],
+        [
+         "po",
+         "jih",
+         1
+        ],
+        [
+         "út",
+         "sever",
+         3
+        ],
+        [
+         "út",
+         "sever",
          "{b}"
         ]
        ]
@@ -3178,6 +6104,316 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_having_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_having"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Oprav: štědří dárci",
+    "en": "Fix: generous donors"
+   },
+   "story": {
+    "cs": "Tabulka dary má sloupce darce a castka. Dotaz má vypsat dárce, kteří dali dohromady aspoň 10, a jejich součet. Teď ale bere jen jednotlivé velké dary.",
+    "en": "The table dary has the columns darce and castka. The query should print donors who gave at least 10 altogether, with their sum. Right now it only counts single large gifts."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT darce, SUM(castka)\nFROM dary\nWHERE castka >= 10\nGROUP BY darce;\n",
+   "solution": "SELECT darce, SUM(castka)\nFROM dary\nGROUP BY darce\nHAVING SUM(castka) >= 10;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "dary": {
+       "columns": [
+        "darce",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         6
+        ],
+        [
+         "Ida",
+         5
+        ],
+        [
+         "Lex",
+         12
+        ],
+        [
+         "Ota",
+         "{a}"
+        ],
+        [
+         "Ota",
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dary": {
+       "columns": [
+        "darce",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         6
+        ],
+        [
+         "Ida",
+         5
+        ],
+        [
+         "Lex",
+         12
+        ],
+        [
+         "Ota",
+         5
+        ],
+        [
+         "Ota",
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dary": {
+       "columns": [
+        "darce",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         6
+        ],
+        [
+         "Ida",
+         5
+        ],
+        [
+         "Lex",
+         12
+        ],
+        [
+         "Ota",
+         "{b}"
+        ],
+        [
+         "Ota",
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_having_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_having"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Rychlí a vytrvalí",
+    "en": "Fast and persistent"
+   },
+   "story": {
+    "cs": "Tabulka pokusy má sloupce hrac a cas. Do finále jde, kdo má aspoň dva pokusy a průměrný čas pod 10. Vypiš jeho jméno a průměr.",
+    "en": "The table pokusy has the columns hrac and cas. The final is for those with at least two tries and an average time under 10. Print the name and the average."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT hrac, AVG(cas)\nFROM pokusy\nGROUP BY hrac;\n",
+   "solution": "SELECT hrac, AVG(cas)\nFROM pokusy\nGROUP BY hrac\nHAVING COUNT(*) >= 2 AND AVG(cas) < 10;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "pokusy": {
+       "columns": [
+        "hrac",
+        "cas"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "{a}"
+        ],
+        [
+         "Ada",
+         8
+        ],
+        [
+         "Bo",
+         3
+        ],
+        [
+         "Cyr",
+         20
+        ],
+        [
+         "Cyr",
+         4
+        ],
+        [
+         "Dan",
+         5
+        ],
+        [
+         "Dan",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pokusy": {
+       "columns": [
+        "hrac",
+        "cas"
+       ],
+       "rows": [
+        [
+         "Ada",
+         5
+        ],
+        [
+         "Ada",
+         8
+        ],
+        [
+         "Bo",
+         3
+        ],
+        [
+         "Cyr",
+         20
+        ],
+        [
+         "Cyr",
+         4
+        ],
+        [
+         "Dan",
+         5
+        ],
+        [
+         "Dan",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pokusy": {
+       "columns": [
+        "hrac",
+        "cas"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "{b}"
+        ],
+        [
+         "Ada",
+         8
+        ],
+        [
+         "Bo",
+         3
+        ],
+        [
+         "Cyr",
+         20
+        ],
+        [
+         "Cyr",
+         4
+        ],
+        [
+         "Dan",
+         5
+        ],
+        [
+         "Dan",
+         6
         ]
        ]
       }
@@ -3399,6 +6635,609 @@
    ]
   },
   {
+   "id": "k_sql_sql_join_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_join"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Oprav: cizí koně",
+    "en": "Fix: the wrong horses"
+   },
+   "story": {
+    "cs": "Tabulka rytiri (id, jmeno) a kone (id, jmeno, majitel, vek), kde majitel je id rytíře. Dotaz má vypsat rytíře, jeho koně a věk koně, ale dává jim cizí koně.",
+    "en": "Tables rytiri (id, jmeno) and kone (id, jmeno, majitel, vek), where majitel is the knight's id. The query should print the knight, their horse and the horse's age, but it gives them other knights' horses."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT r.jmeno, k.jmeno, k.vek\nFROM rytiri AS r\nJOIN kone AS k ON k.id = r.id;\n",
+   "solution": "SELECT r.jmeno, k.jmeno, k.vek\nFROM rytiri AS r\nJOIN kone AS k ON k.majitel = r.id;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "rytiri": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Radim"
+        ],
+        [
+         2,
+         "Ula"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "kone": {
+       "columns": [
+        "id",
+        "jmeno",
+        "majitel",
+        "vek"
+       ],
+       "rows": [
+        [
+         1,
+         "Blesk",
+         2,
+         "{a}"
+        ],
+        [
+         2,
+         "Vrbka",
+         3,
+         7
+        ],
+        [
+         3,
+         "Kuře",
+         1,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "rytiri": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Radim"
+        ],
+        [
+         2,
+         "Ula"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "kone": {
+       "columns": [
+        "id",
+        "jmeno",
+        "majitel",
+        "vek"
+       ],
+       "rows": [
+        [
+         1,
+         "Blesk",
+         2,
+         5
+        ],
+        [
+         2,
+         "Vrbka",
+         3,
+         7
+        ],
+        [
+         3,
+         "Kuře",
+         1,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "rytiri": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Radim"
+        ],
+        [
+         2,
+         "Ula"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "kone": {
+       "columns": [
+        "id",
+        "jmeno",
+        "majitel",
+        "vek"
+       ],
+       "rows": [
+        [
+         1,
+         "Blesk",
+         2,
+         "{b}"
+        ],
+        [
+         2,
+         "Vrbka",
+         3,
+         7
+        ],
+        [
+         3,
+         "Kuře",
+         1,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_join_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_join"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Kdo čte co",
+    "en": "Who reads what"
+   },
+   "story": {
+    "cs": "Tabulky ctenari (id, jmeno), knihy (id, nazev, stran) a vypujcky (ctenar, kniha) s jejich id. Vypiš ke každé výpůjčce jméno čtenáře, název knihy a počet stran.",
+    "en": "Tables ctenari (id, jmeno), knihy (id, nazev, stran) and vypujcky (ctenar, kniha) holding their ids. For every loan print the reader's name, the book title and the number of pages."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT ctenar, kniha\nFROM vypujcky;\n",
+   "solution": "SELECT c.jmeno, k.nazev, k.stran\nFROM vypujcky AS v\nJOIN ctenari AS c ON c.id = v.ctenar\nJOIN knihy AS k ON k.id = v.kniha;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "ctenari": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ]
+       ]
+      },
+      "knihy": {
+       "columns": [
+        "id",
+        "nazev",
+        "stran"
+       ],
+       "rows": [
+        [
+         1,
+         "Runy",
+         "{a}"
+        ],
+        [
+         2,
+         "Byliny",
+         120
+        ],
+        [
+         3,
+         "Mapy",
+         90
+        ]
+       ]
+      },
+      "vypujcky": {
+       "columns": [
+        "ctenar",
+        "kniha"
+       ],
+       "rows": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ctenari": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ]
+       ]
+      },
+      "knihy": {
+       "columns": [
+        "id",
+        "nazev",
+        "stran"
+       ],
+       "rows": [
+        [
+         1,
+         "Runy",
+         5
+        ],
+        [
+         2,
+         "Byliny",
+         120
+        ],
+        [
+         3,
+         "Mapy",
+         90
+        ]
+       ]
+      },
+      "vypujcky": {
+       "columns": [
+        "ctenar",
+        "kniha"
+       ],
+       "rows": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ctenari": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ]
+       ]
+      },
+      "knihy": {
+       "columns": [
+        "id",
+        "nazev",
+        "stran"
+       ],
+       "rows": [
+        [
+         1,
+         "Runy",
+         "{b}"
+        ],
+        [
+         2,
+         "Byliny",
+         120
+        ],
+        [
+         3,
+         "Mapy",
+         90
+        ]
+       ]
+      },
+      "vypujcky": {
+       "columns": [
+        "ctenar",
+        "kniha"
+       ],
+       "rows": [
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_join_4",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_join"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Učitelé a žáci",
+    "en": "Teachers and pupils"
+   },
+   "story": {
+    "cs": "Tabulka lide má sloupce id, jmeno, ucitel (id jiného člověka ze stejné tabulky) a rok. Vypiš jméno žáka, jméno jeho učitele a rok. Kdo učitele nemá, ve výpisu není.",
+    "en": "The table lide has the columns id, jmeno, ucitel (the id of another person in the same table) and rok. Print the pupil's name, their teacher's name and the year. People with no teacher are left out."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, ucitel, rok\nFROM lide;\n",
+   "solution": "SELECT zak.jmeno, ucitel.jmeno, zak.rok\nFROM lide AS zak\nJOIN lide AS ucitel ON ucitel.id = zak.ucitel;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "ucitel",
+        "rok"
+       ],
+       "rows": [
+        [
+         1,
+         "Orm",
+         null,
+         1
+        ],
+        [
+         2,
+         "Ida",
+         1,
+         "{a}"
+        ],
+        [
+         3,
+         "Lex",
+         1,
+         4
+        ],
+        [
+         4,
+         "Ula",
+         2,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "ucitel",
+        "rok"
+       ],
+       "rows": [
+        [
+         1,
+         "Orm",
+         null,
+         1
+        ],
+        [
+         2,
+         "Ida",
+         1,
+         5
+        ],
+        [
+         3,
+         "Lex",
+         1,
+         4
+        ],
+        [
+         4,
+         "Ula",
+         2,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "ucitel",
+        "rok"
+       ],
+       "rows": [
+        [
+         1,
+         "Orm",
+         null,
+         1
+        ],
+        [
+         2,
+         "Ida",
+         1,
+         "{b}"
+        ],
+        [
+         3,
+         "Lex",
+         1,
+         4
+        ],
+        [
+         4,
+         "Ula",
+         2,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_null",
    "code_language": "sql",
    "entry": "cviceni",
@@ -3536,6 +7375,477 @@
    ]
   },
   {
+   "id": "k_sql_sql_null_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_null"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Oprav: nikdo se nehlásí",
+    "en": "Fix: nobody steps forward"
+   },
+   "story": {
+    "cs": "Tabulka ukoly má sloupce nazev, resitel a body. Dotaz má vypsat název a body úkolů, které nikdo neřeší, ale nevrátí nic.",
+    "en": "The table ukoly has the columns nazev, resitel (solver) and body. The query should print the name and points of tasks nobody is solving, but it returns nothing."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT nazev, body\nFROM ukoly\nWHERE resitel = NULL;\n",
+   "solution": "SELECT nazev, body\nFROM ukoly\nWHERE resitel IS NULL;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "ukoly": {
+       "columns": [
+        "nazev",
+        "resitel",
+        "body"
+       ],
+       "rows": [
+        [
+         "lano",
+         null,
+         "{a}"
+        ],
+        [
+         "sůl",
+         "Ida",
+         3
+        ],
+        [
+         "med",
+         null,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ukoly": {
+       "columns": [
+        "nazev",
+        "resitel",
+        "body"
+       ],
+       "rows": [
+        [
+         "lano",
+         null,
+         5
+        ],
+        [
+         "sůl",
+         "Ida",
+         3
+        ],
+        [
+         "med",
+         null,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ukoly": {
+       "columns": [
+        "nazev",
+        "resitel",
+        "body"
+       ],
+       "rows": [
+        [
+         "lano",
+         null,
+         "{b}"
+        ],
+        [
+         "sůl",
+         "Ida",
+         3
+        ],
+        [
+         "med",
+         null,
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_null_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_null"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "I ti bez mincí",
+    "en": "Even those without coins"
+   },
+   "story": {
+    "cs": "Tabulky lide (id, jmeno) a mince (clovek, pocet). Vypiš každého člověka a kolik má mincí dohromady. Kdo žádný záznam nemá, má 0, ne NULL.",
+    "en": "Tables lide (id, jmeno) and mince (clovek, pocet). Print every person and how many coins they have altogether. Whoever has no record has 0, not NULL."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT l.jmeno, SUM(m.pocet)\nFROM lide AS l\nJOIN mince AS m ON m.clovek = l.id\nGROUP BY l.id, l.jmeno;\n",
+   "solution": "SELECT l.jmeno, COALESCE(SUM(m.pocet), 0)\nFROM lide AS l\nLEFT JOIN mince AS m ON m.clovek = l.id\nGROUP BY l.id, l.jmeno;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "mince": {
+       "columns": [
+        "clovek",
+        "pocet"
+       ],
+       "rows": [
+        [
+         1,
+         "{a}"
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         3,
+         7
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "mince": {
+       "columns": [
+        "clovek",
+        "pocet"
+       ],
+       "rows": [
+        [
+         1,
+         5
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         3,
+         7
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ]
+       ]
+      },
+      "mince": {
+       "columns": [
+        "clovek",
+        "pocet"
+       ],
+       "rows": [
+        [
+         1,
+         "{b}"
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         3,
+         7
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_null_4",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_null"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Nezaplacené zásilky",
+    "en": "Unpaid parcels"
+   },
+   "story": {
+    "cs": "Tabulka zasilky má sloupce cislo, cena a zaplaceno. Prázdné zaplaceno znamená, že nepřišlo nic. Vypiš číslo a dluh u každé zásilky, která není zaplacená celá.",
+    "en": "The table zasilky has the columns cislo, cena and zaplaceno (paid). An empty zaplaceno means nothing has arrived. Print the number and the debt for every parcel that is not fully paid."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cislo, cena - zaplaceno\nFROM zasilky\nWHERE zaplaceno < cena;\n",
+   "solution": "SELECT cislo, cena - COALESCE(zaplaceno, 0)\nFROM zasilky\nWHERE zaplaceno IS NULL OR zaplaceno < cena;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zasilky": {
+       "columns": [
+        "cislo",
+        "cena",
+        "zaplaceno"
+       ],
+       "rows": [
+        [
+         1,
+         10,
+         10
+        ],
+        [
+         2,
+         "{a}",
+         null
+        ],
+        [
+         3,
+         30,
+         "{a}"
+        ],
+        [
+         4,
+         5,
+         0
+        ],
+        [
+         5,
+         3,
+         7
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zasilky": {
+       "columns": [
+        "cislo",
+        "cena",
+        "zaplaceno"
+       ],
+       "rows": [
+        [
+         1,
+         10,
+         10
+        ],
+        [
+         2,
+         5,
+         null
+        ],
+        [
+         3,
+         30,
+         5
+        ],
+        [
+         4,
+         5,
+         0
+        ],
+        [
+         5,
+         3,
+         7
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zasilky": {
+       "columns": [
+        "cislo",
+        "cena",
+        "zaplaceno"
+       ],
+       "rows": [
+        [
+         1,
+         10,
+         10
+        ],
+        [
+         2,
+         "{b}",
+         null
+        ],
+        [
+         3,
+         30,
+         "{b}"
+        ],
+        [
+         4,
+         5,
+         0
+        ],
+        [
+         5,
+         3,
+         7
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_create",
    "code_language": "sql",
    "entry": "cviceni",
@@ -3620,6 +7930,465 @@
      "expect": [],
      "ordered": false,
      "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_create_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_create"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Oprav: osmnáctiletí",
+    "en": "Fix: the eighteen-year-olds"
+   },
+   "story": {
+    "cs": "Do tabulky ucastnici smí jen ti, komu je aspoň 18. Data jdou z tabulky zadosti (cislo, vek), ale právě osmnáctiletí se dovnitř nedostanou. Oprav pravidlo.",
+    "en": "Only those aged at least 18 may get into the table ucastnici. Data come from the table zadosti (cislo, vek), but exactly eighteen-year-olds do not get in. Fix the rule."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE ucastnici (cislo INTEGER, vek INTEGER CHECK (vek > 18));\nINSERT OR IGNORE INTO ucastnici SELECT cislo, vek FROM zadosti;\n",
+   "solution": "CREATE TABLE ucastnici (cislo INTEGER, vek INTEGER CHECK (vek >= 18));\nINSERT OR IGNORE INTO ucastnici SELECT cislo, vek FROM zadosti;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zadosti": {
+       "columns": [
+        "cislo",
+        "vek"
+       ],
+       "rows": [
+        [
+         "{a}",
+         30
+        ],
+        [
+         11,
+         18
+        ],
+        [
+         12,
+         17
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT cislo, vek FROM ucastnici",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zadosti": {
+       "columns": [
+        "cislo",
+        "vek"
+       ],
+       "rows": [
+        [
+         5,
+         30
+        ],
+        [
+         11,
+         18
+        ],
+        [
+         12,
+         17
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT cislo, vek FROM ucastnici",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zadosti": {
+       "columns": [
+        "cislo",
+        "vek"
+       ],
+       "rows": [
+        [
+         "{b}",
+         30
+        ],
+        [
+         11,
+         18
+        ],
+        [
+         12,
+         17
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT cislo, vek FROM ucastnici",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_create_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_create"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Sklad s pravidly",
+    "en": "A store with rules"
+   },
+   "story": {
+    "cs": "Doplň do CREATE TABLE pravidla: kod se nesmí opakovat, nazev je povinný a kusy jsou bez udání 0. Řádky, které pravidla poruší, připravené příkazy INSERT zahodí.",
+    "en": "Add rules to CREATE TABLE: kod must not repeat, nazev is required and kusy is 0 when not given. The prepared INSERT statements throw away rows that break the rules."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE sklad (kod INTEGER, nazev TEXT, kusy INTEGER);\nINSERT OR IGNORE INTO sklad SELECT kod, nazev, kusy FROM dodavky;\nINSERT OR IGNORE INTO sklad (kod, nazev) SELECT kod, nazev FROM novinky;\n",
+   "solution": "CREATE TABLE sklad (kod INTEGER PRIMARY KEY, nazev TEXT NOT NULL, kusy INTEGER DEFAULT 0);\nINSERT OR IGNORE INTO sklad SELECT kod, nazev, kusy FROM dodavky;\nINSERT OR IGNORE INTO sklad (kod, nazev) SELECT kod, nazev FROM novinky;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "dodavky": {
+       "columns": [
+        "kod",
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         1,
+         "lano",
+         "{a}"
+        ],
+        [
+         2,
+         null,
+         3
+        ],
+        [
+         1,
+         "kopie",
+         9
+        ]
+       ]
+      },
+      "novinky": {
+       "columns": [
+        "kod",
+        "nazev"
+       ],
+       "rows": [
+        [
+         3,
+         "sůl"
+        ],
+        [
+         1,
+         "med"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT kod, nazev, kusy FROM sklad",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dodavky": {
+       "columns": [
+        "kod",
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         1,
+         "lano",
+         5
+        ],
+        [
+         2,
+         null,
+         3
+        ],
+        [
+         1,
+         "kopie",
+         9
+        ]
+       ]
+      },
+      "novinky": {
+       "columns": [
+        "kod",
+        "nazev"
+       ],
+       "rows": [
+        [
+         3,
+         "sůl"
+        ],
+        [
+         1,
+         "med"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT kod, nazev, kusy FROM sklad",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dodavky": {
+       "columns": [
+        "kod",
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         1,
+         "lano",
+         "{b}"
+        ],
+        [
+         2,
+         null,
+         3
+        ],
+        [
+         1,
+         "kopie",
+         9
+        ]
+       ]
+      },
+      "novinky": {
+       "columns": [
+        "kod",
+        "nazev"
+       ],
+       "rows": [
+        [
+         3,
+         "sůl"
+        ],
+        [
+         1,
+         "med"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT kod, nazev, kusy FROM sklad",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_create_4",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_create"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Rozvrh učeben",
+    "en": "The classroom timetable"
+   },
+   "story": {
+    "cs": "Založ tabulku rozvrh se sloupci mistnost, hodina a trida. Hodina je od 1 do 8 a jedna místnost smí mít v jednu hodinu jen jednu třídu. Naplň ji z tabulky zadosti a řádky porušující pravidla zahoď přes INSERT OR IGNORE.",
+    "en": "Create a table rozvrh with the columns mistnost, hodina and trida. The hour is from 1 to 8 and one room may hold only one class in one hour. Fill it from the table zadosti and drop rows that break the rules with INSERT OR IGNORE."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE rozvrh (mistnost TEXT, hodina INTEGER, trida INTEGER);\nINSERT OR IGNORE INTO rozvrh SELECT mistnost, hodina, trida FROM zadosti;\n",
+   "solution": "CREATE TABLE rozvrh (\n    mistnost TEXT,\n    hodina INTEGER CHECK (hodina BETWEEN 1 AND 8),\n    trida INTEGER,\n    UNIQUE (mistnost, hodina)\n);\nINSERT OR IGNORE INTO rozvrh SELECT mistnost, hodina, trida FROM zadosti;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zadosti": {
+       "columns": [
+        "mistnost",
+        "hodina",
+        "trida"
+       ],
+       "rows": [
+        [
+         "A",
+         1,
+         "{a}"
+        ],
+        [
+         "A",
+         1,
+         17
+        ],
+        [
+         "B",
+         1,
+         2
+        ],
+        [
+         "A",
+         9,
+         3
+        ],
+        [
+         "A",
+         2,
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT mistnost, hodina, trida FROM rozvrh",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zadosti": {
+       "columns": [
+        "mistnost",
+        "hodina",
+        "trida"
+       ],
+       "rows": [
+        [
+         "A",
+         1,
+         5
+        ],
+        [
+         "A",
+         1,
+         17
+        ],
+        [
+         "B",
+         1,
+         2
+        ],
+        [
+         "A",
+         9,
+         3
+        ],
+        [
+         "A",
+         2,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT mistnost, hodina, trida FROM rozvrh",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zadosti": {
+       "columns": [
+        "mistnost",
+        "hodina",
+        "trida"
+       ],
+       "rows": [
+        [
+         "A",
+         1,
+         "{b}"
+        ],
+        [
+         "A",
+         1,
+         17
+        ],
+        [
+         "B",
+         1,
+         2
+        ],
+        [
+         "A",
+         9,
+         3
+        ],
+        [
+         "A",
+         2,
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT mistnost, hodina, trida FROM rozvrh",
      "visible": false
     }
    ]
@@ -3731,6 +8500,202 @@
        ],
        "rows": [
         [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_familiar_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Oprav: sova zapomíná",
+    "en": "Fix: the forgetful owl"
+   },
+   "story": {
+    "cs": "Tabulka pamet má sloupce soucet a krok. Sova má dvakrát po sobě přičíst krok k součtu a pak ho vypsat, ale pokaždé si starý součet přepíše.",
+    "en": "The table pamet has the columns soucet and krok. The owl should add krok to the sum twice in a row and then print it, but every time it overwrites the old sum."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "UPDATE pamet SET soucet = krok;\nUPDATE pamet SET soucet = krok;\nSELECT soucet FROM pamet;\n",
+   "solution": "UPDATE pamet SET soucet = soucet + krok;\nUPDATE pamet SET soucet = soucet + krok;\nSELECT soucet FROM pamet;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "pamet": {
+       "columns": [
+        "soucet",
+        "krok"
+       ],
+       "rows": [
+        [
+         100,
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pamet": {
+       "columns": [
+        "soucet",
+        "krok"
+       ],
+       "rows": [
+        [
+         100,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pamet": {
+       "columns": [
+        "soucet",
+        "krok"
+       ],
+       "rows": [
+        [
+         100,
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_familiar_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Co bylo předtím",
+    "en": "What came before"
+   },
+   "story": {
+    "cs": "Tabulka pamet má jeden řádek se sloupci ted, predtim a krok. Jeden tik uloží ted do predtim a k ted přičte krok. Proveď tři tiky a vypiš ted a predtim.",
+    "en": "The table pamet has one row with the columns ted (now), predtim (before) and krok. One tick stores ted into predtim and adds krok to ted. Run three ticks and print ted and predtim."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT ted, predtim\nFROM pamet;\n",
+   "solution": "UPDATE pamet SET predtim = ted, ted = ted + krok;\nUPDATE pamet SET predtim = ted, ted = ted + krok;\nUPDATE pamet SET predtim = ted, ted = ted + krok;\nSELECT ted, predtim\nFROM pamet;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "pamet": {
+       "columns": [
+        "ted",
+        "predtim",
+        "krok"
+       ],
+       "rows": [
+        [
+         1,
+         0,
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pamet": {
+       "columns": [
+        "ted",
+        "predtim",
+        "krok"
+       ],
+       "rows": [
+        [
+         1,
+         0,
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pamet": {
+       "columns": [
+        "ted",
+        "predtim",
+        "krok"
+       ],
+       "rows": [
+        [
+         1,
+         0,
          "{b}"
         ]
        ]
@@ -3878,6 +8843,394 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_subquery_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_subquery"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: jen první dlužník",
+    "en": "Fix: only the first debtor"
+   },
+   "story": {
+    "cs": "Tabulky lide (id, jmeno, vek) a dluznici (clovek) s id lidí. Dotaz má vypsat jméno a věk všech dlužníků, ale neukáže všechny.",
+    "en": "Tables lide (id, jmeno, vek) and dluznici (clovek) holding people's ids. The query should print the name and age of all debtors, but it does not show them all."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, vek\nFROM lide\nWHERE id = (SELECT clovek FROM dluznici);\n",
+   "solution": "SELECT jmeno, vek\nFROM lide\nWHERE id IN (SELECT clovek FROM dluznici);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "vek"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida",
+         20
+        ],
+        [
+         2,
+         "Lex",
+         "{a}"
+        ],
+        [
+         3,
+         "Ota",
+         33
+        ]
+       ]
+      },
+      "dluznici": {
+       "columns": [
+        "clovek"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "vek"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida",
+         20
+        ],
+        [
+         2,
+         "Lex",
+         5
+        ],
+        [
+         3,
+         "Ota",
+         33
+        ]
+       ]
+      },
+      "dluznici": {
+       "columns": [
+        "clovek"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "vek"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida",
+         20
+        ],
+        [
+         2,
+         "Lex",
+         "{b}"
+        ],
+        [
+         3,
+         "Ota",
+         33
+        ]
+       ]
+      },
+      "dluznici": {
+       "columns": [
+        "clovek"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_subquery_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_subquery"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nikdy dlouho pryč",
+    "en": "Never gone for long"
+   },
+   "story": {
+    "cs": "Tabulky knihy (id, nazev, stran) a vypujcky (kniha, dni). Vypiš název a počet stran knih, které nikdy nebyly půjčené na víc než 10 dní. Knihy bez výpůjčky sem patří také.",
+    "en": "Tables knihy (id, nazev, stran) and vypujcky (kniha, dni). Print the title and pages of books that were never on loan for more than 10 days. Books with no loan belong here too."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT nazev, stran\nFROM knihy;\n",
+   "solution": "SELECT nazev, stran\nFROM knihy AS k\nWHERE NOT EXISTS (SELECT 1 FROM vypujcky AS v WHERE v.kniha = k.id AND v.dni > 10);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "knihy": {
+       "columns": [
+        "id",
+        "nazev",
+        "stran"
+       ],
+       "rows": [
+        [
+         1,
+         "Runy",
+         100
+        ],
+        [
+         2,
+         "Hvězdy",
+         200
+        ],
+        [
+         3,
+         "Byliny",
+         "{a}"
+        ],
+        [
+         4,
+         "Mapy",
+         50
+        ]
+       ]
+      },
+      "vypujcky": {
+       "columns": [
+        "kniha",
+        "dni"
+       ],
+       "rows": [
+        [
+         1,
+         "{a}"
+        ],
+        [
+         2,
+         30
+        ],
+        [
+         3,
+         10
+        ],
+        [
+         3,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "knihy": {
+       "columns": [
+        "id",
+        "nazev",
+        "stran"
+       ],
+       "rows": [
+        [
+         1,
+         "Runy",
+         100
+        ],
+        [
+         2,
+         "Hvězdy",
+         200
+        ],
+        [
+         3,
+         "Byliny",
+         5
+        ],
+        [
+         4,
+         "Mapy",
+         50
+        ]
+       ]
+      },
+      "vypujcky": {
+       "columns": [
+        "kniha",
+        "dni"
+       ],
+       "rows": [
+        [
+         1,
+         5
+        ],
+        [
+         2,
+         30
+        ],
+        [
+         3,
+         10
+        ],
+        [
+         3,
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "knihy": {
+       "columns": [
+        "id",
+        "nazev",
+        "stran"
+       ],
+       "rows": [
+        [
+         1,
+         "Runy",
+         100
+        ],
+        [
+         2,
+         "Hvězdy",
+         200
+        ],
+        [
+         3,
+         "Byliny",
+         "{b}"
+        ],
+        [
+         4,
+         "Mapy",
+         50
+        ]
+       ]
+      },
+      "vypujcky": {
+       "columns": [
+        "kniha",
+        "dni"
+       ],
+       "rows": [
+        [
+         1,
+         "{b}"
+        ],
+        [
+         2,
+         30
+        ],
+        [
+         3,
+         10
+        ],
+        [
+         3,
+         4
         ]
        ]
       }
@@ -4093,6 +9446,307 @@
    ]
   },
   {
+   "id": "k_sql_sql_sets_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_sets"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: ztracené tržby",
+    "en": "Fix: the lost takings"
+   },
+   "story": {
+    "cs": "Tabulky rano a vecer mají sloupec castka, co řádek, to jeden prodej. Dotaz má sečíst celý den, ale stejné částky započítá jen jednou.",
+    "en": "Tables rano and vecer have the column castka, each row is one sale. The query should total the whole day, but equal amounts are counted only once."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT SUM(castka)\nFROM (SELECT castka FROM rano UNION SELECT castka FROM vecer);\n",
+   "solution": "SELECT SUM(castka)\nFROM (SELECT castka FROM rano UNION ALL SELECT castka FROM vecer);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "rano": {
+       "columns": [
+        "castka"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         "{a}"
+        ]
+       ]
+      },
+      "vecer": {
+       "columns": [
+        "castka"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "rano": {
+       "columns": [
+        "castka"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         5
+        ]
+       ]
+      },
+      "vecer": {
+       "columns": [
+        "castka"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "rano": {
+       "columns": [
+        "castka"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         "{b}"
+        ]
+       ]
+      },
+      "vecer": {
+       "columns": [
+        "castka"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_sets_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_sets"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Byli na obou",
+    "en": "Attended both"
+   },
+   "story": {
+    "cs": "Tabulky zkouska a prednaska mají sloupec cislo se studentem. Vypiš čísla studentů, kteří byli na obou.",
+    "en": "Tables zkouska and prednaska have the column cislo with a student. Print the numbers of students who attended both."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cislo\nFROM zkouska;\n",
+   "solution": "SELECT cislo FROM zkouska\nINTERSECT\nSELECT cislo FROM prednaska;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zkouska": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         "{a}"
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "prednaska": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ],
+        [
+         2
+        ],
+        [
+         21
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zkouska": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         5
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "prednaska": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         2
+        ],
+        [
+         21
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zkouska": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         "{b}"
+        ],
+        [
+         15
+        ]
+       ]
+      },
+      "prednaska": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ],
+        [
+         2
+        ],
+        [
+         21
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_modify",
    "code_language": "sql",
    "entry": "cviceni",
@@ -4216,6 +9870,289 @@
      "expect": [],
      "ordered": false,
      "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_modify_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_modify"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: vymetený sklad",
+    "en": "Fix: the emptied store"
+   },
+   "story": {
+    "cs": "Tabulka sklad má sloupce nazev a kusy. Skript má smazat jen zboží, kterého je 0 kusů, ale smaže všechno.",
+    "en": "The table sklad has the columns nazev and kusy. The script should delete only goods with 0 pieces, but it deletes everything."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "DELETE FROM sklad;\n",
+   "solution": "DELETE FROM sklad WHERE kusy = 0;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         0
+        ],
+        [
+         "sůl",
+         "{a}"
+        ],
+        [
+         "med",
+         0
+        ],
+        [
+         "svíčka",
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, kusy FROM sklad",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         0
+        ],
+        [
+         "sůl",
+         5
+        ],
+        [
+         "med",
+         0
+        ],
+        [
+         "svíčka",
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, kusy FROM sklad",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "sklad": {
+       "columns": [
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         0
+        ],
+        [
+         "sůl",
+         "{b}"
+        ],
+        [
+         "med",
+         0
+        ],
+        [
+         "svíčka",
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, kusy FROM sklad",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_modify_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_modify"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Hotové do archivu",
+    "en": "Finished ones to the archive"
+   },
+   "story": {
+    "cs": "Tabulka objednavky (cislo, cena, hotovo) a prázdná tabulka archiv (cislo, cena). Hotové objednávky (hotovo = 1) přesuň do archivu: v archivu přibudou a v objednávkách zmizí.",
+    "en": "The table objednavky (cislo, cena, hotovo) and an empty table archiv (cislo, cena). Move the finished orders (hotovo = 1) to the archive: they appear in archiv and disappear from objednavky."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "INSERT INTO archiv SELECT cislo, cena FROM objednavky WHERE hotovo = 1;\n",
+   "solution": "INSERT INTO archiv SELECT cislo, cena FROM objednavky WHERE hotovo = 1;\nDELETE FROM objednavky WHERE hotovo = 1;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "objednavky": {
+       "columns": [
+        "cislo",
+        "cena",
+        "hotovo"
+       ],
+       "rows": [
+        [
+         1,
+         "{a}",
+         1
+        ],
+        [
+         2,
+         30,
+         0
+        ],
+        [
+         3,
+         7,
+         1
+        ]
+       ]
+      },
+      "archiv": {
+       "columns": [
+        "cislo",
+        "cena"
+       ],
+       "rows": []
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT 'archiv', cislo, cena FROM archiv UNION ALL SELECT 'ceka', cislo, cena FROM objednavky",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "objednavky": {
+       "columns": [
+        "cislo",
+        "cena",
+        "hotovo"
+       ],
+       "rows": [
+        [
+         1,
+         5,
+         1
+        ],
+        [
+         2,
+         30,
+         0
+        ],
+        [
+         3,
+         7,
+         1
+        ]
+       ]
+      },
+      "archiv": {
+       "columns": [
+        "cislo",
+        "cena"
+       ],
+       "rows": []
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT 'archiv', cislo, cena FROM archiv UNION ALL SELECT 'ceka', cislo, cena FROM objednavky",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "objednavky": {
+       "columns": [
+        "cislo",
+        "cena",
+        "hotovo"
+       ],
+       "rows": [
+        [
+         1,
+         "{b}",
+         1
+        ],
+        [
+         2,
+         30,
+         0
+        ],
+        [
+         3,
+         7,
+         1
+        ]
+       ]
+      },
+      "archiv": {
+       "columns": [
+        "cislo",
+        "cena"
+       ],
+       "rows": []
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT 'archiv', cislo, cena FROM archiv UNION ALL SELECT 'ceka', cislo, cena FROM objednavky",
      "visible": false
     }
    ]
@@ -4364,6 +10301,232 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_script_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_script"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: výpis moc brzy",
+    "en": "Fix: printed too early"
+   },
+   "story": {
+    "cs": "Skript má zkopírovat čísla z tabulky zdroj (x), všechna menší než 10 vynásobit deseti a vypsat součet. Vypsaný součet ale úpravu neobsahuje.",
+    "en": "The script should copy the numbers of the table zdroj (x), multiply all below 10 by ten and print the sum. The printed sum does not include the change."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE t (x INTEGER);\nINSERT INTO t SELECT x FROM zdroj;\nSELECT SUM(x) FROM t;\nUPDATE t SET x = x * 10 WHERE x < 10;\n",
+   "solution": "CREATE TABLE t (x INTEGER);\nINSERT INTO t SELECT x FROM zdroj;\nUPDATE t SET x = x * 10 WHERE x < 10;\nSELECT SUM(x) FROM t;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ],
+        [
+         3
+        ],
+        [
+         12
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         3
+        ],
+        [
+         12
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zdroj": {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ],
+        [
+         3
+        ],
+        [
+         12
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_script_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_script"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Souhrn prodeje",
+    "en": "A sales summary"
+   },
+   "story": {
+    "cs": "Tabulka prodeje má sloupce druh a kusy. Založ tabulku souhrn (druh, celkem), vlož do ní součet kusů každého druhu a ještě řádek s druhem vše a součtem všeho. Nakonec souhrn vypiš.",
+    "en": "The table prodeje has the columns druh and kusy. Create a table souhrn (druh, celkem), insert the total pieces of each kind and one more row with the kind vše (all) and the grand total. Finally print souhrn."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE souhrn (druh TEXT, celkem INTEGER);\nSELECT druh, kusy FROM prodeje;\n",
+   "solution": "CREATE TABLE souhrn (druh TEXT, celkem INTEGER);\nINSERT INTO souhrn SELECT druh, SUM(kusy) FROM prodeje GROUP BY druh;\nINSERT INTO souhrn SELECT 'vše', SUM(kusy) FROM prodeje;\nSELECT druh, celkem FROM souhrn;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         "{a}"
+        ],
+        [
+         "lano",
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         5
+        ],
+        [
+         "lano",
+         3
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "druh",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         2
+        ],
+        [
+         "sůl",
+         "{b}"
+        ],
+        [
+         "lano",
+         3
         ]
        ]
       }
@@ -4531,6 +10694,316 @@
    ]
   },
   {
+   "id": "k_sql_sql_views_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_views"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: zastaralý přehled",
+    "en": "Fix: the stale overview"
+   },
+   "story": {
+    "cs": "Tabulka zbozi (nazev, cena). Přehled levne má ukazovat zboží pod 10 grošů i po slevě, ale ukazuje stará data. Udělej z něj pohled.",
+    "en": "The table zbozi (nazev, cena). The overview levne should show goods under 10 groats even after the discount, but it shows old data. Turn it into a view."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE levne (nazev TEXT, cena INTEGER);\nINSERT INTO levne SELECT nazev, cena FROM zbozi WHERE cena < 10;\nUPDATE zbozi SET cena = cena - 5;\nSELECT nazev, cena FROM levne;\n",
+   "solution": "CREATE VIEW levne AS SELECT nazev, cena FROM zbozi WHERE cena < 10;\nUPDATE zbozi SET cena = cena - 5;\nSELECT nazev, cena FROM levne;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "cena"
+       ],
+       "rows": [
+        [
+         "lano",
+         12
+        ],
+        [
+         "sůl",
+         "{a}"
+        ],
+        [
+         "med",
+         30
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "cena"
+       ],
+       "rows": [
+        [
+         "lano",
+         12
+        ],
+        [
+         "sůl",
+         5
+        ],
+        [
+         "med",
+         30
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "cena"
+       ],
+       "rows": [
+        [
+         "lano",
+         12
+        ],
+        [
+         "sůl",
+         "{b}"
+        ],
+        [
+         "med",
+         30
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_views_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_views"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Volná místa ve třídách",
+    "en": "Free seats in classes"
+   },
+   "story": {
+    "cs": "Tabulky tridy (id, nazev, mista) a zaci (jmeno, trida). Založ pohled volno: název třídy a kolik míst v ní zbývá, i u prázdné třídy. Potom pohled vypiš.",
+    "en": "Tables tridy (id, nazev, mista) and zaci (jmeno, trida). Create a view volno: the class name and how many seats remain, empty classes included. Then print the view."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT nazev, mista\nFROM tridy;\n",
+   "solution": "CREATE VIEW volno AS\nSELECT t.nazev, t.mista - COUNT(z.jmeno) AS zbyva\nFROM tridy AS t\nLEFT JOIN zaci AS z ON z.trida = t.id\nGROUP BY t.id, t.nazev, t.mista;\nSELECT * FROM volno;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "tridy": {
+       "columns": [
+        "id",
+        "nazev",
+        "mista"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "{a}"
+        ],
+        [
+         2,
+         "B",
+         20
+        ],
+        [
+         3,
+         "C",
+         15
+        ]
+       ]
+      },
+      "zaci": {
+       "columns": [
+        "jmeno",
+        "trida"
+       ],
+       "rows": [
+        [
+         "Ida",
+         1
+        ],
+        [
+         "Lex",
+         2
+        ],
+        [
+         "Ota",
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "tridy": {
+       "columns": [
+        "id",
+        "nazev",
+        "mista"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         5
+        ],
+        [
+         2,
+         "B",
+         20
+        ],
+        [
+         3,
+         "C",
+         15
+        ]
+       ]
+      },
+      "zaci": {
+       "columns": [
+        "jmeno",
+        "trida"
+       ],
+       "rows": [
+        [
+         "Ida",
+         1
+        ],
+        [
+         "Lex",
+         2
+        ],
+        [
+         "Ota",
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "tridy": {
+       "columns": [
+        "id",
+        "nazev",
+        "mista"
+       ],
+       "rows": [
+        [
+         1,
+         "A",
+         "{b}"
+        ],
+        [
+         2,
+         "B",
+         20
+        ],
+        [
+         3,
+         "C",
+         15
+        ]
+       ]
+      },
+      "zaci": {
+       "columns": [
+        "jmeno",
+        "trida"
+       ],
+       "rows": [
+        [
+         "Ida",
+         1
+        ],
+        [
+         "Lex",
+         2
+        ],
+        [
+         "Ota",
+         2
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_window",
    "code_language": "sql",
    "entry": "cviceni",
@@ -4680,6 +11153,283 @@
    ]
   },
   {
+   "id": "k_sql_sql_window_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_window"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: smíchané týmy",
+    "en": "Fix: mixed-up teams"
+   },
+   "story": {
+    "cs": "Tabulka body (tym, kolo, b). Dotaz má u každého týmu počítat jeho vlastní průběžný součet, ale sčítá oba týmy dohromady.",
+    "en": "The table body (tym, kolo, b). The query should keep a running total for each team on its own, but it adds both teams together."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT tym, kolo, SUM(b) OVER (ORDER BY kolo)\nFROM body;\n",
+   "solution": "SELECT tym, kolo, SUM(b) OVER (PARTITION BY tym ORDER BY kolo)\nFROM body;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "body": {
+       "columns": [
+        "tym",
+        "kolo",
+        "b"
+       ],
+       "rows": [
+        [
+         "sovy",
+         1,
+         "{a}"
+        ],
+        [
+         "sovy",
+         2,
+         4
+        ],
+        [
+         "lišky",
+         1,
+         7
+        ],
+        [
+         "lišky",
+         2,
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "body": {
+       "columns": [
+        "tym",
+        "kolo",
+        "b"
+       ],
+       "rows": [
+        [
+         "sovy",
+         1,
+         5
+        ],
+        [
+         "sovy",
+         2,
+         4
+        ],
+        [
+         "lišky",
+         1,
+         7
+        ],
+        [
+         "lišky",
+         2,
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "body": {
+       "columns": [
+        "tym",
+        "kolo",
+        "b"
+       ],
+       "rows": [
+        [
+         "sovy",
+         1,
+         "{b}"
+        ],
+        [
+         "sovy",
+         2,
+         4
+        ],
+        [
+         "lišky",
+         1,
+         7
+        ],
+        [
+         "lišky",
+         2,
+         1
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_window_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_window"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Změna proti včerejšku",
+    "en": "Change since yesterday"
+   },
+   "story": {
+    "cs": "Tabulka mereni (den, hodnota). Vypiš den a o kolik se hodnota změnila proti předchozímu dni. U prvního dne je změna 0.",
+    "en": "The table mereni (den, hodnota). Print the day and how much the value changed since the previous day. The change on the first day is 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT den, hodnota\nFROM mereni;\n",
+   "solution": "SELECT den, hodnota - COALESCE(LAG(hodnota) OVER (ORDER BY den), hodnota)\nFROM mereni;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "den",
+        "hodnota"
+       ],
+       "rows": [
+        [
+         1,
+         5
+        ],
+        [
+         2,
+         "{a}"
+        ],
+        [
+         3,
+         14
+        ],
+        [
+         4,
+         14
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "den",
+        "hodnota"
+       ],
+       "rows": [
+        [
+         1,
+         5
+        ],
+        [
+         2,
+         5
+        ],
+        [
+         3,
+         14
+        ],
+        [
+         4,
+         14
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "mereni": {
+       "columns": [
+        "den",
+        "hodnota"
+       ],
+       "rows": [
+        [
+         1,
+         5
+        ],
+        [
+         2,
+         "{b}"
+        ],
+        [
+         3,
+         14
+        ],
+        [
+         4,
+         14
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_transaction",
    "code_language": "sql",
    "entry": "cviceni",
@@ -4817,6 +11567,220 @@
    ]
   },
   {
+   "id": "k_sql_sql_transaction_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_transaction"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: převod, který zmizel",
+    "en": "Fix: the vanished transfer"
+   },
+   "story": {
+    "cs": "Tabulka ucet (kdo, castka). Skript má převést 10 grošů z A na B a vypsat stav, ale po něm se nic nezmění.",
+    "en": "The table ucet (kdo, castka). The script should move 10 groats from A to B and print the balances, but nothing changes."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "BEGIN;\nUPDATE ucet SET castka = castka - 10 WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + 10 WHERE kdo = 'B';\nROLLBACK;\nSELECT kdo, castka FROM ucet;\n",
+   "solution": "BEGIN;\nUPDATE ucet SET castka = castka - 10 WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + 10 WHERE kdo = 'B';\nCOMMIT;\nSELECT kdo, castka FROM ucet;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         50
+        ],
+        [
+         "B",
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         50
+        ],
+        [
+         "B",
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         50
+        ],
+        [
+         "B",
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_transaction_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_transaction"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Jeden platí, druhý ne",
+    "en": "One stands, one does not"
+   },
+   "story": {
+    "cs": "Skript dělá dva převody z A na B: první o 10 je v pořádku, druhý o 500 byl omyl. Obal každý převod do transakce tak, aby první zůstal uložený a druhý se zrušil.",
+    "en": "The script makes two transfers from A to B: the first one of 10 is fine, the second one of 500 was a mistake. Wrap each transfer in a transaction so the first is saved and the second is thrown away."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "UPDATE ucet SET castka = castka - 10 WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + 10 WHERE kdo = 'B';\nUPDATE ucet SET castka = castka - 500 WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + 500 WHERE kdo = 'B';\nSELECT kdo, castka FROM ucet;\n",
+   "solution": "BEGIN;\nUPDATE ucet SET castka = castka - 10 WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + 10 WHERE kdo = 'B';\nCOMMIT;\nBEGIN;\nUPDATE ucet SET castka = castka - 500 WHERE kdo = 'A';\nUPDATE ucet SET castka = castka + 500 WHERE kdo = 'B';\nROLLBACK;\nSELECT kdo, castka FROM ucet;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         100
+        ],
+        [
+         "B",
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         100
+        ],
+        [
+         "B",
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "ucet": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "A",
+         100
+        ],
+        [
+         "B",
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_sql_trigger",
    "code_language": "sql",
    "entry": "cviceni",
@@ -4933,6 +11897,244 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_trigger_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_trigger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: historie bez minulosti",
+    "en": "Fix: history without a past"
+   },
+   "story": {
+    "cs": "Trigger má při zdražení zapsat do historie název, starou a novou cenu. Místo staré ceny ale zapisuje novou.",
+    "en": "When a price goes up, the trigger should write the name, the old and the new price into historie. It writes the new price in place of the old one."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE historie (nazev TEXT, stara INTEGER, nova INTEGER);\nCREATE TRIGGER zmena AFTER UPDATE ON zbozi\nBEGIN\n    INSERT INTO historie VALUES (NEW.nazev, NEW.cena, NEW.cena);\nEND;\nUPDATE zbozi SET cena = cena + 3;\n",
+   "solution": "CREATE TABLE historie (nazev TEXT, stara INTEGER, nova INTEGER);\nCREATE TRIGGER zmena AFTER UPDATE ON zbozi\nBEGIN\n    INSERT INTO historie VALUES (NEW.nazev, OLD.cena, NEW.cena);\nEND;\nUPDATE zbozi SET cena = cena + 3;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "cena"
+       ],
+       "rows": [
+        [
+         "lano",
+         "{a}"
+        ],
+        [
+         "sůl",
+         8
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, stara, nova FROM historie",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "cena"
+       ],
+       "rows": [
+        [
+         "lano",
+         5
+        ],
+        [
+         "sůl",
+         8
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, stara, nova FROM historie",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zbozi": {
+       "columns": [
+        "nazev",
+        "cena"
+       ],
+       "rows": [
+        [
+         "lano",
+         "{b}"
+        ],
+        [
+         "sůl",
+         8
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, stara, nova FROM historie",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_trigger_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_trigger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Hlídač dodávek",
+    "en": "The delivery guard"
+   },
+   "story": {
+    "cs": "Do tabulky sklad nesmí projít dodávka s nulovým nebo záporným počtem kusů. Napiš trigger, který takový řádek před vložením tiše zahodí. Zbytek skriptu nech být.",
+    "en": "A delivery with zero or negative pieces must not get into the table sklad. Write a trigger that silently drops such a row before it is inserted. Leave the rest of the script alone."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE sklad (nazev TEXT, kusy INTEGER);\nINSERT INTO sklad SELECT nazev, kusy FROM dodavky;\nSELECT nazev, kusy FROM sklad;\n",
+   "solution": "CREATE TABLE sklad (nazev TEXT, kusy INTEGER);\nCREATE TRIGGER hlidac BEFORE INSERT ON sklad WHEN NEW.kusy <= 0\nBEGIN\n    SELECT RAISE(IGNORE);\nEND;\nINSERT INTO sklad SELECT nazev, kusy FROM dodavky;\nSELECT nazev, kusy FROM sklad;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "dodavky": {
+       "columns": [
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         "{a}"
+        ],
+        [
+         "sůl",
+         0
+        ],
+        [
+         "med",
+         -2
+        ],
+        [
+         "svíčky",
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dodavky": {
+       "columns": [
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         5
+        ],
+        [
+         "sůl",
+         0
+        ],
+        [
+         "med",
+         -2
+        ],
+        [
+         "svíčky",
+         4
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "dodavky": {
+       "columns": [
+        "nazev",
+        "kusy"
+       ],
+       "rows": [
+        [
+         "lano",
+         "{b}"
+        ],
+        [
+         "sůl",
+         0
+        ],
+        [
+         "med",
+         -2
+        ],
+        [
+         "svíčky",
+         4
         ]
        ]
       }
@@ -5079,6 +12281,322 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_checks_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_checks"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: poplach u všech",
+    "en": "Fix: everyone raises the alarm"
+   },
+   "story": {
+    "cs": "Tabulka pasy má sloupec cislo. Kontrola má vrátit jen čísla, která se opakují, ale vrací všechna.",
+    "en": "The table pasy has the column cislo. The check should return only the numbers that repeat, but it returns all of them."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cislo\nFROM pasy\nGROUP BY cislo\nHAVING COUNT(*) > 0;\n",
+   "solution": "SELECT cislo\nFROM pasy\nGROUP BY cislo\nHAVING COUNT(*) > 1;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "pasy": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ],
+        [
+         11
+        ],
+        [
+         "{a}"
+        ],
+        [
+         12
+        ],
+        [
+         13
+        ],
+        [
+         13
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pasy": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         11
+        ],
+        [
+         5
+        ],
+        [
+         12
+        ],
+        [
+         13
+        ],
+        [
+         13
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "pasy": {
+       "columns": [
+        "cislo"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ],
+        [
+         11
+        ],
+        [
+         "{b}"
+        ],
+        [
+         12
+        ],
+        [
+         13
+        ],
+        [
+         13
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_checks_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_checks"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Objednávky bez zákazníka",
+    "en": "Orders without a customer"
+   },
+   "story": {
+    "cs": "Tabulky zakaznici (id) a objednavky (cislo, zakaznik). Napiš kontrolu, která vrátí číslo a zákazníka u objednávek, jejichž zákazník neexistuje nebo chybí.",
+    "en": "Tables zakaznici (id) and objednavky (cislo, zakaznik). Write a check that returns the number and customer of orders whose customer does not exist or is missing."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cislo, zakaznik\nFROM objednavky;\n",
+   "solution": "SELECT o.cislo, o.zakaznik\nFROM objednavky AS o\nLEFT JOIN zakaznici AS z ON z.id = o.zakaznik\nWHERE z.id IS NULL;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zakaznici": {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      },
+      "objednavky": {
+       "columns": [
+        "cislo",
+        "zakaznik"
+       ],
+       "rows": [
+        [
+         10,
+         1
+        ],
+        [
+         11,
+         "{a}"
+        ],
+        [
+         12,
+         30
+        ],
+        [
+         13,
+         2
+        ],
+        [
+         14,
+         null
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zakaznici": {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      },
+      "objednavky": {
+       "columns": [
+        "cislo",
+        "zakaznik"
+       ],
+       "rows": [
+        [
+         10,
+         1
+        ],
+        [
+         11,
+         5
+        ],
+        [
+         12,
+         30
+        ],
+        [
+         13,
+         2
+        ],
+        [
+         14,
+         null
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zakaznici": {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      },
+      "objednavky": {
+       "columns": [
+        "cislo",
+        "zakaznik"
+       ],
+       "rows": [
+        [
+         10,
+         1
+        ],
+        [
+         11,
+         "{b}"
+        ],
+        [
+         12,
+         30
+        ],
+        [
+         13,
+         2
+        ],
+        [
+         14,
+         null
         ]
        ]
       }
@@ -5240,6 +12758,304 @@
    ]
   },
   {
+   "id": "k_sql_sql_cte_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_cte"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: nadprůměrní plátci",
+    "en": "Fix: above-average payers"
+   },
+   "story": {
+    "cs": "Tabulka platby (kdo, castka). Dotaz má vypsat ty, jejichž součet je vyšší než průměrný součet na člověka. Porovnává ale s průměrnou platbou.",
+    "en": "The table platby (kdo, castka). The query should print those whose total is above the average total per person. It compares with the average single payment."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "WITH soucty AS (\n    SELECT kdo, SUM(castka) AS celkem FROM platby GROUP BY kdo\n)\nSELECT kdo, celkem FROM soucty\nWHERE celkem > (SELECT AVG(castka) FROM platby);\n",
+   "solution": "WITH soucty AS (\n    SELECT kdo, SUM(castka) AS celkem FROM platby GROUP BY kdo\n)\nSELECT kdo, celkem FROM soucty\nWHERE celkem > (SELECT AVG(celkem) FROM soucty);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "platby": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         3
+        ],
+        [
+         "Ida",
+         4
+        ],
+        [
+         "Lex",
+         9
+        ],
+        [
+         "Ota",
+         "{a}"
+        ],
+        [
+         "Ota",
+         1
+        ],
+        [
+         "Ula",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "platby": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         3
+        ],
+        [
+         "Ida",
+         4
+        ],
+        [
+         "Lex",
+         9
+        ],
+        [
+         "Ota",
+         5
+        ],
+        [
+         "Ota",
+         1
+        ],
+        [
+         "Ula",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "platby": {
+       "columns": [
+        "kdo",
+        "castka"
+       ],
+       "rows": [
+        [
+         "Ida",
+         3
+        ],
+        [
+         "Ida",
+         4
+        ],
+        [
+         "Lex",
+         9
+        ],
+        [
+         "Ota",
+         "{b}"
+        ],
+        [
+         "Ota",
+         1
+        ],
+        [
+         "Ula",
+         6
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_cte_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_cte"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejlepší stánek",
+    "en": "The best stall"
+   },
+   "story": {
+    "cs": "Tabulka prodeje (stanek, castka). Vypiš stánek s nejvyšší celkovou tržbou a tu tržbu. Když se o první místo dělí víc stánků, vypiš všechny.",
+    "en": "The table prodeje (stanek, castka). Print the stall with the highest total takings and the takings. If several stalls share first place, print them all."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT stanek, SUM(castka)\nFROM prodeje\nGROUP BY stanek;\n",
+   "solution": "WITH trzby AS (\n    SELECT stanek, SUM(castka) AS celkem FROM prodeje GROUP BY stanek\n)\nSELECT stanek, celkem FROM trzby\nWHERE celkem = (SELECT MAX(celkem) FROM trzby);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "stanek",
+        "castka"
+       ],
+       "rows": [
+        [
+         "sever",
+         5
+        ],
+        [
+         "jih",
+         8
+        ],
+        [
+         "sever",
+         "{a}"
+        ],
+        [
+         "jih",
+         1
+        ],
+        [
+         "střed",
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "stanek",
+        "castka"
+       ],
+       "rows": [
+        [
+         "sever",
+         5
+        ],
+        [
+         "jih",
+         8
+        ],
+        [
+         "sever",
+         5
+        ],
+        [
+         "jih",
+         1
+        ],
+        [
+         "střed",
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "prodeje": {
+       "columns": [
+        "stanek",
+        "castka"
+       ],
+       "rows": [
+        [
+         "sever",
+         5
+        ],
+        [
+         "jih",
+         8
+        ],
+        [
+         "sever",
+         "{b}"
+        ],
+        [
+         "jih",
+         1
+        ],
+        [
+         "střed",
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_sql_recursion",
    "code_language": "sql",
    "entry": "cviceni",
@@ -5317,6 +13133,274 @@
        "rows": [
         [
          "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_recursion_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav: jeden čtverec navíc",
+    "en": "Fix: one square too many"
+   },
+   "story": {
+    "cs": "Tabulka vstup má sloupec n. Dotaz má vypsat druhé mocniny čísel od 1 do n, ale přidá ještě jednu.",
+    "en": "The table vstup has the column n. The query should print the squares of the numbers from 1 to n, but it adds one more."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "WITH RECURSIVE r(x) AS (\n    SELECT 1\n    UNION ALL\n    SELECT x + 1 FROM r, vstup WHERE x <= n\n)\nSELECT x * x FROM r;\n",
+   "solution": "WITH RECURSIVE r(x) AS (\n    SELECT 1\n    UNION ALL\n    SELECT x + 1 FROM r, vstup WHERE x < n\n)\nSELECT x * x FROM r;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{a}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "vstup": {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "{b}"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_recursion_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Celá družina velitele",
+    "en": "The commander's whole company"
+   },
+   "story": {
+    "cs": "Tabulka lide (id, jmeno, sef, zold). Vypiš všechny pod velitelem s id 1, přímé i nepřímé: jméno, hloubku (1 = přímý podřízený) a žold.",
+    "en": "The table lide (id, jmeno, sef, zold). Print everyone under the commander with id 1, direct and indirect: name, depth (1 = direct report) and pay."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, 1, zold\nFROM lide\nWHERE sef = 1;\n",
+   "solution": "WITH RECURSIVE r(id, jmeno, hloubka, zold) AS (\n    SELECT id, jmeno, 0, zold FROM lide WHERE id = 1\n    UNION ALL\n    SELECT l.id, l.jmeno, r.hloubka + 1, l.zold FROM lide AS l JOIN r ON l.sef = r.id\n)\nSELECT jmeno, hloubka, zold FROM r WHERE hloubka > 0;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "sef",
+        "zold"
+       ],
+       "rows": [
+        [
+         1,
+         "Orm",
+         null,
+         90
+        ],
+        [
+         2,
+         "Ida",
+         1,
+         50
+        ],
+        [
+         3,
+         "Lex",
+         2,
+         "{a}"
+        ],
+        [
+         4,
+         "Ota",
+         3,
+         20
+        ],
+        [
+         5,
+         "Ula",
+         99,
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "sef",
+        "zold"
+       ],
+       "rows": [
+        [
+         1,
+         "Orm",
+         null,
+         90
+        ],
+        [
+         2,
+         "Ida",
+         1,
+         50
+        ],
+        [
+         3,
+         "Lex",
+         2,
+         5
+        ],
+        [
+         4,
+         "Ota",
+         3,
+         20
+        ],
+        [
+         5,
+         "Ula",
+         99,
+         10
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "lide": {
+       "columns": [
+        "id",
+        "jmeno",
+        "sef",
+        "zold"
+       ],
+       "rows": [
+        [
+         1,
+         "Orm",
+         null,
+         90
+        ],
+        [
+         2,
+         "Ida",
+         1,
+         50
+        ],
+        [
+         3,
+         "Lex",
+         2,
+         "{b}"
+        ],
+        [
+         4,
+         "Ota",
+         3,
+         20
+        ],
+        [
+         5,
+         "Ula",
+         99,
+         10
         ]
        ]
       }
@@ -5521,6 +13605,591 @@
      "expect": [],
      "ordered": false,
      "check": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_design_2",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_design"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Cechy zvlášť",
+    "en": "Guilds on their own"
+   },
+   "story": {
+    "cs": "V tabulce zapisy (cislo, cech, mesto) se město cechu opakuje u každého člena. Rozděl ji: založ cechy (id, nazev, mesto), kde se název neopakuje, a clenove (cislo, cech), kde cech je id cechu. Obě tabulky naplň ze zápisů.",
+    "en": "In the table zapisy (cislo, cech, mesto) the guild's town repeats for every member. Split it: create cechy (id, nazev, mesto) where the name does not repeat, and clenove (cislo, cech) where cech is the guild's id. Fill both from the records."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT cislo, cech, mesto\nFROM zapisy;\n",
+   "solution": "CREATE TABLE cechy (id INTEGER PRIMARY KEY, nazev TEXT NOT NULL UNIQUE, mesto TEXT);\nCREATE TABLE clenove (cislo INTEGER PRIMARY KEY, cech INTEGER REFERENCES cechy(id));\nINSERT INTO cechy (nazev, mesto) SELECT DISTINCT cech, mesto FROM zapisy;\nINSERT INTO clenove SELECT z.cislo, c.id FROM zapisy AS z JOIN cechy AS c ON c.nazev = z.cech;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "zapisy": {
+       "columns": [
+        "cislo",
+        "cech",
+        "mesto"
+       ],
+       "rows": [
+        [
+         "{a}",
+         "kováři",
+         "Brod"
+        ],
+        [
+         111,
+         "kováři",
+         "Brod"
+        ],
+        [
+         112,
+         "tkalci",
+         "Věžná"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT m.cislo, c.nazev, c.mesto, (SELECT COUNT(*) FROM cechy) FROM clenove AS m JOIN cechy AS c ON c.id = m.cech",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zapisy": {
+       "columns": [
+        "cislo",
+        "cech",
+        "mesto"
+       ],
+       "rows": [
+        [
+         5,
+         "kováři",
+         "Brod"
+        ],
+        [
+         111,
+         "kováři",
+         "Brod"
+        ],
+        [
+         112,
+         "tkalci",
+         "Věžná"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT m.cislo, c.nazev, c.mesto, (SELECT COUNT(*) FROM cechy) FROM clenove AS m JOIN cechy AS c ON c.id = m.cech",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "zapisy": {
+       "columns": [
+        "cislo",
+        "cech",
+        "mesto"
+       ],
+       "rows": [
+        [
+         "{b}",
+         "kováři",
+         "Brod"
+        ],
+        [
+         111,
+         "kováři",
+         "Brod"
+        ],
+        [
+         112,
+         "tkalci",
+         "Věžná"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT m.cislo, c.nazev, c.mesto, (SELECT COUNT(*) FROM cechy) FROM clenove AS m JOIN cechy AS c ON c.id = m.cech",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_design_3",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_design"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Žebříček příspěvků",
+    "en": "The dues ranking"
+   },
+   "story": {
+    "cs": "Tabulky clenove (id, jmeno) a platby (clen, castka). Založ pohled prehled se sloupci jmeno, zaplaceno a poradi. Kdo neplatil, má 0. Nejvyšší součet má pořadí 1 a stejné součty stejné pořadí.",
+    "en": "Tables clenove (id, jmeno) and platby (clen, castka). Create a view prehled with the columns jmeno, zaplaceno (paid) and poradi (rank). Those who did not pay have 0. The highest total ranks 1 and equal totals share a rank."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "SELECT jmeno, 0, 1\nFROM clenove;\n",
+   "solution": "CREATE VIEW prehled AS\nSELECT jmeno, zaplaceno, RANK() OVER (ORDER BY zaplaceno DESC) AS poradi\nFROM (\n    SELECT c.jmeno AS jmeno, COALESCE(SUM(p.castka), 0) AS zaplaceno\n    FROM clenove AS c\n    LEFT JOIN platby AS p ON p.clen = c.id\n    GROUP BY c.id, c.jmeno\n);\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "clenove": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ],
+        [
+         4,
+         "Ula"
+        ]
+       ]
+      },
+      "platby": {
+       "columns": [
+        "clen",
+        "castka"
+       ],
+       "rows": [
+        [
+         1,
+         "{a}"
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         4,
+         8
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT jmeno, zaplaceno, poradi FROM prehled",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "clenove": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ],
+        [
+         4,
+         "Ula"
+        ]
+       ]
+      },
+      "platby": {
+       "columns": [
+        "clen",
+        "castka"
+       ],
+       "rows": [
+        [
+         1,
+         5
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         4,
+         8
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT jmeno, zaplaceno, poradi FROM prehled",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "clenove": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ],
+        [
+         3,
+         "Ota"
+        ],
+        [
+         4,
+         "Ula"
+        ]
+       ]
+      },
+      "platby": {
+       "columns": [
+        "clen",
+        "castka"
+       ],
+       "rows": [
+        [
+         1,
+         "{b}"
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         4,
+         8
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT jmeno, zaplaceno, poradi FROM prehled",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_sql_sql_design_4",
+   "code_language": "sql",
+   "entry": "cviceni",
+   "concepts": [
+    "sql_design"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zápis do kurzů",
+    "en": "Course sign-up"
+   },
+   "story": {
+    "cs": "Tabulky studenti (id, jmeno), kurzy (nazev, mista) a zadosti (student, kurz). Založ zapisy (student, kurz), kde se stejná dvojice neopakuje, a vlož do ní žádosti jen od existujících studentů. Pak založ pohled volno: název kurzu a volná místa.",
+    "en": "Tables studenti (id, jmeno), kurzy (nazev, mista) and zadosti (student, kurz). Create zapisy (student, kurz) where the same pair does not repeat and insert the requests of existing students only. Then create a view volno: the course name and its free seats."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "",
+   "starter_code": "CREATE TABLE zapisy (student INTEGER, kurz TEXT);\nINSERT INTO zapisy SELECT student, kurz FROM zadosti;\n",
+   "solution": "CREATE TABLE zapisy (student INTEGER, kurz TEXT, UNIQUE (student, kurz));\nINSERT OR IGNORE INTO zapisy SELECT z.student, z.kurz FROM zadosti AS z JOIN studenti AS s ON s.id = z.student;\nCREATE VIEW volno AS\nSELECT k.nazev, k.mista - COUNT(z.student) AS zbyva\nFROM kurzy AS k\nLEFT JOIN zapisy AS z ON z.kurz = k.nazev\nGROUP BY k.nazev, k.mista;\n",
+   "tests": [
+    {
+     "args": [],
+     "tables": {
+      "studenti": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ]
+       ]
+      },
+      "kurzy": {
+       "columns": [
+        "nazev",
+        "mista"
+       ],
+       "rows": [
+        [
+         "runy",
+         "{a}"
+        ],
+        [
+         "byliny",
+         12
+        ],
+        [
+         "mapy",
+         6
+        ]
+       ]
+      },
+      "zadosti": {
+       "columns": [
+        "student",
+        "kurz"
+       ],
+       "rows": [
+        [
+         1,
+         "runy"
+        ],
+        [
+         1,
+         "runy"
+        ],
+        [
+         2,
+         "runy"
+        ],
+        [
+         9,
+         "runy"
+        ],
+        [
+         1,
+         "byliny"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, zbyva FROM volno",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "studenti": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ]
+       ]
+      },
+      "kurzy": {
+       "columns": [
+        "nazev",
+        "mista"
+       ],
+       "rows": [
+        [
+         "runy",
+         5
+        ],
+        [
+         "byliny",
+         12
+        ],
+        [
+         "mapy",
+         6
+        ]
+       ]
+      },
+      "zadosti": {
+       "columns": [
+        "student",
+        "kurz"
+       ],
+       "rows": [
+        [
+         1,
+         "runy"
+        ],
+        [
+         1,
+         "runy"
+        ],
+        [
+         2,
+         "runy"
+        ],
+        [
+         9,
+         "runy"
+        ],
+        [
+         1,
+         "byliny"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, zbyva FROM volno",
+     "visible": true
+    },
+    {
+     "args": [],
+     "tables": {
+      "studenti": {
+       "columns": [
+        "id",
+        "jmeno"
+       ],
+       "rows": [
+        [
+         1,
+         "Ida"
+        ],
+        [
+         2,
+         "Lex"
+        ]
+       ]
+      },
+      "kurzy": {
+       "columns": [
+        "nazev",
+        "mista"
+       ],
+       "rows": [
+        [
+         "runy",
+         "{b}"
+        ],
+        [
+         "byliny",
+         12
+        ],
+        [
+         "mapy",
+         6
+        ]
+       ]
+      },
+      "zadosti": {
+       "columns": [
+        "student",
+        "kurz"
+       ],
+       "rows": [
+        [
+         1,
+         "runy"
+        ],
+        [
+         1,
+         "runy"
+        ],
+        [
+         2,
+         "runy"
+        ],
+        [
+         9,
+         "runy"
+        ],
+        [
+         1,
+         "byliny"
+        ]
+       ]
+      }
+     },
+     "expect": [],
+     "ordered": false,
+     "check": "SELECT nazev, zbyva FROM volno",
      "visible": false
     }
    ]

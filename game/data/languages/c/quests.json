@@ -6385,17 +6385,17 @@
    "en": "Predict: the list of scholars"
   },
   "own_story": {
-   "cs": "Učenec má pole struktur a chce vypsat ty, kdo znají aspoň 3 jazyky. Co program vypíše?",
-   "en": "The scholar has an array of structs and wants the names of those who know at least 3 languages. What does the program print?"
+   "cs": "Učenec má pole struktur a chce vypsat ty, kdo znají aspoň 3 jazyky. Funkce posud dostává u každého učence stejnou paměť state, takže si v ní může počítat. Co program vypíše?",
+   "en": "The scholar has an array of structs and wants the names of those who know at least 3 languages. The function posud gets the same memory state for every scholar, so it can count in it. What does the program print?"
   },
   "hints": [
    {
-    "cs": "Projdi strukturu po struktuře a zkontroluj podmínku.",
-    "en": "Go struct by struct and check the condition."
+    "cs": "Projdi učence po jednom a veď si stranou obě počítadla.",
+    "en": "Go through the scholars one by one and keep both counters on the side."
    },
    {
-    "cs": "kruh[i] je celá struktura, tečkou z ní vybereš položku.",
-    "en": "kruh[i] is a whole struct, a dot picks a field from it."
+    "cs": "Pole state vzniklo jen jednou, takže state[0] roste i u učence, který se nevypíše.",
+    "en": "The array state was created once, so state[0] also grows for a scholar who is not printed."
    }
   ],
   "constraints": {},
@@ -6405,11 +6405,12 @@
   },
   "tests": [],
   "entry": "main",
-  "code": "#include <stdio.h>\n\ntypedef struct {\n    char jmeno[8];\n    int jazyky;\n} Ucenec;\n\nint main(void) {\n    Ucenec kruh[3] = {{\"Ota\", 2}, {\"Iva\", 5}, {\"Jan\", 3}};\n    int pocet = 0;\n    for (int i = 0; i < 3; i++) {\n        if (kruh[i].jazyky >= 3) {\n            printf(\"%s\\n\", kruh[i].jmeno);\n            pocet++;\n        }\n    }\n    printf(\"%d\\n\", pocet);\n    return 0;\n}\n",
-  "solution": "Iva\nJan\n2",
+  "code": "#include <stdio.h>\n\ntypedef struct {\n    char jmeno[8];\n    int jazyky;\n} Ucenec;\n\nvoid posud(Ucenec u, int state[8]) {\n    state[0]++;\n    if (u.jazyky >= 3) {\n        state[1]++;\n        printf(\"%s %d\\n\", u.jmeno, state[0]);\n    }\n}\n\nint main(void) {\n    Ucenec kruh[3] = {{\"Ota\", 2}, {\"Iva\", 5}, {\"Jan\", 3}};\n    int state[8] = {0};\n    for (int i = 0; i < 3; i++) {\n        posud(kruh[i], state);\n    }\n    printf(\"%d z %d\\n\", state[1], state[0]);\n    return 0;\n}\n",
+  "solution": "Iva 2\nJan 3\n2 z 3",
   "giver": "scholar",
   "topics": [
    "c_struct",
+   "familiar",
    "arrays"
   ]
  },
@@ -8505,20 +8506,20 @@
   ]
  },
  "r9_q07": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "c",
   "own_title": {
-   "cs": "Doplň: chyby kroniky",
-   "en": "Fill in: errors of the chronicle"
+   "cs": "Napiš: chyby kroniky",
+   "en": "Write: errors of the chronicle"
   },
   "own_story": {
-   "cs": "Kronikář označuje chyby pojmenovanými hodnotami enum. Pro nekladný počet stran vrať CHYBI_STRANA. Jinak vrať PLNA_KRONIKA, pokud se nové strany nevejdou. Při chybě počet zapsaných stran neměň. Doplň mezery v připravené funkci.",
-   "en": "The chronicler names his errors with an enum. Return CHYBI_STRANA for a non-positive page count. Otherwise return PLNA_KRONIKA if the new pages will not fit. On error, leave the number of recorded pages unchanged. Fill the gaps in the supplied function."
+   "cs": "Kronikář označuje chyby pojmenovanými hodnotami enum. Funkce zapis má k počtu zapsaných stran přičíst nove. Nekladný počet nových stran je chyba CHYBI_STRANA. Když se nové strany nevejdou do kapacity, vrať PLNA_KRONIKA. Po úspěchu vrať OK. Při chybě se počet zapsaných stran nesmí změnit. Dopiš funkci zapis.",
+   "en": "The chronicler names his errors with an enum. The function zapis should add nove to the number of recorded pages. A non-positive number of new pages is the error CHYBI_STRANA. If the new pages do not fit into the capacity, return PLNA_KRONIKA. On success return OK. On error the number of recorded pages must not change. Write the function zapis."
   },
   "hints": [
    {
-    "cs": "Jména z enum piš rovnou, jsou to čísla se jménem.",
-    "en": "Write enum names directly: they are numbers with a name."
+    "cs": "Nejdřív vyřeš obě chyby a skonči u nich. Zapisuj až nakonec.",
+    "en": "Deal with both errors first and leave there. Record only at the end."
    },
    {
     "cs": "Parametr stran je ukazatel, takže k hodnotě vede hvězdička.",
@@ -8592,10 +8593,36 @@
     },
     "visible": false,
     "category": "záporný počet"
+   },
+   {
+    "args": [
+     100,
+     100,
+     0
+    ],
+    "expect": {
+     "kod": 1,
+     "stran": 100
+    },
+    "visible": false,
+    "category": "plná kronika a nekladný počet"
+   },
+   {
+    "args": [
+     100,
+     100,
+     1
+    ],
+    "expect": {
+     "kod": 2,
+     "stran": 100
+    },
+    "visible": false,
+    "category": "už je plno"
    }
   ],
   "entry": "zkus",
-  "starter_code": "typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;\n\ntypedef struct {\n    int kod;\n    int stran;\n} Vysledek;\n\nChyba zapis(int *stran, int kapacita, int nove) {\n    if (nove <= 0) {\n        return ____;\n    }\n    if (*stran + nove > kapacita) {\n        return ____;\n    }\n    ____ += nove;\n    return OK;\n}\n\nVysledek zkus(int stran, int kapacita, int nove) {\n    Vysledek v = {0, stran};\n    v.kod = zapis(&v.stran, kapacita, nove);\n    return v;\n}\n",
+  "starter_code": "typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;\n\ntypedef struct {\n    int kod;\n    int stran;\n} Vysledek;\n\nChyba zapis(int *stran, int kapacita, int nove) {\n    (void)stran;\n    (void)kapacita;\n    (void)nove;\n    return OK;\n}\n\nVysledek zkus(int stran, int kapacita, int nove) {\n    Vysledek v = {0, stran};\n    v.kod = zapis(&v.stran, kapacita, nove);\n    return v;\n}\n",
   "solution": "typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;\n\ntypedef struct {\n    int kod;\n    int stran;\n} Vysledek;\n\nChyba zapis(int *stran, int kapacita, int nove) {\n    if (nove <= 0) {\n        return CHYBI_STRANA;\n    }\n    if (*stran + nove > kapacita) {\n        return PLNA_KRONIKA;\n    }\n    *stran += nove;\n    return OK;\n}\n\nVysledek zkus(int stran, int kapacita, int nove) {\n    Vysledek v = {0, stran};\n    v.kod = zapis(&v.stran, kapacita, nove);\n    return v;\n}\n",
   "signature": "Vysledek zkus(int stran, int kapacita, int nove)",
   "giver": "chronicler",
@@ -9767,27 +9794,35 @@
   ]
  },
  "r11_q04": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "c",
   "own_title": {
    "cs": "Smlouva mezi funkcemi",
    "en": "A contract between functions"
   },
   "own_story": {
-   "cs": "Zápis listiny stojí 2.5 groše za stranu a 1 groš za pečeť. Funkce zaplatit účtuje dva opisy. Prototyp nahoře je smlouva, která musí sedět s funkcí dole. Doplň v něm typy.",
-   "en": "Writing a deed costs 2.5 groats per page plus 1 groat for the seal. The function zaplatit charges for two copies. The prototype at the top is a contract that has to match the function below. Fill in its types."
+   "cs": "Zápis listiny stojí 2.5 groše za stranu a 1 groš za pečeť. Funkce zaplatit účtuje dva opisy. Cenu jednoho opisu počítej ve vlastní funkci cena_zapisu a tu napiš až pod funkci zaplatit. Aby o ní zaplatit vědělo, patří nad něj její prototyp.",
+   "en": "Writing a deed costs 2.5 groats per page plus 1 groat for the seal. The function zaplatit charges for two copies. Work out the price of one copy in your own function cena_zapisu and write it below zaplatit. For zaplatit to know about it, its prototype goes above."
   },
   "hints": [
    {
-    "cs": "Správné typy najdeš u funkce, která je napsaná celá.",
-    "en": "The right types are on the function that is written out in full."
+    "cs": "Prototyp je hlavička funkce zakončená středníkem.",
+    "en": "A prototype is the header of the function ended by a semicolon."
    },
    {
     "cs": "Prototyp a definice se musí shodnout v typu výsledku i v typech parametrů.",
     "en": "A prototype and its definition must agree on the result type and the parameter types."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "\\bdouble\\s+cena_zapisu\\s*\\(\\s*int(\\s+\\w+)?\\s*\\)\\s*;",
+     "text_cs": "Nad funkci zaplatit napiš prototyp funkce cena_zapisu.",
+     "text_en": "Write a prototype of cena_zapisu above zaplatit."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -9824,7 +9859,7 @@
    }
   ],
   "entry": "zaplatit",
-  "starter_code": "____ cena_zapisu(____ stran);\n\ndouble zaplatit(int stran) {\n    return cena_zapisu(stran) * 2;\n}\n\ndouble cena_zapisu(int stran) {\n    return stran * 2.5 + 1.0;\n}\n",
+  "starter_code": "double zaplatit(int stran) {\n    (void)stran;\n    return 0.0;\n}\n",
   "solution": "double cena_zapisu(int stran);\n\ndouble zaplatit(int stran) {\n    return cena_zapisu(stran) * 2;\n}\n\ndouble cena_zapisu(int stran) {\n    return stran * 2.5 + 1.0;\n}\n",
   "signature": "double zaplatit(int stran)",
   "giver": "notary",
@@ -12362,15 +12397,15 @@
   ]
  },
  "r16_q04": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "c",
   "own_title": {
    "cs": "Hodnost pod povrchem",
    "en": "Rank beneath the surface"
   },
   "own_story": {
-   "cs": "U pečeti je hodnost uložená v bitech 3 až 5, počítáno od bitu 0. Doplň dva údaje tak, aby funkce vrátila hodnost 0 až 7 bez okolních příznaků. >> posouvá doprava.",
-   "en": "A seal stores its rank in bits 3 to 5, counted from bit 0. Fill in the two values so the function returns a rank from 0 to 7 without neighbouring flags. >> shifts right."
+   "cs": "U pečeti je hodnost uložená v bitech 3 až 5, počítáno od bitu 0. Vrať hodnost jako číslo 0 až 7 bez okolních příznaků.",
+   "en": "A seal stores its rank in bits 3 to 5, counted from bit 0. Return the rank as a number from 0 to 7 without the neighbouring flags."
   },
   "hints": [
    {
@@ -12411,10 +12446,31 @@
     ],
     "expect": 1,
     "visible": false
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     448
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     4294967295
+    ],
+    "expect": 7,
+    "visible": false
    }
   ],
   "entry": "hodnost",
-  "starter_code": "unsigned hodnost(unsigned pecet) {\n    return (pecet >> ____) & ____;\n}\n",
+  "starter_code": "unsigned hodnost(unsigned pecet) {\n    (void)pecet;\n    return 0;\n}\n",
   "solution": "unsigned hodnost(unsigned pecet) {\n    return (pecet >> 3) & 7u;\n}\n",
   "signature": "unsigned hodnost(unsigned pecet)",
   "giver": "examiner",

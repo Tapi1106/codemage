@@ -8,24 +8,11 @@ PREHLEDY = ("SELECT 'v', cislo, tema, pro, proti, stav, schvalenych FROM vysledk
 
 
 def fill(s):
-    s.blanks("r17_q01", "artisan", ("Dílo 1: kniha Rady", "Work 1: the Council's book"),
-        ("První část díla: tabulky evidence Rady s pravidly, která je ochrání. Jména členů musí být vyplněná a různá, stupeň je 1 až 5, hlas patří existujícímu členovi a zasedání, volba je pro, proti nebo zdržel a jeden člen hlasuje na zasedání jednou. Data se nahrávají z tabulek novi_clenove, nova_zasedani a nove_hlasy. Řádky s chybným jménem, stupněm nebo volbou a druhý hlas téhož člena se mají přeskočit. Stupeň i volba jsou v datech vždy vyplněné. Hlasy v datech odkazují jen na řádky, které se opravdu nahrají, protože porušený cizí klíč by skript zastavil i s IGNORE. Doplň chybějící slova.",
-         "The first part of the work: the tables of the Council's register with rules that protect them. Member names must be filled in and unique, the rank is 1 to 5, a vote belongs to an existing member and meeting, the choice is pro (for), proti (against) or zdržel (abstain) and a member votes once per meeting. The data comes from the tables novi_clenove, nova_zasedani and nove_hlasy. Rows with a faulty name, rank or choice and a second vote of the same member should be skipped. The rank and the choice are always filled in. The votes refer only to rows that really get loaded, because a broken foreign key would stop the script even with IGNORE. Fill in the missing words."),
+    s.write("r17_q01", "artisan", ("Dílo 1: kniha Rady", "Work 1: the Council's book"),
+        ("První část díla: tabulky evidence Rady s pravidly, která je ochrání. Jména členů musí být vyplněná a různá, stupeň je 1 až 5, hlas patří existujícímu členovi a zasedání, volba je pro, proti nebo zdržel a jeden člen hlasuje na zasedání jednou. Založ tabulky clenove (id, jmeno, stupen), zasedani (cislo, tema) a hlasy (zasedani, clen, volba). Data se do nich nahrávají z tabulek novi_clenove, nova_zasedani a nove_hlasy a příkazy INSERT jsou připravené. Řádky s chybným jménem, stupněm nebo volbou a druhý hlas téhož člena se mají přeskočit. Stupeň i volba jsou v datech vždy vyplněné. Hlasy v datech odkazují jen na řádky, které se opravdu nahrají, protože porušený cizí klíč by skript zastavil i s IGNORE.",
+         "The first part of the work: the tables of the Council's register with rules that protect them. Member names must be filled in and unique, the rank is 1 to 5, a vote belongs to an existing member and meeting, the choice is pro (for), proti (against) or zdržel (abstain) and a member votes once per meeting. Create the tables clenove (id, jmeno, stupen), zasedani (cislo, tema) and hlasy (zasedani, clen, volba). Data is loaded into them from the tables novi_clenove, nova_zasedani and nove_hlasy and the INSERT statements are prepared. Rows with a faulty name, rank or choice and a second vote of the same member should be skipped. The rank and the choice are always filled in. The votes refer only to rows that really get loaded, because a broken foreign key would stop the script even with IGNORE."),
         starter=code("""
-            CREATE TABLE clenove (
-                id INTEGER PRIMARY KEY,
-                jmeno TEXT ____ NULL UNIQUE,
-                stupen INTEGER ____ (stupen BETWEEN 1 AND 5)
-            );
-            CREATE TABLE zasedani (cislo INTEGER PRIMARY KEY, tema TEXT NOT NULL);
-            CREATE TABLE hlasy (
-                zasedani INTEGER REFERENCES zasedani (cislo),
-                clen INTEGER ____ clenove (id),
-                volba TEXT CHECK (volba IN ('pro', 'proti', 'zdržel')),
-                ____ (zasedani, clen)
-            );
-
-            INSERT OR ____ INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;
+            INSERT OR IGNORE INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;
             INSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;
             INSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;
         """),
@@ -47,6 +34,7 @@ def fill(s):
             INSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;
             INSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;
         """),
+        uses=[rule(r"(?is)\bREFERENCES\b.*\bREFERENCES\b", "Hlas má odkazem REFERENCES patřit k členovi i k zasedání.", "A vote has to point at both a member and a meeting with REFERENCES.")],
         tests=[show_rows({"novi_clenove": table("id jmeno stupen", [1, "Vela", 5], [2, "Orm", 3], [3, "Orm", 2], [4, "Lex", 9]),
                           "nova_zasedani": table("cislo tema", [1, "mosty"]),
                           "nove_hlasy": table("zasedani clen volba", [1, 1, "pro"], [1, 1, "proti"], [1, 2, "možná"])},
@@ -58,7 +46,7 @@ def fill(s):
                hide_rows({"novi_clenove": table("id jmeno stupen", [7, "Brok", 0], [8, "Ota", 1]),
                           "nova_zasedani": table("cislo tema"), "nove_hlasy": table("zasedani clen volba")},
                          [["clen", 8, 1, "Ota"]], "stupeň mimo rozsah", check=DILO1)],
-        hints=[("Každé prázdné místo je jedno z pravidel nebo jedno slovo, které přeskočí vadný řádek.", "Each gap is one of the rules or one word that skips a faulty row."),
+        hints=[("Projdi zadání větu po větě a z každého požadavku udělej pravidlo u sloupce nebo tabulky.", "Go through the task sentence by sentence and turn each demand into a rule on a column or a table."),
                ("Pravidla tabulky: povinná hodnota, kontrola rozsahu, odkaz, jedinečná dvojice.", "Table rules: a required value, a range check, a reference, a unique pair.")])
 
     s.modify("r17_q02", "grandmaster", ("Dílo 2: neprůstřelná urna", "Work 2: the tamper-proof ballot box"),

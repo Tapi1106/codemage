@@ -32,16 +32,12 @@ def fill(s):
         hints=[("Průměr má být přes součty studentů, ne přes jednotlivé řádky.", "The average is over students' totals, not over single rows."),
                ("Stejný pojmenovaný mezivýsledek můžeš v dotazu použít dvakrát, jednou v hlavním výpisu a jednou v poddotazu.", "You can use the same named result twice, once in the main query and once in a subquery.")])
 
-    s.blanks("r16_q02", "examiner", ("Doplň: čísla zkušebních lístků", "Fill in: exam ticket numbers"),
-        ("Zkoušející chce lístky s čísly od 1 do počtu, který stojí v tabulce pocet (sloupec n). Když je n 0, nevypíše se nic. Rekurze v SQL začíná prvním řádkem a k němu přidává další, dokud to podmínka dovolí. Doplň.",
-         "The examiner wants tickets numbered 1 up to the number in the table pocet (column n). If n is 0, nothing is printed. Recursion in SQL starts with a first row and keeps adding more while the condition allows it. Fill in."),
+    s.write("r16_q02", "examiner", ("Napiš: čísla zkušebních lístků", "Write: exam ticket numbers"),
+        ("Zkoušející chce lístky s čísly od 1 do počtu, který stojí v tabulce pocet (sloupec n). Když je n 0, nevypíše se nic. Rekurze v SQL začíná prvním řádkem a k němu přidává další, dokud to podmínka dovolí. Napiš dotaz s WITH RECURSIVE.",
+         "The examiner wants tickets numbered 1 up to the number in the table pocet (column n). If n is 0, nothing is printed. Recursion in SQL starts with a first row and keeps adding more while the condition allows it. Write a query with WITH RECURSIVE."),
         starter=code("""
-            WITH ____ listky(cislo) AS (
-                SELECT 1 FROM pocet WHERE n >= 1
-                ____ ALL
-                SELECT cislo + 1 FROM listky, pocet WHERE cislo ____ n
-            )
-            SELECT cislo FROM listky;
+            SELECT 1
+            FROM pocet;
         """),
         solution=code("""
             WITH RECURSIVE listky(cislo) AS (
@@ -51,10 +47,12 @@ def fill(s):
             )
             SELECT cislo FROM listky;
         """),
+        uses=[REKURZE],
         tests=[show_rows({"pocet": table("n", [4])}, [[1], [2], [3], [4]]),
                show_rows({"pocet": table("n", [1])}, [[1]]),
-               hide_rows({"pocet": table("n", [0])}, [], "žádný lístek")],
-        hints=[("Hned za slovem WITH se řekne, že se dotaz bude odkazovat sám na sebe.", "A word after WITH says the query will refer to itself."),
+               hide_rows({"pocet": table("n", [0])}, [], "žádný lístek"),
+               hide_rows({"pocet": table("n", [12])}, [[i] for i in range(1, 13)], "víc lístků")],
+        hints=[("Začátek i přidávání musí počítat s tím, že lístek nemusí být žádný.", "Both the start and the step have to allow for there being no ticket at all."),
                ("Poslední hodnota, ze které se ještě smí přidávat, je o jednu menší než n.", "The last value you may still add from is one less than n.")])
 
     s.write("r16_q03", "lecturer", ("Rodokmen učitelů", "The teachers' family tree"),

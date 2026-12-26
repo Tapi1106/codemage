@@ -143,7 +143,7 @@ README = """# Klubovna / Clubroom
 Jedna klubovna na jeden den. Spusť příkaz výše ve složce projektu.
 Každý řádek je jeden příkaz. Prázdné řádky se ignorují. Konec vstupu nebo
 `konec` ukončí program. Při dalším spuštění začínáš s prázdným rozvrhem.
-Začni v main, pak projdi commands (příkazy) a {day} (časy a rezervace).
+Začni v main, pak projdi {commands} (příkazy) a {day} (časy a rezervace).
 
 - `pridej ID OD DO` rezervuje čas v minutách od půlnoci. Platí 0 ≤ OD < DO ≤ 1440.
   ID tvoří písmena anglické abecedy a číslice. Čas DO už do rezervace nepatří.
@@ -158,7 +158,7 @@ Začni v main, pak projdi commands (příkazy) a {day} (časy a rezervace).
 
 One room for one day. Run the command above in the project folder. Enter one
 command per line. Blank lines are ignored. End with EOF or `konec`. Each run
-starts empty. Follow main → commands (parsing) → {day} (scheduling).
+starts empty. Follow main → {commands} (parsing) → {day} (scheduling).
 
 - `pridej ID FROM TO` books minutes from midnight, 0 ≤ FROM < TO ≤ 1440.
   Use ASCII letters and digits for ID. The end minute is excluded. Results
@@ -186,23 +186,56 @@ Složka potřebuje soubor .csproj. V jiné prázdné složce spusť `dotnet new 
 The folder needs a .csproj file. Run `dotnet new console` in a separate empty folder and copy just the .csproj file here."""
 
 
+# Co hráč potřebuje vědět navíc a v ostatních jazycích to neplatí.
+NOTES = {
+    "c": """
+## Jen pro C / C only
+
+ID má nejvýš 31 znaků. / An ID has at most 31 characters.
+""",
+    "sql": """
+## Jen pro SQL / SQL only
+
+Hra dá vstupní řádky do tabulky `vstup(id, radek)`. Na zkoušení si ji naplň sám
+v příkazu před soubory, například:
+
+The game puts the input lines into the table `vstup(id, radek)`. To try the
+program yourself, fill it before the files, for example:
+
+    sqlite3 :memory: "CREATE TABLE vstup(id INTEGER PRIMARY KEY, radek TEXT); INSERT INTO vstup(radek) VALUES ('pridej kurz 60 90'), ('najdi kurz');" ".read day.sql" ".read handlers.sql" ".read main.sql"
+
+Soubory spouštěj v pořadí day, handlers, main. Příkazy zpracovává trigger.
+
+Run the files in the order day, handlers, main. A trigger handles the commands.
+""",
+}
+
+
 def starters():
     """Ze vzorů odstraň nové příkazy a vrať původní chybu na hranici intervalu."""
     for lang, run in {"cpp": "g++ -std=c++20 main.cpp commands.cpp day.cpp -o klub (Windows .\\klub.exe / Linux ./klub)",
                       "javascript": "node main.js", "python": "python3 main.py (Windows py -3 main.py)",
-                      "csharp": CSHARP_RUN}.items():
+                      "csharp": CSHARP_RUN,
+                      "c": "gcc -std=c17 main.c commands.c day.c -o klub (Windows .\\klub.exe / Linux ./klub)",
+                      "java": "javac Main.java Commands.java Day.java && java -cp . Main (JDK 25+)",
+                      "sql": "sqlite3 (viz níže / see below)"}.items():
         src = ROOT / "game/tests/projects/outside" / lang / "cizi"
         dest = OUT.parent / "cizi" / lang
         dest.mkdir(parents=True, exist_ok=True)
         lines = 0
         for file in sorted(src.glob("*.*")):
-            code = re.sub(r"(?ms)^ *(?:#|//) BEGIN CHANGE.*?END CHANGE\n", "", file.read_text(encoding="utf-8"))
+            code = re.sub(r"(?ms)^ *(?:#|//|--) BEGIN CHANGE.*?END CHANGE\n", "", file.read_text(encoding="utf-8"))
             code = code.replace("start < other.end", "start <= other.end").replace("other.start < ", "other.start <= ")
             code = code.replace("Start < other.End", "Start <= other.End").replace("other.Start < ", "other.Start <= ")
+            code = code.replace("start_minute < other.end_minute", "start_minute <= other.end_minute")
+            code = code.replace("other.start_minute < ", "other.start_minute <= ")
             lines += len(code.splitlines())
             (dest / file.name).write_text(code, encoding="utf-8", newline="\n")
-        assert 250 <= lines <= 400, (lang, lines)
-        readme = README.format(run=run, day={"python": "calendar_day", "csharp": "Day"}.get(lang, "day"))
+        # C potřebuje hlavičky a vlastní seznam, SQL vystačí s tabulkami a pohledy.
+        low, high = {"c": (250, 500), "sql": (150, 400)}.get(lang, (250, 400))
+        assert low <= lines <= high, (lang, lines)
+        readme = README.format(run=run, day={"python": "calendar_day", "csharp": "Day"}.get(lang, "day"),
+                               commands="handlers" if lang == "sql" else "commands") + NOTES.get(lang, "")
         (dest / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
 
