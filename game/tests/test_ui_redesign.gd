@@ -133,8 +133,8 @@ func test_skill_tree_keeps_reaction_table_in_tooltip() -> void:
 	add_child_autofree(ui)
 	ui.open()
 	await wait_process_frames(1)
-	assert_string_contains(ui._detail.tooltip_text, "=")
-	assert_lt(ui._detail.get_parsed_text().split("\n").size(), 5)
+	assert_string_contains(ui._help.tooltip_text, "=")
+	assert_false(ui._skill_card.visible, "karta se ukáže až po najetí na dovednost")
 	ui.close()
 
 

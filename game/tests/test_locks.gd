@@ -90,14 +90,15 @@ func test_skill_tree_greys_locked_nodes_and_shows_usage() -> void:
 	var locked_style := locked.get_theme_stylebox("normal") as StyleBoxFlat
 	assert_lt(locked_style.border_color.s, 0.15, "zamčený uzel má ztlumený okraj")
 	ui.select("fire_heat")
-	assert_string_contains(ui._detail.get_parsed_text(), "Jak to použít")
-	assert_string_contains(ui._detail.get_parsed_text(), "Element::Fire")
-	assert_eq(ui._learn.text, "Naučit se")
+	var card := ui._skill_card
+	assert_string_contains(card._text.get_parsed_text(), "Použití")
+	assert_string_contains(card._text.get_parsed_text(), "Element::Fire")
+	assert_eq(card.learn_button.text, "Naučit se")
 	assert_true(ui.learn("fire_heat"))
 	var bought: Button = ui.buttons["fire_heat"]
 	var bought_style := bought.get_theme_stylebox("normal") as StyleBoxFlat
 	assert_gt(bought_style.bg_color.s, 0.15, "koupený uzel má výplň v barvě větve")
 	ui.select("fire_heat")
-	assert_string_contains(ui._detail.get_parsed_text(), "Koupeno")
-	assert_true(ui._learn.disabled)
+	assert_string_contains(card._text.get_parsed_text(), "Naučeno")
+	assert_true(card.learn_button.disabled)
 	ui.close()
