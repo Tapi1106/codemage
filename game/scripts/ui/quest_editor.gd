@@ -320,7 +320,7 @@ func open_quest(id: String) -> void:
 	_field_draft_id = ""
 	quest_id = id
 	var q: Dictionary = Quests.defs[id]
-	var starter := str(q.get("starter_code", ""))
+	var starter := Quests.starting_code(id)
 	var code := str(Quests.solutions.get(id, starter))
 	if CodeLanguage.for_quest(q).id == "python" and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
 		code = starter

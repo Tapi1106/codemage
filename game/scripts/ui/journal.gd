@@ -144,7 +144,7 @@ func refresh() -> void:
 
 
 func _fill_quests() -> void:
-	var groups := [[], [], [], []]
+	var groups := [[], [], [], [], []]
 	var cs := Loc.language == "cs"
 	var tracked := str(tracked_id.call()) if tracked_id.is_valid() else ""
 	for id: String in Quests.order:
@@ -152,22 +152,22 @@ func _fill_quests() -> void:
 		var main: bool = Quests.defs[id].get("main", false)
 		var main_offer: bool = state == "inactive" and main and trackable.is_valid() and trackable.call(id)
 		if state != "inactive" or Quests.available(id) or main_offer:
-			var group := 0 if state == "ready" else (3 if state == "done" else (1 if main else 2))
+			var group := 0 if state == "ready" else (4 if state == "done" else (2 if Quests.defs[id].get("project", false) else (1 if main else 3)))
 			groups[group].append(id)
-	var captions := ["K odevzdání", "Hlavní", "Vedlejší", "Hotové"] if cs else ["Ready to turn in", "Main", "Side", "Completed"]
+	var captions := ["K odevzdání", "Hlavní", "Můj projekt", "Vedlejší", "Hotové"] if cs else ["Ready to turn in", "Main", "My project", "Side", "Completed"]
 	for i in groups.size():
 		if groups[i].is_empty():
 			continue
 		var heading := label("%s (%d)" % [captions[i], groups[i].size()])
-		heading.add_theme_color_override("font_color", UiTheme.DIM if i == 3 else UiTheme.ACCENT)
+		heading.add_theme_color_override("font_color", UiTheme.DIM if i == 4 else UiTheme.ACCENT)
 		_list.add_child(heading)
 		for id: String in groups[i]:
-			var row := _add_row(id, ("✓ " if i == 3 else "") + Quests.title(id), show_quest)
+			var row := _add_row(id, ("✓ " if i == 4 else "") + Quests.title(id), show_quest)
 			if id == tracked:
 				row.icon = UiTheme.icon("widgets", 5)
 				row.tooltip_text += " · " + ("Sledovaný úkol" if cs else "Tracked quest")
 				row.add_theme_color_override("font_color", UiTheme.ACCENT)
-			elif i == 3:
+			elif i == 4:
 				row.add_theme_color_override("font_color", UiTheme.DIM)
 	if _rows.is_empty():
 		_detail.text = ("Nové úkoly získáš rozhovorem s postavami a průzkumem světa." if cs
@@ -273,7 +273,7 @@ func show_quest(id: String) -> void:
 		sections.append(("[b]Odměna[/b]\n" if cs else "[b]Reward[/b]\n") + reward)
 	_detail.text = "\n\n".join(sections)
 
-	var can_start: bool = q.type == "program" and Quests.available(id)
+	var can_start: bool = (q.type == "program" or q.get("project", false)) and Quests.available(id)
 	_open_btn.text = ("Začít úkol" if cs else "Start task") if can_start else ("Otevřít úkol" if cs else "Open task")
 	_open_btn.visible = Quests.is_code_quest(id) and (state == "active" or can_start)
 	if Quests.can_retake(id):

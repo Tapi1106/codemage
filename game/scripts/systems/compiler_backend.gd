@@ -456,6 +456,8 @@ static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests:
 			ok = ok and normalize_output(r.stdout) == normalize_output(str(t.expect_stdout))
 		if t.get("expect_fail", false):   # test, který má selhat (podvržená chybná verze – hráčovy testy ji musí chytit)
 			ok = not r.timed_out and int(r.exit_code) != 0
+		if t.has("expect_pattern"):
+			ok = ok and RegEx.create_from_string(str(t.expect_pattern)).search(normalize_output(r.stdout)) != null
 		if t.has("expect_contains"):
 			ok = ok and normalize_output(r.stdout).contains(normalize_output(str(t.expect_contains)).strip_edges())
 		all = all and ok

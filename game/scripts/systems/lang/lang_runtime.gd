@@ -19,6 +19,7 @@ const NUMBER_LIMIT := 9007199254740991 * 1.0   ## zapsané jako desetinné čís
 const MAX_CODE := 16000
 const MAX_OUTPUT := 8192
 const MAX_STEPS := 20000
+const PROJECT_STEPS := 200000   ## strop pro projekt přes celou hru (Kniha cechu), jinde platí MAX_STEPS
 const MAX_DEPTH := 256         ## vnoření volání, stejně jako v C++ (viz on_fresh_stack)
 const MAX_DIAGNOSTICS := 20
 
@@ -188,7 +189,7 @@ func _begin(opts: Dictionary) -> void:
 	_out_of_steps = false
 	_line = 1
 	_steps = 0
-	_limit = clampi(int(opts.get("max_steps", 10000)), 1, MAX_STEPS)
+	_limit = clampi(int(opts.get("max_steps", 10000)), 1, PROJECT_STEPS if opts.get("project", false) else MAX_STEPS)
 	_loops = 0
 	_stack.clear()
 	_stats = {"actions": 0, "loop_iterations": 0, "recursion_depth": 0, "recursive_actions": 0, "nested_loops": false}

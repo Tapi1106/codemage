@@ -8,6 +8,7 @@ signal request_ui(kind: String, arg: String)     ## open_quest / open_smithy / o
 signal reward_message(text: String)
 
 const DIR := "res://data/quests/"
+const PROJECT := "res://data/projects/ledger.json"
 const BLANK := "____"
 const LAST_HINT := 3   ## od této úrovně nápovědy se úkol nepočítá do procvičení a dává polovinu odměny
 
@@ -147,8 +148,54 @@ func load_defs(code_language := "cpp") -> void:
 				q.code_language = language.id
 			q.merge(variants[id].duplicate(true), true)
 		_adapt_progression(language)
+	_load_project(language)
 	order = defs.keys()
 	order.sort()
+
+
+## D-285: Kniha cechu, jeden projekt přes celou hru. Krok otevře vlastní kód hráče z předchozího kroku.
+func _load_project(language: CodeLanguage) -> void:
+	var data: Dictionary = language.data("project") if not language.is_cpp() and language.has_data("project") \
+		else JSON.parse_string(FileAccess.get_file_as_string(PROJECT))
+	if not data.starters.has(language.id):
+		return
+	var before := ""
+	for stage: Dictionary in data.stages:
+		var region := int(stage.region)
+		# C++ má od Brány Překladače skutečný kompilátor. Čtení po řádcích umí až on, proto krok 9 čeká na něj.
+		var native := language.is_cpp() and region >= 9
+		if native:
+			region = maxi(region, 10)
+		var q := {"id": stage.id, "project": true, "region": region, "phase": mini(region, 8), "own_title": stage.title, "own_story": {},
+			"hints": stage.hints, "tests": stage.tests.duplicate(true), "prerequisites": [] if before == "" else [before], "features_required": [],
+			"constraints": {"max_steps": int(data.max_steps)}.merged(stage.get("constraints", {})), "stars": {"no_hints": true, "first_try": true},
+			"rewards": {"xp": 40 + 8 * int(stage.region), "gold": 20 + 5 * int(stage.region)}, "starter_code": data.starters[language.id]}
+		if not language.is_cpp():
+			q.code_language = language.id
+		q.concepts = stage.get("cpp_concepts", []) if language.is_cpp() else [language.curriculum().primary[str(int(stage.region))]]
+		q.type = "native" if native else ("program" if stage.entry == "main" else "write_function")
+		q.entry = stage.entry
+		var signature := ""
+		if data.get("functions", {}).get(language.id, {}).has(stage.entry):
+			var function: Dictionary = data.functions[language.id][stage.entry]
+			q.entry = function.name
+			signature = function.signature
+		q.signature = signature
+		for text in stage.story:
+			q.own_story["text_" + text] = str(stage.story[text]).replace("{signature}", signature.trim_suffix(":"))
+		for test: Dictionary in q.tests:
+			if test.has("category"):
+				test.category = Tutorial.txt(test.category)
+		defs[q.id] = q
+		before = q.id
+
+
+## Kód, se kterým se úkol poprvé otevře: u projektu vlastní řešení předchozího kroku, jinak zadání.
+func starting_code(id: String) -> String:
+	var q: Dictionary = defs[id]
+	if q.get("project", false) and not q.prerequisites.is_empty():
+		return str(solutions.get(q.prerequisites[0], q.starter_code))
+	return str(q.get("starter_code", ""))
 
 
 ## Úkol přeložený do jazyka hry (ne původní v C++).
@@ -260,6 +307,8 @@ func available(id: String) -> bool:
 	var region := int(defs[id].get("region", 1))
 	if defs[id].type == "field":
 		return GameState.region == region and GameState.language_phase >= int(defs[id].get("lesson", {}).get("phase", 1))
+	if defs[id].get("project", false):   # krok projektu čeká, dokud hráč oblast neotevře, pak jde splnit odkudkoli
+		return GameState.language_phase >= int(defs[id].phase) and (GameState.region >= region or state("r%d_boss" % (region - 1)) == "done")
 	var main_id := "r%d_main" % region
 	if region != 1 and (not defs.has(main_id) or not defs[id].has("giver")):   # deníkové questy (r4_program)
 		return GameState.region == region and GameState.language_phase >= int(defs[id].get("phase", 1))
@@ -271,7 +320,7 @@ func start(id: String) -> void:
 		return
 	states[id] = "active"
 	if defs[id].has("starter_code") and not solutions.has(id):
-		solutions[id] = defs[id].starter_code
+		solutions[id] = starting_code(id)
 	_teach_quest_elements(id)
 	_check_ready(id)
 	quest_changed.emit(id, states[id])
@@ -518,10 +567,17 @@ func _evaluate_program(q: Dictionary, rt: RefCounted, out: Dictionary) -> Dictio
 	out.statements = rt.count_statements()
 	var tests: Array = q.get("tests", [])
 	out.passed = not tests.is_empty()
+	var too_long := false
 	for i in tests.size():
 		var t: Dictionary = tests[i]
+		if too_long:   # nekonečný cyklus stačí ukázat jednou, další testy by jen zdržovaly
+			out.results.append({"passed": false, "visible": false, "index": i + 1, "args": [], "input": t.input, "expect": t.expect_output,
+				"actual": "", "output": "", "category": t.get("category", ""), "message": ""})
+			continue
 		var r := run_program(q, rt, t.input)
-		var passed: bool = r.ok and r.output == t.expect_output
+		too_long = str(r.get("error_kind", "")) == "step_limit"
+		var passed: bool = r.ok and (RegEx.create_from_string(t.expect_pattern).search(r.output) != null if t.has("expect_pattern")
+			else r.output == t.expect_output)
 		out.results.append({"passed": passed, "visible": t.get("visible", true), "index": i + 1,
 			"args": [], "input": t.input, "expect": t.expect_output, "actual": r.output,
 			"output": r.output, "category": t.get("category", ""), "message": program_error(r)})
@@ -591,6 +647,8 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 			tests.append(p)
 		elif t.has("mutant"):   # Dílna Nástrojů: hráčovy testy musí odhalit chybnou verzi souboru (doctest skončí s chybou)
 			tests.append({"stdin": t.get("input", ""), "expect_fail": true})
+		elif t.has("expect_pattern"):
+			tests.append({"stdin": t.get("input", ""), "expect_pattern": str(t.expect_pattern), "expect_exit": int(t.get("expect_exit", 0))})
 		elif t.has("expect_contains"):   # např. výstup doctestu: stačí, že obsahuje „Status: SUCCESS!“
 			tests.append({"stdin": t.get("input", ""), "expect_contains": str(t.expect_contains), "expect_exit": int(t.get("expect_exit", 0))})
 		else:
@@ -740,7 +798,7 @@ func file_rule_violations(q: Dictionary, files: Dictionary) -> Array:
 
 ## Běh terminálu bez přístupu k hernímu hostu. Používá se pro náhled i testy.
 func run_program(q: Dictionary, rt: RefCounted, input: String) -> Dictionary:
-	return rt.run("main", [], {"input": input, "max_steps": int(q.get("constraints", {}).get("max_steps", 10000))})
+	return rt.run("main", [], {"input": input, "max_steps": int(q.get("constraints", {}).get("max_steps", 10000)), "project": q.get("project", false)})
 
 
 func program_error(r: Dictionary) -> String:

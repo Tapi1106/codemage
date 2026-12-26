@@ -1779,3 +1779,13 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Neúspěch nikdy nezamkne bosse a nic nebere. Kdo titul Arcimág získal dřív, má ho dál.
 - Poslední nápověda jazyků mimo C++ je kostra s mezerami místo celého řešení (`hint_skeleton.gd`). Celé řešení hra nabídne až po deseti neúspěších.
 - Nástěnka platí 25, 45 a 60 zkušeností, tedy stejně jako úkoly ve světě.
+
+## D-285 – Kniha cechu, jeden projekt přes celou hru
+
+- V deníku je projekt o 17 krocích, v každé oblasti jeden. Krok se otevře s vlastním kódem hráče z předchozího kroku, nic hotového nedostane. Na konci má několik set vlastních řádků.
+- Testy ověřují jen vstup a výstup, stavbu programu si hráč navrhuje sám. Každý krok zkouší i dřívější chování, takže se pozná, když nový kód rozbil starý.
+- Vedení mizí: kroky 1 až 3 dávají hlavičku funkce, 4 až 10 popis a dvě nápovědy, 11 až 14 jednu, 15 až 17 žádnou a poslední je jen dopis zákaznice. Kostra ani řešení se u projektu nenabízí.
+- Zadání a testy píše `tools/data/projects/ledger.py`, očekávané výstupy počítá vzorové řešení v Pythonu. Vzorová řešení jazyků jsou v `game/tests/projects`, do hry se nebalí.
+- Projekt je nepovinný a příběh nezamyká. Krok jde splnit kdykoli po otevření své oblasti, i ve starší uložené hře.
+- V C++ běží kroky 9 až 17 ve skutečném kompilátoru, krok 9 proto čeká na Bránu Překladače.
+- Program projektu má strop 200 000 kroků místo 20 000. Po prvním nekonečném cyklu se další testy nespouštějí.
