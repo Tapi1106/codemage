@@ -1826,3 +1826,9 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - Oblasti 11 až 17 mají v C++ 32 nepovinných menších úkolů (`rN_pM`, data v `game/data/practice/`). Vedou od jedné věci k celému programu, v oblasti 17 se po krocích staví jeden větší program. Úkol s otevřeným návrhem popisuje jen chování a příklady.
 - Nezadává je hlavní postava oblasti jako povinnost: v rozhovoru má povinný úkol vždy přednost a k mezikroku vede odpověď „Máš něco menšího na procvičení?“. Nic na nich nezávisí a jdou dodělat i po dokončení oblasti, takže uložené hry a příběh se nemění.
 - Rady v oblastech 10 až 17 už nedávají celé řešení. Píše je `tools/data/act2_practice.py`, který spouští `region1_content.py`; po něm je nutné spustit `boss_hints.py`.
+
+## D-292 – Nové jádro interpretu Pythonu a cena kouzel
+
+- Interpret Pythonu běží na vlastním bajtkódu a chová se jako CPython 3.12 (135 ze 137 dřívějších nálezů dává stejný výpis). Kurz Pythonu ve hře projde celý, včetně 280 jiných správných řešení.
+- Jádro počítá kroky po celých příkazech, takže stejný cyklus stojí zhruba pětinu kroků proti ostatním jazykům. Limity úkolů jsou tím v Pythonu velkorysejší. Do many a cooldownu kouzla se krok Pythonu počítá čtyřikrát (`step_weight` v profilu jazyka), aby stejné kouzlo stálo ve všech jazycích podobně.
+- Neumí: `bytes` a `encode`, `complex`, `async`, `except*`, moduly `decimal` a `logging`, `os.remove`. Kurz je nepotřebuje; projekty mimo hru běží ve skutečném Pythonu.

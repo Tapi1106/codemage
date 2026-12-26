@@ -7,6 +7,9 @@ const DATA := {
 	"about_en": "Short and readable. No types or semicolons, indentation makes the blocks.",
 	"starter": "def cast(me, world):\n    me.shoot(Element.FIRE, me.facing(), 5)\n",
 	"empty_spell": "def cast(me, world):\n    pass\n",
+	# Interpret Pythonu počítá kroky po celých příkazech, ostatní jazyky po výrazech. Stejný cyklus tu vyjde
+	# zhruba na pětinu kroků, proto se do many a cooldownu kouzla započítá čtyřikrát.
+	"step_weight": 4,
 	"build": "def build():\n    return {\"hp\": 0, \"speed\": 0, \"magic\": 0, \"mana\": 0, \"regen\": 0}\n",
 	"signatures": {"cast": "funkce def cast(me, world):", "build": "funkce def build():"},
 	"hooks": {

@@ -391,3 +391,13 @@ func test_other_good_python_solutions_pass_too() -> void:
 			quest = {"type": "write_function", "code_language": "python", "tests": quest.lesson.tests, "entry": quest.lesson.entry}
 		if not quest.is_empty():
 			assert_true(Quests.evaluate_def(quest, pair[1]).passed, id)
+
+
+## Interpret Pythonu počítá kroky úsporněji než ostatní jazyky, do ceny kouzla se proto násobí (D-292).
+func test_python_steps_weigh_like_other_languages_in_spell_cost() -> void:
+	GameState.new_game("cpp")
+	var cpp_mana := SpellRules.mana_cost([], 1000)
+	var cpp_cooldown := SpellRules.cooldown("reflex", 0.0, 1000) - SpellRules.cooldown("reflex", 0.0, 0)
+	GameState.new_game("python")
+	assert_eq(SpellRules.mana_cost([], 250), cpp_mana)
+	assert_almost_eq(SpellRules.cooldown("reflex", 0.0, 250) - SpellRules.cooldown("reflex", 0.0, 0), cpp_cooldown, 0.0001)

@@ -66,12 +66,17 @@ static func mana_cost(actions: Array, steps: int) -> int:
 			"shield": total += float(a.args[0]) * float(a.args[1]) * float(c.shield_factor)
 			"dash": total += float(c.dash)
 			"summon": total += float(c.summon)
-	return int(ceil(total)) + int(ceil(float(steps) / float(Balance.spells.steps_per_mana)))
+	return int(ceil(total)) + int(ceil(float(_weighted(steps)) / float(Balance.spells.steps_per_mana)))
 
 
 ## Cooldown = základ typu + délka ActionQueue + 0,1 s za každých 100 kroků.
 static func cooldown(type: String, timeline: float, steps: int) -> float:
-	return float(Balance.spells.types[type].cooldown) + timeline + float(Balance.spells.cooldown_per_100_steps) * float(steps) / 100.0
+	return float(Balance.spells.types[type].cooldown) + timeline + float(Balance.spells.cooldown_per_100_steps) * float(_weighted(steps)) / 100.0
+
+
+## Kroky přepočtené na společnou míru jazyků (CodeLanguage.step_weight), aby stejné kouzlo stálo všude podobně.
+static func _weighted(steps: int) -> int:
+	return steps * CodeLanguage.current().step_weight
 
 
 static func multiplier(type: String) -> float:
