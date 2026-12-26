@@ -1789,6 +1789,7 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Projekt je nepovinný a příběh nezamyká. Krok jde splnit kdykoli po otevření své oblasti, i ve starší uložené hře.
 - V C++ běží kroky 9 až 17 ve skutečném kompilátoru, krok 9 proto čeká na Bránu Překladače.
 - Program projektu má strop 200 000 kroků místo 20 000. Po prvním nekonečném cyklu se další testy nespouštějí.
+- SQL má vlastní knihu (`tools/data/projects/ledger_sql.py`): skript roste o pojmenované stránky, dotaz je pohled a data vlastní tabulka. Test pustí celý skript a kontrolním dotazem přečte jednu stránku, takže starší kroky zůstávají jako skryté testy.
 
 ## D-286 – Projekty mimo hru ve vlastní složce s Gitem
 
