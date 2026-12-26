@@ -74,6 +74,15 @@ Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `brea
 
 `using` v C# a `import` v Javě se přijmou a nic nenačítají.
 
+## Projekt z více souborů
+
+Program je jeden text, soubory v něm oddělují řádky `// ===== soubor: jméno =====`. Dělí ho `source_files.gd`: každý soubor se čte zvlášť a text před ním nahradí mezery, takže řádek v hlášce platí v celém textu. `ProjectFiles.join` dává hlavní soubor na konec, protože testy funkcí za program připisují vlastní kód.
+
+- **JavaScript** (`js_modules.gd`): `import` a `export` i `require` a `module.exports`, hlavní je `main.js`. Každý soubor má vlastní jména. Import je kopie hodnoty, kruhová závislost je chyba, `export … from` chybí.
+- **C#** (`Program.cs`) a **Java** (`Main.java`): `using`, `import`, `namespace` a `package` na začátku každého souboru, ostatní soubory obsahují jen třídy. Veřejná třída Javy se jmenuje jako soubor. `using` a `import` z jednoho souboru hra uznává i v dalších, skutečný překladač ne.
+- **C** (`main.c`): `#include "vlastni.h"` vloží hlavičku projektu. Soubory `.c` se překládají za sebou jako jeden program, makra končí se souborem a stejně pojmenované `static` funkce se rozliší. Chybějící prototyp proto hra nemusí odhalit.
+- **Python**: oddíl výše. **C++** od 10. oblasti překládá skutečný překladač.
+
 C jde dál než tabulka: téměř celá C17 včetně preprocesoru (makra s parametry, `#if`, hlavičky), bitových polí, `union`, `goto`, `_Generic`, proměnného počtu parametrů, polí proměnné délky, ukazatelů na ukazatele a na funkce. Co je ve které hlavičce, je v `c_headers.gd`; funkce bez své hlavičky je chyba. Schválně chybí soubory a systémové funkce a skutečný `long double`. Přísnější než gcc: chybějící `return`, `scanf` bez `&`, `%d` s `double`, `sqrt(-1)`, neuvolněná paměť. `long` má 8 bajtů a argumenty se vyhodnocují zprava doleva jako v gcc. Program se před během převede na uzly (`c_lower.gd`, `c_nodes.gd`), díky tomu je rychlý.
 
 C# a Java pokrývají jazyk téměř celý (třídy, rozhraní, generika, záznamy, vzory, lambdy, iterátory) a běžnou část knihovny: texty, kolekce, LINQ a proudy, `Math`, velká čísla, formátování.

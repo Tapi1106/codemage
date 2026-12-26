@@ -2,6 +2,8 @@ extends "res://scripts/systems/lang/c_lexer.gd"
 ## Direktivy a makra. Z textu programu udělá řadu slov bez maker, na které už pracuje překladač.
 ## Slovo z makra nese řádek a sloupec místa, kde ho hráč použil, takže tam ukazují i chyby.
 
+const Files := preload("res://scripts/systems/lang/source_files.gd")
+const MAX_INCLUDES := 40
 const MAX_MACROS := 2000
 const MAX_TEXT := 65536           ## nejdelší slovo, které smí makro slepit
 const PREDEFINED := {"__STDC__":{"text":"1"},"__STDC_VERSION__":{"text":"201710L"},"__STDC_HOSTED__":{"text":"1"},
@@ -11,13 +13,76 @@ var macros := PREDEFINED.duplicate()
 var _line_shift := 0              ## o kolik čísla řádků posunul #line
 var _groups := []                 ## otevřené #if: {"on", "taken", "outer", "else", "token"}
 var _expansions := 0
+var _own_headers := {}            ## hlavičky projektu: jméno -> Files.Part
+var _done_headers := {}           ## už vložené v kterémkoli souboru
+var _seen_headers := {}           ## vložené v právě čteném souboru .c
+var _local_macros := {}           ## makra souboru .c -> předchozí podoba nebo null
+var _including := 0
 var _unsigned := false            ## poslední hodnota v podmínce #if byla bez znaménka
 
 
 func preprocess(source: String) -> void:
 	# Hru má každý program připravenou, i bez #include "codemage.h".
 	headers["codemage.h"] = 0
-	var input := scan_tokens(source)
+	if source.contains("// ===== soubor: "):
+		_project(source)
+	else:
+		_read(scan_tokens(source))
+	if tokens.size() > MAX_TOKENS:
+		_too_long(tokens.back())
+	var lines := source.trim_suffix("\n").count("\n")+1
+	tokens.append({"s":"","k":MARK,"line":lines,"col":source.length()-source.rfind("\n")})
+
+
+## Soubory .c se přeloží za sebou jako jeden program. Hlavička se vloží jen poprvé, v dalším souboru už její deklarace
+## platí. Makra ze souboru .c končí s ním a stejně pojmenované static funkce ve dvou souborech se rozliší.
+func _project(source: String) -> void:
+	var files := Files.parts(source,"main.c")
+	bad = not Files.sound(rt,files,"main.c")
+	for part in files:
+		if part.name.get_extension() == "h":
+			_own_headers[part.name] = part
+	var private := {}
+	for part in files:
+		if bad:
+			return
+		if part.name.get_extension() == "h":
+			continue
+		var from := tokens.size()
+		_seen_headers = {}
+		_local_macros = {}
+		_read(scan_tokens(part.text))
+		for name in _local_macros:
+			if _local_macros[name] == null:
+				macros.erase(name)
+			else:
+				macros[name] = _local_macros[name]
+		_separate(from,part.name.get_basename(),private)
+
+
+## Jména static z jiného souboru dostanou jeho příponu.
+func _separate(from: int, file: String, private: Dictionary) -> void:
+	var own := {}
+	var level := 0
+	for i in range(from,tokens.size()):
+		var s: String = tokens[i].s
+		if level == 0 and s == "static":
+			var j := i+1
+			while j+1 < tokens.size() and tokens[j+1].s not in ["(","=",";","["]:
+				j += 1
+			if tokens[j].k == WORD:
+				own[tokens[j].s] = true
+		level += int(s in ["{","("])-int(s in ["}",")"])
+	for i in range(from,tokens.size()):
+		var token: Dictionary = tokens[i]
+		if token.k == WORD and own.has(token.s) and private.has(token.s) and tokens[i-1].s not in [".","->"]:
+			tokens[i] = token.merged({"s":token.s+"__"+file},true)
+	private.merge(own)
+
+
+func _read(input: Array) -> void:
+	var groups := _groups
+	_groups = []
 	var i := 0
 	while i < input.size() and not bad:
 		var j := i+1
@@ -33,10 +98,7 @@ func preprocess(source: String) -> void:
 		i = j
 	if _groups:
 		error(_groups.back().token,"Chybí #endif.","Missing #endif.")
-	if tokens.size() > MAX_TOKENS:
-		_too_long(tokens.back())
-	var lines := source.trim_suffix("\n").count("\n")+1
-	tokens.append({"s":"","k":MARK,"line":lines,"col":source.length()-source.rfind("\n")})
+	_groups = groups
 
 
 func _too_long(token: Dictionary) -> void:
@@ -82,7 +144,9 @@ func _directive(d: Array) -> void:
 	match name:
 		"include": _include(d)
 		"define": _define(d)
-		"undef": macros.erase(_macro_name(d))
+		"undef":
+			_note_macro(_macro_name(d))
+			macros.erase(_macro_name(d))
 		"error": error(d[1],"#error: "+_join(d.slice(2)),"#error: "+_join(d.slice(2)))
 		"warning": warn(d[1],"#warning: "+_join(d.slice(2)),"#warning: "+_join(d.slice(2)))
 		"line":
@@ -123,6 +187,13 @@ func _include(d: Array) -> void:
 		return
 	if end < d.size():
 		warn(d[end],"Text za #include překladač přeskočí.","Extra text after #include is ignored.","Smaž ho.","Delete it.")
+	if _own_headers.has(header) and d[2].k == TEXT:
+		_include_own(header,d[2])
+		return
+	if header not in Headers.FUNCTIONS and _own_headers:
+		error(d[2],"Hlavička %s v projektu není." % header,"The project has no header %s." % header,
+			"Vlastní hlavičky: %s. Piš je do uvozovek." % ", ".join(_own_headers.keys()),"Your headers: %s. Write them in quotes." % ", ".join(_own_headers.keys()),"header")
+		return
 	if header not in Headers.FUNCTIONS:
 		error(d[2],"Neznámá hlavička %s." % header,"Unknown header %s." % header,"","","header")
 		return
@@ -132,6 +203,22 @@ func _include(d: Array) -> void:
 			for key in Headers.MACROS.get(h,{}):
 				if key not in macros:
 					macros[key] = {"text":Headers.MACROS[h][key]}
+
+
+func _include_own(header: String, token: Dictionary) -> void:
+	var again := _seen_headers.has(header)
+	if _done_headers.has(header) and not again:
+		_seen_headers[header] = true
+		return
+	_seen_headers[header] = true
+	_done_headers[header] = true
+	if _including >= MAX_INCLUDES:
+		error(token,"Hlavička %s vkládá sama sebe." % header,"The header %s includes itself." % header,
+			"Dej na její začátek #ifndef a #define, na konec #endif.","Start it with #ifndef and #define, and end it with #endif.")
+		return
+	_including += 1
+	_read(scan_tokens(_own_headers[header].text))
+	_including -= 1
 
 
 func _define(d: Array) -> void:
@@ -178,7 +265,14 @@ func _define(d: Array) -> void:
 	var old: Dictionary = macros.get(name,{})
 	if old and not old.has("text") and (_join(old.body) != _join(body) or old.get("params") != macro.get("params")):
 		warn(d[2],"Makro %s měníš. Nejdřív ho zruš pomocí #undef." % name,"Macro %s is redefined. Use #undef first." % name)
+	_note_macro(name)
 	macros[name] = macro
+
+
+## Makro ze souboru .c přestane platit na jeho konci.
+func _note_macro(name: String) -> void:
+	if _own_headers and not _including and not _local_macros.has(name):
+		_local_macros[name] = macros.get(name)
 
 
 ## Text slov tak, jak je hráč napsal: mezery se zachovají jako jedna.

@@ -1,6 +1,7 @@
 extends "res://scripts/systems/lang/typed_syntax.gd"
 ## Příkazy a deklarace C# a Javy.
 
+const Files := preload("res://scripts/systems/lang/source_files.gd")
 const JAVA_MODIFIERS := ["public", "private", "protected", "static", "final", "abstract", "native", "synchronized", "transient",
 	"volatile", "strictfp", "default", "sealed", "non-sealed"]
 const CSHARP_MODIFIERS := ["public", "private", "protected", "internal", "static", "readonly", "sealed", "abstract", "virtual", "override",
@@ -13,6 +14,7 @@ var top: Array = []             ## příkazy mimo funkce (C#), i s místními fu
 var packages: Array = []        ## using a import
 var spaces := {}                ## jmenné prostory programu
 var statements := 0
+var _side_file := ""            ## jméno souboru projektu, když to není ten hlavní
 var _space := ""                ## jmenný prostor, ve kterém se právě čte
 var _mixed := false           ## za třídou už stála funkce
 
@@ -20,6 +22,45 @@ var _mixed := false           ## za třídou už stála funkce
 func parse(runtime: RefCounted, code: String) -> void:
 	rt = runtime
 	java = rt.dialect == "java"
+	if not code.contains("// ===== soubor: "):
+		_read_file(code)
+		return
+	var main := "Main.java" if java else "Program.cs"
+	var files := Files.parts(code, main)
+	bad = not Files.sound(rt, files, main)
+	for part in files:
+		if bad:
+			return
+		var known := types.size()
+		tokens.clear()
+		index = 0
+		_space = ""
+		_side_file = part.name if part.name != main else ""
+		_read_file(part.text)
+		if not bad and part.name != main:
+			_check_side_file(part, types.slice(known))
+
+
+## Mimo hlavní soubor smějí být jen třídy. V Javě se veřejná třída jmenuje jako soubor.
+func _check_side_file(part: Files.Part, own: Array) -> void:
+	for d in own:
+		d.own_file = true
+		if java and "public" in d.mods and d.name + ".java" != part.name:
+			var at := Token.new()
+			at.l = d.l
+			at.c = d.c
+			fail(at, "Veřejná třída %s musí být v souboru %s.java." % [d.name, d.name], "The public class %s must be in the file %s.java." % [d.name, d.name],
+				"Přejmenuj soubor, nebo smaž slovo public.", "Rename the file or remove the word public.")
+
+
+func _outside_class() -> bool:
+	if _side_file != "":
+		fail(here(), "V souboru %s je kód mimo třídu." % _side_file, "The file %s has code outside a class." % _side_file,
+			"Příkazy a samotné funkce patří jen do hlavního souboru. Tady je dej do třídy.", "Statements and loose functions belong only in the main file. Put them into a class here.")
+	return _side_file != ""
+
+
+func _read_file(code: String) -> void:
 	lex(code)
 	if bad:
 		return
@@ -106,6 +147,8 @@ func _java_top() -> void:
 	if _is_type_start():
 		types.append(declaration(mods))
 		return
+	if _outside_class():
+		return
 	if peek() == "{" or here().kind == KEYWORD and not PRIMITIVES[java].has(peek()) and peek() != "void":
 		index = start
 		fail(here(), "Příkaz musí být uvnitř metody.", "A statement must be inside a method.", "Obal ho do void main() { … }.", "Wrap it in void main() { … }.")
@@ -121,6 +164,8 @@ func _csharp_top() -> void:
 	var mods := annotations() + modifiers()
 	if _is_type_start():
 		types.append(declaration(mods))
+		return
+	if _outside_class():
 		return
 	if not mods.is_empty() and mods.any(func(m): return m in ["public", "private", "protected", "internal"]):
 		var end := skip_type(0)

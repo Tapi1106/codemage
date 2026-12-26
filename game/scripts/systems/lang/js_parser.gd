@@ -3,16 +3,31 @@ extends "res://scripts/systems/lang/js_class_parser.gd"
 ## (chybějící závorka, nečekané slovo) překlad skončí, chyby ve jménech najde všechny najednou na konci.
 
 
+const Modules := preload("res://scripts/systems/lang/js_modules.gd")
+
 ## Vrátí program jako funkci bez parametrů, nebo null po chybě.
 var _var_seen := false
 
 
 func parse(code: String, rt) -> Defs.FunctionNode:
 	_rt = rt
-	_tokens = Lexer.new().scan(code, rt)
+	if code.contains("// ===== soubor: "):
+		var project := Modules.new()
+		if not project.read(code, rt):
+			return null
+		for module in project.order.slice(0, -1):
+			if get_script().new()._parse_tokens(project.alone(module), rt) == null:
+				return null
+		rt._diagnostics = []        # upozornění se najdou znovu
+		return _parse_tokens(project.whole(), rt)
+	var tokens := Lexer.new().scan(code, rt)
+	return null if rt.has_errors() else _parse_tokens(tokens, rt)
+
+
+func _parse_tokens(tokens: Array[Lexer.Token], rt) -> Defs.FunctionNode:
+	_rt = rt
+	_tokens = tokens
 	_token = _tokens[0]
-	if rt.has_errors():
-		return null
 	var program := Defs.FunctionNode.new()
 	var context := _open_function(program, "program")
 	while _token.type != Lexer.END:
@@ -86,7 +101,7 @@ func _any_statement(single: bool) -> St.Statement:
 			"switch":
 				return _switch()
 			"import", "export":
-				_unsupported(token, "Moduly (%s)" % token.text, "Modules (%s)" % token.text, "Všechno napiš do jednoho programu.", "Write everything in one program.")
+				_unsupported(token, "Moduly (%s)" % token.text, "Modules (%s)" % token.text, "import a export patří na začátek řádku mimo funkce a fungují v projektu z více souborů.", "import and export belong outside functions and work in a project with several files.")
 				return null
 			"with", "debugger", "enum", "interface":
 				_unsupported(token, "Slovo %s" % token.text, "The word %s" % token.text)

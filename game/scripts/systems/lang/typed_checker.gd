@@ -57,14 +57,14 @@ func check(runtime: RefCounted, parser: RefCounted) -> Program:
 			if not _is_partial(globals[d.name], d):
 				_twice(d, "Třída", "class")
 			continue
-		var info := declare_type(d, main if java else null, null)
+		var info := declare_type(d, main if java and not d.has("own_file") else null, null)
 		globals[d.name] = info
-		if java and main != null:
+		if java and main != null and not d.has("own_file"):
 			main.nested[d.name] = info
 	var roots := globals.values()
 	if main != null:
 		if java:
-			roots = [main]
+			roots = [main] + roots.filter(func(info): return info.outer != main)
 		elif not main in roots:
 			roots.append(main)
 	for entry in _statics:

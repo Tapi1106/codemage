@@ -1807,3 +1807,9 @@ U výzev vracejících char a long long porovnáváme výsledek hráče s výsle
 ## D-288 – Terénní úlohy podle učiva kraje
 
 Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj opakuje předchozí látku. Každá oprava má alespoň dva viditelné a jeden skrytý test. Chyba v zadání se projeví už na viditelném testu. Místa, odměny a identifikátory zůstávají. Python přebírá z vlastní banky zároveň zadání, testy a pojmy, aby se hráči nezapočítávala témata z jiné úlohy. Generátory spouštěj v pořadí field_quests.py a python_field_lessons.py.
+
+## D-289 – Projekty z více souborů ve všech jazycích
+
+- Vlastní dílna učí dělit program do souborů, jenže interprety JavaScriptu, C#, Javy a C uměly jen jeden. Teď čtou celý projekt, takže „Načíst ze složky“ funguje i po rozdělení.
+- Soubory mají v JavaScriptu oddělená jména. Zapomenutý import proto skončí chybou jako v Node, ne tichým úspěchem.
+- C, C# a Java jsou v tom mírnější než skutečný překladač (seznam je v `docs/LANGUAGES.md`). Konečné slovo má kontrola skutečným nástrojem z D-286.

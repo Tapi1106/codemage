@@ -49,6 +49,12 @@ static func split(lang: String, code: String) -> Dictionary:
 static func join(lang: String, files: Dictionary) -> String:
 	if files.size() == 1 and files.has(MAIN[lang]):
 		return files[MAIN[lang]]
+	# Hlavní soubor na konec: testy jednotlivých funkcí za program připisují vlastní kód a ten musí vidět importy.
+	if lang != "cpp" and files.has(MAIN[lang]):
+		files = files.duplicate()
+		var main: String = files[MAIN[lang]]
+		files.erase(MAIN[lang])
+		files[MAIN[lang]] = main
 	return CompilerBackend.join_files(files)
 
 
