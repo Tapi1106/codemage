@@ -4198,7 +4198,8 @@
      "text_cs": "Vyřeš to rekurzí, ne vzorcem ani cyklem.",
      "text_en": "Solve it with recursion, not a formula or a loop."
     }
-   ]
+   ],
+   "max_steps": 100000
   },
   "stars": {
    "no_hints": true,

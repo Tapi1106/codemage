@@ -321,6 +321,7 @@ def fill(py):
                 return 2 * hanoj(n - 1) + 1
         """),
         tests=[show([2], 3), show([3], 7), hide([0], 0, "žádný kámen"), hide([1], 1), hide([10], 1023)],
+        max_steps=100000,   # i řešení, které menší věž spočítá dvakrát, je správně
         hints=[("Menší věž o n-1 kamenech musíš přenést dvakrát.", "The smaller tower of n-1 stones has to be moved twice."),
                ("Začni základním případem pro nulu kamenů.", "Start with the base case for zero stones.")],
         uses=[rule(r"(?s)def hanoj\b.*\bhanoj\s*\(", "Funkce má volat sama sebe.", "The function should call itself.")],

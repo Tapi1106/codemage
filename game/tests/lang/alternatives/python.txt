@@ -29,16 +29,6 @@ def polovina(testo):
 ### r1_q04
 def polovina(testo):
     return testo * 0.5
-### r1_q08
-def cvicne(t, ucitel):
-    damage = 10   # [EDIT]
-    target = ucitel    # [EDIT]
-    return {"hit": True, "damage": damage, "element": Element.ARCANE, "target": target}
-### r1_q08
-def cvicne(t, ucitel):
-    damage = 10 - 10   # [EDIT]
-    target = t    # [EDIT]
-    return {"hit": True, "damage": damage, "element": Element.ARCANE, "target": target}
 ### r1_q09
 def pokladna(jablka, hrusky):
     return (3 * jablka + 4 * hrusky) % 3
@@ -216,18 +206,6 @@ def policka(radky, sloupce):
         for s in range(0, sloupce):
             pocet = pocet + 1
     return pocet
-### r3_q12
-def lavinka(t, ucitel):
-    damage = 0
-    for i in range(4, 4):   # [EDIT]
-        damage += 5
-    return {"hit": True, "damage": damage, "element": Element.EARTH, "target": t}
-### r3_q12
-def lavinka(t, ucitel):
-    damage = 0
-    for i in []:   # [EDIT]
-        damage += 5
-    return {"hit": True, "damage": damage, "element": Element.EARTH, "target": t}
 ### r3_grand_ritual
 def runy(kruhy, runy_v_kruhu):
     celkem = 0
@@ -348,15 +326,6 @@ def pouzij(zasoba, kus):
 def stavba(cihly, spotreba):
     nove_cihly = pouzij(cihly, spotreba)
     return nove_cihly
-### r4_q13
-def knihy(patra):
-    if patra <= 0:
-        return 0
-    return 5 + knihy(patra - 1)
-
-def regal(t, ucitel):
-    damage = knihy(-1)   # [EDIT]
-    return {"hit": True, "damage": damage, "element": Element.EARTH, "target": t}
 ### r5_q02
 def ulovek(ryby):
     celkem = 0
@@ -440,20 +409,6 @@ def naklad(bedny):
 ### r5_q11
 def naklad(bedny):
     return sum(bedna for bedna in bedny if bedna >= 0)
-### r5_q12
-def hejno(t, ucitel):
-    komari = [3, 5, 6]
-    damage = 0
-    for kous in komari[3:]:   # [EDIT]
-        damage += kous
-    return {"hit": True, "damage": damage, "element": Element.POISON, "target": t}
-### r5_q12
-def hejno(t, ucitel):
-    komari = [3, 5, 6]
-    damage = 0
-    for kous in []:   # [EDIT]
-        damage += kous
-    return {"hit": True, "damage": damage, "element": Element.POISON, "target": t}
 ### r6_q02
 def nova_mapa(mapa, misto, pozice):
     return mapa[:pozice] + [misto] + mapa[pozice:]
@@ -858,18 +813,6 @@ def nejsilnejsi(predzvesti, kolik):
 def nejsilnejsi(predzvesti, kolik):
     dvojice = sorted((-sila, jmeno) for jmeno, sila in predzvesti.items())
     return [f"{jmeno} ({-minus})" for minus, jmeno in dvojice[:kolik]]
-### r8_q12
-def vyber_kouzla(t, tobias):
-    grimoar = [("blesk", 14), ("světlo", 0), ("jiskra", 6)]
-    poradi = sorted(grimoar, key=lambda kouzlo: kouzlo[1])   # [EDIT]
-    jmeno, sila = poradi[0]
-    return {"hit": True, "damage": sila, "element": Element.LIGHTNING, "target": t}
-### r8_q12
-def vyber_kouzla(t, tobias):
-    grimoar = [("blesk", 14), ("světlo", 0), ("jiskra", 6)]
-    poradi = sorted(grimoar, key=lambda kouzlo: -kouzlo[1], reverse=True)   # [EDIT]
-    jmeno, sila = poradi[0]
-    return {"hit": True, "damage": sila, "element": Element.LIGHTNING, "target": t}
 ### r9_q02
 def je_cislo(text):
     try:
@@ -1014,24 +957,6 @@ def hlaseni(zaznamy):
     if platnych > 0:
         prumer = soucet / platnych
     return {"prumer": prumer, "chyby": chyby}
-### r9_q11
-def past(t, strazce):
-    sila = 13
-    try:
-        if sila > 9:   # [EDIT]
-            raise ValueError("pojistka")
-    except ValueError:
-        sila = 0
-    return {"hit": True, "damage": sila, "element": Element.SHADOW, "target": t}
-### r9_q11
-def past(t, strazce):
-    sila = 13
-    try:
-        if True:   # [EDIT]
-            raise ValueError("pojistka")
-    except ValueError:
-        sila = 0
-    return {"hit": True, "damage": sila, "element": Element.SHADOW, "target": t}
 ### r10_q01
 jmeno = input()
 pocet = int(input())
