@@ -350,7 +350,9 @@
       "text_key": "codex.functions_basics.text",
       "example": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), 3);\n}",
       "mistake_key": "codex.functions_basics.mistake",
-      "quests": [],
+      "quests": [
+        "r1_q03"
+      ],
       "real_world": "#include <iostream>\n\nvoid pozdrav() {\n    std::cout << \"Ahoj, mágu!\\n\";\n}\n\nint main() {   // skutečný program začíná funkcí main\n    pozdrav();\n    return 0;\n}",
       "note_key": "codex.functions_basics.note"
     },
@@ -360,7 +362,9 @@
       "text_key": "codex.semicolon.text",
       "example": "int sila = 5;          // příkaz\nme.shoot(Element::Ice, me.facing(), sila);",
       "mistake_key": "codex.semicolon.mistake",
-      "quests": [],
+      "quests": [
+        "r1_v1"
+      ],
       "real_world": "g++ kouzlo.cpp\nkouzlo.cpp:3:17: error: expected ';' before '}' token",
       "note_key": "codex.semicolon.note"
     },

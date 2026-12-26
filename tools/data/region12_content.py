@@ -92,7 +92,7 @@ def build(quest, tr) -> dict:
              "The clerk got 200,000 goods codes and must say how many are distinct. Checking 'seen it?' in a plain vector scans the whole list for each code – n² steps. std::unordered_set answers in constant time on average."),
             [("Kodex: Složitost (Big-O).", "Codex: Complexity."),
              ("O(n²) pro 200 000 čísel = 40 miliard kroků. O(n) = 200 tisíc.", "O(n²) for 200,000 numbers = 40 billion steps. O(n) = 200 thousand."),
-             ("std::unordered_set<int> kody; kody.insert(x); … kody.size()", "std::unordered_set<int> kody; kody.insert(x); … kody.size()")]),
+             ("Množina duplicitu tiše zahodí: kody.insert(____); a na konci se zeptej, kolik hodnot v ní je.", "A set silently drops duplicates: kody.insert(____); and at the end ask how many values it holds.")]),
         q12({
             "id": "r12_q02", "giver": "clerk", "concepts": ["complexity", "container_choice", "containers"],
             "starter_code": "#include <iostream>\n#include <string>\n\nint main() {\n    // čti slova do konce vstupu; vypiš nejčastější slovo a jeho počet\n    // (při shodě abecedně první)\n    return 0;\n}\n",
@@ -108,7 +108,7 @@ def build(quest, tr) -> dict:
             ("Ze záznamů výdeje zjisti nejčastější zboží. std::map<std::string, int> spočítá každé slovo a drží klíče seřazené – při shodě pak snadno vybereš abecedně první.",
              "Find the most frequent goods in the issue log. std::map<std::string, int> counts every word and keeps keys sorted – on a tie, the alphabetically first is easy to pick."),
             [("Kodex: Výběr kontejneru.", "Codex: Choosing a container."),
-             ("while (std::cin >> slovo) pocty[slovo]++;", "while (std::cin >> slovo) pocty[slovo]++;"),
+             ("pocty[slovo] je počítadlo, které u nového slova začíná na 0. Stačí ho pro každé přečtené slovo zvýšit.", "pocty[slovo] is a counter that starts at 0 for a new word. Just increase it for every word you read."),
              ("Projdi mapu a pamatuj si první slovo s největším počtem (k > max, ne >=).", "Walk the map and keep the first word with the highest count (k > max, not >=).")]),
         q12({
             "id": "r12_q03", "giver": "dispatcher", "concepts": ["complexity", "container_choice"],
@@ -125,7 +125,7 @@ def build(quest, tr) -> dict:
              "The counter works but chokes on a big queue: vector.erase(begin()) shifts all other names forward – slow with 100,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."),
             [("Kodex: Výběr kontejneru.", "Codex: Choosing a container."),
              ("vector je rychlý na konci, pomalý na začátku.", "vector is fast at the back, slow at the front."),
-             ("std::deque<std::string> fronta; … fronta.pop_front();", "std::deque<std::string> fronta; … fronta.pop_front();")]),
+             ("Změní se tři místa: vložená hlavička, typ fronty a řádek s mazáním. Kontejner z příběhu má na ubrání prvního prvku vlastní metodu pop_front.", "Three places change: the include, the queue's type and the erasing line. The container from the story has its own method for removing the first element, pop_front.")]),
         q12({
             "id": "r12_q04", "giver": "accountant", "concepts": ["complexity", "vector"],
             "starter_code": ranges_start,
@@ -141,8 +141,8 @@ def build(quest, tr) -> dict:
             ("Účetní sčítá úseky knihy: pro každý dotaz l, r znovu projde všechna čísla mezi nimi. Se 100 000 dotazy na 100 000 čísel je to miliarda kroků. Prefixové součty (pre[i] = součet prvních i čísel) odpoví na každý dotaz jedním odečtením.",
              "The accountant sums ranges of the ledger: for each query l, r he walks all numbers in between. With 100,000 queries on 100,000 numbers that's a billion steps. Prefix sums (pre[i] = sum of the first i numbers) answer each query with one subtraction."),
             [("Kodex: Složitost (Big-O).", "Codex: Complexity."),
-             ("Součet úseku l..r = pre[r] − pre[l − 1].", "Range sum l..r = pre[r] − pre[l − 1]."),
-             ("std::vector<long long> pre(n + 1, 0); pre[i] = pre[i − 1] + x;", "std::vector<long long> pre(n + 1, 0); pre[i] = pre[i − 1] + x;")]),
+             ("Součet úseku dostaneš, když od součtu prvních r čísel odečteš všechno, co leží před úsekem.", "You get a range's sum by taking the sum of the first r numbers and subtracting everything that lies before the range."),
+             ("std::vector<long long> pre(n + 1, 0);\npre[i] = ____ + x;\ncelkem += pre[____] - pre[____];", "std::vector<long long> pre(n + 1, 0);\npre[i] = ____ + x;\ncelkem += pre[____] - pre[____];")]),
         q12({
             "id": "r12_q05", "giver": "accountant", "concepts": ["complexity", "stl_algorithms"],
             "starter_code": prices_start,
@@ -159,7 +159,7 @@ def build(quest, tr) -> dict:
              "Customers ask: 'How many goods cost at most x?' Scanning the whole price list per query is slow. Sort once (std::sort, n·log n) and answer each query with a binary search, std::upper_bound (log n)."),
             [("Kodex: Složitost (Big-O).", "Codex: Complexity."),
              ("upper_bound vrátí první prvek větší než x – počet menších nebo rovných je jeho pozice.", "upper_bound returns the first element greater than x – its position is the count of ≤ x."),
-             ("std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()", "std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()")]),
+             ("auto it = std::upper_bound(____, ____, x);\n// pozice = it - ceny.begin(); řadit stačí jednou, před dotazy", "auto it = std::upper_bound(____, ____, x);\n// position = it - ceny.begin(); sorting once before the queries is enough")]),
         q12({
             "id": "r12_boss", "giver": "quartermaster", "main": True, "concepts": ["container_choice", "complexity"],
             "starter_code": exam_start,
@@ -173,8 +173,8 @@ def build(quest, tr) -> dict:
             "prerequisites": ["r12_q05"],
             "solution": exam_ok,
         }, ("Zkouška: ceník skladů", "Trial: the warehouse price list"),
-            ("Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů.",
-             "Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries."),
+            ("Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů. Kdyby ses ptal přes hranaté závorky, chybějící název by se do mapy přidal. Metoda find jen hledá a vrátí end(), když nic nenajde.",
+             "Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries. Asking with square brackets would add a missing name to the map. The find method only searches and returns end() when it finds nothing."),
             [("Rozhoduje rychlost: 100 000 dotazů nad 100 000 položkami. Procházet kvůli každému dotazu celý seznam je příliš pomalé. A pozor, zboží může být méně než tři kusy.",
               "Speed decides: 100,000 queries over 100,000 items. Walking the whole list for every query is too slow. And mind that there may be fewer than three items."),
              ("Máš dva různé úkoly a každému sedí jiný kontejner. Na dotazy podle názvu se hodí hašovací tabulka, na tři nejdražší seznam, který jde seřadit. Při řazení rozhoduje nejdřív cena sestupně, potom název vzestupně.",

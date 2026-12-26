@@ -84,7 +84,7 @@ QUESTS = [
          ("Cena = počet kusů krát cena za kus. Který operátor násobí?", "Price = number of pieces times price per piece. Which operator multiplies?"),
          ("return kusy ? zaKus;", "return kusy ? zaKus;")]),
     quest({
-        "id": "r1_q03", "type": "write_function", "giver": "smith", "concepts": ["expressions", "variables", "return"],
+        "id": "r1_q03", "type": "write_function", "giver": "smith", "concepts": ["expressions", "variables", "return", "functions_basics"],
         "signature": "int prumer(int a, int b)", "entry": "prumer",
         "starter_code": "int prumer(int a, int b) {\n    // průměrná délka obou prutů\n    return 0;\n}\n",
         "guided_template": "int prumer(int a, int b) {\n    return [[0]];\n}\n",
@@ -376,7 +376,7 @@ CODEX = [
 
 QUESTS += [
     quest({
-        "id": "r1_v1", "type": "parsons", "giver": "guard", "concepts": ["variables", "return", "blocks"],
+        "id": "r1_v1", "type": "parsons", "giver": "guard", "concepts": ["variables", "return", "blocks", "semicolon"],
         "signature": "int hlidka()", "entry": "hlidka",
         "lines": ["int hlidka() {", "int strazni = 4;", "strazni = strazni + 2;", "return strazni;", "}"],
         "distractors": ["return strazni", "int strazni == 4;"], "solution_order": [0, 1, 2, 3, 4],

@@ -6,7 +6,8 @@
   "giver": "enchanter",
   "concepts": [
     "lambdas",
-    "stl_algorithms"
+    "stl_algorithms",
+    "iterators"
   ],
   "signature": "int silna(std::vector<int> kouzla, int prah)",
   "entry": "silna",

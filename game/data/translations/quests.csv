@@ -653,21 +653,21 @@ quest.r10_q01.title,Napiš: první skutečný program,Write: your first real pro
 quest.r10_q01.story,"V 1. dějství kouzla vypisovala přes print(). Skutečný program má funkci main a píše na standardní výstup přes std::cout. Vypiš tři runy, každou na vlastní řádek.","In Act 1 spells printed with print(). A real program has main and writes to standard output with std::cout. Print three runes, each on its own line."
 hint.r10_q01.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
 hint.r10_q01.2,"std::cout << ""text""; vypíše text, ""\n"" je konec řádku.","std::cout << ""text""; prints text, ""\n"" ends the line."
-hint.r10_q01.3,"std::cout << ""OHEN\n""; a stejně LED a BLESK","std::cout << ""OHEN\n""; and the same for LED and BLESK"
+hint.r10_q01.3,"Potřebuješ tři výpisy. Mění se jen text v uvozovkách, na konci každého hlídej \n.",You need three outputs. Only the text in quotes changes; mind the \n at the end of each.
 quest.r10_q02.title,Napiš: tlumočení čísel,Write: translating numbers
 quest.r10_q02.story,"Tlumočnice dostává zprávy na standardním vstupu. Načti dvě čísla přes std::cin a vypiš jejich součet a součin. Je jedno, jestli jsou na jednom řádku, nebo na dvou – >> přeskočí mezery i konce řádků.",The translator receives messages on standard input. Read two numbers with std::cin and print their sum and product. One line or two doesn't matter – >> skips spaces and newlines.
 hint.r10_q02.1,Kodex: std::cin – vstup.,Codex: std::cin – input.
-hint.r10_q02.2,"int a, b; std::cin >> a >> b;","int a, b; std::cin >> a >> b;"
-hint.r10_q02.3,"std::cout << a + b << "" "" << a * b << ""\n"";","std::cout << a + b << "" "" << a * b << ""\n"";"
+hint.r10_q02.2,"Nejdřív vytvoř proměnné, teprve pak do nich čti. Čtení jde řetězit: std::cin >> prvni >> druhe;","Create the variables first, then read into them. Reading can be chained: std::cin >> first >> second;"
+hint.r10_q02.3,"Výpis se řetězí stejně, jen šipkami na druhou stranu: std::cout << ____ << "" "" << ____ << ""\n"";","Output chains the same way with arrows pointing the other way: std::cout << ____ << "" "" << ____ << ""\n"";"
 quest.r10_q03.title,Napiš: jméno s mezerami,Write: a name with spaces
 quest.r10_q03.story,"Poutníci u brány mají jména s mezerami. std::cin >> jmeno přečte jen první slovo – celý řádek načte std::getline(std::cin, jmeno).","Travellers at the gate have names with spaces. std::cin >> jmeno reads only the first word – std::getline(std::cin, jmeno) reads the whole line."
 hint.r10_q03.1,Kodex: std::cin – vstup.,Codex: std::cin – input.
-hint.r10_q03.2,"std::string jmeno; std::getline(std::cin, jmeno);","std::string jmeno; std::getline(std::cin, jmeno);"
-hint.r10_q03.3,Věk pak klidně načti přes >>.,Then read the age with >>.
+hint.r10_q03.2,"Rozhodni, co je celý řádek a co jediné slovo nebo číslo. Podle toho vyber způsob čtení.",Decide what is a whole line and what is a single word or number. Pick the way of reading accordingly.
+hint.r10_q03.3,"Pořadí: std::getline(std::cin, ____); a věk pak klidně přes >>.","In this order: std::getline(std::cin, ____); and then read the age with >>."
 quest.r10_q04.title,Napiš: až do konce svitku,Write: to the end of the scroll
 quest.r10_q04.story,"Kolik čísel přijde, se předem neví. while (std::cin >> x) čte, dokud vstup nedojde – výraz je nepravdivý, když už číslo přečíst nejde.",Nobody knows in advance how many numbers come. while (std::cin >> x) reads until input runs out – the expression is false once no number can be read.
 hint.r10_q04.1,Kodex: std::cin – vstup.,Codex: std::cin – input.
-hint.r10_q04.2,while (std::cin >> x) { … },while (std::cin >> x) { … }
+hint.r10_q04.2,"Podmínkou cyklu je samo čtení. Uvnitř už jen zpracuj číslo, které se právě přečetlo.","The reading itself is the loop's condition. Inside, just process the number that was read."
 hint.r10_q04.3,Počítadlo i součet inicializuj na 0 – prázdný vstup je taky vstup.,Initialise the counter and the sum to 0 – empty input is input too.
 quest.r10_q05.title,Oprav: hlášky kompilátoru,Fix: compiler messages
 quest.r10_q05.story,"Spojovač ti podá program se dvěma chybami. Spusť testy a přečti si, co hlásí kompilátor – originál i vysvětlení. Oprav první chybu, spusť znovu, pak druhou. Zbytek hlášek bývá jen následek první.","The Linker hands you a program with two errors. Run the tests and read what the compiler says – the original and the explanation. Fix the first error, run again, then the second. Later messages are often just follow-ups of the first."
@@ -675,19 +675,19 @@ hint.r10_q05.1,Kodex: Chyby kompilátoru vs. linkeru.,Codex: Compiler vs linker 
 hint.r10_q05.2,string patří do std – a potřebuje #include <string>.,string lives in std – and needs #include <string>.
 hint.r10_q05.3,Chybějící středník kompilátor hlásí až na dalším řádku.,The compiler reports a missing semicolon on the next line.
 quest.r10_q06.title,Oprav: chyba linkeru,Fix: a linker error
-quest.r10_q06.story,"Tři soubory: main.cpp, kouzla.h a kouzla.cpp. Kompilátor je s každým souborem spokojený – a přesto program nevznikne. Linker hlásí undefined reference: deklarace v hlavičce a definice v kouzla.cpp nesedí. Přepínej soubory záložkami nad editorem.","Three files: main.cpp, kouzla.h and kouzla.cpp. The compiler is happy with each – and still no program. The linker reports an undefined reference: the declaration in the header and the definition in kouzla.cpp don't match. Switch files with the tabs above the editor."
+quest.r10_q06.story,"Tři soubory: main.cpp, kouzla.h a kouzla.cpp. Kompilátor je s každým souborem spokojený – a přesto program nevznikne. Linker hlásí undefined reference: deklarace v hlavičce a definice v kouzla.cpp nesedí. Přepínej soubory záložkami nad editorem. Hlavička (.h) obsahuje jen podpisy funkcí, těla jsou v souboru .cpp. Řádek #include ""kouzla.h"" ty podpisy vloží na začátek jiného souboru a #pragma once hlídá, aby se to stalo jen jednou. Víc se dozvíš ve Městě Hlaviček.","Three files: main.cpp, kouzla.h and kouzla.cpp. The compiler is happy with each – and still no program. The linker reports an undefined reference: the declaration in the header and the definition in kouzla.cpp don't match. Switch files with the tabs above the editor. A header (.h) holds only function signatures, the bodies are in a .cpp file. The line #include ""kouzla.h"" pastes those signatures into another file, and #pragma once makes sure it happens only once. You'll learn more in the City of Headers."
 hint.r10_q06.1,Kodex: Chyby kompilátoru vs. linkeru.,Codex: Compiler vs linker errors.
 hint.r10_q06.2,sila(int) a sila(double) jsou pro C++ dvě různé funkce (přetížení).,sila(int) and sila(double) are two different functions in C++ (overloads).
-hint.r10_q06.3,V kouzla.cpp: int sila(int uroven) { return uroven * 3; },In kouzla.cpp: int sila(int uroven) { return uroven * 3; }
+hint.r10_q06.3,"Porovnej typ v závorkách v kouzla.h a v kouzla.cpp. Změň ten, který neplní slib z hlavičky.",Compare the type in the parentheses in kouzla.h and kouzla.cpp. Change the one that breaks the header's promise.
 quest.r10_q07.title,Napiš: kouzlo z grimoáru,Write: a spell from the grimoire
 quest.r10_q07.story,"Kurýr nese tvé kouzlo z grimoáru (Export grimoáru ho umí uložit jako .cpp). Ve skutečném programu je to obyčejná funkce – chybí jen main, který načte vstup a kouzlo zavolá.","The courier carries your spell from the grimoire (Grimoire export can save it as .cpp). In a real program it's an ordinary function – only main is missing, to read input and call it."
 hint.r10_q07.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
-hint.r10_q07.2,"Načti n přes std::cin, pak for (int u = 1; u <= n; u++).","Read n with std::cin, then for (int u = 1; u <= n; u++)."
-hint.r10_q07.3,"std::cout << ohnivaKoule(u) << ""\n"";","std::cout << ohnivaKoule(u) << ""\n"";"
+hint.r10_q07.2,Co se má opakovat a kolikrát? Úrovně jdou od 1 do n včetně.,"What should repeat, and how many times? Levels go from 1 to n inclusive."
+hint.r10_q07.3,"V cyklu zavolej hotové kouzlo s číslem úrovně a výsledek vypiš: std::cout << ____(____) << ""\n"";","In the loop call the finished spell with the level and print the result: std::cout << ____(____) << ""\n"";"
 quest.r10_q08.title,Napiš: chybová hlášení,Write: error reports
 quest.r10_q08.story,"Program hlásí chybu dvěma cestami: zprávu pro člověka na std::cerr (chybový výstup, do testu stdout se nepočítá) a kód pro ostatní programy – návratovou hodnotu main. 0 = v pořádku, cokoli jiného = chyba.","A program reports errors two ways: a message for humans on std::cerr (error output, not part of stdout) and a code for other programs – main's return value. 0 = fine, anything else = error."
 hint.r10_q08.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
-hint.r10_q08.2,"if (zasilky < 0) { std::cerr << ""…""; return 1; }","if (zasilky < 0) { std::cerr << ""…""; return 1; }"
+hint.r10_q08.2,Chybu poznej hned po načtení. V té větvi napiš zprávu na std::cerr a skonči jinou návratovou hodnotou než 0.,Detect the error right after reading. In that branch write the message to std::cerr and finish with a return value other than 0.
 hint.r10_q08.3,Na std::cout v chybovém případě nic nepiš.,Print nothing to std::cout in the error case.
 quest.r10_boss.title,Zkouška: Brána Překladače,Trial: The Compiler Gate
 quest.r10_boss.story,"Strážkyně tě pustí, až napíšeš skutečný program, který načte vstup a spočítá výsledek: N čísel → nejmenší, největší a součet. Testy jsou většinou skryté – mysli na krajní případy.","The Gatekeeper lets you through once you write a real program that reads input and computes a result: N numbers → smallest, largest and sum. Most tests are hidden – think about edge cases."
@@ -716,36 +716,36 @@ quest.r11_q01.title,Rozděl: daně do vlastní čtvrti,Split: taxes into their o
 quest.r11_q01.story,"Notářka chce mít výpočet daní ve vlastní čtvrti. Přesuň deklaraci funkce dane do mesto.h, tělo do mesto.cpp a v main.cpp ji jen použij přes #include ""mesto.h"". Hra překládá všechny .cpp soubory projektu.","The notary wants the tax computation in its own district. Move the declaration of dane to mesto.h, the body to mesto.cpp, and in main.cpp just use it via #include ""mesto.h"". The game compiles every .cpp in the project."
 hint.r11_q01.1,"Kodex: Více souborů, .h/.cpp.",Codex: Multiple files.
 hint.r11_q01.2,"Hlavička = deklarace (podpis se středníkem), .cpp = definice (podpis s tělem).","Header = declaration (signature with ;), .cpp = definition (signature with body)."
-hint.r11_q01.3,"mesto.h: #pragma once a int dane(int prijem);  mesto.cpp: #include ""mesto.h"" a celá funkce","mesto.h: #pragma once and int dane(int prijem);  mesto.cpp: #include ""mesto.h"" and the whole function"
+hint.r11_q01.3,mesto.h: #pragma once a podpis se středníkem. mesto.cpp: vlož svou hlavičku a přestěhuj tam celou funkci. V main.cpp zbude jen vložení hlavičky a volání.,mesto.h: #pragma once and the signature with a semicolon. mesto.cpp: include its header and move the whole function there. main.cpp keeps only the include and the call.
 quest.r11_q02.title,Oprav: brána postavená dvakrát,Fix: a gate built twice
 quest.r11_q02.story,"main.cpp vkládá brana.h a hradby.h – a hradby.h vkládá brana.h znovu. Struktura Brana je tak v jednom souboru definovaná dvakrát (redefinition). Strážný ví, co s tím: hlavička se má vložit jen jednou.",main.cpp includes brana.h and hradby.h – and hradby.h includes brana.h again. So struct Brana is defined twice in one file (redefinition). The watchman knows the fix: a header should be included only once.
 hint.r11_q02.1,"Kodex: Include guards, #pragma once.",Codex: Include guards.
 hint.r11_q02.2,"Podívej se, čím začíná hradby.h – a čím ne brana.h.",See how hradby.h starts – and how brana.h doesn't.
-hint.r11_q02.3,Na první řádek brana.h dej #pragma once.,Put #pragma once on the first line of brana.h.
+hint.r11_q02.3,"Chybí jediný řádek a patří úplně nahoru do hlavičky, která se vkládá víckrát.","A single line is missing, and it belongs at the very top of the header that gets included more than once."
 quest.r11_q03.title,Oprav: clo vybírané dvakrát,Fix: a toll collected twice
-quest.r11_q03.story,"Tentokrát #pragma once nepomůže: clo.h obsahuje celou definici funkce a vkládá ho main.cpp i trh.cpp. Každý .cpp se překládá zvlášť, takže funkce vznikne dvakrát – a linker hlásí multiple definition. Oprav to jedním slovem, nebo přesunem těla do .cpp.","This time #pragma once won't help: clo.h holds the whole function definition and both main.cpp and trh.cpp include it. Each .cpp compiles separately, so the function exists twice – the linker reports multiple definition. Fix it with one word or by moving the body into a .cpp."
+quest.r11_q03.story,"Tentokrát #pragma once nepomůže: clo.h obsahuje celou definici funkce a vkládá ho main.cpp i trh.cpp. Každý .cpp se překládá zvlášť, takže funkce vznikne dvakrát – a linker hlásí multiple definition. Oprav to jedním slovem, nebo přesunem těla do .cpp. Tím slovem je inline před funkcí: dovolí, aby stejná definice byla ve víc souborech.","This time #pragma once won't help: clo.h holds the whole function definition and both main.cpp and trh.cpp include it. Each .cpp compiles separately, so the function exists twice – the linker reports multiple definition. Fix it with one word or by moving the body into a .cpp. The word is inline in front of the function: it allows the same definition in several files."
 hint.r11_q03.1,"Kodex: Deklarace vs. definice, linkování.",Codex: Declarations and linking.
 hint.r11_q03.2,"#pragma once chrání jeden soubor .cpp, ne celý program.","#pragma once protects one .cpp, not the whole program."
-hint.r11_q03.3,inline int clo(int zbozi) { … } – inline smí být definovaná ve více souborech.,inline int clo(int zbozi) { … } – inline may be defined in several files.
+hint.r11_q03.3,"Vyber jednu cestu: buď slovo před návratovým typem v clo.h, nebo v hlavičce nech jen podpis se středníkem a tělo dej do clo.cpp.","Choose one way: a word before the return type in clo.h, or leave only the signature with a semicolon in the header and put the body in clo.cpp."
 quest.r11_q04.title,Napiš: chybějící pilíř,Write: the missing pillar
 quest.r11_q04.story,"Mostař slíbil v most.h dvě funkce, ale v most.cpp postavil jen jednu. Překlad projde, linker ne: undefined reference to kapacita(int). Dopiš definici.","The bridgekeeper promised two functions in most.h but built only one in most.cpp. Compiling passes, linking doesn't: undefined reference to kapacita(int). Write the definition."
 hint.r11_q04.1,"Kodex: Deklarace vs. definice, linkování.",Codex: Declarations and linking.
 hint.r11_q04.2,"Deklarace slibuje, definice plní. Linker hledá definici ve všech přeložených souborech.","A declaration promises, a definition delivers. The linker looks in all compiled files."
-hint.r11_q04.3,int kapacita(int pilire) { return pilire * 4; },int kapacita(int pilire) { return pilire * 4; }
+hint.r11_q04.3,"Podpis opiš z most.h přesně, jen místo středníku přijde tělo: int kapacita(int pilire) { return ____; }",Copy the signature from most.h exactly; the body replaces the semicolon: int kapacita(int pilire) { return ____; }
 quest.r11_q05.title,Oprav: dvě daně jednoho jména,Fix: two taxes with one name
 quest.r11_q05.story,"Severní i jižní čtvrť má svou funkci dan – a obě se jmenují stejně. Linker je nerozezná (multiple definition) a main neví, kterou volá. Dej každou do vlastního jmenného prostoru (namespace sever, namespace jih) a v main volej sever::dan a jih::dan.",Both the north and south districts have a function dan – with the same name. The linker can't tell them apart and main doesn't know which one it calls. Put each into its own namespace and call sever::dan and jih::dan.
 hint.r11_q05.1,Kodex: namespace.,Codex: namespace.
-hint.r11_q05.2,namespace sever { int dan(int domy); } – v .h i kolem definice v .cpp.,namespace sever { int dan(int domy); } – in the .h and around the definition in the .cpp.
-hint.r11_q05.3,V main: sever::dan(d) a jih::dan(d).,In main: sever::dan(d) and jih::dan(d).
+hint.r11_q05.2,"Stejný namespace musí obalit deklaraci v .h i definici v .cpp, jinak vzniknou dvě různé funkce.","The same namespace must wrap both the declaration in the .h and the definition in the .cpp, otherwise you get two different functions."
+hint.r11_q05.3,Volání má jméno čtvrti vpředu: ____::dan(d),A call has the district's name in front: ____::dan(d)
 quest.r11_q06.title,Oprav: cechovní tajemství,Fix: guild secrets
-quest.r11_q06.story,"Pekaři i kováři mají svou pomocnou funkci zaokrouhli – každý jinou a nikomu jinému do ní nic není. Linker ale vidí dvě funkce stejného jména. Schovej každou do jejího souboru (static, nebo anonymní namespace).","Bakers and smiths each have a helper zaokrouhli – a different one, nobody else's business. The linker sees two functions of the same name. Hide each inside its own file (static or an anonymous namespace)."
+quest.r11_q06.story,"Pekaři i kováři mají svou pomocnou funkci zaokrouhli – každý jinou a nikomu jinému do ní nic není. Linker ale vidí dvě funkce stejného jména. Schovej každou do jejího souboru (static, nebo anonymní namespace). Slovo static před funkcí říká „vidí ji jen tento .cpp“. Totéž udělá obal namespace { … } beze jména.","Bakers and smiths each have a helper zaokrouhli – a different one, nobody else's business. The linker sees two functions of the same name. Hide each inside its own file (static or an anonymous namespace). The word static before a function says 'only this .cpp can see it'. Wrapping it in namespace { … } without a name does the same."
 hint.r11_q06.1,"Kodex: Deklarace vs. definice, linkování.",Codex: Declarations and linking.
 hint.r11_q06.2,static u funkce mimo třídu = viditelná jen v tomto .cpp souboru.,static on a non-member function = visible only in this .cpp.
-hint.r11_q06.3,static int zaokrouhli(int x) v obou souborech,static int zaokrouhli(int x) in both files
+hint.r11_q06.3,"Stačí jedno slovo před návratovým typem, ale v obou souborech.","One word before the return type is enough, but in both files."
 quest.r11_q07.title,Napiš: městský sklad,Write: the city store
 quest.r11_q07.story,"Třída Sklad je deklarovaná v sklad.h – metody v ní mají jen podpisy. Těla napiš do sklad.cpp s plným jménem Sklad::pridej, Sklad::celkem a Sklad::druhu. Stejné zboží se sčítá do jednoho druhu.","Class Sklad is declared in sklad.h – its methods have only signatures. Write the bodies in sklad.cpp with full names Sklad::pridej, Sklad::celkem and Sklad::druhu. The same goods add up into one kind."
 hint.r11_q07.1,"Kodex: Více souborů, .h/.cpp.",Codex: Multiple files.
-hint.r11_q07.2,"void Sklad::pridej(const std::string& zbozi, int kusy) { … } – const u celkem() a druhu() nezapomeň.",void Sklad::pridej(…) { … } – don't forget const on celkem() and druhu().
+hint.r11_q07.2,Podpis opiš z hlavičky a před jméno metody dej Sklad::. Slovo const na konci k podpisu patří také.,Copy the signature from the header and put Sklad:: before the method's name. The const at the end is part of the signature too.
 hint.r11_q07.3,"pridej: projdi nazvy_; když zboží najdeš, přičti kusy, jinak přidej nový záznam.","pridej: scan nazvy_; if found, add the pieces, otherwise push a new entry."
 quest.r11_boss.title,Zkouška: projekt ze tří souborů,Trial: a three-file project
 quest.r11_boss.story,"Starostka chce městskou statistiku jako samostatnou knihovnu: statistika.h (deklarace v namespace stat, #pragma once) a statistika.cpp (definice). main.cpp je hotový a nic v něm neměň. Funkce: soucet, maximum a nad_prumerem – kolik čísel je ostře větších než průměr.","The mayor wants city statistics as a separate library: statistika.h (declarations in namespace stat, #pragma once) and statistika.cpp (definitions). main.cpp is done – don't change it. Functions: soucet, maximum and nad_prumerem – how many numbers are strictly greater than the average."
@@ -792,29 +792,35 @@ quest.r12_q01.title,Napiš: různé zboží,Write: distinct goods
 quest.r12_q01.story,"Písař dostal seznam 200 000 kódů zboží a má říct, kolik je různých. Kontrola „už jsem ho viděl?“ v obyčejném vectoru projde pro každý kód celý seznam – n² kroků. std::unordered_set se zeptá v průměru v konstantním čase.","The clerk got 200,000 goods codes and must say how many are distinct. Checking 'seen it?' in a plain vector scans the whole list for each code – n² steps. std::unordered_set answers in constant time on average."
 hint.r12_q01.1,Kodex: Složitost (Big-O).,Codex: Complexity.
 hint.r12_q01.2,O(n²) pro 200 000 čísel = 40 miliard kroků. O(n) = 200 tisíc.,"O(n²) for 200,000 numbers = 40 billion steps. O(n) = 200 thousand."
-hint.r12_q01.3,std::unordered_set<int> kody; kody.insert(x); … kody.size(),std::unordered_set<int> kody; kody.insert(x); … kody.size()
+hint.r12_q01.3,"Množina duplicitu tiše zahodí: kody.insert(____); a na konci se zeptej, kolik hodnot v ní je.",A set silently drops duplicates: kody.insert(____); and at the end ask how many values it holds.
 quest.r12_q02.title,Napiš: nejžádanější zboží,Write: the most wanted goods
 quest.r12_q02.story,"Ze záznamů výdeje zjisti nejčastější zboží. std::map<std::string, int> spočítá každé slovo a drží klíče seřazené – při shodě pak snadno vybereš abecedně první.","Find the most frequent goods in the issue log. std::map<std::string, int> counts every word and keeps keys sorted – on a tie, the alphabetically first is easy to pick."
 hint.r12_q02.1,Kodex: Výběr kontejneru.,Codex: Choosing a container.
-hint.r12_q02.2,while (std::cin >> slovo) pocty[slovo]++;,while (std::cin >> slovo) pocty[slovo]++;
+hint.r12_q02.2,"pocty[slovo] je počítadlo, které u nového slova začíná na 0. Stačí ho pro každé přečtené slovo zvýšit.",pocty[slovo] is a counter that starts at 0 for a new word. Just increase it for every word you read.
 hint.r12_q02.3,"Projdi mapu a pamatuj si první slovo s největším počtem (k > max, ne >=).","Walk the map and keep the first word with the highest count (k > max, not >=)."
 quest.r12_q03.title,Uprav: fronta u výdejny,Modify: the counter queue
 quest.r12_q03.story,"Výdejna funguje, ale u velké fronty se zasekne: vector.erase(begin()) posune všechna ostatní jména o místo dopředu – při 100 000 čekajících je to pomalé. Kontejner, který umí rychle ubírat zepředu, je std::deque (nebo std::queue).","The counter works but chokes on a big queue: vector.erase(begin()) shifts all other names forward – slow with 100,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."
 hint.r12_q03.1,Kodex: Výběr kontejneru.,Codex: Choosing a container.
 hint.r12_q03.2,"vector je rychlý na konci, pomalý na začátku.","vector is fast at the back, slow at the front."
-hint.r12_q03.3,std::deque<std::string> fronta; … fronta.pop_front();,std::deque<std::string> fronta; … fronta.pop_front();
+hint.r12_q03.3,"Změní se tři místa: vložená hlavička, typ fronty a řádek s mazáním. Kontejner z příběhu má na ubrání prvního prvku vlastní metodu pop_front.","Three places change: the include, the queue's type and the erasing line. The container from the story has its own method for removing the first element, pop_front."
 quest.r12_q04.title,Uprav: účetní knihy,Modify: the ledgers
 quest.r12_q04.story,"Účetní sčítá úseky knihy: pro každý dotaz l, r znovu projde všechna čísla mezi nimi. Se 100 000 dotazy na 100 000 čísel je to miliarda kroků. Prefixové součty (pre[i] = součet prvních i čísel) odpoví na každý dotaz jedním odečtením.","The accountant sums ranges of the ledger: for each query l, r he walks all numbers in between. With 100,000 queries on 100,000 numbers that's a billion steps. Prefix sums (pre[i] = sum of the first i numbers) answer each query with one subtraction."
 hint.r12_q04.1,Kodex: Složitost (Big-O).,Codex: Complexity.
-hint.r12_q04.2,Součet úseku l..r = pre[r] − pre[l − 1].,Range sum l..r = pre[r] − pre[l − 1].
-hint.r12_q04.3,"std::vector<long long> pre(n + 1, 0); pre[i] = pre[i − 1] + x;","std::vector<long long> pre(n + 1, 0); pre[i] = pre[i − 1] + x;"
+hint.r12_q04.2,"Součet úseku dostaneš, když od součtu prvních r čísel odečteš všechno, co leží před úsekem.",You get a range's sum by taking the sum of the first r numbers and subtracting everything that lies before the range.
+hint.r12_q04.3,"std::vector<long long> pre(n + 1, 0);
+pre[i] = ____ + x;
+celkem += pre[____] - pre[____];","std::vector<long long> pre(n + 1, 0);
+pre[i] = ____ + x;
+celkem += pre[____] - pre[____];"
 quest.r12_q05.title,Napiš: kolik si můžu dovolit,Write: how much can I afford
 quest.r12_q05.story,"Zákazníci se ptají: „Kolik zboží stojí nejvýš x?“ Projít pro každý dotaz celý ceník je pomalé. Seřaď ceny jednou (std::sort, n·log n) a pak na každý dotaz odpověz binárním hledáním std::upper_bound (log n).","Customers ask: 'How many goods cost at most x?' Scanning the whole price list per query is slow. Sort once (std::sort, n·log n) and answer each query with a binary search, std::upper_bound (log n)."
 hint.r12_q05.1,Kodex: Složitost (Big-O).,Codex: Complexity.
 hint.r12_q05.2,upper_bound vrátí první prvek větší než x – počet menších nebo rovných je jeho pozice.,upper_bound returns the first element greater than x – its position is the count of ≤ x.
-hint.r12_q05.3,"std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()","std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()"
+hint.r12_q05.3,"auto it = std::upper_bound(____, ____, x);
+// pozice = it - ceny.begin(); řadit stačí jednou, před dotazy","auto it = std::upper_bound(____, ____, x);
+// position = it - ceny.begin(); sorting once before the queries is enough"
 quest.r12_boss.title,Zkouška: ceník skladů,Trial: the warehouse price list
-quest.r12_boss.story,"Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů.","Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries."
+quest.r12_boss.story,"Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů. Kdyby ses ptal přes hranaté závorky, chybějící název by se do mapy přidal. Metoda find jen hledá a vrátí end(), když nic nenajde.","Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries. Asking with square brackets would add a missing name to the map. The find method only searches and returns end() when it finds nothing."
 hint.r12_boss.1,"Rozhoduje rychlost: 100 000 dotazů nad 100 000 položkami. Procházet kvůli každému dotazu celý seznam je příliš pomalé. A pozor, zboží může být méně než tři kusy.","Speed decides: 100,000 queries over 100,000 items. Walking the whole list for every query is too slow. And mind that there may be fewer than three items."
 hint.r12_boss.2,"Máš dva různé úkoly a každému sedí jiný kontejner. Na dotazy podle názvu se hodí hašovací tabulka, na tři nejdražší seznam, který jde seřadit. Při řazení rozhoduje nejdřív cena sestupně, potom název vzestupně.","There are two different jobs and each suits a different container. Queries by name want a hash table; the three most expensive want a list you can sort. Sort by price descending first, then by name ascending."
 hint.r12_boss.3,"std::unordered_map<std::string, long long> cenik;
@@ -844,29 +850,31 @@ quest.r13_q01.title,Oprav: tekoucí zbroj,Fix: leaking armour
 quest.r13_q01.story,"Tavič kuje zbroje na haldě a žádnou nevrací – výpočet je správně, ale paměť uteče. LeakSanitizer to při testu ohlásí. Nech zbroj spravovat std::unique_ptr (nebo ji vůbec nedávej na haldu).",The melter forges armour on the heap and never returns it – the result is right but memory leaks. LeakSanitizer reports it in the test. Let std::unique_ptr manage the armour (or don't put it on the heap at all).
 hint.r13_q01.1,"Kodex: Sanitizery, úniky paměti.",Codex: Sanitizers.
 hint.r13_q01.2,Každé new bez delete je únik – a ruční delete se snadno zapomene.,Every new without delete is a leak – and manual delete is easy to forget.
-hint.r13_q01.3,auto z = std::make_unique<Zbroj>(Zbroj{i * 10});,auto z = std::make_unique<Zbroj>(Zbroj{i * 10});
+hint.r13_q01.3,"std::make_unique<Zbroj>(…) vrátí ukazatel, který po sobě uklidí. Používá se stejně jako obyčejný (->), delete nepíšeš.",std::make_unique<Zbroj>(…) returns a pointer that cleans up after itself. You use it like a plain one (->) and write no delete.
 quest.r13_q02.title,"Oprav: výheň, která se přestěhovala",Fix: a furnace that moved
 quest.r13_q02.story,"Reference prvni ukazuje do vectoru. Když vector roste, přestěhuje prvky jinam a stará paměť se uvolní – reference pak ukazuje do prázdna (heap-use-after-free). Často to „funguje“, ale sanitizer to odhalí. Oprav to.","The reference prvni points into the vector. When the vector grows it moves its elements and frees the old memory – the reference then points into nothing (heap-use-after-free). It often 'works', but the sanitizer catches it. Fix it."
 hint.r13_q02.1,"Kodex: Sanitizery, úniky paměti.",Codex: Sanitizers.
 hint.r13_q02.2,"push_back může zneplatnit všechny reference, ukazatele a iterátory do vectoru.","push_back may invalidate all references, pointers and iterators into the vector."
-hint.r13_q02.3,"int prvni = vyhne[0]; – zkopíruj hodnotu, dokud je platná.",int prvni = vyhne[0]; – copy the value while it's valid.
+hint.r13_q02.3,"Hodnotu si zkopíruj, dokud je platná. Kopie se od reference liší jediným znakem.",Copy the value while it's still valid. A copy differs from a reference by a single character.
 quest.r13_q03.title,"Uprav: přetav, nekopíruj","Modify: melt, don't copy"
 quest.r13_q03.story,"Klenotnice počítá kopie a přesuny. Surový ingot po vložení do skladu už nepotřebuješ – tak ho nekopíruj, ale přesuň: std::move(surovy) řekne „tohle si vezmi celé“. Cíl: 0 kopií.","The jeweler counts copies and moves. You don't need the raw ingot after storing it – so don't copy it, move it: std::move(surovy) says 'take all of this'. Goal: 0 copies."
 hint.r13_q03.1,"Kodex: Move sémantika, std::move.",Codex: Move semantics.
 hint.r13_q03.2,std::move nic nepřesouvá – jen dovolí zavolat přesouvací verzi.,std::move moves nothing itself – it allows the move version to be called.
-hint.r13_q03.3,sklad.push_back(std::move(surovy));,sklad.push_back(std::move(surovy));
+hint.r13_q03.3,"Označ ingot, který už nepotřebuješ: sklad.push_back(std::____(____)); Potom už ho nepoužívej.",Mark the ingot you no longer need: sklad.push_back(std::____(____)); Don't use it afterwards.
 quest.r13_q04.title,Napiš: přesouvání mečů,Write: moving swords
-quest.r13_q04.story,Meč drží čepel na haldě. Má kopírovací konstruktor i přiřazení – každá kopie alokuje novou čepel. Přesouvat ale umí jen kopírováním. Dopiš přesouvací konstruktor a přesouvací přiřazení: převezmou ukazatel na čepel a původní meč nechají prázdný (nullptr). Pak se kovají jen 2 čepele.,The sword keeps its blade on the heap. It has a copy constructor and assignment – each copy allocates a new blade. But it can only 'move' by copying. Write the move constructor and move assignment: take over the blade pointer and leave the old sword empty (nullptr). Then only 2 blades get forged.
+quest.r13_q04.story,"Meč drží čepel na haldě. Má kopírovací konstruktor i přiřazení – každá kopie alokuje novou čepel. Přesouvat ale umí jen kopírováním. Dopiš přesouvací konstruktor a přesouvací přiřazení: převezmou ukazatel na čepel a původní meč nechají prázdný (nullptr). Pak se kovají jen 2 čepele. Zápis Mec&& znamená odkaz na meč, kterému smíš obsah vzít. Takový parametr dostane konstruktor právě po std::move.",The sword keeps its blade on the heap. It has a copy constructor and assignment – each copy allocates a new blade. But it can only 'move' by copying. Write the move constructor and move assignment: take over the blade pointer and leave the old sword empty (nullptr). Then only 2 blades get forged. Mec&& means a reference to a sword whose contents you may take. That's what the constructor receives after std::move.
 hint.r13_q04.1,"Kodex: Move sémantika, pravidlo 0/3/5.","Codex: Move semantics, rule of 0/3/5."
-hint.r13_q04.2,"Mec(Mec&& o) noexcept : delka_(o.delka_), cepel_(o.cepel_) { o.cepel_ = nullptr; o.delka_ = 0; }",Mec(Mec&& o) noexcept : … { o.cepel_ = nullptr; … }
-hint.r13_q04.3,"V přesouvacím přiřazení nejdřív delete[] vlastní čepel, pak převezmi cizí.","In move assignment first delete[] your own blade, then take over the other one."
+hint.r13_q04.2,"Nový meč převezme délku i ukazatel. Starý musí zůstat prázdný, jinak by oba nakonec mazali tutéž čepel.","The new sword takes over the length and the pointer. The old one must be left empty, otherwise both would delete the same blade in the end."
+hint.r13_q04.3,"Mec(Mec&& o) noexcept : delka_(____), cepel_(____) { o.cepel_ = ____; o.delka_ = 0; }
+Přiřazení: ověř, že to není tentýž meč, smaž vlastní čepel, převezmi cizí, vyprázdni ji u starého a vrať *this.","Mec(Mec&& o) noexcept : delka_(____), cepel_(____) { o.cepel_ = ____; o.delka_ = 0; }
+Assignment: check it isn't the same sword, delete your own blade, take the other one, empty the old sword and return *this."
 quest.r13_q05.title,Napiš: truhla na ingoty,Write: an ingot chest
 quest.r13_q05.story,"Zkoušeč chce metodu vloz(Ingot&& g), která vezme dočasný ingot a přesune ho do truhly. Pozor na past: uvnitř funkce má parametr g jméno, takže je to zase l-hodnota – push_back(g) by kopíroval.","The assayer wants vloz(Ingot&& g), taking a temporary ingot and moving it into the chest. Mind the trap: inside the function g has a name, so it's an lvalue again – push_back(g) would copy."
 hint.r13_q05.1,"Kodex: Move sémantika, std::move.",Codex: Move semantics.
 hint.r13_q05.2,Ingot&& je rvalue reference – váže se na dočasné hodnoty.,Ingot&& is an rvalue reference – it binds to temporaries.
-hint.r13_q05.3,void vloz(Ingot&& g) { obsah_.push_back(std::move(g)); },void vloz(Ingot&& g) { obsah_.push_back(std::move(g)); }
+hint.r13_q05.3,void vloz(____ g) { obsah_.push_back(____(g)); },void vloz(____ g) { obsah_.push_back(____(g)); }
 quest.r13_boss.title,Zkouška: program bez úniků,Trial: a leak-free program
-quest.r13_boss.story,"Brok tě nechá vést dílnu a pokladnici: artefakty se kovou, předávají (přesun vlastnictví, ne kopie) a tají. Na konci vypiš počty a sílu v pokladnici – a žádná paměť nesmí uniknout ani se uvolnit dvakrát. Nový artefakt se stejným id nahradí starý.","Brok lets you run the workshop and treasury: artefacts are forged, handed over (ownership moves, no copies) and melted. Print the counts and the treasury's power at the end – and no memory may leak or be freed twice. A new artefact with the same id replaces the old one."
+quest.r13_boss.story,"Brok tě nechá vést dílnu a pokladnici: artefakty se kovou, předávají (přesun vlastnictví, ne kopie) a tají. Na konci vypiš počty a sílu v pokladnici – a žádná paměť nesmí uniknout ani se uvolnit dvakrát. Nový artefakt se stejným id nahradí starý. Artefakty drž v mapě podle id. Nalezený záznam it má klíč it->first a hodnotu it->second a celý ho smaže erase(it).","Brok lets you run the workshop and treasury: artefacts are forged, handed over (ownership moves, no copies) and melted. Print the counts and the treasury's power at the end – and no memory may leak or be freed twice. A new artefact with the same id replaces the old one. Keep artefacts in a map by id. A found entry it has the key it->first and the value it->second, and erase(it) deletes the whole entry."
 hint.r13_boss.1,"Každý artefakt má v každé chvíli právě jednoho majitele: dílnu, nebo pokladnici. Projdi si i potíže: neznámé id, dvakrát předaný artefakt a nový artefakt s už použitým id.","At any moment every artefact has exactly one owner: the workshop or the treasury. Go through the trouble cases too: an unknown id, an artefact given twice and a new artefact with an id already used."
 hint.r13_boss.2,"Když bude majitelem std::unique_ptr uložený v mapě podle id, o uvolnění se postará sám. Předání je přesun přes std::move, ne kopie. V dílně ale po něm zůstane záznam s prázdným ukazatelem, a ten je potřeba odstranit.","If the owner is a std::unique_ptr stored in a map by id, freeing takes care of itself. Handing over is a move with std::move, not a copy. It leaves an entry with an empty pointer in the workshop, though, and that one has to be removed."
 hint.r13_boss.3,"std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;
@@ -904,29 +912,31 @@ quest.r14_q01.title,"Oprav: zapisovatel, který omdlí",Fix: the fainting record
 quest.r14_q01.story,"Zapisovatel sčítá částky ze zápisů. Na řádku „abc“ std::stoi vyhodí výjimku std::invalid_argument – nikdo ji nezachytí, a tak program skončí (std::terminate). Obří číslo vyhodí std::out_of_range. Zachyť obě a špatné řádky jen počítej.","The recorder sums amounts from the records. On the line 'abc' std::stoi throws std::invalid_argument – nobody catches it, so the program ends (std::terminate). A huge number throws std::out_of_range. Catch both and just count the bad lines."
 hint.r14_q01.1,"Kodex: Chybové stavy, noexcept, expected.",Codex: Error handling.
 hint.r14_q01.2,Obě výjimky dědí z std::exception – jeden catch na ně stačí.,Both exceptions derive from std::exception – one catch is enough.
-hint.r14_q01.3,try { soucet += std::stoi(radek); } catch (const std::exception&) { zamitnuto++; },try { … } catch (const std::exception&) { zamitnuto++; }
+hint.r14_q01.3,"try { ____ } catch (const std::exception&) { ____ }
+Celé to patří dovnitř cyklu, ať jedna chyba neukončí sčítání.","try { ____ } catch (const std::exception&) { ____ }
+It all belongs inside the loop so one error doesn't stop the summing."
 quest.r14_q02.title,Napiš: vlastní námitka,Write: your own objection
 quest.r14_q02.story,"Advokát chce vlastní druh výjimky NeplatnaZaloba, aby se dal chytit zvlášť a nepletl se s jinými chybami. Odvoď ho od std::runtime_error – ten už umí uložit zprávu a vrátit ji metodou what().","The advocate wants his own exception type NeplatnaZaloba, so it can be caught separately from other errors. Derive it from std::runtime_error – it already stores a message and returns it from what()."
 hint.r14_q02.1,Kodex: Výjimky try/catch/throw.,Codex: Exceptions.
 hint.r14_q02.2,class NeplatnaZaloba : public std::runtime_error { … };,class NeplatnaZaloba : public std::runtime_error { … };
-hint.r14_q02.3,explicit NeplatnaZaloba(const std::string& zprava) : std::runtime_error(zprava) {},explicit NeplatnaZaloba(const std::string& m) : std::runtime_error(m) {}
+hint.r14_q02.3,Konstruktor jen předá zprávu předkovi: explicit NeplatnaZaloba(const std::string& zprava) : ____(zprava) {},The constructor only passes the message to the base: explicit NeplatnaZaloba(const std::string& zprava) : ____(zprava) {}
 quest.r14_q03.title,"Uprav: zápis, nebo nic","Modify: a value, or nothing"
 quest.r14_q03.story,"Neplatný zápis není katastrofa, jen „žádné číslo“. Ať precti vrací std::optional<int>: číslo, nebo std::nullopt. Pozor: std::stoi(""4x"") vrátí 4 a zbytek tiše ignoruje – druhý parametr ti řekne, kolik znaků opravdu přečetl.","An invalid record isn't a disaster, just 'no number'. Make precti return std::optional<int>: a number, or std::nullopt. Careful: std::stoi(""4x"") returns 4 and silently ignores the rest – its second parameter tells you how many characters it really read."
 hint.r14_q03.1,"Kodex: Chybové stavy, noexcept, expected.",Codex: Error handling.
-hint.r14_q03.2,"std::size_t pouzito; int v = std::stoi(s, &pouzito); if (pouzito != s.size()) return std::nullopt;","std::size_t used; int v = std::stoi(s, &used); if (used != s.size()) return std::nullopt;"
+hint.r14_q03.2,"std::stoi(s, &pouzito) uloží do pouzito, kolik znaků přečetl. Co znamená, když je to míň než délka textu?","std::stoi(s, &pouzito) stores how many characters it read in pouzito. What does it mean when that's less than the text's length?"
 hint.r14_q03.3,Výjimku ze stoi chyť přímo v precti a vrať std::nullopt.,Catch stoi's exception inside precti and return std::nullopt.
 quest.r14_q04.title,"Oprav: spisy, které zůstaly otevřené",Fix: files left open
 quest.r14_q04.story,"Soudní sluha otevírá spisy a zase je zavírá. Když ale letí výjimka, zavri() se přeskočí a spis zůstane otevřený navždy. Přepiš to podle RAII: objekt, jehož konstruktor spis otevře a destruktor zavře. Destruktor proběhne i při výjimce.","The bailiff opens files and closes them again. But when an exception flies, zavri() is skipped and the file stays open forever. Rewrite it with RAII: an object whose constructor opens the file and destructor closes it. The destructor runs even during an exception."
 hint.r14_q04.1,Kodex: RAII.,Codex: RAII.
 hint.r14_q04.2,Při výjimce se zničí všechny lokální objekty mezi throw a catch – a zavolají se jejich destruktory.,During an exception every local object between throw and catch is destroyed – their destructors run.
-hint.r14_q04.3,class OtevrenySpis { public: OtevrenySpis() { otevrenych++; } ~OtevrenySpis() { otevrenych--; } };,class OpenFile { OpenFile() { open++; } ~OpenFile() { open--; } };
+hint.r14_q04.3,"Konstruktor udělá to, co dosud otevření, a destruktor to, co zavření. Objekt vytvoř na začátku práce se spisem a ruční zavírání smaž.","The constructor does what opening did, the destructor what closing did. Create the object where work with the file starts and delete the manual closing."
 quest.r14_q05.title,"Uprav: slib, který zrychlí archiv",Modify: a promise that speeds up the archive
 quest.r14_q05.story,"Když std::vector roste, přestěhuje prvky. Přesouvat je smí jen tehdy, když přesun slíbí, že nevyhodí výjimku (noexcept) – jinak by při chybě uprostřed stěhování přišel o data, a tak raději kopíruje. Přidej noexcept k přesouvacímu konstruktoru a přiřazení a kopie zmizí.","When std::vector grows it relocates its elements. It may move them only if the move promises not to throw (noexcept) – otherwise an error halfway would lose data, so it copies instead. Add noexcept to the move constructor and assignment and the copies disappear."
 hint.r14_q05.1,"Kodex: Chybové stavy, noexcept, expected.",Codex: Error handling.
 hint.r14_q05.2,"noexcept je slib: „tahle funkce nevyhodí výjimku“. Kdyby přesto vyhodila, program skončí.","noexcept is a promise: 'this function won't throw'. If it does anyway, the program ends."
-hint.r14_q05.3,Spis(Spis&& o) noexcept : text(std::move(o.text)) {},Spis(Spis&& o) noexcept : text(std::move(o.text)) {}
+hint.r14_q05.3,"Slovo patří za závorky s parametry, u konstruktoru ještě před dvojtečku. Nezapomeň na přesouvací přiřazení.","The word goes after the parameter list, in a constructor before the colon. Don't forget the move assignment."
 quest.r14_boss.title,"Zkouška: kniha, která nespadne",Trial: a ledger that never crashes
-quest.r14_boss.story,"Soudkyně Lex ti svěří soudní knihu. Zápisy píší lidé – s překlepy, chybějícími slovy a nesmyslnými částkami. Spočítej dluh každého jména a zamítnuté zápisy. Program nesmí spadnout na žádný vstup: každá chyba se musí zachytit nebo ověřit předem.","Judge Lex hands you the court ledger. People write the records – with typos, missing words and nonsense amounts. Compute each name's debt and the rejected records. The program must not crash on any input: every error must be caught or checked first."
+quest.r14_boss.story,"Soudkyně Lex ti svěří soudní knihu. Zápisy píší lidé – s překlepy, chybějícími slovy a nesmyslnými částkami. Spočítej dluh každého jména a zamítnuté zápisy. Program nesmí spadnout na žádný vstup: každá chyba se musí zachytit nebo ověřit předem. Jeden řádek rozebereš přes std::istringstream in(radek); z hlavičky <sstream>, čte se z něj jako z cin. Velké částky převede std::stoll, dvojče std::stoi pro long long.","Judge Lex hands you the court ledger. People write the records – with typos, missing words and nonsense amounts. Compute each name's debt and the rejected records. The program must not crash on any input: every error must be caught or checked first. Take a line apart with std::istringstream in(radek); from <sstream>; you read from it like from cin. std::stoll, the long long twin of std::stoi, converts large amounts."
 hint.r14_boss.1,"Většina práce je v odmítání. Vypiš si, co všechno může být na řádku špatně: počet slov, příkaz a částka (12abc, 1e5, nula, obří číslo). Prázdný řádek chyba není.","Most of the work is in rejecting. List everything that can be wrong with a line: the number of words, the command and the amount (12abc, 1e5, zero, a giant number). An empty line is not an error."
 hint.r14_boss.2,"Čti celé řádky přes std::getline a každý rozeber zvlášť, chyba pak neovlivní ty další. Převod částky dej do vlastní funkce, která vrátí std::optional. std::stoll umí vyhodit výjimku a druhým parametrem řekne, kolik znaků opravdu přečetl.","Read whole lines with std::getline and parse each on its own, so an error cannot affect the next ones. Put converting the amount into its own function returning std::optional. std::stoll can throw, and its second parameter tells how many characters it really read."
 hint.r14_boss.3,"std::optional<long long> castka(const std::string& s) {
@@ -982,27 +992,31 @@ quest.r15_q03.title,"Oprav: měřič, který přetéká",Fix: the overflowing me
 quest.r15_q03.story,"Měřič sčítá energii a u velkých hodnot ukáže záporné číslo. Sleduj proměnnou celkem v debuggeru (gdb: watch celkem) a uvidíš, kdy „přeskočí“ do záporu: int má jen 32 bitů. Přetečení int je nedefinované chování – použij větší typ.",The meter sums energy and shows a negative number for big values. Watch celkem in the debugger (gdb: watch celkem) and see when it 'wraps' negative: int has only 32 bits. int overflow is undefined behaviour – use a bigger type.
 hint.r15_q03.1,Kodex: Debugger.,Codex: Debugger.
 hint.r15_q03.2,Největší int je 2 147 483 647.,"The largest int is 2,147,483,647."
-hint.r15_q03.3,long long celkem = 0;,long long celkem = 0;
+hint.r15_q03.3,Změň jediné slovo: typ proměnné celkem. Potřebuješ celé číslo s 64 bity.,Change a single thing: the type of celkem. You need a 64-bit integer.
 quest.r15_q04.title,Oprav: přísná kontrola,Fix: the strict inspection
 quest.r15_q04.story,"Kontrolor překládá s -Werror (MSVC: /WX) – každé varování je chyba. Program „funguje“, ale kompilátor v něm vidí tři problémy: nepoužitou proměnnou, porovnání int s size_t a přiřazení v podmínce. Oprav je všechny.","The inspector compiles with -Werror (MSVC: /WX) – every warning is an error. The program 'works', but the compiler sees three problems: an unused variable, comparing int with size_t and an assignment in a condition. Fix them all."
 hint.r15_q04.1,Kodex: Kompilační flagy a varování.,Codex: Flags and warnings.
 hint.r15_q04.2,"Čti hlášky odshora – každá má v hranatých závorkách jméno varování, např. [-Wunused-variable].","Read the messages from the top – each names its warning in brackets, e.g. [-Wunused-variable]."
-hint.r15_q04.3,for (std::size_t i = 0; i < v.size(); i++) … a if (rezim == 1) – nebo podmínku úplně vynech.,for (std::size_t i = 0; …) and if (rezim == 1) – or drop the condition entirely.
+hint.r15_q04.3,"Nepoužitou proměnnou smaž, index měj ve stejném typu jako size() a u podmínky si řekni, jestli má přiřazovat, nebo porovnávat.","Delete the unused variable, keep the index in the same type as size(), and ask whether the condition should assign or compare."
 quest.r15_q05.title,Oprav: převodovka bez převodu,Fix: a gearbox without gears
 quest.r15_q05.story,"CMake je recept na stavbu projektu: které soubory, jaký standard, jaké programy. Převodovka se nepostaví – v receptu chybí prevod.cpp (linker by hlásil undefined reference) a není tam C++20. Oprav CMakeLists.txt. Doma pak stačí: cmake -S . -B build a cmake --build build.","CMake is a recipe for building a project: which files, which standard, which programs. The gearbox won't build – the recipe lacks prevod.cpp (the linker would report undefined reference) and C++20. Fix CMakeLists.txt. At home: cmake -S . -B build and cmake --build build."
 hint.r15_q05.1,Kodex: CMake.,Codex: CMake.
 hint.r15_q05.2,"add_executable(jméno soubory…) – vypiš všechny .cpp, které program potřebuje (.h ne).",add_executable(name files…) – list every .cpp the program needs (not .h).
-hint.r15_q05.3,set(CMAKE_CXX_STANDARD 20) a add_executable(prevodovka main.cpp prevod.cpp),set(CMAKE_CXX_STANDARD 20) and add_executable(prevodovka main.cpp prevod.cpp)
+hint.r15_q05.3,"set(CMAKE_CXX_STANDARD ____)
+add_executable(prevodovka main.cpp ____)","set(CMAKE_CXX_STANDARD ____)
+add_executable(prevodovka main.cpp ____)"
 quest.r15_q06.title,"Oprav: hodiny, které neprošly testy",Fix: the clock that failed its tests
 quest.r15_q06.story,"Projekt má dva programy (viz CMakeLists.txt): hodiny a testy. Testy používají knihovnu doctest – každý CHECK je jedna kontrola. Testy přes půlnoc padají. Přečti si, který CHECK selhal a s jakými hodnotami, a oprav hodiny.cpp. Testy neměň!",The project has two programs (see CMakeLists.txt): hodiny and testy. The tests use the doctest library – each CHECK is one check. The over-midnight tests fail. Read which CHECK failed with which values and fix hodiny.cpp. Don't change the tests!
 hint.r15_q06.1,Kodex: Unit testy.,Codex: Unit tests.
 hint.r15_q06.2,23:30 → 0:15 dá rozdíl −1395 minut; den má 1440 minut.,23:30 → 0:15 gives −1395 minutes; a day has 1440 minutes.
-hint.r15_q06.3,return (rozdil % 1440 + 1440) % 1440;,return (diff % 1440 + 1440) % 1440;
+hint.r15_q06.3,"Zbytek po dělení záporného čísla je v C++ záporný. Přičti k rozdílu celý den a zbytek po dělení dnem udělej až potom, tak zůstane kladný i mezi 0 a 1439.",In C++ the remainder of a negative number is negative. Add a whole day to the difference and take the remainder by a day only then; it stays between 0 and 1439.
 quest.r15_q07.title,"Napiš: testy, které chytí chybu",Write: tests that catch the bug
 quest.r15_q07.story,"Váha zaokrouhluje zásilky nahoru na 5 kg a funguje správně. Napiš k ní testy – ale dobré: zkoušečka pak tvoje testy pustí proti dvěma pokaženým verzím váhy a testy je musí obě odhalit (selhat). Hlídej hlavně hranice: 0, přesně 5, 6 …","The scale rounds parcels up to 5 kg and works correctly. Write tests for it – good ones: the tester then runs your tests against two broken versions of the scale, and your tests must catch both (fail). Watch the boundaries: 0, exactly 5, 6 …"
 hint.r15_q07.1,Kodex: Unit testy.,Codex: Unit tests.
 hint.r15_q07.2,Dobrý test hlídá hranice – tam se chyby schovávají nejčastěji.,A good test checks boundaries – that's where bugs hide.
-hint.r15_q07.3,CHECK(zaokrouhli_na_5(0) == 0); CHECK(zaokrouhli_na_5(5) == 5); CHECK(zaokrouhli_na_5(6) == 10);,CHECK(f(0) == 0); CHECK(f(5) == 5); CHECK(f(6) == 10);
+hint.r15_q07.3,"CHECK(zaokrouhli_na_5(____) == ____);
+Zkus nulu, přesný násobek pěti a číslo hned za ním.","CHECK(zaokrouhli_na_5(____) == ____);
+Try zero, an exact multiple of five and the number right after it."
 quest.r15_boss.title,Zkouška: rozbitý stroj,Trial: the broken machine
 quest.r15_boss.story,"Mistryně Ida ti dá rozbitý stroj na statistiku: dva programy, chybný kód, nedopsaný recept CMake a málo testů. Překládá se s -Werror. Oprav průměr i medián, doplň CMakeLists.txt (programy statistika a testy, C++20) a napiš testy mediánu tak dobré, aby odhalily i medián, který zapomene řadit.","Master Ida gives you a broken statistics machine: two programs, buggy code, an unfinished CMake recipe and too few tests. It's compiled with -Werror. Fix the mean and the median, complete CMakeLists.txt (programs statistika and testy, C++20) and write median tests good enough to catch a median that forgets to sort."
 hint.r15_boss.1,"Stroj má čtyři závady: průměr, medián, testy a CMakeLists.txt. S -Werror je chybou i každé varování, takže si přečti, na co si překladač stěžuje, a oprav to po jednom.","The machine has four faults: the mean, the median, the tests and CMakeLists.txt. With -Werror every warning is an error, so read what the compiler complains about and fix it one by one."
@@ -1044,32 +1058,38 @@ quest.r16_q01.title,Oprav: výpočet při překladu,Fix: compute while compiling
 quest.r16_q01.story,"static_assert kontroluje podmínku už při překladu – a proto smí volat jen funkce, které umí běžet i v kompilátoru. Označ mocninu jako constexpr (a MILION také), aby se tabulka spočítala dřív, než program vůbec spustíš.",static_assert checks a condition while compiling – so it may only call functions that can run inside the compiler. Mark mocnina as constexpr (and MILION too) so the table is computed before the program even starts.
 hint.r16_q01.1,Kodex: constexpr.,Codex: constexpr.
 hint.r16_q01.2,"Chyba „call to non-'constexpr' function“ říká přesně, co chybí.",The error 'call to non-constexpr function' says exactly what's missing.
-hint.r16_q01.3,"constexpr long long mocnina(long long zaklad, int exponent) { … }",constexpr long long mocnina(…) { … }
+hint.r16_q01.3,Stejné slovo patří na dvě místa: před návratový typ funkce a ke konstantě MILION.,The same word belongs in two places: before the function's return type and at the constant MILION.
 quest.r16_q02.title,Uprav: rozbal dvojici,Modify: unpack the pair
 quest.r16_q02.story,"Výpis bodů funguje, ale par.first a par.second nic neříkají. Structured bindings rozbalí dvojici rovnou do pojmenovaných proměnných: for (const auto& [student, soucet] : body).","The score list works, but par.first and par.second say nothing. Structured bindings unpack the pair straight into named variables: for (const auto& [student, soucet] : body)."
 hint.r16_q02.1,Kodex: Structured bindings.,Codex: Structured bindings.
 hint.r16_q02.2,Jména v [ ] si vybereš sám – pojmenuj je podle významu.,You pick the names in [ ] – name them by meaning.
-hint.r16_q02.3,"for (const auto& [student, soucet] : body) std::cout << student << …","for (const auto& [student, soucet] : body) …"
+hint.r16_q02.3,"for (const auto& [____, ____] : body) – uvnitř cyklu pak piš jen tahle jména.","for (const auto& [____, ____] : body) – then use only these names inside the loop."
 quest.r16_q03.title,Uprav: pohled místo kopie,Modify: a view instead of a copy
 quest.r16_q03.story,"Funkce dostane kopii řádku a substr vyrobí další kopii – jen aby se podívala na 4 znaky. std::string_view je jen pohled na cizí text (ukazatel + délka), nic nekopíruje. A C++20 má starts_with.","The function gets a copy of the line and substr makes another – just to look at 4 characters. std::string_view is only a view on someone else's text (pointer + length), copying nothing. And C++20 has starts_with."
 hint.r16_q03.1,"Kodex: string_view, span.","Codex: string_view, span."
 hint.r16_q03.2,#include <string_view> a parametr std::string_view radek.,#include <string_view> and the parameter std::string_view radek.
-hint.r16_q03.3,"return radek.starts_with(""abra"");","return radek.starts_with(""abra"");"
+hint.r16_q03.3,"Místo vyřezávání prvních čtyř znaků se pohledu rovnou zeptej: radek.____(""abra"")","Instead of cutting out the first four characters, ask the view directly: radek.____(""abra"")"
 quest.r16_q04.title,Uprav: jedna funkce pro všechna pole,Modify: one function for every array
 quest.r16_q04.story,"Dvě skoro stejné funkce – jedna pro pole s ukazatelem a délkou, druhá pro vector. std::span<const int> je pohled na libovolnou souvislou řadu intů: pole, vector i std::array. A std::ranges::max najde největší prvek bez ruční smyčky.","Two nearly identical functions – one for a pointer+length array, one for a vector. std::span<const int> is a view on any contiguous run of ints: array, vector or std::array. And std::ranges::max finds the largest without a hand-written loop."
 hint.r16_q04.1,"Kodex: string_view, span.","Codex: string_view, span."
 hint.r16_q04.2,"Pole i vector se na span převedou samy: nejsilnejsi(zakladni), nejsilnejsi(nove).",Arrays and vectors convert to span automatically.
-hint.r16_q04.3,int nejsilnejsi(std::span<const int> sily) { return std::ranges::max(sily); },int nejsilnejsi(std::span<const int> s) { return std::ranges::max(s); }
+hint.r16_q04.3,"int nejsilnejsi(std::span<const int> sily) { return ____; }
+Druhou funkci smaž, volání v main se skoro nezmění.","int nejsilnejsi(std::span<const int> sily) { return ____; }
+Delete the second function; the calls in main barely change."
 quest.r16_q05.title,"Uprav: kouzla, která se skládají",Modify: spells that compose
 quest.r16_q05.story,"Ranges skládají kroky jako řetěz kouzel: v | std::views::filter(…) | std::views::transform(…). Nic se nekopíruje, dokud výsledek nečteš. Přepiš výběr sudých a jejich druhé mocniny na pohledy a seřaď přes std::ranges::sort.",Ranges chain steps like a spell chain: v | std::views::filter(…) | std::views::transform(…). Nothing is copied until you read the result. Rewrite picking evens and squaring them as views and sort with std::ranges::sort.
 hint.r16_q05.1,Kodex: Ranges.,Codex: Ranges.
 hint.r16_q05.2,#include <ranges>; pohled projdeš range-for a výsledky přidáš do vectoru.,#include <ranges>; iterate the view with range-for and push results into a vector.
-hint.r16_q05.3,auto r = v | std::views::filter([](int n) { return n % 2 == 0; }) | std::views::transform([](int n) { return n * n; });,auto r = v | views::filter(…) | views::transform(…);
+hint.r16_q05.3,"auto r = v | std::views::filter([](int n) { return ____; })
+           | std::views::transform([](int n) { return ____; });","auto r = v | std::views::filter([](int n) { return ____; })
+           | std::views::transform([](int n) { return ____; });"
 quest.r16_q06.title,Uprav: pokladna Akademie,Modify: the Academy till
-quest.r16_q06.story,"Pokladna funguje, ale je psaná postaru: číslo 100 uprostřed kódu, ruční smyčky a .first/.second. Dej limit do constexpr konstanty, spočítej drahé nákupy přes std::ranges::count_if a nejdražší nákup najdi přes std::ranges::max_element a rozbal ho.","The till works but is old-style: a bare 100 in the code, hand-written loops and .first/.second. Put the limit into a constexpr constant, count expensive purchases with std::ranges::count_if, find the priciest with std::ranges::max_element and unpack it."
+quest.r16_q06.story,"Pokladna funguje, ale je psaná postaru: číslo 100 uprostřed kódu, ruční smyčky a .first/.second. Dej limit do constexpr konstanty, spočítej drahé nákupy přes std::ranges::count_if a nejdražší nákup najdi přes std::ranges::max_element a rozbal ho. max_element vrací iterátor, k nákupu se dostaneš hvězdičkou. Třetí argument je projekce: lambda, která řekne, podle čeho se má porovnávat.","The till works but is old-style: a bare 100 in the code, hand-written loops and .first/.second. Put the limit into a constexpr constant, count expensive purchases with std::ranges::count_if, find the priciest with std::ranges::max_element and unpack it. max_element returns an iterator; a star gets you the purchase. The third argument is a projection: a lambda that says what to compare by."
 hint.r16_q06.1,Kodex: Ranges.,Codex: Ranges.
-hint.r16_q06.2,"Projekce: std::ranges::max_element(nakupy, {}, [](const auto& n) { return n.second; }) porovnává jen ceny.","Projection: std::ranges::max_element(v, {}, [](const auto& n) { return n.second; }) compares prices only."
-hint.r16_q06.3,"const auto& [nazev, nejvyssi] = *std::ranges::max_element(…);","const auto& [name, price] = *std::ranges::max_element(…);"
+hint.r16_q06.2,"Podmínka pro count_if vrací ano, nebo ne. Projekce pro max_element vrací z nákupu jen cenu a samotné porovnání nech výchozí: {}.",The condition for count_if returns yes or no. The projection for max_element returns only the price of a purchase; leave the comparison default: {}.
+hint.r16_q06.3,"auto drahych = std::ranges::count_if(nakupy, ____);
+const auto& [nazev, nejvyssi] = *std::ranges::max_element(nakupy, {}, ____);","auto drahych = std::ranges::count_if(nakupy, ____);
+const auto& [nazev, nejvyssi] = *std::ranges::max_element(nakupy, {}, ____);"
 quest.r16_boss.title,Zkouška: refaktor starého svitku,Trial: refactor the old scroll
 quest.r16_boss.story,"Děkanka ti dá starý kód z knihovny: funguje, ale je psaný jako v C – pevné char pole (jméno delší než 31 znaků ho rozbije), new/delete, makra, qsort a printf. Přepiš ho na moderní C++ tak, aby dělal přesně totéž: std::vector a std::string, std::ranges::sort, std::string_view, a klidně views a structured bindings.","The Dean hands you old library code: it works but is written like C – fixed char arrays (a name over 31 characters breaks it), new/delete, macros, qsort and printf. Rewrite it in modern C++ doing exactly the same: std::vector and std::string, std::ranges::sort, std::string_view, and views and structured bindings if you like."
 hint.r16_boss.1,"Chování se změnit nesmí: pořadí podle síly sestupně, při shodě podle jména, nejvýš tři řádky a součet kouzel začínajících na ohn. Nejdřív najdi, která část starého kódu dělá co, a pak je vyměňuj po jedné.","The behaviour must not change: order by power descending, by name on ties, at most three lines and the sum of spells starting with ohn. First find which part of the old code does what, then replace them one at a time."
@@ -1111,12 +1131,32 @@ quest.r17_q01.title,Dílo 1: předměty,Masterwork 1: items
 quest.r17_q01.story,"Každý předmět má jméno, cenu a popis – ale zbraň a lektvar je počítají jinak. Navrhni abstraktní třídu Predmet s čistě virtuálními metodami a virtuálním destruktorem a dva potomky. main.cpp je hotový: drží předměty ve vectoru unique_ptr<Predmet> a volá je přes ukazatel na předka.","Every item has a name, price and description – but weapons and potions compute them differently. Design an abstract class Predmet with pure virtual methods and a virtual destructor, plus two derived classes. main.cpp is done: it keeps items in a vector of unique_ptr<Predmet> and calls them through the base pointer."
 hint.r17_q01.1,Kodex: Mistrovské dílo.,Codex: Masterwork.
 hint.r17_q01.2,Bez virtuálního destruktoru by unique_ptr<Predmet> zavolal jen ~Predmet – sanitizer by to poznal.,Without a virtual destructor unique_ptr<Predmet> would only call ~Predmet – the sanitizer would notice.
-hint.r17_q01.3,"class Zbran : public Predmet { public: Zbran(std::string jmeno, int utok); int cena() const override; … };",class Zbran : public Predmet { … int cena() const override; … };
+hint.r17_q01.3,"class Predmet {
+public:
+    virtual ____ = default;
+    virtual int cena() const ____;
+    // TODO: jméno a popis
+};
+class Zbran : public ____ { /* TODO: konstruktor a metody s override */ };","class Predmet {
+public:
+    virtual ____ = default;
+    virtual int cena() const ____;
+    // TODO: name and description
+};
+class Zbran : public ____ { /* TODO: constructor and methods with override */ };"
 quest.r17_q02.title,Dílo 2: testy inventáře,Masterwork 2: inventory tests
-quest.r17_q02.story,"Mistrová Vela dokončila inventář (inventar.h a .cpp). Než na něj Rada spolehne, napiš k němu testy – a Rada je pustí proti dvěma pokaženým verzím. Dobré testy obě odhalí.","Artisan Vela finished the inventory (inventar.h and .cpp). Before the Council relies on it, write tests for it – the Council runs them against two broken versions. Good tests catch both."
+quest.r17_q02.story,"Mistrová Vela dokončila inventář (inventar.h a .cpp). Než na něj Rada spolehne, napiš k němu testy – a Rada je pustí proti dvěma pokaženým verzím. Dobré testy obě odhalí. Metoda pocet() vrací číslo bez znaménka, proto ho porovnávej s 1u, ne s 1. A CHECK_FALSE(…) projde, když podmínka neplatí.","Artisan Vela finished the inventory (inventar.h and .cpp). Before the Council relies on it, write tests for it – the Council runs them against two broken versions. Good tests catch both. pocet() returns an unsigned number, so compare it with 1u, not 1. And CHECK_FALSE(…) passes when the condition is false."
 hint.r17_q02.1,Kodex: Unit testy.,Codex: Unit tests.
-hint.r17_q02.2,"Inventar inv; inv.pridej(std::make_unique<Lektvar>(""voda"", 1)); CHECK(inv.hodnota() == 8);","Inventar inv; inv.pridej(std::make_unique<Lektvar>(""voda"", 1)); CHECK(inv.hodnota() == 8);"
-hint.r17_q02.3,"CHECK(inv.prodej(""voda"") == 8); CHECK(inv.pocet() == 0u);","CHECK(inv.prodej(""voda"") == 8); CHECK(inv.pocet() == 0u);"
+hint.r17_q02.2,"U každé metody si řekni, co by pokažená verze udělala jinak, a napiš kontrolu, která ten rozdíl uvidí. Prodej se pozná i podle toho, co v inventáři zbylo.",For each method ask what a broken version would do differently and write a check that sees the difference. A sale also shows in what's left in the inventory.
+hint.r17_q02.3,"Inventar inv;
+inv.pridej(std::make_unique<Lektvar>(""voda"", 1));
+CHECK(inv.hodnota() == ____);
+CHECK(inv.prodej(""voda"") == ____);
+// TODO: co má po prodeji vrátit pocet() a co prodej podruhé?","Inventar inv;
+inv.pridej(std::make_unique<Lektvar>(""voda"", 1));
+CHECK(inv.hodnota() == ____);
+CHECK(inv.prodej(""voda"") == ____);
+// TODO: what should pocet() return after the sale, and what a second sale?"
 quest.r17_boss.title,Mistrovské dílo,The Masterwork
 quest.r17_boss.story,"Teď sám: správce inventáře podle zadání v main.cpp. Předměty z Díla 1 máš, zbytek napiš – Inventar, celý program se všemi chybovými stavy, unit testy a CMakeLists.txt se dvěma programy. Rada překládá s -Werror, hlídá paměť sanitizerem a pustí na tvůj program vlastní testy.","Now on your own: an inventory manager per the spec in main.cpp. You have the items from Masterwork 1; write the rest – Inventar, the whole program with every error case, unit tests and a CMakeLists.txt with two programs. The Council compiles with -Werror, guards memory with a sanitizer and runs its own tests on your program."
 hint.r17_boss.1,"Rozděl si dílo na části, které jdou zkoušet zvlášť: třída Inventar, čtení příkazů v main, testy a CMakeLists.txt. Předměty už máš hotové. Nejvíc testů míří na neplatné příkazy.","Split the work into parts you can try separately: the Inventar class, reading commands in main, the tests and CMakeLists.txt. The items are already done. Most tests target invalid commands."

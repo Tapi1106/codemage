@@ -268,7 +268,7 @@ int main() {
              "The recorder sums amounts from the records. On the line 'abc' std::stoi throws std::invalid_argument – nobody catches it, so the program ends (std::terminate). A huge number throws std::out_of_range. Catch both and just count the bad lines."),
             [("Kodex: Chybové stavy, noexcept, expected.", "Codex: Error handling."),
              ("Obě výjimky dědí z std::exception – jeden catch na ně stačí.", "Both exceptions derive from std::exception – one catch is enough."),
-             ("try { soucet += std::stoi(radek); } catch (const std::exception&) { zamitnuto++; }", "try { … } catch (const std::exception&) { zamitnuto++; }")]),
+             ("try { ____ } catch (const std::exception&) { ____ }\nCelé to patří dovnitř cyklu, ať jedna chyba neukončí sčítání.", "try { ____ } catch (const std::exception&) { ____ }\nIt all belongs inside the loop so one error doesn't stop the summing.")]),
         q14({
             "id": "r14_q02", "giver": "advocate", "concepts": ["exceptions", "inheritance"],
             "starter_code": own_head + own_todo + own_tail,
@@ -284,7 +284,7 @@ int main() {
              "The advocate wants his own exception type NeplatnaZaloba, so it can be caught separately from other errors. Derive it from std::runtime_error – it already stores a message and returns it from what()."),
             [("Kodex: Výjimky try/catch/throw.", "Codex: Exceptions."),
              ("class NeplatnaZaloba : public std::runtime_error { … };", "class NeplatnaZaloba : public std::runtime_error { … };"),
-             ("explicit NeplatnaZaloba(const std::string& zprava) : std::runtime_error(zprava) {}", "explicit NeplatnaZaloba(const std::string& m) : std::runtime_error(m) {}")]),
+             ("Konstruktor jen předá zprávu předkovi: explicit NeplatnaZaloba(const std::string& zprava) : ____(zprava) {}", "The constructor only passes the message to the base: explicit NeplatnaZaloba(const std::string& zprava) : ____(zprava) {}")]),
         q14({
             "id": "r14_q03", "giver": "recorder", "concepts": ["optional", "error_handling"],
             "starter_code": opt_head + opt_todo + opt_tail,
@@ -300,7 +300,7 @@ int main() {
             ("Neplatný zápis není katastrofa, jen „žádné číslo“. Ať precti vrací std::optional<int>: číslo, nebo std::nullopt. Pozor: std::stoi(\"4x\") vrátí 4 a zbytek tiše ignoruje – druhý parametr ti řekne, kolik znaků opravdu přečetl.",
              "An invalid record isn't a disaster, just 'no number'. Make precti return std::optional<int>: a number, or std::nullopt. Careful: std::stoi(\"4x\") returns 4 and silently ignores the rest – its second parameter tells you how many characters it really read."),
             [("Kodex: Chybové stavy, noexcept, expected.", "Codex: Error handling."),
-             ("std::size_t pouzito; int v = std::stoi(s, &pouzito); if (pouzito != s.size()) return std::nullopt;", "std::size_t used; int v = std::stoi(s, &used); if (used != s.size()) return std::nullopt;"),
+             ("std::stoi(s, &pouzito) uloží do pouzito, kolik znaků přečetl. Co znamená, když je to míň než délka textu?", "std::stoi(s, &pouzito) stores how many characters it read in pouzito. What does it mean when that's less than the text's length?"),
              ("Výjimku ze stoi chyť přímo v precti a vrať std::nullopt.", "Catch stoi's exception inside precti and return std::nullopt.")]),
         q14({
             "id": "r14_q04", "giver": "bailiff", "concepts": ["raii", "error_handling", "exceptions"],
@@ -317,7 +317,7 @@ int main() {
              "The bailiff opens files and closes them again. But when an exception flies, zavri() is skipped and the file stays open forever. Rewrite it with RAII: an object whose constructor opens the file and destructor closes it. The destructor runs even during an exception."),
             [("Kodex: RAII.", "Codex: RAII."),
              ("Při výjimce se zničí všechny lokální objekty mezi throw a catch – a zavolají se jejich destruktory.", "During an exception every local object between throw and catch is destroyed – their destructors run."),
-             ("class OtevrenySpis { public: OtevrenySpis() { otevrenych++; } ~OtevrenySpis() { otevrenych--; } };", "class OpenFile { OpenFile() { open++; } ~OpenFile() { open--; } };")]),
+             ("Konstruktor udělá to, co dosud otevření, a destruktor to, co zavření. Objekt vytvoř na začátku práce se spisem a ruční zavírání smaž.", "The constructor does what opening did, the destructor what closing did. Create the object where work with the file starts and delete the manual closing.")]),
         q14({
             "id": "r14_q05", "giver": "bailiff", "concepts": ["error_handling", "move"],
             "starter_code": nx_start,
@@ -333,7 +333,7 @@ int main() {
              "When std::vector grows it relocates its elements. It may move them only if the move promises not to throw (noexcept) – otherwise an error halfway would lose data, so it copies instead. Add noexcept to the move constructor and assignment and the copies disappear."),
             [("Kodex: Chybové stavy, noexcept, expected.", "Codex: Error handling."),
              ("noexcept je slib: „tahle funkce nevyhodí výjimku“. Kdyby přesto vyhodila, program skončí.", "noexcept is a promise: 'this function won't throw'. If it does anyway, the program ends."),
-             ("Spis(Spis&& o) noexcept : text(std::move(o.text)) {}", "Spis(Spis&& o) noexcept : text(std::move(o.text)) {}")]),
+             ("Slovo patří za závorky s parametry, u konstruktoru ještě před dvojtečku. Nezapomeň na přesouvací přiřazení.", "The word goes after the parameter list, in a constructor before the colon. Don't forget the move assignment.")]),
         q14({
             "id": "r14_boss", "giver": "judge", "main": True, "concepts": ["error_handling", "optional", "exceptions"],
             "starter_code": exam_start,
@@ -349,8 +349,8 @@ int main() {
             "prerequisites": ["r14_q05", "r14_q03"],
             "solution": exam_ok,
         }, ("Zkouška: kniha, která nespadne", "Trial: a ledger that never crashes"),
-            ("Soudkyně Lex ti svěří soudní knihu. Zápisy píší lidé – s překlepy, chybějícími slovy a nesmyslnými částkami. Spočítej dluh každého jména a zamítnuté zápisy. Program nesmí spadnout na žádný vstup: každá chyba se musí zachytit nebo ověřit předem.",
-             "Judge Lex hands you the court ledger. People write the records – with typos, missing words and nonsense amounts. Compute each name's debt and the rejected records. The program must not crash on any input: every error must be caught or checked first."),
+            ("Soudkyně Lex ti svěří soudní knihu. Zápisy píší lidé – s překlepy, chybějícími slovy a nesmyslnými částkami. Spočítej dluh každého jména a zamítnuté zápisy. Program nesmí spadnout na žádný vstup: každá chyba se musí zachytit nebo ověřit předem. Jeden řádek rozebereš přes std::istringstream in(radek); z hlavičky <sstream>, čte se z něj jako z cin. Velké částky převede std::stoll, dvojče std::stoi pro long long.",
+             "Judge Lex hands you the court ledger. People write the records – with typos, missing words and nonsense amounts. Compute each name's debt and the rejected records. The program must not crash on any input: every error must be caught or checked first. Take a line apart with std::istringstream in(radek); from <sstream>; you read from it like from cin. std::stoll, the long long twin of std::stoi, converts large amounts."),
             [("Většina práce je v odmítání. Vypiš si, co všechno může být na řádku špatně: počet slov, příkaz a částka (12abc, 1e5, nula, obří číslo). Prázdný řádek chyba není.",
               "Most of the work is in rejecting. List everything that can be wrong with a line: the number of words, the command and the amount (12abc, 1e5, zero, a giant number). An empty line is not an error."),
              ("Čti celé řádky přes std::getline a každý rozeber zvlášť, chyba pak neovlivní ty další. Převod částky dej do vlastní funkce, která vrátí std::optional. std::stoll umí vyhodit výjimku a druhým parametrem řekne, kolik znaků opravdu přečetl.",

@@ -5,7 +5,8 @@
   "concepts": [
     "variables",
     "return",
-    "blocks"
+    "blocks",
+    "semicolon"
   ],
   "signature": "int hlidka()",
   "entry": "hlidka",

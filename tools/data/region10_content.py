@@ -64,7 +64,7 @@ def build(quest, tr) -> dict:
              "In Act 1 spells printed with print(). A real program has main and writes to standard output with std::cout. Print three runes, each on its own line."),
             [("Kodex: Překlad a spuštění.", "Codex: Compiling and running."),
              ("std::cout << \"text\"; vypíše text, \"\\n\" je konec řádku.", "std::cout << \"text\"; prints text, \"\\n\" ends the line."),
-             ("std::cout << \"OHEN\\n\"; a stejně LED a BLESK", "std::cout << \"OHEN\\n\"; and the same for LED and BLESK")]),
+             ("Potřebuješ tři výpisy. Mění se jen text v uvozovkách, na konci každého hlídej \\n.", "You need three outputs. Only the text in quotes changes; mind the \\n at the end of each.")]),
         # ---------------------------------------------------------------- Tlumočnice: std::cin
         q10({
             "id": "r10_q02", "giver": "translator", "concepts": ["cin", "main_cout"],
@@ -81,8 +81,8 @@ def build(quest, tr) -> dict:
             ("Tlumočnice dostává zprávy na standardním vstupu. Načti dvě čísla přes std::cin a vypiš jejich součet a součin. Je jedno, jestli jsou na jednom řádku, nebo na dvou – >> přeskočí mezery i konce řádků.",
              "The translator receives messages on standard input. Read two numbers with std::cin and print their sum and product. One line or two doesn't matter – >> skips spaces and newlines."),
             [("Kodex: std::cin – vstup.", "Codex: std::cin – input."),
-             ("int a, b; std::cin >> a >> b;", "int a, b; std::cin >> a >> b;"),
-             ("std::cout << a + b << \" \" << a * b << \"\\n\";", "std::cout << a + b << \" \" << a * b << \"\\n\";")]),
+             ("Nejdřív vytvoř proměnné, teprve pak do nich čti. Čtení jde řetězit: std::cin >> prvni >> druhe;", "Create the variables first, then read into them. Reading can be chained: std::cin >> first >> second;"),
+             ("Výpis se řetězí stejně, jen šipkami na druhou stranu: std::cout << ____ << \" \" << ____ << \"\\n\";", "Output chains the same way with arrows pointing the other way: std::cout << ____ << \" \" << ____ << \"\\n\";")]),
         q10({
             "id": "r10_q03", "giver": "translator", "concepts": ["cin", "string"],
             "starter_code": "#include <iostream>\n#include <string>\n\nint main() {\n    // 1. řádek: celé jméno (může mít mezery), 2. řádek: věk\n    // vypiš: Vítej, <jméno>! Za rok ti bude <věk + 1>.\n    return 0;\n}\n",
@@ -98,8 +98,8 @@ def build(quest, tr) -> dict:
             ("Poutníci u brány mají jména s mezerami. std::cin >> jmeno přečte jen první slovo – celý řádek načte std::getline(std::cin, jmeno).",
              "Travellers at the gate have names with spaces. std::cin >> jmeno reads only the first word – std::getline(std::cin, jmeno) reads the whole line."),
             [("Kodex: std::cin – vstup.", "Codex: std::cin – input."),
-             ("std::string jmeno; std::getline(std::cin, jmeno);", "std::string jmeno; std::getline(std::cin, jmeno);"),
-             ("Věk pak klidně načti přes >>.", "Then read the age with >>.")]),
+             ("Rozhodni, co je celý řádek a co jediné slovo nebo číslo. Podle toho vyber způsob čtení.", "Decide what is a whole line and what is a single word or number. Pick the way of reading accordingly."),
+             ("Pořadí: std::getline(std::cin, ____); a věk pak klidně přes >>.", "In this order: std::getline(std::cin, ____); and then read the age with >>.")]),
         q10({
             "id": "r10_q04", "giver": "translator", "concepts": ["cin", "loops"],
             "starter_code": "#include <iostream>\n\nint main() {\n    // čti čísla až do konce vstupu; vypiš jejich počet a součet: \"pocet soucet\"\n    return 0;\n}\n",
@@ -115,7 +115,7 @@ def build(quest, tr) -> dict:
             ("Kolik čísel přijde, se předem neví. while (std::cin >> x) čte, dokud vstup nedojde – výraz je nepravdivý, když už číslo přečíst nejde.",
              "Nobody knows in advance how many numbers come. while (std::cin >> x) reads until input runs out – the expression is false once no number can be read."),
             [("Kodex: std::cin – vstup.", "Codex: std::cin – input."),
-             ("while (std::cin >> x) { … }", "while (std::cin >> x) { … }"),
+             ("Podmínkou cyklu je samo čtení. Uvnitř už jen zpracuj číslo, které se právě přečetlo.", "The reading itself is the loop's condition. Inside, just process the number that was read."),
              ("Počítadlo i součet inicializuj na 0 – prázdný vstup je taky vstup.", "Initialise the counter and the sum to 0 – empty input is input too.")]),
         # ---------------------------------------------------------------- Spojovač: chyby kompilátoru a linkeru
         q10({
@@ -142,11 +142,11 @@ def build(quest, tr) -> dict:
             "prerequisites": ["r10_q05"],
             "solution": files(main_cpp=sila_main, kouzla_h=sila_h, kouzla_cpp=sila_ok),
         }, ("Oprav: chyba linkeru", "Fix: a linker error"),
-            ("Tři soubory: main.cpp, kouzla.h a kouzla.cpp. Kompilátor je s každým souborem spokojený – a přesto program nevznikne. Linker hlásí undefined reference: deklarace v hlavičce a definice v kouzla.cpp nesedí. Přepínej soubory záložkami nad editorem.",
-             "Three files: main.cpp, kouzla.h and kouzla.cpp. The compiler is happy with each – and still no program. The linker reports an undefined reference: the declaration in the header and the definition in kouzla.cpp don't match. Switch files with the tabs above the editor."),
+            ("Tři soubory: main.cpp, kouzla.h a kouzla.cpp. Kompilátor je s každým souborem spokojený – a přesto program nevznikne. Linker hlásí undefined reference: deklarace v hlavičce a definice v kouzla.cpp nesedí. Přepínej soubory záložkami nad editorem. Hlavička (.h) obsahuje jen podpisy funkcí, těla jsou v souboru .cpp. Řádek #include \"kouzla.h\" ty podpisy vloží na začátek jiného souboru a #pragma once hlídá, aby se to stalo jen jednou. Víc se dozvíš ve Městě Hlaviček.",
+             "Three files: main.cpp, kouzla.h and kouzla.cpp. The compiler is happy with each – and still no program. The linker reports an undefined reference: the declaration in the header and the definition in kouzla.cpp don't match. Switch files with the tabs above the editor. A header (.h) holds only function signatures, the bodies are in a .cpp file. The line #include \"kouzla.h\" pastes those signatures into another file, and #pragma once makes sure it happens only once. You'll learn more in the City of Headers."),
             [("Kodex: Chyby kompilátoru vs. linkeru.", "Codex: Compiler vs linker errors."),
              ("sila(int) a sila(double) jsou pro C++ dvě různé funkce (přetížení).", "sila(int) and sila(double) are two different functions in C++ (overloads)."),
-             ("V kouzla.cpp: int sila(int uroven) { return uroven * 3; }", "In kouzla.cpp: int sila(int uroven) { return uroven * 3; }")]),
+             ("Porovnej typ v závorkách v kouzla.h a v kouzla.cpp. Změň ten, který neplní slib z hlavičky.", "Compare the type in the parentheses in kouzla.h and kouzla.cpp. Change the one that breaks the header's promise.")]),
         # ---------------------------------------------------------------- Kurýr: kouzla z grimoáru, návratový kód
         q10({
             "id": "r10_q07", "giver": "courier", "concepts": ["compiler", "functions"],
@@ -163,8 +163,8 @@ def build(quest, tr) -> dict:
             ("Kurýr nese tvé kouzlo z grimoáru (Export grimoáru ho umí uložit jako .cpp). Ve skutečném programu je to obyčejná funkce – chybí jen main, který načte vstup a kouzlo zavolá.",
              "The courier carries your spell from the grimoire (Grimoire export can save it as .cpp). In a real program it's an ordinary function – only main is missing, to read input and call it."),
             [("Kodex: Překlad a spuštění.", "Codex: Compiling and running."),
-             ("Načti n přes std::cin, pak for (int u = 1; u <= n; u++).", "Read n with std::cin, then for (int u = 1; u <= n; u++)."),
-             ("std::cout << ohnivaKoule(u) << \"\\n\";", "std::cout << ohnivaKoule(u) << \"\\n\";")]),
+             ("Co se má opakovat a kolikrát? Úrovně jdou od 1 do n včetně.", "What should repeat, and how many times? Levels go from 1 to n inclusive."),
+             ("V cyklu zavolej hotové kouzlo s číslem úrovně a výsledek vypiš: std::cout << ____(____) << \"\\n\";", "In the loop call the finished spell with the level and print the result: std::cout << ____(____) << \"\\n\";")]),
         q10({
             "id": "r10_q08", "giver": "courier", "concepts": ["compiler", "cin"],
             "starter_code": "#include <iostream>\n\nint main() {\n    int zasilky;\n    std::cin >> zasilky;\n    // záporný počet: vypiš chybu na std::cerr a vrať 1\n    // jinak vypiš na std::cout: Doručeno: <počet>\n    return 0;\n}\n",
@@ -180,7 +180,7 @@ def build(quest, tr) -> dict:
             ("Program hlásí chybu dvěma cestami: zprávu pro člověka na std::cerr (chybový výstup, do testu stdout se nepočítá) a kód pro ostatní programy – návratovou hodnotu main. 0 = v pořádku, cokoli jiného = chyba.",
              "A program reports errors two ways: a message for humans on std::cerr (error output, not part of stdout) and a code for other programs – main's return value. 0 = fine, anything else = error."),
             [("Kodex: Překlad a spuštění.", "Codex: Compiling and running."),
-             ("if (zasilky < 0) { std::cerr << \"…\"; return 1; }", "if (zasilky < 0) { std::cerr << \"…\"; return 1; }"),
+             ("Chybu poznej hned po načtení. V té větvi napiš zprávu na std::cerr a skonči jinou návratovou hodnotou než 0.", "Detect the error right after reading. In that branch write the message to std::cerr and finish with a return value other than 0."),
              ("Na std::cout v chybovém případě nic nepiš.", "Print nothing to std::cout in the error case.")]),
         # ---------------------------------------------------------------- Zkouška brány
         q10({

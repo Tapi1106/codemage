@@ -5,7 +5,8 @@
   "concepts": [
     "expressions",
     "variables",
-    "return"
+    "return",
+    "functions_basics"
   ],
   "signature": "int prumer(int a, int b)",
   "entry": "prumer",

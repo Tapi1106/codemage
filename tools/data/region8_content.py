@@ -111,7 +111,7 @@ def build(quest, tr) -> dict:
              ("[nasobek] zkopíruje hodnotu v okamžiku vytvoření lambdy (3).", "[nasobek] copies the value when the lambda is created (3)."),
              ("[&nasobek] vidí proměnnou samotnou – i pozdější změnu na 1.", "[&nasobek] sees the variable itself – including the later change to 1.")]),
         q8({
-            "id": "r8_q05", "type": "write_function", "giver": "enchanter", "concepts": ["lambdas", "stl_algorithms"],
+            "id": "r8_q05", "type": "write_function", "giver": "enchanter", "concepts": ["lambdas", "stl_algorithms", "iterators"],
             "signature": "int silna(std::vector<int> kouzla, int prah)", "entry": "silna",
             "starter_code": "int silna(std::vector<int> kouzla, int prah) {\n    // kolik kouzel je silnějších než prah? bez cyklu – std::count_if a lambda\n    return 0;\n}\n",
             "constraints": {"max_steps": 800, "forbidden": ["loops"]},
@@ -225,7 +225,7 @@ def build(quest, tr) -> dict:
              ("return std::nullopt;", "return std::nullopt;")]),
         # ---------------------------------------------------------------- Arcimág: STL bez cyklů, cvičný hack
         q8({
-            "id": "r8_q11", "type": "modify", "giver": "archmage", "concepts": ["stl_algorithms", "lambdas"],
+            "id": "r8_q11", "type": "modify", "giver": "archmage", "concepts": ["stl_algorithms", "lambdas", "iterators"],
             "signature": "int sila_kruhu(std::vector<int> runy)", "entry": "sila_kruhu",
             "starter_code": soucet_ctvercu,
             "constraints": {"max_changes": 60, "max_steps": 800, "forbidden": ["loops"]},

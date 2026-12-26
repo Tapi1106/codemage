@@ -6,7 +6,8 @@
   "giver": "archmage",
   "concepts": [
     "stl_algorithms",
-    "lambdas"
+    "lambdas",
+    "iterators"
   ],
   "signature": "int sila_kruhu(std::vector<int> runy)",
   "entry": "sila_kruhu",
