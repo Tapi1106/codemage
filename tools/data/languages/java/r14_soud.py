@@ -35,12 +35,12 @@ def fill(lang):
         "r14_q04",
         "advocate",
         ("Výměra náhrady", "The compensation assessment"),
-        ("Advokát dostane v textu částku požadované náhrady. Pro nezáporné celé číslo vrať `platne:` a to číslo. Pro záporné vyhoď připravenou vlastní výjimku `ZapornyNarok`, zachyť ji a vrať `sporne:` a to číslo. Když text číslem není, vrať `necitelne`.", "The advocate receives the claimed compensation as text. For a non-negative integer return `platne:` (valid) and the number. For a negative one throw the ready-made custom `ZapornyNarok` (negative claim) exception, catch it and return `sporne:` (disputed) and the number. If the text is not a number, return `necitelne` (unreadable)."),
+        ("Advokát dostane v textu částku požadované náhrady. Nezáporná celá částka je platná a výsledek je `platne:` a za tím číslo. Záporná je sporná: `sporne:` a číslo. Cokoli, co celé číslo není, třeba prázdný text nebo `12.5`, dá `necitelne`.", "The advocate receives the claimed compensation as text. A non-negative whole amount is valid and the result is `platne:` (valid) followed by the number. A negative one is disputed: `sporne:` and the number. Anything that is not a whole number, such as an empty text or `12.5`, gives `necitelne` (unreadable)."),
         "narok",
-        "String narok(String text) {\n    return \"\";\n}\n\nclass ZapornyNarok extends RuntimeException {\n    ZapornyNarok(int castka) {\n        super(String.valueOf(castka));\n    }\n}",
-        "String narok(String text) {\n    try {\n        int castka = Integer.parseInt(text);\n        if (castka < 0) {\n            throw new ZapornyNarok(castka);\n        }\n        return \"platne:\" + castka;\n    } catch (ZapornyNarok chyba) {\n        return \"sporne:\" + chyba.getMessage();\n    } catch (NumberFormatException chyba) {\n        return \"necitelne\";\n    }\n}\n\nclass ZapornyNarok extends RuntimeException {\n    ZapornyNarok(int castka) {\n        super(String.valueOf(castka));\n    }\n}",
-        [[["12"], "platne:12"], [["-4"], "sporne:-4"], [["?"], "necitelne"], [["0"], "platne:0"]],
-        ("Vlastní výjimka si nese spornou částku. Text, který číslem není, vyvolá jinou výjimku.", "The custom exception carries the disputed figure. Text that is not a number raises a different one."))
+        "String narok(String text) {\n    return \"\";\n}",
+        "String narok(String text) {\n    try {\n        int castka = Integer.parseInt(text);\n        return (castka < 0 ? \"sporne:\" : \"platne:\") + castka;\n    } catch (NumberFormatException chyba) {\n        return \"necitelne\";\n    }\n}",
+        [[["12"], "platne:12"], [["-4"], "sporne:-4"], [["?"], "necitelne"], [["0"], "platne:0"], [[""], "necitelne"], [["12.5"], "necitelne"]],
+        ("Převod textu na číslo sám ohlásí, že to číslo není. Rozmysli, kde tu chybu zachytit.", "Converting the text reports on its own that it is no number. Decide where to catch that."))
 
     method(lang, "write",
         "r14_q05",

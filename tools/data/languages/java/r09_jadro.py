@@ -1,5 +1,5 @@
 """Jádro: výjimka jako zpráva o porušeném pravidle a zaručený úklid."""
-from kit import code
+from kit import code, rule
 from java._pisarna import demo, exercise, field, hack, method, predict
 
 
@@ -65,13 +65,14 @@ def fill(lang):
             'try {\n    throw new Odmitnuto("pecet");\n} catch (Odmitnuto chyba) {\n    IO.println(chyba.getMessage());\n}', "pecet",
             ("getMessage() čte text předaný konstruktoru výjimky.", "getMessage() reads the text passed to the exception constructor."), prefix=predpis)
 
-    exercise(lang.blanks, "r9_q07", "debugger", ("Křída pro vadné záznamy", "Chalk for faulty entries"),
-             ("Ladička čte čísla záznamů. Záporné číslo je vadné a vyřadí ho výjimkou `Odmitnuto`. Doplň slovo, které výjimku vyhodí. Metoda má vrátit text `zruseno` při vyřazení a jinak číslo za písmenem `K`.",
-              "The debugger reads record numbers. A negative number is faulty and she rejects it with the `Odmitnuto` exception. Fill in the word that throws it. The method should return `zruseno` if excluded and otherwise the number after `K`."),
-             "String cetba(int cislo)", 'try {\n    if (cislo < 0) { ____ new Odmitnuto("zruseno"); }\n    return "K" + cislo;\n} catch (Odmitnuto e) {\n    return e.getMessage();\n}',
+    exercise(lang.write, "r9_q07", "debugger", ("Křída pro vadné záznamy", "Chalk for faulty entries"),
+             ("Ladička čte čísla záznamů. Záporné číslo je vadné a vyřadí ho výjimkou `Odmitnuto` se zprávou `zruseno`. Metoda má vrátit tuhle zprávu, když záznam vyřadí, a jinak číslo za písmenem `K`, i pro nulu.",
+              "The debugger reads record numbers. A negative number is faulty and she rejects it with the `Odmitnuto` exception carrying the message `zruseno`. Return that message when the record is rejected, otherwise the number after `K`, zero included."),
+             "String cetba(int cislo)", 'return "";',
              'try {\n    if (cislo < 0) { throw new Odmitnuto("zruseno"); }\n    return "K" + cislo;\n} catch (Odmitnuto e) {\n    return e.getMessage();\n}',
              [([-10], "zruseno"), ([3], "K3")], [([0], "K0"), ([-1], "zruseno")],
-             ("Samotné new výjimku jen vytvoří. Musíš ji ještě vyhodit.", "The new expression only creates the exception. You also need to throw it."), prefix=predpis)
+             ("Vadný záznam vyvolej přes `throw` a zachyť ve stejné metodě.", "Raise the faulty record with `throw` and catch it in the same method."), prefix=predpis,
+             uses=[rule(r"\bthrow\b", "Vadný záznam vyřaď výjimkou Odmitnuto.", "Reject the faulty record with an Odmitnuto exception.")])
 
     exercise(lang.modify, "r9_q08", "pilgrim", ("Poslední tah zámku", "The final stroke of the lock"),
              ("Poutnice si zatím za otevření zapíše `O` a za chybu `X`. Číslo `klic` musí být kladné. Zámek nakonec vždy zaklapne, proto za oba výsledky připiš `Z`. Použij `finally`.",
@@ -92,12 +93,12 @@ def fill(lang):
              ("Pro číslo se vyhazuje jiný typ než pro pečeť. Najdi příslušný catch.", "The number throws a different type from the seal. Find its matching catch."), prefix=predpis)
 
     exercise(lang.write, "r9_q10", "debugger", ("Součet z neúplných záznamů", "Total from incomplete records"),
-             ("Ladička má seznam textů s celými čísly a občas chybným zápisem. Zkus každý převést pomocí Integer.parseInt. Když vstup způsobí NumberFormatException, přeskoč ho. Vrať součet platných čísel, bez platných záznamů 0.",
-              "The debugger has a list of integer strings with the occasional bad entry. Try Integer.parseInt on each one. Skip entries that cause NumberFormatException. Return the total of valid numbers, or 0 if none qualify."),
+             ("Ladička má seznam textů s celými čísly a občas chybným zápisem. Vrať součet těch, které jsou celým číslem, i záporným. Vadný text, třeba prázdný nebo `2.5`, se nepočítá a nesmí zastavit zbytek. Bez platných záznamů je to 0.",
+              "The debugger has a list of integer strings with the occasional bad entry. Return the total of those that are whole numbers, negative ones included. A bad entry, such as an empty one or `2.5`, does not count and must not stop the rest. With no valid entry it is 0."),
              "int platnySoucet(List<String> radky)", "return 0;",
              "int soucet = 0;\nfor (String radek : radky) {\n    try {\n        soucet += Integer.parseInt(radek);\n    } catch (NumberFormatException chyba) {\n        continue;\n    }\n}\nreturn soucet;",
              [([["8", "vadny", "3"]], 11), ([["5", "-2", ""]], 3), ([["vadny", "9"]], 9)],
-             [([[]], 0), ([["x", ""]], 0), ([["0"]], 0)],
+             [([[]], 0), ([["x", ""]], 0), ([["0"]], 0), ([["-4", "2.5", "-1"]], -5)],
              ("Jeden vadný řádek nesmí ukončit celý průchod. Obsluhu potřebuješ u převodu právě čtené hodnoty.",
               "A bad row must not stop the whole loop. Handle errors around the conversion of the current value."))
 

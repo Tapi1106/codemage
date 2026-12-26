@@ -106,7 +106,7 @@ def fill(lang):
         "r7_q04": ["java_classes"],
         "r7_q05": ["java_classes"],
         "r7_q06": ["java_classes", "conditions"],
-        "r7_q07": ["java_classes"],
+        "r7_q07": ["familiar", "java_classes"],
         "r7_q08": ["java_classes"],
         "r7_q09": ["java_classes"],
         "r7_q10": ["java_classes"],
@@ -162,7 +162,7 @@ def fill(lang):
         # oblast 12
         "r12_boss": ["java_collections"],
         "r12_q01": ["java_collections"],
-        "r12_q02": ["java_collections"],
+        "r12_q02": ["java_collections", "java_equals"],
         "r12_q03": ["java_collections", "arrays"],
         "r12_q04": ["java_collections", "arrays"],
         "r12_q05": ["java_collections"],

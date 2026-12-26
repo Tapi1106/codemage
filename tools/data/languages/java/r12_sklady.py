@@ -1,5 +1,27 @@
-from kit import code
-from java._ulohy import field, method
+from kit import code, rule
+from java._ulohy import cases, field, method
+
+KLIC = """class Klic {
+    private final int cislo;
+
+    Klic(int cislo) {
+        this.cislo = cislo;
+    }
+
+    @Override
+    public boolean equals(Object jiny) {
+        return jiny instanceof Klic klic && klic.cislo == cislo;
+    }HASH
+}
+
+"""
+KLICE = """int klice(int[] cisla) {
+    Set<Klic> vydane = new HashSet<>();
+    for (int cislo : cisla) {
+        vydane.add(new Klic(cislo));
+    }
+    return vydane.size();
+}"""
 
 
 def fill(lang):
@@ -9,16 +31,17 @@ def fill(lang):
         ("Výdejčí pouští povozy v pořadí příjezdu. `add` přidá vůz na konec a `poll` odebere první vůz nebo vrátí `null`, když je fronta prázdná.", "The dispatcher admits carts in arrival order. `add` joins the back and `poll` removes the first cart or returns `null` when the queue is empty."),
         code("void main() {\n    ArrayDeque<String> fronta = new ArrayDeque<>();\n    fronta.add(\"jih\");\n    fronta.add(\"sever\");\n    IO.println(fronta.poll());\n}"))
 
-    method(lang, "fix",
+    lang.fix(
         "r12_q02",
         "quartermaster",
         ("Jediný klíč od přihrádky", "One key per locker"),
-        ("Správkyně skladů si zapisuje čísla vydaných klíčů a některá tam má víckrát, protože jde pořád o tentýž klíč. Vrať, kolik různých klíčů v poli je. Prázdné pole dává 0.", "The quartermaster notes the numbers of issued keys, and some appear more than once because they are the same key. Return how many different keys are in the array. An empty array gives 0."),
+        ("Správkyně skladů si zapisuje čísla vydaných klíčů a některá tam má víckrát, protože jde pořád o tentýž klíč. Vrať, kolik různých klíčů v poli je. Prázdné pole dává 0. Klíč je objekt `Klic` v množině, která ho hledá podle `hashCode` a `equals`.", "The quartermaster notes the numbers of issued keys, and some appear more than once because they are the same key. Return how many different keys are in the array. An empty array gives 0. A key is a `Klic` object in a set, which looks it up by `hashCode` and `equals`."),
         "klice",
-        "int klice(int[] cisla) {\n    Set<Integer> klice = new HashSet<>();\n    for (int cislo : cisla) {\n        klice.add(cisla[0]);\n    }\n    return klice.size();\n}",
-        "int klice(int[] cisla) {\n    Set<Integer> klice = new HashSet<>();\n    for (int cislo : cisla) {\n        klice.add(cislo);\n    }\n    return klice.size();\n}",
-        [[[[7, 7, 3]], 2], [[[0, -1, 2]], 3], [[[]], 0]],
-        ("Množina udržuje každou hodnotu nejvýš jednou.", "A set keeps each value at most once."))
+        KLIC.replace("HASH", "") + KLICE,
+        KLIC.replace("HASH", "\n\n    @Override\n    public int hashCode() {\n        return Integer.hashCode(cislo);\n    }") + KLICE,
+        cases([[[[7, 7, 3]], 2], [[[0, -1, 2]], 3], [[[]], 0]]),
+        hints=[("Stejné objekty podle `equals` musí mít i stejný `hashCode`.", "Objects equal by `equals` must have the same `hashCode` too.")],
+        uses=[rule(r"\bint\s+hashCode\s*\(|\brecord\s+Klic\b", "Klíče nech jako objekty Klic, které umějí hashCode.", "Keep the keys as Klic objects that have a proper hashCode.")])
 
     method(lang, "write",
         "r12_q03",
