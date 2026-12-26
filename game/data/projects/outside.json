@@ -1,0 +1,276 @@
+{
+ "stages": [
+  {
+   "id": "venku_dilna",
+   "after": "kniha_10",
+   "title": {
+    "cs": "Vlastní dílna",
+    "en": "Your workshop"
+   },
+   "commits": 3,
+   "rewards": {
+    "xp": 180,
+    "unlocks": [
+     "codex:git"
+    ]
+   }
+  },
+  {
+   "id": "venku_zadani",
+   "after": "kniha_17",
+   "title": {
+    "cs": "Kam mizí peníze?",
+    "en": "Where does the money go?"
+   },
+   "story": {
+    "cs": "Napiš od nuly evidenci výdajů na cesty. Načítej příkazy po řádcích až do konce vstupu, bez výzev. Kategorie je jedno slovo, částka celé číslo.\n\npridej vlak 90 uloží 90 do kategorie vlak a nic nevypíše. Při nulové nebo záporné částce vypiš chyba a nic neukládej.\nsoucet vlak vypíše součet kategorie, u neznámé 0. celkem vypíše součet všech výdajů. Každý výsledek patří na vlastní řádek.\n\nPři prvním spuštění začni s prázdným seznamem. Ukládej do souboru v aktuální složce. Po ukončení a novém spuštění musí celkem stále vypsat 90. Přidej vlastní testy a aspoň pět commitů.",
+    "en": "Build a trip expense tracker from scratch. Read commands one line at a time until end of input, without prompts. A category is one word and an amount is an integer.\n\npridej vlak 90 records 90 under vlak without output. For zero or negative amounts print chyba and save nothing.\nsoucet vlak prints the category total, or 0 for an unknown category. celkem prints all expenses added together. Print each result on its own line.\n\nStart empty on first launch. Save to a file in the working folder. After a restart celkem must still print 90. Include your own tests and at least five commits."
+   },
+   "commits": 5,
+   "own_tests": true,
+   "tests": [
+    {
+     "label": {
+      "cs": "První zápis",
+      "en": "First entry"
+     },
+     "input": "pridej jidlo 48\npridej vlak 90\npridej jidlo 12\nsoucet jidlo\ncelkem\n",
+     "expect_output": "60\n150\n"
+    },
+    {
+     "label": {
+      "cs": "Po novém spuštění",
+      "en": "After restarting"
+     },
+     "input": "celkem\nsoucet vlak\npridej vlak 10\nsoucet vlak\ncelkem\n",
+     "expect_output": "150\n90\n100\n160\n"
+    },
+    {
+     "label": {
+      "cs": "Neznámá kategorie a chybná částka",
+      "en": "Unknown category and invalid amount"
+     },
+     "input": "soucet kino\npridej vlak 0\npridej vlak -1\nsoucet vlak\ncelkem\n",
+     "expect_output": "0\nchyba\nchyba\n100\n160\n"
+    }
+   ],
+   "rewards": {
+    "xp": 250
+   }
+  },
+  {
+   "id": "venku_cizi",
+   "after": "venku_zadani",
+   "title": {
+    "cs": "Rezervace klubovny",
+    "en": "Clubroom bookings"
+   },
+   "story": {
+    "cs": "Převezmi rezervační systém. Přečti README, najdi kontrolu časů a zkus chybu zopakovat. Rezervace 60–90 má jít vložit hned za 30–60. Oprav i dotaz volno.\n\nSprávce chce presun ID OD DO. Při úspěchu vypiš ok. Při chybě ponech původní čas a vypiš neznam, chyba nebo obsazeno podle pravidel v README. Při přesunu můžeš využít i vlastní původní čas.\n\nPříkaz celkem vypíše počet obsazených minut. Ověř i původní příkazy.",
+    "en": "Take over the booking system. Read the README, find the time checks and reproduce the bug. It should be possible to book 60–90 immediately after 30–60. Fix volno too.\n\nThe manager wants presun ID FROM TO. Print ok on success. On failure keep the old time and print neznam, chyba or obsazeno following the README. A booking can move across its own old slot.\n\ncelkem prints the number of minutes booked. Check the original commands too."
+   },
+   "tests": [
+    {
+     "label": {
+      "cs": "Původní rezervace a rušení",
+      "en": "Existing bookings and cancellation"
+     },
+     "input": "pridej a 60 120\npridej b 90 130\npridej c 240 300\nvypis\nzrus a\nvypis\nzrus x\n",
+     "expect_output": "ok\nobsazeno\nok\na 60 120\nc 240 300\nok\nc 240 300\nneznam\n"
+    },
+    {
+     "label": {
+      "cs": "Původní pravidla a řazení",
+      "en": "Original rules and ordering"
+     },
+     "input": "vypis\npridej a 40 30\npridej b 80 110\npridej a 10 30\npridej b 200 300\nnajdi b\nvolno 15 20\nvypis\n",
+     "expect_output": "prazdno\nchyba\nok\nok\nduplicita\nb 80 110\nne\na 10 30\nb 80 110\n"
+    },
+    {
+     "label": {
+      "cs": "Navazující časy",
+      "en": "Adjacent time slots"
+     },
+     "input": "pridej b 60 90\npridej a 0 60\nvolno 90 100\npridej c 90 100\npridej d 59 61\nvypis\n",
+     "expect_output": "ok\nok\nano\nok\nobsazeno\na 0 60\nb 60 90\nc 90 100\n"
+    },
+    {
+     "label": {
+      "cs": "Přesun včetně kolize",
+      "en": "Moving a booking and handling conflicts"
+     },
+     "input": "pridej a 10 30\npridej b 60 80\npresun a 20 40\npresun a 50 70\nnajdi a\npresun x 0 5\npresun b 80 80\nvypis\n",
+     "expect_output": "ok\nok\nok\nobsazeno\na 20 40\nneznam\nchyba\na 20 40\nb 60 80\n"
+    },
+    {
+     "label": {
+      "cs": "Obsazené minuty",
+      "en": "Minutes booked"
+     },
+     "input": "celkem\npridej a 10 25\npridej b 90 120\ncelkem\nzrus b\ncelkem\n",
+     "expect_output": "0\nok\nok\n45\nok\n15\n"
+    }
+   ],
+   "rewards": {
+    "xp": 300
+   }
+  },
+  {
+   "id": "venku_vlastni",
+   "after": "venku_cizi",
+   "title": {
+    "cs": "Tvůj vlastní nápad",
+    "en": "Your own idea"
+   },
+   "story": {
+    "cs": "Nejdřív založ README.md. Pod nadpisy ## Pro koho, ## Co umí a ## Co neumí popiš svůj nápad a jeho hranice. Pak napiš a otestuj program, který se spustí i s prázdným vstupem.\n\nNapiš aspoň 200 neprázdných řádků vlastního kódu ve třech nebo více souborech. Testy dej zvlášť. Zapiš aspoň deset commitů během nejméně dvou dnů. Hra spočítá řádky, autorství a kvalitu posoudíš ty. Získáš titul Mistr svého jazyka.",
+    "en": "Start with README.md. Describe your idea and its limits under ## Audience, ## Features and ## Non-goals. Then write and test a program that can run with empty input.\n\nWrite at least 200 nonblank lines of your own code across three or more files. Keep tests separate. Make at least ten commits over two or more days. The game counts lines. You judge authorship and quality. You’ll earn your language’s Master title."
+   },
+   "questions": [
+    {
+     "cs": "Vyzná se v projektu někdo cizí?",
+     "en": "Could someone else find their way around?"
+    },
+    {
+     "cs": "Co ověřují moje testy?",
+     "en": "What do my tests cover?"
+    },
+    {
+     "cs": "Co bych příště udělal jinak?",
+     "en": "What would I change next time?"
+    }
+   ],
+   "commits": 10,
+   "days": 2,
+   "own_tests": true,
+   "tests": [
+    {
+     "label": {
+      "cs": "Spuštění",
+      "en": "Startup"
+     },
+     "input": ""
+    }
+   ],
+   "rewards": {
+    "xp": 400,
+    "unlocks": [
+     "flag:project_master"
+    ],
+    "items": [
+     {
+      "slot": "amulet",
+      "tier": "legendary"
+     }
+    ]
+   }
+  }
+ ],
+ "git": {
+  "id": "git",
+  "title": {
+   "cs": "Git v dílně",
+   "en": "Git in your workshop"
+  },
+  "text": {
+   "cs": "git init vytvoří ve složce místní historii. git status ukáže nové a změněné soubory. git diff ukáže změny, které jsi ještě nevybral. Příkazem git add vyber soubory a přes git diff --staged výběr zkontroluj. git commit uloží vybrané změny. git log ukáže historii.",
+   "en": "git init starts a local history. git status lists new and changed files. git diff shows unstaged edits. Select files with git add and review them with git diff --staged. git commit records the selected changes. git log shows the history."
+  },
+  "example": {
+   "start": 0,
+   "code": "git init\ngit status\ngit diff\ngit add README.md\ngit diff --staged\ngit commit -m \"Document how to run tests\"\ngit log --oneline"
+  },
+  "mistake": {
+   "cs": "Jeden dobrý commit řeší jednu věc. Popiš, co se změnilo a proč. Vynech hesla, osobní údaje i výsledky překladu.",
+   "en": "A good commit does one thing. Say what changed and why. Leave out passwords, personal information and build output."
+  }
+ },
+ "files": {
+  "cs": "Zdrojové soubory ulož přímo do složky. Hlavní soubor je %s.",
+  "en": "Keep source files in the folder root. The main file is %s."
+ },
+ "own_tests": {
+  "cs": "Testy pojmenuj test_* se stejnou příponou. Hra ověří jejich přítomnost.",
+  "en": "Name your test files test_* with the same extension. The game checks their presence."
+ },
+ "sql": {
+  "cs": "SQLite dostane řádky v dočasné tabulce vstup(id INTEGER PRIMARY KEY, radek TEXT). Skripty běží podle názvu. Databáze mezi běhy zůstane.",
+  "en": "SQLite gets input lines in a temporary table vstup(id INTEGER PRIMARY KEY, radek TEXT). Scripts run in filename order. The database persists between runs."
+ },
+ "warning": {
+  "cs": "Zkontrolovat spustí kopii programu s tvými právy. Spouštěj jen kód, kterému důvěřuješ.",
+  "en": "Check runs a copy with your user permissions. Only run code you trust."
+ },
+ "guides": {
+  "cpp": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj MSYS2 UCRT64 (pacman -S mingw-w64-ucrt-x86_64-gcc) z https://www.msys2.org/ a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3.  Spusť program a vyzkoušej vstup z posledního kroku.\ng++ -std=c++20 *.cpp -o kniha\n.\\kniha.exe\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.cpp\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install MSYS2 UCRT64 (pacman -S mingw-w64-ucrt-x86_64-gcc) from https://www.msys2.org/ and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3.  Run your program and try the input from your last step.\ng++ -std=c++20 *.cpp -o kniha\n.\\kniha.exe\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.cpp\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a GCC (g++) (hledej g++). Projekt najdeš na https://gcc.gnu.org. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3.  Spusť program a vyzkoušej vstup z posledního kroku.\ng++ -std=c++20 *.cpp -o kniha\n./kniha\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.cpp\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and GCC (g++) (look for g++). Visit https://gcc.gnu.org for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3.  Run your program and try the input from your last step.\ng++ -std=c++20 *.cpp -o kniha\n./kniha\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.cpp\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  },
+  "c": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj MSYS2 UCRT64 (pacman -S mingw-w64-ucrt-x86_64-gcc) z https://www.msys2.org/ a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3.  Spusť program a vyzkoušej vstup z posledního kroku.\ngcc -std=c17 *.c -o kniha\n.\\kniha.exe\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.c\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install MSYS2 UCRT64 (pacman -S mingw-w64-ucrt-x86_64-gcc) from https://www.msys2.org/ and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3.  Run your program and try the input from your last step.\ngcc -std=c17 *.c -o kniha\n.\\kniha.exe\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.c\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a GCC (gcc) (hledej gcc). Projekt najdeš na https://gcc.gnu.org. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3.  Spusť program a vyzkoušej vstup z posledního kroku.\ngcc -std=c17 *.c -o kniha\n./kniha\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.c\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and GCC (gcc) (look for gcc). Visit https://gcc.gnu.org for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3.  Run your program and try the input from your last step.\ngcc -std=c17 *.c -o kniha\n./kniha\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.c\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  },
+  "python": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj Python 3 z https://www.python.org/downloads/ a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3.  Spusť program a vyzkoušej vstup z posledního kroku.\npy -3 main.py\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.py\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install Python 3 from https://www.python.org/downloads/ and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3.  Run your program and try the input from your last step.\npy -3 main.py\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.py\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a Python 3 (hledej python3). Projekt najdeš na https://www.python.org/downloads/. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3.  Spusť program a vyzkoušej vstup z posledního kroku.\npython3 main.py\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.py\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and Python 3 (look for python3). Visit https://www.python.org/downloads/ for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3.  Run your program and try the input from your last step.\npython3 main.py\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.py\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  },
+  "javascript": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj Node.js z https://nodejs.org/ a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. Soubor readline.cjs dodává funkci readline() ze hry. Na konci vstupu stiskni Ctrl+Z a Enter ve Windows nebo Ctrl+D na Linuxu. Spusť program a vyzkoušej vstup z posledního kroku.\nnode -r ./readline.cjs main.js\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.js readline.cjs\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install Node.js from https://nodejs.org/ and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. readline.cjs provides the game’s readline(). End input with Ctrl+Z and Enter on Windows or Ctrl+D on Linux. Run your program and try the input from your last step.\nnode -r ./readline.cjs main.js\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.js readline.cjs\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a Node.js (hledej nodejs). Projekt najdeš na https://nodejs.org/. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. Soubor readline.cjs dodává funkci readline() ze hry. Na konci vstupu stiskni Ctrl+Z a Enter ve Windows nebo Ctrl+D na Linuxu. Spusť program a vyzkoušej vstup z posledního kroku.\nnode -r ./readline.cjs main.js\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.js readline.cjs\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and Node.js (look for nodejs). Visit https://nodejs.org/ for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. readline.cjs provides the game’s readline(). End input with Ctrl+Z and Enter on Windows or Ctrl+D on Linux. Run your program and try the input from your last step.\nnode -r ./readline.cjs main.js\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.js readline.cjs\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  },
+  "csharp": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj .NET SDK z https://dotnet.microsoft.com/download a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. Nejdřív v jiné prázdné složce spusť dotnet new console a překopíruj do dílny jen soubor .csproj. Kód dej do Program.cs. Spusť program a vyzkoušej vstup z posledního kroku.\ndotnet run\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add Program.cs\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install .NET SDK from https://dotnet.microsoft.com/download and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. First run dotnet new console in a separate empty folder. Copy just the .csproj file to your workshop. Put your code in Program.cs. Run your program and try the input from your last step.\ndotnet run\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add Program.cs\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a .NET SDK (hledej dotnet-sdk). Projekt najdeš na https://dotnet.microsoft.com/download. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. Nejdřív v jiné prázdné složce spusť dotnet new console a překopíruj do dílny jen soubor .csproj. Kód dej do Program.cs. Spusť program a vyzkoušej vstup z posledního kroku.\ndotnet run\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add Program.cs\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and .NET SDK (look for dotnet-sdk). Visit https://dotnet.microsoft.com/download for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. First run dotnet new console in a separate empty folder. Copy just the .csproj file to your workshop. Put your code in Program.cs. Run your program and try the input from your last step.\ndotnet run\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add Program.cs\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  },
+  "java": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj OpenJDK 25+ z https://jdk.java.net/ a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. V Main.java použij void main() nebo třídu Main s public static void main(String[] args). Spusť program a vyzkoušej vstup z posledního kroku.\njavac Main.java\njava Main\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add Main.java\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install OpenJDK 25+ from https://jdk.java.net/ and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. Use void main() or class Main with public static void main(String[] args) in Main.java. Run your program and try the input from your last step.\njavac Main.java\njava Main\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add Main.java\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a OpenJDK 25+ (hledej openjdk-25). Projekt najdeš na https://jdk.java.net/. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. V Main.java použij void main() nebo třídu Main s public static void main(String[] args). Spusť program a vyzkoušej vstup z posledního kroku.\njavac Main.java\njava Main\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add Main.java\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and OpenJDK 25+ (look for openjdk-25). Visit https://jdk.java.net/ for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. Use void main() or class Main with public static void main(String[] args) in Main.java. Run your program and try the input from your last step.\njavac Main.java\njava Main\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add Main.java\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  },
+  "sql": {
+   "windows": {
+    "cs": "1. Na Windows nainstaluj SQLite Tools z https://sqlite.org/download.html a Git z https://git-scm.com/downloads. Přidej nástroje do PATH. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. Vytvoř si ve zkušební databázi tabulky z posledního zadání. Při kontrole je doplní hra. Spusť program a vyzkoušej vstup z posledního kroku.\nsqlite3 kniha.db \".read main.sql\"\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.sql\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Windows install SQLite Tools from https://sqlite.org/download.html and Git from https://git-scm.com/downloads. Add the tools to PATH. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. Create the tables from the last brief in your scratch database. The game supplies them for checks. Run your program and try the input from your last step.\nsqlite3 kniha.db \".read main.sql\"\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.sql\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   },
+   "linux": {
+    "cs": "1. Na Linuxu nainstaluj přes správce balíčků své distribuce Git a SQLite Tools (hledej sqlite3). Projekt najdeš na https://sqlite.org/download.html. Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n3. Vytvoř si ve zkušební databázi tabulky z posledního zadání. Při kontrole je doplní hra. Spusť program a vyzkoušej vstup z posledního kroku.\nsqlite3 kniha.db \".read main.sql\"\n4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add main.sql\ngit diff --staged\ngit commit -m \"První verze knihy\"\nPokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.",
+    "en": "1. On Linux use your distribution’s package manager to install Git and SQLite Tools (look for sqlite3). Visit https://sqlite.org/download.html for details. Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n3. Create the tables from the last brief in your scratch database. The game supplies them for checks. Run your program and try the input from your last step.\nsqlite3 kniha.db \".read main.sql\"\n4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add main.sql\ngit diff --staged\ngit commit -m \"First ledger version\"\nIf Git asks for your name and email, follow its instructions and repeat the commit.\n5. Make two useful changes, such as adding instructions and a test. Commit each separately. Check git log --oneline. The game checks your last completed step and three commits."
+   }
+  }
+ }
+}

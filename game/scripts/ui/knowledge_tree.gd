@@ -15,6 +15,7 @@ const STATUS := {
 var view: HBoxContainer
 var _detail: RichTextLabel
 var _summary: Label
+var _titles: Label
 var _scroll: ScrollContainer
 var progress_view: RichTextLabel
 var _tabs: TabContainer
@@ -55,6 +56,9 @@ func _init() -> void:
 	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
 	_summary.add_theme_color_override("font_color", UiTheme.DIM)
 	toolbar.add_child(_summary)
+	_titles = label("")
+	_titles.autowrap_mode = TextServer.AUTOWRAP_OFF
+	toolbar.add_child(_titles)
 	_split = BoxContainer.new()
 	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_split.add_theme_constant_override("separation", 20)
@@ -138,6 +142,11 @@ func refresh() -> void:
 	_summary.tooltip_text = title % CodeLanguage.current().label
 	_summary.tooltip_text += (" · získán" if Loc.language == "cs" else " · earned") if Knowledge.archmage() else (
 		" · zvládni celý strom pojmů" if Loc.language == "cs" else " · master the whole concept tree")
+	_titles.visible = "project_master" in GameState.flags
+	if _titles.visible:
+		var master := ("Mistr %s" if Loc.language == "cs" else "%s Master") % CodeLanguage.current().label
+		_titles.text = ((title % CodeLanguage.current().label) + " · " if Knowledge.archmage() else "") + master
+		_summary.tooltip_text += "\n" + master
 	_summary.accessibility_description = _summary.tooltip_text
 	if progress_view.visible:
 		_show_region(_selected_region)

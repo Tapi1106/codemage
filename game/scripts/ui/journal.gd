@@ -16,6 +16,8 @@ var _spell_actions: HFlowContainer
 var _open_btn: Button
 var _track_btn: Button
 var _stats: Label
+var _outside := OutsidePanel.new()
+var _outside_story := ""
 
 
 func _init() -> void:
@@ -71,6 +73,14 @@ func _init() -> void:
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", UiTheme.INK)
 	inset.add_child(_detail)
+	_detail.selection_enabled = true
+	right.add_child(_outside)
+	_outside.report.connect(func(message: String):
+		_detail.text = message.replace("[", "[lb]") + "\n\n" + _outside_story
+		_detail.scroll_to_line(0))
+	_outside.completed.connect(func(id: String):
+		refresh()
+		show_quest(id))
 
 	_actions = HFlowContainer.new()
 	_actions.alignment = FlowContainer.ALIGNMENT_END
@@ -152,7 +162,8 @@ func _fill_quests() -> void:
 		var main: bool = Quests.defs[id].get("main", false)
 		var main_offer: bool = state == "inactive" and main and trackable.is_valid() and trackable.call(id)
 		if state != "inactive" or Quests.available(id) or main_offer:
-			var group := 0 if state == "ready" else (4 if state == "done" else (2 if Quests.defs[id].get("project", false) else (1 if main else 3)))
+			var project: bool = Quests.defs[id].get("project", false) or Quests.defs[id].type == "outside"
+			var group := 0 if state == "ready" else (4 if state == "done" else (2 if project else (1 if main else 3)))
 			groups[group].append(id)
 	var captions := ["K odevzdání", "Hlavní", "Můj projekt", "Vedlejší", "Hotové"] if cs else ["Ready to turn in", "Main", "My project", "Side", "Completed"]
 	for i in groups.size():
@@ -203,6 +214,7 @@ func _clear(container: Container) -> void:
 
 
 func _clear_detail() -> void:
+	_outside.reset()
 	_detail.text = ""
 	_actions.hide()
 	_open_btn.hide()
@@ -272,6 +284,10 @@ func show_quest(id: String) -> void:
 	if not reward.is_empty():
 		sections.append(("[b]Odměna[/b]\n" if cs else "[b]Reward[/b]\n") + reward)
 	_detail.text = "\n\n".join(sections)
+	if q.type == "outside":
+		_outside_story = _detail.text
+		_outside.select(id)
+		return
 
 	var can_start: bool = (q.type == "program" or q.get("project", false)) and Quests.available(id)
 	_open_btn.text = ("Začít úkol" if cs else "Start task") if can_start else ("Otevřít úkol" if cs else "Open task")
@@ -286,6 +302,11 @@ func show_quest(id: String) -> void:
 	_open_btn.theme_type_variation = "PrimaryButton" if open_first else ""
 	_track_btn.theme_type_variation = "PrimaryButton" if not open_first else ""
 	_actions.move_child(_open_btn if open_first else _track_btn, -1)
+
+
+func close() -> void:
+	_outside.reset()
+	super()
 
 
 func _heading(title: String) -> String:
