@@ -1,0 +1,3177 @@
+### r1_e3
+def prumer(a, b):
+    soucet = a + b
+    return soucet / 2
+### r1_e3
+def prumer(a, b):
+    return sum([a, b]) / 2
+### r1_q02
+def cena(kusy, za_kus):
+    return kusy * za_kus
+### r1_q02
+def cena(kusy, za_kus):
+    celkem = 0
+    for _ in range(kusy):
+        celkem += za_kus
+    return celkem
+### r1_q03
+def prumer(a, b):
+    return sum((a, b)) // 2
+### r1_q03
+def prumer(a, b):
+    soucet = a + b
+    pulka = soucet // 2
+    return pulka
+### r1_q04
+def polovina(testo):
+    pulka = testo / 2
+    return pulka
+### r1_q04
+def polovina(testo):
+    return testo * 0.5
+### r1_q08
+def cvicne(t, ucitel):
+    damage = 10   # [EDIT]
+    target = ucitel    # [EDIT]
+    return {"hit": True, "damage": damage, "element": Element.ARCANE, "target": target}
+### r1_q08
+def cvicne(t, ucitel):
+    damage = 10 - 10   # [EDIT]
+    target = t    # [EDIT]
+    return {"hit": True, "damage": damage, "element": Element.ARCANE, "target": target}
+### r1_q09
+def pokladna(jablka, hrusky):
+    return (3 * jablka + 4 * hrusky) % 3
+### r1_q09
+def pokladna(jablka, hrusky):
+    zlato = sum([jablka * 3, hrusky * 4])
+    while zlato >= 3:
+        zlato -= 3
+    return zlato
+### r1_road_lanterns
+def olej(lucerny, davka, noci):
+    return noci * davka * lucerny
+### r1_road_lanterns
+def olej(lucerny, davka, noci):
+    za_noc = lucerny * davka
+    celkem = 0
+    for noc in range(noci):
+        celkem += za_noc
+    return celkem
+### r1_shrine_ward
+def drzi(sila, minimum):
+    if sila >= minimum:
+        return True
+    return False
+### r1_shrine_ward
+def drzi(sila, minimum):
+    return not sila < minimum
+### r1_v2
+def posila(prvni, druha):
+    vojaci = prvni
+    vojaci += druha
+    return vojaci
+### r1_v2
+def posila(prvni, druha):
+    vojaci = prvni + druha
+    return vojaci
+### r2_q03
+def naklad(polena):
+    if polena > 25:
+        return 3
+    if polena > 10:
+        return 2
+    if polena > 0:
+        return 1
+    return 0
+### r2_q03
+def naklad(polena):
+    vozy = 0
+    for hranice in (0, 10, 25):
+        if polena > hranice:
+            vozy += 1
+    return vozy
+### r2_q04
+def kacet(vyska, chraneny):
+    if chraneny:
+        return False
+    return vyska > 8
+### r2_q04
+def kacet(vyska, chraneny):
+    return not chraneny and vyska >= 9
+### r2_q06
+def ucinek(den):
+    if den == 1:
+        return 5
+    if den <= 2:
+        return 8
+    return 12
+### r2_q06
+def ucinek(den):
+    sila = 12
+    if den <= 2:
+        sila = 8
+    if den == 1:
+        sila = 5
+    return sila
+### r2_q07
+def pustit(heslo, znak):
+    if heslo != 42:
+        return False
+    return znak
+### r2_q07
+def pustit(heslo, znak):
+    return znak and heslo == 42
+### r2_q09
+def brod(voda, naklad, kun):
+    if voda <= 3 and naklad <= 20:
+        return True
+    if kun and voda <= 5:
+        return True
+    return False
+### r2_q09
+def brod(voda, naklad, kun):
+    pesky = voda <= 3 and naklad <= 20
+    na_koni = voda <= 5 and kun
+    return pesky or na_koni
+### r2_q10
+def klid(vitr, dest):
+    return not (vitr or dest)
+### r2_q10
+def klid(vitr, dest):
+    if vitr:
+        return False
+    return not dest
+### r3_q03
+def sloupy(delka):
+    pocet = 0
+    for metr in range(0, delka + 1):
+        pocet += 1
+    return pocet
+### r3_q03
+def sloupy(delka):
+    pocet = 1
+    for metr in range(delka):
+        pocet += 1
+    return pocet
+### r3_q04
+def sestup(vyska):
+    kroky = 0
+    while vyska > 0:
+        kroky += 1
+        vyska = vyska - 3
+    return kroky
+### r3_q04
+def sestup(vyska):
+    kroky = 0
+    while kroky * 3 < vyska:
+        kroky += 1
+    return kroky
+### r3_q05
+def zimy(ovce):
+    rok = 0
+    while True:
+        if ovce >= 100:
+            return rok
+        ovce += ovce
+        rok += 1
+### r3_q05
+def zimy(ovce):
+    stado = ovce
+    uplynulo = 0
+    while not stado >= 100:
+        stado *= 2
+        uplynulo = uplynulo + 1
+    return uplynulo
+### r3_q07
+def pevna(prkna):
+    dobrych = 0
+    cislo = 0
+    while cislo < prkna:
+        cislo += 1
+        if not cislo % 3:
+            continue
+        dobrych += 1
+    return dobrych
+### r3_q09
+def schody(n):
+    celkem = 0
+    for vyska in range(n):
+        for k in range(vyska + 1):
+            celkem += 1
+    return celkem
+### r3_q09
+def schody(n):
+    kameny = 0
+    rada = 1
+    for _ in range(n):
+        for kamen in range(0, rada):
+            kameny = kameny + 1
+        rada += 1
+    return kameny
+### r3_q10
+def policka(radky, sloupce):
+    pocet = 0
+    for r in range(radky):
+        for s in range(0, sloupce):
+            pocet = pocet + 1
+    return pocet
+### r3_q12
+def lavinka(t, ucitel):
+    damage = 0
+    for i in range(4, 4):   # [EDIT]
+        damage += 5
+    return {"hit": True, "damage": damage, "element": Element.EARTH, "target": t}
+### r3_q12
+def lavinka(t, ucitel):
+    damage = 0
+    for i in []:   # [EDIT]
+        damage += 5
+    return {"hit": True, "damage": damage, "element": Element.EARTH, "target": t}
+### r3_grand_ritual
+def runy(kruhy, runy_v_kruhu):
+    celkem = 0
+    v_kruhu = runy_v_kruhu
+    for _ in range(kruhy):
+        for _ in range(v_kruhu):
+            celkem += 1
+        v_kruhu += 1
+    return celkem
+### r3_grand_ritual
+def runy(kruhy, runy_v_kruhu):
+    pocet = 0
+    for pocet_run in range(runy_v_kruhu, runy_v_kruhu + kruhy):
+        for i in range(pocet_run):
+            pocet = pocet + 1
+    return pocet
+### r4_program
+def plocha(sirka, vyska):
+    celkem = 0
+    for _ in range(sirka):
+        celkem += vyska
+    return celkem
+
+
+def main():
+    a = int(input())
+    b = int(input())
+    print(plocha(a, b))
+
+
+main()
+### r4_program
+def nacti():
+    return int(input())
+
+
+def spocti():
+    print(nacti() * nacti())
+
+
+spocti()
+### r4_q02
+def vetsi(a, b):
+    if a > b:
+        return a
+    return b
+
+def nejvetsi(a, b, c):
+    prvni = vetsi(a, b)
+    return vetsi(prvni, c)
+### r4_q02
+def vetsi(a, b):
+    return a if a >= b else b
+
+def nejvetsi(a, b, c):
+    return vetsi(a, vetsi(b, c))
+### r4_q03
+def vymen(prvni, druha):
+    return druha, prvni
+
+def zkouska(a, b):
+    nove = vymen(a, b)
+    return [nove[0], nove[1]]
+### r4_q03
+def vymen(prvni, druha):
+    return druha, prvni
+
+def zkouska(a, b):
+    (b, a) = (a, b)
+    return [a, b]
+### r4_q07
+def objem(tvar, a, b=1):
+    if tvar == "lahev":
+        return a * b
+    else:
+        return 3 * a ** 2
+### r4_q07
+def objem(tvar, a, b=1):
+    return 3 * a * a if tvar == "banka" else a * b
+### r4_q09
+def faktorial(n):
+    if n > 1:
+        return faktorial(n - 1) * n
+    return 1
+### r4_q09
+def faktorial(n):
+    return 1 if n <= 1 else n * faktorial(n - 1)
+### r4_q10
+def soucet(n):
+    if n > 0:
+        return soucet(n - 1) + n
+    return 0
+### r4_q10
+def soucet(n):
+    return 0 if n <= 0 else n + soucet(n - 1)
+### r4_q11
+def hanoj(n):
+    if n <= 0:
+        return 0
+    mensi = hanoj(n - 1)
+    return mensi + 1 + mensi
+### r4_q11
+def hanoj(n):
+    return 0 if n == 0 else hanoj(n - 1) + hanoj(n - 1) + 1
+### r4_q12
+def pouzij(zasoba, kus):
+    zbytek = zasoba - kus
+    if zbytek < 0:
+        return 0
+    return zbytek
+
+def stavba(cihly, spotreba):
+    return pouzij(cihly, spotreba)
+### r4_q12
+def pouzij(zasoba, kus):
+    return zasoba - kus if zasoba > kus else 0
+
+def stavba(cihly, spotreba):
+    nove_cihly = pouzij(cihly, spotreba)
+    return nove_cihly
+### r4_q13
+def knihy(patra):
+    if patra <= 0:
+        return 0
+    return 5 + knihy(patra - 1)
+
+def regal(t, ucitel):
+    damage = knihy(-1)   # [EDIT]
+    return {"hit": True, "damage": damage, "element": Element.EARTH, "target": t}
+### r5_q02
+def ulovek(ryby):
+    celkem = 0
+    for ryba in ryby:
+        celkem += ryba
+    return celkem
+### r5_q02
+def ulovek(ryby):
+    celkem = 0
+    i = 0
+    while i < len(ryby):
+        celkem = celkem + ryby[i]
+        i += 1
+    return celkem
+### r5_q03
+def nejvetsi(ryby):
+    misto = 0
+    for i in range(1, len(ryby)):
+        if ryby[i] > ryby[misto]:
+            misto = i
+    return [ryby[misto], misto]
+### r5_q03
+def nejvetsi(ryby):
+    index, vaha = max(enumerate(ryby), key=lambda dvojice: dvojice[1])
+    return [vaha, index]
+### r5_q04
+def pytle(vahy):
+    celkem = 0
+    for vaha in vahy:
+        celkem += vaha
+    return celkem
+### r5_q04
+def pytle(vahy):
+    return sum(vahy)
+### r5_q05
+def bylinky(jmena, pismeno):
+    return sum(1 for jmeno in jmena if jmeno.startswith(pismeno))
+### r5_q05
+def bylinky(jmena, pismeno):
+    pocet = 0
+    for jmeno in jmena:
+        if jmeno and jmeno[0] == pismeno:
+            pocet = pocet + 1
+    return pocet
+### r5_q07
+def zrcadlo(s):
+    vysledek = ""
+    for znak in s:
+        vysledek = znak + vysledek
+    return vysledek
+### r5_q07
+def zrcadlo(s):
+    return "".join(reversed(s))
+### r5_q08
+def palindrom(s):
+    return s == s[::-1]
+### r5_q08
+def palindrom(s):
+    for i in range(1, len(s) + 1):
+        if s[i - 1] != s[-i]:
+            return False
+    return True
+### r5_q10
+def vodni_pole(mapa):
+    return sum(radek.count("~") for radek in mapa)
+### r5_q10
+def vodni_pole(mapa):
+    voda = 0
+    for radek in mapa:
+        for pole in radek:
+            if pole == "~":
+                voda += 1
+    return voda
+### r5_q11
+def naklad(bedny):
+    celkem = 0
+    for hmotnost in bedny:
+        if hmotnost > 0:
+            celkem += hmotnost
+    return celkem
+### r5_q11
+def naklad(bedny):
+    return sum(bedna for bedna in bedny if bedna >= 0)
+### r5_q12
+def hejno(t, ucitel):
+    komari = [3, 5, 6]
+    damage = 0
+    for kous in komari[3:]:   # [EDIT]
+        damage += kous
+    return {"hit": True, "damage": damage, "element": Element.POISON, "target": t}
+### r5_q12
+def hejno(t, ucitel):
+    komari = [3, 5, 6]
+    damage = 0
+    for kous in []:   # [EDIT]
+        damage += kous
+    return {"hit": True, "damage": damage, "element": Element.POISON, "target": t}
+### r6_q02
+def nova_mapa(mapa, misto, pozice):
+    return mapa[:pozice] + [misto] + mapa[pozice:]
+### r6_q02
+def nova_mapa(mapa, misto, pozice):
+    nova = list(mapa)
+    nova[pozice:pozice] = [misto]
+    return nova
+### r6_q04
+def stav_lampy(plamen):
+    if plamen is None:
+        return "chybí"
+    elif plamen > 0:
+        return "svítí"
+    else:
+        return "zhasnutá"
+### r6_q04
+def stav_lampy(plamen):
+    if plamen is not None:
+        return "zhasnutá" if plamen == 0 else "svítí"
+    return "chybí"
+### r6_q05
+def volne_misto(police):
+    for index, vec in enumerate(police):
+        if vec is None:
+            return index
+    return None
+### r6_q05
+def volne_misto(police):
+    i = 0
+    while i < len(police):
+        if police[i] is None:
+            return i
+        i += 1
+    return None
+### r6_q07
+def poloz_ingot(polic, mist, police, misto):
+    stojan = [[0] * mist for _ in range(polic)]
+    stojan[police][misto] = 1
+    return stojan
+### r6_q07
+def poloz_ingot(polic, mist, police, misto):
+    stojan = []
+    for p in range(polic):
+        radek = []
+        for m in range(mist):
+            radek.append(1 if p == police and m == misto else 0)
+        stojan.append(radek)
+    return stojan
+### r6_q08
+def vyrez(body):
+    if len(body) == 0:
+        return None
+    xs = [x for x, y in body]
+    ys = [y for x, y in body]
+    return min(xs), min(ys), max(xs), max(ys)
+### r6_q08
+def vyrez(body):
+    if not body:
+        return None
+    osa_x, osa_y = zip(*body)
+    return (min(osa_x), min(osa_y), max(osa_x), max(osa_y))
+### r6_q09
+def vydej(sklad, kolik):
+    vydane = []
+    zbytek = []
+    for poradi, kus in enumerate(sklad):
+        if poradi < kolik:
+            vydane.append(kus)
+        else:
+            zbytek.append(kus)
+    return vydane, zbytek
+### r6_q09
+def vydej(sklad, kolik):
+    kopie = sklad.copy()
+    vydane = []
+    while kopie and len(vydane) < kolik:
+        vydane.append(kopie.pop(0))
+    return vydane, kopie
+### r6_q11
+def soupis(nalezy):
+    zname = [(jmeno, kusy) for jmeno, kusy in nalezy if kusy is not None]
+    celkem = sum(kusy for _, kusy in zname)
+    nejlepsi = None
+    if zname:
+        nejlepsi = max(zname, key=lambda nalez: nalez[1])[0]
+    return celkem, nejlepsi, len(nalezy) - len(zname)
+### r6_q11
+def soupis(nalezy):
+    soucet = 0
+    rekord = -1
+    jmeno = None
+    cekaji = 0
+    for nazev, pocet in nalezy:
+        if pocet is None:
+            cekaji += 1
+        else:
+            soucet += pocet
+            if pocet > rekord:
+                rekord, jmeno = pocet, nazev
+    return soucet, jmeno, cekaji
+### r7_q02
+def prohlidka(stit):
+    zbyva = stit["odolnost"]
+    if "rany" in stit:
+        for rana in stit["rany"]:
+            zbyva -= rana
+    if zbyva < 0:
+        zbyva = 0
+    vysledek = {"majitel": stit["majitel"], "zbyva": zbyva}
+    vysledek["vydrzel"] = zbyva != 0
+    return vysledek
+### r7_q03
+class Panos:
+    def __init__(self, jmeno):
+        self.jmeno = jmeno
+        self.vystroj = list()
+
+    def pridej(self, vec):
+        self.vystroj.append(vec)
+
+
+def vydej_vystroj(prvni_veci, druhe_veci):
+    ota = Panos("Ota")
+    jan = Panos("Jan")
+    for vec in prvni_veci:
+        ota.pridej(vec)
+    for vec in druhe_veci:
+        jan.pridej(vec)
+    return ota.vystroj, jan.vystroj
+### r7_q04
+class Pokladna:
+    def __init__(self):
+        self.obsah = 0
+
+    def vloz(self, castka):
+        self.obsah += max(castka, 0)
+
+    def vyber(self, castka):
+        if 0 < castka <= self.obsah:
+            self.obsah -= castka
+            return True
+        return False
+
+    def __str__(self):
+        return "Pokladna: " + str(self.obsah) + " zl"
+
+
+def den(vklady, vybery):
+    pokladna = Pokladna()
+    for castka in vklady:
+        pokladna.vloz(castka)
+    vysledky = []
+    for castka in vybery:
+        vysledky.append(pokladna.vyber(castka))
+    return vysledky, str(pokladna)
+### r7_q05
+class Rytir:
+    def __init__(self, jmeno):
+        self.jmeno = jmeno
+        self.vyhry = 0
+        self.prohry = 0
+
+    def zapis(self, vyhral):
+        if vyhral:
+            self.vyhry += 1
+        else:
+            self.prohry += 1
+
+    def popis(self):
+        return f"{self.jmeno} {self.vyhry}:{self.prohry}"
+
+
+def najdi(rytiri, jmeno):
+    if jmeno not in rytiri:
+        rytiri[jmeno] = Rytir(jmeno)
+    return rytiri[jmeno]
+
+
+def listina(souboje):
+    rytiri = {}
+    for vitez, porazeny in souboje:
+        najdi(rytiri, vitez).zapis(True)
+        najdi(rytiri, porazeny).zapis(False)
+    return [rytir.popis() for rytir in rytiri.values()]
+### r7_q06
+class Toulec:
+    def __init__(self, kapacita):
+        self.kapacita = kapacita
+        self.zbyva = kapacita
+        self.vystreleno = 0
+        self.pretekle = 0
+
+    def povel(self, cislo):
+        if cislo > 0:
+            self.zbyva += cislo
+            if self.zbyva > self.kapacita:
+                self.pretekle += self.zbyva - self.kapacita
+                self.zbyva = self.kapacita
+        elif self.zbyva > 0:
+            self.zbyva -= 1
+            self.vystreleno += 1
+
+
+def strelnice(kapacita, povely):
+    toulec = Toulec(kapacita)
+    for cislo in povely:
+        toulec.povel(cislo)
+    return {"vystreleno": toulec.vystreleno, "nevesly_se": toulec.pretekle, "zbylo": toulec.zbyva}
+### r7_q08
+class Rytir:
+    def __init__(self, jmeno):
+        self.jmeno = jmeno
+
+
+class Kapitan(Rytir):
+    def __init__(self, jmeno, muzu):
+        Rytir.__init__(self, jmeno)
+        self.muzu = muzu
+
+    def hlaseni(self):
+        return f"{self.jmeno} velí {self.muzu} mužům"
+
+
+def povys(jmeno, muzu):
+    return Kapitan(jmeno, muzu).hlaseni()
+### r7_q08
+class Rytir:
+    def __init__(self, jmeno):
+        self.jmeno = jmeno
+
+
+class Kapitan(Rytir):
+    def __init__(self, jmeno, muzu):
+        self.jmeno = jmeno
+        self.muzu = muzu
+
+    def hlaseni(self):
+        return f"{self.jmeno} velí {self.muzu} mužům"
+
+
+def povys(jmeno, muzu):
+    return Kapitan(jmeno, muzu).hlaseni()
+### r7_q09
+class Kouzlo:
+    def __init__(self, uroven):
+        self.uroven = uroven
+
+    def sila(self):
+        return self.uroven
+
+
+class Led(Kouzlo):
+    def sila(self):
+        return self.uroven + 5
+
+
+class Ohen(Kouzlo):
+    def sila(self):
+        return self.uroven * 2
+
+
+def vytvor(druh, uroven):
+    if druh == "led":
+        return Led(uroven)
+    if druh == "oheň":
+        return Ohen(uroven)
+    return Kouzlo(uroven)
+
+
+def soucet_sil(kouzla):
+    return sum(vytvor(druh, uroven).sila() for druh, uroven in kouzla)
+### r7_q11
+from dataclasses import dataclass
+
+
+@dataclass
+class Prapor:
+    barva: str
+    znak: str
+    lem: str = ""
+
+    def popis(self):
+        casti = [self.barva, self.znak]
+        if self.lem != "":
+            casti.append(f"lem {self.lem}")
+        return ", ".join(casti)
+
+
+def popis_praporu(barva, znak, lem):
+    prapor = Prapor(barva, znak, lem or "")
+    return prapor.popis()
+### r8_q02
+def zebricek(hole):
+    podle_jmena = sorted(hole)
+    podle_sily = sorted(podle_jmena, key=lambda hul: hul[1], reverse=True)
+    jmena = []
+    for hul in podle_sily:
+        jmena.append(hul[0])
+    return jmena
+### r8_q02
+def klic(hul):
+    jmeno, sila = hul
+    return -sila, jmeno
+
+
+def zebricek(hole):
+    return [hul[0] for hul in sorted(hole, key=klic)]
+### r8_q03
+def serad_golemy(cisla):
+    cisilka = sorted(int(cislo) for cislo in cisla)
+    return [str(cislo) for cislo in cisilka]
+### r8_q03
+def serad_golemy(cisla):
+    return sorted(cisla, key=lambda text: int(text))
+### r8_q05
+def vyber(kouzla, prah, mana):
+    return [kouzlo[0].upper() for kouzlo in kouzla if not (kouzlo[1] < prah or kouzlo[2] > mana)]
+### r8_q06
+def cenik(lektvary, sleva):
+    vysledek = {}
+    for nazev, cena in lektvary:
+        nova = int(cena * (100 - sleva) / 100)
+        if nova:
+            vysledek[nazev] = nova
+    return vysledek
+### r8_q06
+def cenik(lektvary, sleva):
+    def po_sleve(cena):
+        return (cena * (100 - sleva)) // 100
+
+    return {nazev: po_sleve(cena) for nazev, cena in lektvary if po_sleve(cena) > 0}
+### r8_q07
+def chybi(sklad, potreba):
+    return {vec: kusu - sklad.get(vec, 0) for vec, kusu in potreba.items() if kusu > sklad.get(vec, 0)}
+### r8_q07
+def chybi(sklad, potreba):
+    vysledek = {}
+    for vec in potreba:
+        mame = 0
+        if vec in sklad:
+            mame = sklad[vec]
+        if mame < potreba[vec]:
+            vysledek[vec] = potreba[vec] - mame
+    return vysledek
+### r8_q08
+from collections import Counter
+
+
+def nejcastejsi(runy):
+    if len(runy) == 0:
+        return None
+    return Counter(runy).most_common(1)[0]
+### r8_q08
+def nejcastejsi(runy):
+    nejlepsi = None
+    for runa in runy:
+        kolik = runy.count(runa)
+        if nejlepsi is None or kolik > nejlepsi[1]:
+            nejlepsi = (runa, kolik)
+    return nejlepsi
+### r8_q09
+def porovnej_vize(vcera, dnes):
+    stare = set(vcera)
+    nynejsi = set(dnes)
+    return sorted(nynejsi.difference(stare)), sorted(stare.difference(nynejsi))
+### r8_q09
+def jen_v_prvnim(prvni, druhy):
+    vysledek = []
+    for vize in sorted(set(prvni)):
+        if vize not in druhy:
+            vysledek.append(vize)
+    return vysledek
+
+
+def porovnej_vize(vcera, dnes):
+    return jen_v_prvnim(dnes, vcera), jen_v_prvnim(vcera, dnes)
+### r8_q10
+def rejstrik(nazvy):
+    prihradky = {}
+    for nazev in nazvy:
+        prihradky.setdefault(nazev[0], []).append(nazev)
+    return prihradky
+### r8_q10
+from collections import defaultdict
+
+
+def rejstrik(nazvy):
+    prihradky = defaultdict(list)
+    for nazev in nazvy:
+        prihradky[nazev[0]].append(nazev)
+    return dict(prihradky)
+### r8_q11
+def nejsilnejsi(predzvesti, kolik):
+    jmena = sorted(predzvesti)
+    jmena.sort(key=predzvesti.get, reverse=True)
+    vysledek = []
+    for jmeno in jmena[:kolik]:
+        vysledek.append(jmeno + " (" + str(predzvesti[jmeno]) + ")")
+    return vysledek
+### r8_q11
+def nejsilnejsi(predzvesti, kolik):
+    dvojice = sorted((-sila, jmeno) for jmeno, sila in predzvesti.items())
+    return [f"{jmeno} ({-minus})" for minus, jmeno in dvojice[:kolik]]
+### r8_q12
+def vyber_kouzla(t, tobias):
+    grimoar = [("blesk", 14), ("světlo", 0), ("jiskra", 6)]
+    poradi = sorted(grimoar, key=lambda kouzlo: kouzlo[1])   # [EDIT]
+    jmeno, sila = poradi[0]
+    return {"hit": True, "damage": sila, "element": Element.LIGHTNING, "target": t}
+### r8_q12
+def vyber_kouzla(t, tobias):
+    grimoar = [("blesk", 14), ("světlo", 0), ("jiskra", 6)]
+    poradi = sorted(grimoar, key=lambda kouzlo: -kouzlo[1], reverse=True)   # [EDIT]
+    jmeno, sila = poradi[0]
+    return {"hit": True, "damage": sila, "element": Element.LIGHTNING, "target": t}
+### r9_q02
+def je_cislo(text):
+    try:
+        int(text)
+    except ValueError:
+        return False
+    return True
+
+
+def milodary(listky):
+    platne = [int(listek) for listek in listky if je_cislo(listek)]
+    return sum(platne), len(listky) - len(platne)
+### r9_q02
+def milodary(listky):
+    soucet = 0
+    spatne = 0
+    for text in listky:
+        try:
+            hodnota = int(text)
+        except ValueError:
+            spatne = spatne + 1
+        else:
+            soucet = soucet + hodnota
+    return soucet, spatne
+### r9_q03
+def zkontroluj(vek):
+    if 0 <= vek <= 150:
+        return vek
+    raise ValueError("věk " + str(vek) + " nedává smysl")
+
+
+def brana(veky):
+    zapis = []
+    for vek in veky:
+        try:
+            zapis.append(zkontroluj(vek))
+        except ValueError as chyba:
+            zapis.append(str(chyba))
+    return zapis
+### r9_q04
+def kamen(rada, misto):
+    try:
+        vysledek = rada[misto]
+    except (IndexError, KeyError):
+        vysledek = "prázdno"
+    return vysledek
+### r9_q04
+def kamen(rada, misto):
+    if misto >= len(rada):
+        return "prázdno"
+    return rada[misto]
+### r9_q05
+def rozdel(zasoby, lidi):
+    try:
+        return zasoby // int(lidi)
+    except ValueError:
+        return "nečitelné"
+    except ZeroDivisionError:
+        return "nikdo nepřišel"
+    except Exception:
+        return "jiná chyba"
+### r9_q07
+class ChybaRuny(Exception):
+    pass
+
+
+def precti(text):
+    for i in range(len(text)):
+        znak = text[i]
+        if not (znak.isalpha() or znak == " "):
+            raise ChybaRuny(znak + " na místě " + str(i))
+    return text.lower()
+
+
+def kronika(text):
+    try:
+        return precti(text)
+    except ChybaRuny as chyba:
+        return ["nečitelné", str(chyba)]
+### r9_q08
+def obrad(kroky, zapis):
+    zapis.append("zapálit")
+    try:
+        for krok in kroky:
+            if krok != "chyba":
+                zapis.append(krok)
+            else:
+                raise RuntimeError("obřad selhal")
+    finally:
+        zapis.append("zhasnout")
+
+
+def denik(kroky):
+    zapis = []
+    try:
+        obrad(kroky, zapis)
+    except RuntimeError as chyba:
+        zapis.append(str(chyba))
+    return zapis
+### r9_q09
+class Pretizeni(Exception):
+    pass
+
+
+def over(sila, limit):
+    if sila <= limit:
+        return
+    raise Pretizeni("síla " + str(sila) + " je nad limitem " + str(limit))
+
+
+def mereni(sila, limit):
+    try:
+        over(sila, limit)
+    except Pretizeni as chyba:
+        return str(chyba)
+    return "v pořádku"
+### r9_q10
+class VadnyZaznam(ValueError):
+    pass
+
+
+def rozeber(zaznam):
+    misto, oddelovac, pocet = zaznam.partition(":")
+    if not oddelovac or not misto or ":" in pocet:
+        raise VadnyZaznam("tvar")
+    if not pocet.strip().isdigit():
+        raise VadnyZaznam("kroky")
+    return int(pocet)
+
+
+def hlaseni(zaznamy):
+    soucet = 0
+    platnych = 0
+    chyby = []
+    for i, zaznam in enumerate(zaznamy):
+        try:
+            soucet += rozeber(zaznam)
+            platnych += 1
+        except VadnyZaznam:
+            chyby.append(i + 1)
+    prumer = None
+    if platnych > 0:
+        prumer = soucet / platnych
+    return {"prumer": prumer, "chyby": chyby}
+### r9_q11
+def past(t, strazce):
+    sila = 13
+    try:
+        if sila > 9:   # [EDIT]
+            raise ValueError("pojistka")
+    except ValueError:
+        sila = 0
+    return {"hit": True, "damage": sila, "element": Element.SHADOW, "target": t}
+### r9_q11
+def past(t, strazce):
+    sila = 13
+    try:
+        if True:   # [EDIT]
+            raise ValueError("pojistka")
+    except ValueError:
+        sila = 0
+    return {"hit": True, "damage": sila, "element": Element.SHADOW, "target": t}
+### r10_q01
+jmeno = input()
+pocet = int(input())
+za_kus = int(input())
+
+if pocet == 0:
+    platit = 0
+elif pocet < 10:
+    platit = pocet * za_kus + 5
+else:
+    platit = pocet * za_kus
+
+print(f"Komu: {jmeno}")
+print("Zaplatit:", platit, "zl")
+### r10_q01
+def zaplatit(pocet, cena):
+    cesta = 5 if 0 < pocet < 10 else 0
+    return pocet * cena + cesta
+
+
+prijemce = input()
+pocet = int(input())
+cena = int(input())
+print("Komu: " + prijemce)
+print("Zaplatit: " + str(zaplatit(pocet, cena)) + " zl")
+### r10_q02
+pocet = 0
+soucet = 0
+nejvetsi = None
+while True:
+    try:
+        radek = input()
+    except EOFError:
+        break
+    for slovo in radek.split():
+        cislo = int(slovo)
+        pocet += 1
+        soucet += cislo
+        if nejvetsi is None or cislo > nejvetsi:
+            nejvetsi = cislo
+
+print(f"Článků: {pocet}")
+print(f"Součet: {soucet}")
+print(f"Největší: {'-' if nejvetsi is None else nejvetsi}")
+### r10_q02
+def cisla():
+    while True:
+        try:
+            radek = input()
+        except EOFError:
+            return
+        yield from map(int, radek.split())
+
+
+vsechna = list(cisla())
+print("Článků:", len(vsechna))
+print("Součet:", sum(vsechna))
+print("Největší:", max(vsechna, default="-"))
+### r10_q03
+def radek_ceniku(zbozi, cena):
+    text = f"{cena:.2f}"
+    return f"{zbozi:<10}{text:>8}"
+### r10_q03
+def radek_ceniku(zbozi, cena):
+    vlevo = zbozi.ljust(10)
+    vpravo = "{:.2f}".format(cena).rjust(8)
+    return vlevo + vpravo
+### r10_q04
+def povely():
+    while True:
+        try:
+            yield input()
+        except EOFError:
+            return
+
+
+lidi = 0
+for povel in povely():
+    slova = povel.split()
+    if povel.strip() == "konec":
+        break
+    elif povel.strip() == "stav":
+        print(f"Uvnitř: {lidi}")
+        continue
+    if len(slova) != 2 or slova[0] not in ["vejde", "odejde"] or not slova[1].isdigit():
+        print(f"Nerozumím: {povel}")
+        continue
+    n = int(slova[1])
+    if slova[0] == "odejde":
+        if n > lidi:
+            print("Tolik jich tu není")
+        else:
+            lidi -= n
+    else:
+        lidi += n
+### r10_q06
+def denik(vcera, dnes):
+    with open("denik.txt", "w", encoding="utf-8") as soubor:
+        soubor.writelines(radek + "\n" for radek in vcera)
+    with open("denik.txt", "a", encoding="utf-8") as soubor:
+        for radek in dnes:
+            print(radek, file=soubor)
+    with open("denik.txt", encoding="utf-8") as soubor:
+        neprazdne = [radek.strip() for radek in soubor.read().splitlines() if radek.strip()]
+    return [f"{cislo}. {radek}" for cislo, radek in enumerate(neprazdne, start=1)]
+### r10_q07
+def soucet_vah(jmeno):
+    try:
+        soubor = open(jmeno, encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    with soubor:
+        radky = soubor.read().split("\n")
+    vahy = []
+    for radek in radky:
+        cisty = radek.strip()
+        if cisty == "" or cisty[0] == "#":
+            continue
+        vahy.append(int(cisty))
+    return sum(vahy)
+
+
+def zkouska(obsah, jmeno):
+    with open("zasilky.txt", "w", encoding="utf-8") as soubor:
+        soubor.write(obsah)
+    return soucet_vah(jmeno)
+### r10_q08
+polozky = []
+while True:
+    try:
+        radek = input()
+    except EOFError:
+        break
+    if radek.strip() != "":
+        nazev, kusy, cena = radek.split(";")
+        polozky.append((nazev, int(kusy), int(kusy) * float(cena)))
+
+for nazev, kusy, castka in polozky:
+    print("{:<12}{:>4}{:>10.2f}".format(nazev, kusy, castka))
+print("-" * 26)
+soucet = sum(castka for _, _, castka in polozky)
+print("Celkem".ljust(16) + f"{soucet:10.2f}")
+### r10_boss
+platby = {}
+poradi = 0
+while True:
+    try:
+        radek = input()
+    except EOFError:
+        break
+    poradi += 1
+    if radek.strip() == "":
+        continue
+    casti = [cast.strip() for cast in radek.split(";")]
+    vadny = len(casti) != 2 or casti[0] == ""
+    if not vadny:
+        try:
+            castka = float(casti[1])
+            vadny = castka < 0
+        except ValueError:
+            vadny = True
+    if vadny:
+        print(f"Řádek {poradi}: chyba")
+    else:
+        jmeno = casti[0]
+        if jmeno not in platby:
+            platby[jmeno] = 0.0
+        platby[jmeno] += castka
+
+for jmeno in sorted(sorted(platby), key=platby.get, reverse=True):
+    print(f"{jmeno:<10}{platby[jmeno]:>9.2f}")
+print(f"Poplatníků: {len(platby)}")
+### r11_q01
+def sazba(hodnota):
+    if hodnota <= 20:
+        return 0
+    return 15 if hodnota > 100 else 10
+
+
+def jedno_clo(hodnota):
+    return hodnota * sazba(hodnota) // 100
+
+
+def clo(sukno, vino, sul):
+    return sum(jedno_clo(zbozi) for zbozi in (sukno, vino, sul))
+### r11_q01
+def clo_za(hodnota):
+    if hodnota > 100:
+        return hodnota * 15 // 100
+    elif hodnota > 20:
+        return hodnota // 10
+    else:
+        return 0
+
+
+def clo(sukno, vino, sul):
+    celkem = 0
+    for hodnota in [sukno, vino, sul]:
+        celkem += clo_za(hodnota)
+    return celkem
+### r11_q02
+// ===== soubor: main.py =====
+from brana import OTEVIRA, je_otevreno
+
+
+def hlaseni(hodina):
+    if je_otevreno(hodina):
+        return "brána je otevřená"
+    return f"zavřeno, otevře se v {OTEVIRA}"
+// ===== soubor: brana.py =====
+OTEVIRA = 6
+ZAVIRA = 22
+
+
+def je_otevreno(hodina):
+    return OTEVIRA <= hodina < ZAVIRA
+### r11_q03
+// ===== soubor: main.py =====
+import pozemky
+
+
+def posudek(sirka, delka):
+    try:
+        plocha = pozemky.vymera(sirka, delka)
+    except ValueError as chyba:
+        return str(chyba)
+    cena = pozemky.plot(sirka, delka)
+    return f"výměra {plocha}, plot {cena} zl ({pozemky.CENA_METRU} zl za metr)"
+// ===== soubor: pozemky.py =====
+CENA_METRU = 3
+
+
+def vymera(sirka, delka):
+    if min(sirka, delka) > 0:
+        return sirka * delka
+    raise ValueError("neplatný rozměr")
+
+
+def plot(sirka, delka):
+    obvod = sirka + sirka + delka + delka
+    return obvod * CENA_METRU
+### r11_q04
+def trvani(zacatek, konec):
+    if konec > zacatek:
+        return konec - zacatek
+    return 24 - zacatek + konec
+
+
+def radky():
+    while True:
+        try:
+            yield input()
+        except EOFError:
+            return
+
+
+def main():
+    celkem = 0
+    rekord = 0
+    nejdelsi = None
+    for radek in radky():
+        slova = radek.split()
+        if not slova:
+            continue
+        jmeno = slova[0]
+        hodin = trvani(int(slova[1]), int(slova[2]))
+        print(jmeno + ": " + str(hodin) + " h")
+        celkem += hodin
+        if hodin > rekord:
+            rekord = hodin
+            nejdelsi = jmeno
+    print(f"Celkem: {celkem} h")
+    if nejdelsi is not None:
+        print(f"Nejdelší: {nejdelsi}")
+
+
+if __name__ == "__main__":
+    main()
+### r11_q05
+def najdi_ulici(adresar: dict[str, str], jmeno: str) -> str | None:
+    return adresar.get(jmeno)
+
+
+def obalka(adresar: dict[str, str], jmeno: str) -> str:
+    ulice = najdi_ulici(adresar, jmeno)
+    druha_cast = ulice.upper() if ulice is not None else "adresa neznámá"
+    return jmeno + ", " + druha_cast
+### r11_q07
+def posudek(pilire: list[tuple[str, int]], vaha: int) -> dict[str, list[str]]:
+    vysledek = {"drzi": [], "praskne": []}
+    for jmeno, nosnost in sorted(pilire):
+        klic = "drzi" if nosnost >= vaha else "praskne"
+        vysledek[klic].append(jmeno)
+    return vysledek
+### r11_boss
+// ===== soubor: main.py =====
+import statistika
+
+
+def radky():
+    while True:
+        try:
+            yield input()
+        except EOFError:
+            return
+
+
+def radek_vykazu(jmeno: str, castka: int) -> str:
+    return jmeno.ljust(12) + str(castka).rjust(8)
+
+
+def main() -> None:
+    soucty = {}
+    vadnych = 0
+    for radek in radky():
+        if not radek.strip():
+            continue
+        try:
+            ctvrt, castka = statistika.rozeber(radek)
+        except ValueError:
+            vadnych += 1
+            continue
+        soucty[ctvrt] = soucty.get(ctvrt, 0) + castka
+    if not soucty:
+        print("Žádná data")
+    else:
+        for ctvrt, castka in sorted(soucty.items()):
+            print(radek_vykazu(ctvrt, castka))
+        print(radek_vykazu("Celkem", sum(soucty.values())))
+        bohate = statistika.nad_prumerem(soucty)
+        print(f"Nad průměrem: {', '.join(bohate) if bohate else '-'}")
+    if vadnych > 0:
+        print(f"Vadných řádků: {vadnych}")
+
+
+main()
+// ===== soubor: statistika.py =====
+def rozeber(radek: str) -> tuple[str, int]:
+    ctvrt, castka = radek.split(";")
+    ctvrt = ctvrt.strip()
+    castka = castka.strip()
+    if not ctvrt or not castka.isdigit():
+        raise ValueError("vadný řádek")
+    return ctvrt, int(castka)
+
+
+def nad_prumerem(soucty: dict[str, int]) -> list[str]:
+    celkem = sum(soucty.values())
+    jmena = []
+    for ctvrt in sorted(soucty):
+        if soucty[ctvrt] * len(soucty) > celkem:
+            jmena.append(ctvrt)
+    return jmena
+### r12_q01
+def prehled(kody):
+    pocty = {}
+    opakovane = []
+    for kod in kody:
+        pocty[kod] = pocty.get(kod, 0) + 1
+        if pocty[kod] == 2:
+            opakovane.append(kod)
+    return {"ruznych": len(pocty), "opakovane": opakovane}
+### r12_q02
+def nejzadanejsi(zaznamy, kolik):
+    pocty = {}
+    for nazev in zaznamy:
+        if nazev in pocty:
+            pocty[nazev] += 1
+        else:
+            pocty[nazev] = 1
+    serazene = sorted(pocty.items(), key=lambda polozka: (-polozka[1], polozka[0]))
+    return [nazev for nazev, _ in serazene[:kolik]]
+### r12_q03
+import collections
+
+
+class Vydejna:
+    def __init__(self):
+        self.fronta = collections.deque()
+
+    def prijde(self, jmeno):
+        self.fronta.append(jmeno)
+
+    def prednost(self, jmeno):
+        self.fronta.appendleft(jmeno)
+
+    def odchod(self, jmeno):
+        try:
+            self.fronta.remove(jmeno)
+        except ValueError:
+            pass
+
+    def obsluz(self):
+        return self.fronta.popleft() if self.fronta else None
+
+
+def smena(pokyny):
+    vydejna = Vydejna()
+    obslouzeni = []
+    akce = {"prijde": vydejna.prijde, "prednost": vydejna.prednost, "odchod": vydejna.odchod}
+    for druh, jmeno in pokyny:
+        if druh in akce:
+            akce[druh](jmeno)
+        else:
+            kdo = vydejna.obsluz()
+            if kdo is not None:
+                obslouzeni.append(kdo)
+    return obslouzeni, list(vydejna.fronta)
+### r12_q04
+def soucty(kniha, dotazy):
+    stavy = [0]
+    for den in kniha:
+        stavy.append(stavy[-1] + den)
+    odpovedi = []
+    for l, r in dotazy:
+        odpovedi.append(stavy[r + 1] - stavy[l])
+    return odpovedi
+### r12_q04
+from itertools import accumulate
+
+
+def soucty(kniha, dotazy):
+    stavy = [0] + list(accumulate(kniha))
+    return [stavy[konec + 1] - stavy[zacatek] for zacatek, konec in dotazy]
+### r12_boss
+import heapq
+
+
+def main():
+    pocet = int(input())
+    cenik = dict()
+    for _ in range(pocet):
+        nazev, cena = input().split()
+        cenik[nazev] = int(cena)
+    celkem = 0
+    chybi = 0
+    while True:
+        try:
+            dotaz = input()
+        except EOFError:
+            break
+        cena = cenik.get(dotaz)
+        if cena is None:
+            chybi += 1
+        else:
+            celkem += cena
+    print("Celkem " + str(celkem) + ", nenalezeno " + str(chybi))
+    halda = [(-cena, nazev) for nazev, cena in cenik.items()]
+    heapq.heapify(halda)
+    for _ in range(min(3, len(halda))):
+        minus, nazev = heapq.heappop(halda)
+        print(nazev, -minus)
+
+
+main()
+### r13_q01
+def vykovej(platy, zbroj=None):
+    vysledek = [] if zbroj is None else zbroj
+    vysledek.extend(platy)
+    return vysledek
+
+
+def dilna(zakazky):
+    hotove = [vykovej(platy) for platy in zakazky]
+    oprava = ["stará přilba"]
+    vykovej(["nýt"], oprava)
+    return hotove, oprava
+### r13_q03
+def varianta(sperk, nazev, vymena):
+    kameny = []
+    for kamen in sperk["kameny"]:
+        novy = dict(kamen)
+        if novy["druh"] in vymena:
+            novy["druh"] = vymena[novy["druh"]]
+        kameny.append(novy)
+    nova = sperk.copy()
+    nova["nazev"] = nazev
+    nova["kameny"] = kameny
+    return nova
+### r13_q03
+def varianta(sperk, nazev, vymena):
+    return {
+        **sperk,
+        "nazev": nazev,
+        "kameny": [{**k, "druh": vymena.get(k["druh"], k["druh"])} for k in sperk["kameny"]],
+    }
+### r13_q04
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Mec:
+    cepel: str
+    ostrost: int = 10
+
+    def nabrus(self, o):
+        nova = self.ostrost + o
+        if nova > 100:
+            nova = 100
+        return Mec(self.cepel, nova)
+
+    def prekovej(self, cepel):
+        return Mec(cepel=cepel)
+
+
+def historie(cepel, kroky):
+    mec = Mec(cepel)
+    verze = [(mec.cepel, mec.ostrost)]
+    for krok in kroky:
+        if krok[0] == "nabrus":
+            mec = mec.nabrus(krok[1])
+        else:
+            mec = mec.prekovej(krok[1])
+        verze.append((mec.cepel, mec.ostrost))
+    return verze
+### r13_q05
+def nova_truhla(nosnost):
+    ingoty = []
+
+    def vloz(vaha):
+        volno = nosnost - sum(ingoty)
+        if vaha <= volno:
+            ingoty.append(vaha)
+            return volno - vaha
+        return None
+
+    return vloz
+
+
+def zkouska(nosnosti, pokyny):
+    truhly = []
+    for nosnost in nosnosti:
+        truhly.append(nova_truhla(nosnost))
+    odpovedi = []
+    for cislo, vaha in pokyny:
+        odpovedi.append(truhly[cislo](vaha))
+    return odpovedi
+### r13_boss
+def main():
+    dilna = {}
+    pokladnice = {}
+    zaloha = None
+    while True:
+        try:
+            radek = input()
+        except EOFError:
+            break
+        slova = radek.split()
+        prikaz = slova[0]
+        ok = True
+        if prikaz == "kovej":
+            pokladnice.pop(slova[1], None)
+            dilna[slova[1]] = int(slova[2])
+        elif prikaz == "predej":
+            if slova[1] in dilna:
+                pokladnice[slova[1]] = dilna.pop(slova[1])
+            else:
+                ok = False
+        elif prikaz == "vylepsi":
+            if slova[1] in dilna:
+                dilna[slova[1]] += int(slova[2])
+            elif slova[1] in pokladnice:
+                pokladnice[slova[1]] += int(slova[2])
+            else:
+                ok = False
+        elif prikaz == "tav":
+            if slova[1] in dilna:
+                del dilna[slova[1]]
+            elif slova[1] in pokladnice:
+                del pokladnice[slova[1]]
+            else:
+                ok = False
+        elif prikaz == "zaloha":
+            zaloha = (dilna.copy(), pokladnice.copy())
+        elif prikaz == "obnov":
+            if zaloha is None:
+                ok = False
+            else:
+                dilna, pokladnice = zaloha[0].copy(), zaloha[1].copy()
+        if not ok:
+            print(f"Nelze: {radek}")
+    print("Dílna:", len(dilna))
+    print("Pokladnice:", len(pokladnice))
+    print("Síla pokladnice:", sum(pokladnice.values()))
+
+
+main()
+### r14_q01
+def secti(radky):
+    cisla = []
+    spatne = 0
+    for radek in radky:
+        try:
+            cisla.append(int(radek))
+        except ValueError:
+            spatne += 1
+    return sum(cisla), spatne
+### r14_q02
+class NeplatnaZaloba(ValueError):
+    def __init__(self, pole, duvod):
+        ValueError.__init__(self, pole, duvod)
+        self.pole = pole
+        self.duvod = duvod
+
+
+def over_jmeno(zaloba, pole):
+    if pole not in zaloba or zaloba[pole].strip() == "":
+        raise NeplatnaZaloba(pole, "chybí")
+
+
+def over(zaloba):
+    over_jmeno(zaloba, "zalobce")
+    over_jmeno(zaloba, "zalovany")
+    if zaloba["zalobce"] == zaloba["zalovany"]:
+        raise NeplatnaZaloba("zalovany", "žaluje sám sebe")
+    if "castka" not in zaloba or type(zaloba["castka"]) != int:
+        raise NeplatnaZaloba("castka", "není číslo")
+    if zaloba["castka"] <= 0:
+        raise NeplatnaZaloba("castka", "není kladná")
+
+
+def podatelna(zaloby):
+    odmitnute = []
+    for i in range(len(zaloby)):
+        try:
+            over(zaloby[i])
+        except NeplatnaZaloba as e:
+            odmitnute.append([i + 1, e.pole, e.duvod])
+    return {"prijate": len(zaloby) - len(odmitnute), "odmitnute": odmitnute}
+### r14_q03
+def precti(text):
+    cislice = text[1:] if text.startswith("-") else text
+    if not 1 <= len(cislice) <= 6:
+        return None
+    for znak in cislice:
+        if znak not in "0123456789":
+            return None
+    return int(text)
+
+
+def zapisy(texty):
+    return [precti(text) for text in texty]
+### r14_q03
+def precti(text):
+    jadro = text.removeprefix("-")
+    if 0 < len(jadro) <= 6 and all(z in "0123456789" for z in jadro):
+        return int(text)
+    return None
+
+
+def zapisy(texty):
+    return [precti(text) for text in texty]
+### r14_q04
+class Spis:
+    def __init__(self, nazev, stran, denik):
+        self.nazev = nazev
+        self.stran = stran
+        self.denik = denik
+
+    def __enter__(self):
+        self.denik.append(f"otevřen {self.nazev}")
+        return self
+
+    def __exit__(self, druh, chyba, stopa):
+        self.denik.append(f"zavřen {self.nazev}")
+
+    def precti(self, strana):
+        if not 1 <= strana <= self.stran:
+            raise ValueError("taková strana není")
+        return f"strana {strana}"
+
+
+def nahlednout(spis, strana, denik):
+    with spis:
+        denik.append(spis.precti(strana))
+
+
+def prohlidka(pozadavky):
+    denik = []
+    for nazev, stran, strana in pozadavky:
+        try:
+            nahlednout(Spis(nazev, stran, denik), strana, denik)
+        except ValueError:
+            denik.append("chyba")
+    return denik
+### r14_q05
+class transakce:
+    def __init__(self, archiv):
+        self.archiv = archiv
+
+    def __enter__(self):
+        self.puvodni = self.archiv.copy()
+        return self.archiv
+
+    def __exit__(self, druh, chyba, stopa):
+        if druh is not None:
+            self.archiv.clear()
+            self.archiv.update(self.puvodni)
+        return False
+
+
+def zpracuj(archiv, davky):
+    vysledky = []
+    for davka in davky:
+        try:
+            with transakce(archiv):
+                for spis, zmena in davka:
+                    if spis not in archiv:
+                        archiv[spis] = 0
+                    archiv[spis] += zmena
+                    if archiv[spis] < 0:
+                        raise ValueError("pod nulou")
+            vysledky.append(True)
+        except ValueError:
+            vysledky.append(False)
+    return archiv, vysledky
+### r14_boss
+def duvod_chyby(slova, dluhy):
+    if len(slova) != 3:
+        return "počet slov"
+    ukon, jmeno, castka = slova
+    if ukon != "dluh" and ukon != "splatka":
+        return "úkon"
+    if not jmeno.isalpha():
+        return "jméno"
+    if len(castka) > 7 or any(z not in "0123456789" for z in castka) or int(castka) == 0:
+        return "částka"
+    if ukon == "splatka":
+        if dluhy.get(jmeno, 0) == 0:
+            return "dlužník"
+        if int(castka) > dluhy[jmeno]:
+            return "přeplatek"
+    return None
+
+
+def main():
+    dluhy = {}
+    zamitnuto = 0
+    cislo = 0
+    while True:
+        try:
+            radek = input()
+        except EOFError:
+            break
+        cislo += 1
+        slova = radek.split()
+        if not slova:
+            continue
+        duvod = duvod_chyby(slova, dluhy)
+        if duvod is not None:
+            zamitnuto += 1
+            print(f"Řádek {cislo}: {duvod}")
+            continue
+        znamenko = 1 if slova[0] == "dluh" else -1
+        dluhy[slova[1]] = dluhy.get(slova[1], 0) + znamenko * int(slova[2])
+    for dluh, jmeno in sorted((-d, j) for j, d in dluhy.items() if d > 0):
+        print(f"{jmeno}: {-dluh}")
+    print(f"Zamítnuto: {zamitnuto}")
+
+
+main()
+### r15_q02
+def nacti_kola(popis):
+    kola = []
+    for cast in popis.split(","):
+        nazev, zuby = cast.split(":")
+        pocet = int(zuby.strip())
+        kola.append({"nazev": nazev.strip(), "zuby": pocet})
+    return kola
+
+
+def nejvetsi(kola):
+    return max(kolo["zuby"] for kolo in kola)
+
+
+def prevod(popis):
+    kola = nacti_kola(popis)
+    return nejvetsi(kola) / kola[0]["zuby"]
+### r15_q03
+def spotreba(stavy):
+    return sum((ted - predtim) % 1000 for predtim, ted in zip(stavy, stavy[1:]))
+### r15_q03
+def spotreba(stavy):
+    celkem = 0
+    for i in range(1, len(stavy)):
+        rozdil = stavy[i] - stavy[i - 1]
+        if stavy[i] < stavy[i - 1]:
+            rozdil = 1000 - stavy[i - 1] + stavy[i]
+        celkem += rozdil
+    return celkem
+### r15_q04
+def vazeni(vahy):
+    celkem = 0
+    zavady = []
+    for i in range(len(vahy)):
+        try:
+            hodnota = int(vahy[i])
+        except (ValueError, TypeError) as chyba:
+            druh = "text" if isinstance(chyba, ValueError) else "typ"
+            zavady.append((i + 1, druh))
+        else:
+            celkem += hodnota
+    return celkem, zavady
+### r15_q05
+// ===== soubor: main.py =====
+from prevod import pomer
+
+
+def otacky(vstup, pary):
+    rychlost = vstup
+    for hnaci, hnane in pary:
+        nasobek = pomer(hnaci, hnane)
+        rychlost = rychlost * nasobek * -1
+    return rychlost
+// ===== soubor: prevod.py =====
+"""Výpočty pro ozubená kola."""
+
+
+def pomer(hnaci, hnane):
+    """Kolikrát se hnané kolo točí rychleji než hnací."""
+    return hnaci / hnane
+### r15_q06
+import unittest
+
+
+def posun(hodiny, minuty, o):
+    celkem = (hodiny * 60 + minuty + o) % (24 * 60)
+    return divmod(celkem, 60)
+
+
+class TestHodin(unittest.TestCase):
+    def test_behem_dne(self):
+        self.assertEqual(posun(8, 15, 50), (9, 5))
+
+    def test_pres_pulnoc(self):
+        self.assertEqual(posun(23, 50, 20), (0, 10))
+
+    def test_zpet(self):
+        self.assertEqual(posun(0, 5, -10), (23, 55))
+### r15_q07
+import unittest
+
+
+class TestVahy(unittest.TestCase):
+    def test_tabulka(self):
+        for kg, cekam in [(0, 0), (1, 5), (4, 5), (5, 5), (6, 10), (10, 10), (11, 15)]:
+            self.assertEqual(zaokrouhli(kg), cekam)
+
+    def test_zaporna(self):
+        for kg in (-1, -7):
+            with self.assertRaises(ValueError):
+                zaokrouhli(kg)
+
+
+def testy():
+    spust(TestVahy)
+### r15_boss
+import unittest
+
+
+def prumer(hodnoty):
+    if len(hodnoty) == 0:
+        raise ValueError("nic k počítání")
+    celkem = 0
+    for hodnota in hodnoty:
+        celkem += hodnota
+    return celkem / len(hodnoty)
+
+
+def median(hodnoty):
+    if not hodnoty:
+        raise ValueError("nic k počítání")
+    rada = sorted(hodnoty)
+    n = len(rada)
+    return (rada[(n - 1) // 2] + rada[n // 2]) / 2
+
+
+def odlehle(hodnoty, mez):
+    stred = median(hodnoty)
+    daleko = []
+    for hodnota in hodnoty:
+        if hodnota > stred + mez or hodnota < stred - mez:
+            daleko.append(hodnota)
+    return daleko
+
+
+class TestStatistiky(unittest.TestCase):
+    def test_prumer(self):
+        self.assertEqual(prumer([2, 3]), 2.5)
+        self.assertEqual(prumer([7]), 7)
+
+    def test_median_lichy(self):
+        self.assertEqual(median([30, 10, 20]), 20)
+
+    def test_median_sudy(self):
+        self.assertEqual(median([8, 2, 4, 100]), 6)
+
+    def test_median_vstup_zustane(self):
+        data = [5, 4, 3]
+        median(data)
+        self.assertEqual(data, [5, 4, 3])
+
+    def test_prazdne(self):
+        with self.assertRaises(ValueError):
+            prumer([])
+        with self.assertRaises(ValueError):
+            median([])
+        with self.assertRaises(ValueError):
+            odlehle([], 3)
+
+    def test_odlehle(self):
+        self.assertEqual(odlehle([100, 50, 51, 49, 0], 10), [100, 0])
+        self.assertEqual(odlehle([2, 4, 6], 2), [])
+
+
+def testy():
+    spust(TestStatistiky)
+### r16_q01
+from functools import wraps
+
+
+def pamatuj(funkce):
+    hotove = {}
+
+    @wraps(funkce)
+    def obal(*argumenty):
+        try:
+            return hotove[argumenty]
+        except KeyError:
+            vysledek = hotove[argumenty] = funkce(*argumenty)
+            return vysledek
+
+    return obal
+
+
+def zkouska(dotazy):
+    volani = []
+
+    @pamatuj
+    def mocnina(zaklad, n):
+        volani.append([zaklad, n])
+        return zaklad ** n
+
+    return [mocnina(zaklad, n) for zaklad, n in dotazy], volani
+### r16_q01
+from functools import lru_cache
+
+
+def pamatuj(funkce):
+    return lru_cache(maxsize=None)(funkce)
+
+
+def zkouska(dotazy):
+    volani = []
+
+    @pamatuj
+    def mocnina(zaklad, n):
+        volani.append([zaklad, n])
+        return zaklad ** n
+
+    return [mocnina(zaklad, n) for zaklad, n in dotazy], volani
+### r16_q02
+def zebricek(body):
+    skupiny = {}
+    for jmeno, pocet in body:
+        skupiny.setdefault(pocet, []).append(jmeno)
+    radky = []
+    lepsich = 0
+    for pocet in sorted(skupiny, reverse=True):
+        jmena = sorted(skupiny[pocet])
+        radky.append(f"{lepsich + 1}. {', '.join(jmena)} {pocet}")
+        lepsich += len(jmena)
+    return radky
+### r16_q02
+def zebricek(body):
+    radky = []
+    for hodnota in sorted({pocet for _, pocet in body}, reverse=True):
+        jmena = sorted(jmeno for jmeno, pocet in body if pocet == hodnota)
+        misto = 1 + sum(1 for _, pocet in body if pocet > hodnota)
+        radky.append(str(misto) + ". " + ", ".join(jmena) + " " + str(hodnota))
+    return radky
+### r16_q03
+def znacky(radky):
+    predchozi = ""
+    for radek in radky:
+        znacka, dvojtecka, _ = radek.partition(":")
+        znacka = znacka.strip()
+        if not dvojtecka or radek.startswith("#"):
+            continue
+        if znacka != "" and znacka != predchozi:
+            predchozi = znacka
+            yield znacka
+
+
+def nahled(radky, kolik):
+    pocet = 0
+
+    def zdroj():
+        nonlocal pocet
+        for radek in radky:
+            pocet += 1
+            yield radek
+
+    nalezene = []
+    if kolik > 0:
+        for znacka in znacky(zdroj()):
+            nalezene.append(znacka)
+            if len(nalezene) == kolik:
+                break
+    return nalezene, pocet
+### r16_q04
+from abc import ABC, abstractmethod
+
+
+class Vazitelne(ABC):
+    @abstractmethod
+    def vaha(self):
+        pass
+
+    @abstractmethod
+    def popis(self):
+        pass
+
+
+class Runa(Vazitelne):
+    def __init__(self, jmeno, hmotnost):
+        self.jmeno = jmeno
+        self.hmotnost = hmotnost
+
+    def vaha(self):
+        return self.hmotnost
+
+    def popis(self):
+        return "runa " + self.jmeno
+
+
+class Svitek(Vazitelne):
+    def __init__(self, stran):
+        self.stran = stran
+
+    def vaha(self):
+        return self.stran * 2
+
+    def popis(self):
+        return "svitek " + str(self.stran)
+
+
+class Vak(Vazitelne):
+    def __init__(self, veci):
+        self.veci = veci
+
+    def vaha(self):
+        celkem = 1
+        for vec in self.veci:
+            celkem += vec.vaha()
+        return celkem
+
+    def popis(self):
+        return "vak " + str(len(self.veci))
+
+
+def vyrob(zapis):
+    if zapis[0] == "runa":
+        return Runa(zapis[1], zapis[2])
+    if zapis[0] == "svitek":
+        return Svitek(zapis[1])
+    return Vak([vyrob(dalsi) for dalsi in zapis[1]])
+
+
+def vazeni(popisy):
+    nejvic = None
+    celkem = 0
+    for zapis in popisy:
+        vec = vyrob(zapis)
+        celkem += vec.vaha()
+        if nejvic is None or vec.vaha() > nejvic.vaha():
+            nejvic = vec
+    if nejvic is None:
+        return "nic", 0
+    return nejvic.popis(), celkem
+### r16_q05
+def sude(cisla):
+    return [x for x in cisla if x % 2 == 0]
+
+
+def mocnina(cisla):
+    return [x * x for x in cisla]
+
+
+def nejmene(cisla, k):
+    return [x for x in cisla if x >= k]
+
+
+def prvnich(cisla, k):
+    return cisla[:k]
+
+
+def serad(cisla):
+    return sorted(cisla)
+
+
+def retez(sily, kroky):
+    funkce = {"sude": sude, "mocnina": mocnina, "nejmene": nejmene, "prvnich": prvnich, "serad": serad}
+    vysledek = list(sily)
+    for krok in kroky:
+        vysledek = funkce[krok[0]](vysledek, *krok[1:])
+    return vysledek
+### r16_q06
+from abc import ABC, abstractmethod
+
+
+class Sleva(ABC):
+    @abstractmethod
+    def spocti(self, nazvy, ceny, soucet):
+        pass
+
+
+class Procentni(Sleva):
+    def __init__(self, p):
+        self.p = int(p)
+
+    def spocti(self, nazvy, ceny, soucet):
+        return soucet * self.p // 100
+
+
+class ZaCastku(Sleva):
+    def __init__(self, od, kolik):
+        self.od = int(od)
+        self.kolik = int(kolik)
+
+    def spocti(self, nazvy, ceny, soucet):
+        if soucet < self.od:
+            return 0
+        return self.kolik
+
+
+class KusZdarma(Sleva):
+    def __init__(self, zbozi, n):
+        self.zbozi = zbozi
+        self.n = int(n)
+
+    def spocti(self, nazvy, ceny, soucet):
+        kusu = nazvy.count(self.zbozi)
+        if kusu == 0:
+            return 0
+        return (kusu // self.n) * ceny[self.zbozi]
+
+
+def main():
+    druhy = {"procent": Procentni, "castka": ZaCastku, "kusy": KusZdarma}
+    ceny = {}
+    slevy = []
+    platby = []
+    while True:
+        try:
+            slova = input().split()
+        except EOFError:
+            break
+        if slova[0] == "zbozi":
+            ceny[slova[1]] = int(slova[2])
+        elif slova[0] == "sleva":
+            slevy.append(druhy[slova[1]](*slova[2:]))
+        else:
+            jmeno = slova[1]
+            nazvy = slova[2:]
+            chybne = [n for n in nazvy if n not in ceny]
+            if chybne:
+                print(f"{jmeno}: neznámé zboží {chybne[0]}")
+                continue
+            soucet = sum(ceny[n] for n in nazvy)
+            nejlepsi = 0
+            for sleva in slevy:
+                nejlepsi = max(nejlepsi, sleva.spocti(nazvy, ceny, soucet))
+            nejlepsi = min(nejlepsi, soucet)
+            platby.append(soucet - nejlepsi)
+            print(f"{jmeno}: zaplatí {soucet - nejlepsi}, sleva {nejlepsi}")
+    print(f"Nákupů: {len(platby)}")
+    print(f"Drahých: {len([p for p in platby if p > 100])}")
+    print(f"Tržba: {sum(platby)}")
+
+
+main()
+### r16_boss
+import json
+
+FORMATY = {}
+
+
+def vypis(nazev):
+    def registruj(funkce):
+        FORMATY[nazev] = funkce
+        return funkce
+    return registruj
+
+
+@vypis("tabulka")
+def jako_tabulka(studenti, vynechano):
+    sirka = 0
+    for student in studenti:
+        sirka = max(sirka, len(student["jmeno"]))
+    for s in studenti:
+        print(s["jmeno"].ljust(sirka), f"{s['prumer']:>5.1f}", s["nejlepsi"])
+    print("Vynecháno:", vynechano)
+
+
+@vypis("csv")
+def jako_csv(studenti, vynechano):
+    print("jmeno,prumer,nejlepsi")
+    for s in studenti:
+        print(",".join([s["jmeno"], f"{s['prumer']:.1f}", s["nejlepsi"]]))
+
+
+@vypis("json")
+def jako_json(studenti, vynechano):
+    print(json.dumps({"studenti": studenti, "vynechano": vynechano}, ensure_ascii=False))
+
+
+def main():
+    zvoleny = input().strip()
+    zapisy = {}
+    vynechano = 0
+    while True:
+        try:
+            radek = input()
+        except EOFError:
+            break
+        casti = [c.strip() for c in radek.split(";")]
+        platny = len(casti) == 3 and "" not in casti
+        if platny:
+            platny = casti[2].isdigit() and int(casti[2]) <= 100
+        if not platny:
+            vynechano += 1
+            continue
+        zapisy[(casti[0], casti[1])] = int(casti[2])
+    studenti = []
+    for jmeno in {jmeno for jmeno, _ in zapisy}:
+        predmety = {p: b for (j, p), b in zapisy.items() if j == jmeno}
+        prumer = round(sum(predmety.values()) / len(predmety), 1)
+        nejvic = max(predmety.values())
+        nejlepsi = min(p for p in predmety if predmety[p] == nejvic)
+        studenti.append({"jmeno": jmeno, "prumer": prumer, "nejlepsi": nejlepsi})
+    studenti.sort(key=lambda s: s["jmeno"])
+    studenti.sort(key=lambda s: s["prumer"], reverse=True)
+    FORMATY[zvoleny](studenti, vynechano)
+
+
+main()
+### r17_q01
+import json
+from abc import ABC, abstractmethod
+
+
+class Predmet(ABC):
+    def __init__(self, jmeno, zaklad):
+        self.jmeno = jmeno
+        self.zaklad = zaklad
+
+    @abstractmethod
+    def cena(self):
+        pass
+
+    @abstractmethod
+    def popis(self):
+        pass
+
+    @abstractmethod
+    def pouzij(self):
+        pass
+
+    @abstractmethod
+    def zaznam(self):
+        pass
+
+
+class Zbran(Predmet):
+    def __init__(self, jmeno, zaklad, utok, stav):
+        super().__init__(jmeno, zaklad)
+        self.utok = utok
+        self.stav = stav
+
+    def cena(self):
+        return self.zaklad * self.stav // 100 + 2 * self.utok
+
+    def popis(self):
+        return f"{self.jmeno} (útok {self.utok})"
+
+    def pouzij(self):
+        self.stav = self.stav - 10 if self.stav > 10 else 0
+
+    def zaznam(self):
+        return {"druh": "zbran", "jmeno": self.jmeno, "zaklad": self.zaklad, "utok": self.utok, "stav": self.stav}
+
+
+class Lektvar(Predmet):
+    def __init__(self, jmeno, zaklad, davky):
+        super().__init__(jmeno, zaklad)
+        self.davky = davky
+
+    def cena(self):
+        return self.zaklad * self.davky
+
+    def popis(self):
+        return f"{self.jmeno} (dávek {self.davky})"
+
+    def pouzij(self):
+        if self.davky > 0:
+            self.davky -= 1
+
+    def zaznam(self):
+        return {"druh": "lektvar", "jmeno": self.jmeno, "zaklad": self.zaklad, "davky": self.davky}
+
+
+class Svitek(Predmet):
+    def __init__(self, jmeno, zaklad, kouzlo):
+        super().__init__(jmeno, zaklad)
+        self.kouzlo = kouzlo
+
+    def cena(self):
+        return self.zaklad
+
+    def popis(self):
+        return f"{self.jmeno}: {self.kouzlo}"
+
+    def pouzij(self):
+        pass
+
+    def zaznam(self):
+        return {"druh": "svitek", "jmeno": self.jmeno, "zaklad": self.zaklad, "kouzlo": self.kouzlo}
+
+
+def dilo(text, pouziti):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return {"chyba": "json"}
+    predmety = []
+    chyby = []
+    for i, z in enumerate(data):
+        try:
+            druh = z["druh"]
+            if druh == "zbran":
+                predmety.append(Zbran(z["jmeno"], z["zaklad"], z["utok"], z["stav"]))
+            elif druh == "lektvar":
+                predmety.append(Lektvar(z["jmeno"], z["zaklad"], z["davky"]))
+            elif druh == "svitek":
+                predmety.append(Svitek(z["jmeno"], z["zaklad"], z["kouzlo"]))
+            else:
+                chyby.append(i)
+        except KeyError:
+            chyby.append(i)
+    for jmeno in pouziti:
+        for p in [p for p in predmety if p.jmeno == jmeno]:
+            p.pouzij()
+    celkem = 0
+    for p in predmety:
+        celkem += p.cena()
+    return {"popisy": [p.popis() for p in predmety], "celkem": celkem,
+            "zaznamy": [p.zaznam() for p in predmety], "chyby": chyby}
+### r17_q02
+import unittest
+
+
+class TestInventare(unittest.TestCase):
+    def setUp(self):
+        self.inventar = Inventar(5)
+
+    def naplneny(self):
+        self.inventar.pridej("lano", 2)
+        self.inventar.pridej("houba")
+
+    def test_pridani_a_soucet(self):
+        self.naplneny()
+        self.inventar.pridej("lano")
+        self.assertEqual(self.inventar.pocet("lano"), 3)
+        self.assertEqual(self.inventar.pocet("houba"), 1)
+        self.assertEqual(self.inventar.pocet("nic"), 0)
+
+    def test_kapacita(self):
+        self.naplneny()
+        self.inventar.pridej("med", 2)
+        with self.assertRaises(PlnyInventar):
+            self.inventar.pridej("med")
+        self.assertEqual(self.inventar.pocet("med"), 2)
+
+    def test_spatny_pocet(self):
+        for kusy in (0, -2):
+            with self.assertRaises(ValueError):
+                self.inventar.pridej("lano", kusy)
+
+    def test_odeber(self):
+        self.naplneny()
+        self.inventar.odeber("lano", 2)
+        self.assertEqual(self.inventar.jmena(), ["houba"])
+
+    def test_odeber_vic(self):
+        self.naplneny()
+        with self.assertRaises(KeyError):
+            self.inventar.odeber("houba", 2)
+        self.assertEqual(self.inventar.pocet("houba"), 1)
+
+    def test_razeni(self):
+        self.naplneny()
+        self.assertEqual(self.inventar.jmena(), ["houba", "lano"])
+
+    def test_nove_jsou_prazdne(self):
+        self.naplneny()
+        self.assertEqual(Inventar(5).jmena(), [])
+
+    def test_ulozeni(self):
+        self.naplneny()
+        jiny = Inventar.nacti(self.inventar.uloz())
+        self.assertEqual(jiny.kapacita, 5)
+        self.assertEqual(jiny.jmena(), ["houba", "lano"])
+        self.assertEqual(jiny.pocet("lano"), 2)
+        with self.assertRaises(PlnyInventar):
+            jiny.pridej("med", 3)
+
+
+def testy():
+    spust(TestInventare)
+### r17_boss
+// ===== soubor: main.py =====
+import prikazy
+from sklad import Sklad
+
+
+def main():
+    stav = prikazy.Stav(Sklad())
+    while True:
+        try:
+            radek = input()
+        except EOFError:
+            break
+        slova = radek.split()
+        if slova:
+            prikazy.proved(stav, slova)
+    predmety = stav.sklad.predmety
+    kusu = sum(p["kusy"] for p in predmety.values())
+    hodnota = sum(p["kusy"] * p["cena"] for p in predmety.values())
+    print(f"Druhů: {len(predmety)}, kusů: {kusu}, hodnota: {hodnota}")
+
+
+main()
+// ===== soubor: sklad.py =====
+class Chyba(Exception):
+    pass
+
+
+class Sklad:
+    def __init__(self, predmety=None):
+        self.predmety = {} if predmety is None else predmety
+
+    def kopie(self):
+        return Sklad({jmeno: dict(p) for jmeno, p in self.predmety.items()})
+
+    def zaved(self, jmeno, druh, cena):
+        if jmeno in self.predmety:
+            raise Chyba("už existuje")
+        self.predmety[jmeno] = {"druh": druh, "kusy": 0, "cena": cena}
+
+    def zmen(self, jmeno, o):
+        if jmeno not in self.predmety:
+            raise Chyba("neznámý předmět")
+        nove = self.predmety[jmeno]["kusy"] + o
+        if nove < 0:
+            raise Chyba("málo kusů")
+        self.predmety[jmeno]["kusy"] = nove
+// ===== soubor: uloziste.py =====
+import csv
+import json
+
+from sklad import Chyba, Sklad
+
+
+def uloz(sklad, nazev):
+    with open(nazev, "w", encoding="utf-8") as soubor:
+        soubor.write(json.dumps(sklad.predmety, ensure_ascii=False))
+
+
+def precti(nazev):
+    try:
+        with open(nazev, encoding="utf-8") as soubor:
+            return soubor.read()
+    except FileNotFoundError:
+        raise Chyba("soubor není")
+
+
+def nacti(nazev):
+    text = precti(nazev)
+    try:
+        data = json.loads(text)
+        for p in data.values():
+            if p["druh"] not in ("zbran", "lektvar") or p["kusy"] < 0 or p["cena"] < 0:
+                raise Chyba("poškozený soubor")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise Chyba("poškozený soubor")
+    return Sklad(data)
+
+
+def export(sklad, nazev):
+    with open(nazev, "w", encoding="utf-8", newline="") as soubor:
+        zapis = csv.writer(soubor)
+        zapis.writerow(["jmeno", "druh", "kusy", "cena"])
+        for jmeno in sorted(sklad.predmety):
+            p = sklad.predmety[jmeno]
+            zapis.writerow([jmeno, p["druh"], p["kusy"], p["cena"]])
+// ===== soubor: prikazy.py =====
+import uloziste
+import zkousky
+from sklad import Chyba
+
+DELKY = {"zbran": 4, "lektvar": 4, "prijem": 3, "vydej": 3, "hledej": 2, "prehled": 2,
+         "uloz": 2, "nacti": 2, "export": 2, "ukaz": 2, "zpet": 1, "zkousky": 1}
+
+
+class Stav:
+    def __init__(self, sklad):
+        self.sklad = sklad
+        self.historie = []
+
+
+def cislo(text):
+    if not text.isdigit() or int(text) < 1:
+        raise Chyba("příkaz")
+    return int(text)
+
+
+def vypis_prehled(sklad, podle):
+    predmety = sklad.predmety
+    if podle == "jmeno":
+        jmena = sorted(predmety)
+    elif podle == "hodnota":
+        jmena = sorted(predmety, key=lambda j: (-predmety[j]["kusy"] * predmety[j]["cena"], j))
+    else:
+        raise Chyba("příkaz")
+    for jmeno in jmena:
+        kusy = predmety[jmeno]["kusy"]
+        cena = predmety[jmeno]["cena"]
+        print(f"{jmeno}: {kusy} ks po {cena} = {kusy * cena}")
+
+
+def zmen_stav(stav, slova):
+    prikaz = slova[0]
+    novy = stav.sklad.kopie()
+    if prikaz == "zbran":
+        novy.zaved(slova[1], prikaz, cislo(slova[2]) + 2 * cislo(slova[3]))
+    elif prikaz == "lektvar":
+        novy.zaved(slova[1], prikaz, cislo(slova[2]) * cislo(slova[3]))
+    elif prikaz == "prijem":
+        novy.zmen(slova[1], cislo(slova[2]))
+    elif prikaz == "vydej":
+        novy.zmen(slova[1], -cislo(slova[2]))
+    else:
+        novy = uloziste.nacti(slova[1])
+    stav.historie.append(stav.sklad)
+    stav.sklad = novy
+
+
+def jine(stav, slova):
+    prikaz = slova[0]
+    if prikaz == "hledej":
+        nalezeno = [j for j in sorted(stav.sklad.predmety) if slova[1].lower() in j.lower()]
+        print("Nalezeno: " + (", ".join(nalezeno) if nalezeno else "nic"))
+    elif prikaz == "prehled":
+        vypis_prehled(stav.sklad, slova[1])
+    elif prikaz == "uloz":
+        uloziste.uloz(stav.sklad, slova[1])
+    elif prikaz == "export":
+        uloziste.export(stav.sklad, slova[1])
+    elif prikaz == "ukaz":
+        print(uloziste.precti(slova[1]).rstrip("\n"))
+    elif prikaz == "zpet":
+        if not stav.historie:
+            raise Chyba("není co vrátit")
+        stav.sklad = stav.historie.pop()
+    else:
+        print("Zkoušky: v pořádku" if zkousky.spust() else "Zkoušky: chyba")
+
+
+def proved(stav, slova):
+    try:
+        if DELKY.get(slova[0]) != len(slova):
+            raise Chyba("příkaz")
+        if slova[0] in ("zbran", "lektvar", "prijem", "vydej", "nacti"):
+            zmen_stav(stav, slova)
+        else:
+            jine(stav, slova)
+    except Chyba as chyba:
+        print(f"Chyba: {chyba}")
+// ===== soubor: zkousky.py =====
+import unittest
+
+from sklad import Chyba, Sklad
+
+
+class TestSkladu(unittest.TestCase):
+    def setUp(self):
+        self.sklad = Sklad()
+        self.sklad.zaved("Luk", "zbran", 12)
+
+    def test_prijem(self):
+        self.sklad.zmen("Luk", 4)
+        self.assertEqual(self.sklad.predmety["Luk"]["kusy"], 4)
+
+    def test_malo_kusu(self):
+        with self.assertRaises(Chyba):
+            self.sklad.zmen("Luk", -1)
+
+    def test_dvakrat_nejde(self):
+        with self.assertRaises(Chyba):
+            self.sklad.zaved("Luk", "zbran", 3)
+
+
+def spust(trida=TestSkladu):
+    for jmeno in dir(trida):
+        if jmeno.startswith("test_"):
+            zkouska = trida()
+            zkouska.setUp()
+            try:
+                getattr(zkouska, jmeno)()
+            except Exception:
+                return False
+    return True
+### field_01_1_2
+def zbyle(penize, utraceno):
+    zbytek = penize - utraceno
+    return zbytek
+### field_01_2_2
+def prumer_tri(a, b, c):
+    return sum([a, b, c]) / 3
+### field_01_3_1
+def krabice(kusy):
+    pocet = 0
+    while kusy >= 6:
+        kusy -= 6
+        pocet += 1
+    return pocet
+### field_01_3_2
+def navic(kusy):
+    return kusy - kusy // 5 * 5
+### field_01_4_3
+def hlaska(pocet):
+    return "Máš " + str(pocet) + " mincí."
+### field_01_7_1
+def minuty_celkem(hodiny, minuty):
+    celkem = minuty
+    celkem += 60 * hodiny
+    return celkem
+### field_01_8_3
+def ucet(kusy, cena, poplatek):
+    return poplatek + cena * kusy
+### field_02_1_2
+def sleva(cena):
+    return cena - 10 if cena >= 100 else cena
+### field_02_2_2
+def pustit(klic, zakazany):
+    if zakazany:
+        return False
+    return klic
+### field_02_3_1
+def znamenko(n):
+    if n > 0:
+        return "kladne"
+    return "zaporne nebo nula"
+### field_02_3_2
+def sude(n):
+    return not n % 2
+### field_02_4_3
+def semafor(barva):
+    odpovedi = {"zelena": "jdi", "cervena": "stuj"}
+    return odpovedi.get(barva, "cekej")
+### field_02_7_1
+def osloveni(jmeno):
+    if jmeno == "":
+        return "cizinec"
+    return jmeno
+### field_02_7_2
+def v_rozsahu(x):
+    return 1 <= x <= 10
+### field_02_8_2
+def vekova_skupina(vek):
+    if vek > 64:
+        return "senior"
+    elif vek > 12:
+        return "dospely"
+    else:
+        return "dite"
+### field_02_8_3
+def vikend(den):
+    return den in (6, 7)
+### field_03_1_2
+def soucet_do(n):
+    return n * (n + 1) // 2
+### field_03_2_2
+def pocet_sudych(n):
+    return len(range(2, n + 1, 2))
+### field_03_3_1
+def davky(n):
+    return max(n, 0) // 4
+### field_03_3_2
+def pulky(n):
+    pocet = 0
+    while n >= 2:
+        n = n // 2
+        pocet = pocet + 1
+    return pocet
+### field_03_4_3
+def nasob(a, b):
+    vysledek = 0
+    i = 0
+    while i < a:
+        vysledek = vysledek + b
+        i += 1
+    return vysledek
+### field_03_7_1
+def soucin(n):
+    vysledek = 1
+    while n > 1:
+        vysledek *= n
+        n -= 1
+    return vysledek
+### field_03_7_2
+def odpocet(n):
+    return sum(range(n, 0, -1))
+### field_03_8_2
+def dalsi_patka(n):
+    kandidat = n + 1
+    while kandidat % 5 != 0:
+        kandidat += 1
+    return kandidat
+### field_03_8_3
+def soucet_bez(n, chybi):
+    return sum(i for i in range(1, n + 1) if i != chybi)
+### field_04_1_2
+def obsah(a, b):
+    return a * b
+### field_04_2_2
+def ctverec(x):
+    return x ** 2
+
+def soucet_ctvercu(a, b):
+    return sum(ctverec(x) for x in (a, b))
+### field_04_3_1
+def meze(a, b):
+    if a < b:
+        return a, b
+    return b, a
+
+def rozdil(a, b):
+    dolni, horni = meze(a, b)
+    return horni - dolni
+### field_04_3_2
+def celkem(cena, dan=0):
+    soucet = cena
+    soucet += dan
+    return soucet
+### field_04_4_3
+def rozdil(velke, male):
+    return velke - male
+
+def ukol(a, b):
+    return rozdil(a, b)
+### field_04_7_1
+def mocnina(a, n):
+    vysledek = 1
+    for _ in range(n):
+        vysledek *= a
+    return vysledek
+### field_04_7_2
+def kroky(n):
+    return 0 if n <= 0 else kroky(n - 1) + 1
+### field_04_8_3
+def stitek(vec, pocet):
+    return str(pocet) + "x " + vec
+
+def popis(vec, n):
+    return stitek(pocet=n, vec=vec)
+### field_05_1_2
+def posledni(hodnoty):
+    return hodnoty[len(hodnoty) - 1]
+### field_05_2_2
+def pridej(veci, nova):
+    veci += [nova]
+    return veci
+### field_05_3_1
+def pocet_kladnych(hodnoty):
+    return len([h for h in hodnoty if h > 0])
+### field_05_3_2
+def pocet_slov(veta):
+    pocet = 0
+    for slovo in veta.split():
+        pocet += 1
+    return pocet
+### field_05_4_3
+def spoj(slova):
+    text = ""
+    for i, slovo in enumerate(slova):
+        if i > 0:
+            text += ", "
+        text += slovo
+    return text
+### field_05_7_1
+def upravit(text):
+    return text.upper().strip()
+### field_05_7_2
+def prvni_dva(hodnoty):
+    return [h for i, h in enumerate(hodnoty) if i < 2]
+### field_05_8_2
+def obrat(hodnoty):
+    return list(reversed(hodnoty))
+### field_06_1_2
+def pridej(veci, nova):
+    return [veci, veci + [nova]]
+### field_06_2_2
+def nebo_deset(hodnota):
+    if hodnota is not None:
+        return hodnota
+    return 10
+### field_06_3_1
+def prohod(a, b):
+    return [b, a]
+### field_06_3_2
+def mrizka(radky):
+    pole = []
+    for r in range(radky):
+        pole.append([0, 0, 0])
+    pole[0][0] = 1
+    return pole
+### field_06_4_3
+def rozdel(cisla):
+    return [cisla[0], cisla[1:]]
+### field_06_7_2
+def serad(cisla):
+    kopie = list(cisla)
+    kopie.sort()
+    return kopie
+### field_06_8_3
+def plocha(dvojice):
+    return sum(x * y for x, y in dvojice)
+### field_07_1_2
+def celkem(zaznam):
+    cena = zaznam["cena"]
+    kusu = zaznam["kusu"]
+    return cena * kusu
+### field_07_2_2
+def po_sleve(zaznam):
+    if "sleva" in zaznam:
+        return zaznam["cena"] - zaznam["sleva"]
+    return zaznam["cena"]
+### field_07_3_2
+class Batoh:
+    def __init__(self, veci=None):
+        self.veci = [] if veci is None else veci
+
+    def vloz(self, vec):
+        self.veci.append(vec)
+
+
+def dva_batohy(prvni, druhy):
+    batohy = [Batoh(), Batoh()]
+    for batoh, vec in zip(batohy, (prvni, druhy)):
+        batoh.vloz(vec)
+    return [batoh.veci for batoh in batohy]
+### field_07_4_3
+class Mec:
+    def __init__(self, sila):
+        self.sila = sila
+
+    def __str__(self):
+        return "mec " + str(self.sila)
+
+
+def popis(sila):
+    mec = Mec(sila)
+    return f"{mec}"
+### field_07_8_3
+def zasah(hrdina, sila):
+    hrdina["zivot"] -= sila
+    if hrdina["zivot"] < 0:
+        hrdina["zivot"] = 0
+    return hrdina["zivot"]
+### field_08_1_2
+def podle_delky(slova):
+    kopie = list(slova)
+    kopie.sort(key=lambda slovo: len(slovo))
+    return kopie
+### field_08_2_2
+def sestupne(cisla):
+    return sorted(cisla)[::-1]
+### field_08_3_1
+def suda(cisla):
+    vysledek = []
+    for n in cisla:
+        if n % 2 == 0:
+            vysledek.append(n ** 2)
+    return vysledek
+### field_08_3_2
+def cetnost(slova):
+    return {slovo: slova.count(slovo) for slovo in slova}
+### field_08_4_3
+def ruznych(cisla):
+    videne = []
+    for cislo in cisla:
+        if cislo not in videne:
+            videne.append(cislo)
+    return len(videne)
+### field_08_7_1
+def spolecne(a, b):
+    return sorted({x for x in a if x in b})
+### field_08_7_2
+def vitez(body):
+    nejlepsi = None
+    for jmeno, pocet in body.items():
+        if nejlepsi is None or pocet > body[nejlepsi]:
+            nejlepsi = jmeno
+    return nejlepsi
+### field_08_8_2
+def obrat(slovnik):
+    vysledek = {}
+    for klic in slovnik:
+        vysledek[slovnik[klic]] = klic
+    return vysledek
+### field_09_1_2
+def podil(a, b):
+    if b == 0:
+        return 0
+    return a / b
+### field_09_2_2
+def soucet(texty):
+    cisla = []
+    for text in texty:
+        try:
+            cisla.append(int(text))
+        except ValueError:
+            continue
+    return sum(cisla)
+### field_09_3_1
+def najdi(slovnik, klic):
+    return slovnik.get(klic, "neznam")
+### field_09_4_3
+def navsteva(cislo):
+    udalosti = ["otevrit"]
+    if cislo == 0:
+        udalosti.append("chyba")
+    else:
+        udalosti.append(str(10 // cislo))
+    udalosti.append("zavrit")
+    return udalosti
+### field_09_7_1
+def prvek(seznam, i):
+    if 0 <= i < len(seznam):
+        return seznam[i]
+    return -1
+### field_09_8_2
+def dvojnasobek(text):
+    try:
+        return int(text) * 2
+    except ValueError:
+        return -1
+### field_09_8_3
+def kolik(text):
+    try:
+        cislo = int(text)
+        vysledek = 100 // cislo
+    except ValueError:
+        return None
+    except ZeroDivisionError:
+        return None
+    return vysledek
+### field_10_1_2
+def soucet_radku(radek):
+    celkem = 0
+    for cast in radek.split():
+        celkem += int(cast)
+    return celkem
+### field_10_2_2
+def sloupec(slova):
+    vysledek = []
+    for slovo in slova:
+        vysledek.append(slovo.rjust(6))
+    return vysledek
+### field_10_3_2
+def pred_koncem(radky):
+    if "konec" in radky:
+        return radky.index("konec")
+    return len(radky)
+### field_10_4_3
+def nastaveni(radek):
+    jmeno, _, hodnota = radek.partition("=")
+    return [jmeno, hodnota]
+### field_10_7_1
+def hodiny(minuty):
+    h, m = divmod(minuty, 60)
+    return str(h) + ":" + str(m).zfill(2)
+### field_11_2_2
+import math
+
+
+def prepona(a, b):
+    return math.hypot(a, b)
+### field_11_3_2
+def pozdrav(jmeno: str | None) -> str:
+    kdo = "poutnik" if jmeno is None else jmeno
+    return "Ahoj " + kdo
+### field_11_8_2
+def beden(kusu):
+    return (kusu + 5) // 6
+### field_12_1_2
+def nej_dvojice(cisla):
+    nejvic = cisla[0] + cisla[1]
+    for i in range(1, len(cisla) - 1):
+        nejvic = max(nejvic, cisla[i] + cisla[i + 1])
+    return nejvic
+### field_12_2_2
+from itertools import accumulate
+
+
+def prubeh(cisla):
+    return list(accumulate(cisla))
+### field_12_3_2
+def presmycka(prvni, druhe):
+    return sorted(prvni) == sorted(druhe)
+### field_12_4_3
+def posledni_tri(hodnoty):
+    return hodnoty[-3:]
+### field_12_8_3
+def zavorky(text):
+    zasobnik = []
+    for znak in text:
+        if znak == "(":
+            zasobnik.append(znak)
+        elif znak == ")":
+            if not zasobnik:
+                return False
+            zasobnik.pop()
+    return not zasobnik
+### field_13_2_2
+def bez_nul(cisla):
+    while 0 in cisla:
+        cisla.remove(0)
+    return cisla
+### field_13_7_1
+def uklid(zasoby):
+    return {nazev: pocet for nazev, pocet in zasoby.items() if pocet != 0}
+### field_13_8_2
+def ruzne_skupiny(skupiny):
+    return len({tuple(sorted(skupina)) for skupina in skupiny})
+### field_14_3_2
+def cislo_nebo(text, nahrada):
+    try:
+        cislo = int(text)
+    except ValueError:
+        return nahrada
+    else:
+        return cislo
+### field_14_7_1
+def chyby_hesla(heslo):
+    chyby = []
+    if len(heslo) < 8:
+        chyby.append("délka")
+    ma_cislici = False
+    for znak in heslo:
+        if znak in "0123456789":
+            ma_cislici = True
+    if not ma_cislici:
+        chyby.append("číslice")
+    return chyby
+### field_15_2_2
+def nejvetsi(cisla):
+    return max(cisla)
+### field_15_3_2
+def kazde_druhe(cisla):
+    return sum(cisla[::2])
+### field_15_7_2
+def prumer_dolu(cisla):
+    return sum(cisla) // len(cisla) if cisla else 0
+### field_15_8_2
+def vyskyty(slova, hledane):
+    return slova.count(hledane)
+### field_16_1_2
+def dolu(n):
+    for i in range(n, 0, -1):
+        yield i
+
+
+def odpocet(n):
+    return [i for i in dolu(n)]
+### field_16_3_1
+def useky(text):
+    vysledek = []
+    for znak in text:
+        if vysledek and vysledek[-1][0] == znak:
+            vysledek[-1][1] += 1
+        else:
+            vysledek.append([znak, 1])
+    return vysledek
+### field_16_7_2
+def rust(cisla):
+    return [(a, b) for a, b in zip(cisla, cisla[1:]) if b > a]
+### field_16_8_3
+def soucin(cisla):
+    vysledek = 1
+    for cislo in cisla:
+        vysledek *= cislo
+    return vysledek
+### field_17_2_2
+import csv
+
+
+def soucet_cen(radky):
+    tabulka = csv.reader(radky)
+    sloupec = next(tabulka).index("cena")
+    return sum(int(radek[sloupec]) for radek in tabulka)
+### field_17_3_2
+def sluc(vychozi, vlastni):
+    slouceni = vychozi.copy()
+    slouceni.update(vlastni)
+    return [slouceni, vychozi]
+### field_17_8_2
+def soucty(dvojice):
+    celkem = {}
+    for jmeno, kusy in dvojice:
+        celkem[jmeno] = celkem.get(jmeno, 0) + kusy
+    return celkem
+### field_17_8_3
+def stranky(seznam, k):
+    vysledek = []
+    zbytek = list(seznam)
+    while zbytek:
+        vysledek.append(zbytek[:k])
+        zbytek = zbytek[k:]
+    return vysledek
+### field_02_trial
+def straz(druh):
+    if druh == 1:
+        return True
+    return False
+### field_03_trial
+def pulzy(pocet):
+    celkem = 0
+    for i in range(1, pocet + 1):
+        celkem += i
+    return celkem
