@@ -555,14 +555,15 @@ func _outer_for(info: Info, at: Dictionary) -> Expr:
 	var seen := ctx.info
 	while seen != null:
 		if seen == info.outer or info.outer != null and L.as_super(seen.self_type, info.outer) != null:
-			if ctx.is_static and hops == 0 or _static_between(ctx.info, hops):
+			if ctx.is_static or _static_between(ctx.info, hops):
 				break
 			return outer_this(hops)
 		seen = seen.outer
 		hops += 1
 	if info.home != null:
 		return This.new() if not ctx.is_static else null
-	err(at, "Vnitřní třída %s potřebuje objekt třídy %s." % [info.name, info.outer.name], "The inner class %s needs an object of %s." % [info.name, info.outer.name],
+	var owner := ["třídy " + info.outer.name, info.outer.name] if info.outer.name != "" else ["hlavního programu", "the main program"]
+	err(at, "Vnitřní třída %s potřebuje objekt %s." % [info.name, owner[0]], "The inner class %s needs an object of %s." % [info.name, owner[1]],
 		"Přidej třídě %s slovo static." % info.name, "Mark the class %s as static." % info.name)
 	return null
 

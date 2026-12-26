@@ -386,7 +386,7 @@ class Kniha {
         if (!plati) throw new IllegalStateException("Selhal vlastni test knihy");
     }
 
-    private static void otestuj() {
+    private void otestuj() {
         over(Ceny.konecnaCena(1, 97) == 90);
         var pokus = new Sklad();
         pokus.pridej("mec", 3, 40);

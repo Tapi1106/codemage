@@ -16,7 +16,7 @@ const API := {
 ## Kolikátý argument háčku výbavy je mág.
 const GEAR_MAGE_ARGUMENT := {"onHit": 1, "onSpellIncoming": 1, "onCast": 1, "onDash": 0, "onTick": 0, "onEvent": 1}
 const NUMBER_LIMIT := 9007199254740991 * 1.0   ## zapsané jako desetinné číslo se přečte o 1 menší
-const MAX_CODE := 16000
+const MAX_CODE := 60000   ## velký projekt (Kniha cechu) se do 16 000 znaků nevešel bez krkolomného zkracování
 const MAX_OUTPUT := 8192
 const MAX_STEPS := 20000
 const PROJECT_STEPS := 200000   ## strop pro projekt přes celou hru (Kniha cechu), jinde platí MAX_STEPS
