@@ -429,8 +429,8 @@ def fill(py):
             _hracovy_testy()
     """
     py.write("r15_boss", "toolmaster", ("Zkouška: rozbitý stroj", "Trial: the broken machine"),
-        ("Mistryně Ida ti dá rozbitý stroj na statistiku. Oprav ho a napiš testy tak dobré, aby odhalily i budoucí chyby.\nprumer(hodnoty) vrátí přesný průměr.\nmedian(hodnoty) vrátí prostřední hodnotu po seřazení, u sudého počtu průměr dvou prostředních. Předaný seznam nezmění.\nodlehle(hodnoty, mez) vrátí v původním pořadí hodnoty, které jsou od mediánu dál než mez. Přesně na mezi se nepočítá.\nBez měření vyvolá každá ze tří funkcí ValueError.\nTesty piš do třídy TestStatistiky. Ida pustí všechno na tvém stroji a pak podstrčí pokažené verze jednotlivých funkcí. Každou musí tvoje testy odhalit.",
-         "Master Ida gives you a broken statistics machine. Fix it and write tests good enough to reveal future bugs too.\nprumer(hodnoty) returns the exact mean.\nmedian(hodnoty) returns the middle value after sorting, for an even count the mean of the two middle ones. It does not change the list it was given.\nodlehle(hodnoty, mez) returns, in the original order, the values farther from the median than mez. Exactly at the limit does not count.\nWithout measurements each of the three functions raises ValueError.\nWrite the tests in the class TestStatistiky. Ida runs everything on your machine and then slips in broken versions of the individual functions. Your tests must catch each one."),
+        ("Mistryně Ida ti dá rozbitý stroj na statistiku. Oprav ho a napiš testy tak dobré, aby odhalily i budoucí chyby.\nprumer(hodnoty) vrátí přesný průměr.\nmedian(hodnoty) vrátí prostřední hodnotu po seřazení, u sudého počtu průměr dvou prostředních. Předaný seznam nezmění.\nodlehle(hodnoty, mez) vrátí v původním pořadí hodnoty, které jsou od mediánu dál než mez (vzdálenost dvou čísel je abs(a - b)). Přesně na mezi se nepočítá.\nBez měření vyvolá každá ze tří funkcí ValueError.\nTesty piš do třídy TestStatistiky. Ida pustí všechno na tvém stroji a pak podstrčí pokažené verze jednotlivých funkcí. Každou musí tvoje testy odhalit.",
+         "Master Ida gives you a broken statistics machine. Fix it and write tests good enough to reveal future bugs too.\nprumer(hodnoty) returns the exact mean.\nmedian(hodnoty) returns the middle value after sorting, for an even count the mean of the two middle ones. It does not change the list it was given.\nodlehle(hodnoty, mez) returns, in the original order, the values farther from the median than mez (the distance of two numbers is abs(a - b)). Exactly at the limit does not count.\nWithout measurements each of the three functions raises ValueError.\nWrite the tests in the class TestStatistiky. Ida runs everything on your machine and then slips in broken versions of the individual functions. Your tests must catch each one."),
         entry="testy",
         starter=code("""
             import unittest
@@ -531,7 +531,7 @@ def fill(py):
                        return [x for x in hodnoty if x - stred > mez]
                """, True, "odlehlé jen nahoru")],
         hints=[("Každá věta zadání je aspoň jeden test. Projdi je a ptej se, jak by ji šlo porušit.", "Every sentence of the task is at least one test. Go through them and ask how each could be broken."),
-               ("Seznam, který je náhodou seřazený, chybějící řazení neodhalí. A symetrická data schovají chybu na jedné straně.", "A list that happens to be sorted will not reveal missing sorting. And symmetric data hide an error on one side.")],
+               ("Postup: 1. Oprav prumer (dělení /) a median (sorted, sudý počet zvlášť), obojí s raise ValueError pro prázdný seznam. 2. odlehle počítej z mediánu. 3. Napiš testy: průměr s desetinami, medián neseřazeného seznamu, medián sudého počtu, nezměněný vstup, prázdný seznam přes assertRaises u všech tří funkcí, odlehlé hodnoty nahoru i dolů a hodnota přesně na mezi. Seřazená nebo symetrická data by chybu schovala.", "Steps: 1. Fix prumer (division /) and median (sorted, an even count separately), both with raise ValueError for an empty list. 2. Compute odlehle from the median. 3. Write tests: a mean with a fraction, the median of an unsorted list, the median of an even count, an unchanged input, an empty list with assertRaises for all three functions, outliers above and below and a value exactly at the limit. Sorted or symmetric data would hide the error.")],
         similar=vzor(("Příprava před každým testem", "Preparation before every test"), """
             import unittest
 
@@ -585,7 +585,7 @@ def fill(py):
             def v_mezich(x, nejmin, nejvic):
                 return nejmin <= x <= nejvic
         """), [show([5, 1, 10], True), show([10, 1, 10], True), hide([1, 1, 1], True), hide([0, 1, 10], False), hide([11, 1, 10], False)])
-    py.field(15, ("Vrať součet čísel na sudých pozicích: první, třetí, páté…", "Return the sum of the numbers at every other position: first, third, fifth…"),
+    py.field(15, ("Vrať součet čísel na každé druhé pozici: první, třetí, pátá…", "Return the sum of the numbers at every other position: first, third, fifth…"),
         "kazde_druhe", code("""
             def kazde_druhe(cisla):
                 celkem = 0

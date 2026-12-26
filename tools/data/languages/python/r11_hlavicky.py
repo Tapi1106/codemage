@@ -324,7 +324,7 @@ def fill(py):
                hide([[], 5], {"drzi": [], "praskne": []}, "žádný pilíř"), hide([[["z", 1], ["k", 0], ["m", 2]], 3], {"drzi": [], "praskne": ["k", "m", "z"]})],
         uses=[rule(r"def\s+posudek\s*\(\s*pilire\s*:.+,\s*vaha\s*:.+\)\s*->", "Napiš typy obou parametrů i návratové hodnoty.", "Write the types of both parameters and of the return value.")],
         hints=[("Začni hlavičkou: z čeho se skládá seznam pilířů a co je pod klíči výsledku?", "Start with the header: what does the list of pillars consist of and what is under the keys of the result?"),
-               ("Vnořené typy se píšou do hranatých závorek, například list[int]. Typ výsledku stojí za šipkou před dvojtečkou.", "Nested types go in square brackets, for example list[int]. The type of the result stands after an arrow before the colon.")],
+               ("Vnořené typy se píšou do hranatých závorek, například list[int]. Dvojice textu a čísla je tuple[str, int]. Typ výsledku stojí za šipkou před dvojtečkou.", "Nested types go in square brackets, for example list[int]. A pair of text and number is tuple[str, int]. The type of the result stands after an arrow before the colon.")],
         similar=vzor(("Typy pro kuchyni", "Types for the kitchen"), """
             def dochazi(zasoby: dict[str, int], hranice: int = 2) -> list[str]:
                 return sorted(vec for vec, kusu in zasoby.items() if kusu < hranice)
@@ -408,7 +408,7 @@ def fill(py):
         uses=[rule(r"\bfrom\s+statistika\s+import\b|\bimport\s+statistika\b", "Výpočty importuj z modulu statistika.", "Import the calculations from the module statistika."),
               rule(r"\bdef\s", "Rozděl program na funkce.", "Split the program into functions.")],
         hints=[("Sepiš si otázky, na které program odpovídá: je řádek v pořádku, kolik vybrala čtvrť, kdo je nad průměrem. Každá je kandidát na funkci.", "List the questions the program answers: is the line fine, how much did a district collect, who is above the average. Each is a candidate for a function."),
-               ("Funkce v modulu dostanou data a vrátí výsledek, nic nečtou ani nevypisují. Vadný řádek může funkce ohlásit třeba hodnotou None. main je jen pospojuje.", "Functions in the module receive data and return a result, they neither read nor print. A function can report a bad line for example with None. main only connects them.")],
+               ("Do modulu statistika dej tři funkce, které nic nečtou ani nevypisují: precti_zaznam(radek) vrátí dvojici (čtvrť, částka), nebo None u vadného řádku, celé nezáporné číslo pozná isdigit. secti(zaznamy) vrátí slovník součtů a nad_prumerem(soucty) seřazená jména. V main.py pak čti do EOFError, počítej vadné řádky, a když máš data, vypiš čtvrti, řádek Celkem a jména spojená přes \", \".join.", "Put three functions in the module statistika that neither read nor print: precti_zaznam(radek) returns a pair (district, amount) or None for a bad line, isdigit recognises a whole non-negative number. secti(zaznamy) returns a dictionary of totals and nad_prumerem(soucty) the sorted names. In main.py read until EOFError, count the bad lines and, when there is data, print the districts, the line Celkem and the names joined with \", \".join.")],
         similar=vzor(("Známky z cvičení", "Practice marks"), """
             def precti(radek: str) -> tuple[str, int] | None:
                 casti = radek.split()

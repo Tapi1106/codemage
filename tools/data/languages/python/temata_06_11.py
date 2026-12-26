@@ -67,8 +67,8 @@ def fill(py):
         """), tests=priklady([[None, 7, 3]], [[None, 0, 5]], [["", None]], [[None, None]], [[]]))
 
     py.topic("py_tuples", 6, ("N-tice a rozbalení", "Tuples and unpacking"),
-        ("N-tice (3, 7) drží pevnou skupinu hodnot, které už nejde vyměnit. Zápis x, y = bod ji rozbalí do jmen a a, b = b, a hodnoty prohodí. Hvězdička posbírá zbytek: prvni, *dalsi = seznam. Rozbalovat jde i v hlavičce cyklu, enumerate(seznam) tak dá pořadí a hodnotu.",
-         "A tuple (3, 7) holds a fixed group of values that cannot be replaced. x, y = point unpacks it into names and a, b = b, a swaps values. A star collects the rest: prvni, *dalsi = seznam. You can also unpack in a loop header, so enumerate(seznam) gives the position and the value."),
+        ("N-tice (3, 7) drží pevnou skupinu hodnot, které už nejde vyměnit. Zápis x, y = bod ji rozbalí do jmen a a, b = b, a hodnoty prohodí. Hvězdička posbírá zbytek: prvni, *dalsi = seznam. Rozbalovat jde i v hlavičce cyklu, enumerate(seznam) tak dá pořadí a hodnotu. Pořadí začíná nulou, enumerate(seznam, start=1) jedničkou.",
+         "A tuple (3, 7) holds a fixed group of values that cannot be replaced. x, y = point unpacks it into names and a, b = b, a swaps values. A star collects the rest: prvni, *dalsi = seznam. You can also unpack in a loop header, so enumerate(seznam) gives the position and the value. Positions start at zero, with enumerate(seznam, start=1) at one."),
         ("Počet jmen vlevo musí sedět s počtem hodnot, jinak přijde ValueError.", "The number of names on the left must match the number of values, otherwise you get a ValueError."),
         code("""
             a, b = 2, {v}
@@ -592,8 +592,8 @@ def fill(py):
     # ================================================================ oblast 8
 
     py.topic("py_sorting", 8, ("Řazení a lambda", "Sorting and lambda"),
-        ("sorted(data) vrátí nový seřazený seznam, data.sort() seřadí seznam na místě. key je funkce, která z prvku vybere, podle čeho řadit, často krátká lambda x: x[1]. reverse=True obrátí směr. Klíč smí být n-tice, pak další složka rozhodne při shodě.",
-         "sorted(data) returns a new ordered list, data.sort() orders the list in place. key is a function that picks what to sort an item by, often a short lambda x: x[1]. reverse=True turns the direction. The key may be a tuple, then the next part breaks ties."),
+        ("sorted(data) vrátí nový seřazený seznam, data.sort() seřadí seznam na místě. key je funkce, která z prvku vybere, podle čeho řadit, často krátká lambda x: x[1]. reverse=True obrátí směr. Stejný key berou i max a min: max(data, key=lambda x: x[1]) vrátí prvek s největší druhou složkou, při shodě první takový. Klíč smí být n-tice, pak další složka rozhodne při shodě.",
+         "sorted(data) returns a new ordered list, data.sort() orders the list in place. key is a function that picks what to sort an item by, often a short lambda x: x[1]. reverse=True turns the direction. max and min take the same key: max(data, key=lambda x: x[1]) returns the item with the largest second part, the first one on a tie. The key may be a tuple, then the next part breaks ties."),
         ("data = data.sort() data zahodí, protože sort vrací None.", "data = data.sort() throws the data away, because sort returns None."),
         code("""
             hole = [("dub", 7), ("tis", {v}), ("buk", 2)]
@@ -630,7 +630,7 @@ def fill(py):
     py.topic("py_comprehensions", 8, ("Tvorba kolekcí výrazem", "Comprehensions"),
         ("[x * 2 for x in data if x > 0] vytvoří nový seznam: vlevo je, co uložit, uprostřed odkud brát a na konci, co pustit dál. Složené závorky s dvojtečkou vytvoří slovník {k: v for …}. Bez závorek navíc jde stejný zápis poslat přímo do sum, max nebo sorted.",
          "[x * 2 for x in data if x > 0] builds a new list: on the left is what to store, in the middle where to take it from and at the end what to let through. Braces with a colon build a dictionary {k: v for …}. Without extra brackets the same notation can go straight into sum, max or sorted."),
-        ("Podmínka výběru patří až za for. Vlevo smí stát jen celý výraz a if b else c.", "The selecting condition goes after the for. On the left only a full expression a if b else c may stand."),
+        ("Podmínka výběru patří až za for. Chceš-li if vlevo, musí mít i else: a if b else c.", "The selecting condition goes after the for. If you want an if on the left, it must have an else too: a if b else c."),
         code("""
             vahy = [1, 4, {v}]
             print([vaha + 1 for vaha in vahy if vaha > 3])
@@ -652,8 +652,8 @@ def fill(py):
         tests=priklady([[[1, 0], [0, 4]]], [[[7]]], [[]], [[[0, 0], [], [-2]]]))
 
     py.topic("py_dicts", 8, ("Slovníky a množiny v algoritmech", "Dictionaries and sets in algorithms"),
-        ("Slovník najde hodnotu podle klíče hned, bez procházení seznamu. Četnosti spočítáš přes pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() projde dvojice. Množina {1, 2} drží každou hodnotu jednou a umí průnik &, sjednocení | a rozdíl -.",
-         "A dictionary finds a value by key at once, without walking a list. Count occurrences with pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() goes through pairs. A set {1, 2} holds each value once and offers intersection &, union | and difference -."),
+        ("Slovník najde hodnotu podle klíče hned, bez procházení seznamu. Četnosti spočítáš přes pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() projde dvojice, d.values() dá jen hodnoty, takže sum(d.values()) je sečte. del d[klic] položku smaže. Množina {1, 2} drží každou hodnotu jednou, mnozina.add(x) do ní přidá, x in mnozina odpoví hned a umí průnik &, sjednocení | a rozdíl -.",
+         "A dictionary finds a value by key at once, without walking a list. Count occurrences with pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() goes through pairs, d.values() gives only the values, so sum(d.values()) adds them up. del d[klic] deletes an entry. A set {1, 2} holds each value once, mnozina.add(x) adds to it, x in mnozina answers at once and it offers intersection &, union | and difference -."),
         ("Prázdné závorky {} jsou slovník. Prázdnou množinu vytvoří set().", "Empty braces {} are a dictionary. An empty set is made by set()."),
         code("""
             pocty = {}
@@ -977,8 +977,8 @@ def fill(py):
         """), tests=priklady([["hlas=3", "jas = 7"]], [["poznámka", "zvuk=0"]], [[]], [["a=1", "a=5"]]))
 
     py.topic("py_format", 10, ("Zarovnaný výpis", "Aligned output"),
-        ("Za dvojtečkou v f-stringu stojí formát. f\"{x:>6}\" zarovná vpravo na 6 znaků, < vlevo, ^ na střed. f\"{x:.2f}\" vypíše dvě desetinná místa a dohromady to je f\"{x:>8.2f}\". print má navíc sep (co dát mezi hodnoty) a end (čím skončit).",
-         "After the colon in an f-string stands the format. f\"{x:>6}\" aligns right in 6 characters, < left, ^ centre. f\"{x:.2f}\" prints two decimal places and together it is f\"{x:>8.2f}\". print also has sep (what to put between values) and end (what to finish with)."),
+        ("Za dvojtečkou v f-stringu stojí formát. f\"{x:>6}\" zarovná vpravo na 6 znaků, < vlevo, ^ na střed. f\"{x:.2f}\" vypíše dvě desetinná místa a dohromady to je f\"{x:>8.2f}\". Šířku může určit i proměnná, dej ji do vlastních složených závorek: f\"{x:<{sirka}}\". print má navíc sep (co dát mezi hodnoty) a end (čím skončit).",
+         "After the colon in an f-string stands the format. f\"{x:>6}\" aligns right in 6 characters, < left, ^ centre. f\"{x:.2f}\" prints two decimal places and together it is f\"{x:>8.2f}\". The width may come from a variable, put it in braces of its own: f\"{x:<{sirka}}\". print also has sep (what to put between values) and end (what to finish with)."),
         ("Šířka je nejmenší počet znaků. Delší text se neořízne a sloupec rozhodí.", "The width is a minimum. Longer text is not cut and pushes the column out of line."),
         code("""
             cena = {v}
@@ -998,9 +998,21 @@ def fill(py):
         "def cviceni(polozky):\n    pass\n", "def cviceni(polozky):\n    return [f\"{nazev:<8}{cena:>9.2f}\" for nazev, cena in polozky]\n",
         tests=priklady([[["sůl", 4], ["med", 12.5]]], [[["mouka", 0]]], [[]], [[["koření", 1234.75]]]))
 
+    py.practice("py_format", ("Sloupec podle nejdelšího", "A column as wide as the longest"),
+        ("Dostaneš seznam jmen. Každé doplň mezerami zprava na délku nejdelšího z nich a přidej za něj svislítko |. Vrať seznam hotových textů, pro prázdný seznam prázdný.",
+         "You get a list of names. Pad each with spaces on the right to the length of the longest one and add a vertical bar | after it. Return the list of finished texts, an empty one for an empty list."),
+        "def cviceni(jmena):\n    pass\n",
+        code("""
+            def cviceni(jmena):
+                sirka = 0
+                for jmeno in jmena:
+                    sirka = max(sirka, len(jmeno))
+                return [f"{jmeno:<{sirka}}|" for jmeno in jmena]
+        """), tests=priklady([["Eva", "Maxmiliana"]], [["Bo"]], [[]], [["", "Jan", "Ota"]]))
+
     py.topic("py_files", 10, ("Soubory", "Files"),
-        ("with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: otevře soubor a na konci bloku ho zavře. Režim \"w\" začne znovu, \"a\" přidává na konec, bez režimu se čte. soubor.write(text) nový řádek nepřidá, piš \\n. for radek in soubor čte po řádcích a radek.strip() odstraní konec řádku.",
-         "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: opens a file and closes it at the end of the block. Mode \"w\" starts over, \"a\" adds to the end, without a mode you read. soubor.write(text) adds no new line, write \\n. for radek in soubor reads line by line and radek.strip() removes the line end."),
+        ("with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: otevře soubor a na konci bloku ho zavře. Režim \"w\" začne znovu, \"a\" přidává na konec, bez režimu se čte. soubor.write(text) nový řádek nepřidá, piš \\n. for radek in soubor čte po řádcích a radek.strip() odstraní konec řádku. soubor.read() vrátí celý obsah jako jeden text.",
+         "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: opens a file and closes it at the end of the block. Mode \"w\" starts over, \"a\" adds to the end, without a mode you read. soubor.write(text) adds no new line, write \\n. for radek in soubor reads line by line and radek.strip() removes the line end. soubor.read() returns the whole contents as one text."),
         ("Otevření s \"w\" smaže starý obsah hned, ještě než cokoli zapíšeš.", "Opening with \"w\" erases the old contents at once, before you write anything."),
         code(r"""
             with open("vahy.txt", "w", encoding="utf-8") as soubor:
@@ -1193,8 +1205,8 @@ def fill(py):
         """))
 
     py.topic("py_typing", 11, ("Typové anotace", "Type annotations"),
-        ("Anotace říká, co funkce čeká a co vrací: def cena(kusu: int, jmeno: str) -> int:. Kolekce popíšeš jako list[int] nebo dict[str, int], možnost bez hodnoty jako str | None. Čtou je lidé a editory, za běhu je Python nekontroluje.",
-         "An annotation says what a function expects and returns: def cena(kusu: int, jmeno: str) -> int:. Collections are written as list[int] or dict[str, int], a possibly missing value as str | None. People and editors read them, Python does not check them while running."),
+        ("Anotace říká, co funkce čeká a co vrací: def cena(kusu: int, jmeno: str) -> int:. Kolekce popíšeš jako list[int] nebo dict[str, int], dvojici textu a čísla jako tuple[str, int], možnost bez hodnoty jako str | None. Čtou je lidé a editory, za běhu je Python nekontroluje.",
+         "An annotation says what a function expects and returns: def cena(kusu: int, jmeno: str) -> int:. Collections are written as list[int] or dict[str, int], a pair of text and number as tuple[str, int], a possibly missing value as str | None. People and editors read them, Python does not check them while running."),
         ("Anotace int nepřevede text na číslo. Převod si pořád píšeš sám.", "The annotation int does not turn text into a number. You still write the conversion yourself."),
         code("""
             def zdvoj(kusu: int) -> int:

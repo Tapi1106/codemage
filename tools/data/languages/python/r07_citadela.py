@@ -1,5 +1,5 @@
 """Python, oblast 7: Citadela Záznamů. Slovník jako záznam, třídy, dědičnost, dataclass a paměť pomocníka."""
-from kit import changed, code, hide, rule, show
+from kit import changed, code, hide, io, rule, show
 
 
 def vzor(nazev, kod, proc):
@@ -264,17 +264,15 @@ def fill(py):
             """, ("První výskyt objekt založí, další ho jen najde ve slovníku a změní.",
                   "The first occurrence creates the object, later ones only find it in the dictionary and change it.")))
 
-    py.write("r7_q06", "armorer", ("Napiš: toulec s kapacitou", "Write: a quiver with a capacity"),
-        ("Napiš třídu Toulec. Vznikne plný s danou kapacitou šípů. Povely jsou celá čísla: 0 je výstřel, kladné číslo je doplnění tolika šípů. Výstřel z prázdného toulce se nepočítá. Šípy nad kapacitu se do toulce nevejdou. Funkce strelnice vrátí slovník s klíči vystreleno, nevesly_se a zbylo. Jaké metody třída dostane, navrhni sám.",
-         "Write the class Toulec. It starts full with the given capacity of arrows. Commands are whole numbers: 0 is a shot, a positive number refills that many arrows. A shot from an empty quiver does not count. Arrows above the capacity do not fit in. The function strelnice returns a dictionary with the keys vystreleno (shot), nevesly_se (did not fit) and zbylo (left). Design the methods of the class yourself."),
-        entry="strelnice",
+    py.program("r7_q06", "armorer", ("Napiš program: toulec s kapacitou", "Write a program: a quiver with a capacity"),
+        ("Napiš celý program se třídou Toulec. První řádek vstupu je kapacita: tolik šípů toulec pojme a na začátku je plný. Druhý řádek jsou povely, celá čísla oddělená mezerami: 0 je výstřel, kladné číslo je doplnění tolika šípů. Oba řádky přečte input(). Výstřel z prázdného toulce se nepočítá. Šípy nad kapacitu se do toulce nevejdou. Nakonec přes print vypiš „Vystřeleno: A, nevešlo se: B, zbylo: C“. Jaké metody třída dostane, navrhni sám.",
+         "Write a whole program with the class Toulec. The first input line is the capacity: that many arrows fit in the quiver and it starts full. The second line holds commands, whole numbers separated by spaces: 0 is a shot, a positive number refills that many arrows. input() reads both lines. A shot from an empty quiver does not count. Arrows above the capacity do not fit in. At the end use print to show “Vystřeleno: A, nevešlo se: B, zbylo: C” (shot, did not fit, left). Design the methods of the class yourself."),
         starter=code("""
             class Toulec:
                 pass
 
 
-            def strelnice(kapacita, povely):
-                pass
+            kapacita = int(input())
         """),
         solution=code("""
             class Toulec:
@@ -295,24 +293,24 @@ def fill(py):
                     return kusy - vejde_se
 
 
-            def strelnice(kapacita, povely):
-                toulec = Toulec(kapacita)
-                vystreleno = 0
-                nevesly_se = 0
-                for povel in povely:
-                    if povel == 0:
-                        if toulec.vystrel():
-                            vystreleno += 1
-                    else:
-                        nevesly_se += toulec.dopln(povel)
-                return {"vystreleno": vystreleno, "nevesly_se": nevesly_se, "zbylo": toulec.sipy}
+            toulec = Toulec(int(input()))
+            vystreleno = 0
+            neveslo_se = 0
+            for slovo in input().split():
+                povel = int(slovo)
+                if povel == 0:
+                    if toulec.vystrel():
+                        vystreleno += 1
+                else:
+                    neveslo_se += toulec.dopln(povel)
+            print(f"Vystřeleno: {vystreleno}, nevešlo se: {neveslo_se}, zbylo: {toulec.sipy}")
         """),
-        tests=[show([5, [0, 0, 1]], {"vystreleno": 2, "nevesly_se": 0, "zbylo": 4}), show([2, [0, 0, 0, 5]], {"vystreleno": 2, "nevesly_se": 3, "zbylo": 2}),
-               hide([3, []], {"vystreleno": 0, "nevesly_se": 0, "zbylo": 3}, "žádný povel"), hide([4, [3]], {"vystreleno": 0, "nevesly_se": 3, "zbylo": 4}, "plný toulec"),
-               hide([0, [0, 2]], {"vystreleno": 0, "nevesly_se": 2, "zbylo": 0}, "nulová kapacita")],
+        tests=[io("5\n0 0 1\n", "Vystřeleno: 2, nevešlo se: 0, zbylo: 4\n"), io("2\n0 0 0 5\n", "Vystřeleno: 2, nevešlo se: 3, zbylo: 2\n"),
+               io("3\n\n", "Vystřeleno: 0, nevešlo se: 0, zbylo: 3\n", False), io("4\n3\n", "Vystřeleno: 0, nevešlo se: 3, zbylo: 4\n", False),
+               io("0\n0 2\n", "Vystřeleno: 0, nevešlo se: 2, zbylo: 0\n", False)],
         uses=[rule(r"\bclass\s+Toulec\b", "Stav toulce drž v objektu třídy Toulec.", "Keep the quiver's state in an object of the class Toulec.")],
-        hints=[("Rozděl dvě otázky: co se děje v toulci a co si zapisuje střelnice.", "Separate two questions: what happens in the quiver and what the range writes down."),
-               ("Metoda může změnit stav a zároveň vrátit, jak dopadla. Střelnice pak jen sčítá odpovědi.", "A method can change the state and also return how it went. The range then only adds up the answers.")],
+        hints=[("Rozděl dvě otázky: co se děje v toulci (třída) a co čte, počítá a vypisuje zbytek programu. Povely dostaneš cyklem přes input().split(), každý převeď přes int.", "Separate two questions: what happens in the quiver (the class) and what the rest of the program reads, counts and prints. Loop over input().split() to get the commands and convert each with int."),
+               ("Metoda může změnit stav a zároveň vrátit, jak dopadla: vystrel() vrátí True nebo False, dopln(kusy) počet šípů, které se nevešly. Vejde se jich min(kusy, volné místo). Program pak jen sčítá odpovědi.", "A method can change the state and also return how it went: vystrel() returns True or False, dopln(kusy) the number of arrows that did not fit. min(kusy, free space) of them fit. The program then only adds up the answers.")],
         similar=vzor(("Lavice v síni", "A bench in the hall"), """
             class Lavice:
                 def __init__(self, mist):
@@ -662,7 +660,7 @@ def fill(py):
         "r7_q03": ["py_classes", "py_aliases"],
         "r7_q04": ["py_classes", "conditions"],
         "r7_q05": ["py_classes", "py_records", "py_tuples"],
-        "r7_q06": ["py_classes", "py_records"],
+        "r7_q06": ["py_classes"],
         "r7_q07": ["py_inheritance", "py_classes"],
         "r7_q08": ["py_inheritance", "py_classes"],
         "r7_q09": ["py_inheritance", "py_classes", "py_tuples"],

@@ -1,5 +1,5 @@
 """Python, oblast 8: Věž Algoritmů. Řazení podle klíče, lambda, tvorba kolekcí výrazem, slovníky a množiny."""
-from kit import changed, code, hide, rule, show
+from kit import changed, code, hide, io, rule, show
 
 
 def vzor(nazev, kod, proc):
@@ -88,7 +88,7 @@ def fill(py):
         tests=[show([["10", "2", "33"]], ["2", "10", "33"]), show([["5", "4"]], ["4", "5"]), hide([[]], [], "žádný golem"),
                hide([["100", "20", "3", "0"]], ["0", "3", "20", "100"]), hide([["-1", "-10", "1"]], ["-10", "-1", "1"], "záporná čísla")],
         hints=[("Jak se porovnávají texty „10“ a „2“?", "How do the texts “10” and “2” compare?"),
-               ("Text se porovnává znak po znaku. Funkce v key jen určí, podle čeho se řadí, prvky samotné nezmění.", "Text is compared character by character. The function in key only says what to sort by, the items themselves stay unchanged.")],
+               ("Text se porovnává znak po znaku. sorted(cisla, key=…) dostane funkci, která určí, podle čeho se řadí, prvky samotné nezmění. Která funkce udělá z textu číslo?", "Text is compared character by character. sorted(cisla, key=…) takes a function that only says what to sort by, the items themselves stay unchanged. Which function turns text into a number?")],
         similar=vzor(("Slova bez ohledu na velikost", "Words regardless of case"), """
             slova = ["led", "Oheň", "Dub"]
             print(sorted(slova))
@@ -197,28 +197,28 @@ def fill(py):
             """, ("Cyklus jde po útratách, protože ty rozhodují, kdo může dlužit. Iva zaplatila všechno.",
                   "The loop goes over the spending, because that decides who may owe. Iva has paid everything.")))
 
-    py.write("r8_q08", "golemsmith", ("Napiš: nejčastější runa", "Write: the most common rune"),
-        ("Golem nese kameny s runami. Vrať dvojici: nejčastější runu a kolikrát se objevila. Při shodě vyhrává runa, která se v seznamu objevila dřív. Pro prázdný seznam vrať None. Cestu k výsledku si zvol sám.",
-         "The golem carries stones with runes. Return a pair: the most common rune and how many times it occurred. On a tie the rune that appeared in the list earlier wins. For an empty list return None. Choose your own way to the result."),
-        entry="nejcastejsi",
+    py.program("r8_q08", "golemsmith", ("Napiš program: nejčastější runa", "Write a program: the most common rune"),
+        ("Golem nese kameny s runami. Napiš celý program: input() přečte jeden řádek s názvy run oddělenými mezerami a print vypíše nejčastější runu a kolikrát se objevila, třeba „led 2“. Při shodě vyhrává runa, která se na řádku objevila dřív. Pro prázdný řádek vypiš „žádná runa“. Cestu k výsledku si zvol sám.",
+         "The golem carries stones with runes. Write a whole program: input() reads one line with rune names separated by spaces and print shows the most common rune and how many times it occurred, for example “led 2”. On a tie the rune that appeared on the line earlier wins. For an empty line print “žádná runa”. Choose your own way to the result."),
         starter=code("""
-            def nejcastejsi(runy):
-                pass
+            runy = input().split()
         """),
         solution=code("""
-            def nejcastejsi(runy):
-                if not runy:
-                    return None
-                pocty = {}
-                for runa in runy:
-                    pocty[runa] = pocty.get(runa, 0) + 1
+            runy = input().split()
+            pocty = {}
+            for runa in runy:
+                pocty[runa] = pocty.get(runa, 0) + 1
+
+            if pocty:
                 nejlepsi = max(pocty, key=lambda runa: pocty[runa])
-                return nejlepsi, pocty[nejlepsi]
+                print(nejlepsi, pocty[nejlepsi])
+            else:
+                print("žádná runa")
         """),
-        tests=[show([["led", "oheň", "led"]], ["led", 2]), show([["kov", "vítr", "vítr", "kov"]], ["kov", 2], "shoda"), hide([[]], None, "žádná runa"),
-               hide([["mlha"]], ["mlha", 1], "jediná runa"), hide([["a", "b", "c", "c", "b", "b"]], ["b", 3])],
-        hints=[("Nejdřív spočítej výskyty všech run, teprve pak vybírej.", "First count the occurrences of all runes, only then choose."),
-               ("Slovník drží klíče v pořadí vložení a max při shodě vrátí první nalezený prvek.", "A dictionary keeps keys in insertion order and max returns the first item found on a tie.")],
+        tests=[io("led oheň led\n", "led 2\n"), io("kov vítr vítr kov\n", "kov 2\n"), io("\n", "žádná runa\n", False),
+               io("mlha\n", "mlha 1\n", False), io("a b c c b b\n", "b 3\n", False)],
+        hints=[("Nejdřív spočítej výskyty všech run do slovníku, teprve pak vybírej. get(runa, 0) vrátí nulu pro runu, kterou ještě neznáš.", "First count the occurrences of all runes in a dictionary, only then choose. get(runa, 0) returns zero for a rune you have not met yet."),
+               ("max(pocty, key=lambda runa: pocty[runa]) najde klíč s největším počtem. Slovník drží pořadí vložení a max při shodě vrátí první, prázdný slovník ale nesnese.", "max(pocty, key=lambda runa: pocty[runa]) finds the key with the largest count. A dictionary keeps insertion order and max returns the first on a tie, but it cannot take an empty dictionary.")],
         similar=vzor(("Písmena ve slově", "Letters in a word"), """
             pocty = {}
             for znak in "abeceda":
@@ -290,8 +290,8 @@ def fill(py):
                   "setdefault inserts an empty list only when the key is missing and returns the list stored in the dictionary.")))
 
     py.modify("r8_q11", "oracle", ("Uprav: nejsilnější předzvěsti", "Modify: the strongest omens"),
-        ("Věštkyně drží předzvěsti ve slovníku: jméno a síla. Funkce teď vrátí všechna jména podle abecedy. Uprav ji tak, aby vrátila nejvýš kolik nejsilnějších předzvěstí jako texty „jméno (síla)“, od nejsilnější. Při shodě rozhoduje abeceda.",
-         "The oracle keeps omens in a dictionary: name and power. The function now returns all names alphabetically. Change it to return at most kolik strongest omens as texts “name (power)”, starting with the strongest. The alphabet breaks ties."),
+        ("Věštkyně drží předzvěsti ve slovníku: jméno a síla. Funkce teď vrátí všechna jména podle abecedy. Uprav ji tak, aby vrátila jen nejsilnější předzvěsti jako texty „jméno (síla)“, od nejsilnější. Kolik jich má být nejvýš, říká parametr kolik. Při shodě rozhoduje abeceda.",
+         "The oracle keeps omens in a dictionary: name and power. The function now returns all names alphabetically. Change it to return only the strongest omens as texts “name (power)”, starting with the strongest. The parameter kolik says how many there may be at most. The alphabet breaks ties."),
         entry="nejsilnejsi",
         starter=code("""
             def nejsilnejsi(predzvesti, kolik):

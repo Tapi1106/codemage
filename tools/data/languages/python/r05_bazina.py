@@ -1,5 +1,5 @@
 """Python, oblast 5: Bažina Seznamů. Seznamy, indexy, metody textu, split a join a řezy. Od této oblasti dává hra jen hlavičku."""
-from kit import code, hide, show
+from kit import code, hide, io, show
 
 
 def fill(py):
@@ -97,10 +97,10 @@ def fill(py):
         similar=soucet)
 
     py.write("r5_q03", "fisher", ("Napiš: největší ryba", "Write: the biggest fish"),
-        ("Rybář chce znát svou největší rybu a kolikátá v síti byla. Vrať seznam [váha, index]. V zimě váží ryby "
-         "záporně, je to bažina. Síť není prázdná a při shodě rozhoduje první.",
-         "The fisher wants to know the biggest fish and where it lay in the net. Return the list [weight, index]. In winter "
-         "fish have negative weight, it is a swamp. The net is not empty and on a tie the first one wins."),
+        ("Rybář chce znát svou největší rybu a kolikátá v síti byla. Vrať seznam [váha, index]. Váhy mohou být "
+         "i záporné. Síť není prázdná a při shodě rozhoduje první.",
+         "The fisher wants to know the biggest fish and where it lay in the net. Return the list [weight, index]. The weights "
+         "may be negative too. The net is not empty and on a tie the first one wins."),
         entry="nejvetsi",
         starter=code("""
             def nejvetsi(ryby):
@@ -145,10 +145,10 @@ def fill(py):
         similar=soucet)
 
     py.write("r5_q05", "trader", ("Napiš: bylinkový katalog", "Write: the herb catalogue"),
-        ("Obchodník má seznam bylin a chce vědět, kolik jich začíná určitým písmenem. Některé štítky jsou prázdné, "
-         "na ty pozor.",
-         "The trader has a list of herbs and wants to know how many start with a given letter. Some labels are empty, "
-         "mind those."),
+        ("Obchodník má seznam bylin a chce z něj opsat do nového seznamu jen ty, které začínají určitým písmenem, ve stejném "
+         "pořadí. Vrať ten nový seznam. Některé štítky jsou prázdné, na ty pozor.",
+         "The trader has a list of herbs and wants to copy into a new list only those that start with a given letter, in the "
+         "same order. Return the new list. Some labels are empty, mind those."),
         entry="bylinky",
         starter=code("""
             def bylinky(jmena, pismeno):
@@ -156,19 +156,19 @@ def fill(py):
         """),
         solution=code("""
             def bylinky(jmena, pismeno):
-                pocet = 0
+                vybrane = []
                 for jmeno in jmena:
                     if jmeno.startswith(pismeno):
-                        pocet += 1
-                return pocet
+                        vybrane.append(jmeno)
+                return vybrane
         """),
-        tests=[show([["mata", "meduňka", "sporýš"], "m"], 2), show([["sléz", "máta"], "s"], 1),
-               hide([["", "máta", ""], "m"], 1, "prázdné štítky"), hide([[], "m"], 0, "prázdný katalog"),
-               hide([["Máta", "měsíček"], "m"], 1, "velké písmeno je jiné")],
-        hints=[("Na začátek textu se zeptáš jeho metodou.", "A text method tells you how a text starts."),
-               ("Text bez jediného znaku nemá první písmeno, proto se neptej na index 0.", "An empty text has no first letter, so do not ask for index 0.")],
-        scene=("Obchodník napočítá na písmeno {0}: {result} bylin.", "The trader counts herbs on {0}: {result}.",
-               "Obchodník hlásí {result} a v pytli je jich jinak.", "The trader reports {result} and the sack disagrees."),
+        tests=[show([["mata", "meduňka", "sporýš"], "m"], ["mata", "meduňka"]), show([["sléz", "máta"], "s"], ["sléz"]),
+               hide([["", "máta", ""], "m"], ["máta"], "prázdné štítky"), hide([[], "m"], [], "prázdný katalog"),
+               hide([["Máta", "měsíček"], "m"], ["měsíček"], "velké písmeno je jiné"), hide([["sléz"], "m"], [], "žádná shoda")],
+        hints=[("Začni prázdným seznamem [] a vyhovující jména do něj po jednom přidávej metodou append.", "Start with an empty list [] and add the matching names one by one with append."),
+               ("Začátek textu ověří jmeno.startswith(pismeno). Prázdný text nemá první písmeno, proto se neptej na index 0.", "jmeno.startswith(pismeno) checks how a text starts. An empty text has no first letter, so do not ask for index 0.")],
+        scene=("Obchodník opíše do katalogu: {result}.", "The trader copies into the catalogue: {result}.",
+               "Obchodník opsal {result} a v pytli je to jinak.", "The trader copied {result} and the sack disagrees."),
         similar=slova)
 
     py.predict("r5_q06", "runesmith", ("Předpověz: runa kosti", "Predict: the rune of bone"),
@@ -244,57 +244,70 @@ def fill(py):
                ("S prahem se porovnává jedno číslo, ne celý řádek.", "The threshold is compared with one number, not a whole row.")],
         similar=dvojity)
 
-    py.write("r5_q10", "ferryman", ("Napiš: kolik je vody", "Write: how much water"),
-        ("Převozník kreslí mapu bažiny po řádcích: ~ je voda a . pevná zem. Vrať, kolik vodních polí je na celé mapě. "
-         "Řádky nemusí být stejně dlouhé.",
-         "The ferryman draws the swamp map in rows: ~ is water and . solid ground. Return how many water cells the whole "
-         "map has. The rows need not be the same length."),
-        entry="vodni_pole",
+    py.program("r5_q10", "ferryman", ("Napiš program: kolik je vody", "Write a program: how much water"),
+        ("Převozník kreslí mapu bažiny po řádcích: ~ je voda a . pevná zem. Napiš celý program. První input() přečte, kolik "
+         "řádků mapa má, a každý další input() vrátí jeden řádek mapy jako text. Nakonec přes print vypiš jediné číslo: kolik "
+         "vodních polí je na celé mapě. Řádky nemusí být stejně dlouhé.",
+         "The ferryman draws the swamp map in rows: ~ is water and . solid ground. Write a whole program. The first input() reads "
+         "how many rows the map has and each further input() returns one row as text. At the end use print to show a single "
+         "number: how many water cells the whole map has. The rows need not be the same length."),
         starter=code("""
-            def vodni_pole(mapa):
-                pass
+            pocet_radku = int(input())
         """),
         solution=code("""
-            def vodni_pole(mapa):
-                voda = 0
-                for radek in mapa:
-                    voda += radek.count("~")
-                return voda
+            pocet_radku = int(input())
+            voda = 0
+            for _ in range(pocet_radku):
+                radek = input()
+                voda += radek.count("~")
+            print(voda)
         """),
-        tests=[show([["~~.", ".~."]], 3), show([["...", ".~"]], 1), hide([[]], 0, "prázdná mapa"), hide([["", "~~~~"]], 4, "prázdný řádek"),
-               hide([["....."]], 0, "jen pevná zem")],
-        hints=[("Mapa je seznam textů. Projdi každý řádek.", "The map is a list of texts. Walk every row."),
-               ("Text umí spočítat, kolikrát se v něm znak vyskytuje.", "A text can count how many times a character occurs.")],
-        scene=("Převozník spočítá na mapě {result} vodních polí.", "The ferryman counts {result} water cells on the map.",
-               "Převozník nahlásí {result} a pramice narazí na mělčinu.", "The ferryman reports {result} and the barge hits a shoal."),
-        similar=dvojity)
+        tests=[io("2\n~~.\n.~.\n", "3\n"), io("2\n...\n.~\n", "1\n"), io("0\n", "0\n", False), io("2\n\n~~~~\n", "4\n", False),
+               io("1\n.....\n", "0\n", False)],
+        hints=[("Cyklus for s range(pocet_radku) přečte v každém kole jeden řádek. Součet začni nulou ještě před ním.", "A for loop with range(pocet_radku) reads one row each round. Start the total at zero before it."),
+               ("Kolikrát je v textu znak, řekne radek.count(\"~\"). print patří až za cyklus, bez odsazení.", "radek.count(\"~\") tells how many times a character occurs. print belongs after the loop, without indentation.")],
+        similar=(("Písmena a na lístcích", "Letters a on slips"), code("""
+            pocet = 0
+            for slovo in ["voda", "led", "para"]:
+                pocet += slovo.count("a")
+            print(pocet)
+        """), ("count vrátí, kolikrát se znak v textu objevil, a cyklus to sčítá: 1 + 0 + 2 = 3.",
+               "count returns how many times the character occurred and the loop adds it up: 1 + 0 + 2 = 3.")))
 
     py.modify("r5_q11", "ferryman", ("Uprav: děravé bedny", "Change: the leaky crates"),
-        ("Převozník sčítá náklad na pramici. Záporné číslo znamená děravou bednu a ta se nenaloží. Uprav kouzlo, "
-         "ať díry přeskočí.",
-         "The ferryman adds up the cargo on the barge. A negative number means a leaky crate, which is not loaded. "
-         "Change the spell so it skips them."),
+        ("Převozník má soupis nákladu v jednom textu, slova v něm dělí mezery. Slovo díra znamená děravou bednu a ta se nenaloží. "
+         "Kouzlo teď vrátí soupis beze změny. Uprav ho, ať díry vynechá a zbylé věci spojí do textu, v němž je oddělí čárka a mezera.",
+         "The ferryman has the cargo list in one text, its words are separated by spaces. The word díra marks a leaky crate, which is "
+         "not loaded. The spell now returns the list unchanged. Change it so it leaves out the holes and joins the remaining things "
+         "into a text separated by a comma and a space."),
         entry="naklad",
         starter=code("""
-            def naklad(bedny):
-                celkem = 0
-                for hmotnost in bedny:
-                    celkem += hmotnost
-                return celkem
+            def naklad(soupis):
+                return soupis
         """),
         solution=code("""
-            def naklad(bedny):
-                celkem = 0
-                for hmotnost in bedny:
-                    if hmotnost < 0:
-                        continue
-                    celkem += hmotnost
-                return celkem
+            def naklad(soupis):
+                nalozene = []
+                for vec in soupis.split():
+                    if vec != "díra":
+                        nalozene.append(vec)
+                return ", ".join(nalozene)
         """),
-        tests=[show([[5, -2, 3]], 8), show([[4, 5]], 9), hide([[]], 0, "prázdná pramice"), hide([[-1, -9]], 0, "samé díry"), hide([[0, 7]], 7)],
-        hints=[("Kladné bedny se sčítají, záporné ne.", "Positive crates are added, negative ones are not."),
-               ("Přeskočit jde podmínkou uvnitř cyklu.", "A condition inside the loop can skip them.")],
-        similar=soucet)
+        tests=[show(["sůl díra med"], "sůl, med"), show(["len vosk"], "len, vosk"), hide([""], "", "prázdná pramice"),
+               hide(["díra díra"], "", "samé díry"), hide(["  sůl   díra med "], "sůl, med", "víc mezer"), hide(["mouka"], "mouka")],
+        hints=[("Postup má tři kroky: rozdělit text na slova, vybrat z nich do nového seznamu a seznam zase spojit.", "There are three steps: split the text into words, pick some of them into a new list and join the list again."),
+               ("soupis.split() vrátí seznam slov. Vybraná přidej přes append a na konci je spojí \", \".join(nalozene).", "soupis.split() returns a list of words. Add the chosen ones with append and at the end \", \".join(nalozene) connects them.")],
+        similar=(("Krátká slova", "Short words"), code("""
+            def kratka(veta):
+                vybrana = []
+                for slovo in veta.split():
+                    if len(slovo) < 4:
+                        vybrana.append(slovo)
+                return "-".join(vybrana)
+
+            print(kratka("les má sto let"))
+        """), ("split rozdělí větu na slova a join je spojí textem, na kterém ho zavoláš: les-má-sto-let.",
+               "split cuts the sentence into words and join connects them with the text you call it on: les-má-sto-let.")))
 
     py.hack("r5_q12", "witch", ("Cvičný hack: hejno komárů", "Practice hack: the mosquito swarm"),
         ("Runa na tebe pošle hejno, každý komár v seznamu kousne. Cyklus bere řez komari[:3]. Změň jen řádek [EDIT], "
@@ -339,7 +352,7 @@ def fill(py):
     py.concepts({
         "r5_d1": ["arrays"], "r5_q01": ["arrays"], "r5_q02": ["arrays"], "r5_q03": ["arrays"], "r5_q04": ["arrays"],
         "r5_q05": ["string", "arrays"], "r5_q06": ["string"], "r5_q07": ["py_slices", "string"], "r5_q08": ["string"],
-        "r5_q09": ["arrays"], "r5_q10": ["string", "arrays"], "r5_q11": ["arrays"], "r5_q12": ["py_slices", "arrays"],
+        "r5_q09": ["arrays"], "r5_q10": ["string", "loops"], "r5_q11": ["string", "arrays"], "r5_q12": ["py_slices", "arrays"],
         "r5_q13": ["arrays"],
     })
 

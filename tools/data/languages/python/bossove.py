@@ -224,7 +224,8 @@ def fill(p):
             while s["target"] == strazce and dech[0] == dech[-1]:
                 s["target"] = t
             return s
-    """), HINTS["r5_jed"])
+    """), ("Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Text má znaky očíslované od nuly stejně jako seznam prvky a index -1 je poslední. A jak dlouhý je prázdný text?",
+         "A breath that starts and ends with the same letter curls back to you. The characters of a text are numbered from zero just like the items of a list, and index -1 is the last one. And how long is an empty text?"))
 
     p.boss_spell("r5_utoky", "utoky", code("""
         def utoky(t, strazce):
@@ -250,7 +251,8 @@ def fill(p):
             while s["target"] == strazce and puvodni[0] != 7:
                 s["target"] = t
             return s
-    """), HINTS["r6_halda_kopie"])
+    """), ("Dvě jména nemusí znamenat dva seznamy. Když se rána přepíše přes jedno jméno, uvidíš změnu i přes druhé a pojistka to pozná. Se kterým seznamem máš pracovat, aby originál zůstal celý?",
+         "Two names need not mean two lists. When a blow is overwritten through one name, the change shows through the other too, and the safeguard notices. Which list should you work with so that the original stays intact?"))
 
     p.boss_spell("r6_presun", "presun", code("""
         def presun(t, strazce):
@@ -279,7 +281,8 @@ def fill(p):
             while s["target"] == strazce and zamek[0] == 0:
                 s["target"] = t
             return s
-    """), HINTS["r6_stin"])
+    """), ("Jméno odkaz jen ukazuje na seznam, který už existuje. Zápis přes něj změní právě ten seznam. Teď se přepisuje rána, ale otevřít se má zámek.",
+         "The name odkaz only refers to a list that already exists. Writing through it changes that very list. Right now the blow is overwritten, but the lock is what should open."))
 
     p.boss_spell("r7_dedictvi", "dedictvi", code("""
         def dedictvi(t, strazce):
@@ -405,7 +408,8 @@ def fill(p):
             while s["target"] == strazce and nejvic < 7:
                 s["target"] = t
             return s
-    """), HINTS["r9_preteceni"])
+    """), ("Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celý seznam. Kolik prvků seznam má a kolik jich range(2) projde? Pozor, o jeden krok dál už žádný prvek není.",
+         "The safeguard looks for the strongest blow, but the loop stops before it has walked the whole list. How many items does the list have and how many does range(2) visit? Careful, one step further there is no item."))
 
     p.boss_spell("r9_vyjimka", "vyjimka", code("""
         def vyjimka(t, strazce):

@@ -1,5 +1,5 @@
 """Python, oblast 6: Propast Ozvěn. Sdílené odkazy, kopie, None a is, n-tice a rozbalení."""
-from kit import changed, code, hide, show
+from kit import changed, code, hide, io, show
 
 
 def vzor(nazev, kod, proc):
@@ -71,7 +71,7 @@ def fill(py):
                hide([[], "tábor", 0], ["tábor"], "prázdná mapa"),
                changed([["most", "věž"], "most", 0], [["most", "věž"], "most", 0], False)],
         hints=[("Které jméno smíš měnit, aby originál zůstal beze změny?", "Which name may you change so that the original stays the same?"),
-               ("Nejdřív potřebuješ samostatný seznam se stejným obsahem, teprve do něj vkládej.", "First you need a separate list with the same contents, only then insert into it.")],
+               ("Nejdřív potřebuješ samostatný seznam se stejným obsahem, teprve do něj vkládej. Seznam má metodu insert(pozice, prvek).", "First you need a separate list with the same contents, only then insert into it. A list has the method insert(position, item).")],
         similar=vzor(("Seznam bez prvního", "A list without the first item"), """
             def bez_prvniho(fronta):
                 zbytek = fronta.copy()
@@ -225,13 +225,11 @@ def fill(py):
             """, ("Každý průchod cyklem vytvoří nový prázdný seznam, takže jablko je jen v prvním košíku.",
                   "Every pass of the loop creates a new empty list, so the apple is only in the first basket.")))
 
-    py.write("r6_q08", "cartographer", ("Napiš: výřez mapy", "Write: the map frame"),
-        ("Kartograf dostane body jako dvojice (x, y) a chce co nejmenší obdélník, do kterého se všechny vejdou. Vrať čtveřici: nejmenší x, nejmenší y, největší x, největší y. Souřadnice můžou být i záporné. Když žádný bod není, vrať None. Jak body projdeš, je na tobě.",
-         "The cartographer gets points as pairs (x, y) and wants the smallest rectangle that holds them all. Return four values: smallest x, smallest y, largest x, largest y. Coordinates may be negative. When there are no points, return None. How you go through the points is up to you."),
-        entry="vyrez",
+    py.program("r6_q08", "cartographer", ("Napiš program: výřez mapy", "Write a program: the map frame"),
+        ("Kartograf chce co nejmenší obdélník, do kterého se vejdou všechny jeho body. Napiš celý program. První input() přečte počet bodů, každý další řádek jsou dvě celá čísla x a y oddělená mezerou. Přes print vypiš na jeden řádek nejmenší x, nejmenší y, největší x a největší y, oddělené mezerou. Souřadnice můžou být i záporné. Když žádný bod není, vypiš „prázdná mapa“. Jak body projdeš, je na tobě.",
+         "The cartographer wants the smallest rectangle that holds all the points. Write a whole program. The first input() reads the number of points, every further line holds two whole numbers x and y separated by a space. With print show on one line the smallest x, smallest y, largest x and largest y, separated by spaces. Coordinates may be negative. When there are no points, print “prázdná mapa”. How you go through the points is up to you."),
         starter=code("""
-            def vyrez(body):
-                pass
+            pocet = int(input())
         """),
         solution=code("""
             def vyrez(body):
@@ -245,12 +243,26 @@ def fill(py):
                     dole = min(dole, y)
                     nahore = max(nahore, y)
                 return vlevo, dole, vpravo, nahore
+
+
+            pocet = int(input())
+            body = []
+            for _ in range(pocet):
+                x, y = input().split()
+                body.append((int(x), int(y)))
+
+            ramec = vyrez(body)
+            if ramec is None:
+                print("prázdná mapa")
+            else:
+                vlevo, dole, vpravo, nahore = ramec
+                print(vlevo, dole, vpravo, nahore)
         """),
-        tests=[show([[[2, 5], [4, 1], [3, 9]]], [2, 1, 4, 9]), show([[[7, 7]]], [7, 7, 7, 7], "jediný bod"),
-               hide([[[-3, -8], [-1, -2]]], [-3, -8, -1, -2], "záporné souřadnice"), hide([[]], None, "žádný bod"),
-               hide([[[5, 0], [0, 5]]], [0, 0, 5, 5])],
-        hints=[("Čím začít porovnávat, když souřadnice můžou být záporné i kladné?", "What should you start comparing with when coordinates may be negative or positive?"),
-               ("Bezpečný začátek je první skutečný bod. Dvojici rozbalíš do dvou jmen i v hlavičce cyklu.", "The first real point is a safe start. You can unpack a pair into two names in the loop header too.")],
+        tests=[io("3\n2 5\n4 1\n3 9\n", "2 1 4 9\n"), io("1\n7 7\n", "7 7 7 7\n"),
+               io("2\n-3 -8\n-1 -2\n", "-3 -8 -1 -2\n", False), io("0\n", "prázdná mapa\n", False),
+               io("2\n5 0\n0 5\n", "0 0 5 5\n", False), io("2\n10 9\n9 10\n", "9 9 10 10\n", False)],
+        hints=[("Rozděl program na dvě části: načíst body do seznamu dvojic a pak v něm najít meze. Bezpečný začátek porovnávání je první skutečný bod.", "Split the program in two: read the points into a list of pairs, then find the limits in it. The first real point is a safe start for comparing."),
+               ("Řádek rozbalíš zápisem x, y = input().split(), obě části ale převeď přes int. Meze upravují min a max a print(a, b, c, d) oddělí hodnoty mezerou sám.", "x, y = input().split() unpacks a line, but convert both parts with int. min and max adjust the limits and print(a, b, c, d) puts spaces between the values by itself.")],
         similar=vzor(("Nejnižší a nejvyšší cena", "The lowest and highest price"), """
             def rozpeti(ceny):
                 if not ceny:

@@ -1,5 +1,5 @@
 """Python, oblast 9: Jádro. try, except, else, finally, raise a vlastní výjimky."""
-from kit import code, hide, rule, show
+from kit import code, hide, io, rule, show
 
 
 def vzor(nazev, kod, proc):
@@ -71,29 +71,28 @@ def fill(py):
             """, ("Nejdřív se spočítá návratová hodnota -1, pak proběhne finally a teprve potom se vypíše výsledek.",
                   "First the return value -1 is worked out, then finally runs and only then the result is printed.")))
 
-    py.write("r9_q02", "pilgrim", ("Napiš: poutnické milodary", "Write: the pilgrims' gifts"),
-        ("Poutnice čte dary z lístků. Dostaneš seznam textů, některé jsou nečitelné. Vrať dvojici: součet čísel, která šla převést funkcí int, a počet nečitelných lístků. Mezery kolem čísla ani znaménko nevadí, s nimi si int poradí sám.",
-         "The pilgrim reads gifts from slips of paper. You get a list of texts, some of them illegible. Return a pair: the sum of numbers that int could convert and the count of illegible slips. Spaces around a number or a sign are fine, int copes with them by itself."),
-        entry="milodary",
+    py.program("r9_q02", "pilgrim", ("Napiš program: poutnické milodary", "Write a program: the pilgrims' gifts"),
+        ("Poutnice čte dary z lístků. Napiš celý program: první input() přečte počet lístků, každý další jeden lístek. Na některých nejde přečíst číslo. Přes print vypiš „Součet: A, nečitelných: B“, kde A je součet čísel, která šla převést funkcí int, a B počet nečitelných lístků. Mezery kolem čísla ani znaménko nevadí, s nimi si int poradí sám.",
+         "The pilgrim reads gifts from slips of paper. Write a whole program: the first input() reads the number of slips, each further one a single slip. Some slips hold no legible number. Use print to show “Součet: A, nečitelných: B”, where A is the sum of numbers that int could convert and B the count of illegible slips. Spaces around a number or a sign are fine, int copes with them by itself."),
         starter=code("""
-            def milodary(listky):
-                pass
+            pocet = int(input())
         """),
         solution=code("""
-            def milodary(listky):
-                celkem = 0
-                necitelnych = 0
-                for listek in listky:
-                    try:
-                        celkem += int(listek)
-                    except ValueError:
-                        necitelnych += 1
-                return celkem, necitelnych
+            pocet = int(input())
+            celkem = 0
+            necitelnych = 0
+            for _ in range(pocet):
+                try:
+                    celkem += int(input())
+                except ValueError:
+                    necitelnych += 1
+            print(f"Součet: {celkem}, nečitelných: {necitelnych}")
         """),
-        tests=[show([["12", "pět", "3"]], [15, 1]), show([["7"]], [7, 0]), hide([[]], [0, 0], "žádný lístek"), hide([["", "?"]], [0, 2], "samé nečitelné"),
-               hide([[" 4 ", "-1", "2.5"]], [3, 1], "mezery, záporné a desetinné")],
+        tests=[io("3\n12\npět\n3\n", "Součet: 15, nečitelných: 1\n"), io("1\n7\n", "Součet: 7, nečitelných: 0\n"),
+               io("0\n", "Součet: 0, nečitelných: 0\n", False), io("2\n\n?\n", "Součet: 0, nečitelných: 2\n", False),
+               io("3\n 4 \n-1\n2.5\n", "Součet: 3, nečitelných: 1\n", False)],
         hints=[("Kde má stát try, aby jeden špatný lístek nezastavil celý součet?", "Where should try stand so that one bad slip does not stop the whole sum?"),
-               ("Hlídej jen převod jednoho lístku uvnitř cyklu a chyť přesně tu chybu, kterou int vyhazuje.", "Guard only the conversion of a single slip inside the loop and catch exactly the error int raises.")],
+               ("Hlídej jen převod jednoho lístku uvnitř cyklu a chyť přesně tu chybu, kterou int vyhazuje: ValueError. Výpis patří až za cyklus.", "Guard only the conversion of a single slip inside the loop and catch exactly the error int raises: ValueError. The output belongs after the loop.")],
         similar=vzor(("Dělení chleba", "Sharing bread"), """
             def porce(chlebu, stoly):
                 vysledky = []
@@ -189,8 +188,8 @@ def fill(py):
                   "A missing dictionary key is a KeyError, an invalid list index an IndexError. Their shared parent is LookupError.")))
 
     py.fix("r9_q05", "pilgrim", ("Oprav: příliš široká síť", "Fix: a net that is too wide"),
-        ("Poutnice dělí zásoby mezi lidi. Pro nula lidí má funkce vrátit „nikdo nepřišel“, pro nečitelný text „nečitelné“ a pro cokoli jiného nečekaného „jiná chyba“. Teď každá potíž skončí jako „jiná chyba“. Oprav pořadí tak, aby se dostalo na všechny.",
-         "The pilgrim divides supplies among people. For zero people the function should return “nikdo nepřišel”, for illegible text “nečitelné” and for anything else unexpected “jiná chyba”. Now every trouble ends as “jiná chyba”. Fix the order so that each one gets its turn."),
+        ("Poutnice dělí zásoby mezi lidi. Pro nula lidí má funkce vrátit „nikdo nepřišel“, pro nečitelný text „nečitelné“ a pro cokoli jiného nečekaného „jiná chyba“. Teď každá potíž skončí jako „jiná chyba“. Oprav pořadí tak, aby se dostalo na všechny. A pozor: except Exception schová i tvoje vlastní překlepy, třeba špatně napsané jméno proměnné. Patří jen tam, kde program musí běžet dál za každou cenu, a chybu je pak dobré aspoň vypsat. Jinde chytej jen chyby, které čekáš.",
+         "The pilgrim divides supplies among people. For zero people the function should return “nikdo nepřišel”, for illegible text “nečitelné” and for anything else unexpected “jiná chyba”. Now every trouble ends as “jiná chyba”. Fix the order so that each one gets its turn. And beware: except Exception also hides your own typos, such as a misspelled variable name. Use it only where the program must keep running at all costs, and then at least print the error. Elsewhere catch only the errors you expect."),
         entry="rozdel",
         starter=code("""
             def rozdel(zasoby, lidi):
@@ -311,7 +310,7 @@ def fill(py):
         tests=[show(["Rok Hada"], "rok hada"), show(["Rok#1"], ["nečitelné", "# na místě 3"]), hide([""], "", "prázdný text"), hide(["?dub!"], ["nečitelné", "? na místě 0"], "první ze dvou chyb"),
                hide(["Stará Věž 7"], ["nečitelné", "7 na místě 10"], "číslice na konci")],
         hints=[("Kronika čte jen zprávu výjimky. Které dva údaje do ní musíš dostat?", "Kronika only reads the message of the exception. Which two values must you get into it?"),
-               ("Vlastní výjimce stačí předek Exception a prázdné tělo. enumerate ti dá pozici i znak najednou.", "Your own exception only needs the parent Exception and an empty body. enumerate gives you position and character together.")],
+               ("Vlastní výjimce stačí předek Exception a prázdné tělo. enumerate ti dá pozici i znak najednou a znak.isalpha() řekne, zda je to písmeno, i s háčkem nebo čárkou.", "Your own exception only needs the parent Exception and an empty body. enumerate gives you position and character together and znak.isalpha() tells whether it is a letter, accented ones included.")],
         similar=vzor(("Málo zlata", "Not enough gold"), """
             class MaloZlata(Exception):
                 pass
@@ -490,7 +489,7 @@ def fill(py):
         uses=[rule(r"\bclass\s+\w+\s*\(\s*\w*(?:Exception|Error)\s*\)", "Zaveď vlastní třídu výjimky.", "Introduce your own exception class."),
               rule(r"\braise\b", "Vadný záznam ohlas pomocí raise.", "Report a bad record with raise.")],
         hints=[("Odděl čtení jednoho záznamu od počítání celého hlášení.", "Separate reading a single record from computing the whole report."),
-               ("Funkce pro jeden záznam vrátí kroky, nebo vyhodí tvou výjimku, ať byl důvod jakýkoli. Cyklus pak chytá jen ji.", "The function for one record returns the steps or raises your exception whatever the reason. The loop then catches only that.")],
+               ("Funkce pro jeden záznam vrátí kroky, nebo vyhodí tvou výjimku, ať byl důvod jakýkoli. Cyklus pak chytá jen ji a čísla od 1 mu dá enumerate(zaznamy, start=1).", "The function for one record returns the steps or raises your exception whatever the reason. The loop then catches only that and enumerate(zaznamy, start=1) gives it numbers from 1.")],
         similar=vzor(("Kontrola lístků", "Checking tickets"), """
             class NeplatnyListek(Exception):
                 pass
@@ -544,7 +543,7 @@ def fill(py):
     py.concepts({
         "r9_d1": ["exceptions"],
         "r9_q01": ["exceptions", "functions"],
-        "r9_q02": ["exceptions", "loops", "py_tuples"],
+        "r9_q02": ["exceptions", "loops"],
         "r9_q03": ["exceptions", "conditions"],
         "r9_q04": ["exceptions", "arrays"],
         "r9_q05": ["exceptions"],

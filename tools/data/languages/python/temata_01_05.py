@@ -31,18 +31,24 @@ def fill(py):
     tema("variables", 1, ("Proměnné a výrazy", "Variables and expressions"),
         ("Znaménkem = dáš hodnotě jméno: vaha = 5. Celé číslo se jmenuje int, desetinné float (píše se s tečkou). "
          "Funkci založí def jmeno(parametry): a řádky pod ní odsadíš o čtyři mezery. Parametry jsou jména pro hodnoty, "
-         "které funkce dostane, a return pošle výsledek zpět.",
+         "které funkce dostane, a return pošle výsledek zpět. Funkci spustíš (zavoláš) jménem a hodnotami v závorkách: "
+         "pridej(5) dosadí 5 za parametr a na místě volání zůstane vrácená hodnota. print(hodnota) ji vypíše na obrazovku, "
+         "bez print bys výsledek neviděl.",
          "With = you give a value a name: vaha = 5. A whole number is called int, a decimal one float (written with a point). "
          "def name(parameters): creates a function and the lines below it are indented by four spaces. Parameters name the values "
-         "the function receives and return sends the result back."),
+         "the function receives and return sends the result back. You run (call) a function by its name and values in parentheses: "
+         "pridej(5) puts 5 into the parameter and the returned value takes the place of the call. print(value) shows it on the screen, "
+         "without print you would not see the result."),
         ("Jméno existuje až po přiřazení. Zápis vaha = vaha + 3 nejdřív přečte starou hodnotu a pak ji přepíše.",
          "A name exists only after it is assigned. vaha = vaha + 3 reads the old value first and then replaces it."),
         """
-            vaha = {v}
-            vaha = vaha + 3
-            print(vaha)
+            def pridej(vaha):
+                vaha = vaha + 3
+                return vaha
+
+            print(pridej({v}))
         """, 5, ["5", "8", "53"], 1,
-        ("Do vaha se uloží 5 a potom se k němu přičtou 3.", "5 is stored in vaha and then 3 is added to it."),
+        ("Volání pridej(5) dá do vaha 5, funkce přičte 3 a vrátí 8. Tu print vypíše.", "The call pridej(5) puts 5 into vaha, the function adds 3 and returns 8. print then shows it."),
         ("Funkce dostane číslo n. Vrať číslo o dvě větší.", "The function gets a number n. Return a number two larger."),
         """
             def cviceni(n):
@@ -109,9 +115,11 @@ def fill(py):
 
     tema("modulo", 1, ("Zbytek po dělení", "Remainders"),
         ("% vrací, co zbude po celočíselném dělení: 17 % 5 je 2, protože 5 se do 17 vejde třikrát a dva zbudou. "
-         "Zbytek je vždy menší než dělitel. Hodí se na kola hodin, dny v týdnu nebo poslední číslici (n % 10).",
+         "Při dělení kladným číslem je zbytek vždy od nuly do čísla o jedna menšího než dělitel. Hodí se na kola hodin, dny v týdnu "
+         "nebo poslední číslici. Tu dá n % 10, ale jen když n není záporné: -17 % 10 je v Pythonu 3.",
          "% returns what is left after whole division: 17 % 5 is 2, because 5 goes into 17 three times and two are left. "
-         "The remainder is always smaller than the divisor. It helps with clock faces, weekdays or the last digit (n % 10)."),
+         "When you divide by a positive number, the remainder is always between zero and one less than the divisor. It helps with "
+         "clock faces, weekdays or the last digit. n % 10 gives that digit only when n is not negative: -17 % 10 is 3 in Python."),
         ("Když se číslo vejde beze zbytku, zbytek je 0, ne dělitel.", "When a number divides evenly the remainder is 0, not the divisor."),
         """
             kroky = {v}
@@ -590,11 +598,15 @@ def fill(py):
     # ---------------------------------------------------------------- oblast 5
     tema("arrays", 5, ("Seznamy a indexy", "Lists and indexes"),
         ("Seznam drží víc hodnot v pořadí: runy = [3, 8, 1]. Prvky se číslují od nuly, takže runy[0] je první a runy[-1] "
-         "poslední. len(runy) je počet prvků, append přidá na konec a for runa in runy: projde prvky jeden po druhém. "
-         "Vestavěné sum, max a min spočítají součet, největší a nejmenší.",
+         "poslední. len(runy) je počet prvků a for runa in runy: projde prvky jeden po druhém. Seznam se mění na místě: "
+         "runy.append(5) přidá pětku na konec, runy.insert(0, 5) ji vloží na pozici 0 a ostatní posune a runy.pop(0) prvek z pozice 0 "
+         "vyjme a vrátí. runy.index(8) řekne, na které pozici je osmička poprvé, a 8 in runy, jestli tam vůbec je. "
+         "sum(runy), max(runy) a min(runy) dají součet, největší a nejmenší prvek. max(a, b) a min(a, b) vyberou i ze dvou čísel.",
          "A list holds several values in order: runy = [3, 8, 1]. Items are numbered from zero, so runy[0] is the first and runy[-1] "
-         "the last. len(runy) is the number of items, append adds to the end and for runa in runy: visits the items one by one. "
-         "The built-ins sum, max and min give the total, the largest and the smallest."),
+         "the last. len(runy) is the number of items and for runa in runy: visits the items one by one. A list changes in place: "
+         "runy.append(5) adds five to the end, runy.insert(0, 5) puts it at position 0 and shifts the others, and runy.pop(0) takes the item "
+         "at position 0 out and returns it. runy.index(8) tells the first position of eight and 8 in runy whether it is there at all. "
+         "sum(runy), max(runy) and min(runy) give the total, the largest and the smallest item. max(a, b) and min(a, b) choose from two numbers too."),
         ("Index rovný délce už neexistuje a spadne to s IndexError.", "An index equal to the length does not exist and raises IndexError."),
         """
             runy = [3, 8]
@@ -634,19 +646,27 @@ def fill(py):
         """, [seen([4, 9, 2]), seen([7]), unseen([]), unseen([1, 2, 3, 4])])
 
     tema("string", 5, ("Metody textu", "Text methods"),
-        ("Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metody vracejí nový text: "
-         "upper a lower mění velikost písmen, strip ořízne okolní mezery a replace nahradí. split rozdělí text na slova "
-         "a \" \".join(slova) je zase spojí. startswith a count odpoví na otázky o obsahu.",
-         "Text can be indexed and looped like a list, but its characters cannot be replaced. Methods return a new text: "
-         "upper and lower change the case, strip trims surrounding spaces and replace substitutes. split breaks text into words "
-         "and \" \".join(words) joins them again. startswith and count answer questions about the content."),
+        ("Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metoda se píše za text s tečkou a vrátí "
+         "novou hodnotu. slovo.upper() a slovo.lower() mění velikost písmen, slovo.title() dá velké první písmeno, slovo.strip() "
+         "ořízne mezery na krajích a slovo.replace(\"a\", \"o\") nahradí každé a písmenem o. veta.split() rozdělí větu na seznam slov, "
+         "veta.split(\",\") ji dělí u čárek a \" \".join(slova) slova zase spojí mezerou. Na obsah se ptáš takhle: slovo.startswith(\"k\") "
+         "a slovo.endswith(\"k\") vrátí True, nebo False, slovo.count(\"a\") spočítá výskyty. slovo.isalpha() platí, když jsou v textu jen "
+         "písmena, i ta s háčky a čárkami, a slovo.isdigit(), když jen číslice. Pro prázdný text neplatí ani jedno.",
+         "Text can be indexed and looped like a list, but its characters cannot be replaced. A method is written after the text with a dot "
+         "and returns a new value. word.upper() and word.lower() change the case, word.title() gives a capital first letter, word.strip() trims "
+         "the spaces at the ends and word.replace(\"a\", \"o\") changes every a to o. sentence.split() breaks a sentence into a list of words, "
+         "sentence.split(\",\") breaks it at commas and \" \".join(words) joins the words with a space again. You ask about the content like this: "
+         "word.startswith(\"k\") and word.endswith(\"k\") return True or False, word.count(\"a\") counts occurrences. word.isalpha() holds when the text "
+         "has only letters, accented ones included, and word.isdigit() when it has only digits. Neither holds for an empty text."),
         ("Metoda text původní text nezmění, výsledek musíš uložit nebo vrátit.",
          "A method does not change the original text, you must store or return the result."),
         """
             veta = "ohen led {v}"
-            print(len(veta.split()))
-        """, 5, ["2", "3", "10"], 1,
-        ("split rozdělí věty u mezer na tři kousky.", "split breaks the sentence at spaces into three pieces."),
+            slova = veta.split()
+            print(len(slova), slova[2].isdigit())
+        """, 5, ["2 True", "3 True", "3 False"], 1,
+        ("split rozdělí větu u mezer na tři kousky a třetí z nich, text 5, je z číslic.",
+         "split breaks the sentence at spaces into three pieces and the third one, the text 5, is made of digits."),
         ("Funkce dostane seznam slov. Spoj je pomlčkami a vrať velkými písmeny.",
          "The function gets a list of words. Join them with dashes and return them in capitals."),
         """
@@ -679,6 +699,32 @@ def fill(py):
                     vysledek.append(jmeno.strip().title())
                 return vysledek
         """, [seen(["  ADA ", "lexa"]), seen(["vela"]), unseen([]), unseen([" orm ", " RUNA"])])
+
+    cviceni("string", ("Písmena, nebo číslice", "Letters or digits"),
+        ("Funkce dostane seznam textů. Vrať seznam dvou čísel: kolik textů je jen z písmen a kolik jen z číslic.",
+         "The function gets a list of texts. Return a list of two numbers: how many texts are only letters and how many only digits."),
+        "roztrid", "texty", """
+            def roztrid(texty):
+                pismena = 0
+                cislice = 0
+                for text in texty:
+                    if text.isalpha():
+                        pismena += 1
+                    elif text.isdigit():
+                        cislice += 1
+                return [pismena, cislice]
+        """, [seen(["runa", "42", "a1"]), seen(["žába"]), unseen([]), unseen(["", " ", "7", "Žofie", "dva draci"])])
+
+    cviceni("string", ("Čitelné štítky", "Readable labels"),
+        ("Písař psal na štítky místo mezer pomlčky. Vrať nový seznam, ve kterém jsou v každém textu pomlčky nahrazené mezerami.",
+         "The clerk wrote dashes on the labels instead of spaces. Return a new list where every dash in every text is replaced by a space."),
+        "stitky", "texty", """
+            def stitky(texty):
+                vysledek = []
+                for text in texty:
+                    vysledek.append(text.replace("-", " "))
+                return vysledek
+        """, [seen(["rudý-drak", "sůl"]), seen(["a-b-c"]), unseen([]), unseen(["", "--"])])
 
     tema("py_slices", 5, ("Řezy seznamů a textu", "Slicing lists and text"),
         ("hodnoty[od:do] vybere kus od indexu od po index do, který už do výběru nepatří. Vynechané od znamená začátek "

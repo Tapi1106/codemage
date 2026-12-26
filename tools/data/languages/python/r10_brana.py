@@ -153,7 +153,7 @@ def fill(py):
                io("stav\nkonec\nstav\n", "Uvnitř: 0\n", False), io("vejde\nvejde pět\nodejde 0\nstav", "Nerozumím: vejde\nNerozumím: vejde pět\nUvnitř: 0\n", False),
                io("", "", False), io("vejde 3\nodejde 3\nstav\n", "Uvnitř: 0\n", False)],
         hints=[("Každý řádek rozděl na slova. Které tvary jsou platné a co mají společného?", "Split each line into words. Which forms are valid and what do they share?"),
-               ("Nejdřív ověř tvar povelu i číslo, teprve pak měň stav. Všechno, co ověřením neprojde, patří do jediné větve else.", "First check the form of the command and the number, only then change the state. Everything that fails the check belongs in a single else branch.")],
+               ("Nejdřív ověř tvar povelu i číslo (text.isdigit() platí pro samé číslice), teprve pak měň stav. Všechno, co ověřením neprojde, patří do jediné větve else.", "First check the form of the command and the number (text.isdigit() holds for digits only), only then change the state. Everything that fails the check belongs in a single else branch.")],
         similar=vzor(("Povely pro loď", "Commands for a ship"), """
             hloubka = 0
             for radek in ["klesej 4", "stoupej 1", "pluj"]:
@@ -372,7 +372,7 @@ def fill(py):
                io(";5\nOta;-1\nOta;1;2\n", "Řádek 1: chyba\nŘádek 2: chyba\nŘádek 3: chyba\nPoplatníků: 0\n", False),
                io(" Ada ; 1.25 \nAda;0", "Ada            1.25\nPoplatníků: 1\n", False)],
         hints=[("Rozděl program na tři části: přečtení a kontrola řádku, sčítání podle jména a závěrečný výpis.", "Split the program into three parts: reading and checking a line, adding up by name and the final report."),
-               ("Kontrolu jednoho řádku dej do funkce, která vrátí údaje, nebo vyhodí ValueError. Tu vyhodí i float na nečitelném textu. Součty drž ve slovníku.", "Put the check of one line in a function that returns the data or raises a ValueError. float raises it for illegible text too. Keep the totals in a dictionary.")],
+               ("Postup: 1. Funkce precti_clo(radek) rozdělí řádek přes split(\";\"), ověří dvě části, jméno a částku a vrátí je, jinak vyhodí ValueError. Tu vyhodí i float na nečitelném textu. 2. Hlavní cyklus čte do EOFError, počítá řádky i s prázdnými a chybu vypíše. 3. Součty drž ve slovníku podle jména. 4. Na konci seřaď položky klíčem (-částka, jméno) a vypiš je se šířkami <10 a >9.2f.", "Steps: 1. A function precti_clo(radek) splits the line with split(\";\"), checks the two parts, the name and the amount and returns them, otherwise it raises ValueError. float raises it for illegible text too. 2. The main loop reads until EOFError, counts lines including empty ones and prints the error. 3. Keep the totals in a dictionary by name. 4. At the end sort the items by the key (-amount, name) and print them with the widths <10 and >9.2f.")],
         similar=vzor(("Body z turnaje", "Tournament points"), """
             body = {}
             for cislo, radek in enumerate(["Iva 3", "Ota ?", "Iva 4"], start=1):
