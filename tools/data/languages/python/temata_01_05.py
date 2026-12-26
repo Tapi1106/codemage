@@ -31,18 +31,24 @@ def fill(py):
     tema("variables", 1, ("Proměnné a výrazy", "Variables and expressions"),
         ("Znaménkem = dáš hodnotě jméno: vaha = 5. Celé číslo se jmenuje int, desetinné float (píše se s tečkou). "
          "Funkci založí def jmeno(parametry): a řádky pod ní odsadíš o čtyři mezery. Parametry jsou jména pro hodnoty, "
-         "které funkce dostane, a return pošle výsledek zpět.",
+         "které funkce dostane, a return pošle výsledek zpět. Funkci spustíš (zavoláš) jménem a hodnotami v závorkách: "
+         "pridej(5) dosadí 5 za parametr a na místě volání zůstane vrácená hodnota. print(hodnota) ji vypíše na obrazovku, "
+         "bez print bys výsledek neviděl.",
          "With = you give a value a name: vaha = 5. A whole number is called int, a decimal one float (written with a point). "
          "def name(parameters): creates a function and the lines below it are indented by four spaces. Parameters name the values "
-         "the function receives and return sends the result back."),
+         "the function receives and return sends the result back. You run (call) a function by its name and values in parentheses: "
+         "pridej(5) puts 5 into the parameter and the returned value takes the place of the call. print(value) shows it on the screen, "
+         "without print you would not see the result."),
         ("Jméno existuje až po přiřazení. Zápis vaha = vaha + 3 nejdřív přečte starou hodnotu a pak ji přepíše.",
          "A name exists only after it is assigned. vaha = vaha + 3 reads the old value first and then replaces it."),
         """
-            vaha = {v}
-            vaha = vaha + 3
-            print(vaha)
+            def pridej(vaha):
+                vaha = vaha + 3
+                return vaha
+
+            print(pridej({v}))
         """, 5, ["5", "8", "53"], 1,
-        ("Do vaha se uloží 5 a potom se k němu přičtou 3.", "5 is stored in vaha and then 3 is added to it."),
+        ("Volání pridej(5) dá do vaha 5, funkce přičte 3 a vrátí 8. Tu print vypíše.", "The call pridej(5) puts 5 into vaha, the function adds 3 and returns 8. print then shows it."),
         ("Funkce dostane číslo n. Vrať číslo o dvě větší.", "The function gets a number n. Return a number two larger."),
         """
             def cviceni(n):
@@ -109,9 +115,11 @@ def fill(py):
 
     tema("modulo", 1, ("Zbytek po dělení", "Remainders"),
         ("% vrací, co zbude po celočíselném dělení: 17 % 5 je 2, protože 5 se do 17 vejde třikrát a dva zbudou. "
-         "Zbytek je vždy menší než dělitel. Hodí se na kola hodin, dny v týdnu nebo poslední číslici (n % 10).",
+         "Při dělení kladným číslem je zbytek vždy od nuly do čísla o jedna menšího než dělitel. Hodí se na kola hodin, dny v týdnu "
+         "nebo poslední číslici. Tu dá n % 10, ale jen když n není záporné: -17 % 10 je v Pythonu 3.",
          "% returns what is left after whole division: 17 % 5 is 2, because 5 goes into 17 three times and two are left. "
-         "The remainder is always smaller than the divisor. It helps with clock faces, weekdays or the last digit (n % 10)."),
+         "When you divide by a positive number, the remainder is always between zero and one less than the divisor. It helps with "
+         "clock faces, weekdays or the last digit. n % 10 gives that digit only when n is not negative: -17 % 10 is 3 in Python."),
         ("Když se číslo vejde beze zbytku, zbytek je 0, ne dělitel.", "When a number divides evenly the remainder is 0, not the divisor."),
         """
             kroky = {v}

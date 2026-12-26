@@ -184,21 +184,24 @@ def pevna(prkna):
         dobrych += 1
     return dobrych
 ### r3_q09
-def schody(n):
+rady = int(input())
+kameny = 0
+rada = 1
+for _ in range(rady):
+    for kamen in range(0, rada):
+        kameny = kameny + 1
+    print(kameny)
+    rada += 1
+### r3_q09
+def schody(rady):
     celkem = 0
-    for vyska in range(n):
+    for vyska in range(rady):
         for k in range(vyska + 1):
             celkem += 1
-    return celkem
-### r3_q09
-def schody(n):
-    kameny = 0
-    rada = 1
-    for _ in range(n):
-        for kamen in range(0, rada):
-            kameny = kameny + 1
-        rada += 1
-    return kameny
+        print(celkem)
+
+
+schody(int(input()))
 ### r3_q10
 def policka(radky, sloupce):
     pocet = 0
@@ -278,13 +281,13 @@ def zkouska(a, b):
     return [a, b]
 ### r4_q07
 def objem(tvar, a, b=1):
-    if tvar == "lahev":
+    if tvar == "hranata":
         return a * b
     else:
         return 3 * a ** 2
 ### r4_q07
 def objem(tvar, a, b=1):
-    return 3 * a * a if tvar == "banka" else a * b
+    return 3 * a * a if tvar == "kulata" else a * b
 ### r4_q09
 def faktorial(n):
     if n > 1:
@@ -362,14 +365,14 @@ def pytle(vahy):
     return sum(vahy)
 ### r5_q05
 def bylinky(jmena, pismeno):
-    return sum(1 for jmeno in jmena if jmeno.startswith(pismeno))
+    return [jmeno for jmeno in jmena if jmeno.startswith(pismeno)]
 ### r5_q05
 def bylinky(jmena, pismeno):
-    pocet = 0
+    katalog = []
     for jmeno in jmena:
         if jmeno and jmeno[0] == pismeno:
-            pocet = pocet + 1
-    return pocet
+            katalog = katalog + [jmeno]
+    return katalog
 ### r5_q07
 def zrcadlo(s):
     vysledek = ""
@@ -389,26 +392,28 @@ def palindrom(s):
             return False
     return True
 ### r5_q10
-def vodni_pole(mapa):
-    return sum(radek.count("~") for radek in mapa)
+mapa = []
+for _ in range(int(input())):
+    mapa.append(input())
+print(sum(radek.count("~") for radek in mapa))
 ### r5_q10
-def vodni_pole(mapa):
-    voda = 0
-    for radek in mapa:
-        for pole in radek:
-            if pole == "~":
-                voda += 1
-    return voda
+voda = 0
+zbyva = int(input())
+while zbyva > 0:
+    for pole in input():
+        if pole == "~":
+            voda += 1
+    zbyva -= 1
+print(voda)
 ### r5_q11
-def naklad(bedny):
-    celkem = 0
-    for hmotnost in bedny:
-        if hmotnost > 0:
-            celkem += hmotnost
-    return celkem
+def naklad(soupis):
+    return ", ".join([vec for vec in soupis.split() if vec != "díra"])
 ### r5_q11
-def naklad(bedny):
-    return sum(bedna for bedna in bedny if bedna >= 0)
+def naklad(soupis):
+    veci = soupis.split()
+    while "díra" in veci:
+        veci.remove("díra")
+    return ", ".join(veci)
 ### r6_q02
 def nova_mapa(mapa, misto, pozice):
     return mapa[:pozice] + [misto] + mapa[pozice:]
@@ -459,18 +464,23 @@ def poloz_ingot(polic, mist, police, misto):
         stojan.append(radek)
     return stojan
 ### r6_q08
-def vyrez(body):
-    if len(body) == 0:
-        return None
-    xs = [x for x, y in body]
-    ys = [y for x, y in body]
-    return min(xs), min(ys), max(xs), max(ys)
+xs = []
+ys = []
+for _ in range(int(input())):
+    casti = input().split()
+    xs.append(int(casti[0]))
+    ys.append(int(casti[1]))
+if len(xs) == 0:
+    print("prázdná mapa")
+else:
+    print(min(xs), min(ys), max(xs), max(ys))
 ### r6_q08
-def vyrez(body):
-    if not body:
-        return None
+body = [tuple(map(int, input().split())) for _ in range(int(input()))]
+if body:
     osa_x, osa_y = zip(*body)
-    return (min(osa_x), min(osa_y), max(osa_x), max(osa_y))
+    print(f"{min(osa_x)} {min(osa_y)} {max(osa_x)} {max(osa_y)}")
+else:
+    print("prázdná mapa")
 ### r6_q09
 def vydej(sklad, kolik):
     vydane = []
@@ -612,12 +622,15 @@ class Toulec:
             self.zbyva -= 1
             self.vystreleno += 1
 
+    def __str__(self):
+        return f"Vystřeleno: {self.vystreleno}, nevešlo se: {self.pretekle}, zbylo: {self.zbyva}"
 
-def strelnice(kapacita, povely):
-    toulec = Toulec(kapacita)
-    for cislo in povely:
-        toulec.povel(cislo)
-    return {"vystreleno": toulec.vystreleno, "nevesly_se": toulec.pretekle, "zbylo": toulec.zbyva}
+
+toulec = Toulec(int(input()))
+povely = [int(povel) for povel in input().split()]
+for cislo in povely:
+    toulec.povel(cislo)
+print(toulec)
 ### r7_q08
 class Rytir:
     def __init__(self, jmeno):
@@ -757,19 +770,23 @@ def chybi(sklad, potreba):
 ### r8_q08
 from collections import Counter
 
-
-def nejcastejsi(runy):
-    if len(runy) == 0:
-        return None
-    return Counter(runy).most_common(1)[0]
+runy = input().split()
+if len(runy) == 0:
+    print("žádná runa")
+else:
+    runa, kolik = Counter(runy).most_common(1)[0]
+    print(runa, kolik)
 ### r8_q08
-def nejcastejsi(runy):
-    nejlepsi = None
-    for runa in runy:
-        kolik = runy.count(runa)
-        if nejlepsi is None or kolik > nejlepsi[1]:
-            nejlepsi = (runa, kolik)
-    return nejlepsi
+runy = input().split()
+nejlepsi = None
+for runa in runy:
+    kolik = runy.count(runa)
+    if nejlepsi is None or kolik > nejlepsi[1]:
+        nejlepsi = (runa, kolik)
+if nejlepsi is None:
+    print("žádná runa")
+else:
+    print(f"{nejlepsi[0]} {nejlepsi[1]}")
 ### r8_q09
 def porovnej_vize(vcera, dnes):
     stare = set(vcera)
@@ -822,21 +839,21 @@ def je_cislo(text):
     return True
 
 
-def milodary(listky):
-    platne = [int(listek) for listek in listky if je_cislo(listek)]
-    return sum(platne), len(listky) - len(platne)
+listky = [input() for _ in range(int(input()))]
+platne = [int(listek) for listek in listky if je_cislo(listek)]
+print(f"Součet: {sum(platne)}, nečitelných: {len(listky) - len(platne)}")
 ### r9_q02
-def milodary(listky):
-    soucet = 0
-    spatne = 0
-    for text in listky:
-        try:
-            hodnota = int(text)
-        except ValueError:
-            spatne = spatne + 1
-        else:
-            soucet = soucet + hodnota
-    return soucet, spatne
+soucet = 0
+spatne = 0
+for _ in range(int(input())):
+    text = input()
+    try:
+        hodnota = int(text)
+    except ValueError:
+        spatne = spatne + 1
+    else:
+        soucet = soucet + hodnota
+print("Součet: " + str(soucet) + ", nečitelných: " + str(spatne))
 ### r9_q03
 def zkontroluj(vek):
     if 0 <= vek <= 150:

@@ -219,9 +219,9 @@ def fill(py):
 
     py.write("r4_q07", "alchemist", ("Napiš: baňky a lahve", "Write: flasks and bottles"),
         ("Kulatá baňka má objem 3 · a · a, hranatá lahev a · b. Napiš funkci objem(tvar, a, b=1), kterou jde zavolat "
-         "pro baňku jen se dvěma argumenty. Tvar je text banka, nebo lahev.",
+         "pro baňku jen se dvěma argumenty. Tvar je text \"kulata\", nebo \"hranata\" (bez háčků a čárek).",
          "A round flask holds 3 · a · a, a square bottle a · b. Write objem(tvar, a, b=1) that can be called for a flask "
-         "with just two arguments. The shape is the text banka or lahev."),
+         "with just two arguments. The shape is the text \"kulata\" (round) or \"hranata\" (square)."),
         entry="objem",
         starter=code("""
             def objem(tvar, a, b=1):
@@ -229,12 +229,12 @@ def fill(py):
         """),
         solution=code("""
             def objem(tvar, a, b=1):
-                if tvar == "banka":
+                if tvar == "kulata":
                     return 3 * a * a
                 return a * b
         """),
-        tests=[show(["banka", 2], 12), show(["lahev", 3, 5], 15), hide(["lahev", 4], 4, "lahev bez druhého rozměru"),
-               hide(["banka", 5, 9], 75, "baňka druhý rozměr ignoruje"), hide(["lahev", 0, 7], 0)],
+        tests=[show(["kulata", 2], 12), show(["hranata", 3, 5], 15), hide(["hranata", 4], 4, "lahev bez druhého rozměru"),
+               hide(["kulata", 5, 9], 75, "baňka druhý rozměr ignoruje"), hide(["hranata", 0, 7], 0)],
         hints=[("Nejdřív rozhodni podle tvaru, který vzorec použít.", "First decide by the shape which formula to use."),
                ("Pro lahev použij oba rozměry, pro baňku jen první.", "For a bottle use both sizes, for a flask only the first.")],
         scene=("Alchymistka naplní nádobu o objemu {result}.", "The alchemist fills a vessel of volume {result}.",
@@ -354,7 +354,7 @@ def fill(py):
         """),
         tests=[show([10, 4], 6), show([8, 1], 7), hide([2, 9], 0, "víc než je na skladě"), hide([8, 0], 8), hide([5, 5], 0)],
         hints=[("Změna parametru se ven nedostane, hodnotu musí funkce vrátit.", "Changing a parameter does not reach outside, the function must return the value."),
-               ("Funkce max pomůže udržet sklad alespoň na nule.", "The max function keeps the stock at zero or above.")],
+               ("Záporný stav pozná if. Stejně poslouží funkce max, která vrátí větší ze dvou čísel: max(0, -4) je 0.", "An if recognises a negative stock. The function max works too, it returns the larger of two numbers: max(0, -4) is 0.")],
         similar=obvod)
 
     py.hack("r4_q13", "librarian", ("Cvičný hack: padající regál", "Practice hack: the falling shelf"),

@@ -18,8 +18,8 @@ def fill(py):
     })
 
     py.write("r12_q01", "clerk", ("Napiš: různé zboží", "Write: distinct goods"),
-        ("Písař dostal seznam 200 000 kódů zboží. Ptá se, kolik je v něm různých kódů a které se opakují. Vrať slovník s klíči ruznych (počet různých kódů) a opakovane (kódy, které přišly víckrát, každý jednou, v pořadí svého druhého příchodu). Otázka „už jsem ho viděl?“ nesmí pokaždé procházet celý seznam, jinak bys pro 200 000 kódů udělal miliardy kroků.",
-         "The clerk received a list of 200,000 goods codes. He asks how many distinct codes it holds and which ones repeat. Return a dictionary with the keys ruznych (the number of distinct codes) and opakovane (codes that arrived more than once, each listed once, in the order of their second arrival). The question “have I seen it?” must not walk the whole list every time, or 200,000 codes would cost you billions of steps."),
+        ("Písař dostal seznam 200 000 kódů zboží. Ptá se, kolik je v něm různých kódů a které se opakují. Vrať slovník s klíči ruznych (počet různých kódů) a opakovane (kódy, které přišly víckrát, každý jednou, v pořadí svého druhého příchodu). Otázka „už jsem ho viděl?“ nesmí pokaždé procházet celý seznam, jinak bys pro 200 000 kódů udělal miliardy kroků. Jeden ze skrytých testů má seznam tak dlouhý, že pomalé řešení nestihne doběhnout.",
+         "The clerk received a list of 200,000 goods codes. He asks how many distinct codes it holds and which ones repeat. Return a dictionary with the keys ruznych (the number of distinct codes) and opakovane (codes that arrived more than once, each listed once, in the order of their second arrival). The question “have I seen it?” must not walk the whole list every time, or 200,000 codes would cost you billions of steps. One of the hidden tests has a list so long that a slow solution will not finish."),
         entry="prehled",
         starter=code("""
             def prehled(kody):
@@ -42,8 +42,9 @@ def fill(py):
                hide([[]], {"ruznych": 0, "opakovane": []}, "prázdný seznam"),
                hide([[42]], {"ruznych": 1, "opakovane": []}, "jediný kód"),
                hide([[0, 0, 0, 0]], {"ruznych": 1, "opakovane": [0]}, "pořád stejný kód"),
-               hide([list(range(300)) + [299, 0]], {"ruznych": 300, "opakovane": [299, 0]}, "dlouhý seznam")],
-        max_steps=20000,
+               hide([list(range(300)) + [299, 0]], {"ruznych": 300, "opakovane": [299, 0]}, "dlouhý seznam"),
+               hide([list(range(1000)) * 2], {"ruznych": 1000, "opakovane": list(range(1000))}, "velký sklad, pomalé řešení nestačí")],
+        max_steps=40000,
         hints=[("Kterou kolekci se zeptáš „je to v tobě?“ stejně rychle, ať má tři prvky, nebo sto tisíc?", "Which collection answers “is this in you?” equally fast with three items or a hundred thousand?"),
                ("Prázdnou množinu založí set() a přidává do ní add. Množina si nepamatuje pořadí. Opakované kódy proto ukládej do seznamu, a zvlášť si pamatuj, které už v něm jsou.", "set() makes an empty set and add puts items in. A set does not remember order. Store repeated codes in a list and separately remember which ones are already there.")],
         similar=vzor(("Hosté u brány", "Guests at the gate"), """
@@ -245,8 +246,8 @@ def fill(py):
                   "Each guess halves the hundred options, so at most seven are needed. Such a method costs O(log n).")))
 
     py.program("r12_boss", "quartermaster", ("Zkouška: ceník skladů", "Trial: the warehouse price list"),
-        ("Mira chce rychlý ceník. První řádek vstupu je počet položek n, pak jde n řádků „název cena“. Stejný název podruhé znamená novou cenu. Všechny další řádky do konce vstupu jsou dotazy, na každém jeden název. Vypiš „Celkem X, nenalezeno Y“: součet cen nalezených dotazů a počet nenalezených. Pak vypiš tři nejdražší položky ceníku, každou na řádek jako „název cena“, při stejné ceně podle abecedy. Když je položek míň, vypiš všechny. Program navrhni tak, aby zvládl 100 000 položek i dotazů: každý dotaz vyřiď bez procházení ceníku a kvůli třem položkám neřaď celý ceník.",
-         "Mira wants a fast price list. The first input line is the number of items n, followed by n lines “name price”. The same name again means a new price. All further lines until the end of the input are queries, one name each. Print “Celkem X, nenalezeno Y”: the sum of prices of the queries found and the number not found. Then print the three most expensive items, one per line as “name price”, ties alphabetically. If there are fewer items, print them all. Design the program to handle 100,000 items and queries: answer each query without walking the price list, and do not sort the whole list for the sake of three items."),
+        ("Mira chce rychlý ceník. První řádek vstupu je počet položek n, pak jde n řádků „název cena“. Stejný název podruhé znamená novou cenu. Všechny další řádky do konce vstupu jsou dotazy, na každém jeden název. Vypiš „Celkem X, nenalezeno Y“: součet cen nalezených dotazů a počet nenalezených. Pak vypiš tři nejdražší položky ceníku, každou na řádek jako „název cena“, při stejné ceně podle abecedy. Když je položek míň, vypiš všechny. Program navrhni tak, aby zvládl 100 000 položek i dotazů: každý dotaz vyřiď bez procházení ceníku a kvůli třem položkám neřaď celý ceník. Skrytý test má velký ceník a hlídá počet kroků.",
+         "Mira wants a fast price list. The first input line is the number of items n, followed by n lines “name price”. The same name again means a new price. All further lines until the end of the input are queries, one name each. Print “Celkem X, nenalezeno Y”: the sum of prices of the queries found and the number not found. Then print the three most expensive items, one per line as “name price”, ties alphabetically. If there are fewer items, print them all. Design the program to handle 100,000 items and queries: answer each query without walking the price list, and do not sort the whole list for the sake of three items. A hidden test has a large price list and limits the number of steps."),
         starter=code("""
             def main():
                 pass
@@ -297,10 +298,11 @@ def fill(py):
                io("0\nsul\n", "Celkem 0, nenalezeno 1\n", False),
                io("4\nd 3\nc 3\nb 3\na 3\n", "Celkem 0, nenalezeno 0\na 3\nb 3\nc 3\n", False),
                io("3\nzdarma 0\nlano 2\nkov 30\nzdarma\nkov\n", "Celkem 30, nenalezeno 0\nkov 30\nlano 2\nzdarma 0\n", False),
-               io("60\n" + "".join("z%d %d\n" % (i, i) for i in range(60)) + "z7\n" * 40, "Celkem 280, nenalezeno 0\nz59 59\nz58 58\nz57 57\n", False)],
+               io("60\n" + "".join("z%d %d\n" % (i, i) for i in range(60)) + "z7\n" * 40, "Celkem 280, nenalezeno 0\nz59 59\nz58 58\nz57 57\n", False),
+               io("1500\n" + "".join("z%d %d\n" % (i, i) for i in range(1500)) + "".join("z%d\n" % i for i in range(1499, -1, -1)), "Celkem 1124250, nenalezeno 0\nz1499 1499\nz1498 1498\nz1497 1497\n", False)],
         max_steps=60000,
         hints=[("Rozděl program na načtení ceníku, načtení dotazů a výběr nejdražších. Která kolekce najde cenu podle názvu hned?", "Split the program into reading the list, reading queries and picking the most expensive. Which collection finds a price by name at once?"),
-               ("Položka s cenou 0 v ceníku je. heapq.nsmallest umí key, a záporná cena obrátí pořadí jen u ceny.", "An item priced 0 is in the list. heapq.nsmallest accepts key, and a negated price reverses the order of the price only.")],
+               ("Postup: 1. Načti n řádků do slovníku název: cena, nová cena tu starou přepíše. 2. Čti dotazy do EOFError a pro každý se zeptej nazev in cenik (položka s cenou 0 v ceníku je). 3. Vypiš součet a počet nenalezených. 4. Tři nejdražší dá heapq.nsmallest(3, cenik.items(), key=…), kde klíč je dvojice (-cena, název).", "Steps: 1. Read n lines into a dictionary name: price, a new price overwrites the old one. 2. Read queries until EOFError and for each ask nazev in cenik (an item priced 0 is in the list). 3. Print the sum and the number not found. 4. heapq.nsmallest(3, cenik.items(), key=…) gives the three most expensive, the key is the pair (-price, name).")],
         similar=vzor(("Naléhavé zprávy", "Urgent messages"), """
             import heapq
 

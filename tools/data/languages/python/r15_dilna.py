@@ -531,7 +531,7 @@ def fill(py):
                        return [x for x in hodnoty if x - stred > mez]
                """, True, "odlehlé jen nahoru")],
         hints=[("Každá věta zadání je aspoň jeden test. Projdi je a ptej se, jak by ji šlo porušit.", "Every sentence of the task is at least one test. Go through them and ask how each could be broken."),
-               ("Seznam, který je náhodou seřazený, chybějící řazení neodhalí. A symetrická data schovají chybu na jedné straně.", "A list that happens to be sorted will not reveal missing sorting. And symmetric data hide an error on one side.")],
+               ("Postup: 1. Oprav prumer (dělení /) a median (sorted, sudý počet zvlášť), obojí s raise ValueError pro prázdný seznam. 2. odlehle počítej z mediánu. 3. Napiš testy: průměr s desetinami, medián neseřazeného seznamu, medián sudého počtu, nezměněný vstup, prázdný seznam přes assertRaises u všech tří funkcí, odlehlé hodnoty nahoru i dolů a hodnota přesně na mezi. Seřazená nebo symetrická data by chybu schovala.", "Steps: 1. Fix prumer (division /) and median (sorted, an even count separately), both with raise ValueError for an empty list. 2. Compute odlehle from the median. 3. Write tests: a mean with a fraction, the median of an unsorted list, the median of an even count, an unchanged input, an empty list with assertRaises for all three functions, outliers above and below and a value exactly at the limit. Sorted or symmetric data would hide the error.")],
         similar=vzor(("Příprava před každým testem", "Preparation before every test"), """
             import unittest
 

@@ -1,5 +1,5 @@
 """Python, oblast 3: Hory Cyklů. for, range, break, continue, vnořené cykly a while."""
-from kit import code, hide, rule, show
+from kit import code, hide, io, rule, show
 
 
 def fill(py):
@@ -145,16 +145,16 @@ def fill(py):
         entry="zimy",
         starter=code("""
             def zimy(ovce):
-                zimy = 0
-                return zimy
+                pocet_zim = 0
+                return pocet_zim
         """),
         solution=code("""
             def zimy(ovce):
-                zimy = 0
+                pocet_zim = 0
                 while ovce < 100:
                     ovce *= 2
-                    zimy += 1
-                return zimy
+                    pocet_zim += 1
+                return pocet_zim
         """),
         tests=[show([10], 4), show([60], 1), hide([100], 0, "stádo je už velké"), hide([99], 1), hide([1], 7, "jediná ovce")],
         hints=[("Dokud je ovcí málo, přijde další zima.", "While there are too few sheep, another winter comes."),
@@ -220,31 +220,30 @@ def fill(py):
                ("Za jedno kolo vnějšího cyklu přibudou dva strážní.", "One round of the outer loop adds two guards.")],
         similar=mriz)
 
-    py.write("r3_q09", "pass_guard", ("Napiš: kamenné schody", "Write: the stone stairs"),
-        ("Strážce staví schody do průsmyku: první řada má 1 kámen, druhá 2 a n-tá n kamenů. Spočítej kameny "
-         "dvěma vnořenými cykly, vnitřní běží tolikrát, kolikátá je řada.",
-         "The guard builds stairs into the pass: the first row has 1 stone, the second 2 and the n-th has n. Count the stones "
-         "with two nested loops, the inner one running as many times as the row number."),
-        entry="schody",
+    py.program("r3_q09", "pass_guard", ("Napiš program: kamenné schody", "Write a program: the stone stairs"),
+        ("Strážce staví schody do průsmyku: první řada má 1 kámen, druhá 2 a každá další o jeden víc. Tentokrát píšeš "
+         "celý program, ne funkci. Počet řad přečte input() jako text a int() z něj udělá číslo, to už v kódu je. Počítej "
+         "kameny po jednom dvěma vnořenými cykly a po každé hotové řadě vypiš přes print, kolik kamenů je zatím na schodech.",
+         "The guard builds stairs into the pass: the first row has 1 stone, the second 2 and each next one stone more. This time "
+         "you write a whole program, not a function. input() reads the number of rows as text and int() turns it into a number, "
+         "that part is already there. Count the stones one by one with two nested loops and after every finished row use print to "
+         "show how many stones the stairs have so far."),
         starter=code("""
-            def schody(n):
-                kameny = 0
-                return kameny
+            rady = int(input())
+            kameny = 0
         """),
         solution=code("""
-            def schody(n):
-                kameny = 0
-                for rada in range(1, n + 1):
-                    for kamen in range(rada):
-                        kameny += 1
-                return kameny
+            rady = int(input())
+            kameny = 0
+            for rada in range(1, rady + 1):
+                for kamen in range(rada):
+                    kameny += 1
+                print(kameny)
         """),
-        tests=[show([3], 6), show([5], 15), hide([0], 0, "bez schodů"), hide([1], 1), hide([20], 210)],
-        hints=[("Vnější cyklus prochází řady od 1 do n.", "The outer loop walks the rows from 1 to n."),
-               ("Vnitřní cyklus běží tolikrát, kolik je číslo řady.", "The inner loop runs as many times as the row number.")],
+        tests=[io("3\n", "1\n3\n6\n"), io("1\n", "1\n"), io("5\n", "1\n3\n6\n10\n15\n", False), io("2\n", "1\n3\n", False)],
+        hints=[("Vnější cyklus prochází řady od 1 do počtu řad, vnitřní běží tolikrát, kolik je číslo řady.", "The outer loop walks the rows from 1 to their count, the inner one runs as many times as the row number."),
+               ("print patří do vnějšího cyklu, ale za vnitřní: odsaď ho stejně jako vnitřní for.", "print belongs in the outer loop but after the inner one: indent it like the inner for.")],
         uses=[rule(r"(?s)\bfor\b.*\bfor\b", "Spočítej kameny dvěma vnořenými cykly.", "Count the stones with two nested loops.")],
-        scene=("Po {0} řadách je z kamenů hotové schodiště: {result} kusů.", "After {0} rows the stairway is built of {result} stones.",
-               "Strážce spočítá {result} kamenů a schody se rozsypou.", "The guard counts {result} stones and the stairs crumble."),
         similar=mriz)
 
     py.fix("r3_q10", "pass_guard", ("Oprav: mapa průsmyku", "Fix: the map of the pass"),
