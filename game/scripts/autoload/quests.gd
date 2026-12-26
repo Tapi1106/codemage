@@ -604,7 +604,7 @@ func _evaluate_adapted_unit_tests(q: Dictionary, code: String, out: Dictionary) 
 			out.passed = false
 			out.compile_errors = compiled.diagnostics
 			return out
-		var result: Dictionary = runtime.run(q.entry, [])
+		var result: Dictionary = runtime.run(q.entry, [], {"max_steps": int(q.get("constraints", {}).get("max_steps", 10000))})
 		var failed_assert: bool = str(result.exception) != ""
 		var passed: bool = failed_assert if test.expect_failure else result.ok
 		var expected := ("testy musí najít chybu" if cs else "tests must catch the bug") if test.expect_failure else ("testy musí projít" if cs else "tests must pass")
