@@ -3,18 +3,25 @@ extends GameWindow
 ## Strom dovedností (D-122): větve elementů, Arkána, Alchymie a nápověda k reakcím.
 
 const SkillGraph = preload("res://scripts/ui/skill_graph.gd")
+const CARD_GRACE := 0.2
+
+signal reactions_requested
 
 var _points: Label
-var _graph: Control
-var _split: BoxContainer
-var _card: PanelContainer
+var _graph: SkillGraph
+var _skill_card: SkillCard
 var _branch: OptionButton
 var _branch_list: VBoxContainer
 var _branch_title: Label
 var _help: Button
-var _detail: RichTextLabel
-var _learn: Button
 var _selected := ""
+var _last_selected := ""
+var _pinned := false
+var _focus_preview := false
+var _restoring_focus := false
+var _outside_for := 0.0
+var _card_bounds := Rect2()
+var _card_anchor := Rect2()
 var buttons: Dictionary = {}     ## id uzlu → Button
 
 
@@ -40,19 +47,19 @@ func _init() -> void:
 		caption.add_theme_color_override("font_color", state[3])
 		key.add_child(caption)
 		toolbar.add_child(key)
-	_split = BoxContainer.new()
-	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_split.add_theme_constant_override("separation", 20)
-	body.add_child(_split)
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 20)
+	body.add_child(split)
 	_branch_list = VBoxContainer.new()
 	_branch_list.custom_minimum_size.x = 200
 	_branch_list.add_theme_constant_override("separation", 2)
-	_split.add_child(_branch_list)
+	split.add_child(_branch_list)
 	var tree := VBoxContainer.new()
 	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tree.add_theme_constant_override("separation", 6)
-	_split.add_child(tree)
+	split.add_child(tree)
 	var nav := HBoxContainer.new()
 	tree.add_child(nav)
 	_branch = OptionButton.new()
@@ -94,27 +101,23 @@ func _init() -> void:
 	nav.add_child(_branch_title)
 	_help = Button.new()
 	_help.text = "Reakce elementů" if cs else "Element reactions"
-	_help.pressed.connect(_show_intro)
+	_help.tooltip_text = _reaction_tooltip()
+	_help.pressed.connect(_open_reactions)
 	nav.add_child(_help)
 	_graph = SkillGraph.new()
+	_graph.custom_minimum_size.y = 160.0
 	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_graph.chosen.connect(select)
+	_graph.chosen.connect(_pin_card)
+	_graph.hovered.connect(_on_node_hover)
+	_graph.focused.connect(_on_node_focus)
 	tree.add_child(_graph)
-	_card = PanelContainer.new()
-	_card.add_theme_stylebox_override("panel", UiTheme.section_style())
-	_split.add_child(_card)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	_card.add_child(column)
-	_detail = RichTextLabel.new()
-	_detail.bbcode_enabled = true
-	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	_detail.add_theme_color_override("default_color", ink())
-	column.add_child(_detail)
-	_learn = UiTheme.make_primary(Button.new())
-	_learn.pressed.connect(func(): learn(_selected))
-	column.add_child(_learn)
+	_skill_card = SkillCard.new()
+	_skill_card.learn_requested.connect(func(): learn(_selected))
+	add_child(_skill_card)
+	visibility_changed.connect(func():
+		if not visible:
+			_hide_card())
+	set_process(false)
 	Skills.changed.connect(_on_skills_changed)
 
 
@@ -124,18 +127,16 @@ func _on_skills_changed() -> void:
 
 
 func _fit_window() -> void:
-	fit_panel(Vector2(640, 645 if Settings.readable_font else 620))
+	fit_panel(Vector2(640, 510))
 	var available := get_viewport_rect().size - Vector2(32, 32)
-	_split.vertical = available.x < 1300
-	_branch_list.visible = not _split.vertical
-	_branch.visible = _split.vertical
-	_card.custom_minimum_size = Vector2(0, 246) if _split.vertical else Vector2(380, 0)
-	_graph.custom_minimum_size.y = clampf(available.y - 394, 180, 400) if available.x < 930 else 160.0
+	_branch_list.visible = available.x >= 1300
+	_branch.visible = not _branch_list.visible
+	_branch_title.visible = not _branch.visible
 
 
 func _change_branch(index: int) -> void:
+	_hide_card()
 	_set_branch(index)
-	_show_intro()
 
 
 func _set_branch(index: int) -> void:
@@ -154,7 +155,7 @@ func _set_branch(index: int) -> void:
 
 func _on_open() -> void:
 	refresh()
-	var focus := _selected
+	var focus := _last_selected
 	if focus.is_empty() and Skills.free_points() > 0:
 		for node in Skills.data.nodes:
 			if Skills.blocked_reason(node.id).is_empty():
@@ -176,34 +177,31 @@ func refresh() -> void:
 		var count: Label = _branch_list.get_child(i).get_node("Count")
 		count.text = "%d/%d" % [progress.x, progress.y]
 		count.add_theme_color_override("font_color", UiTheme.OK if progress.x == progress.y else UiTheme.DIM)
-	if _selected.is_empty():
-		_show_intro()
-	else:
-		select(_selected)
+	_graph.refresh(_selected)
+	_set_branch(_branch.selected)
+	if not _selected.is_empty():
+		_skill_card.show_skill(_selected)
+		_place_card(true)
 
 
-func _show_intro() -> void:
-	_selected = ""
-	_graph.refresh("")
+func _reaction_tooltip() -> String:
 	var cs := Loc.language == "cs"
-	var lines: Array = ["[b]%s[/b]" % ("Mixování elementů (reakce)" if cs else "Element mixing (reactions)")]
-	lines.append(("Zasáhni nepřítele jedním elementem a do %d s jiným – vznikne reakce. Funguje od začátku; uzel „Zesílené mixování“ v Alchymii ji zesílí." if cs else
-		"Hit an enemy with one element and within %d s with another – a reaction happens. It works from the start; “Stronger mixing” in Alchemy makes it stronger.") % int(Skills.MARK_SECONDS))
-	var parts: Array = []
+	var lines: PackedStringArray = [
+		("Zasáhni nepřítele dvěma různými elementy do %d s." if cs else
+		"Hit an enemy with two different elements within %d s.") % int(Skills.MARK_SECONDS),
+		"Reakce fungují od začátku. „Zesílené mixování“ v Alchymii je posílí." if cs else
+		"Reactions work from the start. “Stronger mixing” in Alchemy boosts them.",
+		"Kliknutím otevřeš příručku." if cs else "Click to open the Guide.",
+		""]
 	for r in Skills.reaction_list():
-		parts.append("%s+%s = [b]%s[/b]" % [Skills.element_name(Skills.element_index(r.pair[0])), Skills.element_name(Skills.element_index(r.pair[1])), Skills.txt(r.name)])
-	# D-193: tabulka reakcí jen v bublině (a v Příručce) – okno zůstane klidné
-	lines.append("[color=#9a8fb0]%s[/color]" % ("Vyber uzel ve stromu. Najeď sem myší pro tabulku všech %d reakcí (je i v Příručce)." if cs else
-		"Pick a node. Hover here for the table of all %d reactions (also in the Guide).") % parts.size())
-	_detail.text = "\n".join(lines)
-	var plain: Array = []
-	for part in parts:
-		plain.append(str(part).replace("[b]", "").replace("[/b]", ""))
-	_detail.tooltip_text = "\n".join(plain)
-	_help.tooltip_text = _detail.tooltip_text
-	_learn.hide()
-	_detail.scroll_to_line(0)
-	_learn.disabled = true
+		lines.append("%s + %s = %s" % [Skills.element_name(Skills.element_index(r.pair[0])),
+			Skills.element_name(Skills.element_index(r.pair[1])), Skills.txt(r.name)])
+	return "\n".join(lines)
+
+
+func _open_reactions() -> void:
+	close()
+	reactions_requested.emit()
 
 
 func _choose_branch(id: String) -> void:
@@ -217,53 +215,127 @@ func _choose_branch(id: String) -> void:
 func select(id: String) -> void:
 	if not Skills.by_id.has(id):
 		return
-	_selected = id
 	_choose_branch(id)
-	_detail.tooltip_text = ""
-	_graph.refresh(id)
-	var cs := Loc.language == "cs"
-	var n: Dictionary = Skills.by_id[id]
-	var why: String = Skills.blocked_reason(id)
-	var lines: Array = ["[color=#e8b23a][b]%s[/b][/color]\n%s %d   ·   %s %d" % [Skills.txt(n.name),
-		"cena" if cs else "cost", int(n.cost), "úroveň" if cs else "level", int(n.level)]]
-	lines.append(Skills.txt(n.desc))
-	if not n.requires.is_empty():
-		lines.append(("Vyžaduje: " if cs else "Requires: ") + ", ".join(n.requires.map(func(r): return Skills.txt(Skills.by_id[r].name))))
-	if n.branch == "gate":
-		var rank := Skills.element_rank(Skills.element_index(str(n.params.element)))
-		var growth: Dictionary = Balance.elements.growth
-		lines.append(("Základní síla elementu +%d %%. Naučením navíc zesílí všechna tvoje kouzla o %d %%." if cs else
-			"Base element power +%d %%. Learning it also makes all your spells %d %% stronger.") % [roundi(rank * float(growth.step) * 100), roundi(float(growth.mastery) * 100)])
-		var e := Skills.element_info(Skills.element_index(str(n.params.element)))
-		lines.append("[color=%s]%s – %s[/color]" % [e.color, Skills.element_code(e.enum), Skills.txt(e.effect)])
-	var learned: bool = Skills.has(id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)
-	if learned:
-		lines.append("[color=#a0dc8b][b]%s[/b][/color]" % ("Koupeno – už to funguje." if cs else "Bought – it already works."))
-	elif why != "":
-		lines.append("[color=#ef9c87]%s[/color]" % why)
+	_graph.reveal_node(id)
+	_pin_card(id)
+
+
+func _show_card(id: String) -> void:
+	_outside_for = 0.0
+	if id == _selected:
+		return
+	_selected = id
+	_last_selected = id
+	_graph.highlight(id)
+	_skill_card.show_skill(id)
+	_place_card(true)
+	_skill_card.show()
+	set_process(true)
+
+
+func _pin_card(id: String) -> void:
+	_pinned = true
+	_show_card(id)
+
+
+func _on_node_hover(id: String) -> void:
+	if not _pinned:
+		_focus_preview = false
+		_show_card(id)
+
+
+func _on_node_focus(id: String) -> void:
+	if _restoring_focus or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	_pinned = false
+	_focus_preview = true
+	_graph.reveal_node(id)
+	_show_card(id)
+
+
+func _hide_card() -> void:
+	_selected = ""
+	_pinned = false
+	_focus_preview = false
+	_skill_card.hide()
+	_graph.highlight("")
+	set_process(false)
+
+
+func _place_card(force := false) -> bool:
+	var button := buttons.get(_selected) as Button
+	if not is_instance_valid(button) or not button.is_visible_in_tree():
+		return false
+	var inverse := get_global_transform().affine_inverse()
+	var anchor := inverse * button.get_global_rect().intersection(_graph.get_global_rect())
+	if not anchor.has_area():
+		return false
+	var bounds := (inverse * panel.get_global_rect()).intersection(Rect2(Vector2.ZERO, size)).grow(-12)
+	if force or anchor != _card_anchor or bounds != _card_bounds:
+		_card_anchor = anchor
+		_card_bounds = bounds
+		_skill_card.place(anchor, bounds)
+	return true
+
+
+func _process(delta: float) -> void:
+	if covered(self) or not _place_card():
+		_hide_card()
+		return
+	var mouse := get_local_mouse_position()
+	if _pinned or (_focus_preview and _graph.focused_id() == _selected) or _card_anchor.has_point(mouse) \
+			or _skill_card.get_rect().has_point(mouse):
+		_outside_for = 0.0
 	else:
-		var cost := int(n.cost)
-		var points_word := _points_word(cost) if cs else ("point" if cost == 1 else "points")
-		lines.append("[color=#efbd73][b]%s[/b][/color]" % (("Můžeš koupit za %d %s." if cs else
-			"You can buy it for %d %s.") % [cost, points_word]))
-	if n.has("use"):
-		lines.append("[b]%s[/b] %s" % ["Jak to použít:" if cs else "How to use it:", Skills.txt(n.use)])
-	if str(n.get("code", "")) != "":
-		lines.append("[code]%s[/code]" % str(n.code).replace("[", "[lb]"))
-	_detail.text = "\n".join(lines)
-	_detail.scroll_to_line(0)
-	_learn.show()
-	_learn.disabled = why != "" or learned
-	_learn.text = ("Naučeno" if cs else "Learned") if learned else ("Naučit se" if cs else "Learn")
+		_outside_for += delta
+		if _outside_for >= CARD_GRACE:
+			_hide_card()
 
 
-static func _points_word(n: int) -> String:
-	return "bod" if n == 1 else ("body" if n < 5 else "bodů")
+func _input(event: InputEvent) -> void:
+	if not visible or covered(self):
+		return
+	var pad := event as InputEventJoypadButton
+	var pad_cancel := pad != null and pad.pressed and pad.button_index == JOY_BUTTON_B
+	if pad_cancel or event.is_action_pressed("ui_cancel", true) or event.is_action_pressed("pause", true):
+		if not event.is_echo():
+			if _pinned:
+				var button := buttons.get(_selected) as Button
+				_hide_card()
+				if is_instance_valid(button) and button.is_visible_in_tree():
+					_restoring_focus = true
+					button.grab_focus()
+					_restoring_focus = false
+			else:
+				close()
+		get_viewport().set_input_as_handled()
+		return
+	var pad_accept := pad != null and pad.is_action_pressed("interact")
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var mouse: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+		if _pinned and not _skill_card.get_rect().has_point(mouse) and not _card_anchor.has_point(mouse):
+			_hide_card()
+	elif pad_accept or event.is_action_pressed("ui_accept"):
+		var id := _graph.focused_id()
+		if not id.is_empty():
+			_pin_card(id)
+			_skill_card.focus_action()
+			get_viewport().set_input_as_handled()
+			return
+		if pad_accept and _skill_card.learn_button.has_focus():
+			learn(_selected)
+			get_viewport().set_input_as_handled()
+			return
+	if _skill_card.visible and _skill_card.scroll_from_focus(event):
+		get_viewport().set_input_as_handled()
+		return
+	super(event)
 
 
 func learn(id: String) -> bool:
 	if id == "" or not Skills.learn(id):
 		return false
 	Audio.play_sfx("skill_learn", -3.0)
-	refresh()
+	if not visible:
+		refresh()
 	return true

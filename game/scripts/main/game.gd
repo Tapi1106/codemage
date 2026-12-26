@@ -814,6 +814,7 @@ func _build_windows() -> void:
 	character_menu = CharacterMenu.new(inventory, build_editor)
 	knowledge_tree = KnowledgeTree.new()
 	skill_tree_ui = SkillTreeUI.new()
+	skill_tree_ui.reactions_requested.connect(guide_book.open_at.bind("Mixing spells"))
 	notice_board = NoticeBoardUI.new()
 	notice_board.quest_editor = quest_editor
 	master_mode_ui = MasterModeUI.new()
