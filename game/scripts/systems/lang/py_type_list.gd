@@ -221,7 +221,7 @@ static func sorted(rt: Object, items: Array, kw: Variant) -> Variant:
 	while width < size:
 		width *= 2
 		levels += 1
-	if not rt.work(size * levels):
+	if not rt.work(8 + size * levels):
 		return FAIL
 	var keys := items
 	if key != null:

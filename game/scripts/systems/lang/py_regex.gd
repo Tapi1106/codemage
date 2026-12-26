@@ -22,6 +22,7 @@ class Pattern extends O.Obj:
 	var groups := 0
 	var names := {}                 ## jméno skupiny -> číslo
 	var made := {}                  ## [tvar, stupeň limitu] -> RegEx
+	var repeats := false            ## má opakování, takže hledání může být kvadratické
 
 
 class Match extends O.Obj:
@@ -125,22 +126,38 @@ static func compile(rt: Object, source: Variant, flags: Variant) -> Variant:
 	if not regex.is_valid():
 		return _error(rt, _reason(source), source)
 	out.groups = regex.get_group_count() - 1
-	if regex.get_names().size() > 1:
-		# Čísla pojmenovaných skupin zná jen nalezený výsledek, prázdná varianta výrazu uspěje vždycky.
-		var probe := RegEx.create_from_string("(*UCP)(?:%s\n)?+(?<%s>)" % [_translate(source, flags), END] if flags & 64 else "(*UCP)(?:%s)?+(?<%s>)" % [_translate(source, flags), END], false)
-		var found := probe.search("") if probe.is_valid() else null
-		var numbers := {}
-		if found != null:
-			for name: String in found.names:
-				if name != END:
-					numbers[name] = found.names[name]
-		var order: Array = numbers.keys()
-		order.sort_custom(func(a, b): return numbers[a] < numbers[b])
-		for name: String in order:
-			out.names[name] = numbers[name]
+	out.names = _group_names(source, flags & 64 != 0 or source.begins_with("(?x"))
+	out.repeats = source.contains("*") or source.contains("+") or source.contains("{")
 	if _cache.size() > 200:
 		_cache.clear()
 	_cache[key] = out
+	return out
+
+
+## Čísla pojmenovaných skupin. RegEx je prozradí jen u skupin, které zrovna něco našly.
+static func _group_names(source: String, verbose: bool) -> Dictionary:
+	var out := {}
+	var count := 0
+	var i := 0
+	while i < source.length():
+		var c := source[i]
+		if c == "\\":
+			i += 1
+		elif c == "[":                # skupina znaků; ] hned na začátku do ní patří
+			i += 2 if source.substr(i + 1, 1) == "^" else 1
+			i += 1
+			while i < source.length() and source[i] != "]":
+				i += 2 if source[i] == "\\" else 1
+		elif c == "#" and verbose:
+			while i < source.length() and source[i] != "\n":
+				i += 1
+		elif c == "(":
+			if source.substr(i + 1, 3) == "?P<":
+				count += 1
+				out[source.substr(i + 4, source.find(">", i) - i - 4)] = count
+			elif source.substr(i + 1, 1) != "?":
+				count += 1
+		i += 1
 	return out
 
 
@@ -217,7 +234,7 @@ static func _reason(source: String) -> String:
 
 ## Najde další výskyt: Match, null, nebo FAIL.
 static func _find(rt: Object, pattern: Pattern, text: String, from: int, shape: String) -> Variant:
-	if not rt.work(8 + ((text.length() - from) >> 4)):
+	if not rt.work(24 + ((text.length() - from) >> 4)):
 		return FAIL
 	for tier in LIMITS.size():
 		if not rt.work(PRICES[tier]):
@@ -225,6 +242,9 @@ static func _find(rt: Object, pattern: Pattern, text: String, from: int, shape: 
 		var found := _regex(pattern, shape, tier).search(text, from)
 		if found == null:
 			continue
+		if pattern.repeats and shape in ["search", "advance"]:   # každý začátek mohl projít zbytek textu
+			if not rt.work((found.get_start() - from) * (text.length() - from) >> 9):
+				return FAIL
 		if found.names.has(END) and found.get_start(pattern.groups + 1) >= 0:
 			return null
 		var out := Match.new()

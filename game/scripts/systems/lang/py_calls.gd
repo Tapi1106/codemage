@@ -57,7 +57,7 @@ func call_native(fn: O.Native, args: Array, kw: Variant) -> Variant:
 		if not "*" in fn.keys:
 			for key: String in kw:
 				if not key in fn.keys:
-					return fail("TypeError", "%s() got an unexpected keyword argument '%s'" % [fn.name, key])
+					return fail("TypeError", "'%s' is an invalid keyword argument for %s()" % [key, "sort" if fn.name == "sorted" else fn.name])
 	if count < fn.least and (kw == null or count + kw.size() < fn.least):
 		if fn.least == fn.most and fn.least == 1:
 			return fail("TypeError", "%s() takes exactly one argument (%d given)" % [_native_name(fn), count])
@@ -517,7 +517,7 @@ func _linearize(type: O.Type) -> bool:
 				chosen = head
 				break
 		if chosen == null:
-			fail("TypeError", "Cannot create a consistent method resolution order (MRO) for bases %s" % ", ".join(PackedStringArray(type.bases.map(func(base): return base.name))))
+			fail("TypeError", "Cannot create a consistent method resolution\norder (MRO) for bases %s" % ", ".join(PackedStringArray(type.bases.map(func(base): return base.name))))
 			return false
 		type.mro.append(chosen)
 		for list: Array in lists:

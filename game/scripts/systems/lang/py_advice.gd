@@ -52,6 +52,7 @@ const MESSAGES := {
 	"^(.+)\\(\\) takes no arguments": ["Třída $1 nemá __init__, který by hodnoty přijal.", "Class $1 has no __init__ that takes values.",
 		"Přidej do třídy def __init__(self, ...). Podtržítka jsou dvě na každé straně.", "Add def __init__(self, ...) to the class. There are two underscores on each side."],
 	"unexpected keyword argument '(.+)'": ["Parametr $1 funkce nezná.", "The function has no parameter $1.", "Zkontroluj jméno parametru.", "Check the name of the parameter."],
+	"^'(.+)' is an invalid keyword argument": ["Parametr $1 funkce nezná.", "The function has no parameter $1.", "Zkontroluj jméno parametru.", "Check the name of the parameter."],
 	"^cannot access local variable '(.+)' where": ["Proměnná $1 je místní, protože se do ní ve funkci ukládá, ale hodnotu ještě nemá.", "Variable $1 is local because the function assigns to it, but it has no value yet.",
 		"Nastav ji na začátku funkce. Když má být společná pro celý program, napiš global $1.", "Set it at the start of the function. If it should be shared with the whole program, write global $1."],
 	"dictionary changed size during iteration|Set changed size during iteration": ["Kolekce se měnila, zatímco ji cyklus procházel.", "The collection changed while the loop was going through it.",
@@ -134,8 +135,9 @@ static func _unknown_name(rt: Object, error: O.Exc, name: String) -> Array:
 	for module: O.Module in rt.modules.values():
 		if module.path != "":
 			names.merge(module.d)
-	names.merge(rt.builtins)
 	var similar := closest(name, names.keys())
+	if similar == "":
+		similar = closest(name, rt.builtins.keys())
 	if similar != "":
 		return [cs, en, "Nemělo tam být %s?" % similar, "Did you mean %s?" % similar]
 	return [cs, en, "Nejdřív do něj ulož hodnotu, nebo ho dej do uvozovek, jestli má být text.", "Assign a value to it first, or put it in quotes if it should be text."]

@@ -738,7 +738,7 @@ bisect = bisect_right
 insort = insort_right
 """,
 	"statistics": r"""
-from math import fsum as _fsum, sqrt as _sqrt, exp as _exp, log as _log
+from math import fsum as _fsum, sqrt as _sqrt, exp as _exp, log as _log, isqrt as _isqrt, isfinite as _isfinite
 
 class StatisticsError(ValueError): pass
 
@@ -747,12 +747,19 @@ def _data(data, name, least=1):
     if len(data) < least:
         raise StatisticsError(f"{name} requires at least {['', 'one data point', 'two data points'][least]}")
     return data
-def _ratio(a, b):
-    return a // b if a % b == 0 else a / b
+def _exact(data):
+    # Čísla jako celé násobky 1/den. None znamená nekonečno nebo nan.
+    if all([isinstance(x, int) for x in data]): return data, 1, False
+    if not all([_isfinite(x) for x in data]): return None, 1, True
+    parts = [x.as_integer_ratio() for x in data]
+    den = max([d for _, d in parts])
+    return [n * (den // d) for n, d in parts], den, True
+def _ratio(a, b, real):
+    return a // b if not real and a % b == 0 else a / b
 def mean(data):
     data = _data(data, 'mean')
-    if all([type(x) is int for x in data]): return _ratio(sum(data), len(data))
-    return _fsum(data) / len(data)
+    whole, den, real = _exact(data)
+    return _ratio(sum(whole), den * len(data), real) if whole is not None else sum(data) / len(data)
 def fmean(data, weights=None):
     data = _data(data, 'fmean')
     if weights is None: return _fsum(data) / len(data)
@@ -789,14 +796,23 @@ def mode(data):
 def _spread(data, name, less, xbar):
     data = _data(data, name, 1 + less)
     n = len(data)
-    if xbar is None and all([type(x) is int for x in data]):
-        return _ratio(n * sum([x * x for x in data]) - sum(data) ** 2, n * (n - less))
-    c = _fsum(data) / n if xbar is None else xbar
-    return _fsum([(x - c) ** 2 for x in data]) / (n - less)
-def pvariance(data, mu=None): return _spread(data, 'pvariance', 0, mu)
-def variance(data, xbar=None): return _spread(data, 'variance', 1, xbar)
-def pstdev(data, mu=None): return _sqrt(_spread(data, 'pstdev', 0, mu))
-def stdev(data, xbar=None): return _sqrt(_spread(data, 'stdev', 1, xbar))
+    if xbar is not None: return _fsum([(x - xbar) ** 2 for x in data]), n - less, True
+    whole, den, real = _exact(data)
+    if whole is None: return float('nan'), 1, True
+    return n * sum([x * x for x in whole]) - sum(whole) ** 2, n * (n - less) * den * den, real
+def _root(a, b, real):
+    if isinstance(a, float): return _sqrt(a / b)
+    if not a: return 0.0
+    q = (a.bit_length() - b.bit_length() - 109) // 2
+    if q >= 0: b <<= 2 * q
+    else: a <<= -2 * q
+    root = _isqrt(a // b)
+    root |= root * root * b != a
+    return (root << q) / 1 if q >= 0 else root / (1 << -q)
+def pvariance(data, mu=None): return _ratio(*_spread(data, 'pvariance', 0, mu))
+def variance(data, xbar=None): return _ratio(*_spread(data, 'variance', 1, xbar))
+def pstdev(data, mu=None): return _root(*_spread(data, 'pstdev', 0, mu))
+def stdev(data, xbar=None): return _root(*_spread(data, 'stdev', 1, xbar))
 def quantiles(data, *, n=4, method='exclusive'):
     if n < 1: raise StatisticsError('n must be at least 1')
     data = sorted(data)

@@ -445,7 +445,9 @@ static func _rest() -> void:
 		"__origin__": func(_rt, x): return x.origin,
 		"__args__": func(_rt, x): return O.tuple(x.args),
 	})
+	O.ALIAS.make = func(_rt, args, _kw): return O.alias(args[0], args[1].a if args[1] is O.Tuple else [args[1]])
 	O.slots(O.UNION, {"__args__": func(_rt, x): return O.tuple(x.args)})
+	O.slots(O.TYPE_VAR, {"__name__": func(_rt, x): return x.args[0]})
 	O.slots(O.VECTOR, {"x": func(_rt, v): return float(v.x), "y": func(_rt, v): return float(v.y)})
 	O.methods(O.VECTOR, {
 		"length": [func(_rt, a, _k): return a[0].length()],

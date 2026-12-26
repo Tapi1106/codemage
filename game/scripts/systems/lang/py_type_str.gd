@@ -73,7 +73,7 @@ static func install() -> void:
 		var fn: Callable = table[name][0]
 		table[name][0] = func(rt, args, kw):
 			var text: String = rt.plain(args[0])
-			return fn.call(rt, text, args.slice(1), kw) if rt.work(text.length() >> 4) else FAIL
+			return fn.call(rt, text, args.slice(1), kw) if rt.work(6 + (text.length() >> 4)) else FAIL
 	O.methods(O.STR, table)
 	O.STR.ns["maketrans"] = O.wrapped("maketrans", _maketrans, O.STATICMETHOD, 1, 3)
 	Base.operators(O.STR, ["add", "mul", "mod"], ["mul", "mod"])

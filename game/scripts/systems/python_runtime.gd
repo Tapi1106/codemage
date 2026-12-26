@@ -210,7 +210,7 @@ func _finish_exception() -> void:
 
 ## Původní zpráva Pythonu a za ní vysvětlení v jazyce hry.
 static func _with_reason(text: Variant, reason: String) -> String:
-	var original := str(text) if text is String else ""
+	var original := str(text).replace("\n", " ") if text is String else ""
 	if original == "" or reason == "":
 		return original + reason
 	return original + (" " if original[-1] in ".!?:" else ". ") + reason
@@ -266,7 +266,8 @@ func _run_module(name: String, path: String) -> Variant:
 				value.watched = true
 				value.plain = false
 	return after(_execute(code, module), func(_out: Variant) -> Variant: return _bind_parent(module), func() -> Variant:
-		modules.erase(name)
+		if name != "__main__":       # jména hlavního souboru ještě poslouží radě k chybě
+			modules.erase(name)
 		return FAIL)
 
 

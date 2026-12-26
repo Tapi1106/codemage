@@ -52,26 +52,25 @@ func test_heavy_programs_stop():
 	gut.p("Nejpomalejší běh %.3f ms, %s" % [slowest / 1000.0, label])
 
 
-func test_overflow_and_step_budget():
+func test_big_numbers_and_step_budget():
 	var rt = Runtime.new()
-	for expr in [
-		"9223372036854775808",
-		"9223372036854775807+1",
-		"-9223372036854775808-1",
-		"-9223372036854775808//-1",
-		"-9223372036854775808*-1",
-		"abs(-9223372036854775808)",
-		"2**63",
-		"1<<64",
-		"int('999999999999999999999')"
+	for row in [
+		["9223372036854775808", "9223372036854775808"],
+		["9223372036854775807+1", "9223372036854775808"],
+		["-9223372036854775808-1", "-9223372036854775809"],
+		["-9223372036854775808//-1", "9223372036854775808"],
+		["-9223372036854775808*-1", "9223372036854775808"],
+		["abs(-9223372036854775808)", "9223372036854775808"],
+		["2**63", "9223372036854775808"],
+		["1<<64", "18446744073709551616"],
+		["int('999999999999999999999')", "999999999999999999999"],
+		["-9223372036854775808 % -1", "0"]
 	]:
-		assert_true(rt.compile("print(" + expr + ")").ok, expr)
-		assert_eq(rt.run("", []).exception, "OverflowError", expr)
-	assert_true(rt.compile("print(-9223372036854775808 % -1)").ok)
-	assert_eq(rt.run("", []).output, "0\n")
-	assert_true(rt.compile("print(sum(range(8000)))").ok)
+		assert_true(rt.compile("print(" + row[0] + ")").ok, row[0])
+		assert_eq(rt.run("", []).output, row[1] + "\n", row[0])
+	assert_true(rt.compile("print(sum(range(90000)))").ok)
 	assert_eq(rt.run("", []).error_kind, "step_limit")
-	assert_eq(rt.run("", [], {"max_steps": 200000}).output, "31996000\n")
+	assert_eq(rt.run("", [], {"max_steps": 200000}).output, "4049955000\n")
 	assert_true(rt.compile("def f(): return f()\nf()").ok)
 	assert_eq(rt.run("", []).exception, "RecursionError")
 
@@ -85,7 +84,7 @@ func test_diagnostics():
 		"return 4",
 		"x='abc",
 		"print(4",
-		"if True:\n\tpass",
+		"if True:\n        pass\n\tpass",
 		"(".repeat(3000) + ")".repeat(3000)
 	]:
 		for lang in ["cs", "en"]:

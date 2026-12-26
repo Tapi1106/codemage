@@ -181,7 +181,7 @@ func _run(f: O.Frame, failing := false) -> Variant:
 						value = binary(1, a, b) if op == 17 else inplace(1, a, b)
 				elif op == 18 or op == 21:       # MUL, IMUL
 					if a is int and b is int:
-						if absi(a) < 2147483648 and absi(b) < 2147483648:
+						if a < 2147483648 and a > -2147483648 and b < 2147483648 and b > -2147483648:
 							r[target] = a * b
 							continue
 						value = N.mul(self, a, b)
@@ -191,7 +191,7 @@ func _run(f: O.Frame, failing := false) -> Variant:
 					else:
 						f.pc = pc
 						value = binary(2, a, b) if op == 18 else inplace(2, a, b)
-				elif a is int and b is int and b > 0 and (op != 24 or absi(a) < 9007199254740992 and b < 9007199254740992):
+				elif a is int and b is int and b > 0 and (op != 24 or a < 9007199254740992 and a > -9007199254740992 and b < 9007199254740992):
 					if op == 22:                 # MOD
 						r[target] = a % b if a >= 0 else posmod(a, b)
 					elif op == 23:               # FDIV
@@ -578,6 +578,27 @@ func _retire(f: O.Frame) -> void:
 
 ## Dá výsledek volajícímu, předtím ho upraví funkce z defer().
 func _deliver(f: O.Frame, value: Variant) -> O.Frame:
+	if not f.then.is_empty():
+		value = _run_stages(f, value)
+		if value is Vector2i and value == CALL:
+			return _top
+	var back := f.back
+	f.back = null
+	if f.base:
+		_result = value
+		return null
+	if value is Vector2i:
+		if value == FAIL:
+			return _unwind(back)
+		if value == DONE and back.code.ops[back.pc] == Op.FORDONE:
+			back.pc = back.code.ops[back.pc + 2]
+			return back
+	back.r[f.target] = value
+	return back
+
+
+## Provede funkce z defer(). Když některá začne další volání, vrátí CALL a rámec _top převezme místo rámce f.
+func _run_stages(f: O.Frame, value: Variant) -> Variant:
 	while not f.then.is_empty():
 		var stage: Array = f.then.pop_front()
 		if value is Vector2i and value == FAIL:
@@ -597,20 +618,8 @@ func _deliver(f: O.Frame, value: Variant) -> O.Frame:
 			next.target = f.target
 			f.then = []
 			f.back = null
-			return next
-	var back := f.back
-	f.back = null
-	if f.base:
-		_result = value
-		return null
-	if value is Vector2i:
-		if value == FAIL:
-			return _unwind(back)
-		if value == DONE and back.code.ops[back.pc] == Op.FORDONE:
-			back.pc = back.code.ops[back.pc + 2]
-			return back
-	back.r[f.target] = value
-	return back
+			return CALL
+	return value
 
 
 ## Najde except pro výjimku, která vznikla v instrukci před f.pc. Vrací rámec, nebo null jako _leave().
@@ -634,6 +643,7 @@ func _unwind(f: O.Frame) -> O.Frame:
 			for guard: Array in code.guards:
 				if at >= guard[0] and at < guard[1]:
 					exc.live = false
+					_steps += 2             # chycená výjimka stojí víc než obyčejný příkaz
 					f.r[guard[3]] = exc
 					f.r[guard[4]] = f.handling
 					f.handling = exc
@@ -652,7 +662,11 @@ func _unwind(f: O.Frame) -> O.Frame:
 				exc.line = stopped.line
 				exc.file = stopped.file
 		if not f.then.is_empty() and not _failed:
-			return _deliver(f, FAIL)
+			var saved: Variant = _run_stages(f, FAIL)
+			if saved is Vector2i and saved == CALL:
+				return _top
+			if not (saved is Vector2i and saved == FAIL):
+				return _deliver(f, saved)
 		var back := f.back
 		f.back = null
 		if f.base:
@@ -667,12 +681,13 @@ func _link(error: O.Exc, old: Variant) -> void:
 	keep(error)
 	if old == null or is_same(old, error):
 		return
-	var cursor: Variant = old
+	var cursor: Variant = old if error.chained else null
 	while cursor is O.Exc and cursor.context != null:
 		if is_same(cursor.context, error):
 			cursor.context = null
 			break
 		cursor = cursor.context
+	old.chained = true
 	error.context = old
 
 

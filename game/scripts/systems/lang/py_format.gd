@@ -277,6 +277,8 @@ func _list_text(items: Array) -> Variant:
 
 
 func _alias_repr(value: O.Alias) -> Variant:
+	if value.cls == O.TYPE_VAR:
+		return value.args[0]
 	var parts := PackedStringArray()
 	for item: Variant in value.args:
 		var text: Variant = "None" if item == null or item is O.Type and item == O.NONE else \
@@ -328,6 +330,7 @@ func format_value(value: Variant, spec: String) -> Variant:
 		return fail("TypeError", "unsupported format string passed to %s.__format__" % type_name(value))
 	var kind := type_name(value)
 	value = plain(value)
+	work(8)
 	var found := _spec.search(spec)
 	if found == null:
 		return fail("ValueError", "Invalid format specifier '%s' for object of type '%s'" % [spec, kind])

@@ -52,7 +52,7 @@ class Writer extends RefCounted:
 			parts.append("\n" + indent.repeat(level))
 
 	func put(value: Variant, level: int) -> bool:
-		if not rt.work(2):
+		if not rt.work(8):
 			return false
 		value = rt.plain(value) if not value is O.Obj or value is O.Value else value
 		if value is String:
@@ -163,7 +163,7 @@ static func _loads(rt: Object, args: Array, kw: Variant) -> Variant:
 	var text: Variant = rt.plain(args[0])
 	if not text is String:
 		return rt.fail("TypeError", "the JSON object must be str, bytes or bytearray, not %s" % rt.type_name(text))
-	if not rt.work(text.length()):
+	if not rt.work(16 + text.length() * 2):
 		return FAIL
 	var reader := Reader.new()
 	reader.rt = rt

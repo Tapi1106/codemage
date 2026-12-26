@@ -240,7 +240,9 @@ func hash_of(value: Variant) -> Variant:
 	match typeof(value):
 		TYPE_NIL:
 			return 4238894208554
-		TYPE_BOOL, TYPE_INT, TYPE_PACKED_INT32_ARRAY:
+		TYPE_BOOL:
+			return int(value)
+		TYPE_INT, TYPE_PACKED_INT32_ARRAY:
 			return N.hash_int(value)
 		TYPE_FLOAT:
 			return N.hash_float(value)

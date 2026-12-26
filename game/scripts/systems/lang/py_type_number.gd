@@ -74,7 +74,7 @@ static func to_int(rt: Object, args: Array, kw: Variant) -> Variant:
 	if kw != null:
 		for key: String in kw:
 			if key != "base":
-				return rt.fail("TypeError", "int() got an unexpected keyword argument '%s'" % key)
+				return rt.fail("TypeError", "'%s' is an invalid keyword argument for int()" % key)
 	if base != null:
 		base = rt.index_of(base)
 		if base is Vector2i:

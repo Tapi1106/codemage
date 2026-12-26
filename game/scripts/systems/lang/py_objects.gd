@@ -206,6 +206,7 @@ class Exc extends Obj:
 	var context: Variant = null
 	var suppress := false
 	var live := false               ## právě se šíří
+	var chained := false            ## jiná výjimka ji má v __context__
 	var line := 0                   ## řádek v souboru hráče, 0 = ještě neurčený
 	var file := ""
 	var hint: Array = []            ## vlastní rada [česky, anglicky], jinak ji doplní py_advice.gd
@@ -337,6 +338,7 @@ static var ELLIPSIS := builtin("ellipsis")
 static var NOT_IMPLEMENTED := builtin("NotImplementedType")
 static var ALIAS := builtin("GenericAlias", null, "types")
 static var UNION := builtin("UnionType", null, "types")
+static var TYPE_VAR := builtin("TypeVar", null, "typing")     ## T ze zápisu class X[T], jméno je v args
 static var DICT_KEYS := builtin("dict_keys")
 static var DICT_VALUES := builtin("dict_values")
 static var DICT_ITEMS := builtin("dict_items")

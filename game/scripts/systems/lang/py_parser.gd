@@ -49,6 +49,7 @@ var _at := 0
 var _type := ""                     ## druh právě čteného tokenu
 var _blocks := 0
 var _loops := 0
+var _type_names := {}               ## parametry typů platné v právě čtené definici: jméno -> TypeVar
 var _function := 0                  ## 0 mimo funkci, jinak hloubka def
 var _class := ""                    ## jméno třídy pro soukromá jména __x
 
@@ -267,8 +268,8 @@ func _definition(decorators: Array) -> Ast:
 	var before := count
 	var loops := _loops
 	_loops = 0
-	if _type == "[":
-		_type_parameters()
+	var known := _type_names
+	var types: Array = _type_parameters() if _type == "[" else []
 	if n.t == "def":
 		var returns: Variant = null
 		_need("(")
@@ -290,25 +291,33 @@ func _definition(decorators: Array) -> Ast:
 		_class = n.a
 		_function = 0
 		n.c = _suite("class definition", n.line)
+		if not types.is_empty():
+			n.c.append(_node("assign", [_node("name", "__type_params__", null, null, null, n)], _node("tuple", types, null, null, null, n), null, null, n))
 		_class = outer
 		_function = function
+	_type_names = known
 	n.count = count - before
 	_loops = loops
 	return n
 
 
-## Parametry typů [T, *Ts]: hra je jen přečte, na běh nemají vliv.
-func _type_parameters() -> void:
+## Parametry typů [T, *Ts]. Uvnitř definice zastupuje jejich jména hotová hodnota TypeVar, na běh jinak vliv nemají.
+func _type_parameters() -> Array:
+	var out: Array = []
+	_type_names = _type_names.duplicate()
 	_need("[")
 	while _type != "]" and not failed:
 		if _type == "*" or _type == "**":
 			_next()
-		_name()
+		var name := _name()
+		_type_names[name] = O.alias(null, [name], O.TYPE_VAR)
+		out.append(_node("const", _type_names[name]))
 		if _eat(":"):
 			_expression()
 		if not _eat(","):
 			break
 	_need("]")
+	return out
 
 
 func _parameters(end: String) -> Array:
@@ -533,10 +542,12 @@ func _simple() -> Ast:
 				_next()
 				n.t = "type"
 				n.a = _name()
+				var known := _type_names
 				if _type == "[":
 					_type_parameters()
 				_need("=")
 				n.b = _expression()
+				_type_names = known
 				return n
 			return _expression_statement()
 	return n
@@ -1040,6 +1051,9 @@ func _atom() -> Ast:
 		"NAME":
 			var n := _node("name")
 			n.a = _name()
+			if _type_names.has(n.a):
+				n.t = "const"
+				n.a = _type_names[n.a]
 			return n
 		"NUMBER":
 			var n := _node("const")

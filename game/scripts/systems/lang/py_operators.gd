@@ -398,7 +398,7 @@ func contains(container: Variant, wanted: Variant) -> Variant:
 		wanted = plain(wanted)
 		if not wanted is String:
 			return fail("TypeError", "'in <string>' requires string as left operand, not %s" % type_name(wanted))
-		return container.contains(wanted) if work(container.length() >> 5) else FAIL
+		return wanted == "" or container.contains(wanted) if work(container.length() >> 5) else FAIL
 	var fn: Variant = hook(container, "__contains__")
 	if fn != null:
 		var out: Variant = call_now(fn, [container, wanted])
