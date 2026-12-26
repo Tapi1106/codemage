@@ -6192,7 +6192,8 @@
    "js_objects",
    "familiar",
    "conditions"
-  ]
+  ],
+  "revision": 2
  },
  "r7_q07": {
   "type": "predict_output",
@@ -8052,7 +8053,8 @@
   "topics": [
    "js_errors",
    "js_objects"
-  ]
+  ],
+  "revision": 2
  },
  "r9_q08": {
   "type": "modify",
@@ -9022,7 +9024,8 @@
   "topics": [
    "js_destructuring",
    "arrays"
-  ]
+  ],
+  "revision": 2
  },
  "r11_q02": {
   "type": "write_function",
@@ -12864,7 +12867,8 @@
    "js_async",
    "js_array_methods",
    "js_destructuring"
-  ]
+  ],
+  "revision": 2
  },
  "r16_q04": {
   "type": "predict_output",
@@ -13131,7 +13135,8 @@
   "topics": [
    "js_async",
    "string"
-  ]
+  ],
+  "revision": 2
  },
  "r16_boss": {
   "type": "write_function",

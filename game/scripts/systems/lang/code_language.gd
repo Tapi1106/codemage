@@ -49,6 +49,7 @@ var comment := "//"            ## začátek komentáře do konce řádku
 var starter := ""              ## první kouzlo nové hry
 var empty_spell := ""
 var build := ""                ## výchozí build()
+var first_topics := 0          ## kolik pojmů měl jazyk do v0.1.41 (0 = stejně jako dnes), viz Knowledge.from_dict
 var step_weight := 1           ## kolikrát se krok interpretu počítá do many a cooldownu kouzla
 var extension := "cpp"         ## přípona exportovaného grimoáru
 var profile := {}
@@ -95,6 +96,7 @@ func _setup(language_id: String) -> void:
 	empty_spell = profile.empty_spell
 	build = profile.get("build", "")
 	step_weight = int(profile.get("step_weight", 1))
+	first_topics = int(profile.get("first_topics", 0))
 
 
 func is_cpp() -> bool:

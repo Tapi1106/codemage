@@ -14630,7 +14630,8 @@
    "sql_modify",
    "sql_null",
    "short_circuit"
-  ]
+  ],
+  "revision": 2
  },
  "r9_q08": {
   "type": "modify",
@@ -15913,7 +15914,8 @@
    "sql_script",
    "arrays",
    "sql_modify"
-  ]
+  ],
+  "revision": 2
  },
  "r10_q06": {
   "type": "parsons",
@@ -17110,7 +17112,8 @@
    "sql_views",
    "sql_join",
    "sql_null"
-  ]
+  ],
+  "revision": 2
  },
  "r11_q05": {
   "type": "modify",
@@ -19924,7 +19927,8 @@
    "sql_trigger",
    "familiar",
    "sql_modify"
-  ]
+  ],
+  "revision": 2
  },
  "r14_q02": {
   "type": "write_function",
@@ -20388,7 +20392,8 @@
   "giver": "advocate",
   "topics": [
    "sql_trigger"
-  ]
+  ],
+  "revision": 2
  },
  "r14_q05": {
   "type": "parsons",
@@ -22377,7 +22382,8 @@
   "topics": [
    "recursion",
    "conditions"
-  ]
+  ],
+  "revision": 2
  },
  "r16_q03": {
   "type": "write_function",
@@ -23586,7 +23592,8 @@
    "sql_design",
    "sql_create",
    "sql_views"
-  ]
+  ],
+  "revision": 2
  },
  "r17_q02": {
   "type": "modify",

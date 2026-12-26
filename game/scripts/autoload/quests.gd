@@ -12,6 +12,7 @@ const PRACTICE_DIR := "res://data/practice/"   ## nepovinné mezikroky 2. dějst
 const PROJECT := "res://data/projects/ledger.json"
 const OUTSIDE := "res://data/projects/outside.json"
 const BLANK := "____"
+const ASSIGNMENTS := 2  ## verze zadání. Úkol, jehož "revision" je vyšší než verze v uložené hře, dostal od té doby nové zadání.
 const LAST_HINT := 3   ## od této úrovně nápovědy se úkol nepočítá do procvičení a dává polovinu odměny
 
 var defs: Dictionary = {}          ## id → definice
@@ -784,7 +785,7 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 		elif int(t.exit_code) != int(src.get("expect_exit", 0)):
 			msg = "Návratový kód %d, čekáno %d (main vrací 0, když je vše v pořádku)." % [int(t.exit_code), int(src.get("expect_exit", 0))]
 		var shown_input: String = str(src.get("input", "")) if not src.get("perf", false) else "(velký vygenerovaný vstup)"
-		var expect: String = str(tests[i].get("expect_stdout", "… " + str(tests[i].get("expect_contains", "")) + " …"))
+		var expect: String = str(tests[i].get("expect_stdout", src.get("expect_output", "… " + str(tests[i].get("expect_contains", "")) + " …")))
 		if src.has("mutant"):
 			shown_input = "(testy proti chybné verzi: " + ", ".join(PackedStringArray(src.mutant.keys())) + ")"
 			expect = "testy selžou"
@@ -1379,7 +1380,7 @@ func run_actions(actions: String) -> void:
 
 func to_dict() -> Dictionary:
 	return {"states": states, "progress": progress, "solutions": solutions, "attempts": attempts, "hint_level": hint_level,
-		"test_failures": test_failures}
+		"test_failures": test_failures, "assignments": ASSIGNMENTS}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -1392,3 +1393,28 @@ func from_dict(d: Dictionary) -> void:
 	attempts = d.get("attempts", {})
 	hint_level = d.get("hint_level", {})
 	test_failures = d.get("test_failures", {})
+	_update_drafts(int(d.get("assignments", 1)))
+
+
+## Úkoly, které mají od uložení hry nové zadání (D-290): nápovědy a neúspěchy patřily ke starému, takže začnou znovu.
+## Rozepsaný kód se nemaže, zůstane v komentáři pod novým zadáním. Hotové úkoly se nemění.
+func _update_drafts(saved: int) -> void:
+	for id in defs:
+		var task: Dictionary = defs[id].get("lesson", defs[id])
+		if int(task.get("revision", 1)) <= saved or state(id) in ["ready", "done"]:
+			continue
+		for counts: Dictionary in [attempts, hint_level, test_failures]:
+			counts.erase(id)
+		if solutions.has(id):
+			solutions[id] = _with_new_assignment(task, str(solutions[id]))
+
+
+static func _with_new_assignment(task: Dictionary, old: String) -> String:
+	var fresh := str(task.get("template", task.get("starter_code", "")))
+	# hack má cizí řádky zamčené a odpověď na otázku není kód, tam se začíná znovu
+	if task.get("type", "") in ["hack", "predict_output", "parsons", "demo"] or old.strip_edges().is_empty():
+		return fresh
+	var mark := CodeLanguage.for_quest(task).comment
+	var note := "Úkol má nové zadání. Tvůj dřívější kód:" if Loc.language == "cs" else "This quest has a new assignment. Your earlier code:"
+	var lines := Array(old.strip_edges().split("\n")).map(func(line): return ("%s %s" % [mark, line]).strip_edges(false, true))
+	return "%s\n\n%s %s\n%s\n" % [fresh.strip_edges(false, true), mark, note, "\n".join(lines)]

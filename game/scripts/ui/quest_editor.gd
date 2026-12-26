@@ -29,6 +29,7 @@ var _restore_btn: Button
 var _export_btn := Button.new()
 var _import_btn := Button.new()
 var _field_draft_id := ""
+var _folder_code := ""             ## kód naposledy uložený do složky projektu nebo z ní načtený
 var _program_output: TextEdit
 var _program_status: Label
 var _parsons: ParsonsPanel
@@ -332,24 +333,8 @@ func open_quest(id: String) -> void:
 	var code := str(Quests.solutions.get(id, starter))
 	if CodeLanguage.for_quest(q).id == "python" and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
 		code = starter
-	code = with_new_assignment(q, code, starter, Quests.state(id) in ["ready", "done"])
 	_open(q, Quests.title(id), Quests.story(id), code)
 	_maybe_lesson(q)
-
-
-## Úkol dostal po aktualizaci hry nové zadání: rozepsaný kód ze staré verze nemá funkci, kterou testy volají.
-## Hráč dostane nové zadání a jeho starý kód zůstane pod ním v komentáři, nic se nemaže.
-static func with_new_assignment(q: Dictionary, code: String, starter: String, completed: bool) -> String:
-	var entry := str(q.get("entry", ""))
-	if completed or code == starter or code.strip_edges().is_empty() or entry in ["", "main"] \
-			or q.type not in ["write_function", "fix_bug", "modify"]:
-		return code
-	if RegEx.create_from_string("\\b%s\\b" % entry).search(code) != null:
-		return code
-	var mark := CodeLanguage.for_quest(q).comment
-	var note := "Úkol má nové zadání. Tvůj dřívější kód:" if Loc.language == "cs" else "This quest has a new assignment. Your earlier code:"
-	var old := "\n".join(Array(code.strip_edges().split("\n")).map(func(line): return ("%s %s" % [mark, line]).strip_edges(false, true)))
-	return "%s\n\n%s %s\n%s\n" % [starter.strip_edges(false, true), mark, note, old]
 
 
 func _legacy_cpp_draft(code: String) -> bool:
@@ -468,7 +453,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_run_btn.disabled = false
 	code_panel.hint_line = -1
 	code_panel.early_steps = _can_replay_case()
-	failed_runs = 0
+	failed_runs = int(q.get("used_tries", 0))   # zkouška z nástěnky: zavření okna pokusy nevrací
 	last_result = {}
 	title_label.text = title
 	_story.text = story
@@ -570,7 +555,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 
 
 func _save_project() -> void:
-	_results.text = ProjectFiles.create(CodeLanguage.current().id, "venku_dilna", current_code()).replace("[", "[lb]")
+	_folder_code = current_code()
+	_results.text = ProjectFiles.create(CodeLanguage.current().id, "venku_dilna", _folder_code).replace("[", "[lb]")
 
 
 func _load_project() -> void:
@@ -580,12 +566,29 @@ func _load_project() -> void:
 		_results.text = "Ve složce chybí čitelný kód." if Loc.language == "cs" else "No readable code in the folder."
 		return
 	var code := ProjectFiles.join(lang, files)
+	if current_code() in [code, _folder_code]:
+		_take_project(code)
+		return
+	var confirm := ConfirmationDialog.new()
+	confirm.name = "ReplaceCode"
+	confirm.dialog_text = ("Kód ve hře se od složky liší. Nahradit celý kód ve hře soubory ze složky?\n%s" if Loc.language == "cs"
+		else "The code in the game differs from the folder. Replace all of it with the files from the folder?\n%s") % ", ".join(files.keys())
+	confirm.confirmed.connect(func():
+		_take_project(code)
+		confirm.queue_free())
+	confirm.canceled.connect(confirm.queue_free)
+	add_child(confirm)
+	confirm.popup_centered()
+
+
+func _take_project(code: String) -> void:
 	_retire_build()
 	code_panel.remember()
 	if qdef.type == "native":
 		_open_native_files(code)
 	else:
 		code_panel.set_code(code)
+	_folder_code = current_code()
 	last_result = {}
 	_turn_in.disabled = true
 	_mark_main_action(false)
@@ -881,6 +884,7 @@ func _apply_result(r: Dictionary, code: String) -> Dictionary:
 ## Zkouška z nástěnky má omezený počet spuštění testů. Po posledním se vrátí později.
 func _exam_attempt_failed() -> void:
 	var cs := Loc.language == "cs"
+	qdef.used_tries = failed_runs
 	var left := int(qdef.tries) - failed_runs
 	if left > 0:
 		_results.text += "\n\n" + (("Zbývá pokusů: %d." if cs else "Attempts left: %d.") % left)

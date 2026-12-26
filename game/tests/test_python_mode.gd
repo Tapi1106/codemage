@@ -367,16 +367,51 @@ func test_python_game_windows_show_selected_language() -> void:
 
 
 func test_outdated_draft_stays_under_the_new_assignment() -> void:
-	var editor := preload("res://scripts/ui/quest_editor.gd")
-	var q := {"type": "write_function", "entry": "soucet", "code_language": "python"}
-	var starter := "def soucet(a, b):\n    pass\n"
+	GameState.new_game("python")
 	var old := "def stara(n):\n\n    return n\n"
-	var opened: String = editor.with_new_assignment(q, old, starter, false)
-	assert_true(opened.begins_with("def soucet(a, b):\n    pass\n\n# "), opened)
-	assert_true(opened.ends_with("# def stara(n):\n#\n#     return n\n"), opened)
-	assert_eq(editor.with_new_assignment(q, old, starter, true), old, "hotový úkol se nemění")
-	var current := "def soucet(a, b):\n    return a\n"
-	assert_eq(editor.with_new_assignment(q, current, starter, false), current, "rozepsaný kód nového zadání se nemění")
+	var commented := "# def stara(n):\n#\n#     return n\n"
+	var field: String = Quests.defs.keys().filter(func(id): return Quests.defs[id].has("lesson"))[0]
+	var program := "r10_boss"
+	var saved := Quests.to_dict().duplicate(true)
+	for id in ["r1_q02", "r1_q03", field, program]:
+		saved.states[id] = "active"
+		saved.solutions[id] = old
+		saved.hint_level[id] = 3
+	saved.states["r1_q03"] = "done"
+	Quests.from_dict(saved.duplicate(true))
+	assert_eq(Quests.solutions["r1_q02"], old, "uložená hra této verze se nemění")
+	saved.erase("assignments")
+	Quests.from_dict(saved.duplicate(true))
+	assert_true(Quests.solutions["r1_q02"].begins_with(Quests.defs["r1_q02"].starter_code.strip_edges()), Quests.solutions["r1_q02"])
+	assert_true(Quests.solutions[field].begins_with(Quests.defs[field].lesson.template.strip_edges()), Quests.solutions[field])
+	for id in ["r1_q02", field, program]:
+		assert_true(Quests.solutions[id].ends_with(commented), id)
+		assert_false(Quests.hint_level.has(id), id)
+	assert_eq(Quests.solutions["r1_q03"], old, "hotový úkol se nemění")
+	assert_eq(Quests.hint_level["r1_q03"], 3)
+	var once := Quests.to_dict().duplicate(true)
+	Quests.from_dict(once.duplicate(true))
+	assert_eq(Quests.solutions, once.solutions, "převod proběhne jen jednou")
+	for id in Quests.defs:
+		assert_true(int(Quests.defs[id].get("lesson", Quests.defs[id]).get("revision", 1)) <= Quests.ASSIGNMENTS, id)
+
+
+## Hra z v0.1.41 měla v Pythonu 23 pojmů. Titul zůstane a nové pojmy hotových úkolů nabídne nástěnka.
+func test_old_python_save_keeps_the_title_and_learns_new_topics() -> void:
+	GameState.new_game("python")
+	var old := {"progress": {}, "clock": 200}
+	for concept in Knowledge.concepts.slice(0, 23):
+		old.progress[concept.id] = {"familiar": true, "quests": ["a", "b", "c"], "errors": 0, "last_used": 1}
+	Quests.states["r17_boss"] = "done"
+	var late: Array = Quests.defs["r17_boss"].concepts.filter(func(c): return not old.progress.has(c))
+	assert_false(late.is_empty())
+	Knowledge.from_dict(old.duplicate(true))
+	assert_true(Knowledge.titled)
+	for concept in late:
+		assert_eq(Knowledge.status(concept), "familiar", concept)
+	old.progress.erase(old.progress.keys()[0])
+	Knowledge.from_dict(old)
+	assert_false(Knowledge.titled)
 
 
 ## Hráč nemusí psát totéž co autor: jiná správná řešení (ověřená skutečným Pythonem) musí projít taky.

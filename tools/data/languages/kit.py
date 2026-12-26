@@ -48,6 +48,11 @@ PLAIN_REGIONS = {
 }
 # Opravy rozbitých věcí a lekce s golemem (entry funkcí), které musí mít každý jazyk.
 REPAIRS = ["uderu", "prkna", "utocit", "kroky", "stit", "reaguj"]
+# Verze zadání: úkoly s jiným zadáním než ve starší vydané hře. Rozepsaný kód z uložené hry jim hra převede (Quests.ASSIGNMENTS).
+# Kdo změní zadání vydaného úkolu tak, že starý kód neplatí, zvýší verzi tady i ve hře.
+REVISED = {2: {"javascript": "r7_q06 r9_q07 r11_q01 r16_q03 r16_q06", "csharp": "r7_q06 r9_q07 r11_q04 r13_q04 r14_q04 r16_q05",
+               "java": "r9_q07 r12_q02 r14_q04", "c": "r9_q07 r11_q04 r16_q04",
+               "sql": "r9_q07 r10_q05 r11_q04 r14_q01 r14_q04 r16_q02 r17_q01"}}
 BASE = {q["id"]: q for q in (load("quests/" + f.name) for f in sorted((DATA / "quests").glob("*.json")))}
 SLOTS = [i for i, q in BASE.items() if q["type"] in CODE_TYPES]
 MAINS = [i for i, q in BASE.items() if (q["type"] in ("talk", "boss") or i == "r1_meadow_patrol")]
@@ -451,10 +456,10 @@ class Language:
             region = int(q["region"])
             pool = self.pools.get(region)
             if q["id"] in self.own_field:
-                lessons[q["id"]] = {"code_language": self.id, **self.own_field[q["id"]]}
+                lessons[q["id"]] = {"code_language": self.id, "revision": 2, **self.own_field[q["id"]]}
             elif "lesson" in q and pool:
                 at = turn[region] = turn.get(region, -1) + 1
-                lessons[q["id"]] = {"code_language": self.id, **pool[at % len(pool)]}
+                lessons[q["id"]] = {"code_language": self.id, "revision": 2, **pool[at % len(pool)]}
         return lessons
 
     def _check_concepts(self):
@@ -479,6 +484,12 @@ class Language:
         for quest_id, topics in self.practised.items():
             if quest_id in self.quests:
                 self.quests[quest_id]["topics"] = topics
+        for revision, changed in REVISED.items():
+            for quest_id in changed.get(self.id, "").split():
+                self.quests[quest_id]["revision"] = revision
+        if self.shared_story:   # kurz Pythonu je od verze 2 celý nový (D-290)
+            for q in self.quests.values():
+                q.setdefault("revision", 2)
         field = {"field_lessons": self._field_lessons()} if self.shared_story else {"field_quests": self._field_story()[0]}
         files = {"quests": {**self.quests, **self.mains}, **field, "curriculum": self._curriculum(), "dialogue": self.dialogue,
                  "repairs": self.repairs, "boss_spells": self.boss_spells, "master": self._master(), "guidebook": self._guidebook()}

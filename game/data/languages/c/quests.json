@@ -8629,7 +8629,8 @@
   "topics": [
    "c_status",
    "c_struct"
-  ]
+  ],
+  "revision": 2
  },
  "r9_q08": {
   "type": "modify",
@@ -9865,7 +9866,8 @@
   "giver": "notary",
   "topics": [
    "functions"
-  ]
+  ],
+  "revision": 2
  },
  "r11_q05": {
   "type": "predict_output",
@@ -12476,7 +12478,8 @@
   "giver": "examiner",
   "topics": [
    "c_bits"
-  ]
+  ],
+  "revision": 2
  },
  "r16_q05": {
   "type": "write_function",

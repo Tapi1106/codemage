@@ -10,6 +10,7 @@ const DATA := {
 	# Interpret Pythonu počítá kroky po celých příkazech, ostatní jazyky po výrazech. Stejný cyklus tu vyjde
 	# zhruba na pětinu kroků, proto se do many a cooldownu kouzla započítá čtyřikrát.
 	"step_weight": 4,
+	"first_topics": 23,
 	"build": "def build():\n    return {\"hp\": 0, \"speed\": 0, \"magic\": 0, \"mana\": 0, \"regen\": 0}\n",
 	"signatures": {"cast": "funkce def cast(me, world):", "build": "funkce def build():"},
 	"hooks": {

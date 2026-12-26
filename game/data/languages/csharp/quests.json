@@ -6340,7 +6340,8 @@
    "cs_classes",
    "familiar",
    "conditions"
-  ]
+  ],
+  "revision": 2
  },
  "r7_q07": {
   "type": "predict_output",
@@ -8146,7 +8147,8 @@
   "topics": [
    "cs_exceptions",
    "cs_classes"
-  ]
+  ],
+  "revision": 2
  },
  "r9_q08": {
   "type": "modify",
@@ -9335,7 +9337,8 @@
   "topics": [
    "cs_classes",
    "conditions"
-  ]
+  ],
+  "revision": 2
  },
  "r11_q05": {
   "type": "program",
@@ -10302,7 +10305,8 @@
    "cs_with",
    "cs_records",
    "arrays"
-  ]
+  ],
+  "revision": 2
  },
  "r13_q05": {
   "type": "write_function",
@@ -10741,7 +10745,8 @@
   "topics": [
    "cs_using",
    "cs_exceptions"
-  ]
+  ],
+  "revision": 2
  },
  "r14_q05": {
   "type": "write_function",
@@ -11791,7 +11796,8 @@
    "cs_records",
    "cs_switch",
    "cs_linq"
-  ]
+  ],
+  "revision": 2
  },
  "r16_q06": {
   "type": "write_function",

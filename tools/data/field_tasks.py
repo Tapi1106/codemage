@@ -25,7 +25,8 @@ def lesson(region, task):
     """Lekce ve tvaru, který čte hra. Fáze = látka oblasti, pokud úloha nepotřebuje víc."""
     # hra porovná vrácený vector s polem z JSON jako různé typy, proto úlohy vracejí jen jednoduché hodnoty
     assert not any(isinstance(expect, (list, dict)) for _, expect in task["tests"]), task["entry"]
-    return {"entry": task["entry"], "phase": task["phase"] or min(region, 8),
+    # revision 2: od v0.1.42 jiné zadání než ve starších uložených hrách (Quests.ASSIGNMENTS)
+    return {"entry": task["entry"], "revision": 2, "phase": task["phase"] or min(region, 8),
             "template": variant(task["code"], 1), "solution": variant(task["code"], 2),
             "desc_cs": task["cs"], "desc_en": task["en"],
             "tests": [{"args": list(args), "expect": expect, "visible": i < 2}

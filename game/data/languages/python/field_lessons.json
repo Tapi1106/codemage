@@ -1,6 +1,7 @@
 {
  "field_01_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def zbyle(penize, utraceno):\n    return penize + utraceno\n",
   "solution": "def zbyle(penize, utraceno):\n    return penize - utraceno\n",
   "entry": "zbyle",
@@ -35,6 +36,7 @@
  },
  "field_01_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prumer_tri(a, b, c):\n    return a + b + c / 3\n",
   "solution": "def prumer_tri(a, b, c):\n    return (a + b + c) / 3\n",
   "entry": "prumer_tri",
@@ -72,6 +74,7 @@
  },
  "field_01_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def krabice(kusy):\n    return kusy / 6\n",
   "solution": "def krabice(kusy):\n    return kusy // 6\n",
   "entry": "krabice",
@@ -110,6 +113,7 @@
  },
  "field_01_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def navic(kusy):\n    return kusy // 5\n",
   "solution": "def navic(kusy):\n    return kusy % 5\n",
   "entry": "navic",
@@ -141,6 +145,7 @@
  },
  "field_01_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def hlaska(pocet):\n    return \"Máš {pocet} mincí.\"\n",
   "solution": "def hlaska(pocet):\n    return f\"Máš {pocet} mincí.\"\n",
   "entry": "hlaska",
@@ -172,6 +177,7 @@
  },
  "field_01_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def minuty_celkem(hodiny, minuty):\n    return hodiny * 60 ____ minuty\n",
   "solution": "def minuty_celkem(hodiny, minuty):\n    return hodiny * 60 + minuty\n",
   "entry": "minuty_celkem",
@@ -206,6 +212,7 @@
  },
  "field_01_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def posledni(cislo):\n    return cislo // 10\n",
   "solution": "def posledni(cislo):\n    return cislo % 10\n",
   "entry": "posledni",
@@ -237,6 +244,7 @@
  },
  "field_01_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def zisk(trzba, naklady):\n    vysledek = naklady - trzba\n    return vysledek\n",
   "solution": "def zisk(trzba, naklady):\n    vysledek = trzba - naklady\n    return vysledek\n",
   "entry": "zisk",
@@ -271,6 +279,7 @@
  },
  "field_01_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def ucet(kusy, cena, poplatek):\n    celkem = kusy * cena\n    celkem = poplatek\n    return celkem\n",
   "solution": "def ucet(kusy, cena, poplatek):\n    celkem = kusy * cena\n    celkem += poplatek\n    return celkem\n",
   "entry": "ucet",
@@ -308,6 +317,7 @@
  },
  "field_02_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 10\n    return cena\n",
   "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 10\n    return cena\n",
   "entry": "sleva",
@@ -339,6 +349,7 @@
  },
  "field_02_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pustit(klic, zakazany):\n    return klic or not zakazany\n",
   "solution": "def pustit(klic, zakazany):\n    return klic and not zakazany\n",
   "entry": "pustit",
@@ -381,6 +392,7 @@
  },
  "field_02_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def znamenko(n):\n    return \"zaporne nebo nula\" if n > 0 else \"kladne\"\n",
   "solution": "def znamenko(n):\n    return \"kladne\" if n > 0 else \"zaporne nebo nula\"\n",
   "entry": "znamenko",
@@ -412,6 +424,7 @@
  },
  "field_02_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def sude(n):\n    return n % 2 == 1\n",
   "solution": "def sude(n):\n    return n % 2 == 0\n",
   "entry": "sude",
@@ -443,6 +456,7 @@
  },
  "field_02_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def semafor(barva):\n    match barva:\n        case \"zelena\":\n            return \"jdi\"\n        case \"cervena\":\n            return \"cekej\"\n        case _:\n            return \"cekej\"\n",
   "solution": "def semafor(barva):\n    match barva:\n        case \"zelena\":\n            return \"jdi\"\n        case \"cervena\":\n            return \"stuj\"\n        case _:\n            return \"cekej\"\n",
   "entry": "semafor",
@@ -474,6 +488,7 @@
  },
  "field_02_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def osloveni(jmeno):\n    return jmeno and \"cizinec\"\n",
   "solution": "def osloveni(jmeno):\n    return jmeno or \"cizinec\"\n",
   "entry": "osloveni",
@@ -505,6 +520,7 @@
  },
  "field_02_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def v_rozsahu(x):\n    return x >= 1 ____ x <= 10\n",
   "solution": "def v_rozsahu(x):\n    return x >= 1 and x <= 10\n",
   "entry": "v_rozsahu",
@@ -543,6 +559,7 @@
  },
  "field_02_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def vekova_skupina(vek):\n    if vek <= 12:\n        return \"dite\"\n    if vek <= 64:\n        return \"senior\"\n    return \"dospely\"\n",
   "solution": "def vekova_skupina(vek):\n    if vek <= 12:\n        return \"dite\"\n    if vek <= 64:\n        return \"dospely\"\n    return \"senior\"\n",
   "entry": "vekova_skupina",
@@ -581,6 +598,7 @@
  },
  "field_02_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def vikend(den):\n    return den == 6 and den == 7\n",
   "solution": "def vikend(den):\n    return den == 6 or den == 7\n",
   "entry": "vikend",
@@ -612,6 +630,7 @@
  },
  "field_03_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucet_do(n):\n    s = 0\n    for i in range(1, n):\n        s += i\n    return s\n",
   "solution": "def soucet_do(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n",
   "entry": "soucet_do",
@@ -643,6 +662,7 @@
  },
  "field_03_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pocet_sudych(n):\n    pocet = 0\n    for i in range(1, n + 1):\n        if i % 2 == 1:\n            pocet += 1\n    return pocet\n",
   "solution": "def pocet_sudych(n):\n    pocet = 0\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            pocet += 1\n    return pocet\n",
   "entry": "pocet_sudych",
@@ -674,6 +694,7 @@
  },
  "field_03_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def davky(n):\n    pocet = 0\n    while n > 4:\n        n -= 4\n        pocet += 1\n    return pocet\n",
   "solution": "def davky(n):\n    pocet = 0\n    while n >= 4:\n        n -= 4\n        pocet += 1\n    return pocet\n",
   "entry": "davky",
@@ -712,6 +733,7 @@
  },
  "field_03_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pulky(n):\n    pocet = 0\n    while n > 1:\n        pocet += 1\n    return pocet\n",
   "solution": "def pulky(n):\n    pocet = 0\n    while n > 1:\n        n //= 2\n        pocet += 1\n    return pocet\n",
   "entry": "pulky",
@@ -743,6 +765,7 @@
  },
  "field_03_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def nasob(a, b):\n    vysledek = 0\n    for i in range(a):\n        vysledek ____ b\n    return vysledek\n",
   "solution": "def nasob(a, b):\n    vysledek = 0\n    for i in range(a):\n        vysledek += b\n    return vysledek\n",
   "entry": "nasob",
@@ -777,6 +800,7 @@
  },
  "field_03_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucin(n):\n    vysledek = 0\n    for i in range(1, n + 1):\n        vysledek *= i\n    return vysledek\n",
   "solution": "def soucin(n):\n    vysledek = 1\n    for i in range(1, n + 1):\n        vysledek *= i\n    return vysledek\n",
   "entry": "soucin",
@@ -808,6 +832,7 @@
  },
  "field_03_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def odpocet(n):\n    s = 0\n    for i in range(n, 0):\n        s += i\n    return s\n",
   "solution": "def odpocet(n):\n    s = 0\n    for i in range(n, 0, -1):\n        s += i\n    return s\n",
   "entry": "odpocet",
@@ -839,6 +864,7 @@
  },
  "field_03_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def dalsi_patka(n):\n    nalez = 0\n    for i in range(n + 1, n + 6):\n        if i % 5 == 0:\n            nalez = i\n            continue\n    return nalez + n\n",
   "solution": "def dalsi_patka(n):\n    nalez = 0\n    for i in range(n + 1, n + 6):\n        if i % 5 == 0:\n            nalez = i\n            break\n    return nalez\n",
   "entry": "dalsi_patka",
@@ -870,6 +896,7 @@
  },
  "field_03_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucet_bez(n, chybi):\n    s = 0\n    for i in range(1, n + 1):\n        if i == chybi:\n            break\n        s += i\n    return s\n",
   "solution": "def soucet_bez(n, chybi):\n    s = 0\n    for i in range(1, n + 1):\n        if i == chybi:\n            continue\n        s += i\n    return s\n",
   "entry": "soucet_bez",
@@ -904,6 +931,7 @@
  },
  "field_04_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def obsah(a, b):\n    plocha = a * b\n",
   "solution": "def obsah(a, b):\n    plocha = a * b\n    return plocha\n",
   "entry": "obsah",
@@ -938,6 +966,7 @@
  },
  "field_04_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def ctverec(x):\n    return x * x\n\ndef soucet_ctvercu(a, b):\n    return ctverec(a) + b\n",
   "solution": "def ctverec(x):\n    return x * x\n\ndef soucet_ctvercu(a, b):\n    return ctverec(a) + ctverec(b)\n",
   "entry": "soucet_ctvercu",
@@ -972,6 +1001,7 @@
  },
  "field_04_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def meze(a, b):\n    return min(a, b), max(a, b)\n\ndef rozdil(a, b):\n    velke, male = meze(a, b)\n    return velke - male\n",
   "solution": "def meze(a, b):\n    return min(a, b), max(a, b)\n\ndef rozdil(a, b):\n    male, velke = meze(a, b)\n    return velke - male\n",
   "entry": "rozdil",
@@ -1006,6 +1036,7 @@
  },
  "field_04_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def celkem(cena, dan=1):\n    return cena + dan\n",
   "solution": "def celkem(cena, dan=0):\n    return cena + dan\n",
   "entry": "celkem",
@@ -1038,6 +1069,7 @@
  },
  "field_04_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def rozdil(velke, male):\n    return velke - male\n\ndef ukol(a, b):\n    return rozdil(male=a, velke=b)\n",
   "solution": "def rozdil(velke, male):\n    return velke - male\n\ndef ukol(a, b):\n    return rozdil(male=b, velke=a)\n",
   "entry": "ukol",
@@ -1072,6 +1104,7 @@
  },
  "field_04_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def mocnina(a, n):\n    return a * mocnina(a, n - 1)\n",
   "solution": "def mocnina(a, n):\n    if n == 0:\n        return 1\n    return a * mocnina(a, n - 1)\n",
   "entry": "mocnina",
@@ -1106,6 +1139,7 @@
  },
  "field_04_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def kroky(n):\n    if n <= 0:\n        return 0\n    return 1 + kroky(n + 1)\n",
   "solution": "def kroky(n):\n    if n <= 0:\n        return 0\n    return 1 + kroky(n - 1)\n",
   "entry": "kroky",
@@ -1137,6 +1171,7 @@
  },
  "field_04_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def dvojnasobek(n):\n    print(n * 2)\n",
   "solution": "def dvojnasobek(n):\n    return n * 2\n",
   "entry": "dvojnasobek",
@@ -1168,6 +1203,7 @@
  },
  "field_04_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def stitek(vec, pocet):\n    return f\"{pocet}x {vec}\"\n\ndef popis(vec, n):\n    return stitek(n, vec)\n",
   "solution": "def stitek(vec, pocet):\n    return f\"{pocet}x {vec}\"\n\ndef popis(vec, n):\n    return stitek(vec, n)\n",
   "entry": "popis",
@@ -1202,6 +1238,7 @@
  },
  "field_05_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def posledni(hodnoty):\n    return hodnoty[len(hodnoty)]\n",
   "solution": "def posledni(hodnoty):\n    return hodnoty[-1]\n",
   "entry": "posledni",
@@ -1242,6 +1279,7 @@
  },
  "field_05_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pridej(veci, nova):\n    veci.insert(0, nova)\n    return veci\n",
   "solution": "def pridej(veci, nova):\n    veci.append(nova)\n    return veci\n",
   "entry": "pridej",
@@ -1290,6 +1328,7 @@
  },
  "field_05_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pocet_kladnych(hodnoty):\n    pocet = 0\n    for h in hodnoty:\n        if h >= 0:\n            pocet += 1\n    return pocet\n",
   "solution": "def pocet_kladnych(hodnoty):\n    pocet = 0\n    for h in hodnoty:\n        if h > 0:\n            pocet += 1\n    return pocet\n",
   "entry": "pocet_kladnych",
@@ -1328,6 +1367,7 @@
  },
  "field_05_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pocet_slov(veta):\n    return len(veta)\n",
   "solution": "def pocet_slov(veta):\n    return len(veta.split())\n",
   "entry": "pocet_slov",
@@ -1359,6 +1399,7 @@
  },
  "field_05_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def spoj(slova):\n    return \"-\".join(slova)\n",
   "solution": "def spoj(slova):\n    return \", \".join(slova)\n",
   "entry": "spoj",
@@ -1395,6 +1436,7 @@
  },
  "field_05_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def upravit(text):\n    return text.upper()\n",
   "solution": "def upravit(text):\n    return text.strip().upper()\n",
   "entry": "upravit",
@@ -1426,6 +1468,7 @@
  },
  "field_05_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prvni_dva(hodnoty):\n    return hodnoty[1:3]\n",
   "solution": "def prvni_dva(hodnoty):\n    return hodnoty[:2]\n",
   "entry": "prvni_dva",
@@ -1474,6 +1517,7 @@
  },
  "field_05_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def obrat(hodnoty):\n    return hodnoty[::____]\n",
   "solution": "def obrat(hodnoty):\n    return hodnoty[::-1]\n",
   "entry": "obrat",
@@ -1519,6 +1563,7 @@
  },
  "field_05_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def kraje(hodnoty):\n    return hodnoty[1] + hodnoty[-1]\n",
   "solution": "def kraje(hodnoty):\n    return hodnoty[0] + hodnoty[-1]\n",
   "entry": "kraje",
@@ -1561,6 +1606,7 @@
  },
  "field_06_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pridej(veci, nova):\n    kopie = veci\n    kopie.append(nova)\n    return [veci, kopie]\n",
   "solution": "def pridej(veci, nova):\n    kopie = veci.copy()\n    kopie.append(nova)\n    return [veci, kopie]\n",
   "entry": "pridej",
@@ -1623,6 +1669,7 @@
  },
  "field_06_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def nebo_deset(hodnota):\n    return hodnota or 10\n",
   "solution": "def nebo_deset(hodnota):\n    return 10 if hodnota is None else hodnota\n",
   "entry": "nebo_deset",
@@ -1654,6 +1701,7 @@
  },
  "field_06_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prohod(a, b):\n    a = b\n    b = a\n    return [a, b]\n",
   "solution": "def prohod(a, b):\n    a, b = b, a\n    return [a, b]\n",
   "entry": "prohod",
@@ -1697,6 +1745,7 @@
  },
  "field_06_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def mrizka(radky):\n    pole = [[0] * 3] * radky\n    pole[0][0] = 1\n    return pole\n",
   "solution": "def mrizka(radky):\n    pole = [[0] * 3 for _ in range(radky)]\n    pole[0][0] = 1\n    return pole\n",
   "entry": "mrizka",
@@ -1761,6 +1810,7 @@
  },
  "field_06_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def rozdel(cisla):\n    prvni, zbytek = cisla[0], cisla[2:]\n    return [prvni, zbytek]\n",
   "solution": "def rozdel(cisla):\n    prvni, *zbytek = cisla\n    return [prvni, zbytek]\n",
   "entry": "rozdel",
@@ -1815,6 +1865,7 @@
  },
  "field_06_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def stejne(a, b):\n    return a is b\n",
   "solution": "def stejne(a, b):\n    return a == b\n",
   "entry": "stejne",
@@ -1859,6 +1910,7 @@
  },
  "field_06_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def serad(cisla):\n    return cisla.sort()\n",
   "solution": "def serad(cisla):\n    return sorted(cisla)\n",
   "entry": "serad",
@@ -1902,6 +1954,7 @@
  },
  "field_06_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def meze(cisla):\n    return min(cisla), max(cisla)\n\n\ndef rozpeti(cisla):\n    nejvic, nejmin = meze(cisla)\n    return nejvic - nejmin\n",
   "solution": "def meze(cisla):\n    return min(cisla), max(cisla)\n\n\ndef rozpeti(cisla):\n    nejmin, nejvic = meze(cisla)\n    return nejvic - nejmin\n",
   "entry": "rozpeti",
@@ -1942,6 +1995,7 @@
  },
  "field_06_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def plocha(dvojice):\n    soucet = 0\n    for x, y in dvojice:\n        soucet += x + y\n    return soucet\n",
   "solution": "def plocha(dvojice):\n    soucet = 0\n    for x, y in dvojice:\n        soucet += x * y\n    return soucet\n",
   "entry": "plocha",
@@ -1987,6 +2041,7 @@
  },
  "field_07_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def celkem(zaznam):\n    return zaznam[\"cena\"] + zaznam[\"kusu\"]\n",
   "solution": "def celkem(zaznam):\n    return zaznam[\"cena\"] * zaznam[\"kusu\"]\n",
   "entry": "celkem",
@@ -2027,6 +2082,7 @@
  },
  "field_07_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def po_sleve(zaznam):\n    return zaznam[\"cena\"] - zaznam[\"sleva\"]\n",
   "solution": "def po_sleve(zaznam):\n    return zaznam[\"cena\"] - zaznam.get(\"sleva\", 0)\n",
   "entry": "po_sleve",
@@ -2066,6 +2122,7 @@
  },
  "field_07_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Truhla:\n    def __init__(self):\n        self.mince = 0\n\n    def pridej(self, kolik):\n        mince = kolik\n\n\ndef uspory(vklady):\n    truhla = Truhla()\n    for vklad in vklady:\n        truhla.pridej(vklad)\n    return truhla.mince\n",
   "solution": "class Truhla:\n    def __init__(self):\n        self.mince = 0\n\n    def pridej(self, kolik):\n        self.mince += kolik\n\n\ndef uspory(vklady):\n    truhla = Truhla()\n    for vklad in vklady:\n        truhla.pridej(vklad)\n    return truhla.mince\n",
   "entry": "uspory",
@@ -2102,6 +2159,7 @@
  },
  "field_07_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Batoh:\n    veci = []\n\n    def vloz(self, vec):\n        self.veci.append(vec)\n\n\ndef dva_batohy(prvni, druhy):\n    a, b = Batoh(), Batoh()\n    a.vloz(prvni)\n    b.vloz(druhy)\n    return [a.veci, b.veci]\n",
   "solution": "class Batoh:\n    def __init__(self):\n        self.veci = []\n\n    def vloz(self, vec):\n        self.veci.append(vec)\n\n\ndef dva_batohy(prvni, druhy):\n    a, b = Batoh(), Batoh()\n    a.vloz(prvni)\n    b.vloz(druhy)\n    return [a.veci, b.veci]\n",
   "entry": "dva_batohy",
@@ -2157,6 +2215,7 @@
  },
  "field_07_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Mec:\n    def __init__(self, sila):\n        self.sila = sila\n\n    def __str__(self):\n        print(f\"mec {self.sila}\")\n        return \"\"\n\n\ndef popis(sila):\n    return str(Mec(sila))\n",
   "solution": "class Mec:\n    def __init__(self, sila):\n        self.sila = sila\n\n    def __str__(self):\n        return f\"mec {self.sila}\"\n\n\ndef popis(sila):\n    return str(Mec(sila))\n",
   "entry": "popis",
@@ -2188,6 +2247,7 @@
  },
  "field_07_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Zvire:\n    def zvuk(self, sila):\n        return \"...\"\n\n\nclass Pes(Zvire):\n    def zvuky(self, sila):\n        return \"haf\" * sila\n\n\ndef stekot(sila):\n    return Pes().zvuk(sila)\n",
   "solution": "class Zvire:\n    def zvuk(self, sila):\n        return \"...\"\n\n\nclass Pes(Zvire):\n    def zvuk(self, sila):\n        return \"haf\" * sila\n\n\ndef stekot(sila):\n    return Pes().zvuk(sila)\n",
   "entry": "stekot",
@@ -2219,6 +2279,7 @@
  },
  "field_07_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Postava:\n    jmeno = \"?\"\n\n    def __init__(self, jmeno):\n        self.jmeno = jmeno\n\n\nclass Rytir(Postava):\n    def __init__(self, jmeno, stit):\n        self.stit = stit\n\n\ndef predstav(jmeno, stit):\n    rytir = Rytir(jmeno, stit)\n    return f\"{rytir.jmeno} {rytir.stit}\"\n",
   "solution": "class Postava:\n    jmeno = \"?\"\n\n    def __init__(self, jmeno):\n        self.jmeno = jmeno\n\n\nclass Rytir(Postava):\n    def __init__(self, jmeno, stit):\n        super().__init__(jmeno)\n        self.stit = stit\n\n\ndef predstav(jmeno, stit):\n    rytir = Rytir(jmeno, stit)\n    return f\"{rytir.jmeno} {rytir.stit}\"\n",
   "entry": "predstav",
@@ -2253,6 +2314,7 @@
  },
  "field_07_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Bod:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n\ndef totozne(a, b):\n    return Bod(a[0], a[1]) == Bod(b[0], b[1])\n",
   "solution": "from dataclasses import dataclass\n\n\n@dataclass\nclass Bod:\n    x: int\n    y: int\n\n\ndef totozne(a, b):\n    return Bod(a[0], a[1]) == Bod(b[0], b[1])\n",
   "entry": "totozne",
@@ -2305,6 +2367,7 @@
  },
  "field_07_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def zasah(hrdina, sila):\n    hrdina[\"zivot\"] -= sila\n    return hrdina[\"zivot\"]\n",
   "solution": "def zasah(hrdina, sila):\n    hrdina[\"zivot\"] = max(0, hrdina[\"zivot\"] - sila)\n    return hrdina[\"zivot\"]\n",
   "entry": "zasah",
@@ -2345,6 +2408,7 @@
  },
  "field_08_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def podle_delky(slova):\n    return sorted(slova)\n",
   "solution": "def podle_delky(slova):\n    return sorted(slova, key=len)\n",
   "entry": "podle_delky",
@@ -2392,6 +2456,7 @@
  },
  "field_08_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def sestupne(cisla):\n    return sorted(cisla)\n",
   "solution": "def sestupne(cisla):\n    return sorted(cisla, reverse=True)\n",
   "entry": "sestupne",
@@ -2445,6 +2510,7 @@
  },
  "field_08_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def suda(cisla):\n    return [n * n for n in cisla]\n",
   "solution": "def suda(cisla):\n    return [n * n for n in cisla if n % 2 == 0]\n",
   "entry": "suda",
@@ -2492,6 +2558,7 @@
  },
  "field_08_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def cetnost(slova):\n    pocty = {}\n    for slovo in slova:\n        pocty[slovo] = 1\n    return pocty\n",
   "solution": "def cetnost(slova):\n    pocty = {}\n    for slovo in slova:\n        pocty[slovo] = pocty.get(slovo, 0) + 1\n    return pocty\n",
   "entry": "cetnost",
@@ -2534,6 +2601,7 @@
  },
  "field_08_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def ruznych(cisla):\n    return len(cisla)\n",
   "solution": "def ruznych(cisla):\n    return len(set(cisla))\n",
   "entry": "ruznych",
@@ -2573,6 +2641,7 @@
  },
  "field_08_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def spolecne(a, b):\n    return sorted(set(a) | set(b))\n",
   "solution": "def spolecne(a, b):\n    return sorted(set(a) & set(b))\n",
   "entry": "spolecne",
@@ -2629,6 +2698,7 @@
  },
  "field_08_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def vitez(body):\n    return max(body)\n",
   "solution": "def vitez(body):\n    return max(body, key=body.get)\n",
   "entry": "vitez",
@@ -2668,6 +2738,7 @@
  },
  "field_08_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def obrat(slovnik):\n    return {klic: hodnota for klic, hodnota in slovnik.items()}\n",
   "solution": "def obrat(slovnik):\n    return {hodnota: klic for klic, hodnota in slovnik.items()}\n",
   "entry": "obrat",
@@ -2709,6 +2780,7 @@
  },
  "field_08_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def podle_veku(lide):\n    return sorted(lide, key=lambda clovek: clovek[0])\n",
   "solution": "def podle_veku(lide):\n    return sorted(lide, key=lambda clovek: clovek[1])\n",
   "entry": "podle_veku",
@@ -2776,6 +2848,7 @@
  },
  "field_09_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def podil(a, b):\n    return a / b\n",
   "solution": "def podil(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n",
   "entry": "podil",
@@ -2810,6 +2883,7 @@
  },
  "field_09_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucet(texty):\n    celkem = 0\n    try:\n        for text in texty:\n            celkem += int(text)\n    except ValueError:\n        pass\n    return celkem\n",
   "solution": "def soucet(texty):\n    celkem = 0\n    for text in texty:\n        try:\n            celkem += int(text)\n        except ValueError:\n            pass\n    return celkem\n",
   "entry": "soucet",
@@ -2852,6 +2926,7 @@
  },
  "field_09_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def najdi(slovnik, klic):\n    try:\n        return slovnik[klic]\n    except IndexError:\n        return \"neznam\"\n",
   "solution": "def najdi(slovnik, klic):\n    try:\n        return slovnik[klic]\n    except KeyError:\n        return \"neznam\"\n",
   "entry": "najdi",
@@ -2890,6 +2965,7 @@
  },
  "field_09_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def over(vek):\n    if vek < 0:\n        return ValueError(\"zaporny vek\")\n    return vek\n\n\ndef zkus(vek):\n    try:\n        return str(over(vek))\n    except ValueError:\n        return \"chyba\"\n",
   "solution": "def over(vek):\n    if vek < 0:\n        raise ValueError(\"zaporny vek\")\n    return vek\n\n\ndef zkus(vek):\n    try:\n        return str(over(vek))\n    except ValueError:\n        return \"chyba\"\n",
   "entry": "zkus",
@@ -2921,6 +2997,7 @@
  },
  "field_09_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def navsteva(cislo):\n    udalosti = [\"otevrit\"]\n    try:\n        udalosti.append(str(10 // cislo))\n        udalosti.append(\"zavrit\")\n    except ZeroDivisionError:\n        udalosti.append(\"chyba\")\n    return udalosti\n",
   "solution": "def navsteva(cislo):\n    udalosti = [\"otevrit\"]\n    try:\n        udalosti.append(str(10 // cislo))\n    except ZeroDivisionError:\n        udalosti.append(\"chyba\")\n    finally:\n        udalosti.append(\"zavrit\")\n    return udalosti\n",
   "entry": "navsteva",
@@ -2964,6 +3041,7 @@
  },
  "field_09_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prvek(seznam, i):\n    try:\n        return seznam[i]\n    except IndexError:\n        return -1\n",
   "solution": "def prvek(seznam, i):\n    if i < 0:\n        return -1\n    try:\n        return seznam[i]\n    except IndexError:\n        return -1\n",
   "entry": "prvek",
@@ -3015,6 +3093,7 @@
  },
  "field_09_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "class MaloMany(Exception):\n    pass\n\n\ndef sesli(mana, cena):\n    if mana < cena:\n        raise RuntimeError(\"malo many\")\n    return mana - cena\n\n\ndef zkus(mana, cena):\n    try:\n        return sesli(mana, cena)\n    except MaloMany:\n        return -1\n    except RuntimeError:\n        return -99\n",
   "solution": "class MaloMany(Exception):\n    pass\n\n\ndef sesli(mana, cena):\n    if mana < cena:\n        raise MaloMany(\"malo many\")\n    return mana - cena\n\n\ndef zkus(mana, cena):\n    try:\n        return sesli(mana, cena)\n    except MaloMany:\n        return -1\n    except RuntimeError:\n        return -99\n",
   "entry": "zkus",
@@ -3049,6 +3128,7 @@
  },
  "field_09_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def dvojnasobek(text):\n    cislo = -1\n    try:\n        cislo = int(text)\n    except ValueError:\n        pass\n    return cislo * 2\n",
   "solution": "def dvojnasobek(text):\n    try:\n        cislo = int(text)\n    except ValueError:\n        return -1\n    else:\n        return cislo * 2\n",
   "entry": "dvojnasobek",
@@ -3087,6 +3167,7 @@
  },
  "field_09_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def kolik(text):\n    try:\n        return 100 // int(text)\n    except ValueError:\n        return None\n",
   "solution": "def kolik(text):\n    try:\n        return 100 // int(text)\n    except (ValueError, ZeroDivisionError):\n        return None\n",
   "entry": "kolik",
@@ -3118,6 +3199,7 @@
  },
  "field_10_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucet_radku(radek):\n    soucet = \"\"\n    for cast in radek.split():\n        soucet += cast\n    return int(soucet or 0)\n",
   "solution": "def soucet_radku(radek):\n    return sum(int(cast) for cast in radek.split())\n",
   "entry": "soucet_radku",
@@ -3156,6 +3238,7 @@
  },
  "field_10_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def sloupec(slova):\n    return [f\"{slovo:<6}\" for slovo in slova]\n",
   "solution": "def sloupec(slova):\n    return [f\"{slovo:>6}\" for slovo in slova]\n",
   "entry": "sloupec",
@@ -3201,6 +3284,7 @@
  },
  "field_10_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def cena(castka):\n    return f\"{castka} zl\"\n",
   "solution": "def cena(castka):\n    return f\"{castka:.2f} zl\"\n",
   "entry": "cena",
@@ -3232,6 +3316,7 @@
  },
  "field_10_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pred_koncem(radky):\n    pocet = 0\n    for radek in radky:\n        pocet += 1\n        if radek == \"konec\":\n            break\n    return pocet\n",
   "solution": "def pred_koncem(radky):\n    pocet = 0\n    for radek in radky:\n        if radek == \"konec\":\n            break\n        pocet += 1\n    return pocet\n",
   "entry": "pred_koncem",
@@ -3272,6 +3357,7 @@
  },
  "field_10_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def nastaveni(radek):\n    return radek.split(\"=\")\n",
   "solution": "def nastaveni(radek):\n    return radek.split(\"=\", 1)\n",
   "entry": "nastaveni",
@@ -3312,6 +3398,7 @@
  },
  "field_10_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def hodiny(minuty):\n    return f\"{minuty // 60}:{minuty % 60}\"\n",
   "solution": "def hodiny(minuty):\n    return f\"{minuty // 60}:{minuty % 60:02d}\"\n",
   "entry": "hodiny",
@@ -3350,6 +3437,7 @@
  },
  "field_10_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def uloz(polozky):\n    with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        for polozka in polozky:\n            soubor.write(polozka)\n    with open(\"denik.txt\", encoding=\"utf-8\") as soubor:\n        return len(soubor.readlines())\n",
   "solution": "def uloz(polozky):\n    with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        for polozka in polozky:\n            soubor.write(polozka + \"\\n\")\n    with open(\"denik.txt\", encoding=\"utf-8\") as soubor:\n        return len(soubor.readlines())\n",
   "entry": "uloz",
@@ -3386,6 +3474,7 @@
  },
  "field_10_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def dva_zapisy(prvni, druhy):\n    with open(\"zapis.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{prvni};\")\n    with open(\"zapis.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{druhy};\")\n    with open(\"zapis.txt\", encoding=\"utf-8\") as soubor:\n        return soubor.read()\n",
   "solution": "def dva_zapisy(prvni, druhy):\n    with open(\"zapis.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{prvni};\")\n    with open(\"zapis.txt\", \"a\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{druhy};\")\n    with open(\"zapis.txt\", encoding=\"utf-8\") as soubor:\n        return soubor.read()\n",
   "entry": "dva_zapisy",
@@ -3420,6 +3509,7 @@
  },
  "field_10_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def delka(jmeno):\n    with open(jmeno, encoding=\"utf-8\") as soubor:\n        return len(soubor.read())\n",
   "solution": "def delka(jmeno):\n    try:\n        with open(jmeno, encoding=\"utf-8\") as soubor:\n            return len(soubor.read())\n    except FileNotFoundError:\n        return 0\n",
   "entry": "delka",
@@ -3451,6 +3541,7 @@
  },
  "field_11_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def s_dani(cena):\n    return cena + cena // 10\n\n\ndef ucet(prvni, druha):\n    return s_dani(prvni) + druha\n",
   "solution": "def s_dani(cena):\n    return cena + cena // 10\n\n\ndef ucet(prvni, druha):\n    return s_dani(prvni) + s_dani(druha)\n",
   "entry": "ucet",
@@ -3493,6 +3584,7 @@
  },
  "field_11_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prepona(a, b):\n    return sqrt(a * a + b * b)\n",
   "solution": "from math import sqrt\n\n\ndef prepona(a, b):\n    return sqrt(a * a + b * b)\n",
   "entry": "prepona",
@@ -3527,6 +3619,7 @@
  },
  "field_11_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prumer(cisla: list[int]) -> int:\n    return sum(cisla) / len(cisla)\n",
   "solution": "def prumer(cisla: list[int]) -> int:\n    return sum(cisla) // len(cisla)\n",
   "entry": "prumer",
@@ -3579,6 +3672,7 @@
  },
  "field_11_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pozdrav(jmeno: str | None) -> str:\n    return f\"Ahoj {jmeno}\"\n",
   "solution": "def pozdrav(jmeno: str | None) -> str:\n    if jmeno is None:\n        return \"Ahoj poutnik\"\n    return f\"Ahoj {jmeno}\"\n",
   "entry": "pozdrav",
@@ -3610,6 +3704,7 @@
  },
  "field_11_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def zdvoj(cisla):\n    for i in range(len(cisla)):\n        cisla[i] *= 2\n    return cisla\n\n\ndef porovnej(cisla):\n    nova = zdvoj(cisla)\n    return [cisla, nova]\n",
   "solution": "def zdvoj(cisla):\n    return [cislo * 2 for cislo in cisla]\n\n\ndef porovnej(cisla):\n    nova = zdvoj(cisla)\n    return [cisla, nova]\n",
   "entry": "porovnej",
@@ -3665,6 +3760,7 @@
  },
  "field_11_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def sleva(cena):\n    return cena - 5\n\n\ndef dvakrat(cena):\n    return cena * 2\n\n\ndef vysledek(cena):\n    return sleva(dvakrat(cena))\n",
   "solution": "def sleva(cena):\n    return cena - 5\n\n\ndef dvakrat(cena):\n    return cena * 2\n\n\ndef vysledek(cena):\n    return dvakrat(sleva(cena))\n",
   "entry": "vysledek",
@@ -3696,6 +3792,7 @@
  },
  "field_11_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def opakuj(akce, hodnota, kolikrat):\n    return akce(hodnota)\n\n\ndef ztrojuj(cislo, kolikrat):\n    return opakuj(lambda n: n * 3, cislo, kolikrat)\n",
   "solution": "def opakuj(akce, hodnota, kolikrat):\n    for _ in range(kolikrat):\n        hodnota = akce(hodnota)\n    return hodnota\n\n\ndef ztrojuj(cislo, kolikrat):\n    return opakuj(lambda n: n * 3, cislo, kolikrat)\n",
   "entry": "ztrojuj",
@@ -3730,6 +3827,7 @@
  },
  "field_11_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "import math\n\n\ndef beden(kusu):\n    return math.floor(kusu / 6)\n",
   "solution": "import math\n\n\ndef beden(kusu):\n    return math.ceil(kusu / 6)\n",
   "entry": "beden",
@@ -3768,6 +3866,7 @@
  },
  "field_11_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "LIMIT = 100\n\n\ndef v_limitu(vaha):\n    LIMIT = 10\n    return vaha <= LIMIT\n",
   "solution": "LIMIT = 100\n\n\ndef v_limitu(vaha):\n    return vaha <= LIMIT\n",
   "entry": "v_limitu",
@@ -3799,6 +3898,7 @@
  },
  "field_12_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def nej_dvojice(cisla):\n    nejvic = 0\n    for a, b in zip(cisla, cisla[1:]):\n        nejvic = max(nejvic, a + b)\n    return nejvic\n",
   "solution": "def nej_dvojice(cisla):\n    return max(a + b for a, b in zip(cisla, cisla[1:]))\n",
   "entry": "nej_dvojice",
@@ -3853,6 +3953,7 @@
  },
  "field_12_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prubeh(cisla):\n    soucty = []\n    celkem = 0\n    for cislo in cisla:\n        soucty.append(celkem)\n        celkem += cislo\n    return soucty\n",
   "solution": "def prubeh(cisla):\n    soucty = []\n    celkem = 0\n    for cislo in cisla:\n        celkem += cislo\n        soucty.append(celkem)\n    return soucty\n",
   "entry": "prubeh",
@@ -3909,6 +4010,7 @@
  },
  "field_12_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prvni_dvojnik(prvky):\n    for prvek in prvky:\n        if prvky.count(prvek) > 1:\n            return prvek\n    return None\n",
   "solution": "def prvni_dvojnik(prvky):\n    videne = set()\n    for prvek in prvky:\n        if prvek in videne:\n            return prvek\n        videne.add(prvek)\n    return None\n",
   "entry": "prvni_dvojnik",
@@ -3961,6 +4063,7 @@
  },
  "field_12_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def presmycka(prvni, druhe):\n    return set(prvni) == set(druhe)\n",
   "solution": "from collections import Counter\n\n\ndef presmycka(prvni, druhe):\n    return Counter(prvni) == Counter(druhe)\n",
   "entry": "presmycka",
@@ -4003,6 +4106,7 @@
  },
  "field_12_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "from collections import deque\n\n\ndef posledni_tri(hodnoty):\n    pamet = deque(maxlen=3)\n    for hodnota in hodnoty:\n        pamet.appendleft(hodnota)\n    return list(pamet)\n",
   "solution": "from collections import deque\n\n\ndef posledni_tri(hodnoty):\n    pamet = deque(maxlen=3)\n    for hodnota in hodnoty:\n        pamet.append(hodnota)\n    return list(pamet)\n",
   "entry": "posledni_tri",
@@ -4066,6 +4170,7 @@
  },
  "field_12_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "from collections import defaultdict\n\n\ndef podle_delky(slova):\n    skupiny = defaultdict(list)\n    for slovo in slova:\n        skupiny[len(slovo)] = [slovo]\n    return [skupiny[delka] for delka in sorted(skupiny)]\n",
   "solution": "from collections import defaultdict\n\n\ndef podle_delky(slova):\n    skupiny = defaultdict(list)\n    for slovo in slova:\n        skupiny[len(slovo)].append(slovo)\n    return [skupiny[delka] for delka in sorted(skupiny)]\n",
   "entry": "podle_delky",
@@ -4138,6 +4243,7 @@
  },
  "field_12_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "import heapq\n\n\ndef tri_nejmensi(cisla):\n    return sum(heapq.nlargest(3, cisla))\n",
   "solution": "import heapq\n\n\ndef tri_nejmensi(cisla):\n    return sum(heapq.nsmallest(3, cisla))\n",
   "entry": "tri_nejmensi",
@@ -4189,6 +4295,7 @@
  },
  "field_12_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def spolecne(prvni, druhe):\n    return sorted(set(prvni) | set(druhe))\n",
   "solution": "def spolecne(prvni, druhe):\n    return sorted(set(prvni) & set(druhe))\n",
   "entry": "spolecne",
@@ -4255,6 +4362,7 @@
  },
  "field_12_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def zavorky(text):\n    return text.count(\"(\") == text.count(\")\")\n",
   "solution": "def zavorky(text):\n    otevrene = 0\n    for znak in text:\n        if znak == \"(\":\n            otevrene += 1\n        elif znak == \")\":\n            otevrene -= 1\n            if otevrene < 0:\n                return False\n    return otevrene == 0\n",
   "entry": "zavorky",
@@ -4293,6 +4401,7 @@
  },
  "field_13_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def tabulka(radku, sloupcu, r, s):\n    pole = [[0] * sloupcu] * radku\n    pole[r][s] = 1\n    return pole\n",
   "solution": "def tabulka(radku, sloupcu, r, s):\n    pole = [[0] * sloupcu for _ in range(radku)]\n    pole[r][s] = 1\n    return pole\n",
   "entry": "tabulka",
@@ -4358,6 +4467,7 @@
  },
  "field_13_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def bez_nul(cisla):\n    for cislo in cisla:\n        if cislo == 0:\n            cisla.remove(cislo)\n    return cisla\n",
   "solution": "def bez_nul(cisla):\n    return [cislo for cislo in cisla if cislo != 0]\n",
   "entry": "bez_nul",
@@ -4429,6 +4539,7 @@
  },
  "field_13_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def puvodni_a_serazeny(cisla):\n    serazeny = cisla\n    serazeny.sort()\n    return cisla, serazeny\n",
   "solution": "def puvodni_a_serazeny(cisla):\n    return cisla, sorted(cisla)\n",
   "entry": "puvodni_a_serazeny",
@@ -4506,6 +4617,7 @@
  },
  "field_13_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def nasobky(x, seznam):\n    funkce = []\n    for nasobek in seznam:\n        funkce.append(lambda cislo: cislo * nasobek)\n    return [f(x) for f in funkce]\n",
   "solution": "def nasobky(x, seznam):\n    funkce = []\n    for nasobek in seznam:\n        funkce.append(lambda cislo, nasobek=nasobek: cislo * nasobek)\n    return [f(x) for f in funkce]\n",
   "entry": "nasobky",
@@ -4566,6 +4678,7 @@
  },
  "field_13_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def volani(n):\n    kolik = 0\n\n    def dalsi():\n        kolik = 0\n        kolik += 1\n        return kolik\n\n    return [dalsi() for _ in range(n)]\n",
   "solution": "def volani(n):\n    kolik = 0\n\n    def dalsi():\n        nonlocal kolik\n        kolik += 1\n        return kolik\n\n    return [dalsi() for _ in range(n)]\n",
   "entry": "volani",
@@ -4616,6 +4729,7 @@
  },
  "field_13_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def uklid(zasoby):\n    for nazev in zasoby:\n        if zasoby[nazev] == 0:\n            del zasoby[nazev]\n    return zasoby\n",
   "solution": "def uklid(zasoby):\n    for nazev in list(zasoby):\n        if zasoby[nazev] == 0:\n            del zasoby[nazev]\n    return zasoby\n",
   "entry": "uklid",
@@ -4667,6 +4781,7 @@
  },
  "field_13_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def s_prvkem(seznam, prvek):\n    kopie = seznam\n    kopie += [prvek]\n    return seznam, kopie\n",
   "solution": "def s_prvkem(seznam, prvek):\n    kopie = seznam + [prvek]\n    return seznam, kopie\n",
   "entry": "s_prvkem",
@@ -4729,6 +4844,7 @@
  },
  "field_13_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def ruzne_skupiny(skupiny):\n    videne = set()\n    for skupina in skupiny:\n        videne.add(tuple(skupina))\n    return len(videne)\n",
   "solution": "def ruzne_skupiny(skupiny):\n    videne = set()\n    for skupina in skupiny:\n        videne.add(tuple(sorted(skupina)))\n    return len(videne)\n",
   "entry": "ruzne_skupiny",
@@ -4789,6 +4905,7 @@
  },
  "field_13_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def tri_nejvetsi(cisla):\n    poradi = cisla.sort(reverse=True)\n    return poradi[:3]\n",
   "solution": "def tri_nejvetsi(cisla):\n    return sorted(cisla, reverse=True)[:3]\n",
   "entry": "tri_nejvetsi",
@@ -4851,6 +4968,7 @@
  },
  "field_14_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def podil(a, b):\n    try:\n        return a / b\n    except ValueError:\n        return None\n",
   "solution": "def podil(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n",
   "entry": "podil",
@@ -4893,6 +5011,7 @@
  },
  "field_14_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prubeh(text):\n    denik = [\"start\"]\n    try:\n        denik.append(int(text))\n        denik.append(\"konec\")\n    except ValueError:\n        denik.append(\"chyba\")\n    return denik\n",
   "solution": "def prubeh(text):\n    denik = [\"start\"]\n    try:\n        denik.append(int(text))\n    except ValueError:\n        denik.append(\"chyba\")\n    finally:\n        denik.append(\"konec\")\n    return denik\n",
   "entry": "prubeh",
@@ -4936,6 +5055,7 @@
  },
  "field_14_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def platny_vek(vek):\n    return 0 <= vek <= 150 and isinstance(vek, int)\n",
   "solution": "def platny_vek(vek):\n    return isinstance(vek, int) and 0 <= vek <= 150\n",
   "entry": "platny_vek",
@@ -4981,6 +5101,7 @@
  },
  "field_14_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def cislo_nebo(text, nahrada):\n    try:\n        cislo = int(text)\n    except ValueError:\n        cislo = None\n    return cislo or nahrada\n",
   "solution": "def cislo_nebo(text, nahrada):\n    try:\n        return int(text)\n    except ValueError:\n        return nahrada\n",
   "entry": "cislo_nebo",
@@ -5023,6 +5144,7 @@
  },
  "field_14_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Zamek:\n    zamceno = False\n\n    def __enter__(self):\n        self.zamceno = True\n\n    def __exit__(self, druh, chyba, stopa):\n        if druh is None:\n            self.zamceno = False\n\n\ndef prace(cisla, i):\n    zamek = Zamek()\n    try:\n        with zamek:\n            vysledek = cisla[i]\n    except IndexError:\n        vysledek = \"chyba\"\n    return [zamek.zamceno, vysledek]\n",
   "solution": "class Zamek:\n    zamceno = False\n\n    def __enter__(self):\n        self.zamceno = True\n\n    def __exit__(self, druh, chyba, stopa):\n        self.zamceno = False\n\n\ndef prace(cisla, i):\n    zamek = Zamek()\n    try:\n        with zamek:\n            vysledek = cisla[i]\n    except IndexError:\n        vysledek = \"chyba\"\n    return [zamek.zamceno, vysledek]\n",
   "entry": "prace",
@@ -5072,6 +5194,7 @@
  },
  "field_14_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def chyby_hesla(heslo):\n    if len(heslo) < 8:\n        return [\"délka\"]\n    if not any(znak.isdigit() for znak in heslo):\n        return [\"číslice\"]\n    return []\n",
   "solution": "def chyby_hesla(heslo):\n    chyby = []\n    if len(heslo) < 8:\n        chyby.append(\"délka\")\n    if not any(znak.isdigit() for znak in heslo):\n        chyby.append(\"číslice\")\n    return chyby\n",
   "entry": "chyby_hesla",
@@ -5127,6 +5250,7 @@
  },
  "field_14_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "import re\n\n\ndef minuty(cas):\n    if not re.fullmatch(r\"[0-9]{2}:[0-9]{2}\", cas):\n        return None\n    hodiny, minuty = map(int, cas.split(\":\"))\n    return hodiny * 60 + minuty\n",
   "solution": "import re\n\n\ndef minuty(cas):\n    if not re.fullmatch(r\"[0-9]{2}:[0-9]{2}\", cas):\n        return None\n    hodiny, minuty = map(int, cas.split(\":\"))\n    if hodiny > 23 or minuty > 59:\n        return None\n    return hodiny * 60 + minuty\n",
   "entry": "minuty",
@@ -5172,6 +5296,7 @@
  },
  "field_14_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def uplne(zaznamy, povinne):\n    return [z for z in zaznamy if any(klic in z for klic in povinne)]\n",
   "solution": "def uplne(zaznamy, povinne):\n    return [z for z in zaznamy if all(klic in z for klic in povinne)]\n",
   "entry": "uplne",
@@ -5254,6 +5379,7 @@
  },
  "field_14_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Mesec:\n    def __init__(self, zustatek):\n        self.zustatek = zustatek\n\n    def zaplat(self, cena):\n        self.zustatek -= cena\n        if self.zustatek < 0:\n            raise ValueError(\"málo peněz\")\n\n\ndef nakupy(zustatek, ceny):\n    mesec = Mesec(zustatek)\n    for cena in ceny:\n        try:\n            mesec.zaplat(cena)\n        except ValueError:\n            pass\n    return mesec.zustatek\n",
   "solution": "class Mesec:\n    def __init__(self, zustatek):\n        self.zustatek = zustatek\n\n    def zaplat(self, cena):\n        if cena > self.zustatek:\n            raise ValueError(\"málo peněz\")\n        self.zustatek -= cena\n\n\ndef nakupy(zustatek, ceny):\n    mesec = Mesec(zustatek)\n    for cena in ceny:\n        try:\n            mesec.zaplat(cena)\n        except ValueError:\n            pass\n    return mesec.zustatek\n",
   "entry": "nakupy",
@@ -5316,6 +5442,7 @@
  },
  "field_15_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def posledni(seznam):\n    if not seznam:\n        return None\n    return seznam[len(seznam)]\n",
   "solution": "def posledni(seznam):\n    if not seznam:\n        return None\n    return seznam[-1]\n",
   "entry": "posledni",
@@ -5363,6 +5490,7 @@
  },
  "field_15_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def nejvetsi(cisla):\n    nej = 0\n    for cislo in cisla:\n        if cislo > nej:\n            nej = cislo\n    return nej\n",
   "solution": "def nejvetsi(cisla):\n    nej = cisla[0]\n    for cislo in cisla:\n        if cislo > nej:\n            nej = cislo\n    return nej\n",
   "entry": "nejvetsi",
@@ -5413,6 +5541,7 @@
  },
  "field_15_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def v_mezich(x, nejmin, nejvic):\n    return nejmin < x < nejvic\n",
   "solution": "def v_mezich(x, nejmin, nejvic):\n    return nejmin <= x <= nejvic\n",
   "entry": "v_mezich",
@@ -5468,6 +5597,7 @@
  },
  "field_15_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def kazde_druhe(cisla):\n    celkem = 0\n    for i in range(len(cisla)):\n        if cisla[i] % 2 == 0:\n            celkem += cisla[i]\n    return celkem\n",
   "solution": "def kazde_druhe(cisla):\n    celkem = 0\n    for i in range(len(cisla)):\n        if i % 2 == 0:\n            celkem += cisla[i]\n    return celkem\n",
   "entry": "kazde_druhe",
@@ -5527,6 +5657,7 @@
  },
  "field_15_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def absolutni(x):\n    return x if x > 0 else -x\n\n\ndef selhani(pripady):\n    spatne = []\n    for vstup, cekame in pripady:\n        if absolutni(vstup) == cekame:\n            spatne.append(vstup)\n    return spatne\n",
   "solution": "def absolutni(x):\n    return x if x > 0 else -x\n\n\ndef selhani(pripady):\n    spatne = []\n    for vstup, cekame in pripady:\n        if absolutni(vstup) != cekame:\n            spatne.append(vstup)\n    return spatne\n",
   "entry": "selhani",
@@ -5597,6 +5728,7 @@
  },
  "field_15_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pocet_slov(text):\n    return len(text.split(\" \"))\n",
   "solution": "def pocet_slov(text):\n    return len(text.split())\n",
   "entry": "pocet_slov",
@@ -5635,6 +5767,7 @@
  },
  "field_15_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def prumer_dolu(cisla):\n    return sum(cisla) // len(cisla)\n",
   "solution": "def prumer_dolu(cisla):\n    if not cisla:\n        return 0\n    return sum(cisla) // len(cisla)\n",
   "entry": "prumer_dolu",
@@ -5681,6 +5814,7 @@
  },
  "field_15_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def vyskyty(slova, hledane):\n    pocet = 0\n    for slovo in slova:\n        if slovo == hledane:\n            pocet += 1\n    return poctet\n",
   "solution": "def vyskyty(slova, hledane):\n    pocet = 0\n    for slovo in slova:\n        if slovo == hledane:\n            pocet += 1\n    return pocet\n",
   "entry": "vyskyty",
@@ -5732,6 +5866,7 @@
  },
  "field_15_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def celkova_delka(slova):\n    delky = [str(len(slovo)) for slovo in slova]\n    return sum(delky)\n",
   "solution": "def celkova_delka(slova):\n    delky = [len(slovo) for slovo in slova]\n    return sum(delky)\n",
   "entry": "celkova_delka",
@@ -5778,6 +5913,7 @@
  },
  "field_16_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def dolu(n):\n    while n > 0:\n        n -= 1\n        yield n\n\n\ndef odpocet(n):\n    return list(dolu(n))\n",
   "solution": "def dolu(n):\n    while n > 0:\n        yield n\n        n -= 1\n\n\ndef odpocet(n):\n    return list(dolu(n))\n",
   "entry": "odpocet",
@@ -5828,6 +5964,7 @@
  },
  "field_16_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucet_a_nejvetsi(cisla):\n    dvojnasobky = (2 * x for x in cisla)\n    return [sum(dvojnasobky), max(dvojnasobky, default=0)]\n",
   "solution": "def soucet_a_nejvetsi(cisla):\n    dvojnasobky = [2 * x for x in cisla]\n    return [sum(dvojnasobky), max(dvojnasobky, default=0)]\n",
   "entry": "soucet_a_nejvetsi",
@@ -5887,6 +6024,7 @@
  },
  "field_16_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "from itertools import groupby\n\n\ndef useky(text):\n    return [[znak, len(list(skupina))] for znak, skupina in groupby(sorted(text))]\n",
   "solution": "from itertools import groupby\n\n\ndef useky(text):\n    return [[znak, len(list(skupina))] for znak, skupina in groupby(text)]\n",
   "entry": "useky",
@@ -5956,6 +6094,7 @@
  },
  "field_16_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def dvakrat(funkce):\n    def obal(*argumenty):\n        2 * funkce(*argumenty)\n    return obal\n\n\n@dvakrat\ndef cena(kusy, za_kus):\n    return kusy * za_kus\n",
   "solution": "def dvakrat(funkce):\n    def obal(*argumenty):\n        return 2 * funkce(*argumenty)\n    return obal\n\n\n@dvakrat\ndef cena(kusy, za_kus):\n    return kusy * za_kus\n",
   "entry": "cena",
@@ -5998,6 +6137,7 @@
  },
  "field_16_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "KROKY = {\"plus\": lambda x: x + 1, \"krat\": lambda x: x * 2, \"minus\": lambda x: -x}\n\n\ndef retizek(x, jmena):\n    for jmeno in jmena:\n        vysledek = KROKY[jmeno](x)\n    return vysledek\n",
   "solution": "KROKY = {\"plus\": lambda x: x + 1, \"krat\": lambda x: x * 2, \"minus\": lambda x: -x}\n\n\ndef retizek(x, jmena):\n    for jmeno in jmena:\n        x = KROKY[jmeno](x)\n    return x\n",
   "entry": "retizek",
@@ -6050,6 +6190,7 @@
  },
  "field_16_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "class Obdelnik:\n    def __init__(self, a, b):\n        self.a, self.b = a, b\n\n    def obsah(self):\n        return self.a * self.b\n\n\nclass Ctverec(Obdelnik):\n    def __init__(self, a):\n        self.a = a\n\n\ndef plocha(rozmery):\n    tvary = [Ctverec(*r) if len(r) == 1 else Obdelnik(*r) for r in rozmery]\n    return sum(tvar.obsah() for tvar in tvary)\n",
   "solution": "class Obdelnik:\n    def __init__(self, a, b):\n        self.a, self.b = a, b\n\n    def obsah(self):\n        return self.a * self.b\n\n\nclass Ctverec(Obdelnik):\n    def __init__(self, a):\n        super().__init__(a, a)\n\n\ndef plocha(rozmery):\n    tvary = [Ctverec(*r) if len(r) == 1 else Obdelnik(*r) for r in rozmery]\n    return sum(tvar.obsah() for tvar in tvary)\n",
   "entry": "plocha",
@@ -6105,6 +6246,7 @@
  },
  "field_16_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "from itertools import pairwise\n\n\ndef rust(cisla):\n    return [(a, b) for a, b in pairwise(sorted(cisla)) if a < b]\n",
   "solution": "from itertools import pairwise\n\n\ndef rust(cisla):\n    return [(a, b) for a, b in pairwise(cisla) if a < b]\n",
   "entry": "rust",
@@ -6173,6 +6315,7 @@
  },
  "field_16_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def projdi(vec):\n    for cast in vec:\n        if isinstance(cast, list):\n            yield projdi(cast)\n        else:\n            yield cast\n\n\ndef rozbal(vec):\n    return [x for x in projdi(vec) if isinstance(x, int)]\n",
   "solution": "def projdi(vec):\n    for cast in vec:\n        if isinstance(cast, list):\n            yield from projdi(cast)\n        else:\n            yield cast\n\n\ndef rozbal(vec):\n    return [x for x in projdi(vec) if isinstance(x, int)]\n",
   "entry": "rozbal",
@@ -6236,6 +6379,7 @@
  },
  "field_16_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "from functools import reduce\n\n\ndef soucin(cisla):\n    return reduce(lambda a, b: a * b, cisla)\n",
   "solution": "from functools import reduce\n\n\ndef soucin(cisla):\n    return reduce(lambda a, b: a * b, cisla, 1)\n",
   "entry": "soucin",
@@ -6283,6 +6427,7 @@
  },
  "field_17_1_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "import json\n\n\ndef soucet_kusu(text):\n    return sum(zaznam[\"kusy\"] for zaznam in json.loads(text))\n",
   "solution": "import json\n\n\ndef soucet_kusu(text):\n    return sum(zaznam.get(\"kusy\", 0) for zaznam in json.loads(text))\n",
   "entry": "soucet_kusu",
@@ -6314,6 +6459,7 @@
  },
  "field_17_2_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "import csv\n\n\ndef soucet_cen(radky):\n    return sum(radek[\"cena\"] for radek in csv.DictReader(radky))\n",
   "solution": "import csv\n\n\ndef soucet_cen(radky):\n    return sum(int(radek[\"cena\"]) for radek in csv.DictReader(radky))\n",
   "entry": "soucet_cen",
@@ -6364,6 +6510,7 @@
  },
  "field_17_3_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "import json\n\n\ndef tam_a_zpet(nastaveni):\n    text = json.dumps(str(nastaveni))\n    return json.loads(text)\n",
   "solution": "import json\n\n\ndef tam_a_zpet(nastaveni):\n    text = json.dumps(nastaveni)\n    return json.loads(text)\n",
   "entry": "tam_a_zpet",
@@ -6424,6 +6571,7 @@
  },
  "field_17_3_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def sluc(vychozi, vlastni):\n    slouceni = vychozi\n    slouceni.update(vlastni)\n    return [slouceni, vychozi]\n",
   "solution": "def sluc(vychozi, vlastni):\n    slouceni = {**vychozi, **vlastni}\n    return [slouceni, vychozi]\n",
   "entry": "sluc",
@@ -6507,6 +6655,7 @@
  },
  "field_17_4_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def proved(prikazy):\n    stav = 0\n    for prikaz in prikazy:\n        jmeno, cislo = prikaz.split()\n        if jmeno == \"plus\":\n            stav += int(cislo)\n        else:\n            stav -= int(cislo)\n    return stav\n",
   "solution": "def proved(prikazy):\n    stav = 0\n    for prikaz in prikazy:\n        jmeno, cislo = prikaz.split()\n        if jmeno == \"plus\":\n            stav += int(cislo)\n        elif jmeno == \"minus\":\n            stav -= int(cislo)\n    return stav\n",
   "entry": "proved",
@@ -6554,6 +6703,7 @@
  },
  "field_17_7_1": {
   "code_language": "python",
+  "revision": 2,
   "template": "def s_historii(kroky):\n    stav = 0\n    historie = []\n    for krok in kroky:\n        if krok == \"zpet\":\n            if historie:\n                stav = historie[-1]\n        else:\n            historie.append(stav)\n            stav += krok\n    return stav\n",
   "solution": "def s_historii(kroky):\n    stav = 0\n    historie = []\n    for krok in kroky:\n        if krok == \"zpet\":\n            if historie:\n                stav = historie.pop()\n        else:\n            historie.append(stav)\n            stav += krok\n    return stav\n",
   "entry": "s_historii",
@@ -6610,6 +6760,7 @@
  },
  "field_17_7_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def poradi(zaznamy):\n    return sorted(zaznamy, key=lambda z: (z[\"cena\"], z[\"jmeno\"]), reverse=True)\n",
   "solution": "def poradi(zaznamy):\n    return sorted(zaznamy, key=lambda z: (-z[\"cena\"], z[\"jmeno\"]))\n",
   "entry": "poradi",
@@ -6677,6 +6828,7 @@
  },
  "field_17_8_2": {
   "code_language": "python",
+  "revision": 2,
   "template": "def soucty(dvojice):\n    return {jmeno: kusy for jmeno, kusy in dvojice}\n",
   "solution": "from collections import Counter\n\n\ndef soucty(dvojice):\n    celkem = Counter()\n    for jmeno, kusy in dvojice:\n        celkem[jmeno] += kusy\n    return dict(celkem)\n",
   "entry": "soucty",
@@ -6749,6 +6901,7 @@
  },
  "field_17_8_3": {
   "code_language": "python",
+  "revision": 2,
   "template": "def stranky(seznam, k):\n    return [seznam[i:i + k] for i in range(0, len(seznam) - k + 1, k)]\n",
   "solution": "def stranky(seznam, k):\n    return [seznam[i:i + k] for i in range(0, len(seznam), k)]\n",
   "entry": "stranky",
@@ -6823,6 +6976,7 @@
  },
  "field_02_trial": {
   "code_language": "python",
+  "revision": 2,
   "template": "def straz(druh):\n    return True\n",
   "solution": "def straz(druh):\n    return druh == 1\n",
   "entry": "straz",
@@ -6854,6 +7008,7 @@
  },
  "field_03_trial": {
   "code_language": "python",
+  "revision": 2,
   "template": "def pulzy(pocet):\n    return pocet\n",
   "solution": "def pulzy(pocet):\n    return sum(range(1, pocet + 1))\n",
   "entry": "pulzy",

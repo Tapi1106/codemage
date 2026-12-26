@@ -7010,7 +7010,8 @@
   "topics": [
    "java_exceptions",
    "java_classes"
-  ]
+  ],
+  "revision": 2
  },
  "r9_q08": {
   "type": "modify",
@@ -8390,7 +8391,8 @@
   "topics": [
    "java_collections",
    "java_equals"
-  ]
+  ],
+  "revision": 2
  },
  "r12_q03": {
   "type": "write_function",
@@ -9295,7 +9297,8 @@
   "topics": [
    "java_exceptions",
    "java_io"
-  ]
+  ],
+  "revision": 2
  },
  "r14_q05": {
   "type": "write_function",

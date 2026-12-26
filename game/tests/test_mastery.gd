@@ -85,6 +85,22 @@ func test_failed_exam_leaves_the_board_and_returns() -> void:
 	assert_eq(Knowledge.exam_wait(id), 2)
 
 
+## Zavření okna pokusy zkoušky nevrací.
+func test_closing_the_window_keeps_exam_tries() -> void:
+	var editor := QuestEditor.new()
+	add_child_autofree(editor)
+	var exam := {"id": "exam_x", "type": "write_function", "entry": "f", "title": "", "story": "", "starter_code": "int f() { return 0; }",
+		"tests": [{"args": [], "expect": 1}], "constraints": {}, "hints": [], "concepts": ["functions"], "exam": "functions", "tries": 3}
+	for i in 2:
+		editor.open_challenge(exam)
+		editor.run_tests()
+		assert_false(editor._run_btn.disabled)
+		editor.close()
+	editor.open_challenge(exam)
+	editor.run_tests()
+	assert_true(editor._run_btn.disabled, "třetí neúspěch zkoušku ukončí")
+
+
 func test_old_title_stays() -> void:
 	var progress := {}
 	for c in Knowledge.concepts:

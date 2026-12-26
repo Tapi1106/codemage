@@ -650,6 +650,8 @@ static func _valid_save(data: Dictionary) -> bool:
 	for key in ["states", "progress", "solutions", "attempts", "hint_level", "test_failures"]:
 		if not data.quests.get(key, {}) is Dictionary:
 			return false
+	if not _save_number(data.quests.get("assignments", 1)):
+		return false
 	for spell in data.grimoire:
 		if not spell is Dictionary or not spell.get("name") is String or not spell.get("code") is String:
 			return false

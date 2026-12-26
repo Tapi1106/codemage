@@ -362,5 +362,15 @@ func from_dict(d: Dictionary) -> void:
 	progress = d.get("progress", {})
 	clock = int(d.get("clock", 0))
 	board_round = int(d.get("board_round", 0))
-	titled = d.get("titled", false) or not d.has("exams") and not progress.is_empty() \
-		and concepts.all(func(c): return status(c.id) == "mastered")
+	titled = d.get("titled", false) or false   # poškozená uložená hra tu může mít i jiný typ
+	if d.has("exams") or progress.is_empty():
+		return
+	# Hra z v0.1.41 a starší: titul platil za tehdejší pojmy. Pojmy, které hotové úkoly dostaly až potom,
+	# hráč aspoň zná, jinak by je nástěnka nikdy nenabídla.
+	var needed := concepts.size() if CodeLanguage.current().first_topics == 0 else CodeLanguage.current().first_topics
+	titled = titled or concepts.filter(func(c): return status(c.id) == "mastered").size() >= needed
+	for id in Quests.states:
+		if Quests.states[id] == "done":
+			for c in Quests.defs[id].get("concepts", []):
+				if by_id.has(c):
+					_entry(c).familiar = true

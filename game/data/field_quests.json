@@ -67,6 +67,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "prumer",
+      "revision": 2,
       "phase": 1,
       "template": "int prumer(int a, int b) {\n    return a + b / 2;\n}",
       "solution": "int prumer(int a, int b) {\n    return (a + b) / 2;\n}",
@@ -185,6 +186,7 @@
     "guards": 1,
     "lesson": {
       "entry": "zbyle_minuty",
+      "revision": 2,
       "phase": 1,
       "template": "int zbyle_minuty(int minuty) {\n    return minuty;\n}",
       "solution": "int zbyle_minuty(int minuty) {\n    return minuty % 60;\n}",
@@ -258,6 +260,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "pocet_beden",
+      "revision": 2,
       "phase": 1,
       "template": "int pocet_beden(int kusy, int v_bedne) {\n    return kusy / v_bedne;\n}",
       "solution": "int pocet_beden(int kusy, int v_bedne) {\n    return (kusy + v_bedne - 1) / v_bedne;\n}",
@@ -342,6 +345,7 @@
     "guards": 2,
     "lesson": {
       "entry": "soucet_cislic",
+      "revision": 2,
       "phase": 1,
       "template": "int soucet_cislic(int n) {\n    int desitky = n / 10;\n    return desitky;\n}",
       "solution": "int soucet_cislic(int n) {\n    int desitky = n / 10;\n    int jednotky = n % 10;\n    return desitky + jednotky;\n}",
@@ -487,6 +491,7 @@
     "guards": 1,
     "lesson": {
       "entry": "otevre_se",
+      "revision": 2,
       "phase": 1,
       "template": "bool otevre_se(int n) {\n    return false;\n}",
       "solution": "bool otevre_se(int n) {\n    return n % 3 == 0 || n % 5 == 0;\n}",
@@ -762,6 +767,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "procenta",
+      "revision": 2,
       "phase": 1,
       "template": "int procenta(int hotovo, int celkem) {\n    return hotovo / celkem * 100;\n}",
       "solution": "int procenta(int hotovo, int celkem) {\n    return hotovo * 100 / celkem;\n}",
@@ -853,6 +859,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "polovina",
+      "revision": 2,
       "phase": 1,
       "template": "double polovina(int davka) {\n    return davka / 2;\n}",
       "solution": "double polovina(int davka) {\n    return static_cast<double>(davka) / 2;\n}",
@@ -963,6 +970,7 @@
     "guards": 1,
     "lesson": {
       "entry": "kod_pismene",
+      "revision": 2,
       "phase": 1,
       "template": "int kod_pismene(int k) {\n    char pismeno = 'A';\n    return pismeno;\n}",
       "solution": "int kod_pismene(int k) {\n    char pismeno = 'A';\n    pismeno += k % 26;\n    return pismeno;\n}",
@@ -1049,6 +1057,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "na_sekundy",
+      "revision": 2,
       "phase": 1,
       "template": "int na_sekundy(int hodiny, int minuty, int sekundy) {\n    const int ZA_HODINU = 60;\n    int celkem = hodiny * ZA_HODINU;\n    celkem = minuty * 60;\n    celkem += sekundy;\n    return celkem;\n}",
       "solution": "int na_sekundy(int hodiny, int minuty, int sekundy) {\n    const int ZA_HODINU = 3600;\n    int celkem = hodiny * ZA_HODINU;\n    celkem += minuty * 60;\n    celkem += sekundy;\n    return celkem;\n}",
@@ -1165,6 +1174,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "vetsi_z_dvou",
+      "revision": 2,
       "phase": 2,
       "template": "int vetsi_z_dvou(int a, int b) {\n    if (a < b) {\n        return a;\n    }\n    return b;\n}",
       "solution": "int vetsi_z_dvou(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}",
@@ -1282,6 +1292,7 @@
     "guards": 2,
     "lesson": {
       "entry": "znamenko",
+      "revision": 2,
       "phase": 2,
       "template": "int znamenko(int n) {\n    if (n > 0) {\n        return 1;\n    }\n    return 0;\n}",
       "solution": "int znamenko(int n) {\n    if (n > 0) {\n        return 1;\n    }\n    if (n < 0) {\n        return -1;\n    }\n    return 0;\n}",
@@ -1356,6 +1367,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "v_rozsahu",
+      "revision": 2,
       "phase": 2,
       "template": "int v_rozsahu(int x, int od, int po) {\n    if (x > od || x < po) {\n        return 1;\n    }\n    return 0;\n}",
       "solution": "int v_rozsahu(int x, int od, int po) {\n    if (x >= od && x <= po) {\n        return 1;\n    }\n    return 0;\n}",
@@ -1454,6 +1466,7 @@
     "guards": 1,
     "lesson": {
       "entry": "mytne",
+      "revision": 2,
       "phase": 2,
       "template": "int mytne(int druh) {\n    switch (druh) {\n        case 1: return 5;\n        default: return 0;\n    }\n}",
       "solution": "int mytne(int druh) {\n    switch (druh) {\n        case 1: return 5;\n        case 2: return 12;\n        case 3: return 20;\n        default: return 0;\n    }\n}",
@@ -1603,6 +1616,7 @@
     "guards": 2,
     "lesson": {
       "entry": "vydatny_dil",
+      "revision": 2,
       "phase": 2,
       "template": "int vydatny_dil(int zasoba, int dily) {\n    if (false) {\n        return 1;\n    }\n    return 0;\n}",
       "solution": "int vydatny_dil(int zasoba, int dily) {\n    if (dily != 0 && zasoba / dily >= 10) {\n        return 1;\n    }\n    return 0;\n}",
@@ -1869,6 +1883,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "body_za_zasah",
+      "revision": 2,
       "phase": 2,
       "template": "int body_za_zasah(int druh) {\n    int body = 0;\n    switch (druh) {\n        case 1:\n            body = 10;\n        case 2:\n            body = 25;\n            break;\n        default:\n            body = 1;\n    }\n    return body;\n}",
       "solution": "int body_za_zasah(int druh) {\n    int body = 0;\n    switch (druh) {\n        case 1:\n            body = 10;\n            break;\n        case 2:\n            body = 25;\n            break;\n        default:\n            body = 1;\n    }\n    return body;\n}",
@@ -1947,6 +1962,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "prestupny",
+      "revision": 2,
       "phase": 2,
       "template": "int prestupny(int rok) {\n    if (rok % 4 == 0) {\n        return 1;\n    }\n    return 0;\n}",
       "solution": "int prestupny(int rok) {\n    if (rok % 400 == 0 || (rok % 4 == 0 && rok % 100 != 0)) {\n        return 1;\n    }\n    return 0;\n}",
@@ -2056,6 +2072,7 @@
     "guards": 2,
     "lesson": {
       "entry": "sila_poplachu",
+      "revision": 2,
       "phase": 2,
       "template": "enum class Stav { Klid, Pozor, Poplach };\nint sila_poplachu(int hluk) {\n    Stav stav = Stav::Klid;\n    switch (stav) {\n        case Stav::Klid: return 0;\n        case Stav::Pozor: return 0;\n        case Stav::Poplach: return 0;\n    }\n    return 0;\n}",
       "solution": "enum class Stav { Klid, Pozor, Poplach };\nint sila_poplachu(int hluk) {\n    Stav stav = Stav::Klid;\n    if (hluk >= 7) {\n        stav = Stav::Poplach;\n    } else if (hluk >= 3) {\n        stav = Stav::Pozor;\n    }\n    switch (stav) {\n        case Stav::Klid: return 0;\n        case Stav::Pozor: return 5;\n        case Stav::Poplach: return 20;\n    }\n    return 0;\n}",
@@ -2143,6 +2160,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "prostredni",
+      "revision": 2,
       "phase": 2,
       "template": "int prostredni(int a, int b, int c) {\n    if (a > b) { int pom = a; a = b; b = pom; }\n    if (b > c) { int pom = b; b = c; c = pom; }\n    return b;\n}",
       "solution": "int prostredni(int a, int b, int c) {\n    if (a > b) { int pom = a; a = b; b = pom; }\n    if (b > c) { int pom = b; b = c; c = pom; }\n    if (a > b) { int pom = a; a = b; b = pom; }\n    return b;\n}",
@@ -2267,6 +2285,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
     "lesson": {
       "entry": "pocet_sudych",
+      "revision": 2,
       "phase": 3,
       "template": "int pocet_sudych(int n) {\n    int pocet = 0;\n    for (int i = 1; i < n; i++) {\n        if (i % 2 == 0) pocet++;\n    }\n    return pocet;\n}",
       "solution": "int pocet_sudych(int n) {\n    int pocet = 0;\n    for (int i = 1; i <= n; i++) {\n        if (i % 2 == 0) pocet++;\n    }\n    return pocet;\n}",
@@ -2382,6 +2401,7 @@
     "guards": 1,
     "lesson": {
       "entry": "faktorial",
+      "revision": 2,
       "phase": 3,
       "template": "int faktorial(int n) {\n    int vysledek = 1;\n    return vysledek;\n}",
       "solution": "int faktorial(int n) {\n    int vysledek = 1;\n    for (int i = 2; i <= n; i++) {\n        vysledek *= i;\n    }\n    return vysledek;\n}",
@@ -2453,6 +2473,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "mocnina",
+      "revision": 2,
       "phase": 3,
       "template": "int mocnina(int zaklad, int exponent) {\n    int vysledek = 0;\n    for (int i = 0; i < exponent; i++) {\n        vysledek *= zaklad;\n    }\n    return vysledek;\n}",
       "solution": "int mocnina(int zaklad, int exponent) {\n    int vysledek = 1;\n    for (int i = 0; i < exponent; i++) {\n        vysledek *= zaklad;\n    }\n    return vysledek;\n}",
@@ -2541,6 +2562,7 @@
     "guards": 2,
     "lesson": {
       "entry": "pocet_cifer",
+      "revision": 2,
       "phase": 3,
       "template": "int pocet_cifer(int n) {\n    int pocet = 0;\n    return pocet;\n}",
       "solution": "int pocet_cifer(int n) {\n    int pocet = 0;\n    do {\n        pocet++;\n        n /= 10;\n    } while (n > 0);\n    return pocet;\n}",
@@ -2684,6 +2706,7 @@
     "guards": 1,
     "lesson": {
       "entry": "nejvyssi_cifra",
+      "revision": 2,
       "phase": 3,
       "template": "int nejvyssi_cifra(int n) {\n    int nejvyssi = n % 10;\n    return nejvyssi;\n}",
       "solution": "int nejvyssi_cifra(int n) {\n    int nejvyssi = n % 10;\n    while (n > 0) {\n        if (n % 10 > nejvyssi) nejvyssi = n % 10;\n        n /= 10;\n    }\n    return nejvyssi;\n}",
@@ -2946,6 +2969,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "nasobky_do_stropu",
+      "revision": 2,
       "phase": 3,
       "template": "int nasobky_do_stropu(int limit, int strop) {\n    int soucet = 0;\n    for (int i = 3; i <= limit; i += 3) {\n        soucet += i;\n        if (soucet > strop) break;\n    }\n    return soucet;\n}",
       "solution": "int nasobky_do_stropu(int limit, int strop) {\n    int soucet = 0;\n    for (int i = 3; i <= limit; i += 3) {\n        if (soucet + i > strop) break;\n        soucet += i;\n    }\n    return soucet;\n}",
@@ -3037,6 +3061,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "runy_v_trojuhelniku",
+      "revision": 2,
       "phase": 3,
       "template": "int runy_v_trojuhelniku(int n) {\n    int pocet = 0;\n    for (int rada = 1; rada <= n; rada++) {\n        for (int i = 1; i <= n; i++) {\n            pocet++;\n        }\n    }\n    return pocet;\n}",
       "solution": "int runy_v_trojuhelniku(int n) {\n    int pocet = 0;\n    for (int rada = 1; rada <= n; rada++) {\n        for (int i = 1; i <= rada; i++) {\n            pocet++;\n        }\n    }\n    return pocet;\n}",
@@ -3145,6 +3170,7 @@
     "guards": 1,
     "lesson": {
       "entry": "delitelne_dvojice",
+      "revision": 2,
       "phase": 3,
       "template": "int delitelne_dvojice(int n, int k) {\n    int pocet = 0;\n    return pocet;\n}",
       "solution": "int delitelne_dvojice(int n, int k) {\n    int pocet = 0;\n    for (int i = 1; i <= n; i++) {\n        for (int j = i + 1; j <= n; j++) {\n            if ((i + j) % k == 0) pocet++;\n        }\n    }\n    return pocet;\n}",
@@ -3229,6 +3255,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "je_prvocislo",
+      "revision": 2,
       "phase": 3,
       "template": "int je_prvocislo(int n) {\n    if (n < 2) return 0;\n    for (int i = 2; i < n; i++) {\n        if (n % i == 0) return 0;\n        else return 1;\n    }\n    return 1;\n}",
       "solution": "int je_prvocislo(int n) {\n    if (n < 2) return 0;\n    for (int i = 2; i < n; i++) {\n        if (n % i == 0) return 0;\n    }\n    return 1;\n}",
@@ -3344,6 +3371,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "dve_pole",
+      "revision": 2,
       "phase": 4,
       "template": "int obsah(int a, int b) {\n    return a + b;\n}\nint dve_pole(int a, int b, int c, int d) {\n    return obsah(a, b) + obsah(c, d);\n}",
       "solution": "int obsah(int a, int b) {\n    return a * b;\n}\nint dve_pole(int a, int b, int c, int d) {\n    return obsah(a, b) + obsah(c, d);\n}",
@@ -3468,6 +3496,7 @@
     "guards": 2,
     "lesson": {
       "entry": "nejvetsi_ze_tri",
+      "revision": 2,
       "phase": 4,
       "template": "int vetsi(int a, int b) {\n    return a;\n}\nint nejvetsi_ze_tri(int a, int b, int c) {\n    return vetsi(vetsi(a, b), c);\n}",
       "solution": "int vetsi(int a, int b) {\n    return a > b ? a : b;\n}\nint nejvetsi_ze_tri(int a, int b, int c) {\n    return vetsi(vetsi(a, b), c);\n}",
@@ -3547,6 +3576,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "zaklad_a_bonusy",
+      "revision": 2,
       "phase": 4,
       "template": "int zaklad_a_bonusy(int zaklad, int n) {\n    int celkem = zaklad;\n    for (int i = 1; i <= n; i++) {\n        int celkem = 0;\n        celkem += i;\n    }\n    return celkem;\n}",
       "solution": "int zaklad_a_bonusy(int zaklad, int n) {\n    int celkem = zaklad;\n    for (int i = 1; i <= n; i++) {\n        celkem += i;\n    }\n    return celkem;\n}",
@@ -3632,6 +3662,7 @@
     "guards": 1,
     "lesson": {
       "entry": "nakup",
+      "revision": 2,
       "phase": 4,
       "template": "int cena(int pocet, int za_kus = 5) {\n    return pocet * za_kus;\n}\nint nakup(int bezne, int vzacne) {\n    return cena(bezne);\n}",
       "solution": "int cena(int pocet, int za_kus = 5) {\n    return pocet * za_kus;\n}\nint nakup(int bezne, int vzacne) {\n    return cena(bezne) + cena(vzacne, 12);\n}",
@@ -3778,6 +3809,7 @@
     "guards": 2,
     "lesson": {
       "entry": "soucet_cifer",
+      "revision": 2,
       "phase": 4,
       "template": "int soucet_cifer(int n) {\n    if (n < 10) {\n        return n;\n    }\n    return n % 10;\n}",
       "solution": "int soucet_cifer(int n) {\n    if (n < 10) {\n        return n;\n    }\n    return n % 10 + soucet_cifer(n / 10);\n}",
@@ -4040,6 +4072,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "dva_utoky",
+      "revision": 2,
       "phase": 4,
       "template": "int sila(int zaklad) {\n    return zaklad * 2;\n}\nint sila(int zaklad, int bonus) {\n    return zaklad + bonus;\n}\nint dva_utoky(int zaklad, int bonus) {\n    return sila(zaklad) + sila(zaklad, bonus);\n}",
       "solution": "int sila(int zaklad) {\n    return zaklad * 2;\n}\nint sila(int zaklad, int bonus) {\n    return sila(zaklad) + bonus;\n}\nint dva_utoky(int zaklad, int bonus) {\n    return sila(zaklad) + sila(zaklad, bonus);\n}",
@@ -4123,6 +4156,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "rozdil_po_serazeni",
+      "revision": 2,
       "phase": 6,
       "template": "void prohod(int a, int b) {\n    int pom = a;\n    a = b;\n    b = pom;\n}\nint rozdil_po_serazeni(int x, int y) {\n    if (x > y) prohod(x, y);\n    return y - x;\n}",
       "solution": "void prohod(int& a, int& b) {\n    int pom = a;\n    a = b;\n    b = pom;\n}\nint rozdil_po_serazeni(int x, int y) {\n    if (x > y) prohod(x, y);\n    return y - x;\n}",
@@ -4235,6 +4269,7 @@
     "guards": 2,
     "lesson": {
       "entry": "obe_obrany",
+      "revision": 2,
       "phase": 4,
       "template": "namespace zbroj {\n    int obrana(int k) { return k + 4; }\n}\nnamespace kouzlo {\n    int obrana(int k) { return k * 3; }\n}\nint obe_obrany(int k) {\n    return zbroj::obrana(k);\n}",
       "solution": "namespace zbroj {\n    int obrana(int k) { return k + 4; }\n}\nnamespace kouzlo {\n    int obrana(int k) { return k * 3; }\n}\nint obe_obrany(int k) {\n    return zbroj::obrana(k) + kouzlo::obrana(k);\n}",
@@ -4314,6 +4349,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "zpusoby_vystupu",
+      "revision": 2,
       "phase": 4,
       "template": "int zpusoby_vystupu(int n) {\n    if (n <= 1) {\n        return n;\n    }\n    return zpusoby_vystupu(n - 1) + zpusoby_vystupu(n - 2);\n}",
       "solution": "int zpusoby_vystupu(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return zpusoby_vystupu(n - 1) + zpusoby_vystupu(n - 2);\n}",
@@ -4428,6 +4464,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "soucet_zasob",
+      "revision": 2,
       "phase": 5,
       "template": "int soucet_zasob(std::vector<int> zasoby) {\n    int soucet = 0;\n    for (int i = 1; i < zasoby.size(); i++) {\n        soucet += zasoby[i];\n    }\n    return soucet;\n}",
       "solution": "int soucet_zasob(std::vector<int> zasoby) {\n    int soucet = 0;\n    for (int i = 0; i < zasoby.size(); i++) {\n        soucet += zasoby[i];\n    }\n    return soucet;\n}",
@@ -4550,6 +4587,7 @@
     "guards": 1,
     "lesson": {
       "entry": "pocet_a",
+      "revision": 2,
       "phase": 5,
       "template": "int pocet_a(std::string text) {\n    int pocet = 0;\n    return pocet;\n}",
       "solution": "int pocet_a(std::string text) {\n    int pocet = 0;\n    for (char znak : text) {\n        if (znak == 'a') pocet++;\n    }\n    return pocet;\n}",
@@ -4628,6 +4666,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "nejvetsi_mereni",
+      "revision": 2,
       "phase": 5,
       "template": "int nejvetsi_mereni(std::vector<int> mereni) {\n    if (mereni.empty()) return 0;\n    int nejvetsi = 0;\n    for (int m : mereni) {\n        if (m > nejvetsi) nejvetsi = m;\n    }\n    return nejvetsi;\n}",
       "solution": "int nejvetsi_mereni(std::vector<int> mereni) {\n    if (mereni.empty()) return 0;\n    int nejvetsi = mereni[0];\n    for (int m : mereni) {\n        if (m > nejvetsi) nejvetsi = m;\n    }\n    return nejvetsi;\n}",
@@ -4718,6 +4757,7 @@
     "guards": 2,
     "lesson": {
       "entry": "pozpatku",
+      "revision": 2,
       "phase": 5,
       "template": "std::string pozpatku(std::string text) {\n    std::string vysledek = \"\";\n    vysledek = text;\n    return vysledek;\n}",
       "solution": "std::string pozpatku(std::string text) {\n    std::string vysledek = \"\";\n    for (int i = static_cast<int>(text.size()) - 1; i >= 0; i--) {\n        vysledek += text[i];\n    }\n    return vysledek;\n}",
@@ -4860,6 +4900,7 @@
     "guards": 1,
     "lesson": {
       "entry": "sebrana_suda",
+      "revision": 2,
       "phase": 5,
       "template": "int sebrana_suda(std::vector<int> cisla) {\n    std::vector<int> suda;\n    if (suda.empty()) return 0;\n    int pocet = suda.size();\n    return pocet * 100 + suda.back();\n}",
       "solution": "int sebrana_suda(std::vector<int> cisla) {\n    std::vector<int> suda;\n    for (int c : cisla) {\n        if (c % 2 == 0) suda.push_back(c);\n    }\n    if (suda.empty()) return 0;\n    int pocet = suda.size();\n    return pocet * 100 + suda.back();\n}",
@@ -5143,6 +5184,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "posledni_vyskyt",
+      "revision": 2,
       "phase": 5,
       "template": "int posledni_vyskyt(std::vector<int> v, int x) {\n    int index = -1;\n    for (int i = 0; i < v.size(); i++) {\n        if (v[i] == x) {\n            index = i;\n            break;\n        }\n    }\n    return index;\n}",
       "solution": "int posledni_vyskyt(std::vector<int> v, int x) {\n    int index = -1;\n    for (int i = 0; i < v.size(); i++) {\n        if (v[i] == x) {\n            index = i;\n        }\n    }\n    return index;\n}",
@@ -5237,6 +5279,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "prumer_pres_iteratory",
+      "revision": 2,
       "phase": 5,
       "template": "int prumer_pres_iteratory(std::vector<int> v) {\n    if (v.empty()) return 0;\n    int soucet = 0;\n    for (auto it = v.begin() + 1; it != v.end(); ++it) {\n        soucet += *it;\n    }\n    int pocet = v.size();\n    return soucet / pocet;\n}",
       "solution": "int prumer_pres_iteratory(std::vector<int> v) {\n    if (v.empty()) return 0;\n    int soucet = 0;\n    for (auto it = v.begin(); it != v.end(); ++it) {\n        soucet += *it;\n    }\n    int pocet = v.size();\n    return soucet / pocet;\n}",
@@ -5355,6 +5398,7 @@
     "guards": 1,
     "lesson": {
       "entry": "uhlopricka",
+      "revision": 2,
       "phase": 5,
       "template": "int uhlopricka(std::vector<std::vector<int>> tabulka) {\n    int soucet = 0;\n    return soucet;\n}",
       "solution": "int uhlopricka(std::vector<std::vector<int>> tabulka) {\n    int soucet = 0;\n    for (int i = 0; i < tabulka.size(); i++) {\n        soucet += tabulka[i][i];\n    }\n    return soucet;\n}",
@@ -5464,6 +5508,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "sifra",
+      "revision": 2,
       "phase": 5,
       "template": "std::string sifra(std::string text, int k) {\n    for (int i = 0; i < text.size(); i++) {\n        if (text[i] >= 'a' && text[i] <= 'z') {\n            text[i] += k;\n        }\n    }\n    return text;\n}",
       "solution": "std::string sifra(std::string text, int k) {\n    for (int i = 0; i < text.size(); i++) {\n        if (text[i] >= 'a' && text[i] <= 'z') {\n            text[i] = 'a' + (text[i] - 'a' + k) % 26;\n        }\n    }\n    return text;\n}",
@@ -5584,6 +5629,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "po_posileni",
+      "revision": 2,
       "phase": 6,
       "template": "void posil(int* cil, int o) {\n    int kopie = *cil;\n    kopie += o;\n}\nint po_posileni(int x, int o) {\n    posil(&x, o);\n    return x;\n}",
       "solution": "void posil(int* cil, int o) {\n    *cil += o;\n}\nint po_posileni(int x, int o) {\n    posil(&x, o);\n    return x;\n}",
@@ -5700,6 +5746,7 @@
     "guards": 2,
     "lesson": {
       "entry": "po_vymene",
+      "revision": 2,
       "phase": 6,
       "template": "void prohod(int* a, int* b) {\n}\nint po_vymene(int x, int y) {\n    prohod(&x, &y);\n    return x * 10 + y;\n}",
       "solution": "void prohod(int* a, int* b) {\n    int pom = *a;\n    *a = *b;\n    *b = pom;\n}\nint po_vymene(int x, int y) {\n    prohod(&x, &y);\n    return x * 10 + y;\n}",
@@ -5775,6 +5822,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "precti_bezpecne",
+      "revision": 2,
       "phase": 6,
       "template": "int precti(int* p) {\n    if (p != nullptr) return -1;\n    return *p;\n}\nint precti_bezpecne(int x, int mam) {\n    int* p = nullptr;\n    if (mam == 1) p = &x;\n    return precti(p);\n}",
       "solution": "int precti(int* p) {\n    if (p == nullptr) return -1;\n    return *p;\n}\nint precti_bezpecne(int x, int mam) {\n    int* p = nullptr;\n    if (mam == 1) p = &x;\n    return precti(p);\n}",
@@ -5860,6 +5908,7 @@
     "guards": 1,
     "lesson": {
       "entry": "ctverce_na_halde",
+      "revision": 2,
       "phase": 6,
       "template": "int ctverce_na_halde(int n) {\n    int* pole = new int[n];\n    int soucet = 0;\n    delete[] pole;\n    return soucet;\n}",
       "solution": "int ctverce_na_halde(int n) {\n    int* pole = new int[n];\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        pole[i] = (i + 1) * (i + 1);\n        soucet += pole[i];\n    }\n    delete[] pole;\n    return soucet;\n}",
@@ -6003,6 +6052,7 @@
     "guards": 2,
     "lesson": {
       "entry": "drzi_nejvetsi",
+      "revision": 2,
       "phase": 6,
       "template": "int drzi_nejvetsi(int a, int b) {\n    auto p = std::make_unique<int>(a);\n    return *p;\n}",
       "solution": "int drzi_nejvetsi(int a, int b) {\n    auto p = std::make_unique<int>(a);\n    if (b > *p) *p = b;\n    return *p;\n}",
@@ -6269,6 +6319,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "posledni_cteni",
+      "revision": 2,
       "phase": 6,
       "template": "int posledni_cteni(int x) {\n    int* p = new int(x);\n    int* q = p;\n    *q += 5;\n    delete p;\n    int vysledek = *q;\n    return vysledek;\n}",
       "solution": "int posledni_cteni(int x) {\n    int* p = new int(x);\n    int* q = p;\n    *q += 5;\n    int vysledek = *q;\n    delete p;\n    return vysledek;\n}",
@@ -6348,6 +6399,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "sniz_vetsi",
+      "revision": 2,
       "phase": 6,
       "template": "int* vetsi(int* a, int* b) {\n    return *a >= *b ? a : b;\n}\nint sniz_vetsi(int x, int y) {\n    int* cil = vetsi(&x, &y);\n    *cil -= 1;\n    return x * 10 + y;\n}",
       "solution": "int* vetsi(int* a, int* b) {\n    return *a > *b ? a : b;\n}\nint sniz_vetsi(int x, int y) {\n    int* cil = vetsi(&x, &y);\n    *cil -= 1;\n    return x * 10 + y;\n}",
@@ -6461,6 +6513,7 @@
     "guards": 2,
     "lesson": {
       "entry": "sdilene_pocitadlo",
+      "revision": 2,
       "phase": 6,
       "template": "int sdilene_pocitadlo(int a, int b) {\n    auto prvni = std::make_shared<int>(a);\n    int druhy = *prvni;\n    druhy += b;\n    return *prvni * 10 + prvni.use_count();\n}",
       "solution": "int sdilene_pocitadlo(int a, int b) {\n    auto prvni = std::make_shared<int>(a);\n    auto druhy = prvni;\n    *druhy += b;\n    return *prvni * 10 + prvni.use_count();\n}",
@@ -6544,6 +6597,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "soucet_useku",
+      "revision": 2,
       "phase": 6,
       "template": "int secti(int* zacatek, int* konec) {\n    int soucet = 0;\n    for (int* p = zacatek; p <= konec; p++) {\n        soucet += *p;\n    }\n    return soucet;\n}\nint soucet_useku(int n) {\n    int* pole = new int[n];\n    for (int i = 0; i < n; i++) pole[i] = i + 1;\n    int vysledek = secti(pole, pole + n);\n    delete[] pole;\n    return vysledek;\n}",
       "solution": "int secti(int* zacatek, int* konec) {\n    int soucet = 0;\n    for (int* p = zacatek; p != konec; p++) {\n        soucet += *p;\n    }\n    return soucet;\n}\nint soucet_useku(int n) {\n    int* pole = new int[n];\n    for (int i = 0; i < n; i++) pole[i] = i + 1;\n    int vysledek = secti(pole, pole + n);\n    delete[] pole;\n    return vysledek;\n}",
@@ -6652,6 +6706,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
     "lesson": {
       "entry": "po_doplneni",
+      "revision": 2,
       "phase": 7,
       "template": "class Nadrz {\n    int mana_ = 0;\npublic:\n    void dopln(int m) { mana_ = m; }\n    int stav() const { return mana_; }\n};\nint po_doplneni(int a, int b) {\n    Nadrz n;\n    n.dopln(a);\n    n.dopln(b);\n    return n.stav();\n}",
       "solution": "class Nadrz {\n    int mana_ = 0;\npublic:\n    void dopln(int m) { mana_ += m; }\n    int stav() const { return mana_; }\n};\nint po_doplneni(int a, int b) {\n    Nadrz n;\n    n.dopln(a);\n    n.dopln(b);\n    return n.stav();\n}",
@@ -6764,6 +6819,7 @@
     "guards": 1,
     "lesson": {
       "entry": "obsah_desky",
+      "revision": 2,
       "phase": 7,
       "template": "struct Deska {\n    int a;\n    int b;\n    Deska(int x, int y) : a(0), b(0) {}\n    int obsah() const { return a * b; }\n};\nint obsah_desky(int x, int y) {\n    Deska d(x, y);\n    return d.obsah();\n}",
       "solution": "struct Deska {\n    int a;\n    int b;\n    Deska(int x, int y) : a(x), b(y) {}\n    int obsah() const { return a * b; }\n};\nint obsah_desky(int x, int y) {\n    Deska d(x, y);\n    return d.obsah();\n}",
@@ -6839,6 +6895,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "po_dvou_nastavenich",
+      "revision": 2,
       "phase": 7,
       "template": "class Stit {\n    int sila_ = 0;\npublic:\n    void nastav(int s) {\n        sila_ = s;\n    }\n    int sila() const { return sila_; }\n};\nint po_dvou_nastavenich(int a, int b) {\n    Stit stit;\n    stit.nastav(a);\n    stit.nastav(b);\n    return stit.sila();\n}",
       "solution": "class Stit {\n    int sila_ = 0;\npublic:\n    void nastav(int s) {\n        if (s >= 0 && s <= 100) sila_ = s;\n    }\n    int sila() const { return sila_; }\n};\nint po_dvou_nastavenich(int a, int b) {\n    Stit stit;\n    stit.nastav(a);\n    stit.nastav(b);\n    return stit.sila();\n}",
@@ -6936,6 +6993,7 @@
     "guards": 2,
     "lesson": {
       "entry": "utok_rytire",
+      "revision": 2,
       "phase": 7,
       "template": "class Tvor {\nprotected:\n    int sila_;\npublic:\n    Tvor(int s) : sila_(s) {}\n};\nclass Rytir : public Tvor {\npublic:\n    Rytir(int s) : Tvor(s) {}\n    int utok(int zbran) const {\n        return 0;\n    }\n};\nint utok_rytire(int sila, int zbran) {\n    Rytir r(sila);\n    return r.utok(zbran);\n}",
       "solution": "class Tvor {\nprotected:\n    int sila_;\npublic:\n    Tvor(int s) : sila_(s) {}\n};\nclass Rytir : public Tvor {\npublic:\n    Rytir(int s) : Tvor(s) {}\n    int utok(int zbran) const {\n        return sila_ + zbran * 2;\n    }\n};\nint utok_rytire(int sila, int zbran) {\n    Rytir r(sila);\n    return r.utok(zbran);\n}",
@@ -7082,6 +7140,7 @@
     "guards": 1,
     "lesson": {
       "entry": "sloz_mesce",
+      "revision": 2,
       "phase": 7,
       "template": "struct Mesec {\n    int zlate;\n    int stribrne;\n    Mesec operator+(const Mesec& o) const {\n        return Mesec{zlate + o.zlate, stribrne + o.stribrne};\n    }\n};\nint sloz_mesce(int z1, int s1, int z2, int s2) {\n    Mesec a{z1, s1};\n    Mesec b{z2, s2};\n    Mesec c = a + b;\n    return c.zlate * 100 + c.stribrne;\n}",
       "solution": "struct Mesec {\n    int zlate;\n    int stribrne;\n    Mesec operator+(const Mesec& o) const {\n        int s = stribrne + o.stribrne;\n        return Mesec{zlate + o.zlate + s / 10, s % 10};\n    }\n};\nint sloz_mesce(int z1, int s1, int z2, int s2) {\n    Mesec a{z1, s1};\n    Mesec b{z2, s2};\n    Mesec c = a + b;\n    return c.zlate * 100 + c.stribrne;\n}",
@@ -7355,6 +7414,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "obsah_pres_predka",
+      "revision": 2,
       "phase": 7,
       "template": "struct Tvar {\n    int obsah() const { return 0; }\n};\nstruct Ctverec : public Tvar {\n    int a;\n    Ctverec(int x) : a(x) {}\n    int obsah() const { return a * a; }\n};\nint zmer(const Tvar& t) {\n    return t.obsah();\n}\nint obsah_pres_predka(int a) {\n    Ctverec c(a);\n    return zmer(c);\n}",
       "solution": "struct Tvar {\n    virtual int obsah() const { return 0; }\n};\nstruct Ctverec : public Tvar {\n    int a;\n    Ctverec(int x) : a(x) {}\n    int obsah() const { return a * a; }\n};\nint zmer(const Tvar& t) {\n    return t.obsah();\n}\nint obsah_pres_predka(int a) {\n    Ctverec c(a);\n    return zmer(c);\n}",
@@ -7434,6 +7494,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "zrusene_peceti",
+      "revision": 2,
       "phase": 7,
       "template": "struct Pecet {\n    int* zruseno;\n    Pecet(int* z) : zruseno(z) {}\n    ~Pecet() {\n    }\n};\nint zrusene_peceti(int n) {\n    int zruseno = 0;\n    for (int i = 0; i < n; i++) {\n        Pecet p(&zruseno);\n    }\n    return zruseno;\n}",
       "solution": "struct Pecet {\n    int* zruseno;\n    Pecet(int* z) : zruseno(z) {}\n    ~Pecet() {\n        *zruseno += 1;\n    }\n};\nint zrusene_peceti(int n) {\n    int zruseno = 0;\n    for (int i = 0; i < n; i++) {\n        Pecet p(&zruseno);\n    }\n    return zruseno;\n}",
@@ -7543,6 +7604,7 @@
     "guards": 1,
     "lesson": {
       "entry": "sila_druziny",
+      "revision": 2,
       "phase": 7,
       "template": "struct Utok {\n    virtual int sila() const = 0;\n    virtual ~Utok() = default;\n};\nstruct Uder : public Utok {\n    int sila() const override { return 4; }\n};\nstruct Blesk : public Utok {\n    int sila() const override { return 0; }\n};\nint sila_druziny(int udery, int blesky) {\n    std::vector<std::unique_ptr<Utok>> utoky;\n    for (int i = 0; i < udery; i++) utoky.push_back(std::make_unique<Uder>());\n    int soucet = 0;\n    for (const auto& u : utoky) soucet += u->sila();\n    return soucet;\n}",
       "solution": "struct Utok {\n    virtual int sila() const = 0;\n    virtual ~Utok() = default;\n};\nstruct Uder : public Utok {\n    int sila() const override { return 4; }\n};\nstruct Blesk : public Utok {\n    int sila() const override { return 9; }\n};\nint sila_druziny(int udery, int blesky) {\n    std::vector<std::unique_ptr<Utok>> utoky;\n    for (int i = 0; i < udery; i++) utoky.push_back(std::make_unique<Uder>());\n    for (int i = 0; i < blesky; i++) utoky.push_back(std::make_unique<Blesk>());\n    int soucet = 0;\n    for (const auto& u : utoky) soucet += u->sila();\n    return soucet;\n}",
@@ -7627,6 +7689,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "po_kopii",
+      "revision": 2,
       "phase": 7,
       "template": "struct Pytel {\n    int* zlato;\n    Pytel(int z) : zlato(new int(z)) {}\n    Pytel(const Pytel& o) : zlato(o.zlato) {}\n    ~Pytel() { delete zlato; }\n};\nint po_kopii(int a, int b) {\n    Pytel original(a);\n    Pytel kopie = original;\n    *kopie.zlato += b;\n    return *original.zlato * 100 + *kopie.zlato;\n}",
       "solution": "struct Pytel {\n    int* zlato;\n    Pytel(int z) : zlato(new int(z)) {}\n    Pytel(const Pytel& o) : zlato(new int(*o.zlato)) {}\n    ~Pytel() { delete zlato; }\n};\nint po_kopii(int a, int b) {\n    Pytel original(a);\n    Pytel kopie = original;\n    *kopie.zlato += b;\n    return *original.zlato * 100 + *kopie.zlato;\n}",
@@ -7739,6 +7802,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "nejlevnejsi",
+      "revision": 2,
       "phase": 8,
       "template": "template <typename T>\nT mensi(T a, T b) {\n    return a > b ? a : b;\n}\nint nejlevnejsi(int a, int b, int c) {\n    return mensi(mensi(a, b), c);\n}",
       "solution": "template <typename T>\nT mensi(T a, T b) {\n    return a < b ? a : b;\n}\nint nejlevnejsi(int a, int b, int c) {\n    return mensi(mensi(a, b), c);\n}",
@@ -7855,6 +7919,7 @@
     "guards": 2,
     "lesson": {
       "entry": "silnejsich",
+      "revision": 2,
       "phase": 8,
       "template": "int silnejsich(std::vector<int> v, int prah) {\n    return 0;\n}",
       "solution": "int silnejsich(std::vector<int> v, int prah) {\n    return std::count_if(v.begin(), v.end(), [prah](int x) { return x > prah; });\n}",
@@ -7940,6 +8005,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "od_nejvetsiho",
+      "revision": 2,
       "phase": 8,
       "template": "int od_nejvetsiho(std::vector<int> cislice) {\n    std::sort(cislice.begin(), cislice.end(), [](int a, int b) { return a < b; });\n    int cislo = 0;\n    for (int c : cislice) cislo = cislo * 10 + c;\n    return cislo;\n}",
       "solution": "int od_nejvetsiho(std::vector<int> cislice) {\n    std::sort(cislice.begin(), cislice.end(), [](int a, int b) { return a > b; });\n    int cislo = 0;\n    for (int c : cislice) cislo = cislo * 10 + c;\n    return cislo;\n}",
@@ -8034,6 +8100,7 @@
     "guards": 1,
     "lesson": {
       "entry": "ruznych_run",
+      "revision": 2,
       "phase": 8,
       "template": "int ruznych_run(std::vector<int> runy) {\n    std::set<int> videne;\n    return videne.size();\n}",
       "solution": "int ruznych_run(std::vector<int> runy) {\n    std::set<int> videne;\n    for (int r : runy) videne.insert(r);\n    return videne.size();\n}",
@@ -8188,6 +8255,7 @@
     "guards": 2,
     "lesson": {
       "entry": "nejcastejsi",
+      "revision": 2,
       "phase": 8,
       "template": "std::string nejcastejsi(std::vector<std::string> slova) {\n    std::map<std::string, int> pocty;\n    for (const auto& s : slova) pocty[s]++;\n    std::string vitez = \"\";\n    int nejvic = 0;\n    return vitez;\n}",
       "solution": "std::string nejcastejsi(std::vector<std::string> slova) {\n    std::map<std::string, int> pocty;\n    for (const auto& s : slova) pocty[s]++;\n    std::string vitez = \"\";\n    int nejvic = 0;\n    for (const auto& [slovo, pocet] : pocty) {\n        if (pocet > nejvic) {\n            vitez = slovo;\n            nejvic = pocet;\n        }\n    }\n    return vitez;\n}",
@@ -8460,6 +8528,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "soucet_ctvercu",
+      "revision": 2,
       "phase": 8,
       "template": "int soucet_ctvercu(std::vector<int> v) {\n    return std::accumulate(v.begin(), v.end(), 1, [](int s, int x) { return s + x * x; });\n}",
       "solution": "int soucet_ctvercu(std::vector<int> v) {\n    return std::accumulate(v.begin(), v.end(), 0, [](int s, int x) { return s + x * x; });\n}",
@@ -8547,6 +8616,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "prvni_zaporne",
+      "revision": 2,
       "phase": 8,
       "template": "std::optional<int> najdi(std::vector<int> v) {\n    for (int x : v) {\n        if (x < 0) return x;\n    }\n    return 0;\n}\nint prvni_zaporne(std::vector<int> v) {\n    auto nalez = najdi(v);\n    if (nalez.has_value()) return *nalez;\n    return 100;\n}",
       "solution": "std::optional<int> najdi(std::vector<int> v) {\n    for (int x : v) {\n        if (x < 0) return x;\n    }\n    return std::nullopt;\n}\nint prvni_zaporne(std::vector<int> v) {\n    auto nalez = najdi(v);\n    if (nalez.has_value()) return *nalez;\n    return 100;\n}",
@@ -8664,6 +8734,7 @@
     "guards": 2,
     "lesson": {
       "entry": "zesil",
+      "revision": 2,
       "phase": 8,
       "template": "int zesil(std::vector<int> v, int k) {\n    if (v.empty()) return 0;\n    return v.front() * 1000 + v.back();\n}",
       "solution": "int zesil(std::vector<int> v, int k) {\n    if (v.empty()) return 0;\n    std::transform(v.begin(), v.end(), v.begin(), [k](int x) { return x * k; });\n    return v.front() * 1000 + v.back();\n}",
@@ -8757,6 +8828,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "prvni_nad",
+      "revision": 2,
       "phase": 8,
       "template": "int prvni_nad(std::vector<int> v, int prah) {\n    auto it = std::find_if(v.begin(), v.end(), [prah](int x) { return x > prah; });\n    if (it == v.begin()) return -1;\n    return *it;\n}",
       "solution": "int prvni_nad(std::vector<int> v, int prah) {\n    auto it = std::find_if(v.begin(), v.end(), [prah](int x) { return x > prah; });\n    if (it == v.end()) return -1;\n    return *it;\n}",
@@ -8879,6 +8951,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "bezpecny_podil",
+      "revision": 2,
       "phase": 8,
       "template": "int bezpecny_podil(int a, int b) {\n    try {\n        if (b == 0) throw std::runtime_error(\"nula\");\n        return a / b;\n    } catch (const std::runtime_error& e) {\n        return 0;\n    }\n}",
       "solution": "int bezpecny_podil(int a, int b) {\n    try {\n        if (b == 0) throw std::runtime_error(\"nula\");\n        return a / b;\n    } catch (const std::runtime_error& e) {\n        return -1;\n    }\n}",
@@ -8995,6 +9068,7 @@
     "guards": 1,
     "lesson": {
       "entry": "zkontroluj",
+      "revision": 2,
       "phase": 8,
       "template": "void over(int n) {\n}\nint zkontroluj(int n) {\n    try {\n        over(n);\n        return n;\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}",
       "solution": "void over(int n) {\n    if (n < 0) throw std::invalid_argument(\"záporné\");\n}\nint zkontroluj(int n) {\n    try {\n        over(n);\n        return n;\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}",
@@ -9066,6 +9140,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "prvek",
+      "revision": 2,
       "phase": 8,
       "template": "int prvek(std::vector<int> v, int i) {\n    try {\n        if (i < 0 || i >= v.size()) throw std::out_of_range(\"mimo\");\n        return v[i];\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}",
       "solution": "int prvek(std::vector<int> v, int i) {\n    try {\n        if (i < 0 || i >= v.size()) throw std::out_of_range(\"mimo\");\n        return v[i];\n    } catch (const std::out_of_range& e) {\n        return -1;\n    }\n}",
@@ -9158,6 +9233,7 @@
     "guards": 2,
     "lesson": {
       "entry": "rozlis_chybu",
+      "revision": 2,
       "phase": 8,
       "template": "void spust(int kod) {\n    if (kod == 1) throw std::runtime_error(\"běh\");\n    if (kod == 2) throw std::out_of_range(\"rozsah\");\n}\nint rozlis_chybu(int kod) {\n    try {\n        spust(kod);\n        return 0;\n    } catch (...) {\n        return -1;\n    }\n}",
       "solution": "void spust(int kod) {\n    if (kod == 1) throw std::runtime_error(\"běh\");\n    if (kod == 2) throw std::out_of_range(\"rozsah\");\n}\nint rozlis_chybu(int kod) {\n    try {\n        spust(kod);\n        return 0;\n    } catch (const std::out_of_range& e) {\n        return 10;\n    } catch (const std::runtime_error& e) {\n        return 20;\n    }\n}",
@@ -9300,6 +9376,7 @@
     "guards": 1,
     "lesson": {
       "entry": "sesli",
+      "revision": 2,
       "phase": 8,
       "template": "struct MaloMany : public std::runtime_error {\n    int chybi;\n    MaloMany(int c) : std::runtime_error(\"málo many\"), chybi(c) {}\n};\nint zaplat(int mana, int cena) {\n    return mana - cena;\n}\nint sesli(int mana, int cena) {\n    try {\n        return zaplat(mana, cena);\n    } catch (const MaloMany& e) {\n        return 1000 + e.chybi;\n    }\n}",
       "solution": "struct MaloMany : public std::runtime_error {\n    int chybi;\n    MaloMany(int c) : std::runtime_error(\"málo many\"), chybi(c) {}\n};\nint zaplat(int mana, int cena) {\n    if (mana < cena) throw MaloMany(cena - mana);\n    return mana - cena;\n}\nint sesli(int mana, int cena) {\n    try {\n        return zaplat(mana, cena);\n    } catch (const MaloMany& e) {\n        return 1000 + e.chybi;\n    }\n}",
@@ -9565,6 +9642,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "poradi_zachyceni",
+      "revision": 2,
       "phase": 8,
       "template": "int poradi_zachyceni(int k) {\n    try {\n        if (k == 1) throw std::runtime_error(\"běh\");\n        if (k == 2) throw std::out_of_range(\"rozsah\");\n        return 0;\n    }\n    catch (const std::exception& e) { return 1; }\n    catch (const std::out_of_range& e) { return 2; }\n}",
       "solution": "int poradi_zachyceni(int k) {\n    try {\n        if (k == 1) throw std::runtime_error(\"běh\");\n        if (k == 2) throw std::out_of_range(\"rozsah\");\n        return 0;\n    }\n    catch (const std::out_of_range& e) { return 2; }\n    catch (const std::exception& e) { return 1; }\n}",
@@ -9644,6 +9722,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "vnejsi",
+      "revision": 2,
       "phase": 8,
       "template": "int vnitrni(int x, int& chyb) {\n    try {\n        if (x < 0) throw std::invalid_argument(\"záporné\");\n    } catch (const std::invalid_argument& e) {\n        chyb++;\n    }\n    return x * 2;\n}\nint vnejsi(int x) {\n    int chyb = 0;\n    try {\n        return vnitrni(x, chyb);\n    } catch (const std::invalid_argument& e) {\n        return -100 * chyb;\n    }\n}",
       "solution": "int vnitrni(int x, int& chyb) {\n    try {\n        if (x < 0) throw std::invalid_argument(\"záporné\");\n    } catch (const std::invalid_argument& e) {\n        chyb++;\n        throw;\n    }\n    return x * 2;\n}\nint vnejsi(int x) {\n    int chyb = 0;\n    try {\n        return vnitrni(x, chyb);\n    } catch (const std::invalid_argument& e) {\n        return -100 * chyb;\n    }\n}",
@@ -9752,6 +9831,7 @@
     "guards": 1,
     "lesson": {
       "entry": "soucet_platnych",
+      "revision": 2,
       "phase": 8,
       "template": "int over(int x) {\n    if (x < 0) throw std::invalid_argument(\"záporné\");\n    return x;\n}\nint soucet_platnych(std::vector<int> v) {\n    int soucet = 0;\n    for (int x : v) {\n        soucet += x;\n    }\n    return soucet;\n}",
       "solution": "int over(int x) {\n    if (x < 0) throw std::invalid_argument(\"záporné\");\n    return x;\n}\nint soucet_platnych(std::vector<int> v) {\n    int soucet = 0;\n    for (int x : v) {\n        try {\n            soucet += over(x);\n        } catch (const std::invalid_argument& e) {\n            soucet += 1000;\n        }\n    }\n    return soucet;\n}",
@@ -9841,6 +9921,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "po_vybirani",
+      "revision": 2,
       "phase": 8,
       "template": "class Sklad {\n    int zasoba_;\npublic:\n    Sklad(int z) : zasoba_(z) {}\n    void vyber(int n) {\n        zasoba_ -= n;\n        if (zasoba_ < 0) throw std::runtime_error(\"málo\");\n    }\n    int stav() const { return zasoba_; }\n};\nint po_vybirani(int zasoba, int prvni, int druhy) {\n    Sklad s(zasoba);\n    try { s.vyber(prvni); } catch (const std::runtime_error& e) {}\n    try { s.vyber(druhy); } catch (const std::runtime_error& e) {}\n    return s.stav();\n}",
       "solution": "class Sklad {\n    int zasoba_;\npublic:\n    Sklad(int z) : zasoba_(z) {}\n    void vyber(int n) {\n        if (n > zasoba_) throw std::runtime_error(\"málo\");\n        zasoba_ -= n;\n    }\n    int stav() const { return zasoba_; }\n};\nint po_vybirani(int zasoba, int prvni, int druhy) {\n    Sklad s(zasoba);\n    try { s.vyber(prvni); } catch (const std::runtime_error& e) {}\n    try { s.vyber(druhy); } catch (const std::runtime_error& e) {}\n    return s.stav();\n}",
@@ -9957,6 +10038,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "orizni_zasah",
+      "revision": 2,
       "phase": 8,
       "template": "int orizni_zasah(int x, int limit) {\n    int orezy = 0;\n    if (x > limit)\n        x = limit;\n        orezy += 1;\n    return x * 10 + orezy;\n}",
       "solution": "int orizni_zasah(int x, int limit) {\n    int orezy = 0;\n    if (x > limit) {\n        x = limit;\n        orezy += 1;\n    }\n    return x * 10 + orezy;\n}",
@@ -10074,6 +10156,7 @@
     "guards": 3,
     "lesson": {
       "entry": "cislo_z_textu",
+      "revision": 2,
       "phase": 8,
       "template": "int cislo_z_textu(std::string text) {\n    int cislo = 0;\n    return cislo;\n}",
       "solution": "int cislo_z_textu(std::string text) {\n    int cislo = 0;\n    for (char znak : text) {\n        cislo = cislo * 10 + (znak - '0');\n    }\n    return cislo;\n}",
@@ -10146,6 +10229,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "energie",
+      "revision": 2,
       "phase": 8,
       "template": "int energie(double davka, int pocet) {\n    int cela = static_cast<int>(davka);\n    return cela * pocet;\n}",
       "solution": "int energie(double davka, int pocet) {\n    return static_cast<int>(davka * pocet);\n}",
@@ -10231,6 +10315,7 @@
     "guards": 2,
     "lesson": {
       "entry": "pocet_slov",
+      "revision": 2,
       "phase": 8,
       "template": "int pocet_slov(std::string radek) {\n    int pocet = 0;\n    bool ve_slove = false;\n    return pocet;\n}",
       "solution": "int pocet_slov(std::string radek) {\n    int pocet = 0;\n    bool ve_slove = false;\n    for (char znak : radek) {\n        if (znak == ' ') {\n            ve_slove = false;\n        } else if (!ve_slove) {\n            ve_slove = true;\n            pocet++;\n        }\n    }\n    return pocet;\n}",
@@ -10374,6 +10459,7 @@
     "guards": 3,
     "lesson": {
       "entry": "soucet_vstupu",
+      "revision": 2,
       "phase": 8,
       "template": "int soucet_vstupu(std::string vstup) {\n    int soucet = 0;\n    int cislo = 0;\n    for (char znak : vstup) {\n        if (znak == ' ') {\n            soucet += cislo;\n            cislo = 0;\n        } else {\n            cislo = cislo * 10 + (znak - '0');\n        }\n    }\n    return soucet;\n}",
       "solution": "int soucet_vstupu(std::string vstup) {\n    int soucet = 0;\n    int cislo = 0;\n    for (char znak : vstup) {\n        if (znak == ' ') {\n            soucet += cislo;\n            cislo = 0;\n        } else {\n            cislo = cislo * 10 + (znak - '0');\n        }\n    }\n    return soucet + cislo;\n}",
@@ -10636,6 +10722,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "bez_prvniho",
+      "revision": 2,
       "phase": 8,
       "template": "std::string bez_prvniho(std::string text) {\n    if (!text.empty()) {\n        text.substr(1);\n    }\n    return text;\n}",
       "solution": "std::string bez_prvniho(std::string text) {\n    if (!text.empty()) {\n        text = text.substr(1);\n    }\n    return text;\n}",
@@ -10715,6 +10802,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "po_zamceni",
+      "revision": 2,
       "phase": 8,
       "template": "int po_zamceni(int x) {\n    bool zamceno = x > 5;\n    if (zamceno = true) return 0;\n    return x;\n}",
       "solution": "int po_zamceni(int x) {\n    bool zamceno = x > 5;\n    if (zamceno == true) return 0;\n    return x;\n}",
@@ -10824,6 +10912,7 @@
     "guards": 3,
     "lesson": {
       "entry": "nacti_cele",
+      "revision": 2,
       "phase": 8,
       "template": "int nacti_cele(std::string text) {\n    int znamenko = 1;\n    int zacatek = 0;\n    if (!text.empty() && text[0] == '-') {\n        znamenko = -1;\n        zacatek = 1;\n    }\n    int cislo = 0;\n    for (int i = zacatek; i < text.size(); i++) {\n        cislo = cislo * 10 + (text[i] - '0');\n    }\n    return cislo * znamenko;\n}",
       "solution": "int nacti_cele(std::string text) {\n    int znamenko = 1;\n    int zacatek = 0;\n    if (!text.empty() && text[0] == '-') {\n        znamenko = -1;\n        zacatek = 1;\n    }\n    if (zacatek == text.size()) return -999;\n    int cislo = 0;\n    for (int i = zacatek; i < text.size(); i++) {\n        if (text[i] < '0' || text[i] > '9') return -999;\n        cislo = cislo * 10 + (text[i] - '0');\n    }\n    return cislo * znamenko;\n}",
@@ -10912,6 +11001,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "stred_velkych",
+      "revision": 2,
       "phase": 8,
       "template": "int stred_velkych(int a, int b) {\n    return (a + b) / 2;\n}",
       "solution": "int stred_velkych(int a, int b) {\n    return a / 2 + b / 2 + (a % 2 + b % 2) / 2;\n}",
@@ -11024,6 +11114,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
     "lesson": {
       "entry": "dvojity_objem",
+      "revision": 2,
       "phase": 8,
       "template": "int objem(int a, int b, int c);\nint dvojity_objem(int a, int b, int c) {\n    return 2 * objem(a, b, c);\n}\nint objem(int a, int b, int c) {\n    return a * b + c;\n}",
       "solution": "int objem(int a, int b, int c);\nint dvojity_objem(int a, int b, int c) {\n    return 2 * objem(a, b, c);\n}\nint objem(int a, int b, int c) {\n    return a * b * c;\n}",
@@ -11140,6 +11231,7 @@
     "guards": 2,
     "lesson": {
       "entry": "dve_davky",
+      "revision": 2,
       "phase": 8,
       "template": "int zaokrouhli(int x, int krok);\nint dve_davky(int a, int b) {\n    return zaokrouhli(a, 10) + zaokrouhli(b, 10);\n}\nint zaokrouhli(int x, int krok) {\n    return x;\n}",
       "solution": "int zaokrouhli(int x, int krok);\nint dve_davky(int a, int b) {\n    return zaokrouhli(a, 10) + zaokrouhli(b, 10);\n}\nint zaokrouhli(int x, int krok) {\n    return (x + krok - 1) / krok * krok;\n}",
@@ -11216,6 +11308,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "oba_utoky",
+      "revision": 2,
       "phase": 8,
       "template": "int sila(int zaklad);\nint sila(int zaklad, int nasobek);\nint oba_utoky(int zaklad, int nasobek) {\n    return sila(zaklad) + sila(zaklad, nasobek);\n}\nint sila(int zaklad) {\n    return sila(zaklad, 1);\n}\nint sila(int zaklad, int nasobek) {\n    return zaklad * nasobek;\n}",
       "solution": "int sila(int zaklad);\nint sila(int zaklad, int nasobek);\nint oba_utoky(int zaklad, int nasobek) {\n    return sila(zaklad) + sila(zaklad, nasobek);\n}\nint sila(int zaklad) {\n    return sila(zaklad, 2);\n}\nint sila(int zaklad, int nasobek) {\n    return zaklad * nasobek;\n}",
@@ -11305,6 +11398,7 @@
     "guards": 3,
     "lesson": {
       "entry": "po_dvou_pridanich",
+      "revision": 2,
       "phase": 8,
       "template": "class Pocitadlo {\n    int n_ = 0;\npublic:\n    void pridej(int k);\n    int stav() const;\n};\nvoid Pocitadlo::pridej(int k) {\n    n_ += k;\n}\nint Pocitadlo::stav() const {\n    return 0;\n}\nint po_dvou_pridanich(int a, int b) {\n    Pocitadlo p;\n    p.pridej(a);\n    p.pridej(b);\n    return p.stav();\n}",
       "solution": "class Pocitadlo {\n    int n_ = 0;\npublic:\n    void pridej(int k);\n    int stav() const;\n};\nvoid Pocitadlo::pridej(int k) {\n    if (k > 0) n_ += k;\n}\nint Pocitadlo::stav() const {\n    return n_;\n}\nint po_dvou_pridanich(int a, int b) {\n    Pocitadlo p;\n    p.pridej(a);\n    p.pridej(b);\n    return p.stav();\n}",
@@ -11452,6 +11546,7 @@
     "guards": 2,
     "lesson": {
       "entry": "dva_moduly",
+      "revision": 2,
       "phase": 8,
       "template": "namespace cena { int spocti(int zlate, int stribrne); }\nnamespace vaha { int spocti(int zlate, int stribrne); }\nint dva_moduly(int zlate, int stribrne) {\n    return cena::spocti(zlate, stribrne) * 100 + vaha::spocti(zlate, stribrne);\n}\nnamespace cena {\n    int spocti(int zlate, int stribrne) { return zlate * 10 + stribrne; }\n}\nnamespace vaha {\n    int spocti(int zlate, int stribrne) { return 0; }\n}",
       "solution": "namespace cena { int spocti(int zlate, int stribrne); }\nnamespace vaha { int spocti(int zlate, int stribrne); }\nint dva_moduly(int zlate, int stribrne) {\n    return cena::spocti(zlate, stribrne) * 100 + vaha::spocti(zlate, stribrne);\n}\nnamespace cena {\n    int spocti(int zlate, int stribrne) { return zlate * 10 + stribrne; }\n}\nnamespace vaha {\n    int spocti(int zlate, int stribrne) { return zlate + stribrne; }\n}",
@@ -11718,6 +11813,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "soucet_kodu",
+      "revision": 2,
       "phase": 8,
       "template": "class Brana {\n    int soucet_ = 0;\npublic:\n    void prijmi(int kod);\n    int soucet() const { return soucet_; }\n};\nvoid Brana::prijmi(int kod) {\n    int soucet_ = 0;\n    soucet_ += kod;\n}\nint soucet_kodu(int a, int b) {\n    Brana brana;\n    brana.prijmi(a);\n    brana.prijmi(b);\n    return brana.soucet();\n}",
       "solution": "class Brana {\n    int soucet_ = 0;\npublic:\n    void prijmi(int kod);\n    int soucet() const { return soucet_; }\n};\nvoid Brana::prijmi(int kod) {\n    soucet_ += kod;\n}\nint soucet_kodu(int a, int b) {\n    Brana brana;\n    brana.prijmi(a);\n    brana.prijmi(b);\n    return brana.soucet();\n}",
@@ -11802,6 +11898,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "parita",
+      "revision": 2,
       "phase": 8,
       "template": "bool liche(int n);\nbool sude(int n) {\n    if (n == 0) return true;\n    return liche(n - 1);\n}\nbool liche(int n) {\n    if (n == 0) return true;\n    return sude(n - 1);\n}\nint parita(int n) {\n    return sude(n) ? 1 : 0;\n}",
       "solution": "bool liche(int n);\nbool sude(int n) {\n    if (n == 0) return true;\n    return liche(n - 1);\n}\nbool liche(int n) {\n    if (n == 0) return false;\n    return sude(n - 1);\n}\nint parita(int n) {\n    return sude(n) ? 1 : 0;\n}",
@@ -11911,6 +12008,7 @@
     "guards": 2,
     "lesson": {
       "entry": "popis_desky",
+      "revision": 2,
       "phase": 8,
       "template": "class Deska {\n    int a_;\n    int b_;\npublic:\n    Deska(int a, int b);\n    int obvod() const;\n    bool ctverec() const;\n};\nDeska::Deska(int a, int b) : a_(a), b_(b) {}\nint Deska::obvod() const {\n    return a_ + b_;\n}\nbool Deska::ctverec() const {\n    return false;\n}\nint popis_desky(int a, int b) {\n    Deska d(a, b);\n    return d.obvod() * 10 + (d.ctverec() ? 1 : 0);\n}",
       "solution": "class Deska {\n    int a_;\n    int b_;\npublic:\n    Deska(int a, int b);\n    int obvod() const;\n    bool ctverec() const;\n};\nDeska::Deska(int a, int b) : a_(a), b_(b) {}\nint Deska::obvod() const {\n    return 2 * (a_ + b_);\n}\nbool Deska::ctverec() const {\n    return a_ == b_;\n}\nint popis_desky(int a, int b) {\n    Deska d(a, b);\n    return d.obvod() * 10 + (d.ctverec() ? 1 : 0);\n}",
@@ -11995,6 +12093,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "po_zpracovani",
+      "revision": 2,
       "phase": 8,
       "template": "int zkontroluj(int x);\nint uprav(int x);\nint po_zpracovani(std::vector<int> v) {\n    int soucet = 0;\n    for (int x : v) {\n        soucet += uprav(zkontroluj(x));\n    }\n    return soucet;\n}\nint zkontroluj(int x) {\n    return x < 0 ? 0 : x;\n}\nint uprav(int x) {\n    return x - 5;\n}",
       "solution": "int zkontroluj(int x);\nint uprav(int x);\nint po_zpracovani(std::vector<int> v) {\n    int soucet = 0;\n    for (int x : v) {\n        soucet += zkontroluj(uprav(x));\n    }\n    return soucet;\n}\nint zkontroluj(int x) {\n    return x < 0 ? 0 : x;\n}\nint uprav(int x) {\n    return x - 5;\n}",
@@ -12112,6 +12211,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "soucet_rady",
+      "revision": 2,
       "phase": 8,
       "template": "int soucet_rady(int n) {\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) soucet += i;\n    return soucet;\n}",
       "solution": "int soucet_rady(int n) {\n    return n * (n + 1) / 2;\n}",
@@ -12220,6 +12320,7 @@
     "guards": 3,
     "lesson": {
       "entry": "ma_duplicitu",
+      "revision": 2,
       "phase": 8,
       "template": "bool ma_duplicitu(std::vector<int> v) {\n    std::unordered_set<int> videne;\n    return false;\n}",
       "solution": "bool ma_duplicitu(std::vector<int> v) {\n    std::unordered_set<int> videne;\n    for (int x : v) {\n        if (videne.count(x) > 0) return true;\n        videne.insert(x);\n    }\n    return false;\n}",
@@ -12302,6 +12403,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "kolikrat",
+      "revision": 2,
       "phase": 8,
       "template": "int kolikrat(std::vector<std::string> slova, std::string co) {\n    std::map<std::string, int> pocty;\n    for (const auto& s : slova) {\n        pocty[s] = 1;\n    }\n    return pocty[co];\n}",
       "solution": "int kolikrat(std::vector<std::string> slova, std::string co) {\n    std::map<std::string, int> pocty;\n    for (const auto& s : slova) {\n        pocty[s] += 1;\n    }\n    return pocty[co];\n}",
@@ -12400,6 +12502,7 @@
     "guards": 2,
     "lesson": {
       "entry": "ma_dvojici",
+      "revision": 2,
       "phase": 8,
       "template": "bool ma_dvojici(std::vector<int> v, int cil) {\n    std::unordered_set<int> videne;\n    return false;\n}",
       "solution": "bool ma_dvojici(std::vector<int> v, int cil) {\n    std::unordered_set<int> videne;\n    for (int x : v) {\n        if (videne.count(cil - x) > 0) return true;\n        videne.insert(x);\n    }\n    return false;\n}",
@@ -12559,6 +12662,7 @@
     "guards": 3,
     "lesson": {
       "entry": "stav_zbozi",
+      "revision": 2,
       "phase": 8,
       "template": "int stav_zbozi(std::vector<std::string> jmena, std::vector<int> zmeny, std::string co) {\n    std::unordered_map<std::string, int> sklad;\n    return sklad[co];\n}",
       "solution": "int stav_zbozi(std::vector<std::string> jmena, std::vector<int> zmeny, std::string co) {\n    std::unordered_map<std::string, int> sklad;\n    for (int i = 0; i < jmena.size(); i++) {\n        sklad[jmena[i]] += zmeny[i];\n    }\n    return sklad[co];\n}",
@@ -12845,6 +12949,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "zavorky_sedi",
+      "revision": 2,
       "phase": 8,
       "template": "bool zavorky_sedi(std::string text) {\n    std::vector<char> otevrene;\n    for (char znak : text) {\n        if (znak == '(' || znak == '[') {\n            otevrene.push_back(znak);\n        } else {\n            if (otevrene.empty()) return false;\n            char ceka = znak == ')' ? '(' : '[';\n            if (otevrene.back() != ceka) return false;\n            otevrene.pop_back();\n        }\n    }\n    return true;\n}",
       "solution": "bool zavorky_sedi(std::string text) {\n    std::vector<char> otevrene;\n    for (char znak : text) {\n        if (znak == '(' || znak == '[') {\n            otevrene.push_back(znak);\n        } else {\n            if (otevrene.empty()) return false;\n            char ceka = znak == ')' ? '(' : '[';\n            if (otevrene.back() != ceka) return false;\n            otevrene.pop_back();\n        }\n    }\n    return otevrene.empty();\n}",
@@ -12932,6 +13037,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "soucet_prubeznych",
+      "revision": 2,
       "phase": 8,
       "template": "int soucet_prubeznych(std::vector<int> v) {\n    int prubezny = 0;\n    int celkem = 0;\n    for (int x : v) {\n        prubezny += x;\n        celkem += x;\n    }\n    return celkem;\n}",
       "solution": "int soucet_prubeznych(std::vector<int> v) {\n    int prubezny = 0;\n    int celkem = 0;\n    for (int x : v) {\n        prubezny += x;\n        celkem += prubezny;\n    }\n    return celkem;\n}",
@@ -13052,6 +13158,7 @@
     "guards": 3,
     "lesson": {
       "entry": "druhy_nejvetsi",
+      "revision": 2,
       "phase": 8,
       "template": "int druhy_nejvetsi(std::vector<int> v) {\n    std::set<int> ruzne;\n    for (int x : v) ruzne.insert(x);\n    int predchozi = -1;\n    int nejvetsi = -1;\n    return predchozi;\n}",
       "solution": "int druhy_nejvetsi(std::vector<int> v) {\n    std::set<int> ruzne;\n    for (int x : v) ruzne.insert(x);\n    int predchozi = -1;\n    int nejvetsi = -1;\n    for (int x : ruzne) {\n        predchozi = nejvetsi;\n        nejvetsi = x;\n    }\n    return predchozi;\n}",
@@ -13142,6 +13249,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "binarni_hledani",
+      "revision": 2,
       "phase": 8,
       "template": "int binarni_hledani(std::vector<int> v, int x) {\n    int od = 0;\n    int po = static_cast<int>(v.size()) - 1;\n    while (od <= po) {\n        int stred = (od + po) / 2;\n        if (v[stred] == x) return stred;\n        if (v[stred] < x) {\n            od = stred;\n        } else {\n            po = stred - 1;\n        }\n    }\n    return -1;\n}",
       "solution": "int binarni_hledani(std::vector<int> v, int x) {\n    int od = 0;\n    int po = static_cast<int>(v.size()) - 1;\n    while (od <= po) {\n        int stred = (od + po) / 2;\n        if (v[stred] == x) return stred;\n        if (v[stred] < x) {\n            od = stred + 1;\n        } else {\n            po = stred - 1;\n        }\n    }\n    return -1;\n}",
@@ -13266,6 +13374,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "zdvojene_zasoby",
+      "revision": 2,
       "phase": 8,
       "template": "int zdvojene_zasoby(std::vector<int> v) {\n    int soucet = 0;\n    for (int i = 0; i <= v.size(); i++) {\n        soucet += 2 * v[i];\n    }\n    return soucet;\n}",
       "solution": "int zdvojene_zasoby(std::vector<int> v) {\n    int soucet = 0;\n    for (int i = 0; i < v.size(); i++) {\n        soucet += 2 * v[i];\n    }\n    return soucet;\n}",
@@ -13387,6 +13496,7 @@
     "guards": 2,
     "lesson": {
       "entry": "presun_naklad",
+      "revision": 2,
       "phase": 8,
       "template": "int presun_naklad(std::vector<int> zdroj) {\n    std::vector<int> cil = zdroj;\n    return cil.size() * 10 + zdroj.size();\n}",
       "solution": "int presun_naklad(std::vector<int> zdroj) {\n    std::vector<int> cil = std::move(zdroj);\n    return cil.size() * 10 + zdroj.size();\n}",
@@ -13469,6 +13579,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "po_predani",
+      "revision": 2,
       "phase": 8,
       "template": "int po_predani(int x) {\n    auto stary = std::make_unique<int>(x);\n    auto novy = std::move(stary);\n    *stary += 1;\n    return *novy;\n}",
       "solution": "int po_predani(int x) {\n    auto stary = std::make_unique<int>(x);\n    auto novy = std::move(stary);\n    *novy += 1;\n    return *novy;\n}",
@@ -13550,6 +13661,7 @@
     "guards": 3,
     "lesson": {
       "entry": "uklid_oba",
+      "revision": 2,
       "phase": 8,
       "template": "int uklid_oba(int a, int b) {\n    int* prvni = new int(a);\n    int* druhy = new int(b);\n    int soucet = *prvni + *druhy;\n    delete prvni;\n    delete prvni;\n    return soucet;\n}",
       "solution": "int uklid_oba(int a, int b) {\n    int* prvni = new int(a);\n    int* druhy = new int(b);\n    int soucet = *prvni + *druhy;\n    delete prvni;\n    delete druhy;\n    return soucet;\n}",
@@ -13697,6 +13809,7 @@
     "guards": 2,
     "lesson": {
       "entry": "vyjmi_prvni",
+      "revision": 2,
       "phase": 8,
       "template": "int vyjmi_prvni(std::vector<int> hodnoty) {\n    std::vector<std::unique_ptr<int>> sklad;\n    for (int h : hodnoty) sklad.push_back(std::make_unique<int>(h));\n    if (sklad.empty()) return -1;\n    int vyjmuty = *sklad[0];\n    int prazdna = 0;\n    for (const auto& p : sklad) {\n        if (p == nullptr) prazdna++;\n    }\n    return vyjmuty * 10 + prazdna;\n}",
       "solution": "int vyjmi_prvni(std::vector<int> hodnoty) {\n    std::vector<std::unique_ptr<int>> sklad;\n    for (int h : hodnoty) sklad.push_back(std::make_unique<int>(h));\n    if (sklad.empty()) return -1;\n    std::unique_ptr<int> ruka = std::move(sklad[0]);\n    int vyjmuty = *ruka;\n    int prazdna = 0;\n    for (const auto& p : sklad) {\n        if (p == nullptr) prazdna++;\n    }\n    return vyjmuty * 10 + prazdna;\n}",
@@ -13968,6 +14081,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "posledni_dva",
+      "revision": 2,
       "phase": 8,
       "template": "int posledni_dva(std::vector<int> v) {\n    int soucet = 0;\n    int n = v.size();\n    for (int i = n - 2; i < n; i++) {\n        soucet += v[i];\n    }\n    return soucet;\n}",
       "solution": "int posledni_dva(std::vector<int> v) {\n    int soucet = 0;\n    int n = v.size();\n    for (int i = std::max(n - 2, 0); i < n; i++) {\n        soucet += v[i];\n    }\n    return soucet;\n}",
@@ -14057,6 +14171,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "prendana_truhla",
+      "revision": 2,
       "phase": 8,
       "template": "struct Truhla {\n    std::vector<int> veci;\n};\nint prendana_truhla(int n) {\n    Truhla stara;\n    for (int i = 0; i < n; i++) stara.veci.push_back(i);\n    Truhla nova;\n    nova.veci = std::move(stara.veci);\n    return stara.veci.size() * 10 + stara.veci.size();\n}",
       "solution": "struct Truhla {\n    std::vector<int> veci;\n};\nint prendana_truhla(int n) {\n    Truhla stara;\n    for (int i = 0; i < n; i++) stara.veci.push_back(i);\n    Truhla nova;\n    nova.veci = std::move(stara.veci);\n    return nova.veci.size() * 10 + stara.veci.size();\n}",
@@ -14166,6 +14281,7 @@
     "guards": 2,
     "lesson": {
       "entry": "po_prohozeni",
+      "revision": 2,
       "phase": 8,
       "template": "void prohod(std::string& a, std::string& b) {\n}\nstd::string po_prohozeni(std::string a, std::string b) {\n    prohod(a, b);\n    return a + \"|\" + b;\n}",
       "solution": "void prohod(std::string& a, std::string& b) {\n    std::string pom = std::move(a);\n    a = std::move(b);\n    b = std::move(pom);\n}\nstd::string po_prohozeni(std::string a, std::string b) {\n    prohod(a, b);\n    return a + \"|\" + b;\n}",
@@ -14249,6 +14365,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "secti_a_uvolni",
+      "revision": 2,
       "phase": 8,
       "template": "struct Clanek {\n    int hodnota;\n    Clanek* dalsi;\n};\nint secti_a_uvolni(int n) {\n    Clanek* hlava = nullptr;\n    for (int i = 1; i <= n; i++) hlava = new Clanek{i, hlava};\n    int soucet = 0;\n    while (hlava != nullptr) {\n        Clanek* dalsi = hlava->dalsi;\n        delete hlava;\n        soucet += hlava->hodnota;\n        hlava = dalsi;\n    }\n    return soucet;\n}",
       "solution": "struct Clanek {\n    int hodnota;\n    Clanek* dalsi;\n};\nint secti_a_uvolni(int n) {\n    Clanek* hlava = nullptr;\n    for (int i = 1; i <= n; i++) hlava = new Clanek{i, hlava};\n    int soucet = 0;\n    while (hlava != nullptr) {\n        Clanek* dalsi = hlava->dalsi;\n        soucet += hlava->hodnota;\n        delete hlava;\n        hlava = dalsi;\n    }\n    return soucet;\n}",
@@ -14357,6 +14474,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "pozice",
+      "revision": 2,
       "phase": 8,
       "template": "int pozice(std::vector<int> v, int x) {\n    for (int i = 0; i < v.size(); i++) {\n        if (v[i] == x) return i;\n    }\n    return 0;\n}",
       "solution": "int pozice(std::vector<int> v, int x) {\n    for (int i = 0; i < v.size(); i++) {\n        if (v[i] == x) return i;\n    }\n    return -1;\n}",
@@ -14481,6 +14599,7 @@
     "guards": 3,
     "lesson": {
       "entry": "hlaseny_prumer",
+      "revision": 2,
       "phase": 8,
       "template": "std::optional<int> prumer(const std::vector<int>& v) {\n    return std::nullopt;\n}\nint hlaseny_prumer(std::vector<int> v) {\n    return prumer(v).value_or(-1);\n}",
       "solution": "std::optional<int> prumer(const std::vector<int>& v) {\n    if (v.empty()) return std::nullopt;\n    int soucet = 0;\n    for (int x : v) soucet += x;\n    int pocet = v.size();\n    return soucet / pocet;\n}\nint hlaseny_prumer(std::vector<int> v) {\n    return prumer(v).value_or(-1);\n}",
@@ -14561,6 +14680,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "nacti",
+      "revision": 2,
       "phase": 8,
       "template": "int nacti(std::vector<int> v, int i) noexcept {\n    return v.at(i);\n}",
       "solution": "int nacti(std::vector<int> v, int i) noexcept {\n    if (i < 0 || i >= v.size()) return -1;\n    return v[i];\n}",
@@ -14652,6 +14772,7 @@
     "guards": 2,
     "lesson": {
       "entry": "vyber",
+      "revision": 2,
       "phase": 8,
       "template": "struct Vysledek {\n    bool ok;\n    int zbytek;\n    std::string chyba;\n};\nVysledek zkus(int stav, int castka) {\n    return Vysledek{true, stav - castka, \"\"};\n}\nstd::string vyber(int stav, int castka) {\n    Vysledek v = zkus(stav, castka);\n    if (v.ok) return std::to_string(v.zbytek);\n    return v.chyba;\n}",
       "solution": "struct Vysledek {\n    bool ok;\n    int zbytek;\n    std::string chyba;\n};\nVysledek zkus(int stav, int castka) {\n    if (castka <= 0) return Vysledek{false, stav, \"castka\"};\n    if (castka > stav) return Vysledek{false, stav, \"malo\"};\n    return Vysledek{true, stav - castka, \"\"};\n}\nstd::string vyber(int stav, int castka) {\n    Vysledek v = zkus(stav, castka);\n    if (v.ok) return std::to_string(v.zbytek);\n    return v.chyba;\n}",
@@ -14798,6 +14919,7 @@
     "guards": 3,
     "lesson": {
       "entry": "stav_davky",
+      "revision": 2,
       "phase": 8,
       "template": "std::string stav_davky(std::vector<int> v) {\n    return \"ok\";\n}",
       "solution": "std::string stav_davky(std::vector<int> v) {\n    if (v.empty()) return \"prazdne\";\n    for (int x : v) {\n        if (x < 0) return \"zaporne\";\n    }\n    return \"ok\";\n}",
@@ -15067,6 +15189,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "zpracuj_vse",
+      "revision": 2,
       "phase": 8,
       "template": "int zpracuj_vse(std::vector<int> v) {\n    int soucet = 0;\n    try {\n        for (int x : v) {\n            if (x < 0) throw std::invalid_argument(\"záporné\");\n            soucet += x;\n        }\n    } catch (const std::invalid_argument& e) {}\n    return soucet;\n}",
       "solution": "int zpracuj_vse(std::vector<int> v) {\n    int soucet = 0;\n    for (int x : v) {\n        try {\n            if (x < 0) throw std::invalid_argument(\"záporné\");\n            soucet += x;\n        } catch (const std::invalid_argument& e) {}\n    }\n    return soucet;\n}",
@@ -15156,6 +15279,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "jmeno_prvku",
+      "revision": 2,
       "phase": 8,
       "template": "std::optional<std::string> najdi(int id) {\n    if (id == 1) return \"ohen\";\n    if (id == 2) return \"led\";\n    return std::nullopt;\n}\nstd::string jmeno_prvku(int id) {\n    auto jmeno = najdi(id);\n    return *jmeno;\n}",
       "solution": "std::optional<std::string> najdi(int id) {\n    if (id == 1) return \"ohen\";\n    if (id == 2) return \"led\";\n    return std::nullopt;\n}\nstd::string jmeno_prvku(int id) {\n    auto jmeno = najdi(id);\n    return jmeno.value_or(\"neznamy\");\n}",
@@ -15265,6 +15389,7 @@
     "guards": 3,
     "lesson": {
       "entry": "pokus_uspesny",
+      "revision": 2,
       "phase": 8,
       "template": "int pokus_uspesny(std::vector<int> odpovedi, int limit) {\n    for (int i = 0; i < odpovedi.size(); i++) {\n        if (odpovedi[i] == 0) return i + 1;\n    }\n    return -1;\n}",
       "solution": "int pokus_uspesny(std::vector<int> odpovedi, int limit) {\n    for (int i = 0; i < odpovedi.size() && i < limit; i++) {\n        if (odpovedi[i] == 0) return i + 1;\n    }\n    return -1;\n}",
@@ -15358,6 +15483,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "po_prevodu",
+      "revision": 2,
       "phase": 8,
       "template": "void prevod(int& z, int& na, int castka) {\n    na += castka;\n    if (castka > z) throw std::runtime_error(\"málo\");\n    z -= castka;\n}\nint po_prevodu(int z, int na, int castka) {\n    try {\n        prevod(z, na, castka);\n    } catch (const std::runtime_error& e) {}\n    return z * 100 + na;\n}",
       "solution": "void prevod(int& z, int& na, int castka) {\n    if (castka > z) throw std::runtime_error(\"málo\");\n    na += castka;\n    z -= castka;\n}\nint po_prevodu(int z, int na, int castka) {\n    try {\n        prevod(z, na, castka);\n    } catch (const std::runtime_error& e) {}\n    return z * 100 + na;\n}",
@@ -15474,6 +15600,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "pocet_kladnych",
+      "revision": 2,
       "phase": 8,
       "template": "int pocet_kladnych(std::vector<int> v) {\n    int i = 0;\n    int pocet = 0;\n    while (i < v.size()) {\n        if (v[i] <= 0) {\n            continue;\n        }\n        pocet++;\n        i++;\n    }\n    return pocet;\n}",
       "solution": "int pocet_kladnych(std::vector<int> v) {\n    int i = 0;\n    int pocet = 0;\n    while (i < v.size()) {\n        if (v[i] <= 0) {\n            i++;\n            continue;\n        }\n        pocet++;\n        i++;\n    }\n    return pocet;\n}",
@@ -15596,6 +15723,7 @@
     "guards": 2,
     "lesson": {
       "entry": "neuspesne_testy",
+      "revision": 2,
       "phase": 8,
       "template": "int zdvoj(int x) {\n    return x > 10 ? x : x * 2;\n}\nint neuspesne_testy(std::vector<int> vstupy) {\n    int chyb = 0;\n    return chyb;\n}",
       "solution": "int zdvoj(int x) {\n    return x > 10 ? x : x * 2;\n}\nint neuspesne_testy(std::vector<int> vstupy) {\n    int chyb = 0;\n    for (int x : vstupy) {\n        if (zdvoj(x) != x * 2) chyb++;\n    }\n    return chyb;\n}",
@@ -15677,6 +15805,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "je_vetsina",
+      "revision": 2,
       "phase": 8,
       "template": "bool je_vetsina(int ano, int celkem) {\n    return ano >= celkem / 2;\n}",
       "solution": "bool je_vetsina(int ano, int celkem) {\n    return ano * 2 > celkem;\n}",
@@ -15762,6 +15891,7 @@
     "guards": 3,
     "lesson": {
       "entry": "delka_retezu",
+      "revision": 2,
       "phase": 8,
       "template": "int delka_retezu(std::vector<int> zavisi) {\n    int nejdelsi = 0;\n    return nejdelsi;\n}",
       "solution": "int delka_retezu(std::vector<int> zavisi) {\n    int nejdelsi = 0;\n    for (int i = 0; i < zavisi.size(); i++) {\n        int delka = 0;\n        for (int m = i; m != -1; m = zavisi[m]) delka++;\n        if (delka > nejdelsi) nejdelsi = delka;\n    }\n    return nejdelsi;\n}",
@@ -15916,6 +16046,7 @@
     "guards": 2,
     "lesson": {
       "entry": "bez_opakovani",
+      "revision": 2,
       "phase": 8,
       "template": "std::string bez_opakovani(std::vector<std::string> cile) {\n    std::set<std::string> videne;\n    std::string vysledek = \"\";\n    for (const auto& c : cile) {\n        if (!vysledek.empty()) vysledek += \" \";\n        vysledek += c;\n    }\n    return vysledek;\n}",
       "solution": "std::string bez_opakovani(std::vector<std::string> cile) {\n    std::set<std::string> videne;\n    std::string vysledek = \"\";\n    for (const auto& c : cile) {\n        if (videne.count(c) > 0) continue;\n        videne.insert(c);\n        if (!vysledek.empty()) vysledek += \" \";\n        vysledek += c;\n    }\n    return vysledek;\n}",
@@ -16189,6 +16320,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "znamka",
+      "revision": 2,
       "phase": 8,
       "template": "int znamka(int body) {\n    if (body > 90) return 1;\n    if (body > 75) return 2;\n    if (body > 50) return 3;\n    return 4;\n}",
       "solution": "int znamka(int body) {\n    if (body >= 90) return 1;\n    if (body >= 75) return 2;\n    if (body >= 50) return 3;\n    return 4;\n}",
@@ -16275,6 +16407,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "median",
+      "revision": 2,
       "phase": 8,
       "template": "int median(std::vector<int> v) {\n    if (v.empty()) return 0;\n    return v[v.size() / 2];\n}",
       "solution": "int median(std::vector<int> v) {\n    if (v.empty()) return 0;\n    std::sort(v.begin(), v.end());\n    return v[v.size() / 2];\n}",
@@ -16396,6 +16529,7 @@
     "guards": 2,
     "lesson": {
       "entry": "porovnej",
+      "revision": 2,
       "phase": 8,
       "template": "std::string porovnej(std::vector<int> cekane, std::vector<int> skutecne) {\n    if (cekane.size() != skutecne.size()) return \"delka\";\n    return \"ok\";\n}",
       "solution": "std::string porovnej(std::vector<int> cekane, std::vector<int> skutecne) {\n    if (cekane.size() != skutecne.size()) return \"delka\";\n    for (int i = 0; i < cekane.size(); i++) {\n        if (cekane[i] != skutecne[i]) return \"index \" + std::to_string(i);\n    }\n    return \"ok\";\n}",
@@ -16499,6 +16633,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "vyhodnot",
+      "revision": 2,
       "phase": 8,
       "template": "int vyhodnot(std::vector<std::string> kroky) {\n    std::vector<int> z;\n    for (const auto& k : kroky) {\n        if (k == \"+\" || k == \"-\" || k == \"*\") {\n            int b = z.back();\n            z.pop_back();\n            int a = z.back();\n            z.pop_back();\n            if (k == \"+\") z.push_back(a + b);\n            if (k == \"-\") z.push_back(b - a);\n            if (k == \"*\") z.push_back(a * b);\n        } else {\n            z.push_back(k[0] - '0');\n        }\n    }\n    return z.back();\n}",
       "solution": "int vyhodnot(std::vector<std::string> kroky) {\n    std::vector<int> z;\n    for (const auto& k : kroky) {\n        if (k == \"+\" || k == \"-\" || k == \"*\") {\n            int b = z.back();\n            z.pop_back();\n            int a = z.back();\n            z.pop_back();\n            if (k == \"+\") z.push_back(a + b);\n            if (k == \"-\") z.push_back(a - b);\n            if (k == \"*\") z.push_back(a * b);\n        } else {\n            z.push_back(k[0] - '0');\n        }\n    }\n    return z.back();\n}",
@@ -16625,6 +16760,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "volnych_mist",
+      "revision": 2,
       "phase": 8,
       "template": "const int RADA = 4;\nconst int MIST = RADA + RADA;\nint volnych_mist(int obsazeno) {\n    return MIST - obsazeno;\n}",
       "solution": "const int RADA = 4;\nconst int MIST = RADA * RADA;\nint volnych_mist(int obsazeno) {\n    return MIST - obsazeno;\n}",
@@ -16738,6 +16874,7 @@
     "guards": 3,
     "lesson": {
       "entry": "rozpeti",
+      "revision": 2,
       "phase": 8,
       "template": "std::pair<int, int> krajni(const std::vector<int>& v) {\n    if (v.empty()) return {0, 0};\n    int nej = v[0];\n    int max = v[0];\n    return {nej, max};\n}\nint rozpeti(std::vector<int> v) {\n    auto [od, po] = krajni(v);\n    return po - od;\n}",
       "solution": "std::pair<int, int> krajni(const std::vector<int>& v) {\n    if (v.empty()) return {0, 0};\n    int nej = v[0];\n    int max = v[0];\n    for (int x : v) {\n        if (x < nej) nej = x;\n        if (x > max) max = x;\n    }\n    return {nej, max};\n}\nint rozpeti(std::vector<int> v) {\n    auto [od, po] = krajni(v);\n    return po - od;\n}",
@@ -16818,6 +16955,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "cenovka",
+      "revision": 2,
       "phase": 8,
       "template": "struct Zbozi {\n    int cena;\n    int pocet;\n};\nint cenovka(int cena, int pocet) {\n    Zbozi z{cena, pocet};\n    auto [n, c] = z;\n    return c * 100 + n;\n}",
       "solution": "struct Zbozi {\n    int cena;\n    int pocet;\n};\nint cenovka(int cena, int pocet) {\n    Zbozi z{cena, pocet};\n    auto [c, n] = z;\n    return c * 100 + n;\n}",
@@ -16902,6 +17040,7 @@
     "guards": 2,
     "lesson": {
       "entry": "nejdrazsi",
+      "revision": 2,
       "phase": 8,
       "template": "std::string nejdrazsi(std::vector<std::string> jmena, std::vector<int> ceny) {\n    std::map<std::string, int> zbozi;\n    for (int i = 0; i < jmena.size(); i++) zbozi[jmena[i]] = ceny[i];\n    std::string vitez = \"\";\n    int nejvic = -1;\n    return vitez;\n}",
       "solution": "std::string nejdrazsi(std::vector<std::string> jmena, std::vector<int> ceny) {\n    std::map<std::string, int> zbozi;\n    for (int i = 0; i < jmena.size(); i++) zbozi[jmena[i]] = ceny[i];\n    std::string vitez = \"\";\n    int nejvic = -1;\n    for (const auto& [jmeno, cena] : zbozi) {\n        if (cena > nejvic) {\n            vitez = jmeno;\n            nejvic = cena;\n        }\n    }\n    return vitez;\n}",
@@ -17067,6 +17206,7 @@
     "guards": 3,
     "lesson": {
       "entry": "ma_predponu",
+      "revision": 2,
       "phase": 8,
       "template": "bool ma_predponu(const std::string& text, const std::string& predpona) {\n    if (predpona.size() > text.size()) return false;\n    return false;\n}",
       "solution": "bool ma_predponu(const std::string& text, const std::string& predpona) {\n    if (predpona.size() > text.size()) return false;\n    for (int i = 0; i < predpona.size(); i++) {\n        if (text[i] != predpona[i]) return false;\n    }\n    return true;\n}",
@@ -17333,6 +17473,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "soucet_vyrezu",
+      "revision": 2,
       "phase": 8,
       "template": "int soucet_vyrezu(const std::vector<int>& v, int od, int delka) {\n    int soucet = 0;\n    for (int i = od; i < delka && i < v.size(); i++) {\n        soucet += v[i];\n    }\n    return soucet;\n}",
       "solution": "int soucet_vyrezu(const std::vector<int>& v, int od, int delka) {\n    int soucet = 0;\n    for (int i = od; i < od + delka && i < v.size(); i++) {\n        soucet += v[i];\n    }\n    return soucet;\n}",
@@ -17437,6 +17578,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "tri_nejvetsi",
+      "revision": 2,
       "phase": 8,
       "template": "int tri_nejvetsi(std::vector<int> v) {\n    std::sort(v.begin(), v.end());\n    int soucet = 0;\n    for (int i = 0; i < v.size() && i < 3; i++) soucet += v[i];\n    return soucet;\n}",
       "solution": "int tri_nejvetsi(std::vector<int> v) {\n    std::sort(v.begin(), v.end(), [](int a, int b) { return a > b; });\n    int soucet = 0;\n    for (int i = 0; i < v.size() && i < 3; i++) soucet += v[i];\n    return soucet;\n}",
@@ -17558,6 +17700,7 @@
     "guards": 3,
     "lesson": {
       "entry": "dlouha_slova",
+      "revision": 2,
       "phase": 8,
       "template": "std::string dlouha_slova(const std::vector<std::string>& slova, int minimum) {\n    std::vector<std::string> vyber;\n    for (const auto& s : slova) {\n        if (s.size() >= minimum) vyber.push_back(s);\n    }\n    std::string vysledek = \"\";\n    for (const auto& s : vyber) {\n        if (!vysledek.empty()) vysledek += \" \";\n        vysledek += s;\n    }\n    return vysledek;\n}",
       "solution": "std::string dlouha_slova(const std::vector<std::string>& slova, int minimum) {\n    std::vector<std::string> vyber;\n    for (const auto& s : slova) {\n        if (s.size() >= minimum) vyber.push_back(s);\n    }\n    std::sort(vyber.begin(), vyber.end(), [](const std::string& a, const std::string& b) {\n        if (a.size() != b.size()) return a.size() < b.size();\n        return a < b;\n    });\n    std::string vysledek = \"\";\n    for (const auto& s : vyber) {\n        if (!vysledek.empty()) vysledek += \" \";\n        vysledek += s;\n    }\n    return vysledek;\n}",
@@ -17652,6 +17795,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "poradi_hracu",
+      "revision": 2,
       "phase": 8,
       "template": "std::string poradi_hracu(std::vector<std::string> jmena, std::vector<int> body) {\n    std::vector<std::pair<std::string, int>> tabulka;\n    for (int i = 0; i < jmena.size(); i++) tabulka.push_back({jmena[i], body[i]});\n    std::sort(tabulka.begin(), tabulka.end(), [](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b) {\n        return a.first < b.first;\n    });\n    std::string vysledek = \"\";\n    for (const auto& [jmeno, pocet] : tabulka) {\n        if (!vysledek.empty()) vysledek += \" \";\n        vysledek += jmeno;\n    }\n    return vysledek;\n}",
       "solution": "std::string poradi_hracu(std::vector<std::string> jmena, std::vector<int> body) {\n    std::vector<std::pair<std::string, int>> tabulka;\n    for (int i = 0; i < jmena.size(); i++) tabulka.push_back({jmena[i], body[i]});\n    std::sort(tabulka.begin(), tabulka.end(), [](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first < b.first;\n    });\n    std::string vysledek = \"\";\n    for (const auto& [jmeno, pocet] : tabulka) {\n        if (!vysledek.empty()) vysledek += \" \";\n        vysledek += jmeno;\n    }\n    return vysledek;\n}",
@@ -17782,6 +17926,7 @@
     "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "cena_kouzel",
+      "revision": 2,
       "phase": 8,
       "template": "struct Kouzlo {\n    virtual int cena() const { return 1; }\n    virtual ~Kouzlo() = default;\n};\nstruct VelkeKouzlo : public Kouzlo {\n    int cena() { return 10; }\n};\nint zaplat(const Kouzlo& k) {\n    return k.cena();\n}\nint cena_kouzel(int mala, int velka) {\n    Kouzlo male;\n    VelkeKouzlo velke;\n    return mala * zaplat(male) + velka * zaplat(velke);\n}",
       "solution": "struct Kouzlo {\n    virtual int cena() const { return 1; }\n    virtual ~Kouzlo() = default;\n};\nstruct VelkeKouzlo : public Kouzlo {\n    int cena() const { return 10; }\n};\nint zaplat(const Kouzlo& k) {\n    return k.cena();\n}\nint cena_kouzel(int mala, int velka) {\n    Kouzlo male;\n    VelkeKouzlo velke;\n    return mala * zaplat(male) + velka * zaplat(velke);\n}",
@@ -17898,6 +18043,7 @@
     "guards": 2,
     "lesson": {
       "entry": "obsah_vyrobku",
+      "revision": 2,
       "phase": 8,
       "template": "struct Tvar {\n    virtual int obsah() const = 0;\n    virtual ~Tvar() = default;\n};\nstruct Obdelnik : public Tvar {\n    int a;\n    int b;\n    Obdelnik(int x, int y) : a(x), b(y) {}\n    int obsah() const override { return a * b; }\n};\nstd::unique_ptr<Tvar> vyrob(int druh, int a) {\n    if (druh == 1) return std::make_unique<Obdelnik>(a, a);\n    return nullptr;\n}\nint obsah_vyrobku(int druh, int a) {\n    auto tvar = vyrob(druh, a);\n    if (tvar == nullptr) return 0;\n    return tvar->obsah();\n}",
       "solution": "struct Tvar {\n    virtual int obsah() const = 0;\n    virtual ~Tvar() = default;\n};\nstruct Obdelnik : public Tvar {\n    int a;\n    int b;\n    Obdelnik(int x, int y) : a(x), b(y) {}\n    int obsah() const override { return a * b; }\n};\nstd::unique_ptr<Tvar> vyrob(int druh, int a) {\n    if (druh == 1) return std::make_unique<Obdelnik>(a, a);\n    if (druh == 2) return std::make_unique<Obdelnik>(a, 2 * a);\n    return nullptr;\n}\nint obsah_vyrobku(int druh, int a) {\n    auto tvar = vyrob(druh, a);\n    if (tvar == nullptr) return 0;\n    return tvar->obsah();\n}",
@@ -17974,6 +18120,7 @@
     "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
     "lesson": {
       "entry": "retez_uprav",
+      "revision": 2,
       "phase": 8,
       "template": "int retez_uprav(int x) {\n    std::vector<std::function<int(int)>> upravy;\n    upravy.push_back([](int v) { return v + 3; });\n    upravy.push_back([](int v) { return v * 2; });\n    for (int i = static_cast<int>(upravy.size()) - 1; i >= 0; i--) x = upravy[i](x);\n    return x;\n}",
       "solution": "int retez_uprav(int x) {\n    std::vector<std::function<int(int)>> upravy;\n    upravy.push_back([](int v) { return v + 3; });\n    upravy.push_back([](int v) { return v * 2; });\n    for (const auto& u : upravy) x = u(x);\n    return x;\n}",
@@ -18055,6 +18202,7 @@
     "guards": 3,
     "lesson": {
       "entry": "proved",
+      "revision": 2,
       "phase": 8,
       "template": "int proved(int prikaz, int a, int b) {\n    std::vector<std::function<int(int, int)>> prikazy;\n    prikazy.push_back([](int x, int y) { return x + y; });\n    if (prikaz < 0 || prikaz >= prikazy.size()) return 0;\n    return prikazy[prikaz](a, b);\n}",
       "solution": "int proved(int prikaz, int a, int b) {\n    std::vector<std::function<int(int, int)>> prikazy;\n    prikazy.push_back([](int x, int y) { return x + y; });\n    prikazy.push_back([](int x, int y) { return x - y; });\n    prikazy.push_back([](int x, int y) { return x * y; });\n    if (prikaz < 0 || prikaz >= prikazy.size()) return 0;\n    return prikazy[prikaz](a, b);\n}",
@@ -18214,6 +18362,7 @@
     "guards": 2,
     "lesson": {
       "entry": "oba_pocty",
+      "revision": 2,
       "phase": 8,
       "template": "template <typename T>\nint vetsich(const std::vector<T>& v, const T& prah) {\n    int pocet = 0;\n    return pocet;\n}\nint oba_pocty(std::vector<int> cisla, std::vector<std::string> slova) {\n    std::string stred = \"m\";\n    return vetsich(cisla, 10) * 100 + vetsich(slova, stred);\n}",
       "solution": "template <typename T>\nint vetsich(const std::vector<T>& v, const T& prah) {\n    int pocet = 0;\n    for (const auto& x : v) {\n        if (x > prah) pocet++;\n    }\n    return pocet;\n}\nint oba_pocty(std::vector<int> cisla, std::vector<std::string> slova) {\n    std::string stred = \"m\";\n    return vetsich(cisla, 10) * 100 + vetsich(slova, stred);\n}",
@@ -18495,6 +18644,7 @@
     "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
     "lesson": {
       "entry": "po_utoku",
+      "revision": 2,
       "phase": 8,
       "template": "struct Tvor {\n    int zivoty;\n};\nint po_utoku(std::vector<int> zivoty, int zraneni) {\n    std::vector<Tvor> tvorove;\n    for (int z : zivoty) tvorove.push_back(Tvor{z});\n    for (auto t : tvorove) t.zivoty -= zraneni;\n    int vysledek = 0;\n    for (const auto& t : tvorove) {\n        if (t.zivoty > 0) vysledek += 1000 + t.zivoty;\n    }\n    return vysledek;\n}",
       "solution": "struct Tvor {\n    int zivoty;\n};\nint po_utoku(std::vector<int> zivoty, int zraneni) {\n    std::vector<Tvor> tvorove;\n    for (int z : zivoty) tvorove.push_back(Tvor{z});\n    for (auto& t : tvorove) t.zivoty -= zraneni;\n    int vysledek = 0;\n    for (const auto& t : tvorove) {\n        if (t.zivoty > 0) vysledek += 1000 + t.zivoty;\n    }\n    return vysledek;\n}",
@@ -18587,6 +18737,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "po_vyberech",
+      "revision": 2,
       "phase": 8,
       "template": "class Ucet {\n    int stav_;\npublic:\n    Ucet(int s) : stav_(s) {}\n    bool vyber(int c) {\n        if (c > stav_) return false;\n        stav_ -= c;\n        return true;\n    }\n    int stav() const { return stav_; }\n};\nint po_vyberech(int vklad, std::vector<int> vybery) {\n    Ucet u(vklad);\n    int odmitnuto = 0;\n    for (int c : vybery) {\n        if (!u.vyber(c)) odmitnuto++;\n    }\n    return u.stav() * 10 + odmitnuto;\n}",
       "solution": "class Ucet {\n    int stav_;\npublic:\n    Ucet(int s) : stav_(s) {}\n    bool vyber(int c) {\n        if (c <= 0 || c > stav_) return false;\n        stav_ -= c;\n        return true;\n    }\n    int stav() const { return stav_; }\n};\nint po_vyberech(int vklad, std::vector<int> vybery) {\n    Ucet u(vklad);\n    int odmitnuto = 0;\n    for (int c : vybery) {\n        if (!u.vyber(c)) odmitnuto++;\n    }\n    return u.stav() * 10 + odmitnuto;\n}",
@@ -18708,6 +18859,7 @@
     "guards": 2,
     "lesson": {
       "entry": "vazeny_soucet",
+      "revision": 2,
       "phase": 8,
       "template": "struct Uzel {\n    int hodnota = 0;\n    std::unique_ptr<Uzel> dalsi;\n};\nint vazeny_soucet(std::vector<int> v) {\n    std::unique_ptr<Uzel> hlava;\n    for (int i = static_cast<int>(v.size()) - 1; i >= 0; i--) {\n        auto uzel = std::make_unique<Uzel>();\n        uzel->hodnota = v[i];\n        uzel->dalsi = std::move(hlava);\n        hlava = std::move(uzel);\n    }\n    int soucet = 0;\n    int poradi = 1;\n    return soucet;\n}",
       "solution": "struct Uzel {\n    int hodnota = 0;\n    std::unique_ptr<Uzel> dalsi;\n};\nint vazeny_soucet(std::vector<int> v) {\n    std::unique_ptr<Uzel> hlava;\n    for (int i = static_cast<int>(v.size()) - 1; i >= 0; i--) {\n        auto uzel = std::make_unique<Uzel>();\n        uzel->hodnota = v[i];\n        uzel->dalsi = std::move(hlava);\n        hlava = std::move(uzel);\n    }\n    int soucet = 0;\n    int poradi = 1;\n    for (Uzel* u = hlava.get(); u != nullptr; u = u->dalsi.get()) {\n        soucet += u->hodnota * poradi;\n        poradi++;\n    }\n    return soucet;\n}",
@@ -18798,6 +18950,7 @@
     "story_en": "An overturned cart blocks the road. The mage wants to push it aside with a spell, but it miscalculates. Fix it.",
     "lesson": {
       "entry": "boj",
+      "revision": 2,
       "phase": 8,
       "template": "class Strazce {\n    int zivoty_;\n    int stit_;\npublic:\n    Strazce(int z, int s) : zivoty_(z), stit_(s) {}\n    void zasah(int sila) {\n        int pohlceno = std::min(sila, stit_);\n        stit_ -= pohlceno;\n        zivoty_ -= sila;\n        if (zivoty_ <= 0) throw std::runtime_error(\"padl\");\n    }\n    int zivoty() const { return zivoty_; }\n};\nint boj(int zivoty, int stit, std::vector<int> zasahy) {\n    Strazce s(zivoty, stit);\n    int prezito = 0;\n    try {\n        for (int sila : zasahy) {\n            s.zasah(sila);\n            prezito++;\n        }\n    } catch (const std::runtime_error& e) {\n        return -prezito;\n    }\n    return s.zivoty();\n}",
       "solution": "class Strazce {\n    int zivoty_;\n    int stit_;\npublic:\n    Strazce(int z, int s) : zivoty_(z), stit_(s) {}\n    void zasah(int sila) {\n        int pohlceno = std::min(sila, stit_);\n        stit_ -= pohlceno;\n        zivoty_ -= sila - pohlceno;\n        if (zivoty_ <= 0) throw std::runtime_error(\"padl\");\n    }\n    int zivoty() const { return zivoty_; }\n};\nint boj(int zivoty, int stit, std::vector<int> zasahy) {\n    Strazce s(zivoty, stit);\n    int prezito = 0;\n    try {\n        for (int sila : zasahy) {\n            s.zasah(sila);\n            prezito++;\n        }\n    } catch (const std::runtime_error& e) {\n        return -prezito;\n    }\n    return s.zivoty();\n}",
