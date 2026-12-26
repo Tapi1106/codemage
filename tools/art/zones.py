@@ -1,14 +1,16 @@
-"""Díly následků kouzel monster (D-280): obláček, rampouch, skála a vír. Obláček a vír jsou světlé, hra je obarví
-podle elementu. Řádek = díl, čtyři snímky 32 × 32, spodek dílu je na y = 30."""
+"""Díly následků kouzel (D-280): obláček, rampouch, skála, vír, výboj a hvězdička omráčení. Obláček, vír a výboj jsou
+světlé, hra je obarví podle elementu. Řádek = díl, čtyři snímky 32 × 32, spodek dílu je na y = 30."""
 from __future__ import annotations
 
 import math
+
+from PIL import Image, ImageDraw
 
 from common import out, sheet
 from sculpt import Rig, TAU
 
 SIZE = 32
-PARTS = ("puff", "ice", "rock", "whirl")
+PARTS = ("puff", "ice", "rock", "whirl", "bolt", "star")
 
 
 def puff(rig, k):
@@ -45,9 +47,32 @@ def whirl(rig, k):
         rig.ellipse(16 + math.cos(a) * (8 + i * 2), 22 - i * 6 + math.sin(a), 1, 0.9, "bone", z=3)
 
 
+def bolt(k):
+    """Výboj svítí, proto nemá obrys ani stín: bílé jádro a světlý okraj."""
+    turns = ((0, -5, 4, -4, 3, 0), (2, 5, -3, 4, -2, 0), (-3, 3, -5, 2, -3, 0), (3, -3, 2, -5, 1, 0))[k]
+    points = [(16 + x, 2 + i * 5.6) for i, x in enumerate(turns)]
+    x, y = points[1 + k % 3]
+    side = 1 if k % 2 else -1
+    img = Image.new("RGBA", (SIZE, SIZE))
+    pen = ImageDraw.Draw(img)
+    for colour, width in (((194, 192, 214, 255), 3), ((244, 241, 234, 255), 1)):
+        pen.line(points, fill=colour, width=width)
+        pen.line([(x, y), (x + side * 4, y + 3), (x + side * 7, y + 2)], fill=colour, width=max(1, width - 1))
+    return img
+
+
+def star(rig, k):
+    r = (9, 7.5, 6, 7.5)[k]
+    rig.poly([(16 + math.sin(i * TAU / 10) * (r if i % 2 == 0 else r * 0.45), 17 - math.cos(i * TAU / 10) * (r if i % 2 == 0 else r * 0.45))
+              for i in range(10)], "gold", z=1)
+
+
 def build_all() -> list[str]:
     rows = []
-    for draw in (puff, ice, rock, whirl):
+    for draw in (puff, ice, rock, whirl, bolt, star):
+        if draw is bolt:
+            rows.append([bolt(k) for k in range(4)])
+            continue
         frames = []
         for k in range(4):
             rig = Rig(SIZE, SIZE, 5)

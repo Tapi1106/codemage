@@ -1753,3 +1753,12 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 
 - 31 tvarů střel (nota, trojzubec, mince, lebka…) kreslí `tools/art/shots.py`, přiřazení druhům je v `monster_shot.gd`. Barvu a stopu dává element, takže slabina i odraz se čtou jako dřív.
 - Stejný tvar má i střela, kterou jde hacknout.
+
+## D-282 – Ukázková videa dovedností a míchání
+
+- Strom dovedností nemá postranní panel. Po najetí na uzel se vedle něj ukáže karta (`skill_card.gd`): video, úroveň, cena, předchozí dovednosti a tlačítko Naučit se. Kliknutí ji připne.
+- Příručka má kapitolu Míchání kouzel: všech 16 dvojic s videem, výsledkem, radou, kdy se hodí, a kódem ve zvoleném jazyce. Skládá se z dat reakcí (`use` v `skills_content.py`), takže nová reakce v ní nechybí.
+- 68 videí (43 dovedností, 16 reakcí, 9 stop elementů) natáčí `game/tools/clips.gd` z první osoby na rovné louce bez HUD, `tools/art/build_clips.py` je rozstříhá. Po změně vzhledu kouzla se dá přetočit jen vybraná ukázka.
+- `ClipPlayer` přehrává jen videa ve viditelné části okna, aby příručka nezatížila slabší počítač.
+- Oblasti a reakce hráče mají stejný vzhled jako kouzla monster (`MonsterMagic.show_look`). Zásahy se nezměnily.
+- Hoření, zmrazení a omráčení jsou na monstru vidět jako plamínky, led a hvězdičky (`status_look.gd`).

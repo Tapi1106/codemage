@@ -1,17 +1,19 @@
 class_name SkillCard
 extends PanelContainer
-## Detail uzlu. Obsah se posouvá, akce učení zůstává na místě.
+## Detail uzlu: video vedle textu, v úzkém místě nad ním. Obsah se posouvá, akce učení zůstává na místě.
 
 signal learn_requested
 
 const WIDTH := 440.0
+const WIDE := 820.0              ## video a text vedle sebe
+const WIDE_MIN := 480.0
 const SIDE_WIDTH := 360.0
 const NARROW_WIDTH := 260.0
 const GAP := 8.0
 
 var learn_button: Button
 var _scroll: ScrollContainer
-var _content: VBoxContainer
+var _content: BoxContainer
 var _text: RichTextLabel
 var _clip: ClipPlayer
 var _id := ""
@@ -31,12 +33,13 @@ func _init() -> void:
 	_scroll.focus_mode = Control.FOCUS_ALL
 	_scroll.accessibility_name = "Podrobnosti dovednosti" if Loc.language == "cs" else "Skill details"
 	column.add_child(_scroll)
-	_content = VBoxContainer.new()
+	_content = BoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation", 8)
+	_content.add_theme_constant_override("separation", 16)
 	_scroll.add_child(_content)
 	_text = RichTextLabel.new()
 	_text.fit_content = true
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.scroll_active = false
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -64,6 +67,7 @@ func show_skill(id: String) -> void:
 		_clip = ClipPlayer.make("skills", id, 0)
 		_clip.visible = _clip.stream != null
 		_clip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_clip.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		_content.add_child(_clip)
 		_content.move_child(_clip, 0)
 
@@ -164,16 +168,22 @@ func place(anchor: Rect2, bounds: Rect2) -> void:
 		room.y = maxf(above, below)
 
 	var frame := get_theme_stylebox("panel").get_minimum_size()
-	var width := minf(WIDTH, room.x)
+	var wide := _clip.visible and room.x >= WIDE_MIN
+	_content.vertical = not wide
+	var gap := float(_content.get_theme_constant("separation"))
+	var width := minf(WIDE if wide else WIDTH, room.x)
 	var text_width := maxf(1.0, width - frame.x - _scroll.get_v_scroll_bar().get_combined_minimum_size().x)
-	_text.size.x = text_width
 	var video_height := 0.0
 	if _clip.visible:
-		var video_width := minf(ClipPlayer.FRAME.x, text_width)
+		var video_width := minf(ClipPlayer.FRAME.x, floorf(text_width * 0.48) if wide else text_width)
 		video_height = roundf(video_width * ClipPlayer.FRAME.y / ClipPlayer.FRAME.x)
 		_clip.custom_minimum_size = Vector2(video_width, video_height)
-		video_height += _content.get_theme_constant("separation")
-	var height := minf(room.y, frame.y + _text.get_content_height() + video_height
+		if wide:
+			text_width -= video_width + gap
+	_text.size.x = text_width
+	var text_height := float(_text.get_content_height())
+	var content_height := maxf(text_height, video_height) if wide else text_height + video_height + (gap if _clip.visible else 0.0)
+	var height := minf(room.y, frame.y + content_height
 		+ learn_button.get_combined_minimum_size().y + get_child(0).get_theme_constant("separation"))
 	size = Vector2(width, height)
 	if beside:

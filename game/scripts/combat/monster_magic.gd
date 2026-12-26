@@ -1,11 +1,12 @@
 class_name MonsterMagic
 extends "res://scripts/combat/element_zone.gd"
 ## Stopa po středové střele salvy. S hráčovou oblastí sdílí pohyb páry, zasahuje jen hráče.
-## show_reaction() dá stejný vzhled i reakci, kterou namíchal hráč; ta nikoho nezasahuje.
+## show_look() dá stejný vzhled i kouzlům a reakcím hráče; sám nikoho nezasahuje.
 
 const GROUP := &"monster_zones"
 const LOOKS := &"reaction_looks"
 const LIMIT := 6
+const LOOK_LIMIT := 10
 const FROST := ["ice", "blizzard", "glacier", "superconduct", "frostbite"]
 const FLAMES := ["fire", "magma", "toxic_flame", "firestorm", "nightfire"]
 const ELECTRIC := ["lightning", "storm", "plasma", "superconduct", "radiance"]
@@ -20,6 +21,8 @@ const COLORS := {
 
 var element := 0
 var damage := 1
+var _disc: MeshInstance3D
+var _mat: StandardMaterial3D
 var _terrain: GridWorld
 var _color: Color
 var _simple := false
@@ -89,25 +92,32 @@ static func spawn(parent: Node, pos: Vector3, first: int, mix: int, power: int, 
 	return zone
 
 
-## Jen vzhled reakce, zásahy a oblasti řeší Enemy._apply_reaction. Pod oblastí se posouvá s ní.
-static func show_reaction(parent: Node, pos: Vector3, reaction: Dictionary, last: int, time: float) -> MonsterMagic:
+## Jen vzhled: zásahy řeší ElementZone a Enemy._apply_reaction. look_kind je element nebo id reakce.
+static func show_look(parent: Node, pos: Vector3, look_kind: String, size: float, time: float) -> MonsterMagic:
 	if parent == null or not parent.is_inside_tree():
 		return null
 	var tree := parent.get_tree()
-	if tree.get_node_count_in_group(LOOKS) >= LIMIT:
+	for old: MonsterMagic in tree.get_nodes_in_group(LOOKS):      # stejné místo nekreslit dvakrát
+		if old.kind == look_kind and old.global_position.distance_to(pos) < 0.5:
+			old._expire()
+	if tree.get_node_count_in_group(LOOKS) >= LOOK_LIMIT:
 		(tree.get_first_node_in_group(LOOKS) as MonsterMagic)._expire()
+	var reaction := {}
+	for known: Dictionary in Skills.reaction_list():
+		if known.id == look_kind:
+			reaction = known
 	var look := MonsterMagic.new()
 	look._look_only = true
-	look.kind = reaction.id
-	look.element = last
-	look.radius = 1.55
+	look.kind = look_kind
+	look.element = Skills.element_index(look_kind if reaction.is_empty() else str(reaction.pair[1]))
+	look.radius = size
 	look.seconds = time
 	look._terrain = GridWorld.terrain_of(parent)
-	look._color = COLORS[reaction.id]
+	look._color = COLORS.get(look_kind, Skills.element_color(look.element))
 	parent.add_child(look)
 	look.global_position = SpellEffects._ground_at(parent, pos, 0.055)
 	look._build()
-	if not reaction.shape in ["cloud", "vortex"]:
+	if not reaction.is_empty() and not reaction.shape in ["cloud", "vortex"]:
 		SpellEffects.reaction_shape(look, pos, reaction.shape, look._color)
 	return look
 
@@ -180,6 +190,7 @@ func _build() -> void:
 		arc.material_override = SpellLook._mat(_color.lightened(0.65))
 		arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(arc)
+		_bolts()
 	if kind in ["wind", "firestorm", "blizzard", "storm"]:
 		_vortex()
 	if kind in ["steam", "toxic_cloud", "poison", "bog", "toxic_flame"]:
@@ -296,20 +307,25 @@ static func _flame_frames() -> SpriteFrames:
 	return _flame
 
 
-## Díl z listu zone_parts (tools/art/zones.py): stojí na zemi a otáčí se ke kameře.
-func _part(row: int, at: Vector3, height: float, tint: Color, delay := 0.0) -> AnimatedSprite3D:
+## Snímky z listu zone_parts (tools/art/zones.py): 0 obláček, 1 led, 2 skála, 3 vír, 4 výboj, 5 hvězdička.
+static func part_frames() -> SpriteFrames:
 	if _parts == null:
 		_parts = SpriteFrames.new()
-		for r in 4:
+		for r in 6:
 			_parts.add_animation(str(r))
-			_parts.set_animation_speed(str(r), [4.0, 3.0, 0.0, 11.0][r])
+			_parts.set_animation_speed(str(r), [4.0, 3.0, 0.0, 11.0, 12.0, 6.0][r])
 			for i in 4:
 				var frame := AtlasTexture.new()
 				frame.atlas = preload("res://assets/sprites/effects/zone_parts.png")
 				frame.region = Rect2(i * 32, r * 32, 32, 32)
 				_parts.add_frame(str(r), frame)
+	return _parts
+
+
+## Díl stojí na zemi a otáčí se ke kameře.
+func _part(row: int, at: Vector3, height: float, tint: Color, delay := 0.0) -> AnimatedSprite3D:
 	var part := AnimatedSprite3D.new()
-	part.sprite_frames = _parts
+	part.sprite_frames = part_frames()
 	part.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	part.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	part.shaded = false
@@ -339,6 +355,16 @@ func _spikes() -> void:
 			Color.WHITE.lerp(_color.lightened(0.3), 0.3), i * 0.02)
 		part.flip_h = i % 2 == 0
 		part.frame = i % 4
+
+
+## Výboje přeskakují po oblasti: každý chvíli stojí a pak se objeví jinde.
+func _bolts() -> void:
+	for i in (3 if _simple else 6):
+		var bolt := _part(4, Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * radius * (0.3 + 0.11 * i), 0.8 + 0.2 * (i % 3), _color.lightened(0.55), i * 0.03)
+		bolt.frame = i % 4
+		var jump := bolt.create_tween().set_loops()
+		jump.tween_interval(0.2 + 0.06 * (i % 3))
+		jump.tween_callback(func(): bolt.position = _ground_offset(Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * radius * randf_range(0.2, 0.9)))
 
 
 func _vortex() -> void:

@@ -74,19 +74,27 @@ func test_hover_crosses_the_gap_and_closes_after_leaving_both_controls() -> void
 
 
 func test_click_pins_replaces_and_dismisses_the_card() -> void:
-	var first := (_tree.buttons.fire_heat as Button).get_global_rect().get_center()
+	var first := (_tree.buttons.fire_ground as Button).get_global_rect().get_center()
 	_move(first)
 	_click(first)
 	_move(Vector2(4, 4))
 	await get_tree().create_timer(SkillTreeUI.CARD_GRACE + 0.06).timeout
 	assert_true(_tree._pinned)
-	assert_eq(_tree._selected, "fire_heat")
-	# Tento uzel je mimo kartu prvního uzlu.
-	var next := (_tree.buttons.fire_inferno as Button).get_global_rect().get_center()
+	assert_eq(_tree._selected, "fire_ground")
+	# Karta s videem zakryje část stromu: vezmi viditelný uzel mimo ni.
+	var card := _tree._skill_card.get_global_rect()
+	var other := ""
+	for id: String in _tree.buttons:
+		var center: Vector2 = _tree.buttons[id].get_global_rect().get_center()
+		if id != "fire_ground" and _tree.buttons[id].is_visible_in_tree() and not card.grow(8.0).has_point(center) and _tree._graph.get_global_rect().has_point(center):
+			other = id
+			break
+	assert_ne(other, "", "mimo kartu zůstává aspoň jeden uzel")
+	var next: Vector2 = _tree.buttons[other].get_global_rect().get_center()
 	_move(next)
 	_click(next)
 	assert_true(_tree._pinned)
-	assert_eq(_tree._selected, "fire_inferno")
+	assert_eq(_tree._selected, other)
 	_move(Vector2(4, 4))
 	_click(Vector2(4, 4))
 	assert_false(_tree._skill_card.visible)

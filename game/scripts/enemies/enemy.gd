@@ -140,6 +140,8 @@ var poison_time := 0.0
 var _poison_acc := 0.0
 var stun_time := 0.0             ## omráčení / zmrazení – nepřítel se nehýbe ani neútočí
 var frozen := false
+var _status := ""
+var _status_look: StatusLook
 var fear_time := 0.0             ## Hrůza (stín): nepřítel utíká
 var mark_element := -1           ## značka elementu pro reakce (mixování), platí Skills.MARK_SECONDS
 var mark_time := 0.0
@@ -631,6 +633,16 @@ func element_multiplier(element: int) -> float:
 	return 1.0
 
 
+## Hoření, zmrazení a omráčení jsou na monstru vidět, nejen barvou (StatusLook).
+func _show_status(status: String) -> void:
+	if status == _status:
+		return
+	_status = status
+	if is_instance_valid(_status_look):
+		_status_look.queue_free()
+	_status_look = StatusLook.make(self, status, health_bar.position.y if health_bar else 1.2) if status != "" else null
+
+
 func _tick_elements(delta: float) -> void:
 	slow_time = maxf(0.0, slow_time - delta)
 	mark_time = maxf(0.0, mark_time - delta)
@@ -652,6 +664,7 @@ func _tick_elements(delta: float) -> void:
 		elif burn_time > 0.0:
 			tint = Color(1.25, 0.85, 0.7)
 		sprite.modulate = tint
+		_show_status("" if stun_time <= 0.0 and burn_time <= 0.0 else ("burn" if stun_time <= 0.0 else ("frozen" if frozen else "stun")))
 	if poison_time > 0.0:
 		poison_time -= delta
 		_poison_acc += float(Balance.elements.poison.dps_per_stack) * poison_stacks * delta
@@ -829,12 +842,10 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 	SpellEffects.impact(parent, global_position, last_element, 1.8)
 	# D-151: vlastní zvuk a tvar každé rodiny reakcí
 	Audio.play_sfx_at("rx_" + str(r.get("sound", "zap")), global_position, -3.0, randf_range(0.95, 1.05))
-	var place: Node = parent
 	if r.has("zone"):
-		place = SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source)
-		for part in place.get_children():        # oblast hlídá zásahy, vzhled jí dá reakce
-			part.hide()
-	MonsterMagic.show_reaction(place, global_position, r, last_element, 3.5 if r.has("zone") else 1.4)
+		SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source, r.id)
+	else:
+		MonsterMagic.show_look(parent, global_position, r.id, 1.55, 1.4)
 	if r.has("explode"):
 		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
 	if r.get("zone") == "steam":
@@ -912,6 +923,7 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	collision_layer = 0
 	remove_from_group("enemies")
+	_show_status("")
 	sprite.play(_anim_name("death"))
 	if _variant_label:
 		_variant_label.hide()
@@ -953,7 +965,7 @@ func _die() -> void:
 			ScrollPickup.spawn(get_parent(), global_position + Vector3.UP * 0.5, p, scroll)
 	if poison_stacks > 0 and Skills.has("poison_cloud"):
 		SpellEffects.zone(get_parent(), global_position, "poison", float(Skills.param("poison_cloud", "radius", 1.6)),
-			float(Skills.param("poison_cloud", "seconds", 3.0)), p)
+			float(Skills.param("poison_cloud", "seconds", 3.0)), p, "toxic_cloud")
 	if last_element == 8 and Skills.has("shadow_dread"):
 		for e in SpellEffects.enemies_near(get_tree(), global_position, float(Skills.param("shadow_dread", "radius", 4.0)), self):
 			e.fear_time = float(Skills.param("shadow_dread", "seconds", 2.0))

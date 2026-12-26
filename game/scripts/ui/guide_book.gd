@@ -110,7 +110,10 @@ func _on_open() -> void:
 ## Otevře příručku rovnou na kapitole, třeba ze stromu dovedností.
 func open_at(title_en: String) -> void:
 	open()
-	show_chapter(_chapters.find_custom(func(chapter): return chapter.title_en == title_en))
+	var index := _chapters.find_custom(func(chapter): return chapter.title_en == title_en)
+	show_chapter(index)
+	if index >= 0:
+		_buttons[index].grab_focus()
 
 
 func show_chapter(index: int) -> void:
@@ -251,8 +254,8 @@ func _mixing_chapter(elements: Dictionary) -> Dictionary:
 			sample = str(section.get("code", "")).strip_edges()
 	var sections: Array = [
 		{"heading_cs": "Jak míchat kouzla", "heading_en": "How to mix spells",
-			"text_cs": "1. Zasáhni nepřítele jedním elementem. Na %d sekundy zůstane označený.\n2. Než značka zmizí, zasáhni ho jiným elementem. Vznikne reakce a rána je silnější.\n\nNejjednodušší je napsat do jednoho kouzla dvě střely za sebou. Nebo si dej každý element do jiného slotu a sešli je rychle po sobě. Musíš umět oba elementy: Oheň a Led máš od začátku, další odemkneš ve Stromu dovedností (%s). Uzly Alchymie reakce zesilují." % [int(Skills.MARK_SECONDS), Controls.key_caption("skill_tree")],
-			"text_en": "1. Hit an enemy with one element. It stays marked for %d seconds.\n2. Before the mark fades, hit it with a different element. A reaction happens and the hit is stronger.\n\nThe easiest way is two shots in one spell. Or put each element in a different slot and cast them quickly one after the other. You need to know both elements: you start with Fire and Ice and unlock more in the Skill tree (%s). Alchemy nodes make reactions stronger." % [int(Skills.MARK_SECONDS), Controls.key_caption("skill_tree")]},
+			"text_cs": "1. Zasáhni nepřítele jedním elementem. Na %d sekundy zůstane označený.\n2. Než značka zmizí, zasáhni ho jiným elementem. Vznikne reakce a rána je silnější.\n\nNejjednodušší je napsat do jednoho kouzla dvě střely za sebou. Nebo si dej každý element do jiného slotu a sešli je rychle po sobě. Musíš umět oba elementy: Oheň a Led máš od začátku, další odemkneš ve Stromu dovedností (%s). Uzly Alchymie reakce zesilují." % [int(Skills.MARK_SECONDS), Controls.key_caption("skills")],
+			"text_en": "1. Hit an enemy with one element. It stays marked for %d seconds.\n2. Before the mark fades, hit it with a different element. A reaction happens and the hit is stronger.\n\nThe easiest way is two shots in one spell. Or put each element in a different slot and cast them quickly one after the other. You need to know both elements: you start with Fire and Ice and unlock more in the Skill tree (%s). Alchemy nodes make reactions stronger." % [int(Skills.MARK_SECONDS), Controls.key_caption("skills")]},
 	]
 	for reaction: Dictionary in Skills.reaction_list():
 		var section := {"clip": reaction.id, "pair": reaction.pair, "code": _mixed_code(sample, reaction.pair)}

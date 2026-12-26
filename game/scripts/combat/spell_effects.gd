@@ -33,7 +33,7 @@ static func enemies_near(tree: SceneTree, pos: Vector3, radius: float, exclude: 
 
 
 ## Oblast na zemi: "fire" (hořící zem), "poison" (jedový mrak), "bog" (močál – jed + zpomalení).
-static func zone(parent: Node, pos: Vector3, kind: String, radius: float, seconds: float, source: Node) -> Node3D:
+static func zone(parent: Node, pos: Vector3, kind: String, radius: float, seconds: float, source: Node, look := "") -> Node3D:
 	var z = load("res://scripts/combat/element_zone.gd").new()
 	z.kind = kind
 	z.radius = radius
@@ -41,6 +41,7 @@ static func zone(parent: Node, pos: Vector3, kind: String, radius: float, second
 	z.source = source
 	parent.add_child(z)
 	z.global_position = _ground_at(parent, pos, 0.03)
+	MonsterMagic.show_look(z, pos, look if look != "" else kind, radius, seconds)
 	return z
 
 
