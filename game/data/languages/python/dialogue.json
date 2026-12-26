@@ -1,127 +1,271 @@
 {
+ "elder.ready": {
+  "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít tlumí zásahy. Pamatuješ na cvičný hack? Odraž mu kouzlo zpátky (F, s[\"target\"] = strazce) – to ho omráčí a pak můžeš udeřit naplno.",
+  "en": "Excellent! You're ready. The Type Guardian holds the fortress in the north. Its shield softens your hits. Remember the practice hack? Reflect its spell back (F, s[\"target\"] = strazce) – that stuns it, then strike with full force."
+ },
+ "ranger.boss": {
+  "cs": "Mýtina je na severovýchodě, za stezkou. Pamatuj: and chce obojí, or stačí jedno a not všechno otočí.",
+  "en": "The clearing is to the north-east, beyond the path. Remember: and wants both, or needs just one and not flips everything."
+ },
+ "librarian.ready": {
+  "cs": "Jsi připraven. Archivář sídlí ve Velké knihovně na severu. Jeho kouzla jsou funkce – změň argument, pořadí parametrů nebo to, co funkce vrací (F).",
+  "en": "You're ready. The Archivist sits in the Great Library to the north. Its spells are functions – change an argument, the order of parameters or what a function returns (F)."
+ },
+ "witch.help": {
+  "cs": "Ukážu ti seznamy a práci s textem. Pak pomoz rybáři, obchodníkovi, runaři a převozníkovi. Úkoly máš v deníku (J).",
+  "en": "I'll show you lists and how to work with text. Then help the fisher, the trader, the runesmith and the ferryman. Your tasks are in the journal (J)."
+ },
+ "witch.ready": {
+  "cs": "Jsi připraven. Hydra číhá v tůni na severu. Její kouzla procházejí seznamy a texty – oprav indexy, vyprázdni text nebo změň prvky (F).",
+  "en": "You're ready. The Hydra lurks in the pool to the north. Its spells walk through lists and strings – fix the indexes, empty the string or change the items (F)."
+ },
  "witch.done": {
   "cs": "Hydra je pryč. Na jihu se otevírá Propast Ozvěn. Naučíš se, kdy různé proměnné sdílejí stejný seznam.",
   "en": "The Hydra is gone. The Abyss of Echoes opens to the south. Learn when different variables share a list."
  },
  "warden.start": {
-  "cs": "Jsem Vesna a hlídám Propast Ozvěn. Dole žije Stín, který mění záznamy, i když čekáš, že jsou nezávislé.",
-  "en": "I'm Vesna, guardian of the Abyss of Echoes. Below lives a Shadow that changes records you thought were independent."
+  "cs": "Jsem Vesna a hlídám Propast Ozvěn. Dole žije Stín, který mění seznamy, i když čekáš, že jsou nezávislé. Naučíš se to?",
+  "en": "I'm Vesna, guardian of the Abyss of Echoes. Below lives a Shadow that changes lists you thought were independent. Will you learn?"
  },
  "warden.help": {
   "cs": "Ukážu ti dvě jména pro stejný seznam. Pomoz kartografovi, lampáři, kovářce a sběrateli.",
   "en": "I'll show you two names for the same list. Help the cartographer, lamp keeper, smith and collector."
  },
  "warden.ready": {
-  "cs": "Síň Stínu je na dně na jihu. Jeho kouzla mění seznamy a vybírají hodnoty podle klíče. Zkus je upravit klávesou F.",
-  "en": "The Shadow's Hall is below to the south. Its spells modify lists and select values by key. Try editing them with F."
+  "cs": "Síň Stínu je na dně na jihu. Jeho kouzla sdílejí seznamy a počítají s None. Zkus je upravit klávesou F.",
+  "en": "The Shadow's Hall is below to the south. Its spells share lists and rely on None. Try editing them with F."
  },
  "warden.boss": {
-  "cs": "Síň je na jihu po lávce dolů. Zkontroluj, která položka slovníku dává Stínu sílu.",
-  "en": "The hall is south across the footbridge. Check which dictionary entry gives the Shadow its power."
+  "cs": "Síň je na jihu po lávce dolů. Pamatuj: dvě jména mohou patřit jednomu seznamu – a None není nula.",
+  "en": "The hall is south across the footbridge. Remember: two names can belong to one list – and None is not zero."
  },
  "warden.done": {
   "cs": "Stín se rozplynul. Za propastí stojí Citadela Záznamů. Tam se ze záznamů stávají objekty a z návodů třídy.",
   "en": "The Shadow has vanished. Beyond the abyss stands the Citadel of Records, where records become objects and blueprints become classes."
  },
+ "forger.idle": {
+  "cs": "Police se už neplní celé najednou a při výdeji se nic neztratí.",
+  "en": "The shelves no longer fill all at once and nothing gets lost when I hand out stock."
+ },
+ "collector.idle": {
+  "cs": "Volné místo na polici najdu hned a soupis nálezů sedí.",
+  "en": "I find a free spot on the shelf at once and the list of finds adds up."
+ },
  "castellan.start": {
-  "cs": "Vítej v Citadele Záznamů. Jsem Ilsa. Výzbroj tu nejdřív popíšeme slovníkem a potom třídou, která ji umí i používat. V sále čeká rytíř.",
-  "en": "Welcome to the Citadel of Records. I'm Ilsa. We first describe gear with a dictionary and then with a class that can also use it. A knight awaits in the hall."
+  "cs": "Vítej v Citadele Záznamů. Jsem Ilsa. Výzbroj tu nejdřív popíšeme slovníkem a potom třídou, která ji umí i používat. V sále čeká rytíř. Naučíš se to?",
+  "en": "Welcome to the Citadel of Records. I'm Ilsa. We first describe gear with a dictionary and then with a class that can also use it. A knight awaits in the hall. Will you learn?"
  },
  "castellan.help": {
   "cs": "Ukážu ti záznam rytíře a třídu, která z něj vznikne. Pak pomoz panošovi, zbrojíři, hlasateli a učenci.",
   "en": "I'll show you a knight's record and the class that grows from it. Then help the squire, armourer, herald and scholar."
  },
  "castellan.ready": {
-  "cs": "Trůnní sál je na severu. Zkus změnit klíč, podle kterého rytíř vybírá sílu zbraně.",
-  "en": "The throne room is to the north. Try changing the key the knight uses to choose weapon power."
+  "cs": "Trůnní sál je na severu. Rytířova kouzla staví slovníky – zkontroluj, co do nich ukládá a pod jakým klíčem (F).",
+  "en": "The throne room is to the north. The knight's spells build dictionaries – check what it stores in them and under which key (F)."
+ },
+ "castellan.boss": {
+  "cs": "Trůnní sál je v donjonu na severu. Pamatuj: překlep v klíči slovníku neohlásí chybu, jen přidá novou položku.",
+  "en": "The throne room is in the keep to the north. Remember: a typo in a dictionary key raises no error, it just adds a new item."
  },
  "castellan.done": {
   "cs": "Rytíř padl. Na obzoru je Věž Algoritmů, kde se kouzla třídí a řadí.",
   "en": "The knight has fallen. The Tower of Algorithms on the horizon teaches sorting and grouping."
  },
+ "squire.idle": {
+  "cs": "Štít drží a prohlídku mám poctivě zapsanou.",
+  "en": "The shield holds and the inspection is properly recorded."
+ },
+ "armorer.idle": {
+  "cs": "Každý panoš má vlastní výstroj a toulec nepřeteče.",
+  "en": "Every squire has their own gear and the quiver never overflows."
+ },
+ "herald.idle": {
+  "cs": "Turnajová listina sedí a i drak mluví sám za sebe.",
+  "en": "The tournament list adds up and even the dragon speaks for itself."
+ },
+ "scholar.idle": {
+  "cs": "Led i oheň mají své místo a svitky svou kartotéku.",
+  "en": "Ice and fire have their place and the scrolls have their card index."
+ },
  "archmage.start": {
-  "cs": "Vítej ve Věži Algoritmů. Jedna dobře napsaná funkce může zpracovat různé hodnoty.",
-  "en": "Welcome to the Tower of Algorithms. A well-written function can process different values."
+  "cs": "Vítej ve Věži Algoritmů. Tady se kouzla řadí, třídí a skládají jedním výrazem. Chceš se to naučit?",
+  "en": "Welcome to the Tower of Algorithms. Here spells are sorted, grouped and built with a single expression. Do you want to learn?"
  },
  "archmage.help": {
   "cs": "Ukážu ti, jak řadit podle vlastního klíče a jak postavit seznam jedním výrazem. Pak pomoz učni, zaklínačce, kováři golemů a věštkyni.",
   "en": "I'll show you how to sort by your own key and build a list with one expression. Then help the apprentice, sorceress, golem smith and prophet."
+ },
+ "archmage.ready": {
+  "cs": "Jsi připraven. Schody na vrchol jsou na severu. Jeho kouzla řadí a počítají – změň, co vybírají, od čeho počítají nebo co porovnávají (F).",
+  "en": "You're ready. The stairs to the top are to the north. Its spells sort and count – change what they pick, where they start counting or what they compare (F)."
+ },
+ "archmage.boss": {
+  "cs": "Vrchol je na severu. Pamatuj: sorted řadí od nejmenšího a get vrátí náhradní hodnotu, když klíč chybí.",
+  "en": "The summit is to the north. Remember: sorted starts with the smallest and get returns a fallback when the key is missing."
  },
  "archmage.done": {
   "cs": "Mág padl. Teď zbývá Jádro, kde se naučíš zachytit chyby dřív, než zastaví kouzlo.",
   "en": "The mage has fallen. The Core awaits, where you'll learn to handle errors before they stop a spell."
  },
  "apprentice.idle": {
-  "cs": "Když chci přesnou polovinu, použiju /. Lektvar si pak zachová i desetinnou část.",
-  "en": "I use / for an exact half. The potion retains its fractional part."
+  "cs": "Hole stojí od nejsilnější a rejstřík už nic nezapomíná.",
+  "en": "The staves stand from the strongest and the index no longer forgets anything."
+ },
+ "oracle.idle": {
+  "cs": "Vidím, které vize jsou nové a které se už splnily.",
+  "en": "I can see which visions are new and which have already come true."
  },
  "keeper.start": {
   "cs": "Vítej v Jádru. Než sestoupíš k nestvůře, nauč se, kdy Python vyvolá výjimku a jak ji zachytit.",
   "en": "Welcome to the Core. Before you face its creature, learn when Python raises an exception and how to catch it."
  },
+ "keeper.help": {
+  "cs": "Ukážu ti raise a except. Pak pomoz poutnici, ladičce, kronikáři a hlídce. Úkoly máš v deníku (J).",
+  "en": "I'll show you raise and except. Then help the pilgrim, the debugger, the chronicler and the sentinel. Your tasks are in the journal (J)."
+ },
  "keeper.not_ready": {
   "cs": "Jádro ti děkuje. Před zkouškou ještě procvič: {missing}.",
   "en": "The Core thanks you. Before the trial, practise: {missing}."
  },
+ "keeper.ready": {
+  "cs": "Jsi připraven. Jádro je na jihu, za předsíní. Jeho kouzla stojí na výjimkách a mezích cyklů – použij to proti němu (F).",
+  "en": "You're ready. The Core is to the south, past the antechamber. Its spells rest on exceptions and loop bounds – turn that against it (F)."
+ },
+ "keeper.boss": {
+  "cs": "Jádro je na jihu. Pamatuj: spolknutá výjimka, cyklus, který skončí o krok dřív, a blok except – to jsou jeho slabiny.",
+  "en": "The Core is to the south. Remember: a swallowed exception, a loop that ends one step early and the except block are its weak spots."
+ },
  "keeper.done": {
   "cs": "Jádro je bezpečné a první dějství končí. Za Bránou Programů tě čeká vstup, výstup a samostatné programy v Pythonu.",
   "en": "The Core is safe and Act 1 is over. Beyond the Program Gate you'll work with input, output and standalone Python programs."
+ },
+ "pilgrim.idle": {
+  "cs": "Zásoby se dělí poctivě a milodary jsou sečtené.",
+  "en": "The supplies are shared fairly and the offerings are added up."
+ },
+ "chronicler.idle": {
+  "cs": "Letopočty sedí a u vadné runy vím, kde stojí.",
+  "en": "The years add up and I know where a faulty rune stands."
+ },
+ "sentinel.idle": {
+  "cs": "Kroky sedí a vadné záznamy mám sepsané.",
+  "en": "The steps add up and I have the bad entries listed."
  },
  "gatekeeper.start": {
   "cs": "Za Bránou Programů se naučíš zpracovat zprávy ze vstupu. Začni zkouškou v kovárně a pak se vrať za mnou.",
   "en": "Beyond the Program Gate you'll process messages from input. Start with the forge exercise, then come back to me."
  },
  "gatekeeper.ready": {
-  "cs": "Umíš číst vstup a opravit chybu Pythonu. Teď zkouška na hraniční případy objednávek.",
-  "en": "You can read input and fix Python errors. Now try the order boundary cases."
+  "cs": "Umíš číst vstup a opravit chybu Pythonu. Teď zkouška: výkaz vybraného cla.",
+  "en": "You can read input and fix Python errors. Now for the trial: a report of the collected toll."
  },
  "gatekeeper.boss": {
-  "cs": "Zkouška čeká v deníku. Ověř i prázdnou objednávku.",
-  "en": "The trial is in the journal. Remember to check an empty order."
+  "cs": "Zkouška čeká v deníku (J). Ověř i vadné řádky a prázdný vstup.",
+  "en": "The trial is in the journal (J). Check bad lines and empty input too."
  },
  "gatekeeper.done": {
   "cs": "Brána je otevřená. Za ní leží Město Funkčních Cechů.",
   "en": "The gate is open. The City of Function Guilds awaits."
  },
  "forgemaster.idle": {
-  "cs": "Výheň hoří. Teď můžeš zpracovávat číselné štítky přímo v Pythonu.",
-  "en": "The forge is burning. You can now process numeric labels in Python."
+  "cs": "Výheň hoří a účet za kování sedí na haléř.",
+  "en": "The forge is burning and the smithing bill is right to the last coin."
  },
  "linker.idle": {
-  "cs": "Volání i jméno pomocné funkce konečně souhlasí.",
-  "en": "The call now matches the helper's name."
+  "cs": "Řetěz je spočítaný a deník bezpečně uložený v souboru.",
+  "en": "The chain is counted and the diary is safely stored in a file."
+ },
+ "courier.idle": {
+  "cs": "Účet za zásilku sedí a váhy balíků jsou zapsané.",
+  "en": "The parcel bill is right and the parcel weights are written down."
  },
  "mayor.start": {
-  "cs": "Vítej v Městě Funkčních Cechů. Každý cech má vlastní úkol. Pomoz nám rozdělit program na malé funkce.",
-  "en": "Welcome to the City of Function Guilds. Every guild has its own job. Help us split a program into small functions."
+  "cs": "Vítej v Městě Funkčních Cechů. Každý cech má vlastní úkol. Pomoz nám rozdělit program do modulů.",
+  "en": "Welcome to the City of Function Guilds. Every guild has its own job. Help us split a program into modules."
  },
  "mayor.ready": {
-  "cs": "Cechy spolupracují. Ve zkoušce najdeš titul v městské knihovně.",
-  "en": "The guilds are cooperating. In the trial, look up a title in the city library."
+  "cs": "Cechy spolupracují. Ve zkoušce sestavíš daňový výkaz čtvrtí z více modulů.",
+  "en": "The guilds are cooperating. In the trial you'll build the districts' tax report from several modules."
+ },
+ "mayor.boss": {
+  "cs": "Zkouška čeká v deníku (J). Výpočty patří do statistika.py, čtení a výpis do main.py.",
+  "en": "The trial is in the journal (J). Calculations go in statistika.py, input and output in main.py."
  },
  "mayor.done": {
-  "cs": "Město má hotový katalog. Na východě začínají Sklady Algoritmů.",
-  "en": "The city has its catalogue. The Algorithm Warehouses start to the east."
+  "cs": "Město má hotový výkaz. Na východě začínají Sklady Algoritmů.",
+  "en": "The city has its report. The Algorithm Warehouses start to the east."
+ },
+ "notary.idle": {
+  "cs": "Clo se počítá na jednom místě a obálky mají správné adresy.",
+  "en": "The toll is calculated in one place and the envelopes have the right addresses."
+ },
+ "watchman.idle": {
+  "cs": "Brána zná pravidlo ze sousedního modulu a noční služby jsou rozepsané.",
+  "en": "The gate knows the rule from the neighbouring module and the night shifts are all written out."
+ },
+ "bridgekeeper.idle": {
+  "cs": "Most drží a každý pilíř se při importu staví jen jednou.",
+  "en": "The bridge holds and each pillar is built only once on import."
+ },
+ "surveyor.idle": {
+  "cs": "Pozemky mají svůj modul a výměry sedí.",
+  "en": "The plots have their own module and the areas add up."
  },
  "quartermaster.start": {
   "cs": "Jsem Mira, správkyně Skladů Algoritmů. Ukážu ti, jak počítat četnosti a urychlit opakované dotazy.",
   "en": "I'm Mira, keeper of the Algorithm Warehouses. I'll show you how to count frequencies and speed up repeated queries."
  },
+ "quartermaster.done": {
+  "cs": "Sklady jsou rychlé jako nikdy. Na jihu dýmá Kovárna Paměti – tam se učí, kdy data sdílet a kdy kopírovat.",
+  "en": "The warehouses have never been faster. The Memory Forge smokes to the south – it teaches when to share data and when to copy it."
+ },
+ "memsmith.start": {
+  "cs": "Vítej v Kovárně Paměti. Jsem Brok. Tady se učí, kdy dvě jména sdílejí jednu věc a kdy potřebuješ kopii. Naučíš se to?",
+  "en": "Welcome to the Memory Forge. I'm Brok. Here you learn when two names share one thing and when you need a copy. Will you learn it?"
+ },
+ "memsmith.ready": {
+  "cs": "Víš, kdy sdílet a kdy kopírovat. Teď zkouška: dílna a pokladnice se zálohou.",
+  "en": "You know when to share and when to copy. Now the trial: a workshop and a treasury with a backup."
+ },
  "memsmith.boss": {
-  "cs": "Zkouška čeká v deníku. Pořadí prvních výskytů při odstranění opakování zachovej.",
-  "en": "The trial is in the journal. Preserve first occurrence order when removing duplicates."
+  "cs": "Zkouška čeká v deníku (J). Příkaz, který nejde provést, nesmí nic změnit – a záloha se nesmí měnit s originálem.",
+  "en": "The trial is in the journal (J). A command that cannot be done must change nothing – and a backup must not change along with the original."
+ },
+ "memsmith.done": {
+  "cs": "Výheň chladne a žádná kopie se nepopletla. Na kopci nad kovárnou zasedá Soud Výjimek – tam se rozhoduje, co dělat, když se něco pokazí.",
+  "en": "The forge cools and no copy got mixed up. The Court of Exceptions sits on the hill above – there it's decided what to do when something goes wrong."
+ },
+ "melter.idle": {
+  "cs": "Každá zbroj má teď jen své vlastní pláty.",
+  "en": "Every armour now has only its own plates."
+ },
+ "jeweler.idle": {
+  "cs": "Varianty šperků jsou hotové a historii mečů nikdo nepřepíše.",
+  "en": "The jewel variants are done and no one can rewrite the sword history."
+ },
+ "assayer.idle": {
+  "cs": "Do truhly se teď dostaneš jen přes jednu funkci.",
+  "en": "Now you can only get into the chest through one function."
  },
  "judge.done": {
   "cs": "Program obstál. Za soudem je Dílna Nástrojů, kde budeš ladit a testovat Python.",
   "en": "Your program passed. Beyond the court is the Tool Workshop, where you'll debug and test Python."
+ },
+ "bailiff.idle": {
+  "cs": "Spisy se zavírají samy a archiv drží slib.",
+  "en": "The files close on their own and the archive keeps its promise."
  },
  "toolmaster.start": {
   "cs": "Jsem Ida. V dílně budeme krokovat chybný kód a psát testy pro obyčejné vstupy i jejich hranice.",
   "en": "I'm Ida. Here we'll step through broken code and test ordinary inputs and their boundaries."
  },
  "toolmaster.ready": {
-  "cs": "Umíš najít chybu a zkontrolovat hranice. Zkouška prověří seznam vstupů.",
-  "en": "You can find errors and check boundaries. The trial will validate a list of inputs."
+  "cs": "Umíš najít chybu a zkontrolovat hranice. Zkouška: oprav rozbitý stroj a napiš k němu testy.",
+  "en": "You can find errors and check boundaries. The trial: fix a broken machine and write tests for it."
+ },
+ "toolmaster.boss": {
+  "cs": "Stroj čeká v deníku (J). Tvoje testy musí odhalit každou pokaženou funkci.",
+  "en": "The machine is in the journal (J). Your tests must catch every broken function."
  },
  "toolmaster.done": {
   "cs": "Stroj běží a testy ho hlídají. Za dílnou je Akademie Pythonu.",
@@ -132,12 +276,24 @@
   "en": "The values are correct even at the boundaries."
  },
  "dean.start": {
-  "cs": "Vítej v Akademii Pythonu. Jsem děkanka Moderna. Starý kód přepisujeme, aby se dal číst a testovat.",
-  "en": "Welcome to the Python Academy. I'm Dean Moderna. We rewrite old code so it can be read and tested."
+  "cs": "Vítej v Akademii Pythonu. Jsem děkanka Moderna. Starý kód přepisujeme, aby se dal číst a testovat. Chceš se přidat?",
+  "en": "Welcome to the Python Academy. I'm Dean Moderna. We rewrite old code so it can be read and tested. Will you join us?"
  },
  "dean.ready": {
-  "cs": "Píšeš čitelný Python. Ve zkoušce teď vyber kandidáta podle pravidel Akademie.",
-  "en": "You write readable Python. Now select a candidate according to the Academy's rules."
+  "cs": "Píšeš čitelný Python. Ve zkoušce teď přepiš starý program z knihovny.",
+  "en": "You write readable Python. In the trial, rewrite an old program from the library."
+ },
+ "dean.boss": {
+  "cs": "Svitek čeká v deníku (J). Nový formát výpisu musí jít přidat bez zásahu do ostatního kódu.",
+  "en": "The scroll is in the journal (J). A new output format must be addable without touching the rest of the code."
+ },
+ "lecturer.idle": {
+  "cs": "Co už jednou spočítáme, nemusíme počítat znovu.",
+  "en": "What we've computed once, we needn't compute again."
+ },
+ "student.idle": {
+  "cs": "Generátory jsou úžasné – hodnotu vyrobí, až když je potřeba!",
+  "en": "Generators are wonderful – they make a value only when it's needed!"
  },
  "grandmaster.start": {
   "cs": "Došel jsi do Síně Mistrů. Titul Arcimág Pythonu se nedává za slova. Předložíš Mistrovské dílo?",
@@ -146,6 +302,10 @@
  "grandmaster.ready": {
   "cs": "Testy inventáře máš. Teď napiš celé dílo v Pythonu a ověř hraniční vstupy.",
   "en": "You've checked the inventory tests. Now write the Masterwork in Python and verify boundary inputs."
+ },
+ "grandmaster.boss": {
+  "cs": "Dílo čeká v deníku (J). Malé kroky, časté spouštění – a testy napřed.",
+  "en": "The work is in the journal (J). Small steps, run it often – and tests first."
  },
  "grandmaster.done": {
   "cs": "Rada uznává dílo. Zvládni celý Strom Znalostí pro titul Arcimág Pythonu. Tabule Mistrů už nabízí nové výzvy.",
