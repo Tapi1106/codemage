@@ -706,5 +706,525 @@
   {
     "source": "def make(x):\n    def middle():\n        def inner():\n            nonlocal x\n            x+=1\n            return x\n        return inner\n    return middle()\nf=make(3)\nprint(f(),f())",
     "output": "4 5\n"
+  },
+  {
+    "source": "import sys\ndef f(n): return 0 if n == 0 else 1 + f(n - 1)\nprint(f(900))\nclass N:\n    def __init__(self, n): self.next = N(n - 1) if n else None\n    def __str__(self): return 'x' if self.next is None else 'y' + str(self.next)\n    def __len__(self): return 0 if self.next is None else 1 + len(self.next)\n    def __eq__(self, o): return (self.next is None) == (o.next is None) and (self.next is None or self.next == o.next)\n    def depth(self): return 0 if self.next is None else 1 + self.next.depth()\nn = N(200)\nprint(len(str(n)), len(n), n == N(200), n.depth())\ndef deep(n):\n    return n if n == 0 else sorted([1], key=lambda x: deep(n - 1))[0] + max([deep2(0)])\ndef deep2(n): return n\nprint(deep(150))\nclass R:\n    def __init__(self, x): self.x = x\n    def __repr__(self): return f'R({self.x!r})'\nr = R(1)\nfor i in range(200): r = R([r])\nprint(len(repr(r)))\ndef bad(): return bad()\ntry: bad()\nexcept RecursionError as e: print(type(e).__name__, str(e)[:32])\ndef deco(fn):\n    def w(*a): return fn(*a) + 1\n    return w\n@deco\ndef g(n): return 0 if n == 0 else g(n - 1)\nprint(g(200))\ndef fact(n): return 1 if n < 2 else n * fact(n - 1)\nprint(fact(30), fact(200) % 1000007)\nmemo = {}\ndef comp(n): return [0] if n == 0 else [x + 1 for x in comp(n - 1)]\nprint(comp(300))\nclass M:\n    def __getattr__(self, k): return int(k[1:]) if k == 'a0' else 1 + getattr(self, 'a' + str(int(k[1:]) - 1))\nprint(M().a150)",
+    "output": "900\n201 200 True 200\n1\n1004\nRecursionError maximum recursion depth exceeded\n201\n265252859812191058636308480000000 152656\n[300]\n150\n"
+  },
+  {
+    "source": "def g():\n    try:\n        x = yield 1\n        print('got', x)\n        try:\n            y = yield 2\n        except ValueError as e:\n            print('ve', e)\n            y = yield 'after'\n        print('y', y)\n        yield from inner()\n    finally:\n        print('fin')\ndef inner():\n    r = yield 'in'\n    print('r', r)\n    return 5\nit = g()\nprint(next(it), it.send('a'), it.throw(ValueError('b')), it.send(3), it.send(4) if False else None)\nit.close()\ndef h():\n    for i in range(3):\n        try:\n            if i == 1: return 'ret'\n            yield i\n        finally: print('f', i)\ndef k():\n    v = yield from h()\n    print('v', v)\nprint(list(k()))\ndef loop():\n    for i in range(5):\n        try:\n            if i == 2: continue\n            if i == 3: break\n            print(i)\n        finally: print('fi', i)\n    else: print('else')\n    while True:\n        try: return 'x'\n        finally: print('w')\nprint(loop())\ndef nested():\n    try:\n        try: 1 / 0\n        finally: print('inner')\n    except ZeroDivisionError as e:\n        print(repr(e))\n        try: raise KeyError('a') from e\n        except KeyError as k: print(repr(k.__cause__), repr(k.__context__), k.__suppress_context__)\n    try: e\n    except NameError as x: print(x)\nnested()\ndef fin():\n    try: return 1\n    finally: return 2\nprint(fin())\ngen = (x * x for x in range(4))\nprint(next(gen), list(gen), next(gen, 'end'))\ndef closing():\n    try:\n        while True: yield\n    except GeneratorExit: print('exit'); raise\nc = closing(); next(c); c.close()\ntry: next(c)\nexcept StopIteration as e: print('stop', e.value)\ndef ret():\n    yield 1\n    return 7\nr = ret(); next(r)\ntry: next(r)\nexcept StopIteration as e: print(e.value, e.args)\ndef tree(n):\n    if n:\n        yield from tree(n - 1)\n        yield n\n        yield from tree(n - 1)\nprint(list(tree(4)))\ndef deep(n):\n    if n == 0: yield 'leaf'\n    else: yield from deep(n - 1)\nprint(list(deep(300)))\ndef bad():\n    raise StopIteration\n    yield\ntry: list(bad())\nexcept RuntimeError as e: print(e, repr(e.__cause__))\ng2 = ret()\ntry: g2.send(1)\nexcept TypeError as e: print(e)\ndef sw():\n    a = yield\n    while a: a = yield a * 2\ns = sw(); s.send(None); print(s.send(2), s.send(5))\nwith_ = []\nfrom contextlib import contextmanager\n@contextmanager\ndef cm():\n    print('in')\n    try: yield 5\n    except ValueError as e: print('caught', e)\n    finally: print('out')\nwith cm() as v:\n    print(v); raise ValueError('q')",
+    "output": "got a\nve b\ny 3\n1 2 after in None\nfin\nf 0\nf 1\nv ret\n[0]\n0\nfi 0\n1\nfi 1\nfi 2\nfi 3\nw\nx\ninner\nZeroDivisionError('division by zero')\nZeroDivisionError('division by zero') ZeroDivisionError('division by zero') True\ncannot access local variable 'e' where it is not associated with a value\n2\n0 [1, 4, 9] end\nexit\nstop None\n7 (7,)\n[1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1]\n['leaf']\ngenerator raised StopIteration StopIteration()\ncan't send non-None value to a just-started generator\n4 10\nin\n5\ncaught q\nout\n"
+  },
+  {
+    "source": "x = 1\ndef f():\n    try: print(x)\n    except UnboundLocalError as e: print(e)\n    x = 2\nf()\ndef g():\n    global x\n    x += 1\n    return x\nprint(g(), x)\ndef outer():\n    n = 0\n    def inc():\n        nonlocal n\n        n += 1\n        return n\n    def show(): return n\n    inc(); inc()\n    return n, show()\nprint(outer())\nfs = [lambda: i for i in range(3)]\nprint([q() for q in fs])\ndef d():\n    a = 1\n    del a\n    try: a\n    except UnboundLocalError as e: print(e)\nd()\nclass C:\n    x = 10\n    y = [x for _ in range(2)] if False else x\n    def m(self): return x\n    z = [i * 2 for i in range(3)]\nprint(C().m(), C.y, C.z)\ntry:\n    class D:\n        a = 1\n        b = [a for _ in range(1)]\nexcept NameError as e: print(e)\ndef clos():\n    def inner(): return late\n    try: inner()\n    except NameError as e: print(e)\n    late = 3\n    return inner()\nprint(clos())\ni = 'keep'\n_ = [i for i in range(3)]\nprint(i)\nif (n := 5) > 3: print(n)\nprint([y := 1, y ** 2], y)\ndef w():\n    r = [last := v for v in range(4)]\n    return last\nprint(w())\ntry: undefined\nexcept NameError as e: print(e, e.name)\ndef cond(flag):\n    if flag: v = 1\n    return v\ntry: cond(False)\nexcept UnboundLocalError as e: print(e)\ndef loop():\n    for k in []: pass\n    return k\ntry: loop()\nexcept UnboundLocalError as e: print(e)\ndef star(*a, k=1, **kw): return a, k, kw\nprint(star(1, 2, k=3, z=4), star(*[1], **{'q': 2}))\ndef dflt(a, l=[]):\n    l.append(a); return l\ndflt(1); print(dflt(2), dflt.__defaults__)\nprint(locals() is not None, 'x' in globals())\nclass A:\n    v = 1\n    def f(self): return self.v\n    class B: w = 2\nprint(A.B.w, A().f(), A.B.__qualname__, clos.__qualname__, outer.__code__.co_varnames if False else '')\ndel x\ntry: x\nexcept NameError as e: print(e)",
+    "output": "cannot access local variable 'x' where it is not associated with a value\n2 2\n(2, 2)\n[2, 2, 2]\ncannot access local variable 'a' where it is not associated with a value\n2 10 [0, 2, 4]\nname 'a' is not defined\ncannot access free variable 'late' where it is not associated with a value in enclosing scope\n3\nkeep\n5\n[1, 1] 1\n3\nname 'undefined' is not defined undefined\ncannot access local variable 'v' where it is not associated with a value\ncannot access local variable 'k' where it is not associated with a value\n((1, 2), 3, {'z': 4}) ((1,), 1, {'q': 2})\n[1, 2] ([1, 2],)\nTrue True\n2 1 A.B clos \nname 'x' is not defined\n"
+  },
+  {
+    "source": "class AppError(Exception):\n    def __init__(self, code, msg='m'):\n        super().__init__(msg)\n        self.code = code\n    def __str__(self): return f'[{self.code}] {super().__str__()}'\nclass Sub(AppError): pass\ntry: raise Sub(5, 'zle')\nexcept AppError as e: print(e, repr(e), e.args, e.code, isinstance(e, Sub), type(e).__mro__[1].__name__)\nfor fn in [lambda: {}['a'], lambda: [][3], lambda: int('x'), lambda: 1 / 0, lambda: 1 + 'a', lambda: 'a' + 1, lambda: None.x, lambda: len(5), lambda: (1).foo,\n           lambda: [].index(4), lambda: float('q'), lambda: 'a'.index('z'), lambda: int([]), lambda: sum('ab'), lambda: next(iter([])), lambda: {}.pop('k'), lambda: [].pop(), lambda: set().pop(),\n           lambda: open('nic.txt'), lambda: {[]: 1}, lambda: 5(), lambda: 'x' * 'y', lambda: [1] + (2,), lambda: 1 < 'a', lambda: -'a', lambda: 'abc'[10], lambda: (1, 2)[5], lambda: {1: 2}[3], lambda: range(3)[9],\n           lambda: 1.5 // 0, lambda: 2 % 0, lambda: 0 ** -1, lambda: chr(-1), lambda: ord('ab'), lambda: int('12', 99), lambda: 'a'.join([1]), lambda: max([]), lambda: list(5), lambda: dict([1]), lambda: dict([(1, 2, 3)]),\n           lambda: '{}'.format(), lambda: '{a}'.format(), lambda: '%d' % 'x', lambda: '%s %s' % 1, lambda: f'{1:s}', lambda: f'{\"a\":d}', lambda: round('a'), lambda: abs('a'), lambda: isinstance(1, 2), lambda: hash([]), lambda: iter(3),\n           lambda: [1, 2].remove(5), lambda: 'a'.foo(), lambda: print(sep=1), lambda: 'x'.split(''), lambda: (lambda a, b: 1)(1), lambda: (lambda a: 1)(1, 2), lambda: (lambda a: 1)(b=1), lambda: [3, 'a'].sort(), lambda: sorted([1, None]), lambda: zip(1), lambda: reversed({1}), lambda: divmod(1, 0), lambda: pow(2, -1, 4), lambda: bin(1.5), lambda: [1, 2, 3]['a'], lambda: {1, 2}[0], lambda: input(1, 2)]:\n    try: print(fn())\n    except Exception as e: print(type(e).__name__, '|', e, '|', repr(e))\ntry:\n    a, b = 1, 2, 3\nexcept ValueError as e: print(e)\ntry:\n    a, b, c = 'ab'\nexcept ValueError as e: print(e)\ntry:\n    a, *b, c = [1]\nexcept ValueError as e: print(e)\ntry: a, b = 5\nexcept TypeError as e: print(e)\ntry:\n    try: raise ValueError('a')\n    except ValueError: raise\nexcept ValueError as e: print('re', e)\ntry: raise\nexcept RuntimeError as e: print(e)\ntry:\n    try: 1 / 0\n    except ZeroDivisionError: raise TypeError('t')\nexcept TypeError as e: print(repr(e.__context__), e.__cause__)\ntry: raise ValueError('x') from None\nexcept ValueError as e: print(e.__cause__, e.__suppress_context__)\ntry: raise 5\nexcept TypeError as e: print(e)\ntry: assert 1 == 2, 'why'\nexcept AssertionError as e: print(repr(e))\ntry: assert False\nexcept AssertionError as e: print(repr(e), str(e) == '')\ne = ValueError(1, 'b'); print(e, e.args, repr(e), str(KeyError('k')), str(KeyError(1, 2)))\ne.add_note('n'); print(e.__notes__)\nprint(issubclass(KeyError, LookupError), issubclass(FileNotFoundError, OSError), IOError is OSError, ZeroDivisionError.__mro__)\ndef f():\n    try: raise KeyError('k')\n    except (ValueError, KeyError) as err: return repr(err)\n    else: return 1\nprint(f())\nclass E2(Exception): pass\ntry: raise E2\nexcept E2 as e: print(repr(e), e.args, e.__class__)",
+    "output": "[5] zle Sub('zle') ('zle',) 5 True AppError\nKeyError | 'a' | KeyError('a')\nIndexError | list index out of range | IndexError('list index out of range')\nValueError | invalid literal for int() with base 10: 'x' | ValueError(\"invalid literal for int() with base 10: 'x'\")\nZeroDivisionError | division by zero | ZeroDivisionError('division by zero')\nTypeError | unsupported operand type(s) for +: 'int' and 'str' | TypeError(\"unsupported operand type(s) for +: 'int' and 'str'\")\nTypeError | can only concatenate str (not \"int\") to str | TypeError('can only concatenate str (not \"int\") to str')\nAttributeError | 'NoneType' object has no attribute 'x' | AttributeError(\"'NoneType' object has no attribute 'x'\")\nTypeError | object of type 'int' has no len() | TypeError(\"object of type 'int' has no len()\")\nAttributeError | 'int' object has no attribute 'foo' | AttributeError(\"'int' object has no attribute 'foo'\")\nValueError | 4 is not in list | ValueError('4 is not in list')\nValueError | could not convert string to float: 'q' | ValueError(\"could not convert string to float: 'q'\")\nValueError | substring not found | ValueError('substring not found')\nTypeError | int() argument must be a string, a bytes-like object or a real number, not 'list' | TypeError(\"int() argument must be a string, a bytes-like object or a real number, not 'list'\")\nTypeError | unsupported operand type(s) for +: 'int' and 'str' | TypeError(\"unsupported operand type(s) for +: 'int' and 'str'\")\nStopIteration |  | StopIteration()\nKeyError | 'k' | KeyError('k')\nIndexError | pop from empty list | IndexError('pop from empty list')\nKeyError | 'pop from an empty set' | KeyError('pop from an empty set')\nFileNotFoundError | [Errno 2] No such file or directory: 'nic.txt' | FileNotFoundError(2, 'No such file or directory')\nTypeError | unhashable type: 'list' | TypeError(\"unhashable type: 'list'\")\nTypeError | 'int' object is not callable | TypeError(\"'int' object is not callable\")\nTypeError | can't multiply sequence by non-int of type 'str' | TypeError(\"can't multiply sequence by non-int of type 'str'\")\nTypeError | can only concatenate list (not \"tuple\") to list | TypeError('can only concatenate list (not \"tuple\") to list')\nTypeError | '<' not supported between instances of 'int' and 'str' | TypeError(\"'<' not supported between instances of 'int' and 'str'\")\nTypeError | bad operand type for unary -: 'str' | TypeError(\"bad operand type for unary -: 'str'\")\nIndexError | string index out of range | IndexError('string index out of range')\nIndexError | tuple index out of range | IndexError('tuple index out of range')\nKeyError | 3 | KeyError(3)\nIndexError | range object index out of range | IndexError('range object index out of range')\nZeroDivisionError | float floor division by zero | ZeroDivisionError('float floor division by zero')\nZeroDivisionError | integer modulo by zero | ZeroDivisionError('integer modulo by zero')\nZeroDivisionError | 0.0 cannot be raised to a negative power | ZeroDivisionError('0.0 cannot be raised to a negative power')\nValueError | chr() arg not in range(0x110000) | ValueError('chr() arg not in range(0x110000)')\nTypeError | ord() expected a character, but string of length 2 found | TypeError('ord() expected a character, but string of length 2 found')\nValueError | int() base must be >= 2 and <= 36, or 0 | ValueError('int() base must be >= 2 and <= 36, or 0')\nTypeError | sequence item 0: expected str instance, int found | TypeError('sequence item 0: expected str instance, int found')\nValueError | max() iterable argument is empty | ValueError('max() iterable argument is empty')\nTypeError | 'int' object is not iterable | TypeError(\"'int' object is not iterable\")\nTypeError | cannot convert dictionary update sequence element #0 to a sequence | TypeError('cannot convert dictionary update sequence element #0 to a sequence')\nValueError | dictionary update sequence element #0 has length 3; 2 is required | ValueError('dictionary update sequence element #0 has length 3; 2 is required')\nIndexError | Replacement index 0 out of range for positional args tuple | IndexError('Replacement index 0 out of range for positional args tuple')\nKeyError | 'a' | KeyError('a')\nTypeError | %d format: a real number is required, not str | TypeError('%d format: a real number is required, not str')\nTypeError | not enough arguments for format string | TypeError('not enough arguments for format string')\nValueError | Unknown format code 's' for object of type 'int' | ValueError(\"Unknown format code 's' for object of type 'int'\")\nValueError | Unknown format code 'd' for object of type 'str' | ValueError(\"Unknown format code 'd' for object of type 'str'\")\nTypeError | type str doesn't define __round__ method | TypeError(\"type str doesn't define __round__ method\")\nTypeError | bad operand type for abs(): 'str' | TypeError(\"bad operand type for abs(): 'str'\")\nTypeError | isinstance() arg 2 must be a type, a tuple of types, or a union | TypeError('isinstance() arg 2 must be a type, a tuple of types, or a union')\nTypeError | unhashable type: 'list' | TypeError(\"unhashable type: 'list'\")\nTypeError | 'int' object is not iterable | TypeError(\"'int' object is not iterable\")\nValueError | list.remove(x): x not in list | ValueError('list.remove(x): x not in list')\nAttributeError | 'str' object has no attribute 'foo' | AttributeError(\"'str' object has no attribute 'foo'\")\nTypeError | sep must be None or a string, not int | TypeError('sep must be None or a string, not int')\nValueError | empty separator | ValueError('empty separator')\nTypeError | <lambda>.<locals>.<lambda>() missing 1 required positional argument: 'b' | TypeError(\"<lambda>.<locals>.<lambda>() missing 1 required positional argument: 'b'\")\nTypeError | <lambda>.<locals>.<lambda>() takes 1 positional argument but 2 were given | TypeError('<lambda>.<locals>.<lambda>() takes 1 positional argument but 2 were given')\nTypeError | <lambda>.<locals>.<lambda>() got an unexpected keyword argument 'b' | TypeError(\"<lambda>.<locals>.<lambda>() got an unexpected keyword argument 'b'\")\nTypeError | '<' not supported between instances of 'str' and 'int' | TypeError(\"'<' not supported between instances of 'str' and 'int'\")\nTypeError | '<' not supported between instances of 'NoneType' and 'int' | TypeError(\"'<' not supported between instances of 'NoneType' and 'int'\")\nTypeError | 'int' object is not iterable | TypeError(\"'int' object is not iterable\")\nTypeError | 'set' object is not reversible | TypeError(\"'set' object is not reversible\")\nZeroDivisionError | integer division or modulo by zero | ZeroDivisionError('integer division or modulo by zero')\nValueError | base is not invertible for the given modulus | ValueError('base is not invertible for the given modulus')\nTypeError | 'float' object cannot be interpreted as an integer | TypeError(\"'float' object cannot be interpreted as an integer\")\nTypeError | list indices must be integers or slices, not str | TypeError('list indices must be integers or slices, not str')\nTypeError | 'set' object is not subscriptable | TypeError(\"'set' object is not subscriptable\")\nTypeError | input expected at most 1 argument, got 2 | TypeError('input expected at most 1 argument, got 2')\ntoo many values to unpack (expected 2)\nnot enough values to unpack (expected 3, got 2)\nnot enough values to unpack (expected at least 2, got 1)\ncannot unpack non-iterable int object\nre a\nNo active exception to reraise\nZeroDivisionError('division by zero') None\nNone True\nexceptions must derive from BaseException\nAssertionError('why')\nAssertionError() True\n(1, 'b') (1, 'b') ValueError(1, 'b') 'k' (1, 2)\n['n']\nTrue True True (<class 'ZeroDivisionError'>, <class 'ArithmeticError'>, <class 'Exception'>, <class 'BaseException'>, <class 'object'>)\nKeyError('k')\nE2() () <class '__main__.E2'>\n"
+  },
+  {
+    "source": "d = {True: 'a', 2.0: 'b', (1, 2): 'c', None: 'd'}\nprint(d, d[1], d[2], d[(1, 2)], list(d))\nd[1] = 'z'; d[2] = 'y'; print(d)\nclass K:\n    def __init__(self, v): self.v = v\n    def __hash__(self): return hash(self.v)\n    def __eq__(self, o): return isinstance(o, K) and self.v == o.v\n    def __repr__(self): return f'K{self.v}'\nm = {K(i): i for i in range(50)}\nprint(m[K(7)], K(99) in m, len(m), len({K(1), K(1), K(2)}))\ntry:\n    for k in d: d[object()] = 1\nexcept RuntimeError as e: print(e)\ntry:\n    s = {1, 2, 3}\n    for x in s: s.add(x + 10)\nexcept RuntimeError as e: print(e)\ntry:\n    q = {1: 1, 2: 2}\n    for x in q: del q[x]\nexcept RuntimeError as e: print(e)\na = {'x': 1, 'y': 2}; ks = a.keys(); vs = a.values(); it = a.items()\na['z'] = 3\nprint(ks, vs, it, len(ks), ks & {'x', 'q'}, ks | {'w'} == {'x', 'y', 'z', 'w'}, ks - {'x'} == {'y', 'z'}, ('x', 1) in it, it & {('x', 1)})\nprint(a | {'x': 9}, {**a, 'k': 0}, dict(a, m=1), dict([(1, 2)]), dict(zip('ab', [1, 2])))\na |= {'x': 5}; print(a, a.pop('x'), a.pop('nic', None), a.setdefault('l', []), a.get('g'), a.popitem())\nprint({1: 1, 2: 2} == {2: 2, 1: 1.0}, {1} == {1.0}, {1, 2} <= {1, 2, 3}, {1, 2} ^ {2, 3}, {1, 2}.isdisjoint([3]), frozenset([1, 2]) == {1, 2})\nprint({1: {'a': [1, (2,)]}}, set(), {'a'}, frozenset(), frozenset({3}), dict())\nprint(list(reversed({'a': 1, 'b': 2})), sorted({3: 1, 1: 2}), max({1: 5, 3: 0}), sum({1: 5, 3: 0}))\nprint({float('nan'): 1}, {0: 'a', False: 'b', 0.0: 'c'}, {'1': 1, 1: 2}, {-1: 'm', -2: 'n'}[-2])\nbig = {(i, i + 1): i for i in range(3000)}\nprint(big[(2999, 3000)], (5, 6) in big, (6, 5) in big)\nclass D(dict):\n    def __missing__(self, k): return k * 2\nprint(D(a=1)['zz'], D(a=1), type(D(a=1)).__name__)\nprint({}.fromkeys('ab', 0), dict.fromkeys([1, 2]), {1, 2, 3} - {1} | {9})\ne = {}; e['self'] = e; print(e)\nprint({1: 2}.items() == {1: 2}.items(), {1: 1}.keys() == {1}, hash((1, 2)) == hash((1, 2)), hash('a') == hash('a'), hash(1) == hash(1.0) == hash(True))",
+    "output": "{True: 'a', 2.0: 'b', (1, 2): 'c', None: 'd'} a b c [True, 2.0, (1, 2), None]\n{True: 'z', 2.0: 'y', (1, 2): 'c', None: 'd'}\n7 False 50 2\ndictionary changed size during iteration\nSet changed size during iteration\ndictionary changed size during iteration\ndict_keys(['x', 'y', 'z']) dict_values([1, 2, 3]) dict_items([('x', 1), ('y', 2), ('z', 3)]) 3 {'x'} True True True {('x', 1)}\n{'x': 9, 'y': 2, 'z': 3} {'x': 1, 'y': 2, 'z': 3, 'k': 0} {'x': 1, 'y': 2, 'z': 3, 'm': 1} {1: 2} {'a': 1, 'b': 2}\n{'y': 2, 'z': 3} 5 None [] None ('l', [])\nTrue True True {1, 3} True True\n{1: {'a': [1, (2,)]}} set() {'a'} frozenset() frozenset({3}) {}\n['b', 'a'] [1, 3] 3 4\n{nan: 1} {0: 'c'} {'1': 1, 1: 2} n\n2999 True False\nzzzz {'a': 1} D\n{'a': 0, 'b': 0} {1: None, 2: None} {9, 2, 3}\n{'self': {...}}\nTrue True True True True\n"
+  },
+  {
+    "source": "class A:\n    def who(self): return 'A'\n    @classmethod\n    def make(cls): return cls.__name__\n    @staticmethod\n    def st(x): return x + 1\nclass B(A):\n    def who(self): return 'B' + super().who()\n    @classmethod\n    def make(cls): return 'b' + super().make()\nclass C(A):\n    def who(self): return 'C' + super().who()\nclass D(B, C):\n    def who(self): return 'D' + super().who()\nprint(D().who(), D.make(), D.st(1), [c.__name__ for c in D.__mro__], D.mro() == list(D.__mro__))\ntry:\n    class X(A, D): pass\nexcept TypeError as e: print(e)\nclass V:\n    def __init__(self, x): self.x = x\n    def __add__(self, o): return V(self.x + (o.x if isinstance(o, V) else o)) if isinstance(o, (V, int)) else NotImplemented\n    __radd__ = __add__\n    def __repr__(self): return f'V({self.x})'\n    def __lt__(self, o): return self.x < o.x\n    def __getitem__(self, i): return (self.x, i)\n    def __setitem__(self, i, v): print('set', i, v)\n    def __delitem__(self, i): print('del', i)\n    def __contains__(self, i): return i == self.x\n    def __call__(self, *a, **k): return a, k\n    def __neg__(self): return V(-self.x)\n    def __bool__(self): return self.x != 0\n    def __matmul__(self, o): return 'mat'\n    def __iter__(self): return iter([self.x])\n    def __iadd__(self, o): self.x += 100; return self\n    def __index__(self): return self.x\n    def __format__(self, s): return f'<{s}>'\n    def __enter__(self): print('enter'); return self\n    def __exit__(self, *a): print('exit', a[0]); return True\nv = V(3)\nprint(v + 1, 1 + v, sum([V(1), V(2)]), v[1:2], v['a', 2], 3 in v, v(1, a=2), -v, bool(V(0)), v @ 1, list(v), [0, 1, 2, 3, 4][v], f'{v:abc}', min(V(2), V(1)), sorted([V(3), V(1)]))\nv[1] = 2; del v[0]; v += 1; print(v)\nwith v as q: raise ValueError\ntry: v + 'a'\nexcept TypeError as e: print(e)\nclass P:\n    __slots__ = ('_t',)\n    def __init__(self): self._t = 1\n    @property\n    def t(self): \"doc\"; return self._t\n    @t.setter\n    def t(self, v): self._t = v * 2\n    @t.deleter\n    def t(self): print('deleted')\np = P(); p.t = 5; print(p.t); del p.t\ntry: p.zz = 1\nexcept AttributeError as e: print(e)\nclass RO:\n    @property\n    def a(self): return 1\ntry: RO().a = 2\nexcept AttributeError as e: print(e)\nclass M:\n    __secret = 1\n    def __init__(self): self.__x = 2\n    def get(self): return self.__x + self.__secret\nm = M(); print(m.get(), m.__dict__, vars(m), hasattr(m, '__x'), M._M__secret)\nclass S:\n    def __setattr__(self, k, v): super().__setattr__(k, v + 1)\n    def __getattr__(self, k): return 'no ' + k\ns = S(); s.a = 1; print(s.a, s.b)\nclass Sing:\n    _i = None\n    def __new__(cls, *a):\n        if cls._i is None: cls._i = super().__new__(cls)\n        return cls._i\n    def __init__(self, *a): self.a = a\nprint(Sing(1) is Sing(2), Sing(3).a)\nclass L(list):\n    def total(self): return sum(self)\nclass I(int):\n    def dbl(self): return self * 2\nclass T(str):\n    def sh(self): return self.upper() + '!'\nclass TT(tuple):\n    def __new__(cls, a, b): return super().__new__(cls, (a, b))\nl = L([1, 2]); l.append(3); print(l, l.total(), len(l), I(5).dbl(), I(5) + 1, T('ab').sh(), TT(1, 2), isinstance(l, list), l + [1], type(l + [1]).__name__, type(l[:1]).__name__)\ndef fn(): \"dd\"\nfn.count = 1; fn.count += 1; print(fn.count, fn.__doc__, fn.__name__, fn.__dict__)\nprint(isinstance(1, int | str), isinstance('a', (int, str)), issubclass(bool, int), isinstance(True, int), isinstance(None, type(None)))\nclass Meta(type):\n    def __new__(m, n, b, d, **k): d['tag'] = n.lower(); return super().__new__(m, n, b, d)\n    def __call__(cls, *a): print('call', a); return super().__call__(*a)\nclass Z(metaclass=Meta):\n    def __init__(self, a=0): self.a = a\nprint(Z(4).a, Z.tag, type(Z))\nclass Desc:\n    def __set_name__(self, o, n): self.n = n\n    def __get__(self, i, o): return self if i is None else i.__dict__.get(self.n, 'none')\n    def __set__(self, i, v): i.__dict__[self.n] = v * 10\nclass U: f = Desc()\nu = U(); print(u.f); u.f = 2; print(u.f, u.__dict__)\nclass Base:\n    subs = []\n    def __init_subclass__(cls, tag=None, **k): cls.subs.append((cls.__name__, tag))\nclass S1(Base, tag='q'): pass\nprint(Base.subs, Base.__subclasses__())\nclass Eq:\n    def __init__(s, a): s.a = a\n    def __eq__(s, o): return s.a == o.a\nprint(Eq(1) == Eq(1), Eq(1) != Eq(2), Eq.__hash__)\ntry: hash(Eq(1))\nexcept TypeError as e: print(e)\nfrom abc import ABC, abstractmethod\nclass Sh(ABC):\n    @abstractmethod\n    def area(self): ...\n    @property\n    @abstractmethod\n    def nm(self): ...\ntry: Sh()\nexcept TypeError as e: print(e)\nclass NoInit: pass\ntry: NoInit(1)\nexcept TypeError as e: print(e)\nclass In:\n    def __init__(self, a): pass\ntry: In()\nexcept TypeError as e: print(e)\no = object(); print(type(o), type(A), A.who.__qualname__, D().who.__self__.__class__.__name__, A.__dict__['make'].__class__.__name__)\nprint(getattr(D(), 'nic', 5), callable(D), dir(A())[-3:], A.__module__, type('Dyn', (A,), {'z': 1})().z)",
+    "output": "DBCA bD 2 ['D', 'B', 'C', 'A', 'object'] True\nCannot create a consistent method resolution\norder (MRO) for bases A, D\nV(4) V(4) V(3) (3, slice(1, 2, None)) (3, ('a', 2)) True ((1,), {'a': 2}) V(-3) False mat [3] 3 <abc> V(1) [V(1), V(3)]\nset 1 2\ndel 0\nV(103)\nenter\nexit <class 'ValueError'>\nunsupported operand type(s) for +: 'V' and 'str'\n10\ndeleted\n'P' object has no attribute 'zz'\nproperty 'a' of 'RO' object has no setter\n3 {'_M__x': 2} {'_M__x': 2} False 1\n2 no b\nTrue (3,)\n[1, 2, 3] 6 3 10 6 AB! (1, 2) True [1, 2, 3, 1] list list\n2 dd fn {'count': 2}\nTrue True True True True\ncall (4,)\n4 z <class '__main__.Meta'>\nnone\n20 {'f': 20}\n[('S1', 'q')] [<class '__main__.S1'>]\nTrue True None\nunhashable type: 'Eq'\nCan't instantiate abstract class Sh without an implementation for abstract methods 'area', 'nm'\nNoInit() takes no arguments\nIn.__init__() missing 1 required positional argument: 'a'\n<class 'object'> <class 'type'> A.who D classmethod\n5 True ['make', 'st', 'who'] __main__ 1\n"
+  },
+  {
+    "source": "inf = float('inf'); nan = float('nan')\nprint(inf, -inf, nan, inf - inf, 1e308 * 10, nan == nan, inf > 10 ** 400 if False else '')\nprint(-7 // 2, -7 % 3, 7 % -3, -7.5 // 2, -7.5 % 2, 7.5 % -2, divmod(-7, 2), divmod(7.5, -2), 5 % 3.0, -1 % 1e-20, 2 ** -1, 2 ** 0.5, (-8) ** (1 / 3) if False else '', 0.0 ** 0, 10 ** 20, 2 ** 200)\nprint(sum([0.1] * 10), 0.1 + 0.2, 1e16, 1e15, 123456789012345678, 1e-5, 0.0001, 1.0, 100000.0, 1e22, 1.5e300, 5e-324, -0.0)\nprint(round(2.5), round(3.5), round(-2.5), round(2.675, 2), round(1234, -2), round(1.005, 2), round(5.0), round(0.5, 0), round(1e20, 2), type(round(2.0)))\na = 123456789012345678901234567890; b = -987654321098765432109876543210\nprint(a + b, a - b, a * b, a // 7, b // 7, a % 97, b % 97, b % -97, a ** 3, -a, abs(b), a > b, a == a + 0, a & b, a | b, a ^ b, ~a, a >> 5, b >> 5, a << 7, hash(a) == hash(a), int(str(a)) == a, float(a), a / b, divmod(b, 1000), pow(a, 5, 1000007), a.bit_length(), bin(2 ** 70), hex(b), oct(a))\nprint(9223372036854775807 + 1, -9223372036854775808 - 1, 9223372036854775807 * 2, 2 ** 63, -2 ** 63, (2 ** 63) - 1, 2 ** 64 // 2 ** 60, 1 << 64, (1 << 64) >> 60, 4611686018427387904 * 2, abs(-9223372036854775808), -9223372036854775808 // -1, 3037000500 * 3037000500)\nprint(f'{3.14159:.2f} {3.14159:10.3f}| {42:05d} {42:<6}|{42:>6}|{42:^6}|{42:+d} {-42: d} {1234567:,} {1234567.891:,.2f} {255:x} {255:#X} {5:b} {5:#010b} {0.256:.1%} {12345.678:e} {12345.678:.3g} {1e10:g} {\"abc\":*^9} {\"abc\":.2} {True:d} {65:c} {1234567:_} {3.0} {3.0:g} {1e100}')\nw = 10; p = 3; print(f'{3.14159:{w}.{p}f}|{\"x\":>{w}}|{w=}|{w!r:>4}|{p + 1 = }|{{}}|{\"a\" if w else \"b\"}|{[1, 2][0]}|{ {\"a\": 1}[\"a\"] }')\nprint('%5.2f|%-5d|%05d|%x|%s|%r|%%|%e|%+d' % (3.14159, 42, 42, 255, 'a', 'a', 12345.678, 5), '%(a)s' % {'a': 1}, '%s' % (1,), '%c' % 65, '%.3s' % 'abcdef', '%*d' % (5, 3))\nprint('{0} {1} {0} {a} {b[0]} {c.real}'.format(1, 2, a=3, b=[4], c=5), '{:>{w}}'.format('a', w=5), '{!r}'.format('a'))\nprint('a\\tb\\\\n\\x41ř\\N{BULLET}\\101\\\nc', r'\\n', 'it\\'s', \"it's\", 'a\"b', 'a\\'b\"c', repr('a\\nb\\t\\x7f\\xa0'), 'é', ascii('é'))\nprint(int('0x1f', 16), int('101', 2), int('0b11', 0), int(' 42 '), int('1_000'), int(-3.9), float('1e3'), float(' -2.5 '), int('ff', 16), 0xff, 0o17, 0b11, 1_000_000, 1e3, .5, 5.)\nprint((0.1).as_integer_ratio(), (5).bit_length(), (2.0).is_integer(), 1.5.hex() if False else '', (255).to_bytes if False else '', 3 .real)\nprint(True + True, True == 1, bool(0.0), not '', 1 < 2 < 3, 1 < 3 > 2, 3 if 0 else 4, 1 and 'a', 0 or 'b', None or 0)\nprint(7 / 2, 6 / 2, 1 / 3, 2 / 3, 1e300 * 1e10, 100 * 1.1, 1.1 * 3, 4.35 * 100, 1 - 0.9)\nprint(max(1, 2.5), min('b', 'a'), sum([1, 2.5]), sum([[1], [2]], []), abs(-3.5), pow(2, 10), pow(3, 4, 5), pow(3, -1, 7), 5 ^ 3, 5 & 3, 5 | 3, ~5, 1 << 3, -5 >> 1)\nprint(1.0 == 1, 0.1 + 0.2 == 0.3, 10 ** 16 == 1e16, 2 ** 53 + 1 == float(2 ** 53 + 1), 10 ** 400 > 1e308, int(1e25), 1e23, float('123456789.123456789'))\nprint(str(1e5), 1.23e-7, 123456.789e3, 3.0e8, 0.1 + 0.7, 1 / 7, 22 / 7, 9.99e22, 1.7976931348623157e308, 2.2250738585072014e-308)\nprint('%.10f' % 0.1, '%.20f' % 0.1, f'{0.1:.25f}', f'{1e22:.2f}', f'{2.5:.0f}', f'{3.5:.0f}', f'{0.5:.0f}', f'{1.45:.1f}', f'{123456789.0:.3e}')",
+    "output": "inf -inf nan nan inf False \n-4 2 -2 -4.0 0.5 -0.5 (-4, 1) (-4.0, -0.5) 2.0 3.2714542095686434e-21 0.5 1.4142135623730951  1.0 100000000000000000000 1606938044258990275541962092341162602522202993782792835301376\n1.0 0.30000000000000004 1e+16 1000000000000000.0 123456789012345678 1e-05 0.0001 1.0 100000.0 1e+22 1.5e+300 5e-324 -0.0\n2 4 -2 2.67 1200 1.0 5 0.0 1e+20 <class 'int'>\n-864197532086419753208641975320 1111111110111111111011111111100 -121932631137021795226185032733622923332237463801111263526900 17636684144620811271604938270 -141093474442680776015696649030 52 57 -40 1881676372353657772546716040589641726257477229849409426207693797722198701224860897069000 -123456789012345678901234567890 987654321098765432109876543210 True True 121512828827855409466171785234 -985710360914275162674813760554 -1107223189742130572140985545788 -123456789012345678901234567891 3858024656635802465663580246 -30864197534336419753433641976 15802468993580246899358024689920 True True 1.2345678901234568e+29 -0.1249999988609375 (-987654321098765432109876544, 790) 260161 97 0b10000000000000000000000000000000000000000000000000000000000000000000000 -0xc7748819dffb62438d1c67eea 0o143564417755415637016711617605322\n9223372036854775808 -9223372036854775809 18446744073709551614 9223372036854775808 -9223372036854775808 9223372036854775807 16 18446744073709551616 16 9223372036854775808 9223372036854775808 9223372036854775808 9223372037000250000\n3.14      3.142| 00042 42    |    42|  42  |+42 -42 1,234,567 1,234,567.89 ff 0XFF 101 0b00000101 25.6% 1.234568e+04 1.23e+04 1e+10 ***abc*** ab 1 A 1_234_567 3.0 3 1e+100\n     3.142|         x|w=10|  10|p + 1 = 4|{}|a|1|1\n 3.14|42   |00042|ff|a|'a'|%|1.234568e+04|+5 1 1 A abc     3\n1 2 1 3 4 5     a 'a'\na\tb\\nAř•Ac \\n it's it's a\"b a'b\"c 'a\\nb\\t\\x7f\\xa0' é '\\xe9'\n31 5 3 42 1000 -3 1000.0 -2.5 255 255 15 3 1000000 1000.0 0.5 5.0\n(3602879701896397, 36028797018963968) 3 True   3\n2 True False True True True 4 a b 0\n3.5 3.0 0.3333333333333333 0.6666666666666666 inf 110.00000000000001 3.3000000000000003 434.99999999999994 0.09999999999999998\n2.5 a 3.5 [1, 2] 3.5 1024 1 5 6 1 7 -6 8 -3\nTrue False True False True 10000000000000000905969664 1e+23 123456789.12345679\n100000.0 1.23e-07 123456789.0 300000000.0 0.7999999999999999 0.14285714285714285 3.142857142857143 9.99e+22 1.7976931348623157e+308 2.2250738585072014e-308\n0.1000000000 0.10000000000000000555 0.1000000000000000055511151 10000000000000000000000.00 2 4 0 1.4 1.235e+08\n"
+  },
+  {
+    "source": "def m(x):\n    match x:\n        case 0 | 1 as n: return f'small {n}'\n        case int() as i if i > 100: return f'big {i}'\n        case [1, *rest] as whole: return f'{rest} {whole}'\n        case {'k': str(v), **r}: return f'{v} {r}'\n        case (a, (b, c)): return f'{a}{b}{c}'\n        case str() | float(): return 'sf'\n        case None: return 'none'\n        case _: return 'other'\nprint([m(q) for q in [0, 1, 500, [1, 2, 3], {'k': 'v', 'z': 1}, (5, (6, 7)), 'a', 1.5, None, {'k': 1}, 50]])\nclass Pt:\n    __match_args__ = ('x', 'y')\n    def __init__(s, x, y): s.x = x; s.y = y\nmatch Pt(1, 2):\n    case Pt(1, y=yy) as p: print(yy, p.x)\na, (b, *c), d = 1, (2, 3, 4), 5; print(a, b, c, d)\nx = y = [1]; y.append(2); print(x)\nz = 1,; print(z)\nprint(*[1, 2], *'ab', sep='-', end='!\\n')\nprint([*range(3), *'x'], {**{'a': 1}, 'b': 2}, (*[1], 2), {*[1], 2})\nl = [0, 1, 2, 3, 4, 5]; l[1:3] = ['a']; print(l, l[::-1], l[-2:], l[::2]); del l[::2]; print(l)\nl[len(l):] = [9]; print(l)\nfor i, (p, q) in enumerate([(1, 2), (3, 4)], 1): print(i, p, q)\nelse: print('done')\nprint([(i, j) for i in range(3) for j in range(i) if i + j > 1], {k: v for k, v in zip('ab', (1, 2))}, {i % 2 for i in range(5)})\nf = lambda *a, b=2, **k: (a, b, k); print(f(1, c=3))\ndef kw(a, /, b, *, c): return a, b, c\nprint(kw(1, b=2, c=3))\ntry: kw(a=1, b=2, c=3)\nexcept TypeError as e: print(e)\nif True: pass; print('semi')\ns = '''a\nb'''; print(s, \"x\" 'y' f'{1}z')\nprint(1 if False else 2 if False else 3, not 1 in [1], 1 is not None)\nwhile True:\n    break\nelse: print('no')\nprint(f'{\"nested \" + f\"{1 + 1}\"}', f\"{'a' 'b'}\", f'{x!r:>10}', f\"{'q':>{2 + 3}}\")\nassert (1, 'x')\nprint(__name__, ...)\ndef ann(a: int, b: 'str' = 'x') -> list[int]: ...\nprint(ann.__annotations__, ann(1))\nv: int = 3; w: str\nprint(v, __annotations__)\nprint(sorted([3, 1, 2], reverse=True), sorted('bAc', key=str.lower), list(map(lambda a, b: a + b, [1, 2], [3, 4])), any([]), all([]))",
+    "output": "['small 0', 'small 1', 'big 500', '[2, 3] [1, 2, 3]', \"v {'z': 1}\", '567', 'sf', 'sf', 'none', 'other', 'other']\n2 1\n1 2 [3, 4] 5\n[1, 2]\n(1,)\n1-2-a-b!\n[0, 1, 2, 'x'] {'a': 1, 'b': 2} (1, 2) {1, 2}\n[0, 'a', 3, 4, 5] [5, 4, 3, 'a', 0] [4, 5] [0, 3, 5]\n['a', 4]\n['a', 4, 9]\n1 1 2\n2 3 4\ndone\n[(2, 0), (2, 1)] {'a': 1, 'b': 2} {0, 1}\n((1,), 2, {'c': 3})\n(1, 2, 3)\nkw() got some positional-only arguments passed as keyword arguments: 'a'\nsemi\na\nb xy1z\n3 False True\nnested 2 ab     [1, 2]     q\n__main__ Ellipsis\n{'a': <class 'int'>, 'b': 'str', 'return': list[int]} None\n3 {'v': <class 'int'>, 'w': <class 'str'>}\n[3, 2, 1] ['A', 'b', 'c'] [4, 6] False True\n"
+  },
+  {
+    "source": "# tokenizér, parser a vyhodnocení výrazů\nfrom __future__ import annotations\nfrom dataclasses import dataclass, field\nfrom typing import Callable, Iterator, Union\nimport re, operator\nfrom enum import Enum, auto\nfrom functools import reduce, lru_cache, partial, singledispatch, total_ordering, cached_property\nclass Kind(Enum):\n    NUM = auto(); OP = auto(); LP = '('; RP = ')'; NAME = auto()\n@dataclass(frozen=True, slots=True)\nclass Tok:\n    kind: Kind\n    text: str\n    pos: int = field(default=0, compare=False)\nSPEC = [(Kind.NUM, r'\\d+(?:\\.\\d+)?'), (Kind.NAME, r'[a-z]\\w*'), (Kind.OP, r'[-+*/^]'), (Kind.LP, r'\\('), (Kind.RP, r'\\)')]\nRX = re.compile('|'.join(f'(?P<{k.name}>{p})' for k, p in SPEC) + r'|(?P<WS>\\s+)|(?P<BAD>.)')\ndef lex(s: str) -> Iterator[Tok]:\n    for m in RX.finditer(s):\n        if m.lastgroup == 'WS': continue\n        if m.lastgroup == 'BAD': raise SyntaxError(f'bad {m.group()!r} at {m.start()}')\n        yield Tok(Kind[m.lastgroup], m.group(), m.start())\nclass Node:\n    def eval(self, env): raise NotImplementedError\n@dataclass\nclass Num(Node):\n    v: float\n    def eval(self, env): return self.v\n@dataclass\nclass Var(Node):\n    n: str\n    def eval(self, env):\n        try: return env[self.n]\n        except KeyError: raise NameError(f'unknown {self.n}') from None\n@dataclass\nclass Bin(Node):\n    op: str; l: Node; r: Node\n    OPS = {'+': operator.add, '-': operator.sub, '*': operator.mul, '/': operator.truediv, '^': operator.pow}\n    def eval(self, env): return self.OPS[self.op](self.l.eval(env), self.r.eval(env))\nPREC = {'+': (1, 2), '-': (1, 2), '*': (3, 4), '/': (3, 4), '^': (6, 5)}\nclass Parser:\n    def __init__(self, s): self.t = list(lex(s)); self.i = 0\n    def peek(self): return self.t[self.i] if self.i < len(self.t) else None\n    def next(self): t = self.peek(); self.i += 1; return t\n    def expr(self, m=0):\n        t = self.next()\n        match t:\n            case None: raise SyntaxError('eof')\n            case Tok(Kind.NUM, x): l = Num(float(x) if '.' in x else int(x))\n            case Tok(kind=Kind.NAME, text=n): l = Var(n)\n            case Tok(Kind.LP): l = self.expr(); assert self.next().kind is Kind.RP, 'missing )'\n            case Tok(Kind.OP, '-'): l = Bin('-', Num(0), self.expr(5))\n            case _: raise SyntaxError(f'unexpected {t.text}')\n        while (t := self.peek()) and t.kind is Kind.OP and PREC[t.text][0] >= m:\n            self.next(); l = Bin(t.text, l, self.expr(PREC[t.text][1]))\n        return l\nfor s in ['1+2*3', '2^3^2', '(1+2)*x-4/2', '-3+5', '1+', '1$2', 'y', '(1', '4 / 0', '10-3-2']:\n    try: print(s, '=', Parser(s).expr().eval({'x': 1.5}))\n    except (SyntaxError, NameError, AssertionError, ArithmeticError, AttributeError) as e: print(s, type(e).__name__, e)\nprint(Parser('1+x').expr(), next(lex('a')))\ntry: next(lex('a')).text = 'b'\nexcept Exception as e: print(type(e).__name__, e)\n@total_ordering\nclass Ver:\n    def __init__(self, s): self.p = tuple(map(int, s.split('.')))\n    def __eq__(self, o): return self.p == o.p\n    def __lt__(self, o): return self.p < o.p\n    def __repr__(self): return '.'.join(map(str, self.p))\nprint(sorted(map(Ver, '1.10 1.2 1.2.3 0.9'.split())), Ver('1.0') >= Ver('0.9'), max([Ver('2.0'), Ver('10.0')]))\n@singledispatch\ndef show(x): return f'obj {x}'\n@show.register\ndef _(x: int): return f'int {x}'\n@show.register(list)\ndef _(x): return 'list ' + ','.join(show(i) for i in x)\nprint(show([1, 'a', [2.5]]), show(True))\n@lru_cache(maxsize=None)\ndef ways(n, coins=(1, 5, 10)): return 1 if n == 0 else 0 if n < 0 or not coins else ways(n - coins[-1], coins) + ways(n, coins[:-1])\nprint(ways(50), ways.cache_info().hits > 0, partial(int, base=2)('101'), reduce(lambda a, b: a * b, range(1, 6)))\nclass T:\n    @cached_property\n    def big(self): print('calc'); return 42\nt = T(); print(t.big, t.big, t.__dict__)",
+    "output": "1+2*3 = 7\n2^3^2 = 512\n(1+2)*x-4/2 = 2.5\n-3+5 = 2\n1+ SyntaxError eof\n1$2 SyntaxError bad '$' at 1\ny NameError unknown y\n(1 AttributeError 'NoneType' object has no attribute 'kind'\n4 / 0 ZeroDivisionError division by zero\n10-3-2 = 5\nBin(op='+', l=Num(v=1), r=Var(n='x')) Tok(kind=<Kind.NAME: 3>, text='a', pos=0)\nFrozenInstanceError cannot assign to field 'text'\n[0.9, 1.2, 1.2.3, 1.10] True 10.0\nlist int 1,obj a,list obj 2.5 int True\n36 True 5 120\ncalc\n42 42 {'big': 42}\n"
+  },
+  {
+    "source": "import json, csv, io, collections, itertools, heapq, bisect, string, textwrap, random, copy, math, datetime\nclass Inventory(collections.UserDict):\n    def __missing__(self, k): return 0\ninv = Inventory(a=1); inv['b'] += 2; print(inv, len(inv), 'a' in inv, dict(inv))\ndata = {'name': 'Žluťoučký', 'n': [1, 2.5, None, True, {'x': []}], 'e': '\"\\\\\\n\\t', 'big': 10 ** 30}\ns = json.dumps(data); print(s); print(json.loads(s) == data)\nprint(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)); print(json.dumps([1, (2, 3)], separators=(',', ':')), json.dumps({1: 2, None: 3, True: 4, 1.5: 0}))\nfor bad in ['{', '[1,]', '{\"a\":1,}', 'nul', '\"a', '1 2', '']:\n    try: json.loads(bad)\n    except json.JSONDecodeError as e: print(bad, '|', e, e.pos)\ntry: json.dumps({1, 2})\nexcept TypeError as e: print(e)\nclass Enc(json.JSONEncoder):\n    def default(self, o): return sorted(o) if isinstance(o, set) else super().default(o)\nprint(json.dumps({'s': {3, 1}}, cls=Enc), json.dumps({2, 1}, default=list))\nf = io.StringIO(); w = csv.writer(f); w.writerows([['a', 'b,c', 'd\"e'], [1, None, 2.5]]); print(repr(f.getvalue()))\nprint(list(csv.reader(io.StringIO('a,\"b,\"\"x\"\"\",c\\n1,,3\\n')))); print([dict(r) for r in csv.DictReader(['n,v', 'x,1', 'y,2'])])\nprint(list(itertools.chain([1], 'ab')), list(itertools.islice(itertools.count(5, 2), 3)), list(itertools.groupby('aabbbc', key=str.upper))[0][0], [(k, len(list(g))) for k, g in itertools.groupby('aabbbc')], list(itertools.product('ab', repeat=2)), list(itertools.combinations([1, 2, 3], 2)), list(itertools.permutations('abc', 2))[:3], list(itertools.accumulate([1, 2, 3], initial=0)), list(itertools.zip_longest('ab', 'c', fillvalue='-')), list(itertools.pairwise('abc')), list(itertools.takewhile(lambda x: x < 3, [1, 2, 3, 1])), list(itertools.starmap(pow, [(2, 3), (3, 2)])))\nh = [5, 1, 4]; heapq.heapify(h); heapq.heappush(h, 0); print([heapq.heappop(h) for _ in range(4)], heapq.nlargest(2, [1, 5, 3]), bisect.bisect([1, 2, 2, 3], 2), bisect.bisect_left([1, 2, 2, 3], 2))\nc = collections.Counter('abracadabra'); print(c.most_common(2), c['z'], c - collections.Counter('aab'), sum(c.values()), c)\nd = collections.defaultdict(list); d['a'].append(1); print(d, d['q'], dict(d)); q = collections.deque([1, 2, 3], maxlen=3); q.append(4); q.rotate(1); print(q, q[0], list(reversed(q)))\nP = collections.namedtuple('P', 'x y', defaults=[0]); p = P(1); print(p, p._replace(y=5), p.x, p == (1, 0), P._fields, *p); o = collections.OrderedDict(a=1, b=2); o.move_to_end('a'); print(o, collections.ChainMap({'a': 1}, {'a': 2, 'b': 3})['b'])\nprint(string.ascii_lowercase[:3], string.Template('$a ${b}').substitute(a=1, b=2), textwrap.fill('the quick brown fox jumps', 10), textwrap.dedent('  a\\n    b'), textwrap.shorten('hello big world', 11))\na = [[1], {'k': (2, [3])}]; b = copy.deepcopy(a); c2 = copy.copy(a); b[1]['k'][1].append(9); print(a, b, c2[0] is a[0])\nprint(math.gcd(12, 18), math.isqrt(17), math.comb(5, 2), math.factorial(20), math.hypot(3, 4), math.floor(-2.5), math.ceil(2.1), math.log(8, 2), math.prod([2, 3]), math.isclose(0.1 + 0.2, 0.3), math.dist((0, 0), (3, 4)), math.trunc(-2.7), math.fsum([0.1] * 10), math.pi, math.lcm(4, 6))\nD = datetime.date(2024, 2, 28) + datetime.timedelta(days=2); print(D, D.weekday(), D.strftime('%d.%m.%Y %A'), D - datetime.date(2024, 1, 1), datetime.datetime(2024, 1, 1, 13, 5).isoformat(), datetime.datetime.strptime('2024-05-06 07:08', '%Y-%m-%d %H:%M'), datetime.timedelta(hours=30))\nrandom.seed(1); x = [random.randint(1, 3) for _ in range(20)]; print(set(x) <= {1, 2, 3}, len(random.sample(range(10), 4)), random.choice([7]))",
+    "output": "{'a': 1, 'b': 2} 2 True {'a': 1, 'b': 2}\n{\"name\": \"\\u017dlu\\u0165ou\\u010dk\\u00fd\", \"n\": [1, 2.5, null, true, {\"x\": []}], \"e\": \"\\\"\\\\\\n\\t\", \"big\": 1000000000000000000000000000000}\nTrue\n{\n  \"big\": 1000000000000000000000000000000,\n  \"e\": \"\\\"\\\\\\n\\t\",\n  \"n\": [\n    1,\n    2.5,\n    null,\n    true,\n    {\n      \"x\": []\n    }\n  ],\n  \"name\": \"Žluťoučký\"\n}\n[1,[2,3]] {\"1\": 4, \"null\": 3, \"1.5\": 0}\n{ | Expecting property name enclosed in double quotes: line 1 column 2 (char 1) 1\n[1,] | Expecting value: line 1 column 4 (char 3) 3\n{\"a\":1,} | Expecting property name enclosed in double quotes: line 1 column 8 (char 7) 7\nnul | Expecting value: line 1 column 1 (char 0) 0\n\"a | Unterminated string starting at: line 1 column 1 (char 0) 0\n1 2 | Extra data: line 1 column 3 (char 2) 2\n | Expecting value: line 1 column 1 (char 0) 0\nObject of type set is not JSON serializable\n{\"s\": [1, 3]} [1, 2]\n'a,\"b,c\",\"d\"\"e\"\\r\\n1,,2.5\\r\\n'\n[['a', 'b,\"x\"', 'c'], ['1', '', '3']]\n[{'n': 'x', 'v': '1'}, {'n': 'y', 'v': '2'}]\n[1, 'a', 'b'] [5, 7, 9] A [('a', 2), ('b', 3), ('c', 1)] [('a', 'a'), ('a', 'b'), ('b', 'a'), ('b', 'b')] [(1, 2), (1, 3), (2, 3)] [('a', 'b'), ('a', 'c'), ('b', 'a')] [0, 1, 3, 6] [('a', 'c'), ('b', '-')] [('a', 'b'), ('b', 'c')] [1, 2] [8, 9]\n[0, 1, 4, 5] [5, 3] 3 1\n[('a', 5), ('b', 2)] 0 Counter({'a': 3, 'r': 2, 'b': 1, 'c': 1, 'd': 1}) 11 Counter({'a': 5, 'b': 2, 'r': 2, 'c': 1, 'd': 1})\ndefaultdict(<class 'list'>, {'a': [1], 'q': []}) [] {'a': [1], 'q': []}\ndeque([4, 2, 3], maxlen=3) 4 [3, 2, 4]\nP(x=1, y=0) P(x=1, y=5) 1 True ('x', 'y') 1 0\nOrderedDict({'b': 2, 'a': 1}) 3\nabc 1 2 the quick\nbrown fox\njumps a\n  b hello [...]\n[[1], {'k': (2, [3])}] [[1], {'k': (2, [3, 9])}] True\n6 4 10 2432902008176640000 5.0 -3 3 3.0 6 True 5.0 -2 1.0 3.141592653589793 12\n2024-03-01 4 01.03.2024 Friday 60 days, 0:00:00 2024-01-01T13:05:00 2024-05-06 07:08:00 1 day, 6:00:00\nTrue 4 7\n"
+  },
+  {
+    "source": "# události, dekorátory, kontexty, iterátory, vlastní kolekce\nimport functools, contextlib, sys\ndef trace(fn=None, *, prefix='>'):\n    if fn is None: return functools.partial(trace, prefix=prefix)\n    @functools.wraps(fn)\n    def w(*a, **k):\n        w.calls += 1\n        r = fn(*a, **k); print(prefix, fn.__name__, a, k, r); return r\n    w.calls = 0\n    return w\n@trace\ndef add(a, b=1): \"sčítá\"; return a + b\n@trace(prefix='*')\ndef mul(a, b): return a * b\nadd(1); add(1, b=5); mul(2, 3); print(add.calls, add.__name__, add.__doc__, add.__wrapped__(1))\nclass Reg(type):\n    all = {}\n    def __new__(m, n, b, d):\n        c = super().__new__(m, n, b, d); m.all[n] = c; return c\n    def __iter__(c): return iter(c.items)\n    def __len__(c): return 99\n    def __getattr__(c, k): return f'meta {k}'\nclass I(metaclass=Reg): items = [1, 2]\nprint(list(I), len(I), I.nic, Reg.all)\nclass Matrix:\n    def __init__(s, r): s.r = [list(x) for x in r]\n    def __matmul__(s, o): return Matrix([[sum(a * b for a, b in zip(x, y)) for y in zip(*o.r)] for x in s.r])\n    def __getitem__(s, k): i, j = k; return s.r[i][j]\n    def __eq__(s, o): return s.r == o.r\n    def __repr__(s): return 'M' + repr(s.r)\n    def __pow__(s, n): return functools.reduce(lambda a, b: a @ b, [s] * n)\n    def __round__(s, n=0): return 'round%d' % n\n    def __abs__(s): return 'abs'\n    def __divmod__(s, o): return 'dm'\n    def __reversed__(s): return iter('rev')\n    def __length_hint__(s): return 3\n    def __complex__(s): return 1\n    def __int__(s): return 7\n    def __float__(s): return 7.5\nm = Matrix([[1, 1], [1, 0]]); print(m ** 10, m[0, 1], round(m), round(m, 2), abs(m), divmod(m, 1), list(reversed(m)), int(m), float(m), '%d' % 7.9)\nclass Res:\n    def __init__(s, n): s.n = n\n    def __enter__(s): print('open', s.n); return s\n    def __exit__(s, t, v, tb): print('close', s.n, t and t.__name__); return s.n == 'b'\nwith Res('a') as a, Res('b') as b: print('in'); raise KeyError('x')\nprint('after')\ntry:\n    with Res('c'): raise ValueError('v')\nexcept ValueError as e: print('caught', e)\ndef f():\n    for i in range(3):\n        with Res(i):\n            if i == 1: return i\nprint(f())\nwith contextlib.suppress(KeyError): {}['a']\nclass Stack:\n    def __init__(s): s._d = []\n    def push(s, x): s._d.append(x); return s\n    def __iter__(s):\n        while s._d: yield s._d.pop()\n    def __bool__(s): return bool(s._d)\nst = Stack().push(1).push(2); print(bool(st), [*st], bool(st))\nclass Count:\n    def __init__(s, n): s.n = n\n    def __iter__(s): return s\n    def __next__(s):\n        if s.n <= 0: raise StopIteration\n        s.n -= 1; return s.n\nprint(list(Count(3)), max(Count(4)), 2 in Count(5), sum(Count(4)), dict(zip('ab', Count(9))), [*Count(2), *Count(1)]); x, y = Count(2); print(x, y)\nclass Seq:\n    def __getitem__(s, i):\n        if i > 3: raise IndexError\n        return i * i\nprint(list(Seq()), 9 in Seq(), [a + b for a, b in zip(Seq(), Seq())], list(enumerate(Seq()))[1])\nclass W:\n    def __init__(s, t): object.__setattr__(s, '_t', t)\n    def __getattr__(s, k): print('get', k); return getattr(s._t, k)\n    def __setattr__(s, k, v): print('set', k); setattr(s._t, k, v)\n    def __delattr__(s, k): print('del', k)\nclass O: pass\nw = W(O()); w.a = 5; print(w.a); del w.a\ndef coro():\n    total = 0\n    while True:\n        v = yield total\n        if v is None: return total\n        total += v\ndef run():\n    r = yield from coro(); print('r', r); yield 'end'\ng = run(); next(g); g.send(3); g.send(4); print(g.send(None))\nprint(sys.getrecursionlimit() >= 500, (lambda *, a: a)(a=1), [f(2) for f in [lambda x, i=i: x ** i for i in range(4)]])\nprint(any(x > 2 for x in [1, 2, 3]), all(x for x in []), sorted({'b': 1, 'a': 2}.items(), key=lambda kv: -kv[1]), list(filter(None, [0, 1, '', 'a'])), list(map(str, range(3)))[::-1])\ndef outer():\n    x = [0]\n    class Inner:\n        y = x\n        def go(self): x[0] += 1; return self.y is x, __class__.__name__\n    return Inner().go()\nprint(outer(), 'abc'.join(['1', '2']), ('%s' * 3) % (1, 2, 3), \"{:>8}|{:<8}|{:^8}\".format('a', 'b', 'c'), 'a,b,,c'.split(','), ' a  b '.split(), 'a-b-c'.rsplit('-', 1), 'abc'.partition('b'), 'xxabxx'.strip('x'), 'Hello World'.swapcase(), 'hello world'.title(), 'a1'.isalnum(), '12'.isdigit(), 'ab'.zfill(5), '-5'.zfill(4), 'abcabc'.replace('b', 'X', 1), 'abcabc'.rfind('b'), 'abc'.startswith(('x', 'a')), 'a\\nb\\r\\nc'.splitlines(), 'ß'.upper(), 'abc'.translate(str.maketrans('ab', 'xy', 'c')), 'aXbX'.count('X'), 'tab\\tx'.expandtabs(4), 'abc'.removeprefix('a'), 'x=1'.split('=', 1), 'Ab'.casefold(), 'abc' < 'abd', 'a' * 3, 'z' in 'xyz', 'é'.encode if False else '')",
+    "output": "> add (1,) {} 2\n> add (1,) {'b': 5} 6\n* mul (2, 3) {} 6\n2 add sčítá 2\n[1, 2] 99 meta nic {'I': <class '__main__.I'>}\nM[[89, 55], [55, 34]] 1 round0 round2 abs dm ['r', 'e', 'v'] 7 7.5 7\nopen a\nopen b\nin\nclose b KeyError\nclose a None\nafter\nopen c\nclose c ValueError\ncaught v\nopen 0\nclose 0 None\nopen 1\nclose 1 None\n1\nTrue [2, 1] False\n[2, 1, 0] 3 True 6 {'a': 8, 'b': 7} [1, 0, 0]\n1 0\n[0, 1, 4, 9] True [0, 2, 8, 18] (1, 1)\nset a\nget a\n5\ndel a\nr 7\nend\nTrue 1 [1, 2, 4, 8]\nTrue True [('a', 2), ('b', 1)] [1, 'a'] ['2', '1', '0']\n(True, 'Inner') 1abc2 123        a|b       |   c     ['a', 'b', '', 'c'] ['a', 'b'] ['a-b', 'c'] ('a', 'b', 'c') ab hELLO wORLD Hello World True True 000ab -005 aXcabc 4 True ['a', 'b', 'c'] SS xy 2 tab x bc ['x', '1'] ab True aaa True \n"
+  },
+  {
+    "source": "# simulace, grafy, matice, bigint, třídění\nimport sys, time\nfrom collections import deque, defaultdict\ndef bfs(g, s, t):\n    q, prev = deque([s]), {s: None}\n    while q:\n        u = q.popleft()\n        if u == t:\n            p = []\n            while u is not None: p.append(u); u = prev[u]\n            return p[::-1]\n        for v in g[u]:\n            if v not in prev: prev[v] = u; q.append(v)\nmaze = ['S.#.....', '..#.###.', '.##...#.', '....#.#E']\ng = defaultdict(list); s = t = None\nfor y, row in enumerate(maze):\n    for x, c in enumerate(row):\n        if c == '#': continue\n        if c == 'S': s = (x, y)\n        elif c == 'E': t = (x, y)\n        for dx, dy in (1, 0), (-1, 0), (0, 1), (0, -1):\n            if 0 <= y + dy < len(maze) and 0 <= x + dx < len(row) and maze[y + dy][x + dx] != '#': g[x, y].append((x + dx, y + dy))\nprint(len(bfs(g, s, t)), bfs(g, s, t)[:4])\ndef sieve(n):\n    p = [True] * (n + 1); p[0:2] = [False] * 2\n    for i in range(2, int(n ** .5) + 1):\n        if p[i]: p[i * i::i] = [False] * len(p[i * i::i])\n    return [i for i, v in enumerate(p) if v]\nprint(sieve(60), len(sieve(5000)))\ndef qs(a): return a if len(a) < 2 else qs([x for x in a[1:] if x < a[0]]) + [a[0]] + qs([x for x in a[1:] if x >= a[0]])\nprint(qs([3, 6, 1, 8, 2, 9, 2]))\ndef queens(n, r=0, c=(), d1=(), d2=()):\n    if r == n: return 1\n    return sum(queens(n, r + 1, c + (i,), d1 + (r + i,), d2 + (r - i,)) for i in range(n) if i not in c and r + i not in d1 and r - i not in d2)\nprint(queens(6))\na, b = 0, 1\nfor _ in range(300): a, b = b, a + b\nprint(a, len(str(a)), a % 1000007, str(a)[::-1][:5])\nprint(pow(7, 1000, 10 ** 20), 3 ** 100 // 7 ** 20, (2 ** 100).to_bytes(13, 'big') if False else '', int('9' * 40) + 1, -(10 ** 25) // 3, -(10 ** 25) % 7, 10 ** 25 / 10 ** 24, f'{10 ** 25:,}', f'{2 ** 100:x}', round(10 ** 20 / 3))\nclass Bank:\n    class Error(Exception): pass\n    def __init__(self): self.acc = {}\n    def move(self, a, b, n):\n        if self.acc.get(a, 0) < n: raise Bank.Error(f'{a} has {self.acc.get(a, 0)}, needs {n}')\n        self.acc[a] -= n; self.acc[b] = self.acc.get(b, 0) + n\nk = Bank(); k.acc['x'] = 10\nfor args in [('x', 'y', 4), ('x', 'y', 9), ('q', 'x', 1)]:\n    try: k.move(*args)\n    except Bank.Error as e: print('!', e, type(e).__qualname__)\n    else: print('ok', k.acc)\n    finally: print('-', end=' ')\nprint()\ngrid = {(x, y) for x, y in [(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)]}\nfor _ in range(4):\n    n = defaultdict(int)\n    for x, y in grid:\n        for dx in -1, 0, 1:\n            for dy in -1, 0, 1:\n                if dx or dy: n[x + dx, y + dy] += 1\n    grid = {c for c, v in n.items() if v == 3 or v == 2 and c in grid}\nprint(sorted(grid))\nrows = [('Ann', 30, 1.5), ('Bob', 5, 22.25)]\nprint(f'{\"name\":<6}|{\"n\":>4}|{\"v\":^8}'); [print(f'{n:<6}|{a:>4}|{v:^8.2f}') for n, a, v in rows]\ndef edit(a, b):\n    d = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        p, d[0] = d[0], i\n        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (x != y))\n    return d[-1]\nprint(edit('kitten', 'sitting'))\nx = 5\ndef sh():\n    x = 10\n    def inner(): nonlocal x; x += 1; return x\n    return inner() + x\nprint(sh(), x)",
+    "output": "17 [(0, 0), (0, 1), (0, 2), (0, 3)]\n[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59] 669\n[1, 2, 2, 3, 6, 8, 9]\n4\n222232244629420445529739893461909967206666939096499764990979600 63 142282 00697\n71141207731280600001 6458990885278757833846811269152  10000000000000000000000000000000000000000 -3333333333333333333333334 4 10.0 10,000,000,000,000,000,000,000,000 10000000000000000000000000 33333333333333331968\nok {'x': 6, 'y': 4}\n- ! x has 6, needs 9 Bank.Error\n- ! q has 0, needs 1 Bank.Error\n- \n[(1, 3), (2, 1), (2, 3), (3, 2), (3, 3)]\nname  |   n|   v    \nAnn   |  30|  1.50  \nBob   |   5| 22.25  \n3\n22 5\n"
+  },
+  {
+    "source": "# okraje jazyka\nclass A:\n    def __eq__(self, o): return NotImplemented\n    def __lt__(self, o): return NotImplemented\nprint(A() == A(), A() != 1)\ntry: A() < A()\nexcept TypeError as e: print(e)\nclass Num:\n    def __init__(s, v): s.v = v\n    def __radd__(s, o): return ('radd', o)\n    def __rsub__(s, o): return ('rsub', o)\n    def __rmul__(s, o): return ('rmul', o)\n    def __rtruediv__(s, o): return 'rdiv'\n    def __rpow__(s, o): return 'rpow'\n    def __rfloordiv__(s, o): return 'rfd'\n    def __rmod__(s, o): return 'rmod'\n    def __rand__(s, o): return 'rand'\n    def __imul__(s, o): s.v *= o; return s\nprint(1 + Num(1), 'a' + Num(1), 2 - Num(1), [1] * Num(2), 1 / Num(1), 2 ** Num(1), 3 // Num(1), 3 % Num(2), 1 & Num(1)); n = Num(3); n *= 4; print(n.v)\nclass SubInt(int):\n    def __add__(s, o): return SubInt(int(s) + int(o) + 100)\n    def __repr__(s): return f'SI{int(s)}'\nprint(SubInt(1) + 2, 2 + SubInt(1), SubInt(5) * 2, [SubInt(3)], str(SubInt(4)), SubInt(3) == 3, {SubInt(3): 1}[3], hash(SubInt(3)) == 3)\nclass SD(dict):\n    def __getitem__(s, k): return 'got ' + str(super().__getitem__(k))\n    def __setitem__(s, k, v): super().__setitem__(k, v * 2)\nd = SD(a=1); d['b'] = 2; print(d['a'], d['b'], d, d.get('a'), {**d}, 'a' in d, len(d), list(d.items()))\nclass SS(str):\n    def __new__(cls, v, tag='t'): o = super().__new__(cls, v); o.tag = tag; return o\nx = SS('hi', 'q'); print(x, x.tag, x + '!', type(x.upper()).__name__, x == 'hi', {x: 1}['hi'], f'{x:>4}', len(x), isinstance(x, str))\nclass SL(list):\n    def append(self, x): super().append(x); print('app', x); return self\nl = SL(); l.append(1); l.extend([2, 3]); l += [4]; print(l, l == [1, 2, 3, 4], SL([1]) + [2], l[0:2], sorted(l, reverse=True), repr(l))\nprint(int.__add__(1, 2), str.upper('a'), list.__len__([1, 2]), dict.get({'a': 1}, 'a'), 'abc'.__contains__('b'), (5).__str__(), [1].__eq__([1]), (1).__eq__('a'), int.__name__, type(5).__mro__)\ntry: int.__add__('a', 1)\nexcept TypeError as e: print(e)\ndef deco(n):\n    print('make', n)\n    def d(f): print('apply', n, f.__name__); return f\n    return d\n@deco(1)\n@deco(2)\ndef z(): pass\nprint([i for i in range(10) if i % 2 if i > 3], [[j for j in range(i)] for i in range(3)], {(a, b) for a in 'x' for b in 'yz'} == {('x', 'y'), ('x', 'z')})\ni = 0\ndef se():\n    global i; i += 1; return i\nl = [0, 0, 0, 0]; l[se()] = se(); print(l); l[se() - 3 + 0] += se(); print(l)\na = [1, 2, 3]; a[0], a[a[0]] = a[1], 9; print(a)\nprint(1 < 2 < 3 != 4, 1 == 1.0 is not None, not None, (not 1) in [False], -2 ** 2, 2 ** -1, ~-1, 1 if [] else 2, [] or {} or 'last', 5 and 0 and 1)\ndef gen():\n    try: yield 1; yield 2\n    except GeneratorExit: print('ge')\n    finally: print('fin')\nfor v in gen():\n    print(v); break\ng = gen(); next(g); g.close(); print('closed')\ndef r(*args, **kwargs): return args, kwargs\nprint(r(*'ab', *[1], x=1, **{'y': 2}), r(*(), **{}))\ntry: r(**{'a': 1}, a=2)\nexcept TypeError as e: print(e)\ntry: r(x=1, **{'x': 2})\nexcept TypeError as e: print(e)\ndef dd(a, b=2, *c, d, e=5, **f): return a, b, c, d, e, f\nprint(dd(1, d=4), dd(1, 2, 3, 4, d=5, z=6)); \nfor bad in [lambda: dd(), lambda: dd(1), lambda: dd(1, d=1, a=2), lambda: z(1), lambda: z(k=1)]:\n    try: bad()\n    except TypeError as e: print(e)\nfor i in range(3):\n    if i == 5: break\nelse: print('else', i)\nwhile i < 5:\n    i += 1\n    if i == 4: continue\nelse: print('welse', i)\ntry: pass\nexcept: print('no')\nelse: print('telse')\nfinally: print('tfin')\ndef multi():\n    try:\n        try: raise ValueError(1)\n        finally: print('f1')\n    except ValueError as e:\n        try: raise TypeError(2)\n        except TypeError as f: return e.args, f.args, f.__context__ is e\nprint(multi())\ns = 'abcdef'; print(s[1:-1:2], s[::-1], s[10:], s[-3:], s[:-10], s[5:2:-1], 'x'.join(s[:3]))\nb = bytearray if False else None\nt = (1, [2]); \ntry: t[1] += [3]\nexcept TypeError as e: print(e, t)\nprint(f\"{'a':{'>'}{5}}\", f'{1!s}{2!r}', f'{\"x\".join([\"1\", \"2\"])}', f'{3:03}', f\"{ {'k': 1}['k'] }\", f'{1,2}', f'{(lambda x: x * 2)(4)}', f'{10:,}' f\"{'%'}\", f'{0:.0%}')\nprint(*sorted(['b', 'B', 'a', 'A', 'č', 'c']), sep=''); print([1, 2] < [1, 3], (1, 'a') < (1, 'b'), [] < [0], {1} < {1, 2}, max('abc', 'abd'), min([3, 1], [2, 5]), max([1, 2], key=lambda v: -v), max([], default=0))\nprint(list(range(10, 0, -3)), range(0, 10, 2)[1:3], len(range(5, 0)), 4 in range(0, 10, 2), range(3) == range(0, 3), list(reversed(range(3))), range(10).index(4))\nprint(bool('False'), int(True), str(None), repr('a\\\\'), float('1e-3'), complex if False else '', type(1 / 1), 7 // 2.0, round(7.5), round(6.5), 1e3 == 1000, int(1e3))\ndel a[0], l[:2]; print(a, l); a.insert(-1, 'i'); a.insert(100, 'e'); print(a, a.index('i'), a.count(9), a.pop(0), a); a.sort(key=str); print(a); a.clear(); print(a)\nimport types; print(type(z) is types.FunctionType, callable(z), z.__module__, id(a) == id(a), type(lambda: 0).__name__, type(gen()).__name__, type(print).__name__, type([].append).__name__, type(A().__eq__).__name__)",
+    "output": "False True\n'<' not supported between instances of 'A' and 'A'\n('radd', 1) ('radd', 'a') ('rsub', 2) ('rmul', [1]) rdiv rpow rfd rmod rand\n12\nSI103 3 10 [SI3] SI4 True 1 True\ngot 1 got 4 {'a': 1, 'b': 4} 1 {'a': 1, 'b': 4} True 2 [('a', 1), ('b', 4)]\nhi q hi! str True 1   hi 2 True\napp 1\n[1, 2, 3, 4] True [1, 2] [1, 2] [4, 3, 2, 1] [1, 2, 3, 4]\n3 A 2 1 True 5 True NotImplemented int (<class 'int'>, <class 'object'>)\ndescriptor '__add__' requires a 'int' object but received a 'str'\nmake 1\nmake 2\napply 2 z\napply 1 z\n[5, 7, 9] [[], [0], [0, 1]] True\n[0, 0, 1, 0]\n[4, 0, 1, 0]\n[2, 2, 9]\nTrue True True True -4 0.5 0 2 last 0\n1\nge\nfin\nge\nfin\nclosed\n(('a', 'b', 1), {'x': 1, 'y': 2}) ((), {})\n__main__.r() got multiple values for keyword argument 'a'\n__main__.r() got multiple values for keyword argument 'x'\n(1, 2, (), 4, 5, {}) (1, 2, (3, 4), 5, 5, {'z': 6})\ndd() missing 1 required positional argument: 'a'\ndd() missing 1 required keyword-only argument: 'd'\ndd() got multiple values for argument 'a'\nz() takes 0 positional arguments but 1 was given\nz() got an unexpected keyword argument 'k'\nelse 2\nwelse 5\ntelse\ntfin\nf1\n((1,), (2,), True)\nbd fedcba  def  fed axbxc\n'tuple' object does not support item assignment (1, [2, 3])\n    a 12 1x2 003 1 (1, 2) 8 10% 0%\nABabcč\nTrue True True True abd [2, 5] 1 0\n[10, 7, 4, 1] range(2, 6, 2) 0 True True [2, 1, 0] 4\nTrue 1 None 'a\\\\' 0.001  <class 'float'> 3.0 8 6 True 1000\n[2, 9] [1, 0]\n['i', 9, 'e'] 1 1 2 ['i', 9, 'e']\n[9, 'e', 'i']\n[]\nTrue True __main__ True function generator builtin_function_or_method builtin_function_or_method method\n"
+  },
+  {
+    "source": "def g(n):\n    try:\n        for i in range(5): yield i\n    finally: print('close', n)\nfor v in g('a'):\n    if v == 1: break\ndef first(p):\n    for x in g('b'):\n        for y in g('c'):\n            if x + y == p: return x, y\nprint(first(3))\nkeep = g('d')\ndef held(): return keep\nfor v in held(): break\nprint(next(keep), 'still')\ndef inner():\n    with open('f.txt', 'w') as f:\n        for x in g('e'):\n            try:\n                if x == 2: return x\n            finally: print('fin', x)\nprint(inner())\nfor a in g('f'):\n    k = [a]\n    break\nelse: print('no')\nfor a in (z for z in g('g')):\n    if a: break\ndef y():\n    for q in g('h'): yield q\nfor a in y(): break\nprint([].append.__name__, [].append.__self__, print.__name__, 'a'.upper.__qualname__)\nkeep.close()",
+    "output": "close a\nclose c\nclose b\n(0, 3)\n1 still\nfin 0\nfin 1\nfin 2\nclose e\n2\nclose f\nclose g\nclose h\nappend [] print str.upper\nclose d\n"
+  },
+  {
+    "source": "def f():\n    try:\n        for i in range(3):\n            return i\n    finally:\n        print(\"fin\")\nprint(f())",
+    "output": "fin\n0\n"
+  },
+  {
+    "source": "groups = {}\nfor n in [1, 2, 3]:\n    groups.setdefault(n % 2 == 0, []).append(n)\nprint(groups)\nprint({1.0: \"a\"}, {True, False})\nfor flag in {True: 1, False: 2}: print(flag, flag is True)",
+    "output": "{False: [1, 3], True: [2]}\n{1.0: 'a'} {False, True}\nTrue True\nFalse False\n"
+  },
+  {
+    "source": "memo = {}\ndef fib(n):\n    if n in memo: return memo[n]\n    if n < 2: return n\n    memo[n] = fib(n-1) + fib(n-2)\n    return memo[n]\nprint(fib(50))",
+    "output": "12586269025\n"
+  },
+  {
+    "source": "class NoMoney(Exception):\n    def __init__(self, need, have):\n        super().__init__(f\"need {need}, have {have}\")\n        self.need = need\n        self.have = have\ntry:\n    raise NoMoney(5, 3)\nexcept NoMoney as e:\n    print(e)\n    print(e.need - e.have)",
+    "output": "need 5, have 3\n2\n"
+  },
+  {
+    "source": "d = {\"a\": 1}\ntry: d[\"q\"]\nexcept KeyError as e: print(\"missing\", e.args[0], repr(e))\ntry: int(\"x\")\nexcept ValueError as e: print([e])\ntry: raise ValueError(\"bad\", 5)\nexcept ValueError as e: print(e, e.args)\ntry: raise KeyError(\"two\")\nexcept KeyError as e: print(e)",
+    "output": "missing q KeyError('q')\n[ValueError(\"invalid literal for int() with base 10: 'x'\")]\n('bad', 5) ('bad', 5)\n'two'\n"
+  },
+  {
+    "source": "def t(f):\n    try: f()\n    except Exception as e: print(\"Error:\", e)\nt(lambda: 1 / 0)\nt(lambda: [][0])\nt(lambda: int(\"\"))\nt(lambda: float(\"x\"))\nt(lambda: [1].index(9))\nt(lambda: \"a\" + 1)\nt(lambda: None.x)\nt(lambda: len(5))\nt(lambda: undefined)\nt(lambda: {}.pop(\"zz\"))",
+    "output": "Error: division by zero\nError: list index out of range\nError: invalid literal for int() with base 10: ''\nError: could not convert string to float: 'x'\nError: 9 is not in list\nError: can only concatenate str (not \"int\") to str\nError: 'NoneType' object has no attribute 'x'\nError: object of type 'int' has no len()\nError: name 'undefined' is not defined\nError: 'zz'\n"
+  },
+  {
+    "source": "best = float(\"inf\")\nfor x in [3, 1, 2]:\n    if x < best: best = x\nprint(best)",
+    "output": "1\n"
+  },
+  {
+    "source": "print(\"\" in \"abc\", \"\" in \"\", \"abc\".find(\"\"))\nv = \"\"\nif v in \"aeiou\": print(\"vowel\")\nelse: print(\"no\")",
+    "output": "True True 0\nvowel\n"
+  },
+  {
+    "source": "x = 5\nprint([\"no\", \"yes\"][x > 3], (\"a\", \"b\")[x > 9])",
+    "output": "yes a\n"
+  },
+  {
+    "source": "def go(cmd):\n    match cmd.split():\n        case [\"go\", (\"north\" | \"south\") as d]: print(\"go\", d)\n        case str() as s: print(s)\n        case _: print(\"?\")\ngo(\"go north\")",
+    "output": "go north\n"
+  },
+  {
+    "source": "l = [\"a\", \"b\"]\nprint(f\"{'\\n'.join(l)}\")\n# each line is a separate program:\n# i, j = 1, 2; print(f\"{i, j}\")\n# print(f\"{{\", \"}}\")\n# print(f\"{\"}\"}\")",
+    "output": "a\nb\n"
+  },
+  {
+    "source": "x = 3.14159\nprint(f\"{x:.3}\")\nprint(f\"{x:e}\")\nprint(f\"{x:g}\")\nprint(f\"{255:#x}\")\nprint(f\"{1234567:_}\")",
+    "output": "3.14\n3.141590e+00\n3.14159\n0xff\n1_234_567\n"
+  },
+  {
+    "source": "def sub():\n    yield 1\n    return 7\ndef f():\n    r = yield from sub()\n    print(r)\nprint(list(f()))",
+    "output": "7\n[1]\n"
+  },
+  {
+    "source": "print(1.0 // 0.1, 6.0 // 0.1, 1 // 0.2, 3.0 // 0.1)\nprint(divmod(5.0, 0.1))",
+    "output": "9.0 59.0 4.0 29.0\n(49.0, 0.09999999999999973)\n"
+  },
+  {
+    "source": "print(1.05 ** 10, 1000 * 1.05 ** 5)\nprint(1.01 ** 365)",
+    "output": "1.628894626777442 1276.2815625000003\n37.78343433288728\n"
+  },
+  {
+    "source": "print(sum([0.1] * 10), sum([0.1, 0.2, 0.3]))",
+    "output": "1.0 0.6\n"
+  },
+  {
+    "source": "import sys\nfor line in sys.stdin:\n    print(line.strip()[::-1])",
+    "output": ""
+  },
+  {
+    "source": "print(range(3) == range(3), range(0) == range(5, 5))",
+    "output": "True True\n"
+  },
+  {
+    "source": "print(\"%5s|%-5s|\" % (\"ab\", \"ab\"))",
+    "output": "   ab|ab   |\n"
+  },
+  {
+    "source": "print(\"ab\".center(5, \"*\"), \"ab\".center(7, \"-\"))",
+    "output": "**ab* ---ab--\n"
+  },
+  {
+    "source": "print([1, 2, 1].index(1, 1))",
+    "output": "2\n"
+  },
+  {
+    "source": "print(pow(3, -1, 7))",
+    "output": "5\n"
+  },
+  {
+    "source": "order = []\ndef t(x):\n    order.append(x)\n    return x\nd = {t(\"k\"): t(\"v\")}\nprint(order)",
+    "output": "['k', 'v']\n"
+  },
+  {
+    "source": "x = 1\ndef f():\n    global x\n    del x\nf()\ntry: print(x)\nexcept NameError: print(\"gone\")\ntry: del nothing\nexcept NameError: print(\"NameError\")",
+    "output": "gone\nNameError\n"
+  },
+  {
+    "source": "try:\n    raise\nexcept RuntimeError as e:\n    print(e)",
+    "output": "No active exception to reraise\n"
+  },
+  {
+    "source": "d = {\"a\": 1}\nprint(d.items(), d.keys(), d.values())\nprint(d.keys() & {\"a\": 2}.keys())",
+    "output": "dict_items([('a', 1)]) dict_keys(['a']) dict_values([1])\n{'a'}\n"
+  },
+  {
+    "source": "def f(): f.calls = getattr(f, \"calls\", 0) + 1\nf(); f()\nprint(f.calls)",
+    "output": "2\n"
+  },
+  {
+    "source": "x = 1\nmatch x:\n    case True: print(\"true\")\n    case 1: print(\"one\")",
+    "output": "one\n"
+  },
+  {
+    "source": "print(\"\\101\", len(\"\\a\"))\nprint(repr(\"\\x1b[0m\"))",
+    "output": "A 1\n'\\x1b[0m'\n"
+  },
+  {
+    "source": "print((3.0).is_integer())",
+    "output": "True\n"
+  },
+  {
+    "source": "class E(Exception):\n    def __init__(self):\n        super().__init__(\"fixed\")\nclass F(Exception):\n    def __str__(self): return \"custom\"\nclass G(Exception):\n    def __init__(self, msg, code=1):\n        super().__init__(msg); self.code = code\ntry: raise E()\nexcept E as e: print(e)\ntry: raise F(\"x\")\nexcept F as e: print(e)\ntry: raise G(\"m\", code=3)\nexcept G as e: print(e.code)",
+    "output": "fixed\ncustom\n3\n"
+  },
+  {
+    "source": "try: raise ValueError(\"bad\", 3)\nexcept ValueError as e: print(e.args, e)\ntry: raise ValueError(5)\nexcept ValueError as e: print(e.args, repr(e), [e])\ntry: raise KeyError(\"k\")\nexcept KeyError as e: print(e)",
+    "output": "('bad', 3) ('bad', 3)\n(5,) ValueError(5) [ValueError(5)]\n'k'\n"
+  },
+  {
+    "source": "class B:\n    def __init__(self): self.d = {\"a\": 1, \"b\": 2}\n    def __setitem__(self, k, v): self.d[k] = v\n    def __delitem__(self, k): del self.d[k]\nb = B()\ndel b[\"a\"]\nprint(b.d)",
+    "output": "{'b': 2}\n"
+  },
+  {
+    "source": "from functools import lru_cache\nclass A:\n    def __init__(self, n): self.n = n\n    @lru_cache(maxsize=None)\n    def sq(self, x): return self.n * x\n@lru_cache\ndef f(a): return a.n\nprint(f(A(1)), f(A(2)))\nprint(A(2).sq(3))",
+    "output": "1 2\n6\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self): print(\"A\")\n    def f(self): return \"A\"\nclass B(A):\n    def __init__(self): print(\"B\"); super().__init__()\nclass C(A):\n    def __init__(self): print(\"C\"); super().__init__()\n    def f(self): return \"C\"\nclass D(B, C):\n    def __init__(self): print(\"D\"); super().__init__()\nprint(D().f())",
+    "output": "D\nB\nC\nA\nC\n"
+  },
+  {
+    "source": "class A:\n    @classmethod\n    def make(cls): return cls()\nclass B(A):\n    @classmethod\n    def make(cls): return super().make()\nclass C(B): pass\nprint(type(C.make()).__name__)",
+    "output": "C\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self):\n        super().__init__()\n        self.x = 1\nprint(A().x)",
+    "output": "1\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self): self.__v = \"a\"\n    def av(self): return self.__v\nclass B(A):\n    def __init__(self):\n        super().__init__()\n        self.__v = \"b\"\nprint(B().av())\ntry: print(A().__v)\nexcept AttributeError: print(\"private\")",
+    "output": "a\nprivate\n"
+  },
+  {
+    "source": "class Stack(list):\n    def peek(self): return self[-1]\ns = Stack()\ns.append(1)\nprint(s, len(s), s.peek())",
+    "output": "[1] 1 1\n"
+  },
+  {
+    "source": "from dataclasses import dataclass\n@dataclass\nclass A:\n    x: int = 1\n@dataclass\nclass B(A):\n    y: int = 2\nprint(B(5, 6))\n@dataclass\nclass Sq:\n    side: float\nclass Cube(Sq):\n    def vol(self): return self.side ** 3\nprint(Cube(2).vol())",
+    "output": "B(x=5, y=6)\n8\n"
+  },
+  {
+    "source": "from dataclasses import dataclass, field\nfrom typing import ClassVar\n@dataclass(order=True)\nclass T:\n    pr: int\n    name: str = field(compare=False)\n@dataclass\nclass U:\n    n: int\n    pw: str = field(repr=False)\n    total: int = field(init=False, default=0)\n    count: ClassVar[int] = 0\nprint(T(1, \"a\") == T(1, \"b\"), T(1, \"a\") < T(1, \"b\"))\nprint(U(1, \"secret\"))\n@dataclass\nclass V:\n    n: int\n    total: int = field(init=False, default=0)\n    m: int = 7\nprint(V(3, 4))",
+    "output": "True False\nU(n=1, total=0)\nV(n=3, total=0, m=4)\n"
+  },
+  {
+    "source": "from dataclasses import dataclass, asdict\n@dataclass\nclass P:\n    x: int\n@dataclass\nclass L:\n    ps: list[P]\n    a: P\nprint(asdict(L([P(1)], P(2))))",
+    "output": "{'ps': [{'x': 1}], 'a': {'x': 2}}\n"
+  },
+  {
+    "source": "from enum import Enum\nclass C(Enum):\n    A = 1\n    B = 2\n    @property\n    def pretty(self): return self.name.lower()\n    @classmethod\n    def first(cls): return cls.A\nprint(list(C))\nprint(C.A.pretty)\nprint(C.first())",
+    "output": "[<C.A: 1>, <C.B: 2>]\na\nC.A\n"
+  },
+  {
+    "source": "from enum import Enum, auto\nclass C(Enum):\n    A = 5\n    B = auto()\n    D = 5\nprint(C.B.value, list(C), C.D is C.A)\nclass P(Enum):\n    E = (1, 2)\n    def __init__(self, a, b): self.a = a\ntry: print(P.E.a)\nexcept AttributeError: print(\"no a\")\ntry: C[\"Z\"]\nexcept KeyError: print(\"KeyError\")",
+    "output": "6 [<C.A: 5>, <C.B: 6>] True\n1\nKeyError\n"
+  },
+  {
+    "source": "from functools import wraps\ndef log(fn):\n    @wraps(fn)\n    def w(*a, **k): return fn(*a, **k)\n    return w\n@log\ndef add(a, b):\n    \"doc\"\n    return a + b\nprint(add(1, 2), add.__name__, add.__doc__)",
+    "output": "3 add doc\n"
+  },
+  {
+    "source": "def f():\n    f.calls += 1\nf.calls = 0\nf(); f()\nprint(f.calls)",
+    "output": "2\n"
+  },
+  {
+    "source": "class V:\n    def __init__(self, x): self.x = x\n    def __eq__(self, o):\n        if not isinstance(o, V): return NotImplemented\n        return self.x == o.x\nprint(V(1) == V(1), V(1) == 5)",
+    "output": "True False\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self, v): self.v = v\n    def __gt__(self, o): return self.v > o.v\n    def __eq__(self, o): return True\nprint(5 == A(1))\nprint(max([A(1), A(3), A(2)]).v)\nprint(A(1) < A(2))",
+    "output": "True\n3\nTrue\n"
+  },
+  {
+    "source": "from abc import ABC, abstractmethod\nclass S(ABC):\n    @property\n    @abstractmethod\n    def area(self): pass\ntry:\n    S(); print(\"created\")\nexcept TypeError:\n    print(\"TypeError\")",
+    "output": "TypeError\n"
+  },
+  {
+    "source": "class S:\n    _i = None\n    def __new__(cls):\n        if cls._i is None: cls._i = super().__new__(cls)\n        return cls._i\nprint(S() is S())\nclass A:\n    def __setattr__(self, n, v):\n        if v < 0: raise ValueError(\"neg\")\n        super().__setattr__(n, v)\na = A()\ntry: a.age = -1; print(\"set\")\nexcept ValueError as e: print(e)",
+    "output": "True\nneg\n"
+  },
+  {
+    "source": "import json\nclass A:\n    def __init__(self): self.x = 1\na = A()\nprint(a.__dict__)\nprint(json.dumps(a.__dict__))\nprint(vars(a))",
+    "output": "{'x': 1}\n{\"x\": 1}\n{'x': 1}\n"
+  },
+  {
+    "source": "class M:\n    def __int__(self): return 7\n    def __float__(self): return 2.5\n    def __format__(self, s): return \"F\" + s\n    def __round__(self, n=None): return 3\n    def __reversed__(self): return iter([2, 1])\n    def __getitem__(self, k): return (k.start, k.stop) if isinstance(k, slice) else k\nfor f in (lambda: int(M()), lambda: float(M()), lambda: f\"{M():abc}\", lambda: round(M()), lambda: M()[1:5]):\n    try: print(f())\n    except Exception as e: print(type(e).__name__)",
+    "output": "7\n2.5\nFabc\n3\n(1, 5)\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self, x): self._x = x\n    def get(self): return self._x\n    def set(self, v): self._x = v\n    x = property(get, set)\na = A(1)\na.x = 5\nprint(a.x)",
+    "output": "5\n"
+  },
+  {
+    "source": "class A:\n    def __getattr__(self, n): raise AttributeError(n)\nprint(hasattr(A(), \"p\"), getattr(A(), \"p\", 3))",
+    "output": "False 3\n"
+  },
+  {
+    "source": "from typing import TypeVar, Generic\nT = TypeVar(\"T\")\nclass Box(Generic[T]):\n    def __init__(self, v: T): self.v = v\nprint(Box(3).v)",
+    "output": "3\n"
+  },
+  {
+    "source": "from typing import NamedTuple\nclass P(NamedTuple):\n    x: int\n    y: int = 0\np = P(1)\nprint(p, p[1])",
+    "output": "P(x=1, y=0) 0\n"
+  },
+  {
+    "source": "print(isinstance(3, int | str))\ndef first[T](xs: list[T]) -> T:\n    return xs[0]\nprint(first([7]))",
+    "output": "True\n7\n"
+  },
+  {
+    "source": "import json\nd = json.loads('{\"price\": 5.0}')\nprint(d[\"price\"], isinstance(d[\"price\"], float))",
+    "output": "5.0 True\n"
+  },
+  {
+    "source": "import json\nprint(json.dumps([1, 2], separators=(\",\", \":\")))\nprint(json.dumps({True: 1, None: 2}))\nprint(json.dumps({\"s\": {1}}, default=list))\nwith open(\"f.json\", \"w\") as f: json.dump({\"a\": 1}, f)",
+    "output": "[1,2]\n{\"true\": 1, \"null\": 2}\n{\"s\": [1]}\n"
+  },
+  {
+    "source": "import re\np = re.compile(r\"\\d+\")\nprint(p.findall(\"1 22\"))",
+    "output": "['1', '22']\n"
+  },
+  {
+    "source": "import re\nprint(re.search(r\"(a)(b)?\", \"a\").groups())\nprint(re.sub(\"x\", r\"\\n\", \"axb\"))",
+    "output": "('a', None)\na\nb\n"
+  },
+  {
+    "source": "import random\nprint(set(random.choices([\"a\", \"b\"], weights=[0, 1], k=20)))",
+    "output": "{'b'}\n"
+  },
+  {
+    "source": "import copy\nfrom collections import deque\nd = deque([1]); e = copy.copy(d); d.append(2); print(e)\nt = ([1], 2); u = copy.deepcopy(t); t[0].append(5); print(u)\nx = [1]; b = copy.deepcopy([x, x]); b[0].append(2); print(b)\nclass N: pass\np = N(); c = N(); p.child = c; c.parent = p\nq = copy.deepcopy(p); print(q.child.parent is q)",
+    "output": "deque([1])\n([1], 2)\n[[1, 2], [1, 2]]\nTrue\n"
+  },
+  {
+    "source": "from contextlib import contextmanager\n@contextmanager\ndef tag(n):\n    print(\"<\" + n + \">\")\n    yield n\n    print(\"</\" + n + \">\")\nwith tag(\"b\") as t: print(t)",
+    "output": "<b>\nb\n</b>\n"
+  },
+  {
+    "source": "from collections import Counter, defaultdict\nprint(Counter(\"banana\"))\nd = defaultdict(int); d[\"a\"] += 1\nprint(d, isinstance(d, dict))",
+    "output": "Counter({'a': 3, 'n': 2, 'b': 1})\ndefaultdict(<class 'int'>, {'a': 1}) True\n"
+  },
+  {
+    "source": "from collections import Counter\na = Counter(a=3, b=1); b = Counter(a=1, b=2)\nprint(dict(a - b))",
+    "output": "{'a': 2}\n"
+  },
+  {
+    "source": "from collections import deque\nd = deque([1, 2], maxlen=2)\nprint(d)\nprint(d.maxlen)",
+    "output": "deque([1, 2], maxlen=2)\n2\n"
+  },
+  {
+    "source": "from collections import namedtuple\nP = namedtuple(\"P\", \"x y\")\np = P(1, 2)\nprint(p == (1, 2), p in [(1, 2)], isinstance(p, tuple))\nprint(p._replace(x=5), p._asdict())",
+    "output": "True True True\nP(x=5, y=2) {'x': 1, 'y': 2}\n"
+  },
+  {
+    "source": "from itertools import chain, islice\nprint(list(islice([1, 2, 3], 1, None)))\nprint(list(chain.from_iterable([[1, 2], [3]])))",
+    "output": "[2, 3]\n[1, 2, 3]\n"
+  },
+  {
+    "source": "from pathlib import Path\np = Path(\"data\") / \"f.txt\"\nprint(p.name, p.stem, p.suffix)",
+    "output": "f.txt f .txt\n"
+  },
+  {
+    "source": "best = float(\"inf\")\nprint(min(best, 3))",
+    "output": "3\n"
+  },
+  {
+    "source": "from functools import lru_cache\n@lru_cache(maxsize=None)\ndef fib(n): return n if n < 2 else fib(n-1) + fib(n-2)\nprint(fib(30))\ndef walk(n): return 0 if n == 0 else 1 + walk(n-1)\nprint(walk(60))",
+    "output": "832040\n60\n"
+  },
+  {
+    "source": "import csv\nr = csv.DictReader([\"a,b\", \"1,2\"])\nprint(r.fieldnames)",
+    "output": "['a', 'b']\n"
+  },
+  {
+    "source": "import statistics\nprint(statistics.mean([0.1, 0.2, 0.3]), statistics.mean([1.1, 2.2, 3.3]))",
+    "output": "0.2 2.2\n"
+  },
+  {
+    "source": "import math\nprint(math.comb(3, 5))",
+    "output": "0\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self, x): pass\ntry: A()\nexcept TypeError as e: print(e)\ntry: A(1).foo\nexcept AttributeError as e: print(e)\nprint(A)\ntry: {}.update; int([])\nexcept TypeError as e: print(e)",
+    "output": "A.__init__() missing 1 required positional argument: 'x'\n'A' object has no attribute 'foo'\n<class '__main__.A'>\nint() argument must be a string, a bytes-like object or a real number, not 'list'\n"
+  },
+  {
+    "source": "class A:\n    def __eq__(self, o): return True\na = A()\ntry: del a.y; print(\"deleted\")\nexcept AttributeError: print(\"AttributeError\")\ntry: {a}; print(\"hashable\")\nexcept TypeError: print(\"TypeError\")",
+    "output": "AttributeError\nTypeError\n"
+  },
+  {
+    "source": "class A:\n    def f(self, x): return x\nclass B(A):\n    def f(self, n): return [super().f(i) for i in range(n)]\nprint(B().f(2))",
+    "output": "[0, 1]\n"
+  },
+  {
+    "source": "class NoMoney(Exception):\n    code = 7\n    def __init__(self, need, have):\n        super().__init__(f\"need {need}, have {have}\")\n        self.need = need\ntry:\n    raise NoMoney(5, 2)\nexcept NoMoney as e:\n    print(e)\n    print(e.need, e.code)\nclass E(Exception):\n    def __str__(self): return \"custom\"\nprint(E(1))",
+    "output": "need 5, have 2\n5 7\ncustom\n"
+  },
+  {
+    "source": "def nums(items):\n    for x in items:\n        try:\n            yield int(x)\n        except ValueError:\n            print(\"skip\", x)\nprint(list(nums([\"1\", \"b\", \"3\"])))",
+    "output": "skip b\n[1, 3]\n"
+  },
+  {
+    "source": "from dataclasses import dataclass\n@dataclass\nclass Animal:\n    name: str = \"?\"\n@dataclass\nclass Dog(Animal):\n    breed: str = \"mutt\"\nd = Dog(\"Rex\")\nprint(d.name, d.breed)",
+    "output": "Rex mutt\n"
+  },
+  {
+    "source": "import json\nprint(json.loads('{\"price\": 10.0, \"qty\": 2}'))",
+    "output": "{'price': 10.0, 'qty': 2}\n"
+  },
+  {
+    "source": "seen = set()\nfor x in range(30):\n    for y in range(30):\n        seen.add((x, y))\nprint(len(seen))",
+    "output": "900\n"
+  },
+  {
+    "source": "s = 0\nfor i in range(30000):\n    s += i\nprint(s)",
+    "output": "449985000\n"
+  },
+  {
+    "source": "def total(n):\n    return 0 if n == 0 else n + total(n - 1)\nprint(total(50))",
+    "output": "1275\n"
+  },
+  {
+    "source": "for f in (lambda: 1/0, lambda: [1][5], lambda: {}.pop(\"a\"), lambda: [].pop(), lambda: float(\"abc\"), lambda: int(\"\"), lambda: max([])):\n    try:\n        f()\n    except Exception as e:\n        print(e)",
+    "output": "division by zero\nlist index out of range\n'a'\npop from empty list\ncould not convert string to float: 'abc'\ninvalid literal for int() with base 10: ''\nmax() iterable argument is empty\n"
+  },
+  {
+    "source": "try:\n    {\"a\": 1}[\"b\"]\nexcept KeyError as e:\n    print(\"Unknown:\", e)\nprint(repr(ValueError(\"bad\")), ValueError(\"bad\", 42).args)",
+    "output": "Unknown: 'b'\nValueError('bad') ('bad', 42)\n"
+  },
+  {
+    "source": "best = float(\"inf\")\nprint(min(best, 3))",
+    "output": "3\n"
+  },
+  {
+    "source": "import heapq\nh = []\nheapq.heappush(h, (2, \"b\"))\nheapq.heappush(h, (1, \"a\"))\nprint(heapq.heappop(h))",
+    "output": "(1, 'a')\n"
+  },
+  {
+    "source": "w = 8\nprint(f\"{'ab':<{w}}|{3.14159:{w}.2f}|\")\nprint(f\"{1234567:_} {0.5:g} {12345.678:.2e}\")",
+    "output": "ab      |    3.14|\n1_234_567 0.5 1.23e+04\n"
+  },
+  {
+    "source": "from enum import Enum\nclass S(Enum):\n    A = 1\n    B = 2\n    @property\n    def nice(self):\n        return self.name.lower()\nprint(S.A.nice)\nprint(len(S), list(S))",
+    "output": "a\n2 [<S.A: 1>, <S.B: 2>]\n"
+  },
+  {
+    "source": "class V:\n    def __init__(self, x): self.x = x\n    def __eq__(self, o):\n        if not isinstance(o, V):\n            return NotImplemented\n        return self.x == o.x\nprint(V(1) == V(1), V(1) == 5)",
+    "output": "True False\n"
+  },
+  {
+    "source": "from typing import TypeVar, Generic\nT = TypeVar(\"T\")\nclass Box(Generic[T]):\n    def __init__(self, x: T): self.x = x\nprint(Box(3).x)",
+    "output": "3\n"
+  },
+  {
+    "source": "match {\"op\": \"add\", \"n\": 3}:\n    case {\"op\": \"add\" | \"sub\" as op, \"n\": int(n)}:\n        print(op, n)\nmatch [1, 2]:\n    case [a, b] as pair:\n        print(pair, a)",
+    "output": "add 3\n[1, 2] 1\n"
+  },
+  {
+    "source": "def mean():\n    total = n = 0\n    avg = None\n    while True:\n        x = yield avg\n        total += x\n        n += 1\n        avg = total / n\nm = mean()\nnext(m)\nprint(m.send(10))",
+    "output": "10.0\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self): self.x = 1\nprint(A().__dict__)\nprint(vars(A()))",
+    "output": "{'x': 1}\n{'x': 1}\n"
+  },
+  {
+    "source": "from collections import Counter, defaultdict\nc = Counter(\"hello\")\nprint(c)\nd = defaultdict(int)\nd[\"a\"] += 1\nprint(d)\nprint((c + Counter(\"l\"))[\"l\"])",
+    "output": "Counter({'l': 2, 'h': 1, 'e': 1, 'o': 1})\ndefaultdict(<class 'int'>, {'a': 1})\n3\n"
+  },
+  {
+    "source": "d = {\"a\": 1, \"b\": 2}\nks = d.keys()\nprint(ks)\nd[\"c\"] = 3\nprint(len(ks))\nprint(sorted(d.keys() & {\"a\"}))",
+    "output": "dict_keys(['a', 'b'])\n3\n['a']\n"
+  },
+  {
+    "source": "print(sum([0.1] * 10), sum([0.1, 0.2, 0.3]))\nprint(sum([19.99, 5.01, 0.1, 0.2]))",
+    "output": "1.0 0.6\n25.299999999999997\n"
+  },
+  {
+    "source": "import string\nt = \"Hello, world!\"\nprint(t.translate(str.maketrans(\"\", \"\", string.punctuation)))",
+    "output": "Hello world\n"
+  },
+  {
+    "source": "def f():\n    f.calls += 1\nf.calls = 0\nf()\nprint(f.calls)",
+    "output": "1\n"
+  },
+  {
+    "source": "from dataclasses import dataclass, field, asdict\nfrom typing import ClassVar\n@dataclass(order=True)\nclass T:\n    pri: int\n    name: str = field(compare=False)\n    key: str = field(default=\"k\", repr=False)\n    n: ClassVar[int] = 0\nprint(T(1, \"b\") == T(1, \"a\"), T(1, \"b\"))\n@dataclass\nclass L:\n    items: list\nprint(asdict(L([T(1, \"a\")])))",
+    "output": "True T(pri=1, name='b')\n{'items': [{'pri': 1, 'name': 'a', 'key': 'k'}]}\n"
+  },
+  {
+    "source": "class A:\n    def __init__(self): self.__x = 5\na = A()\ntry:\n    print(a.__x)\nexcept AttributeError:\n    print(\"private\")\nprint(type(a), str(a)[:22])",
+    "output": "private\n<class '__main__.A'> <__main__.A object at \n"
+  },
+  {
+    "source": "import re\nm = re.match(r\"(?P<n>\\d+)(\\.\\d+)?\", \"12\")\nprint(m.groups())\nprint(re.sub(r\"(?P<a>\\w)(\\w)\", r\"\\g<a>-\\2\", \"ab\"))\nprint(m[\"n\"])",
+    "output": "('12', None)\na-b\n12\n"
+  },
+  {
+    "source": "import json\nprint(json.dumps({\"a\": [1, 2]}, separators=(\",\", \":\")))\nprint(json.dumps({\"s\": {1}}, default=list))",
+    "output": "{\"a\":[1,2]}\n{\"s\": [1]}\n"
+  },
+  {
+    "source": "class Stack(list):\n    def push(self, x):\n        self.append(x)\ns = Stack()\ns.push(1)\nprint(s, len(s))",
+    "output": "[1] 1\n"
+  },
+  {
+    "source": "def f(): pass\nclass P:\n    reg = []\n    def __init_subclass__(cls, **k): P.reg.append(cls.__name__)\nclass A(P): pass\nprint(P.reg)\ntry:\n    raise ConnectionError(\"x\")\nexcept OSError as e:\n    print(e)",
+    "output": "['A']\nx\n"
+  },
+  {
+    "source": "def build():\n    stats = {\"hp\": 0, \"speed\": 0, \"magic\": 0, \"mana\": 0, \"regen\": 0}\n    for i in range(20):\n        if i % 3 == 0:\n            stats[\"hp\"] += 1\n        elif i % 3 == 1:\n            stats[\"magic\"] += 1\n        else:\n            stats[\"mana\"] += 1\n    return stats\n\n# second case, common gloves, max_steps 200 (tiers.json):\n# def onCast(spell, me):\n#     for i in range(8):\n#         spell[\"damage\"] += me.hp() // 5\n#     return spell",
+    "output": ""
+  },
+  {
+    "source": "def f(n):\n    if n > 0:\n        for i in range(1):\n            if n > 0:\n                return max(0, abs(1 + (f(n - 1) * 1)))\n    return 0\n\ndef cast(me, world):\n    print(f(30))\n\n# ordinary learner code:\n# def soucet(n):\n#     if n == 0:\n#         return 0\n#     return n + soucet(n - 1)\n# print(soucet(100))",
+    "output": ""
+  },
+  {
+    "source": "import re\nprint(re.fullmatch(r\"(a|b)+\", \"ab\" * 100) is not None)\nprint(re.fullmatch(r\"(\\d+,)*\\d+\", \",\".join(str(i) for i in range(200))) is not None)\nprint(re.fullmatch(r\"[a-z]+(-[a-z]+)*\", \"-\".join([\"ab\"] * 130)) is not None)\nprint(re.search(r\"<b>(.*?)</b>\", \"<b>\" + \"x\" * 3000 + \"</b>\") is not None)",
+    "output": "True\nTrue\nTrue\nTrue\n"
+  },
+  {
+    "source": "class Memory:\n    def __init__(self):\n        self.n = 0\n    def step(self):\n        self.n += 1\n\ndef cast(me, world):\n    world.summon()\n\ndef update(owl, world, state):\n    seen = state.setdefault('seen', set())\n    seen.add(1)\n    state[(1, 2)] = state.get((1, 2), 0) + 1\n    print(state[(1, 2)])\n    if 'm' not in state:\n        state['m'] = Memory()\n    state['m'].step()",
+    "output": ""
+  },
+  {
+    "source": "text = \"The quick brown fox jumps over the lazy dog and runs away from the angry farmer. \" * 2\nout = \"\"\nfor ch in text:\n    out += ch\nprint(len(out))",
+    "output": "162\n"
+  },
+  {
+    "source": "def oldest(a):\n    if not a:\n        raise ValueError\nx = 5\nfor action in (lambda: [].pop(), lambda: [1][\"0\"], lambda: x[0], lambda: max([]), lambda: oldest([])):\n    try:\n        action()\n    except Exception as e:\n        print(e)",
+    "output": "pop from empty list\nlist indices must be integers or slices, not str\n'int' object is not subscriptable\nmax() iterable argument is empty\n\n"
+  },
+  {
+    "source": "def cast(me, world):\n    a = []\n    for i in range(100):\n        a = a + [i]\n    me.heal(1)",
+    "output": ""
+  },
+  {
+    "source": "def onTick(me, dt):\n    print(dt, dt * 2)",
+    "output": ""
+  },
+  {
+    "source": "def cast(me, world):\n    e = world.nearest_enemy()\n    print(e)",
+    "output": ""
   }
 ]

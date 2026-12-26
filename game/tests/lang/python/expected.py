@@ -1,7 +1,9 @@
 """Spusť py -3.12 expected.py. Spouští jen zde zapsané ukázky, nikdy vstup ze hry."""
 import io
 import json
+import subprocess
 import sys
+import tempfile
 import textwrap
 from pathlib import Path
 from contextlib import redirect_stdout
@@ -536,6 +538,21 @@ case("""
     f=make(3)
     print(f(),f())
 """)
+
+
+def programs():
+    """Delší programy v programs.txt: jádro jazyka a opravené rozdíly proti Pythonu. Každý běží sám v prázdné složce."""
+    text = Path(__file__).with_name("programs.txt").read_text(encoding="utf-8")
+    for part in text.split("#### ")[1:]:
+        name, source = part.split("\n", 1)
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "main.py").write_text(source, encoding="utf-8", newline="\n")
+            run = subprocess.run([sys.executable, "-X", "utf8", "main.py"], cwd=folder, input="", capture_output=True, encoding="utf-8")
+        assert run.returncode == 0, name + "\n" + run.stderr
+        cases.append({"source": source.strip(), "output": run.stdout})
+
+
+programs()
 Path(__file__).with_name("cases.json").write_text(
     json.dumps(cases, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
 )
