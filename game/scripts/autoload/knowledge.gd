@@ -261,6 +261,23 @@ func _filled(cell: Variant, sub: Callable) -> Variant:
 	return int(value) if value.is_valid_int() else value
 
 
+## Argument testu výzvy. Samotný text je vždy číslo k dosazení. Uvnitř seznamů a slovníků je číslem
+## jen holý parametr "{a}"; jiný text tam zůstane textem, i když se do něj číslo dosadí ("{a} 2").
+func _argument(a: Variant, sub: Callable, nested := false) -> Variant:
+	if a is Array:
+		return a.map(func(item): return _argument(item, sub, true))
+	if a is Dictionary:
+		var filled := {}
+		for key in a:
+			filled[key] = _argument(a[key], sub, true)
+		return filled
+	if a is String:
+		var value: String = sub.call(a)
+		var bare: bool = a.begins_with("{") and a.ends_with("}") and value.is_valid_int()
+		return int(value) if bare or not nested else value
+	return a
+
+
 ## Šablona výzvy → konkrétní úloha: dosadí čísla a dopočítá očekávané výsledky referenčním řešením.
 func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var vals := {}
@@ -279,7 +296,7 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	for tt in t.tests:
 		var args: Array = []
 		for a in tt.get("args", []):
-			args.append(int(sub.call(str(a))) if typeof(a) == TYPE_STRING else a)
+			args.append(_argument(a, sub))
 		var test: Dictionary = tt.duplicate(true)
 		test.args = args
 		test.visible = tt.get("visible", true)
