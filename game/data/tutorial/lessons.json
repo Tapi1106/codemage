@@ -12,7 +12,8 @@
         "note": {
           "cs": "Změň číslo v krabičce a sleduj, co funkce vrátí.",
           "en": "Change the number in the box and watch what the function returns."
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -35,14 +36,14 @@
         "en": "A variable remembers a value under a name – use the name where you need the number."
       },
       "mistake": {
-        "cs": "Použít jméno, které jsi ještě nevytvořil (chybí int před ním).",
-        "en": "Using a name you haven't created yet (missing int)."
+        "cs": "zlato = 10; bez int, když proměnná ještě neexistuje. Překladač to jméno nezná. Poprvé napiš i typ: int zlato = 10;",
+        "en": "zlato = 10; without int when the variable does not exist yet. The compiler does not know the name. The first time, write the type too: int zlato = 10;"
       }
     },
     "return": {
       "text": {
         "cs": "return ukončí funkci a pošle výsledek zpátky tomu, kdo ji zavolal. Typ před jménem funkce (int, double, bool) říká, jaký výsledek vrací.",
-        "en": "return ends the function and sends the result back. The type before the function name says what it returns."
+        "en": "return ends the function and sends the result back to whoever called it. The type before the function name (int, double, bool) says what kind of result it returns."
       },
       "example": {
         "code": "int dvakrat() {\n    int x = {v};\n    return x * 2;\n}\n",
@@ -51,7 +52,8 @@
         "note": {
           "cs": "Funkce vrací dvojnásobek čísla.",
           "en": "The function returns twice the number."
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -74,8 +76,8 @@
         "en": "The function's result is whatever you write after return."
       },
       "mistake": {
-        "cs": "Spočítat výsledek, ale zapomenout ho vrátit (return 0 zůstane).",
-        "en": "Computing the result but forgetting to return it (return 0 stays)."
+        "cs": "int vysledek = x * 2; return 0;\nVýsledek je spočítaný, ale zpátky jde nula. Vrať ho: return vysledek;",
+        "en": "int vysledek = x * 2; return 0;\nThe result is computed, but zero is sent back. Return it: return vysledek;"
       }
     },
     "expressions": {
@@ -90,7 +92,8 @@
         "note": {
           "cs": "Nejdřív se násobí a * 3, pak se přičte 2.",
           "en": "First a * 3, then + 2."
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -113,8 +116,8 @@
         "en": "Build the result from variables and operators; use parentheses to add first."
       },
       "mistake": {
-        "cs": "Zapomenout na přednost násobení – (a + b) / 2 není a + b / 2.",
-        "en": "Forgetting precedence – (a + b) / 2 is not a + b / 2."
+        "cs": "a + b / 2 místo průměru (a + b) / 2. Dělení má přednost, takže se půlí jen b.",
+        "en": "a + b / 2 instead of the average (a + b) / 2. Division goes first, so only b is halved."
       }
     },
     "integer_division": {
@@ -129,7 +132,8 @@
         "note": {
           "cs": "Zkus liché číslo – kam zmizela polovina?",
           "en": "Try an odd number – where did the half go?"
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -152,14 +156,14 @@
         "en": "Make one side of the division a decimal (2.0) or the remainder is lost."
       },
       "mistake": {
-        "cs": "double vysledek = x / 2; – dělí se pořád jako int.",
-        "en": "double r = x / 2; – it still divides as int."
+        "cs": "double vysledek = x / 2;\nObě čísla jsou int, takže se desetiny ztratí ještě před uložením. Napiš x / 2.0.",
+        "en": "double vysledek = x / 2;\nBoth numbers are int, so the decimals are lost before the result is stored. Write x / 2.0."
       }
     },
     "modulo": {
       "text": {
-        "cs": "Operátor % vrátí zbytek po dělení: 7 % 3 je 1, protože 7 = 2·3 + 1. Hodí se na sudá a lichá čísla nebo na rozdělování do skupin.",
-        "en": "% gives the remainder: 7 % 3 is 1 because 7 = 2·3 + 1. Useful for even/odd numbers and grouping."
+        "cs": "Operátor % vrátí zbytek po dělení: 7 % 3 je 1, protože 7 = 2·3 + 1. Hodí se na sudá a lichá čísla nebo na rozdělování do skupin. U záporného čísla je záporný i zbytek: -7 % 3 je -1.",
+        "en": "% gives the remainder: 7 % 3 is 1 because 7 = 2·3 + 1. Useful for even/odd numbers and grouping. For a negative number the remainder is negative too: -7 % 3 is -1."
       },
       "example": {
         "code": "int zbytek() {\n    int vejce = {v};\n    return vejce % 3;\n}\n",
@@ -168,7 +172,8 @@
         "note": {
           "cs": "Kolik vajec zbude, když je dáváš do košíků po třech?",
           "en": "How many eggs are left when packing them by three?"
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -191,8 +196,8 @@
         "en": "% gives the remainder – not a percentage."
       },
       "mistake": {
-        "cs": "Plést si % s procenty.",
-        "en": "Confusing % with percent."
+        "cs": "20 % 3 čtené jako dvacet procent ze tří. V C++ je to zbytek po dělení, tedy 2.",
+        "en": "20 % 3 read as twenty percent of three. In C++ it is the remainder, so 2."
       }
     },
     "comparison": {
@@ -207,7 +212,8 @@
         "note": {
           "cs": "Pro jakou hloubku vyjde true?",
           "en": "For which depth is it true?"
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -217,7 +223,10 @@
         "options": [
           "true",
           "false",
-          "chyba"
+          {
+            "cs": "chyba překladu",
+            "en": "compile error"
+          }
         ],
         "correct": 0,
         "why": {
@@ -230,8 +239,8 @@
         "en": "Return the comparison directly: return x >= 3;"
       },
       "mistake": {
-        "cs": "Napsat = místo ==.",
-        "en": "Writing = instead of ==."
+        "cs": "return x = 3;\nJedno rovnítko do x uloží 3 a nic neporovná. Napiš return x == 3;",
+        "en": "return x = 3;\nA single equals sign stores 3 in x and compares nothing. Write return x == 3;"
       }
     },
     "bool": {
@@ -246,7 +255,8 @@
         "note": {
           "cs": "Mříž se otevře jen pro hloubku 3 až 5.",
           "en": "The grate opens only for depth 3 to 5."
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -268,8 +278,8 @@
         "en": "Join two conditions with && (both) or || (either)."
       },
       "mistake": {
-        "cs": "Napsat 3 <= h <= 5 jako v matematice.",
-        "en": "Writing 3 <= h <= 5 like in maths."
+        "cs": "return 3 <= h <= 5;\nNejdřív se porovná 3 <= h a z odpovědi je 0 nebo 1. To je vždy menší než 5, takže vyjde pokaždé true. Napiš h >= 3 && h <= 5.",
+        "en": "return 3 <= h <= 5;\nFirst 3 <= h is compared and the answer becomes 0 or 1. That is always less than 5, so you get true every time. Write h >= 3 && h <= 5."
       }
     },
     "types": {
@@ -284,7 +294,8 @@
         "note": {
           "cs": "double si pamatuje i desetinnou část.",
           "en": "A double keeps the decimal part."
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -307,14 +318,14 @@
         "en": "Use double when you need decimals."
       },
       "mistake": {
-        "cs": "Uložit desetinné číslo do int.",
-        "en": "Storing a decimal in an int."
+        "cs": "int kila = 2.5;\nUloží se jen 2 a půlka tiše zmizí. Na desetinná čísla použij double.",
+        "en": "int kila = 2.5;\nOnly 2 is stored and the half silently disappears. Use double for decimals."
       }
     },
     "print": {
       "text": {
-        "cs": "print vypíše hodnotu do konzole kouzla. Nic nemění, jen ukáže – skvělé na zjištění, co se v kódu děje.",
-        "en": "print writes a value to the spell console. It changes nothing, it only shows."
+        "cs": "print vypíše hodnotu do konzole kouzla. Nic nemění, jen ukáže – skvělé na zjištění, co se v kódu děje. Je to funkce hry. Program mimo hru vypisuje přes std::cout, naučíš se to ve Městě Funkcí.",
+        "en": "print writes a value to the spell console. It changes nothing, it only shows, which is great for finding out what the code does. It belongs to the game. A program outside the game prints with std::cout, which you learn in the City of Functions."
       },
       "example": {
         "code": "void ukaz() {\n    int a = {v};\n    print(a * 10);\n}\n",
@@ -323,7 +334,8 @@
         "note": {
           "cs": "Výstup je to, co se vypíše.",
           "en": "The output is what gets printed."
-        }
+        },
+        "phase": 1
       },
       "question": {
         "q": {
@@ -331,8 +343,14 @@
           "en": "Does print(x) change x?"
         },
         "options": [
-          "ano",
-          "ne"
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
         ],
         "correct": 1,
         "why": {
@@ -345,14 +363,14 @@
         "en": "The output is exactly what print writes – walk the code line by line."
       },
       "mistake": {
-        "cs": "Čekat, že print vrátí výsledek funkce.",
-        "en": "Expecting print to return the result."
+        "cs": "print(a * 10); a čekat, že funkce ten výsledek vrátí. print ho jen ukáže. Zpátky ho pošle až return a * 10;",
+        "en": "print(a * 10); and expecting the function to return that result. print only shows it. return a * 10; is what sends it back."
       }
     },
     "conditions": {
       "text": {
         "cs": "if provede příkaz jen tehdy, když platí podmínka v závorce. else je „jinak“ – provede se, když podmínka neplatí.",
-        "en": "if runs only when the condition holds. else runs otherwise."
+        "en": "if runs its statement only when the condition in the parentheses holds. else means otherwise: it runs when the condition does not hold."
       },
       "example": {
         "code": "int vetsi() {\n    int a = {v};\n    int b = 5;\n    if (a > b) return a;\n    return b;\n}\n",
@@ -361,7 +379,8 @@
         "note": {
           "cs": "Funkce vrátí větší z čísel a a 5.",
           "en": "Returns the larger of a and 5."
-        }
+        },
+        "phase": 2
       },
       "question": {
         "q": {
@@ -383,14 +402,14 @@
         "en": "Think through every case: true, false, and equal values."
       },
       "mistake": {
-        "cs": "Zapomenout na případ, kdy podmínka neplatí.",
-        "en": "Forgetting the case where the condition is false."
+        "cs": "if (a > b); return a;\nStředník za závorkou podmínku ukončí, takže return a; proběhne vždy. Za závorku nepatří.",
+        "en": "if (a > b); return a;\nThe semicolon after the parentheses ends the condition, so return a; always runs. It does not belong there."
       }
     },
     "switch": {
       "text": {
         "cs": "switch vybere větev podle hodnoty: case 1: … case 2: …. Každou větev ukonči break (nebo return), jinak kód propadne do další.",
-        "en": "switch picks a branch by value. End each case with break or return, otherwise it falls through."
+        "en": "switch picks a branch by value: case 1: … case 2: …. End every branch with break (or return), otherwise the code falls through into the next one."
       },
       "example": {
         "code": "int cena() {\n    int druh = {v};\n    switch (druh) {\n        case 1: return 2;\n        case 2: return 5;\n        default: return 0;\n    }\n}\n",
@@ -399,7 +418,8 @@
         "note": {
           "cs": "Zkus 1, 2 nebo cokoli jiného.",
           "en": "Try 1, 2 or anything else."
-        }
+        },
+        "phase": 2
       },
       "question": {
         "q": {
@@ -407,9 +427,18 @@
           "en": "What happens without break?"
         },
         "options": [
-          "nic",
-          "pokračuje se do dalšího case",
-          "chyba překladu"
+          {
+            "cs": "nic",
+            "en": "nothing"
+          },
+          {
+            "cs": "pokračuje se do dalšího case",
+            "en": "it runs on into the next case"
+          },
+          {
+            "cs": "chyba překladu",
+            "en": "compile error"
+          }
         ],
         "correct": 1,
         "why": {
@@ -422,14 +451,14 @@
         "en": "End every case with break or return."
       },
       "mistake": {
-        "cs": "Zapomenutý break.",
-        "en": "A forgotten break."
+        "cs": "case 1: cena = 2; case 2: cena = 5;\nZa první větví chybí break, kód propadne dál a pro druh 1 vyjde také 5.",
+        "en": "case 1: cena = 2; case 2: cena = 5;\nThe first branch lacks break, so the code falls through and kind 1 also gives 5."
       }
     },
     "short_circuit": {
       "text": {
-        "cs": "U && se druhá část vůbec nevyhodnotí, když první je false; u || když první je true. Tak se dá bezpečně psát e != nullptr && e->hp() > 0.",
-        "en": "&& skips the second part when the first is false; || when the first is true."
+        "cs": "U && se druhá část vůbec nevyhodnotí, když první je false; u || když první je true. Tak jde bezpečně napsat x != 0 && 10 / x > 2, i když x může být nula.",
+        "en": "&& does not evaluate the second part at all when the first is false, and || when the first is true. That makes x != 0 && 10 / x > 2 safe even when x may be zero."
       },
       "example": {
         "code": "bool bezpecne() {\n    int x = {v};\n    return x != 0 && 10 / x > 2;\n}\n",
@@ -438,7 +467,8 @@
         "note": {
           "cs": "Pro 0 se dělení vůbec neprovede.",
           "en": "For 0 the division never runs."
-        }
+        },
+        "phase": 2
       },
       "question": {
         "q": {
@@ -446,8 +476,14 @@
           "en": "Is f() called in false && f()?"
         },
         "options": [
-          "ano",
-          "ne"
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
         ],
         "correct": 1,
         "why": {
@@ -460,14 +496,14 @@
         "en": "Check first, then the risky part: x != 0 && …"
       },
       "mistake": {
-        "cs": "Prohodit pořadí – nejdřív dělit, pak kontrolovat.",
-        "en": "Swapping the order – divide first, check later."
+        "cs": "return 10 / x > 2 && x != 0;\nDělí se dřív, než se zjistí, že x je nula. Kontrola patří doleva.",
+        "en": "return 10 / x > 2 && x != 0;\nThe division happens before you find out that x is zero. The check belongs on the left."
       }
     },
     "loops": {
       "text": {
         "cs": "Cyklus opakuje kód. for (int i = 0; i < n; i++) proběhne přesně n-krát; while (podmínka) běží, dokud podmínka platí.",
-        "en": "A loop repeats code. for (int i = 0; i < n; i++) runs exactly n times; while runs while the condition holds."
+        "en": "A loop repeats code. for (int i = 0; i < n; i++) runs exactly n times, while (condition) keeps running as long as the condition holds."
       },
       "example": {
         "code": "int kroky() {\n    int n = {v};\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += 2;\n    }\n    return soucet;\n}\n",
@@ -476,7 +512,8 @@
         "note": {
           "cs": "Každé kolo přidá 2.",
           "en": "Each round adds 2."
-        }
+        },
+        "phase": 3
       },
       "question": {
         "q": {
@@ -499,14 +536,14 @@
         "en": "Count the rounds: where i starts and when the condition stops holding."
       },
       "mistake": {
-        "cs": "O jedno kolo víc nebo míň (< vs <=, začátek na 0 vs 1).",
-        "en": "One round too many or too few (< vs <=, start at 0 vs 1)."
+        "cs": "for (int i = 0; i <= n; i++) proběhne o jedno kolo víc, protože se počítá i nula. Pro n kol piš i < n.",
+        "en": "for (int i = 0; i <= n; i++) runs one round too many, because zero counts as well. For n rounds write i < n."
       }
     },
     "do_while": {
       "text": {
         "cs": "do { … } while (podmínka); proběhne vždy aspoň jednou – podmínka se kontroluje až na konci.",
-        "en": "do { … } while (cond); always runs at least once – the check is at the end."
+        "en": "do { … } while (condition); always runs at least once, because the condition is checked only at the end."
       },
       "example": {
         "code": "int pokusy() {\n    int n = {v};\n    int k = 0;\n    do { k++; } while (k < n);\n    return k;\n}\n",
@@ -515,7 +552,8 @@
         "note": {
           "cs": "I pro 0 proběhne jednou.",
           "en": "Even for 0 it runs once."
-        }
+        },
+        "phase": 3
       },
       "question": {
         "q": {
@@ -537,14 +575,14 @@
         "en": "Use do-while when something must happen at least once."
       },
       "mistake": {
-        "cs": "Čekat, že se tělo při nepravdivé podmínce neprovede.",
-        "en": "Expecting the body to be skipped when the condition is false."
+        "cs": "do { hp--; } while (hp > 0);\nKdyž hp začne na nule, klesne na -1, protože tělo proběhne před kontrolou. Tady patří obyčejné while.",
+        "en": "do { hp--; } while (hp > 0);\nIf hp starts at zero it drops to -1, because the body runs before the check. A plain while belongs here."
       }
     },
     "nested_loops": {
       "text": {
         "cs": "Cyklus v cyklu: vnitřní proběhne celý pro každé kolo vnějšího. 3 × 4 kola = 12 opakování.",
-        "en": "A loop inside a loop: the inner one runs fully for each outer round. 3 × 4 = 12 repeats."
+        "en": "A loop inside a loop: the inner one runs in full for every round of the outer one. 3 × 4 rounds = 12 repeats."
       },
       "example": {
         "code": "int mrizka() {\n    int n = {v};\n    int c = 0;\n    for (int r = 0; r < n; r++)\n        for (int s = 0; s < 3; s++) c++;\n    return c;\n}\n",
@@ -553,7 +591,8 @@
         "note": {
           "cs": "Řádky × sloupce.",
           "en": "Rows × columns."
-        }
+        },
+        "phase": 3
       },
       "question": {
         "q": {
@@ -576,14 +615,14 @@
         "en": "The inner loop runs fully for every outer round."
       },
       "mistake": {
-        "cs": "Použít stejnou proměnnou i pro oba cykly.",
-        "en": "Using the same variable i for both loops."
+        "cs": "for (int s = 0; s < 3; r++)\nVnitřní cyklus zvyšuje r místo s, takže s zůstane 0 a cyklus neskončí. Každý cyklus hlídá svou proměnnou.",
+        "en": "for (int s = 0; s < 3; r++)\nThe inner loop increases r instead of s, so s stays 0 and the loop never ends. Each loop looks after its own variable."
       }
     },
     "functions": {
       "text": {
         "cs": "Funkce je pojmenovaný kus kódu, který můžeš volat znovu. V závorce dostane parametry (vstupy) a return vrátí výsledek.",
-        "en": "A function is named reusable code. It gets parameters and returns a result."
+        "en": "A function is a named piece of code you can call again and again. It receives parameters (inputs) in the parentheses and return sends the result back."
       },
       "example": {
         "code": "int ctverec(int x) {\n    return x * x;\n}\nint pouzij() {\n    return ctverec({v});\n}\n",
@@ -592,7 +631,8 @@
         "note": {
           "cs": "pouzij volá funkci ctverec.",
           "en": "pouzij calls ctverec."
-        }
+        },
+        "phase": 4
       },
       "question": {
         "q": {
@@ -615,14 +655,14 @@
         "en": "Work with the parameters – the caller supplies the values."
       },
       "mistake": {
-        "cs": "Napsat konkrétní číslo místo parametru.",
-        "en": "Hard-coding a number instead of using the parameter."
+        "cs": "int ctverec(int x) { return 3 * 3; }\nFunkce parametr nepoužije a pro každé číslo vrátí 9. Počítej s x.",
+        "en": "int ctverec(int x) { return 3 * 3; }\nThe function ignores its parameter and returns 9 for every number. Calculate with x."
       }
     },
     "references": {
       "text": {
-        "cs": "Reference (int& x) je jiné jméno pro stejnou krabičku. Když ji ve funkci změníš, změní se i proměnná volajícího.",
-        "en": "A reference (int& x) is another name for the same box; changing it changes the caller's variable."
+        "cs": "Reference (int& x) je jiné jméno pro stejnou krabičku. Když ji ve funkci změníš, změní se i proměnná volajícího. const int& čte originál bez kopírování a měnit ho nesmí, hodí se na velká data.",
+        "en": "A reference (int& x) is another name for the same box; changing it in the function changes the caller's variable. const int& reads the original without copying and may not change it, which suits large data."
       },
       "example": {
         "code": "void pridej(int& x) { x += 5; }\nint zkus() {\n    int a = {v};\n    pridej(a);\n    return a;\n}\n",
@@ -631,7 +671,11 @@
         "note": {
           "cs": "Funkce změnila a přímo.",
           "en": "The function changed a directly."
-        }
+        },
+        "phase": 4,
+        "features": [
+          "references"
+        ]
       },
       "question": {
         "q": {
@@ -639,8 +683,14 @@
           "en": "void f(int x) { x = 9; } Does f(a) change a?"
         },
         "options": [
-          "ano",
-          "ne"
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
         ],
         "correct": 1,
         "why": {
@@ -653,14 +703,14 @@
         "en": "If a function must change the caller's variable, add & to the type."
       },
       "mistake": {
-        "cs": "Zapomenout & a měnit jen kopii.",
-        "en": "Forgetting & and changing a copy."
+        "cs": "void pridej(int x) { x += 5; }\nBez & se zvětší jen kopie a proměnná volajícího zůstane stejná.",
+        "en": "void pridej(int x) { x += 5; }\nWithout & only the copy grows and the caller's variable stays the same."
       }
     },
     "scope": {
       "text": {
         "cs": "Proměnná žije jen uvnitř svých složených závorek { }. Za nimi už neexistuje.",
-        "en": "A variable lives only inside its braces { }."
+        "en": "A variable lives only inside its own braces { }. After them it no longer exists."
       },
       "example": {
         "code": "int platnost() {\n    int a = {v};\n    {\n        int a = 100;\n    }\n    return a;\n}\n",
@@ -669,7 +719,8 @@
         "note": {
           "cs": "Vnitřní a je jiná krabička.",
           "en": "The inner a is a different box."
-        }
+        },
+        "phase": 4
       },
       "question": {
         "q": {
@@ -677,8 +728,14 @@
           "en": "Does a variable from an if body exist after its }?"
         },
         "options": [
-          "ano",
-          "ne"
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
         ],
         "correct": 1,
         "why": {
@@ -691,23 +748,24 @@
         "en": "Declare the variable where you still need it."
       },
       "mistake": {
-        "cs": "Použít proměnnou mimo její blok.",
-        "en": "Using a variable outside its block."
+        "cs": "if (hp > 5) { int bonus = 3; } return bonus;\nProměnná bonus zanikla se závorkou }. Vytvoř ji už před if.",
+        "en": "if (hp > 5) { int bonus = 3; } return bonus;\nThe variable bonus ended with the }. Create it before the if."
       }
     },
     "recursion": {
       "text": {
-        "cs": "Rekurze = funkce volá sama sebe s menším problémem. Musí mít konec (základní případ), jinak se volá donekonečna.",
-        "en": "Recursion: a function calls itself with a smaller problem. It needs a base case."
+        "cs": "Rekurze = funkce volá sama sebe s menším problémem. Musí mít konec (základní případ), jinak se volá dál a dál, až dojde paměť a program spadne.",
+        "en": "Recursion means a function calls itself with a smaller problem. It needs an end (a base case), otherwise it keeps calling until memory runs out and the program crashes."
       },
       "example": {
         "code": "int faktorial(int n) {\n    if (n <= 1) return 1;\n    return n * faktorial(n - 1);\n}\nint zkus() { return faktorial({v}); }\n",
         "entry": "zkus",
         "start": 4,
         "note": {
-          "cs": "4! = 4·3·2·1.",
-          "en": "4! = 4·3·2·1."
-        }
+          "cs": "4! = 4·3·2·1. Výsledek rychle roste, od 13 se už do int nevejde.",
+          "en": "4! = 4·3·2·1. The result grows fast, from 13 on it no longer fits in an int."
+        },
+        "phase": 4
       },
       "question": {
         "q": {
@@ -715,14 +773,23 @@
           "en": "What happens without a base case?"
         },
         "options": [
-          "nic",
-          "volá se donekonečna",
-          "vrátí 0"
+          {
+            "cs": "nic",
+            "en": "nothing"
+          },
+          {
+            "cs": "volá se dál, až program spadne",
+            "en": "it keeps calling until the program crashes"
+          },
+          {
+            "cs": "vrátí 0",
+            "en": "it returns 0"
+          }
         ],
         "correct": 1,
         "why": {
-          "cs": "Nikdy neskončí.",
-          "en": "It never ends."
+          "cs": "Každé volání zabere kousek paměti a žádné neskončí.",
+          "en": "Every call takes a bit of memory and none of them ends."
         }
       },
       "tip": {
@@ -730,14 +797,14 @@
         "en": "Write the base case first, then the smaller call."
       },
       "mistake": {
-        "cs": "Chybějící nebo špatný základní případ.",
-        "en": "A missing or wrong base case."
+        "cs": "return n * faktorial(n);\nČíslo se nezmenšuje, takže ke konci nikdy nedojdeš. Volej faktorial(n - 1).",
+        "en": "return n * faktorial(n);\nThe number never gets smaller, so you never reach the end. Call faktorial(n - 1)."
       }
     },
     "arrays": {
       "text": {
         "cs": "Pole drží víc hodnot stejného typu pod jedním jménem. Prvky čísluješ od 0: a[0] je první.",
-        "en": "An array holds many values of one type. Indexing starts at 0."
+        "en": "An array holds several values of the same type under one name. Elements are numbered from 0: a[0] is the first."
       },
       "example": {
         "code": "int druhy() {\n    int a[4] = {3, 8, {v}, 1};\n    return a[2];\n}\n",
@@ -746,7 +813,8 @@
         "note": {
           "cs": "a[2] je TŘETÍ prvek.",
           "en": "a[2] is the THIRD element."
-        }
+        },
+        "phase": 5
       },
       "question": {
         "q": {
@@ -768,14 +836,14 @@
         "en": "Indices start at 0 and end at size − 1."
       },
       "mistake": {
-        "cs": "Sáhnout na a[velikost] – mimo pole.",
-        "en": "Accessing a[size] – out of bounds."
+        "cs": "int a[4] = {3, 8, 5, 1}; return a[4];\nČtyři prvky mají indexy 0 až 3, a[4] už leží za polem. Poslední je a[3].",
+        "en": "int a[4] = {3, 8, 5, 1}; return a[4];\nFour elements have indices 0 to 3, a[4] is already outside the array. The last one is a[3]."
       }
     },
     "vector": {
       "text": {
         "cs": "vector je pole, které umí růst: push_back přidá prvek, size() řekne počet.",
-        "en": "vector is a growable array: push_back adds, size() counts."
+        "en": "A vector is an array that can grow: push_back adds an element, size() tells how many there are."
       },
       "example": {
         "code": "int pocet() {\n    std::vector<int> v;\n    for (int i = 0; i < {v}; i++) v.push_back(i);\n    return v.size();\n}\n",
@@ -784,7 +852,8 @@
         "note": {
           "cs": "Každý push_back přidá jeden prvek.",
           "en": "Each push_back adds one."
-        }
+        },
+        "phase": 5
       },
       "question": {
         "q": {
@@ -807,14 +876,14 @@
         "en": "Use size() to count and push_back to add."
       },
       "mistake": {
-        "cs": "Číst prvek, který ještě neexistuje.",
-        "en": "Reading an element that doesn't exist yet."
+        "cs": "std::vector<int> v; v[0] = 5;\nPrázdný vector žádný prvek 0 nemá. Přidej ho přes v.push_back(5);",
+        "en": "std::vector<int> v; v[0] = 5;\nAn empty vector has no element 0. Add it with v.push_back(5);"
       }
     },
     "string": {
       "text": {
-        "cs": "string je text. + spojí dva texty, size() vrátí počet znaků.",
-        "en": "string is text. + joins texts, size() returns the length."
+        "cs": "string je text. + spojí dva texty, size() vrátí jeho délku. Počítá bajty: písmena bez háčků a čárek zaberou jeden, česká jako č nebo á v UTF-8 dva.",
+        "en": "A string is text. + joins two texts, size() returns the length. It counts bytes: plain English letters take one, Czech letters such as č or á take two in UTF-8."
       },
       "example": {
         "code": "int delka() {\n    std::string s = \"mag\";\n    for (int i = 0; i < {v}; i++) s += \"!\";\n    return s.size();\n}\n",
@@ -823,7 +892,8 @@
         "note": {
           "cs": "Každý ! přidá znak.",
           "en": "Each ! adds a character."
-        }
+        },
+        "phase": 5
       },
       "question": {
         "q": {
@@ -845,14 +915,14 @@
         "en": "Join text with + and get length with size()."
       },
       "mistake": {
-        "cs": "Plést si znak 'a' a text \"a\".",
-        "en": "Confusing 'a' and \"a\"."
+        "cs": "std::string s = 'mag';\nApostrofy jsou jen pro jeden znak. Text patří do uvozovek: \"mag\".",
+        "en": "std::string s = 'mag';\nApostrophes are for a single character. Text goes in double quotes: \"mag\"."
       }
     },
     "pointers": {
       "text": {
         "cs": "Ukazatel (int*) drží adresu jiné proměnné. *p je hodnota, na kterou ukazuje. nullptr znamená „nikam“.",
-        "en": "A pointer holds the address of another variable. *p is the value it points to. nullptr means nowhere."
+        "en": "A pointer (int*) holds the address of another variable. *p is the value it points to. nullptr means it points nowhere."
       },
       "example": {
         "code": "int pres() {\n    int a = {v};\n    int* p = &a;\n    *p = *p + 1;\n    return a;\n}\n",
@@ -861,7 +931,8 @@
         "note": {
           "cs": "Přes ukazatel jsme změnili a.",
           "en": "We changed a through the pointer."
-        }
+        },
+        "phase": 6
       },
       "question": {
         "q": {
@@ -869,8 +940,14 @@
           "en": "May you use *p when p == nullptr?"
         },
         "options": [
-          "ano",
-          "ne"
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
         ],
         "correct": 1,
         "why": {
@@ -883,14 +960,14 @@
         "en": "Check a pointer isn't nullptr before use."
       },
       "mistake": {
-        "cs": "Dereferencovat nullptr.",
-        "en": "Dereferencing nullptr."
+        "cs": "int* p; *p = 5;\nUkazatel ještě nedostal adresu, takže zapisuješ na náhodné místo. Nejdřív ho někam namiř: int* p = &a;",
+        "en": "int* p; *p = 5;\nThe pointer has no address yet, so you write to a random place. Aim it first: int* p = &a;"
       }
     },
     "classes": {
       "text": {
-        "cs": "Třída (class/struct) spojí data a funkce do jednoho typu – třeba Lektvar má sílu a umí se vypít.",
-        "en": "A class bundles data and functions into one type."
+        "cs": "Třída (class/struct) spojí data a funkce do jednoho typu – třeba Lektvar má sílu a umí ji zdvojnásobit.",
+        "en": "A class (class/struct) bundles data and functions into one type. A potion (Lektvar), say, has a strength and can double it."
       },
       "example": {
         "code": "struct Lektvar {\n    int sila;\n    int dvojity() { return sila * 2; }\n};\nint zkus() {\n    Lektvar l;\n    l.sila = {v};\n    return l.dvojity();\n}\n",
@@ -899,7 +976,8 @@
         "note": {
           "cs": "Metoda pracuje s daty objektu.",
           "en": "A method works with the object's data."
-        }
+        },
+        "phase": 7
       },
       "question": {
         "q": {
@@ -922,14 +1000,14 @@
         "en": "Read object data with a dot: object.field."
       },
       "mistake": {
-        "cs": "Použít -> u obyčejného objektu.",
-        "en": "Using -> on a plain object."
+        "cs": "l->sila u obyčejného objektu se nepřeloží. Šipka patří ukazateli, objekt má tečku: l.sila.",
+        "en": "l->sila on a plain object does not compile. The arrow is for pointers, an object uses a dot: l.sila."
       }
     },
     "templates": {
       "text": {
-        "cs": "Šablona (template) napíše funkci jednou pro libovolný typ – T se doplní při volání.",
-        "en": "A template writes a function once for any type T."
+        "cs": "Šablona (template) napíše funkci jednou pro libovolný typ – T doplní překladač při volání.",
+        "en": "A template writes a function once for any type. The compiler fills in T when you call it."
       },
       "example": {
         "code": "template <typename T>\nT vetsi(T a, T b) { return a > b ? a : b; }\nint zkus() { return vetsi({v}, 5); }\n",
@@ -938,7 +1016,8 @@
         "note": {
           "cs": "Stejná funkce by fungovala i pro double.",
           "en": "The same function would work for double."
-        }
+        },
+        "phase": 8
       },
       "question": {
         "q": {
@@ -960,15 +1039,2361 @@
         "en": "Write T instead of a concrete type."
       },
       "mistake": {
-        "cs": "Smíchat různé typy argumentů pro jedno T.",
-        "en": "Mixing argument types for one T."
+        "cs": "vetsi(2.5, 1)\nPrvní argument je double, druhý int a jedno T nemůže být obojí. Napiš vetsi(2.5, 1.0).",
+        "en": "vetsi(2.5, 1)\nThe first argument is a double, the second an int, and one T cannot be both. Write vetsi(2.5, 1.0)."
+      }
+    },
+    "functions_basics": {
+      "text": {
+        "cs": "Počítač potřebuje vědět, kde začít a které příkazy patří k sobě. Proto je C++ balí do funkcí. První řádek je hlavička: typ výsledku, jméno a závorky pro vstupy. Mezi { a } je tělo a jeho příkazy běží shora dolů. I kouzlo je funkce: jmenuje se cast a hra ji zavolá, když ho sešleš.",
+        "en": "The computer needs to know where to start and which statements belong together. That is why C++ packs them into functions. The first line is the header: result type, name and parentheses for inputs. The body sits between { and } and runs top to bottom. A spell is a function too: it is called cast and the game calls it when you cast the spell."
+      },
+      "example": {
+        "code": "int svitek() {\n    int sila = {v};\n    sila = sila + 2;\n    return sila;\n}\n",
+        "entry": "svitek",
+        "start": 3,
+        "note": {
+          "cs": "Hra zavolala svitek. Proběhly tři řádky těla a číslo za return se vrátilo.",
+          "en": "The game called svitek. The three body lines ran and the number after return came back."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Kdy se provedou příkazy uvnitř funkce?",
+          "en": "When do the statements inside a function run?"
+        },
+        "options": [
+          {
+            "cs": "Když ji někdo zavolá",
+            "en": "When someone calls it"
+          },
+          {
+            "cs": "Hned při překladu",
+            "en": "During compilation"
+          },
+          {
+            "cs": "Hned po spuštění hry",
+            "en": "As soon as the game starts"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Napsaná funkce jen čeká. Teprve volání ji spustí.",
+          "en": "A written function just waits. Only a call runs it."
+        }
+      },
+      "tip": {
+        "cs": "Hlavička říká jméno, vstupy a typ výsledku. Práce se děje v těle mezi { a }.",
+        "en": "The header gives the name, inputs and result type. The work happens in the body between { and }."
+      },
+      "mistake": {
+        "cs": "int svitek { return 5; }\nChybí závorky za jménem. Funkce je potřebuje i bez vstupů: int svitek() { return 5; }",
+        "en": "int svitek { return 5; }\nThe parentheses after the name are missing. A function needs them even without inputs: int svitek() { return 5; }"
+      }
+    },
+    "semicolon": {
+      "text": {
+        "cs": "Konec řádku pro C++ nic neznamená, jeden příkaz můžeš rozepsat třeba na tři řádky. Kde končí, řekne až středník. Když chybí, překladač čte dál a zarazí se až na dalším slově. Hláška pak ukazuje na místo, kde se ztratil, a chyba bývá těsně před ním.",
+        "en": "A line break means nothing to C++, you may spread one statement over three lines. Only the semicolon says where it ends. When it is missing, the compiler reads on and trips over the next word. The message points to where it got lost, and the mistake is usually just before it."
+      },
+      "example": {
+        "code": "int lektvary() {\n    int pocet = {v};\n    pocet = pocet + 1;\n    return pocet;\n}\n",
+        "entry": "lektvary",
+        "start": 3,
+        "note": {
+          "cs": "Tři příkazy, tři středníky. Za závorky { a } funkce se nepíše.",
+          "en": "Three statements, three semicolons. None after the function's { and }."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Hláška ukazuje na začátek řádku 4, slovo return. Kde budeš hledat chybějící středník?",
+          "en": "The message points to the start of line 4, the word return. Where do you look for the missing semicolon?"
+        },
+        "options": [
+          {
+            "cs": "Na konci řádku 3",
+            "en": "At the end of line 3"
+          },
+          {
+            "cs": "Na konci řádku 4",
+            "en": "At the end of line 4"
+          },
+          {
+            "cs": "Za závorkou }",
+            "en": "After the brace }"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Příkaz na řádku 3 neskončil, a tak slovo return překladač nečekal.",
+          "en": "The statement on line 3 never ended, so the compiler did not expect the word return."
+        }
+      },
+      "tip": {
+        "cs": "Každý příkaz ukonči středníkem. Když hláška nedává smysl, podívej se o řádek výš.",
+        "en": "End every statement with a semicolon. If a message makes no sense, look one line up."
+      },
+      "mistake": {
+        "cs": "int soucet(int a, int b); { return a + b; }\nStředník za hlavičkou funkci utne a tělo zůstane viset samo. Za hlavičku patří rovnou {.",
+        "en": "int soucet(int a, int b); { return a + b; }\nThe semicolon after the header cuts the function off and leaves the body on its own. The header is followed directly by {."
+      }
+    },
+    "compound_ops": {
+      "text": {
+        "cs": "Přidat ke zlatu 5 můžeš zapsat zlato = zlato + 5. Dělá se to tak často, že C++ má zkratku zlato += 5. Stejně fungují -=, *=, /= a %=. Pro změnu o jedničku stačí zlato++ nebo zlato--. Vždy se přečte stará hodnota, spočítá nová a uloží se zpět do stejné proměnné.",
+        "en": "Adding 5 to your gold (zlato) can be written zlato = zlato + 5. It is so common that C++ has a short form, zlato += 5. -=, *=, /= and %= work the same way. To change by one, write zlato++ or zlato--. Each time the old value is read, the new one is computed and stored back in the same variable."
+      },
+      "example": {
+        "code": "int mesec() {\n    int zlato = {v};\n    zlato += 5;\n    zlato *= 2;\n    zlato--;\n    return zlato;\n}\n",
+        "entry": "mesec",
+        "start": 10,
+        "note": {
+          "cs": "10, pak 15, pak 30, nakonec 29. Každý řádek pokračuje s výsledkem předchozího.",
+          "en": "10, then 15, then 30, finally 29. Each line continues with the previous result."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "int x = 4;  x *= 3;  x--;  Kolik je x?",
+          "en": "int x = 4;  x *= 3;  x--;  What is x?"
+        },
+        "options": [
+          "12",
+          "11",
+          "8"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "4 * 3 = 12 a x-- ubere jedničku.",
+          "en": "4 * 3 = 12 and x-- takes one away."
+        }
+      },
+      "tip": {
+        "cs": "x += 2 znamená x = x + 2. Změna se uloží přímo do x.",
+        "en": "x += 2 means x = x + 2. The change is stored in x itself."
+      },
+      "mistake": {
+        "cs": "zlato + 5;\nSoučet se spočítá a zahodí, zlato zůstane stejné. Aby se změnilo, napiš zlato += 5;",
+        "en": "zlato + 5;\nThe sum is computed and thrown away, zlato stays the same. To change it, write zlato += 5;"
+      }
+    },
+    "const": {
+      "text": {
+        "cs": "Cena vstupného se během výpočtu měnit nemá, ale překlep ji přepsat může. Slovo const před typem proměnnou zamkne. Hodnotu dostane hned při vzniku a každý další pokus o přiřazení zastaví překladač. Pojmenovaná konstanta také vysvětlí, co číslo znamená: CENA řekne víc než 5.",
+        "en": "The entrance fee should not change during a calculation, yet a typo can overwrite it. The word const before the type locks the variable. It gets its value when it is created and the compiler stops any later assignment. A named constant also explains the number: CENA (price) says more than 5."
+      },
+      "example": {
+        "code": "int vstupne() {\n    const int CENA = 5;\n    int lidi = {v};\n    return lidi * CENA;\n}\n",
+        "entry": "vstupne",
+        "start": 3,
+        "note": {
+          "cs": "Počet lidí měnit můžeš, CENA zůstane 5.",
+          "en": "You can change the number of people (lidi), CENA stays 5."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Co udělá  const int MAX = 10;  MAX = 12; ?",
+          "en": "What does  const int MAX = 10;  MAX = 12;  do?"
+        },
+        "options": [
+          {
+            "cs": "MAX bude 12",
+            "en": "MAX becomes 12"
+          },
+          {
+            "cs": "Druhý příkaz se přeskočí",
+            "en": "The second statement is skipped"
+          },
+          {
+            "cs": "Kód se nepřeloží",
+            "en": "The code does not compile"
+          }
+        ],
+        "correct": 2,
+        "why": {
+          "cs": "Konstantu po vzniku měnit nejde. Chybu se dozvíš ještě před spuštěním.",
+          "en": "A constant cannot change once created. You learn about it before the program runs."
+        }
+      },
+      "tip": {
+        "cs": "Hodnotu, která se nemá měnit, zamkni slovem const a hned jí přiřaď číslo.",
+        "en": "Lock a value that must not change with const and give it a number right away."
+      },
+      "mistake": {
+        "cs": "const int CENA;\nKonstanta bez hodnoty se nepřeloží, protože později už ji nastavit nejde. Napiš const int CENA = 5;",
+        "en": "const int CENA;\nA constant without a value does not compile, because you could never set it later. Write const int CENA = 5;"
+      }
+    },
+    "char": {
+      "text": {
+        "cs": "Na jedno písmeno, třeba značku na mapě, stačí typ char. Píše se do apostrofů: 'A'. Počítač si místo znaku pamatuje číslo, u 'A' je to 65, u 'B' 66. Proto jde se znaky počítat: 'A' + 1 je číslo 66, a když ho uložíš zpět do char, máš 'B'.",
+        "en": "A single letter, such as a mark on a map, fits in the type char. Write it in apostrophes: 'A'. The computer stores a number for each character, 65 for 'A' and 66 for 'B'. That lets you calculate with characters: 'A' + 1 is the number 66, and storing it back in a char gives 'B'."
+      },
+      "example": {
+        "code": "void sifra() {\n    char znak = 'A';\n    znak += {v};\n    print(znak);\n}\n",
+        "entry": "sifra",
+        "start": 2,
+        "note": {
+          "cs": "Číslo posune znak v abecedě. Od 0 do 25 vyjde velké písmeno, jinak jiný znak.",
+          "en": "The number shifts the character along the alphabet. 0 to 25 gives a capital letter, anything else another character."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik je 'D' - 'A'?",
+          "en": "What is 'D' - 'A'?"
+        },
+        "options": [
+          "3",
+          "4",
+          "'C'"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Odečítají se kódy: 68 - 65 = 3. Tak zjistíš pořadí písmena od nuly.",
+          "en": "The codes are subtracted: 68 - 65 = 3. That gives the letter's position counted from zero."
+        }
+      },
+      "tip": {
+        "cs": "Znak patří do apostrofů 'A' a uvnitř je to číslo, takže s ním jde počítat.",
+        "en": "A character goes in apostrophes 'A' and is a number inside, so you can calculate with it."
+      },
+      "mistake": {
+        "cs": "char znak = \"A\";\nUvozovky dělají text, a ten se do char neuloží. Jeden znak má apostrofy: 'A'.",
+        "en": "char znak = \"A\";\nDouble quotes make text, which does not fit in a char. One character uses apostrophes: 'A'."
+      }
+    },
+    "auto": {
+      "text": {
+        "cs": "Typ proměnné často poznáš už z hodnoty vpravo a psát ho podruhé je zbytečné. Slovo auto ho nechá odvodit překladač: auto x = 2.5; vytvoří double. Typ je pak pevný, stejně jako kdybys ho napsal ručně. Hodí se hlavně u dlouhých typů, které potkáš později.",
+        "en": "The value on the right often makes the type obvious, so writing it again is wasted effort. The word auto lets the compiler deduce it: auto x = 2.5; creates a double. The type is then fixed, exactly as if you had written it yourself. It helps most with the long types you will meet later."
+      },
+      "example": {
+        "code": "double dil() {\n    int zlato = {v};\n    auto podil = zlato / 2.0;\n    return podil;\n}\n",
+        "entry": "dil",
+        "start": 7,
+        "note": {
+          "cs": "int děleno 2.0 je double, proto je podil také double.",
+          "en": "An int divided by 2.0 is a double, so podil is a double too."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Jaký typ má x po  auto x = 7 / 2; ?",
+          "en": "What type is x after  auto x = 7 / 2; ?"
+        },
+        "options": [
+          "int",
+          "double",
+          "auto"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Obě čísla jsou int, výsledek je int 3. auto jeho typ jen převezme.",
+          "en": "Both numbers are int, the result is the int 3. auto only takes over its type."
+        }
+      },
+      "tip": {
+        "cs": "auto převezme typ hodnoty vpravo. Sleduj, jaký typ dá výraz za =.",
+        "en": "auto takes the type of the value on the right. Check what type the expression after = has."
+      },
+      "mistake": {
+        "cs": "auto zlato;\nBez hodnoty nemá překladač z čeho typ odvodit a kód se nepřeloží. Napiš auto zlato = 0;",
+        "en": "auto zlato;\nWithout a value the compiler has nothing to deduce the type from, so it does not compile. Write auto zlato = 0;"
+      }
+    },
+    "static_cast": {
+      "text": {
+        "cs": "Máš součet i počet v proměnných typu int a chceš přesný průměr. Připsat .0 k proměnné nejde. static_cast<double>(soucet) vezme hodnotu a vyrobí z ní double, samotná proměnná se nezmění. Když je jedna strana dělení double, počítá se desetinně. Opačný převod static_cast<int>(3.9) desetiny usekne a dá 3.",
+        "en": "Your sum and count are int variables and you want the exact average. You cannot append .0 to a variable. static_cast<double>(soucet) takes the value and makes a double from it, the variable itself does not change. Once one side of the division is a double, decimals are kept. The other way, static_cast<int>(3.9) cuts the decimals and gives 3."
+      },
+      "example": {
+        "code": "double prumer() {\n    int soucet = {v};\n    int pocet = 2;\n    return static_cast<double>(soucet) / pocet;\n}\n",
+        "entry": "prumer",
+        "start": 7,
+        "note": {
+          "cs": "Nejdřív se 7 převede na 7.0, teprve pak se dělí.",
+          "en": "First 7 becomes 7.0, only then comes the division."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik je  static_cast<int>(5.8) ?",
+          "en": "What is  static_cast<int>(5.8) ?"
+        },
+        "options": [
+          "5",
+          "6",
+          "5.8"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Převod na int nezaokrouhluje, desetinnou část usekne.",
+          "en": "Converting to int does not round, it cuts the decimals off."
+        }
+      },
+      "tip": {
+        "cs": "Převeď jedno číslo ještě před dělením: static_cast<double>(a) / b.",
+        "en": "Convert one number before dividing: static_cast<double>(a) / b."
+      },
+      "mistake": {
+        "cs": "static_cast<double>(soucet / pocet)\nZávorka se počítá první, takže 7 / 2 dá 3 a převod z toho udělá jen 3.0. Převeď samotný soucet.",
+        "en": "static_cast<double>(soucet / pocet)\nThe parentheses go first, so 7 / 2 gives 3 and the cast only turns it into 3.0. Convert soucet itself."
+      }
+    },
+    "elements": {
+      "text": {
+        "cs": "Kdyby se živly značily čísly, nikdo by nevěděl, jestli je 2 oheň, nebo led. Hra proto má typ Element s pojmenovanými hodnotami: Element::Fire, Element::Ice, Element::Lightning, Element::Earth a Element::Arcane. Před :: je typ, za ním jedna z jeho hodnot. Živel uložíš do proměnné, porovnáš přes == a předáš kouzlu.",
+        "en": "If elements were plain numbers, nobody would know whether 2 means fire or ice. The game therefore has the type Element with named values: Element::Fire, Element::Ice, Element::Lightning, Element::Earth and Element::Arcane. The type comes before ::, one of its values after it. You can store an element in a variable, compare it with == and pass it to a spell."
+      },
+      "example": {
+        "code": "void zasah() {\n    Element strela = Element::Ice;\n    int sila = {v};\n    print(strela == Element::Ice);\n    print(sila * 2);\n}\n",
+        "entry": "zasah",
+        "start": 4,
+        "note": {
+          "cs": "Led je slabina ohnivého slizu. Zásah do slabiny zraní dvojnásobně.",
+          "en": "Ice is a fire slime's weakness. Hitting a weakness deals double damage."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Jak zapíšeš blesk?",
+          "en": "How do you write lightning?"
+        },
+        "options": [
+          "Element::Lightning",
+          "Element.Lightning",
+          "Lightning"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Hodnota patří typu Element, proto před ni patří jeho jméno a dvě dvojtečky.",
+          "en": "The value belongs to the type Element, so its name and two colons come first."
+        }
+      },
+      "tip": {
+        "cs": "Živel se píše Element::Jméno. Vyber ten, který je slabinou cíle.",
+        "en": "An element is written Element::Name. Pick the one the target is weak to."
+      },
+      "mistake": {
+        "cs": "me.shoot(Fire, me.facing(), 5);\nSamotné Fire překladač nezná, jméno žije uvnitř typu Element. Napiš Element::Fire.",
+        "en": "me.shoot(Fire, me.facing(), 5);\nThe compiler does not know Fire alone, the name lives inside the type Element. Write Element::Fire."
+      }
+    },
+    "blocks": {
+      "text": {
+        "cs": "Složené závorky { } dělají ze skupiny příkazů jeden celek, blok. Díky nim překladač ví, kde začíná a končí tělo funkce, a později i co patří k podmínce nebo cyklu. Blok může být i uvnitř jiného bloku. Každá otevřená závorka potřebuje svou zavřenou. Odsazení překladač nečte, pomáhá jen tobě.",
+        "en": "Braces { } turn a group of statements into one unit, a block. They tell the compiler where a function body starts and ends, and later what belongs to a condition or a loop. A block may sit inside another block. Every opening brace needs its closing one. The compiler ignores indentation, it only helps you."
+      },
+      "example": {
+        "code": "int sklad() {\n    int zlato = {v};\n    {\n        int odmena = 5;\n        zlato += odmena;\n    }\n    return zlato;\n}\n",
+        "entry": "sklad",
+        "start": 10,
+        "note": {
+          "cs": "Vnitřní blok změnil zlato. Proměnná odmena za jeho } přestala existovat.",
+          "en": "The inner block changed zlato. The variable odmena ceased to exist after its }."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik závorek } potřebuje kód, ve kterém jsou tři { ?",
+          "en": "How many } does code with three { need?"
+        },
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "correct": 2,
+        "why": {
+          "cs": "Každý blok zavírá vlastní závorka.",
+          "en": "Every block is closed by its own brace."
+        }
+      },
+      "tip": {
+        "cs": "Příkazy funkce patří mezi její { a }. Ke každé { najdi odpovídající }.",
+        "en": "The statements of a function go between its { and }. Match every { with a }."
+      },
+      "mistake": {
+        "cs": "int f() { int a = 1; } return a;\nPříkaz return stojí až za závorkou }, tedy mimo funkci. Přesuň ho před poslední }.",
+        "en": "int f() { int a = 1; } return a;\nThe return comes after the }, outside the function. Move it before the last }."
+      }
+    },
+    "hacking": {
+      "text": {
+        "cs": "Většinu času budeš číst kód, který napsal někdo jiný. Neluští se slovo po slovu. Najdi, co funkce vrací, a jdi od toho zpátky: ze kterých proměnných výsledek vznikl a co je naposledy změnilo. Pak si zkus dosadit jedno číslo a projít řádky s tužkou. Když víš, který řádek výsledek ovládá, stačí změnit jen ten.",
+        "en": "Most of the time you will read code somebody else wrote. Do not decipher it word by word. Find what the function returns and walk back: which variables made the result and what changed them last. Then plug in one number and trace the lines on paper. Once you know which line controls the result, change only that one."
+      },
+      "example": {
+        "code": "int kouzloBosse() {\n    int sila = {v};\n    int bonus = sila * 2;\n    int zasah = sila + bonus;\n    return zasah;\n}\n",
+        "entry": "kouzloBosse",
+        "start": 4,
+        "note": {
+          "cs": "Čti odzadu: zasah vznikl ze sila a bonus, bonus zase ze sila. Všechno řídí první řádek těla.",
+          "en": "Read backwards: zasah comes from sila and bonus, bonus comes from sila. The first line of the body controls everything."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Smíš přepsat jediný řádek. Který vynuluje zásah?",
+          "en": "You may rewrite a single line. Which one brings the hit to zero?"
+        },
+        "options": [
+          "int bonus = 0;",
+          "int sila = 0;"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "S nulovým bonusem by ještě zbyla samotná sila. Nulová sila vynuluje i bonus.",
+          "en": "With a zero bonus, sila itself would remain. A zero sila makes the bonus zero too."
+        }
+      },
+      "tip": {
+        "cs": "Začni od výsledku a hledej zpátky řádek, který ho ovládá.",
+        "en": "Start from the result and trace back to the line that controls it."
+      },
+      "mistake": {
+        "cs": "int bonus = 0;\nPřepsal jsi první řádek, který vypadal nebezpečně, a v zasah pořád zůstala sila. Než něco změníš, dopočítej, co z toho vyjde.",
+        "en": "int bonus = 0;\nYou rewrote the first line that looked dangerous, yet zasah still contains sila. Work out the result before you change anything."
+      }
+    },
+    "ub": {
+      "text": {
+        "cs": "Některé chyby překladač nezastaví a norma C++ u nich neříká, co se má stát. Říká se tomu nedefinované chování. Patří sem čtení proměnné, která nedostala hodnotu, nebo int, který přeteče přes svou mez. Program může vypsat správné číslo, nesmysl, nebo spadnout, a na jiném počítači jinak. Hra ti takovou chybu ohlásí, skutečný program často mlčí.",
+        "en": "Some mistakes slip past the compiler and the C++ standard does not say what happens. This is called undefined behaviour. Examples are reading a variable that never got a value, or an int growing past its limit. The program may print the right number, nonsense, or crash, and act differently on another computer. The game reports such a mistake, a real program often stays silent."
+      },
+      "example": {
+        "code": "int hlidka() {\n    int vojaci = 0;\n    vojaci += {v};\n    return vojaci;\n}\n",
+        "entry": "hlidka",
+        "start": 3,
+        "note": {
+          "cs": "Díky = 0 je začátek jasný a výsledek pokaždé stejný.",
+          "en": "Thanks to = 0 the start is known and the result is the same every time."
+        },
+        "phase": 1
+      },
+      "question": {
+        "q": {
+          "cs": "Program čte proměnnou bez hodnoty a dnes vypsal správné číslo. Je v pořádku?",
+          "en": "A program reads a variable with no value and printed the right number today. Is it fine?"
+        },
+        "options": [
+          {
+            "cs": "Ano, výsledek sedí",
+            "en": "Yes, the result is right"
+          },
+          {
+            "cs": "Ne, zítra může vypsat něco jiného",
+            "en": "No, it may print something else tomorrow"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Správný výsledek byl náhoda. Po jiném překladu nebo na jiném počítači se může změnit.",
+          "en": "The right result was luck. Another build or another computer may change it."
+        }
+      },
+      "tip": {
+        "cs": "Každé proměnné dej hodnotu hned, když ji vytvoříš.",
+        "en": "Give every variable a value the moment you create it."
+      },
+      "mistake": {
+        "cs": "int vojaci; vojaci = vojaci + 3;\nVpravo se čte hodnota, kterou nikdo nenastavil. Začni int vojaci = 0;",
+        "en": "int vojaci; vojaci = vojaci + 3;\nThe right side reads a value nobody set. Start with int vojaci = 0;"
+      }
+    },
+    "enum_class": {
+      "text": {
+        "cs": "Stav vlka by šel uložit jako číslo: 0 čeká, 1 útočí, 2 utíká. Za týden už si to nikdo nepamatuje. enum class ti dovolí vytvořit vlastní typ a jeho možnosti pojmenovat. Proměnná typu Stav pak drží právě jednu z nich. Hodnoty se píšou s typem, Stav::Utika, a výborně se hodí do switch.",
+        "en": "You could store a wolf's state as a number: 0 waits, 1 attacks, 2 flees. A week later nobody remembers. enum class lets you create your own type and name its options. A variable of type Stav then holds exactly one of them. Values are written with the type, Stav::Utika, and work nicely in a switch."
+      },
+      "example": {
+        "code": "enum class Stav { Ceka, Utoci, Utika };\n\nint rychlost() {\n    int hp = {v};\n    Stav stav = Stav::Utoci;\n    if (hp < 5) stav = Stav::Utika;\n    switch (stav) {\n        case Stav::Utika: return 9;\n        case Stav::Utoci: return 4;\n        default: return 0;\n    }\n}\n",
+        "entry": "rychlost",
+        "start": 3,
+        "note": {
+          "cs": "S hp pod 5 vlk utíká rychlostí 9. Zkus 8.",
+          "en": "Below 5 hp the wolf flees at speed 9. Try 8."
+        },
+        "phase": 2
+      },
+      "question": {
+        "q": {
+          "cs": "Přeloží se  int x = Stav::Ceka; ?",
+          "en": "Does  int x = Stav::Ceka;  compile?"
+        },
+        "options": [
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "enum class je samostatný typ a na číslo se sám nepřevede. Tím tě chrání před záměnou.",
+          "en": "An enum class is a type of its own and does not turn into a number by itself. That protects you from mix-ups."
+        }
+      },
+      "tip": {
+        "cs": "Místo kouzelných čísel pojmenuj možnosti v enum class a piš Typ::Hodnota.",
+        "en": "Name the options in an enum class instead of using magic numbers and write Type::Value."
+      },
+      "mistake": {
+        "cs": "Stav stav = Utika;\nJméno Utika mimo typ neexistuje. Musí být Stav::Utika.",
+        "en": "Stav stav = Utika;\nThe name Utika does not exist outside its type. It has to be Stav::Utika."
+      }
+    },
+    "algorithms_basic": {
+      "text": {
+        "cs": "Většina cyklů dělá jednu ze tří věcí a každá má svůj začátek. Součet začíná na 0 a v každém kole se přičítá. Počítání začíná na 0 a přidá jedničku, jen když platí podmínka. Maximum si pamatuje zatím největší hodnotu a přepíše ji, jen když přijde větší. Proměnná s výsledkem musí vzniknout před cyklem, aby kola přežila.",
+        "en": "Most loops do one of three jobs and each has its own start. A sum starts at 0 and adds in every round. Counting starts at 0 and adds one only when a condition holds. A maximum remembers the largest value so far and replaces it only when a larger one comes. The result variable must be created before the loop so that it survives the rounds."
+      },
+      "example": {
+        "code": "int nejvyssiVlna() {\n    int nej = 0;\n    for (int i = 1; i <= {v}; i++) {\n        int vlna = i * 7 % 10;\n        if (vlna > nej) nej = vlna;\n    }\n    return nej;\n}\n",
+        "entry": "nejvyssiVlna",
+        "start": 3,
+        "note": {
+          "cs": "Vlny jdou 7, 4, 1, 8, 5 … Při třech kolech je nejvyšší 7, při čtyřech už 8.",
+          "en": "The waves go 7, 4, 1, 8, 5 … With three rounds the highest is 7, with four it is 8."
+        },
+        "phase": 3
+      },
+      "question": {
+        "q": {
+          "cs": "Hledáš maximum z -5, -2, -9 a začneš s  int nej = 0;  Co vyjde?",
+          "en": "You look for the maximum of -5, -2, -9 and start with  int nej = 0;  What do you get?"
+        },
+        "options": [
+          "-2",
+          "0",
+          "-9"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Žádné číslo není větší než 0, tak se nej nikdy nepřepíše. Začni raději prvním číslem.",
+          "en": "No number is greater than 0, so nej is never replaced. Start with the first number instead."
+        }
+      },
+      "tip": {
+        "cs": "Výsledek vytvoř před cyklem, uvnitř ho uprav a vrať ho až za cyklem.",
+        "en": "Create the result before the loop, update it inside and return it after the loop."
+      },
+      "mistake": {
+        "cs": "for (int i = 1; i <= 3; i++) { int soucet = 0; soucet += i; }\nProměnná soucet v každém kole vznikne znovu s nulou. Patří před for.",
+        "en": "for (int i = 1; i <= 3; i++) { int soucet = 0; soucet += i; }\nsoucet is created again with zero in every round. It belongs before the for."
+      }
+    },
+    "default_params": {
+      "text": {
+        "cs": "Skoro každý zákazník platí bez slevy, a přesto bys musel pokaždé psát cena(3, 0). Parametr může mít výchozí hodnotu: int cena(int kusy, int sleva = 0). Když při volání druhý argument vynecháš, překladač doplní 0. Když ho napíšeš, platí tvůj. Argumenty se vynechávají odzadu, proto výchozí hodnoty stojí v seznamu poslední.",
+        "en": "Almost every customer pays without a discount, yet you would have to write cena(3, 0) every time. A parameter can have a default value: int cena(int kusy, int sleva = 0). If you leave the second argument out, the compiler fills in 0. If you write it, yours counts. Arguments are left out from the end, so defaults come last in the list."
+      },
+      "example": {
+        "code": "int cena(int kusy, int sleva = 0) {\n    return kusy * 10 - sleva;\n}\n\nint nakup() {\n    return cena({v}) + cena(1, 3);\n}\n",
+        "entry": "nakup",
+        "start": 2,
+        "note": {
+          "cs": "První volání má slevu 0 a dá 20, druhé má slevu 3 a dá 7.",
+          "en": "The first call has discount 0 and gives 20, the second has discount 3 and gives 7."
+        },
+        "phase": 4
+      },
+      "question": {
+        "q": {
+          "cs": "int f(int a, int b = 5) { return a + b; }  Kolik je f(2)?",
+          "en": "int f(int a, int b = 5) { return a + b; }  What is f(2)?"
+        },
+        "options": [
+          "2",
+          "7",
+          {
+            "cs": "chyba překladu",
+            "en": "compile error"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Za b se doplnilo 5, takže 2 + 5.",
+          "en": "b was filled in with 5, so 2 + 5."
+        }
+      },
+      "tip": {
+        "cs": "Nejčastější hodnotu dej parametru jako výchozí a drž ho na konci seznamu.",
+        "en": "Make the most common value the default and keep that parameter at the end of the list."
+      },
+      "mistake": {
+        "cs": "int cena(int sleva = 0, int kusy)\nPři volání cena(3) by nešlo poznat, že 3 jsou kusy. Parametr s výchozí hodnotou patří až za ty povinné.",
+        "en": "int cena(int sleva = 0, int kusy)\nWith cena(3) nobody could tell that 3 means kusy (pieces). A parameter with a default goes after the required ones."
+      }
+    },
+    "overloading": {
+      "text": {
+        "cs": "Plochu čtverce i obdélníku chceš počítat slovem plocha, ne vymýšlet plochaCtverce a plochaObdelniku. C++ dovolí víc funkcí se stejným jménem, když se liší počtem nebo typy parametrů. Překladač se podívá na argumenty volání a vybere verzi, která sedí nejlépe. Rozhodne se už při překladu, za běhu to nic nestojí.",
+        "en": "You want to use the word plocha (area) for both a square and a rectangle instead of inventing two names. C++ allows several functions with the same name if their parameters differ in number or type. The compiler looks at the arguments of the call and picks the best match. It decides during compilation, so it costs nothing at run time."
+      },
+      "example": {
+        "code": "int plocha(int strana) {\n    return strana * strana;\n}\n\nint plocha(int sirka, int vyska) {\n    return sirka * vyska;\n}\n\nint zkus() {\n    return plocha({v}) + plocha(2, 5);\n}\n",
+        "entry": "zkus",
+        "start": 3,
+        "note": {
+          "cs": "Jeden argument volá první verzi (9), dva argumenty druhou (10).",
+          "en": "One argument calls the first version (9), two arguments the second (10)."
+        },
+        "phase": 4
+      },
+      "question": {
+        "q": {
+          "cs": "Máš f(int) a f(double). Kterou zavolá f(2.0)?",
+          "en": "You have f(int) and f(double). Which one does f(2.0) call?"
+        },
+        "options": [
+          "f(int)",
+          "f(double)",
+          {
+            "cs": "obě",
+            "en": "both"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "2.0 je double a přesná shoda vyhrává nad převodem.",
+          "en": "2.0 is a double and an exact match beats a conversion."
+        }
+      },
+      "tip": {
+        "cs": "Verze se rozlišují podle parametrů. Podívej se, kolik argumentů voláš a jakých typů.",
+        "en": "Versions differ by parameters. Check how many arguments you pass and of which types."
+      },
+      "mistake": {
+        "cs": "int cti(int x) a vedle něj double cti(int x). Liší se jen typem výsledku a z volání cti(5) nejde poznat, který chceš. Musí se lišit parametry.",
+        "en": "int cti(int x) next to double cti(int x). They differ only in the result type, and the call cti(5) does not reveal which you want. The parameters must differ."
+      }
+    },
+    "namespace": {
+      "text": {
+        "cs": "Dva autoři ve velkém programu snadno pojmenují funkci stejně, třeba straze. Jmenný prostor jim dá příjmení: namespace hrad { … } a namespace les { … }. Zvenku pak voláš hrad::straze() nebo les::straze(). Uvnitř stejného prostoru příjmení psát nemusíš. Standardní knihovna žije v prostoru std, odtud std::cout.",
+        "en": "Two authors of a large program easily pick the same function name, say straze (guards). A namespace gives names a surname: namespace hrad { … } and namespace les { … }. From outside you call hrad::straze() or les::straze(). Inside the same namespace you may leave the surname out. The standard library lives in the namespace std, hence std::cout."
+      },
+      "example": {
+        "code": "namespace hrad {\n    int straze() { return 4; }\n}\nnamespace les {\n    int straze() { return {v}; }\n}\n\nint zkus() {\n    return hrad::straze() + les::straze();\n}\n",
+        "entry": "zkus",
+        "start": 2,
+        "note": {
+          "cs": "Dvě funkce se stejným jménem si nepřekážejí, každá bydlí jinde.",
+          "en": "Two functions with the same name do not clash, each lives elsewhere."
+        },
+        "phase": 4
+      },
+      "question": {
+        "q": {
+          "cs": "Co znamená std v zápisu std::cout?",
+          "en": "What does std mean in std::cout?"
+        },
+        "options": [
+          {
+            "cs": "jmenný prostor standardní knihovny",
+            "en": "the namespace of the standard library"
+          },
+          {
+            "cs": "typ proměnné",
+            "en": "a variable type"
+          },
+          {
+            "cs": "jméno souboru",
+            "en": "a file name"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "cout patří do prostoru std, proto je std před dvojtečkami.",
+          "en": "cout belongs to the namespace std, so std comes before the colons."
+        }
+      },
+      "tip": {
+        "cs": "Ke jménu z jiného prostoru patří předpona: prostor::jmeno.",
+        "en": "A name from another namespace needs its prefix: space::name."
+      },
+      "mistake": {
+        "cs": "int n = straze();\nMimo prostor hrad překladač samotné straze nezná. Napiš hrad::straze().",
+        "en": "int n = straze();\nOutside the namespace hrad the compiler does not know plain straze. Write hrad::straze()."
+      }
+    },
+    "main_cout": {
+      "text": {
+        "cs": "Funkce svitku volala hra. Samostatný program nikdo takhle nevolá, proto má pevný začátek: funkci int main(). Řádek #include <iostream> zpřístupní vstup a výstup. std::cin >> radky přečte číslo, které někdo napsal, a uloží ho do proměnné. std::cout << hodnota ji vypíše. Výpisů můžeš za sebe zřetězit víc a \"\\n\" nebo std::endl ukončí řádek.",
+        "en": "The game called the scroll's functions. A standalone program has no such caller, so it has a fixed start: the function int main(). The line #include <iostream> gives you input and output. std::cin >> radky reads a number someone typed and stores it in the variable. std::cout << value prints it. You can chain several outputs, and \"\\n\" or std::endl ends the line."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint main() {\n    int radky = 0;\n    std::cin >> radky;\n    std::cout << \"Kroku: \" << radky + 1 << \"\\n\";\n    return 0;\n}\n",
+        "entry": "main",
+        "start": 3,
+        "note": {
+          "cs": "Tohle číslo program dostane na vstupu. Text v uvozovkách se vypíše doslova, výraz se nejdřív spočítá.",
+          "en": "The program receives this number as its input. Quoted text is printed as is, an expression is computed first."
+        },
+        "stdin": "{v}\n",
+        "phase": 4
+      },
+      "question": {
+        "q": {
+          "cs": "Co vypíše  std::cout << \"2 + 3\"; ?",
+          "en": "What does  std::cout << \"2 + 3\";  print?"
+        },
+        "options": [
+          "5",
+          "2 + 3"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "V uvozovkách je text a ten se nepočítá.",
+          "en": "Text in quotes is never calculated."
+        }
+      },
+      "tip": {
+        "cs": "Načti přes std::cin >> x, spočítej a vypiš přes std::cout << vysledek.",
+        "en": "Read with std::cin >> x, compute, and print with std::cout << result."
+      },
+      "mistake": {
+        "cs": "std::cin << radky;\nŠipky ukazují, kam hodnota teče. Ze vstupu teče do proměnné, takže std::cin >> radky;",
+        "en": "std::cin << radky;\nThe arrows show where the value flows. It flows from the input into the variable, so std::cin >> radky;"
+      }
+    },
+    "iterators": {
+      "text": {
+        "cs": "Pole a vector čísluješ indexem, ale jiné kontejnery indexy nemají. Iterátor je ukazovátko do kontejneru, které funguje všude stejně. v.begin() míří na první prvek, v.end() až za poslední. *it přečte prvek pod ukazovátkem a ++it ho posune dál. Dvojici begin a end chtějí i hotové algoritmy, třeba řazení.",
+        "en": "You number arrays and vectors with an index, but other containers have none. An iterator is a marker into a container that works the same everywhere. v.begin() marks the first element, v.end() the place just after the last. *it reads the marked element and ++it moves on. Ready-made algorithms such as sorting also ask for a begin and end pair."
+      },
+      "example": {
+        "code": "int nalov() {\n    std::vector<int> ryby = {3, 8, {v}};\n    int soucet = 0;\n    for (auto it = ryby.begin(); it != ryby.end(); ++it) {\n        soucet += *it;\n    }\n    return soucet;\n}\n",
+        "entry": "nalov",
+        "start": 5,
+        "note": {
+          "cs": "Cyklus skončí, jakmile it dojde na end(). Tam už žádná ryba není.",
+          "en": "The loop stops when it reaches end(). There is no fish there."
+        },
+        "phase": 5
+      },
+      "question": {
+        "q": {
+          "cs": "Na co míří  v.end() ?",
+          "en": "What does  v.end()  mark?"
+        },
+        "options": [
+          {
+            "cs": "na poslední prvek",
+            "en": "the last element"
+          },
+          {
+            "cs": "za poslední prvek",
+            "en": "the place after the last element"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Je to zarážka. Prázdný vector má begin() rovné end(), a cyklus proto neproběhne ani jednou.",
+          "en": "It is a stop mark. An empty vector has begin() equal to end(), so the loop never runs."
+        }
+      },
+      "tip": {
+        "cs": "Procházej od begin() k end(), prvek čti přes *it.",
+        "en": "Walk from begin() to end() and read the element with *it."
+      },
+      "mistake": {
+        "cs": "int posledni = *ryby.end(); end() míří za poslední prvek, takže čteš mimo data. Poslední prvek vrátí ryby.back().",
+        "en": "int posledni = *ryby.end(); end() is past the last element, so you read outside the data. ryby.back() returns the last element."
+      }
+    },
+    "arrays_2d": {
+      "text": {
+        "cs": "Mapa bažiny má řádky a sloupce a v obyčejném poli bys musel pozici přepočítávat. Dvourozměrné pole int mapa[2][3] má 2 řádky po 3 sloupcích. mapa[r][s] nejdřív vybere řádek, potom v něm sloupec, obojí od nuly. Celou mapu projdou dva vnořené cykly: vnější jde po řádcích, vnitřní po sloupcích.",
+        "en": "A map of the swamp has rows and columns, and with a plain array you would have to convert every position. The 2D array int mapa[2][3] has 2 rows of 3 columns. mapa[r][s] first picks the row, then the column in it, both from zero. Two nested loops visit the whole map: the outer walks rows, the inner columns."
+      },
+      "example": {
+        "code": "int hloubka() {\n    int mapa[2][3] = {{1, 2, 3}, {4, 5, {v}}};\n    int soucet = 0;\n    for (int r = 0; r < 2; r++) {\n        for (int s = 0; s < 3; s++) {\n            soucet += mapa[r][s];\n        }\n    }\n    return soucet;\n}\n",
+        "entry": "hloubka",
+        "start": 6,
+        "note": {
+          "cs": "Tvoje číslo leží na mapa[1][2], ve druhém řádku a třetím sloupci.",
+          "en": "Your number sits at mapa[1][2], second row, third column."
+        },
+        "phase": 5
+      },
+      "question": {
+        "q": {
+          "cs": "int m[2][3] = {{1, 2, 3}, {4, 5, 6}};  Kolik je m[1][0]?",
+          "en": "int m[2][3] = {{1, 2, 3}, {4, 5, 6}};  What is m[1][0]?"
+        },
+        "options": [
+          "2",
+          "4",
+          "5"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Řádek 1 je {4, 5, 6} a jeho sloupec 0 je 4.",
+          "en": "Row 1 is {4, 5, 6} and its column 0 is 4."
+        }
+      },
+      "tip": {
+        "cs": "První index je řádek, druhý sloupec. Každý má vlastní mez cyklu.",
+        "en": "The first index is the row, the second the column. Each has its own loop limit."
+      },
+      "mistake": {
+        "cs": "soucet += mapa[s][r];\nIndexy jsou prohozené. Sloupec s dojde až na 2, ale řádky jsou jen 0 a 1, takže čteš mimo pole.",
+        "en": "soucet += mapa[s][r];\nThe indices are swapped. The column s reaches 2 but the only rows are 0 and 1, so you read outside the array."
+      }
+    },
+    "nullptr": {
+      "text": {
+        "cs": "Funkce hledá lampu a žádnou nenajde. Jakou adresu má vrátit? Pro „nikam“ má C++ hodnotu nullptr. Ukazatel s nullptr smíš porovnat, předat i přepsat, ale nesmíš z něj číst přes *. Ve skutečném programu to obvykle skončí pádem. Funkce, která dostane ukazatel, se proto nejdřív zeptá, jestli není prázdný.",
+        "en": "A function looks for a lamp and finds none. Which address should it return? For “nowhere” C++ has the value nullptr. You may compare, pass or overwrite a pointer holding nullptr, but you must not read through it with *. A real program usually crashes if you do. A function that receives a pointer therefore asks first whether it is empty."
+      },
+      "example": {
+        "code": "int jas(int* lampa) {\n    if (lampa == nullptr) return 0;\n    return *lampa;\n}\n\nint chodba() {\n    int svetlo = {v};\n    return jas(&svetlo) + jas(nullptr);\n}\n",
+        "entry": "chodba",
+        "start": 7,
+        "note": {
+          "cs": "Druhé volání nedostalo žádnou lampu a bezpečně vrátilo 0.",
+          "en": "The second call got no lamp and safely returned 0."
+        },
+        "phase": 6
+      },
+      "question": {
+        "q": {
+          "cs": "int* p = nullptr;  Co z toho je bezpečné?",
+          "en": "int* p = nullptr;  Which of these is safe?"
+        },
+        "options": [
+          "*p = 5;",
+          "if (p != nullptr) *p = 5;",
+          "return *p;"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Zápis proběhne, jen když ukazatel někam míří.",
+          "en": "The write happens only if the pointer points somewhere."
+        }
+      },
+      "tip": {
+        "cs": "Nejdřív se zeptej p == nullptr, teprve potom použij *p.",
+        "en": "Ask p == nullptr first, only then use *p."
+      },
+      "mistake": {
+        "cs": "if (*lampa > 0 && lampa != nullptr)\nPodmínka běží zleva, takže *lampa se přečte dřív, než se zeptáš. Kontrolu dej jako první.",
+        "en": "if (*lampa > 0 && lampa != nullptr)\nThe condition runs from the left, so *lampa is read before you ask. Put the check first."
+      }
+    },
+    "heap": {
+      "text": {
+        "cs": "Obyčejná proměnná zanikne s koncem svého bloku. Když má hodnota žít déle nebo velikost pole znáš až za běhu, vytvoříš ji na haldě. new int(5) si vyhradí paměť a vrátí její adresu. Od té chvíle je paměť tvoje, dokud neřekneš delete. Každé new potřebuje právě jedno delete, pole z new int[n] se uvolní přes delete[].",
+        "en": "An ordinary variable dies at the end of its block. When a value must live longer, or you learn an array's size only at run time, you create it on the heap. new int(5) reserves memory and returns its address. From then on the memory is yours until you say delete. Every new needs exactly one delete, and an array from new int[n] is freed with delete[]."
+      },
+      "example": {
+        "code": "int truhla() {\n    int* zlato = new int({v});\n    *zlato += 5;\n    int vysledek = *zlato;\n    delete zlato;\n    return vysledek;\n}\n",
+        "entry": "truhla",
+        "start": 10,
+        "note": {
+          "cs": "Hodnotu si nejdřív opíšeme do vysledek, potom teprve paměť vrátíme.",
+          "en": "We copy the value into vysledek first and only then give the memory back."
+        },
+        "phase": 6
+      },
+      "question": {
+        "q": {
+          "cs": "Co se stane, když na delete zapomeneš?",
+          "en": "What happens if you forget delete?"
+        },
+        "options": [
+          {
+            "cs": "Paměť zůstane zabraná do konce programu",
+            "en": "The memory stays taken until the program ends"
+          },
+          {
+            "cs": "Uvolní se na konci funkce",
+            "en": "It is freed at the end of the function"
+          },
+          {
+            "cs": "Kód se nepřeloží",
+            "en": "The code does not compile"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Na konci funkce zanikne jen ukazatel, ne to, na co míří. Tomu se říká únik paměti.",
+          "en": "The end of the function destroys only the pointer, not what it points to. This is called a memory leak."
+        }
+      },
+      "tip": {
+        "cs": "Ke každému new najdi jedno delete na každé cestě ven z funkce.",
+        "en": "Match every new with one delete on every path out of the function."
+      },
+      "mistake": {
+        "cs": "delete zlato; return *zlato;\nPo delete už paměť není tvoje a čtení je nedefinované chování. Hodnotu si ulož předem.",
+        "en": "delete zlato; return *zlato;\nAfter delete the memory is no longer yours and reading it is undefined behaviour. Save the value beforehand."
+      }
+    },
+    "raii": {
+      "text": {
+        "cs": "Kdo ručně něco otevře, musí to na každé cestě ven zase zavřít. Stačí jeden return nebo výjimka navíc a zapomene se. C++ to řeší objektem: konstruktor zdroj získá, destruktor ho vrátí. Destruktor lokálního objektu proběhne sám, jakmile jeho blok skončí, i když ho ukončí return nebo výjimka. Tomuto zvyku se říká RAII a stojí na něm vector, string i chytré ukazatele.",
+        "en": "If you open something by hand, you must close it on every way out. One extra return or exception and it is forgotten. C++ solves this with an object: the constructor acquires the resource, the destructor gives it back. A local object's destructor runs by itself when its block ends, even through return or an exception. This habit is called RAII, and vector, string and smart pointers are built on it."
+      },
+      "example": {
+        "code": "class Svice {\npublic:\n    Svice(int cislo) : cislo_(cislo) { print(cislo_); }\n    ~Svice() { print(-cislo_); }\nprivate:\n    int cislo_;\n};\n\nvoid obrad() {\n    Svice svice({v});\n    print(0);\n}\n",
+        "entry": "obrad",
+        "start": 3,
+        "note": {
+          "cs": "Zapálení, obřad, zhasnutí. O zhasnutí nikdo nežádal, udělal ho destruktor na konci funkce.",
+          "en": "Light, ritual, out. Nobody asked for the candle to go out, the destructor did it at the end of the function."
+        },
+        "phase": 8
+      },
+      "question": {
+        "q": {
+          "cs": "Funkce skončí předčasně přes return. Uvolní se její lokální vector?",
+          "en": "A function leaves early through return. Is its local vector freed?"
+        },
+        "options": [
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Destruktor se volá při každém odchodu z bloku, i přes return nebo výjimku.",
+          "en": "The destructor runs on every exit from the block, including return and exceptions."
+        }
+      },
+      "tip": {
+        "cs": "Zdroj svěř objektu. Uklidí ho jeho destruktor.",
+        "en": "Hand the resource to an object. Its destructor cleans up."
+      },
+      "mistake": {
+        "cs": "int* p = new int(5); if (chyba) return; delete p;\nPředčasný return delete přeskočí a paměť unikne. Objekt jako std::unique_ptr by se uklidil sám.",
+        "en": "int* p = new int(5); if (chyba) return; delete p;\nThe early return skips delete and the memory leaks. An object such as std::unique_ptr would clean itself up."
+      }
+    },
+    "smart_pointers": {
+      "text": {
+        "cs": "U syrového ukazatele z new musíš hlídat, kdo zavolá delete. std::unique_ptr je majitel, který to udělá sám, když zanikne. Vytvoříš ho přes std::make_unique<int>(7) a čteš z něj jako dřív přes *. Majitel smí být jen jeden, proto nejde zkopírovat. Předat ho můžeš: std::move(poklad) přesune vlastnictví a z poklad zbude nullptr. Když majitelů opravdu potřebuješ víc, je tu std::shared_ptr.",
+        "en": "With a raw pointer from new you must track who calls delete. std::unique_ptr is an owner that does it by itself when it is destroyed. You create it with std::make_unique<int>(7) and read it with * as before. There may be only one owner, so it cannot be copied. You can hand it over: std::move(poklad) moves the ownership and leaves poklad as nullptr. If you truly need several owners, there is std::shared_ptr."
+      },
+      "example": {
+        "code": "int predani() {\n    std::unique_ptr<int> poklad = std::make_unique<int>({v});\n    std::unique_ptr<int> truhla = std::move(poklad);\n    if (poklad == nullptr) return *truhla;\n    return 0;\n}\n",
+        "entry": "predani",
+        "start": 7,
+        "note": {
+          "cs": "Hodnotu teď vlastní truhla. Žádné delete tu není, a přesto nic neunikne.",
+          "en": "truhla owns the value now. There is no delete, yet nothing leaks."
+        },
+        "phase": 6
+      },
+      "question": {
+        "q": {
+          "cs": "Kdo uvolní paměť, kterou drží unique_ptr?",
+          "en": "Who frees the memory held by a unique_ptr?"
+        },
+        "options": [
+          {
+            "cs": "ty přes delete",
+            "en": "you, with delete"
+          },
+          {
+            "cs": "jeho destruktor",
+            "en": "its destructor"
+          },
+          {
+            "cs": "nikdo",
+            "en": "nobody"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Zanikne ukazatel, zanikne i hodnota. Ruční delete by ji smazal podruhé.",
+          "en": "When the pointer dies, so does the value. A manual delete would free it twice."
+        }
+      },
+      "tip": {
+        "cs": "Místo new použij std::make_unique a delete nepiš vůbec.",
+        "en": "Use std::make_unique instead of new and write no delete at all."
+      },
+      "mistake": {
+        "cs": "std::unique_ptr<int> kopie = poklad;\nVznikli by dva majitelé, proto se to nepřeloží. Buď předej vlastnictví přes std::move(poklad), nebo jen čti *poklad.",
+        "en": "std::unique_ptr<int> kopie = poklad;\nThat would make two owners, so it does not compile. Either hand over ownership with std::move(poklad) or just read *poklad."
+      }
+    },
+    "constructors": {
+      "text": {
+        "cs": "Nový objekt by neměl ani chvíli existovat rozbitý, třeba golem bez síly. Konstruktor je funkce se jménem třídy a bez návratového typu, která proběhne při vzniku objektu. Za dvojtečkou je seznam, který členům dá první hodnoty ještě před tělem. Protějšek ~Golem() je destruktor, ten proběhne při zániku.",
+        "en": "A new object should never exist half-made, say a golem without strength. A constructor is a function with the class's name and no return type that runs when the object is created. After the colon comes a list that gives members their first values before the body runs. Its counterpart ~Golem() is the destructor, which runs when the object is destroyed."
+      },
+      "example": {
+        "code": "class Golem {\npublic:\n    Golem(int sila) : sila_(sila), hp_(sila * 10) {}\n    int hp() const { return hp_; }\n    int utok() const { return sila_ + 1; }\nprivate:\n    int sila_;\n    int hp_;\n};\n\nint zkus() {\n    Golem g({v});\n    return g.hp() + g.utok();\n}\n",
+        "entry": "zkus",
+        "start": 3,
+        "note": {
+          "cs": "Golem g(3) zavolá konstruktor: síla 3, životy 30. K nim se přičte útok 4.",
+          "en": "Golem g(3) calls the constructor: strength 3, health 30. The attack of 4 is added."
+        },
+        "phase": 7
+      },
+      "question": {
+        "q": {
+          "cs": "Kdy proběhne konstruktor?",
+          "en": "When does the constructor run?"
+        },
+        "options": [
+          {
+            "cs": "Při vytvoření objektu",
+            "en": "When the object is created"
+          },
+          {
+            "cs": "Při prvním volání metody",
+            "en": "At the first method call"
+          },
+          {
+            "cs": "Na konci programu",
+            "en": "At the end of the program"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Než můžeš objekt použít, konstruktor už doběhl.",
+          "en": "By the time you can use the object, the constructor has finished."
+        }
+      },
+      "tip": {
+        "cs": "Každý člen nastav v seznamu za dvojtečkou, ať objekt vznikne hotový.",
+        "en": "Set every member in the list after the colon so that the object starts complete."
+      },
+      "mistake": {
+        "cs": "Golem g;\nTřída má jen konstruktor s parametrem, takže bez síly golem vzniknout neumí a kód se nepřeloží. Napiš Golem g(3);",
+        "en": "Golem g;\nThe class only has a constructor with a parameter, so a golem without strength cannot be created and the code does not compile. Write Golem g(3);"
+      }
+    },
+    "encapsulation": {
+      "text": {
+        "cs": "Kdyby do měšce mohl sahat kdokoli, jednou by v něm bylo -500 a ty bys hledal viníka po celém programu. Část private: je přístupná jen metodám třídy. Zbytek programu používá metody v public: a ty hlídají pravidla na jediném místě. Slovo const za závorkami metody slibuje, že objekt jen čte.",
+        "en": "If anyone could reach into the purse, one day it would hold -500 and you would search the whole program for the culprit. The private: part is open only to the class's own methods. The rest of the program uses the methods in public:, which enforce the rules in one place. The word const after a method's parentheses promises that it only reads the object."
+      },
+      "example": {
+        "code": "class Mesec {\npublic:\n    void pridej(int kolik) {\n        if (kolik > 0) zlato_ += kolik;\n    }\n    int zlato() const { return zlato_; }\nprivate:\n    int zlato_ = 10;\n};\n\nint zkus() {\n    Mesec m;\n    m.pridej({v});\n    return m.zlato();\n}\n",
+        "entry": "zkus",
+        "start": 5,
+        "note": {
+          "cs": "Zkus záporné číslo. Metoda ho odmítne a v měšci zůstane 10.",
+          "en": "Try a negative number. The method rejects it and the purse keeps 10."
+        },
+        "phase": 7
+      },
+      "question": {
+        "q": {
+          "cs": "Kdo smí měnit člen v části private?",
+          "en": "Who may change a member in the private part?"
+        },
+        "options": [
+          {
+            "cs": "kdokoli",
+            "en": "anyone"
+          },
+          {
+            "cs": "metody té třídy",
+            "en": "methods of that class"
+          },
+          {
+            "cs": "jen main",
+            "en": "only main"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Když je hodnota špatně, stačí projít metody třídy.",
+          "en": "If the value is wrong, you only need to check the class's methods."
+        }
+      },
+      "tip": {
+        "cs": "Data dej do private a nabídni metody, které pravidla dodrží.",
+        "en": "Put data in private and offer methods that keep the rules."
+      },
+      "mistake": {
+        "cs": "m.zlato_ = 1000;\nPřímý zápis do soukromého členu zvenku se nepřeloží. Použij veřejnou metodu m.pridej(990);",
+        "en": "m.zlato_ = 1000;\nWriting to a private member from outside does not compile. Use the public method m.pridej(990);"
+      }
+    },
+    "inheritance": {
+      "text": {
+        "cs": "Rytíř i mág mají životy a psát totéž dvakrát znamená dvakrát to opravovat. class Rytir : public Postava řekne, že rytíř je postava: zdědí její členy a metody a přidá své. Nejdřív se postaví předek, proto konstruktor potomka v seznamu volá Postava(…). Co je v předkovi protected, vidí i potomci. Co je private, vidí jen předek.",
+        "en": "A knight and a mage both have health, and writing it twice means fixing it twice. class Rytir : public Postava says a knight is a character: it inherits the members and methods and adds its own. The base is built first, so the derived constructor calls Postava(…) in its list. Derived classes can see what is protected in the base. What is private only the base can see."
+      },
+      "example": {
+        "code": "class Postava {\npublic:\n    Postava(int hp) : hp_(hp) {}\n    int hp() const { return hp_; }\nprotected:\n    int hp_;\n};\n\nclass Rytir : public Postava {\npublic:\n    Rytir(int hp) : Postava(hp + 20) {}\n    void odpocin() { hp_ += 5; }\n};\n\nint zkus() {\n    Rytir r({v});\n    r.odpocin();\n    return r.hp();\n}\n",
+        "entry": "zkus",
+        "start": 50,
+        "note": {
+          "cs": "Metodu hp() třída Rytir nenapsala, zdědila ji. Brnění přidalo 20 a odpočinek 5.",
+          "en": "The class Rytir did not write hp(), it inherited it. Armour added 20 and rest 5."
+        },
+        "phase": 7
+      },
+      "question": {
+        "q": {
+          "cs": "Který konstruktor doběhne první, když vzniká Rytir?",
+          "en": "Which constructor finishes first when a Rytir is created?"
+        },
+        "options": [
+          "Rytir",
+          "Postava"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Potomek stojí na předkovi, proto se předek postaví dřív.",
+          "en": "The derived part stands on the base, so the base is built first."
+        }
+      },
+      "tip": {
+        "cs": "Společné věci dej do předka a potomkovi přidej jen to, čím se liší.",
+        "en": "Put what is shared in the base and give the derived class only what differs."
+      },
+      "mistake": {
+        "cs": "class Rytir : Postava\nBez slova public je u class dědičnost soukromá a r.hp() zvenku nepůjde zavolat. Napiš : public Postava.",
+        "en": "class Rytir : Postava\nWithout the word public, inheritance in a class is private and r.hp() cannot be called from outside. Write : public Postava."
+      }
+    },
+    "virtual": {
+      "text": {
+        "cs": "Hra chce říct každému zvířeti „zaútoč“ a nechce řešit, jestli je to drak, nebo myš. Když metodu v předkovi označíš virtual, volání přes referenci nebo ukazatel na předka najde verzi skutečného objektu. Potomek svou verzi označí override. Zápis = 0 místo těla znamená „tohle musí dodat potomek“ a předek je pak abstraktní. Předek má mít i virtual destruktor.",
+        "en": "The game wants to tell every beast “attack” without caring whether it is a dragon or a mouse. If you mark a base method virtual, a call through a reference or pointer to the base finds the version of the actual object. The derived class marks its version override. Writing = 0 instead of a body means “the derived class must supply this”, and the base becomes abstract. The base should have a virtual destructor too."
+      },
+      "example": {
+        "code": "class Zvire {\npublic:\n    virtual ~Zvire() = default;\n    virtual int utok() const { return 1; }\n};\n\nclass Drak : public Zvire {\npublic:\n    int utok() const override { return {v}; }\n};\n\nint zmer(const Zvire& z) { return z.utok(); }\n\nint zkus() {\n    Drak d;\n    Zvire mys;\n    return zmer(d) + zmer(mys);\n}\n",
+        "entry": "zkus",
+        "start": 9,
+        "note": {
+          "cs": "zmer zná jen typ Zvire, a přesto u draka zavolala dračí útok. Myš přidala 1.",
+          "en": "zmer only knows the type Zvire, yet for the dragon it called the dragon's attack. The mouse (mys) added 1."
+        },
+        "phase": 7
+      },
+      "question": {
+        "q": {
+          "cs": "K čemu je dobré override?",
+          "en": "What is override good for?"
+        },
+        "options": [
+          {
+            "cs": "Zrychlí volání",
+            "en": "It speeds up the call"
+          },
+          {
+            "cs": "Překladač ohlídá, že něco opravdu přepisuješ",
+            "en": "The compiler checks that you really override something"
+          },
+          {
+            "cs": "Zavolá i verzi předka",
+            "en": "It also calls the base version"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Překlep ve jménu nebo chybějící const pak skončí chybou překladu místo tichou novou metodou.",
+          "en": "A typo in the name or a missing const then becomes a compile error instead of a silent new method."
+        }
+      },
+      "tip": {
+        "cs": "Metoda předka je virtual, potomkova override a volá se přes & nebo *.",
+        "en": "The base method is virtual, the derived one override, and you call it through & or *."
+      },
+      "mistake": {
+        "cs": "int zmer(Zvire z)\nBez & se z draka zkopíruje jen část Zvire a útok je zase 1. Parametr má být const Zvire& z.",
+        "en": "int zmer(Zvire z)\nWithout & only the Zvire part of the dragon is copied and the attack is 1 again. The parameter should be const Zvire& z."
+      }
+    },
+    "rule_of_five": {
+      "text": {
+        "cs": "Co se má stát, když objekt zkopíruješ? C++ zkopíruje každý člen. U čísla nebo vectoru vznikne samostatná kopie, u ukazatele z new jen druhá stejná adresa. Kdo píše vlastní destruktor s delete, musí proto napsat i kopírovací konstruktor, kopírovací přiřazení a přesouvací dvojici, dohromady pět. Pravidlo nuly je pohodlnější: drž data ve vectoru, stringu nebo unique_ptr a nepiš z té pětice nic.",
+        "en": "What should happen when you copy an object? C++ copies every member. A number or a vector gives an independent copy, a pointer from new only a second copy of the same address. So if you write your own destructor with delete, you must also write the copy constructor, the copy assignment and the two move versions, five in total. The rule of zero is easier: keep data in a vector, string or unique_ptr and write none of the five."
+      },
+      "example": {
+        "code": "class Batoh {\npublic:\n    void pridej(int vec) { veci_.push_back(vec); }\n    int pocet() const { return veci_.size(); }\nprivate:\n    std::vector<int> veci_;\n};\n\nvoid zkus() {\n    Batoh muj;\n    muj.pridej({v});\n    Batoh kopie = muj;\n    kopie.pridej(8);\n    print(muj.pocet());\n    print(kopie.pocet());\n}\n",
+        "entry": "zkus",
+        "start": 5,
+        "note": {
+          "cs": "Kopie má dvě věci, tvůj batoh pořád jednu. Vector se zkopíroval celý a třída k tomu nepotřebovala nic navíc.",
+          "en": "The copy holds two items, your backpack still one. The vector was copied whole and the class needed nothing extra."
+        },
+        "phase": 7
+      },
+      "question": {
+        "q": {
+          "cs": "Třída má jediný člen std::string. Kolik z pěti speciálních metod musíš napsat?",
+          "en": "A class has a single member std::string. How many of the five special methods must you write?"
+        },
+        "options": [
+          "0",
+          "3",
+          "5"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "string se umí zkopírovat, přesunout i uklidit sám.",
+          "en": "A string can copy, move and clean up by itself."
+        }
+      },
+      "tip": {
+        "cs": "Nejlepší je pravidlo nuly: vlastnictví nech na vectoru, stringu a chytrých ukazatelích.",
+        "en": "Prefer the rule of zero: leave ownership to vector, string and smart pointers."
+      },
+      "mistake": {
+        "cs": "~Batoh() { delete vec_; } a žádné vlastní kopírování. Po Batoh b = a; mají oba stejný ukazatel a smažou ho dvakrát.",
+        "en": "~Batoh() { delete vec_; } with no copy operations of its own. After Batoh b = a; both hold the same pointer and delete it twice."
+      }
+    },
+    "operator_overloading": {
+      "text": {
+        "cs": "Mince ve vlastní struktuře nejde sečíst zápisem a + b, protože C++ neví, co u nich plus znamená. Můžeš mu to říct. Operátor je obyčejná funkce se jménem operator+, která dostane levou a pravou stranu a vrátí výsledek. Když pak napíšeš a + b, překladač zavolá operator+(a, b). Přetěžuj jen tam, kde je význam každému jasný.",
+        "en": "Coins in your own struct cannot be added with a + b, because C++ does not know what plus means for them. You can tell it. An operator is an ordinary function named operator+ that receives the left and right side and returns the result. When you then write a + b, the compiler calls operator+(a, b). Overload only where the meaning is obvious to everyone."
+      },
+      "example": {
+        "code": "struct Mince {\n    int zlato;\n};\n\nMince operator+(Mince a, Mince b) {\n    return Mince{a.zlato + b.zlato};\n}\n\nint zkus() {\n    Mince moje{{v}};\n    Mince nalez{8};\n    Mince celkem = moje + nalez;\n    return celkem.zlato;\n}\n",
+        "entry": "zkus",
+        "start": 5,
+        "note": {
+          "cs": "moje + nalez zavolalo tvou funkci a vznikla nová Mince.",
+          "en": "moje + nalez called your function and created a new Mince."
+        },
+        "phase": 7
+      },
+      "question": {
+        "q": {
+          "cs": "Co zavolá překladač pro  a == b  u tvé struktury?",
+          "en": "What does the compiler call for  a == b  on your struct?"
+        },
+        "options": [
+          "operator==(a, b)",
+          "a.equals(b)",
+          "operator=(a, b)"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Jméno funkce je slovo operator a za ním přesně ten znak, který píšeš.",
+          "en": "The function's name is the word operator followed by exactly the symbol you write."
+        }
+      },
+      "tip": {
+        "cs": "Operátor je funkce: vezme obě strany a vrátí nový výsledek.",
+        "en": "An operator is a function: it takes both sides and returns a new result."
+      },
+      "mistake": {
+        "cs": "Mince operator+(Mince& a, Mince b) { a.zlato += b.zlato; return a; }\nSčítání tu potají změní levou minci. Od + každý čeká, že a i b zůstanou stejné.",
+        "en": "Mince operator+(Mince& a, Mince b) { a.zlato += b.zlato; return a; }\nHere addition secretly changes the left coin. Everyone expects + to leave a and b alone."
+      }
+    },
+    "lambdas": {
+      "text": {
+        "cs": "Někdy potřebuješ malou funkci jen na jednom místě, třeba pravidlo pro řazení. Lambda je funkce napsaná rovnou tam, kde ji použiješ. [bonus] říká, co si bere z okolí, (int sila) jsou parametry a v { } je tělo. [bonus] si uloží kopii v okamžiku vzniku, [&bonus] pracuje s původní proměnnou. Uložíš ji do auto a voláš jako každou funkci.",
+        "en": "Sometimes you need a small function in one place only, such as a sorting rule. A lambda is a function written right where you use it. [bonus] says what it takes from its surroundings, (int sila) are the parameters and { } holds the body. [bonus] stores a copy at creation, [&bonus] works with the original variable. Store it in an auto and call it like any function."
+      },
+      "example": {
+        "code": "int zkus() {\n    int bonus = {v};\n    auto zesil = [bonus](int sila) { return sila + bonus; };\n    bonus = 100;\n    return zesil(10);\n}\n",
+        "entry": "zkus",
+        "start": 5,
+        "note": {
+          "cs": "Změna na 100 už výsledek neovlivnila, lambda má vlastní kopii. S [&bonus] by vyšlo 110.",
+          "en": "Changing it to 100 had no effect, the lambda has its own copy. With [&bonus] you would get 110."
+        },
+        "phase": 8
+      },
+      "question": {
+        "q": {
+          "cs": "int n = 1;  auto f = [&n]() { n++; };  f(); f();  Kolik je n?",
+          "en": "int n = 1;  auto f = [&n]() { n++; };  f(); f();  What is n?"
+        },
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "correct": 2,
+        "why": {
+          "cs": "Přes & mění lambda původní n a zavolala se dvakrát.",
+          "en": "With & the lambda changes the original n, and it was called twice."
+        }
+      },
+      "tip": {
+        "cs": "Do [ ] napiš proměnné z okolí, které tělo lambdy potřebuje.",
+        "en": "List in [ ] the surrounding variables the lambda's body needs."
+      },
+      "mistake": {
+        "cs": "[](int sila) { return sila + bonus; }\nPrázdné [ ] znamená, že si lambda nebere nic, takže bonus nezná a kód se nepřeloží. Napiš [bonus].",
+        "en": "[](int sila) { return sila + bonus; }\nAn empty [ ] means the lambda takes nothing, so it does not know bonus and does not compile. Write [bonus]."
+      }
+    },
+    "containers": {
+      "text": {
+        "cs": "Ve skladu chceš najít počet mečů podle jména, ne procházet celý seznam. std::map<std::string, int> spojuje klíč s hodnotou: sklad[\"mec\"] = 2. Klíč je v mapě jen jednou a mapa je drží seřazené. std::set si pamatuje jen klíče a hodí se na otázku „už jsem to viděl?“. unordered_map a unordered_set jsou obvykle rychlejší, ale pořadí neurčují.",
+        "en": "In a warehouse you want to look up swords by name, not walk the whole list. std::map<std::string, int> links a key to a value: sklad[\"mec\"] = 2. Each key is there only once and the map keeps them sorted. std::set stores only keys and suits the question “have I seen this?”. unordered_map and unordered_set are usually faster but give no order."
+      },
+      "example": {
+        "code": "int zkus() {\n    std::map<std::string, int> sklad;\n    sklad[\"mec\"] = 2;\n    sklad[\"luk\"] = 1;\n    sklad[\"mec\"] += {v};\n    return sklad[\"mec\"];\n}\n",
+        "entry": "zkus",
+        "start": 3,
+        "note": {
+          "cs": "Druhý zápis pod klíčem mec změnil stejnou hodnotu. V mapě jsou pořád dva klíče.",
+          "en": "The second write under the key mec (sword) changed the same value. The map still has two keys."
+        },
+        "phase": 8
+      },
+      "question": {
+        "q": {
+          "cs": "std::set<int> s = {3, 1, 3};  Kolik prvků má s?",
+          "en": "std::set<int> s = {3, 1, 3};  How many elements does s have?"
+        },
+        "options": [
+          "2",
+          "3"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Množina drží každou hodnotu jen jednou.",
+          "en": "A set keeps each value only once."
+        }
+      },
+      "tip": {
+        "cs": "Hledáš podle jména? Mapa. Zajímá tě jen, jestli už to tam je? Množina.",
+        "en": "Looking up by name? Use a map. Only care whether it is there? Use a set."
+      },
+      "mistake": {
+        "cs": "if (sklad[\"stit\"] > 0)\nHranaté závorky chybějící klíč rovnou vytvoří s nulou. Na otázku, jestli tam je, použij sklad.count(\"stit\") > 0.",
+        "en": "if (sklad[\"stit\"] > 0)\nSquare brackets create a missing key with zero. To ask whether it is there, use sklad.count(\"stit\") > 0."
+      }
+    },
+    "stl_algorithms": {
+      "text": {
+        "cs": "Řazení, hledání nebo součet už někdo napsal, odladil a dal do knihovny. <algorithm> má std::sort, std::find_if, std::count_if a std::transform, <numeric> má std::accumulate. Každý algoritmus dostane začátek a konec rozsahu, tedy v.begin() a v.end(). Pravidlo mu předáš lambdou, třeba podle čeho řadit nebo co počítat.",
+        "en": "Sorting, searching and summing have already been written, tested and put in a library. <algorithm> has std::sort, std::find_if, std::count_if and std::transform, <numeric> has std::accumulate. Each algorithm takes the start and end of a range, v.begin() and v.end(). You pass the rule as a lambda, for example what to sort by or what to count."
+      },
+      "example": {
+        "code": "void zkus() {\n    std::vector<int> sily = {5, {v}, 9};\n    std::sort(sily.begin(), sily.end());\n    print(sily[0]);\n    print(std::accumulate(sily.begin(), sily.end(), 0));\n    auto silna = [](int s) { return s > 4; };\n    print(std::count_if(sily.begin(), sily.end(), silna));\n}\n",
+        "entry": "zkus",
+        "start": 2,
+        "note": {
+          "cs": "Nejmenší síla, součet a počet sil větších než 4. Ani jeden vlastní cyklus.",
+          "en": "The smallest strength, the sum and how many are above 4. Not a single hand-written loop."
+        },
+        "phase": 8
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí std::find, když hodnotu nenajde?",
+          "en": "What does std::find return when the value is missing?"
+        },
+        "options": [
+          "-1",
+          "v.end()",
+          "nullptr"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Vrací iterátor. Konec rozsahu znamená „nikde není“, proto ho před čtením porovnej s v.end().",
+          "en": "It returns an iterator. The end of the range means “not found”, so compare it with v.end() before reading."
+        }
+      },
+      "tip": {
+        "cs": "Než napíšeš cyklus, zkus najít hotový algoritmus a dej mu begin() a end().",
+        "en": "Before writing a loop, look for a ready-made algorithm and give it begin() and end()."
+      },
+      "mistake": {
+        "cs": "std::accumulate(vahy.begin(), vahy.end(), 0)\nU vectoru desetinných čísel určí celá nula typ int a desetiny se ztratí. Začni 0.0.",
+        "en": "std::accumulate(vahy.begin(), vahy.end(), 0)\nFor a vector of decimals the whole zero sets the type to int and the decimals are lost. Start with 0.0."
+      }
+    },
+    "optional": {
+      "text": {
+        "cs": "Co má vrátit funkce, která nemá co vrátit? Hodnota -1 může být i platný výsledek a volající si jí nevšimne. std::optional<int> v sobě má buď číslo, nebo nic. Výsledek vrátíš normálně přes return, prázdno přes return std::nullopt. Volající se nejdřív zeptá if (podil), pak čte *podil. Kratší cesta je podil.value_or(0) s náhradní hodnotou.",
+        "en": "What should a function return when it has nothing to return? The value -1 may be a valid result and the caller will not notice. std::optional<int> holds either a number or nothing. You return a result as usual, and emptiness with return std::nullopt. The caller asks if (podil) first, then reads *podil. A shorter way is podil.value_or(0) with a fallback."
+      },
+      "example": {
+        "code": "std::optional<int> rozdel(int zlato, int lidi) {\n    if (lidi == 0) return std::nullopt;\n    return zlato / lidi;\n}\n\nint zkus() {\n    std::optional<int> podil = rozdel(20, {v});\n    if (!podil) return -1;\n    return *podil;\n}\n",
+        "entry": "zkus",
+        "start": 4,
+        "note": {
+          "cs": "Zkus 0 lidí. Funkce nespadne, vrátí prázdno a zkus na to zareaguje.",
+          "en": "Try 0 people. The function does not crash, it returns nothing and zkus reacts to it."
+        },
+        "phase": 8
+      },
+      "question": {
+        "q": {
+          "cs": "std::optional<int> o;  Kolik je o.value_or(7)?",
+          "en": "std::optional<int> o;  What is o.value_or(7)?"
+        },
+        "options": [
+          "0",
+          "7",
+          {
+            "cs": "chyba překladu",
+            "en": "compile error"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Nic v něm není, použije se náhradní hodnota.",
+          "en": "It holds nothing, so the fallback is used."
+        }
+      },
+      "tip": {
+        "cs": "Když výsledek nemusí existovat, vrať std::optional a prázdno zapiš jako std::nullopt.",
+        "en": "If a result may not exist, return std::optional and write emptiness as std::nullopt."
+      },
+      "mistake": {
+        "cs": "int podil = *rozdel(20, 0);\nHvězdička u prázdného optional je nedefinované chování a nikdo tě nevaruje. Nejdřív se zeptej, nebo použij value_or.",
+        "en": "int podil = *rozdel(20, 0);\nUsing * on an empty optional is undefined behaviour and nobody warns you. Ask first or use value_or."
+      }
+    },
+    "exceptions": {
+      "text": {
+        "cs": "Funkce hluboko v programu zjistí, že nemá dost many, ale neví, co s tím. Příkaz throw ji ukončí a pošle zprávu o chybě nahoru. Cestou zaniknou lokální objekty a hledá se nejbližší try, jehož catch tu chybu umí přijmout. Zbytek bloku try se přeskočí a pokračuje se v catch. Když výjimku nechytí nikdo, program skončí.",
+        "en": "A function deep in the program finds there is not enough mana but does not know what to do about it. throw ends it and sends the error upwards. Local objects are destroyed on the way and the nearest try whose catch accepts the error is found. The rest of the try block is skipped and execution continues in catch. If nobody catches the exception, the program ends."
+      },
+      "example": {
+        "code": "int sesli(int mana) {\n    if (mana < 10) throw std::runtime_error(\"malo many\");\n    return mana * 2;\n}\n\nvoid zkus() {\n    try {\n        print(sesli({v}));\n        print(\"hotovo\");\n    } catch (const std::exception& e) {\n        print(e.what());\n    }\n}\n",
+        "entry": "zkus",
+        "start": 3,
+        "note": {
+          "cs": "Se třemi body many se hotovo vůbec nevypíše. Zkus 12.",
+          "en": "With three mana, hotovo (done) is never printed. Try 12."
+        },
+        "phase": 8
+      },
+      "question": {
+        "q": {
+          "cs": "V try jsou tři příkazy a druhý vyhodí výjimku. Provede se třetí?",
+          "en": "A try block has three statements and the second one throws. Does the third run?"
+        },
+        "options": [
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Od throw se skáče rovnou do catch, zpátky se nevrací.",
+          "en": "From throw it jumps straight to catch and never comes back."
+        }
+      },
+      "tip": {
+        "cs": "Chybu vyhoď tam, kde ji zjistíš, a chyť ji tam, kde víš, co s ní.",
+        "en": "Throw an error where you detect it and catch it where you know what to do."
+      },
+      "mistake": {
+        "cs": "catch (std::exception e)\nBez & se zkopíruje jen část předka a what() může místo malo many vrátit obecný text. Piš const std::exception& e.",
+        "en": "catch (std::exception e)\nWithout & only the base part is copied, and what() may return a generic text instead of malo many. Write const std::exception& e."
+      }
+    },
+    "compiler": {
+      "text": {
+        "cs": "Svitky spouštěla hra. Vlastní program si vyrobíš sám. Kompilátor přečte main.cpp a příkaz g++ -std=c++20 main.cpp -o hra z něj udělá spustitelný soubor. Teprve ten spustíš: ./hra, na Windows hra.exe. Začíná se vždy ve funkci main a return 0 řekne systému, že vše dopadlo dobře. Po každé změně kódu musíš přeložit znovu, jinak běží stará verze.",
+        "en": "The game ran your scrolls. A program of your own you build yourself. The compiler reads main.cpp and the command g++ -std=c++20 main.cpp -o hra turns it into an executable file. Only then do you run it: ./hra, or hra.exe on Windows. Execution always starts in the function main, and return 0 tells the system that all went well. After every change you must compile again, otherwise the old version runs."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint main() {\n    int uhli = 7;\n    std::cout << \"Uhli: \" << uhli << \"\\n\";\n    std::cout << \"Zitra: \" << uhli * 2 << \"\\n\";\n    return 0;\n}\n",
+        "output": "Uhli: 7\nZitra: 14",
+        "note": {
+          "cs": "Herní print tu není. Vypisuje std::cout a každý řádek ukončíš sám přes \"\\n\".",
+          "en": "The game's print does not exist here. std::cout prints, and you end each line yourself with \"\\n\"."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Opravíš main.cpp a hned spustíš ./hra. Co poběží?",
+          "en": "You fix main.cpp and run ./hra right away. What runs?"
+        },
+        "options": [
+          {
+            "cs": "Opravený program",
+            "en": "The fixed program"
+          },
+          {
+            "cs": "Stará verze",
+            "en": "The old version"
+          },
+          {
+            "cs": "Nic",
+            "en": "Nothing"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Spustitelný soubor se změní až novým překladem.",
+          "en": "The executable only changes when you compile again."
+        }
+      },
+      "tip": {
+        "cs": "Program se dělá ve dvou krocích: nejdřív přelož, potom spusť. Začíná v main.",
+        "en": "A program takes two steps: compile first, then run. It starts in main."
+      },
+      "mistake": {
+        "cs": "std::cout << uhli; bez řádku #include <iostream> nahoře. Kompilátor pak hlásí, že cout není členem std, protože jeho deklaraci nikdy neviděl.",
+        "en": "std::cout << uhli; without #include <iostream> at the top. The compiler then says that cout is not a member of std, because it has never seen its declaration."
+      }
+    },
+    "compiler_errors": {
+      "text": {
+        "cs": "Hláška main.cpp:5:18: error: … není trest, ale adresa: soubor, řádek, sloupec a důvod. Oprav vždy první chybu a přelož znovu, další bývají jen její ozvěna. Druhý druh chyby přijde až po překladu. Linker spojuje hotové kusy a undefined reference to sila(int) znamená, že jsi funkci slíbil, ale nikde není její tělo. U té řádek nehledej, hledej chybějící definici nebo soubor.",
+        "en": "The message main.cpp:5:18: error: … is an address, not a punishment: file, line, column and reason. Always fix the first error and compile again, the rest are often just its echo. The second kind of error comes after compiling. The linker joins finished pieces, and undefined reference to sila(int) means you promised a function but its body is nowhere. Do not look for a line there, look for the missing definition or file."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint sila(int uroven);    // slib: takova funkce existuje\n\nint main() {\n    std::cout << sila(4) << \"\\n\";\n}\n\nint sila(int uroven) {   // splneny slib: jeji telo\n    return uroven * 3;\n}\n",
+        "output": "12",
+        "note": {
+          "cs": "Vyzkoušej si oba druhy. Bez středníku v main ohlásí chybu kompilátor, bez celé dolní funkce linker.",
+          "en": "Try both kinds. Remove the semicolon in main and the compiler complains, remove the whole lower function and the linker does."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Překlad vypsal 14 chyb. Kterou opravíš jako první?",
+          "en": "The build printed 14 errors. Which one do you fix first?"
+        },
+        "options": [
+          {
+            "cs": "první",
+            "en": "the first"
+          },
+          {
+            "cs": "poslední",
+            "en": "the last"
+          },
+          {
+            "cs": "tu nejdelší",
+            "en": "the longest"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Po první chybě je kompilátor zmatený a hlásí i místa, která jsou v pořádku.",
+          "en": "After the first error the compiler is confused and also reports places that are fine."
+        }
+      },
+      "tip": {
+        "cs": "Je v hlášce soubor:řádek a error? Chyba je v zápisu. Je tam undefined reference? Chybí tělo funkce nebo soubor.",
+        "en": "Does the message have file:line and error? The code is written wrong. Does it say undefined reference? A function body or a file is missing."
+      },
+      "mistake": {
+        "cs": "int sila(int uroven); v programu a dole int sila(double uroven) { … }. Kvůli jinému typu je to jiná funkce, slib zůstal nesplněný a linker hlásí undefined reference.",
+        "en": "int sila(int uroven); in the program and int sila(double uroven) { … } below. The different type makes it another function, the promise stays unfulfilled and the linker reports undefined reference."
+      }
+    },
+    "cin": {
+      "text": {
+        "cs": "Program má počítat s čísly, která při psaní kódu neznáš. std::cin >> x vezme ze vstupu další hodnotu, mezery a konce řádků přeskočí. Celý výraz navíc řekne, jestli se čtení povedlo. Proto while (std::cin >> x) čte, dokud vstup neskončí nebo nenarazí na něco, co není číslo. Celý řádek i s mezerami přečte std::getline(std::cin, radek).",
+        "en": "Your program should work with numbers you do not know while writing it. std::cin >> x takes the next value from the input and skips spaces and line ends. The whole expression also tells you whether the reading worked. That is why while (std::cin >> x) reads until the input ends or something is not a number. A whole line including spaces is read by std::getline(std::cin, radek)."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint main() {\n    int teplota = 0;\n    int horkych = 0;\n    while (std::cin >> teplota) {\n        if (teplota > 100) horkych++;\n    }\n    std::cout << \"Horkych peci: \" << horkych << \"\\n\";\n}\n",
+        "output": "Horkych peci: 2",
+        "note": {
+          "cs": "Tři čísla, tři kola cyklu. Čtvrté čtení se nepovede a cyklus skončí.",
+          "en": "Three numbers, three rounds. The fourth read fails and the loop ends."
+        },
+        "stdin": "80 120 150\n"
+      },
+      "question": {
+        "q": {
+          "cs": "Na vstupu je  Jan Novy  a program udělá std::cin >> jmeno; Co bude v jmeno?",
+          "en": "The input is  Jan Novy  and the program does std::cin >> jmeno; What is in jmeno?"
+        },
+        "options": [
+          "Jan Novy",
+          "Jan",
+          "Novy"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": ">> čte jen po první mezeru. Zbytek čeká na další čtení.",
+          "en": ">> reads only up to the first space. The rest waits for the next read."
+        }
+      },
+      "tip": {
+        "cs": "Neznáš počet hodnot? Čti v podmínce: while (std::cin >> x).",
+        "en": "Do not know how many values there are? Read in the condition: while (std::cin >> x)."
+      },
+      "mistake": {
+        "cs": "while (!std::cin.eof()) { std::cin >> x; soucet += x; }\nKonec vstupu se pozná až po nepovedeném čtení, takže poslední kolo přičte předchozí číslo podruhé. Čti přímo v podmínce.",
+        "en": "while (!std::cin.eof()) { std::cin >> x; soucet += x; }\nThe end of input is noticed only after a failed read, so the last round adds the previous number a second time. Read in the condition itself."
+      }
+    },
+    "multi_file": {
+      "text": {
+        "cs": "V jednom souboru se za chvíli nevyznáš a každá drobnost překládá všechno znovu. Program se proto dělí. Hlavička mesto.h říká, co existuje: podpisy funkcí a třídy. Soubor mesto.cpp říká, jak to funguje: těla funkcí. Kdo chce funkci použít, napíše #include \"mesto.h\". Každý .cpp se přeloží zvlášť a pak se spojí: g++ main.cpp mesto.cpp -o hra.",
+        "en": "You soon get lost in a single file, and every small change recompiles everything. So programs are split. The header mesto.h says what exists: function signatures and classes. The file mesto.cpp says how it works: the function bodies. Whoever wants to use a function writes #include \"mesto.h\". Each .cpp is compiled on its own and then joined: g++ main.cpp mesto.cpp -o hra."
+      },
+      "example": {
+        "code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"mesto.h\"\n\nint main() {\n    std::cout << myto(3) << \"\\n\";\n}\n// ===== soubor: mesto.h =====\n#pragma once\n\nint myto(int vozy);\n// ===== soubor: mesto.cpp =====\n#include \"mesto.h\"\n\nint myto(int vozy) {\n    return vozy * 5;\n}\n",
+        "output": "15",
+        "note": {
+          "cs": "main.cpp zná z hlavičky jen podpis funkce myto. Tělo k němu připojí až linker.",
+          "en": "From the header, main.cpp only knows the signature of myto. The linker attaches the body later."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kam patří tělo funkce myto?",
+          "en": "Where does the body of myto belong?"
+        },
+        "options": [
+          "mesto.h",
+          "mesto.cpp",
+          "main.cpp"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Do hlavičky jde podpis se středníkem, tělo je v jediném .cpp.",
+          "en": "The header gets the signature with a semicolon, the body lives in a single .cpp."
+        }
+      },
+      "tip": {
+        "cs": "Podpis do .h, tělo do .cpp a hlavičku vlož všude, kde funkci používáš.",
+        "en": "Signature in the .h, body in the .cpp, and include the header wherever you use the function."
+      },
+      "mistake": {
+        "cs": "#include \"mesto.cpp\"\nTělo funkce se vloží do main.cpp a podruhé se přeloží v mesto.cpp. Linker pak hlásí multiple definition. Vkládej jen mesto.h.",
+        "en": "#include \"mesto.cpp\"\nThe function body is pasted into main.cpp and compiled a second time in mesto.cpp. The linker then reports multiple definition. Include only mesto.h."
+      }
+    },
+    "include_guards": {
+      "text": {
+        "cs": "#include dělá prostou věc: na své místo zkopíruje text celého souboru. Když main.cpp vloží brana.h i hrad.h a hrad.h si brana.h vkládá taky, ocitne se struktura Brana v jednom .cpp dvakrát a kompilátor hlásí redefinition. Řádek #pragma once na začátku hlavičky řekne: podruhé už mě nevkládej. Stejně slouží starší trojice #ifndef, #define a #endif.",
+        "en": "#include does a simple thing: it copies the text of the whole file into its place. If main.cpp includes both brana.h and hrad.h, and hrad.h includes brana.h too, the struct Brana ends up in one .cpp twice and the compiler reports a redefinition. The line #pragma once at the top of a header says: do not include me a second time. The older trio #ifndef, #define and #endif does the same."
+      },
+      "example": {
+        "code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"brana.h\"\n#include \"hrad.h\"\n\nint main() {\n    Hrad h{Brana{4}, 2};\n    std::cout << h.brana.sirka * h.veze << \"\\n\";\n}\n// ===== soubor: brana.h =====\n#pragma once\n\nstruct Brana { int sirka; };\n// ===== soubor: hrad.h =====\n#pragma once\n#include \"brana.h\"\n\nstruct Hrad { Brana brana; int veze; };\n",
+        "output": "8",
+        "note": {
+          "cs": "brana.h přišla do main.cpp dvěma cestami, ale vložila se jen jednou.",
+          "en": "brana.h reached main.cpp by two paths but was included only once."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kam patří #pragma once?",
+          "en": "Where does #pragma once belong?"
+        },
+        "options": [
+          {
+            "cs": "na začátek každé hlavičky",
+            "en": "at the top of every header"
+          },
+          {
+            "cs": "na začátek main.cpp",
+            "en": "at the top of main.cpp"
+          },
+          {
+            "cs": "před každý #include",
+            "en": "before every #include"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Chrání soubor, ve kterém stojí. Soubory .cpp se nevkládají, tak ho nepotřebují.",
+          "en": "It protects the file it stands in. A .cpp file is never included, so it does not need it."
+        }
+      },
+      "tip": {
+        "cs": "Každou hlavičku začni řádkem #pragma once.",
+        "en": "Start every header with #pragma once."
+      },
+      "mistake": {
+        "cs": "#ifndef BRANA_H v souboru hrad.h, zkopírované z brana.h. Jméno už je obsazené, takže se obsah hrad.h celý přeskočí a typ Hrad neexistuje. Každá hlavička potřebuje vlastní jméno.",
+        "en": "#ifndef BRANA_H in hrad.h, copied over from brana.h. The name is already taken, so all of hrad.h is skipped and the type Hrad does not exist. Every header needs its own name."
+      }
+    },
+    "linking": {
+      "text": {
+        "cs": "Deklarace je slib: int dan(int cena); říká, že funkce někde je. Definice má tělo a slib plní. Slibovat můžeš v kolika souborech chceš, tělo smí být v celém programu jen jedno. Linker ke každému volání hledá právě to jedno tělo. Když chybí, hlásí undefined reference, když jsou dvě, multiple definition. Pomocnou funkci, kterou jiné soubory vidět nemají, označ static.",
+        "en": "A declaration is a promise: int dan(int cena); says the function is somewhere. A definition has the body and keeps the promise. You may promise in as many files as you like, but the whole program may have only one body. For every call the linker looks for that one body. If it is missing, you get undefined reference, if there are two, multiple definition. Mark a helper function that other files should not see as static."
+      },
+      "example": {
+        "code": "// ===== soubor: main.cpp =====\n#include <iostream>\n\nint dan(int cena);   // deklarace, bez tela\n\nint main() {\n    std::cout << dan(43) << \"\\n\";\n}\n// ===== soubor: dan.cpp =====\nstatic int naDesitky(int x) {   // vidi ji jen dan.cpp\n    return x / 10 * 10;\n}\n\nint dan(int cena) {             // jedina definice\n    return naDesitky(cena) / 2;\n}\n",
+        "output": "20",
+        "note": {
+          "cs": "43 se srovná na 40 a polovina je 20. Funkci naDesitky by z main.cpp zavolat nešlo.",
+          "en": "43 becomes 40 and half of it is 20. main.cpp could not call naDesitky."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Linker hlásí multiple definition of dan. Co se stalo?",
+          "en": "The linker reports multiple definition of dan. What happened?"
+        },
+        "options": [
+          {
+            "cs": "Tělo funkce dan chybí",
+            "en": "The body of dan is missing"
+          },
+          {
+            "cs": "Tělo funkce dan je v programu dvakrát",
+            "en": "The body of dan is in the program twice"
+          },
+          {
+            "cs": "Funkce dan má špatné parametry",
+            "en": "dan has the wrong parameters"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Nech jedno tělo a ostatním souborům dej jen deklaraci.",
+          "en": "Keep one body and give the other files only the declaration."
+        }
+      },
+      "tip": {
+        "cs": "Undefined reference: přidej tělo nebo zapomenutý .cpp. Multiple definition: jedno tělo odstraň.",
+        "en": "Undefined reference: add the body or the forgotten .cpp. Multiple definition: remove one body."
+      },
+      "mistake": {
+        "cs": "int dan(int cena) { return cena / 2; } přímo v hlavičce. Každý .cpp, který ji vloží, dostane vlastní tělo a linker najde víc definic. Přesuň tělo do .cpp, nebo před něj napiš inline.",
+        "en": "int dan(int cena) { return cena / 2; } right in a header. Every .cpp that includes it gets its own body and the linker finds several definitions. Move the body to a .cpp or put inline before it."
+      }
+    },
+    "complexity": {
+      "text": {
+        "cs": "Na deseti položkách je rychlé všechno. Důležité je, co se stane, když jich bude milion. Zápis O(…) říká, jak roste počet kroků s velikostí vstupu n. Jeden průchod je O(n). Dva vnořené průchody jsou O(n²): desetkrát víc dat znamená stokrát víc práce. Půlení seřazených dat je O(log n) a i u milionu položek stačí asi 20 kroků. Hledej nejdřív průchod schovaný v jiném průchodu.",
+        "en": "Everything is fast on ten items. What matters is what happens with a million. The notation O(…) says how the number of steps grows with the input size n. One pass is O(n). Two nested passes are O(n²): ten times more data means a hundred times more work. Halving sorted data is O(log n), and about 20 steps are enough even for a million items. Look first for a pass hidden inside another pass."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint main() {\n    const int n = 1000;\n    int pruchod = 0;\n    int vnorene = 0;\n    int puleni = 0;\n    for (int i = 0; i < n; i++) pruchod++;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) vnorene++;\n    for (int zbyva = n; zbyva > 1; zbyva /= 2) puleni++;\n    std::cout << pruchod << \" \" << vnorene << \" \" << puleni << \"\\n\";\n}\n",
+        "output": "1000 1000000 9",
+        "note": {
+          "cs": "Stejných 1000 položek a 9, tisíc, nebo milion kroků. Rozdíl dělá postup, ne počítač.",
+          "en": "The same 1000 items and 9, a thousand or a million steps. The method makes the difference, not the computer."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Program O(n²) zpracuje 1000 položek za 1 sekundu. Jak dlouho mu asi potrvá 10 000?",
+          "en": "An O(n²) program handles 1000 items in 1 second. Roughly how long will 10,000 take?"
+        },
+        "options": [
+          {
+            "cs": "10 sekund",
+            "en": "10 seconds"
+          },
+          {
+            "cs": "100 sekund",
+            "en": "100 seconds"
+          },
+          {
+            "cs": "1 sekundu",
+            "en": "1 second"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Dat je desetkrát víc, kroků 10 · 10 = 100krát víc.",
+          "en": "Ten times more data, 10 · 10 = 100 times more steps."
+        }
+      },
+      "tip": {
+        "cs": "Spočítej, kolikrát se pro n položek provede nejvnitřnější řádek.",
+        "en": "Count how many times the innermost line runs for n items."
+      },
+      "mistake": {
+        "cs": "for (int x : zbozi) if (std::find(videne.begin(), videne.end(), x) != videne.end()) …\nVidíš jeden cyklus, ale std::find prochází vector znovu pro každé x. Je to schované O(n²).",
+        "en": "for (int x : zbozi) if (std::find(videne.begin(), videne.end(), x) != videne.end()) …\nYou see one loop, but std::find walks the vector again for every x. It is a hidden O(n²)."
+      }
+    },
+    "container_choice": {
+      "text": {
+        "cs": "Kontejner vybírej podle toho, co s daty děláš nejčastěji. Začni vectorem: rychle čte podle indexu a přidává na konec. Odebíráš zepředu jako ve frontě? std::deque. Hledáš podle klíče? std::unordered_map najde hodnotu v průměru hned, std::map o něco pomaleji, zato drží klíče seřazené. Ptáš se jen, jestli tam něco je? std::unordered_set. Potřebuješ pořád největší prvek? std::priority_queue.",
+        "en": "Pick a container by what you do with the data most often. Start with vector: it reads by index and appends at the end quickly. Taking from the front like a queue? std::deque. Looking up by key? std::unordered_map finds a value almost at once on average, std::map a little slower but with keys sorted. Only asking whether something is there? std::unordered_set. Always need the largest element? std::priority_queue."
+      },
+      "example": {
+        "code": "#include <deque>\n#include <iostream>\n#include <string>\n#include <unordered_map>\n\nint main() {\n    std::deque<std::string> fronta = {\"pekar\", \"kovar\"};\n    fronta.push_back(\"mlynar\");\n    fronta.pop_front();\n    std::unordered_map<std::string, int> dluhy = {{\"kovar\", 12}, {\"mlynar\", 5}};\n    std::cout << fronta.front() << \" dluzi \" << dluhy.at(fronta.front()) << \"\\n\";\n}\n",
+        "output": "kovar dluzi 12",
+        "note": {
+          "cs": "Fronta hlídá pořadí, mapa najde dluh podle jména. Každý kontejner dělá to, co umí nejlépe.",
+          "en": "The deque keeps the order, the map finds the debt by name. Each container does what it is best at."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Potřebuješ vypsat ceny seřazené podle jména zboží a hledat v nich. Co zvolíš?",
+          "en": "You need to print prices sorted by item name and also look them up. What do you choose?"
+        },
+        "options": [
+          "std::map",
+          "std::unordered_map",
+          "std::deque"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "map drží klíče seřazené a najde je v O(log n). unordered_map pořadí nezaručuje.",
+          "en": "map keeps the keys sorted and finds them in O(log n). unordered_map guarantees no order."
+        }
+      },
+      "tip": {
+        "cs": "Napiš si nejčastější operaci a vyber kontejner, který ji má levnou.",
+        "en": "Write down the most frequent operation and pick the container where it is cheap."
+      },
+      "mistake": {
+        "cs": "fronta.erase(fronta.begin()); u vectoru. Po každém odebrání se všechny zbylé prvky posunou o místo dopředu, u dlouhé fronty je to pomalé. deque má pop_front().",
+        "en": "fronta.erase(fronta.begin()); on a vector. After each removal all remaining elements shift one place forward, which is slow for a long queue. deque has pop_front()."
+      }
+    },
+    "move": {
+      "text": {
+        "cs": "Kopie vectoru s milionem prvků znamená vyhradit novou paměť a všechno přepsat. Když původní proměnnou už nepotřebuješ, je to zbytečné. Přesun jen předá ukazatel na data novému majiteli. std::move(a) sám nic nestěhuje, pouze řekne „z a si smíš brát“. Práci pak udělá přesouvací konstruktor. Dočasné hodnoty, třeba výsledek funkce, se přesouvají samy.",
+        "en": "Copying a vector with a million elements means reserving new memory and writing everything again. If you no longer need the original variable, that is wasted work. A move just hands the pointer to the data to a new owner. std::move(a) moves nothing by itself, it only says “you may take from a”. The move constructor then does the work. Temporary values, such as a function's result, are moved automatically."
+      },
+      "example": {
+        "code": "#include <iostream>\n#include <utility>\n#include <vector>\n\nint main() {\n    std::vector<int> kovarna = {4, 8, 15};\n    std::vector<int> kopie = kovarna;\n    std::vector<int> hrad = std::move(kovarna);\n    std::cout << kopie.size() << \" \" << hrad.size() << \"\\n\";\n    kovarna = {1};   // nova hodnota, zase ji smis pouzivat\n    std::cout << kovarna.size() << \"\\n\";\n}\n",
+        "output": "3 3\n1",
+        "note": {
+          "cs": "Kopie nechala kovarna na pokoji. Přesun jí data vzal, proto dostala nová, než jsme z ní zase četli.",
+          "en": "The copy left kovarna alone. The move took its data, so it got new data before we read it again."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co udělá samotný řádek  std::move(mec);  bez přiřazení?",
+          "en": "What does the line  std::move(mec);  do on its own, without an assignment?"
+        },
+        "options": [
+          {
+            "cs": "Vyprázdní mec",
+            "en": "It empties mec"
+          },
+          {
+            "cs": "Nic",
+            "en": "Nothing"
+          },
+          {
+            "cs": "Smaže mec",
+            "en": "It deletes mec"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Je to jen svolení. Data odveze až konstruktor nebo přiřazení, které ho využije.",
+          "en": "It is only a permission. The data leaves when a constructor or assignment uses it."
+        }
+      },
+      "tip": {
+        "cs": "std::move použij u proměnné, kterou už nebudeš číst.",
+        "en": "Use std::move on a variable you will not read any more."
+      },
+      "mistake": {
+        "cs": "archiv.push_back(std::move(zprava)); std::cout << zprava;\nPo přesunu je zprava platný string, ale s neurčeným obsahem, většinou prázdný. Nejdřív vypiš, potom přesuň.",
+        "en": "archiv.push_back(std::move(zprava)); std::cout << zprava;\nAfter the move zprava is a valid string with unspecified contents, usually empty. Print first, then move."
+      }
+    },
+    "sanitizers": {
+      "text": {
+        "cs": "Chyba v paměti často mlčí: program sáhne za konec pole a vypíše skoro správné číslo. Sanitizer do programu přidá kontroly. Přelož ho s -g -fsanitize=address,undefined a spusť jako obvykle. Při prvním špatném přístupu se zastaví a napíše druh chyby, soubor a řádek. Na Linuxu navíc na konci vypíše paměť, kterou nikdo neuvolnil. MSVC má /fsanitize=address, g++ z MinGW sanitizery nemá.",
+        "en": "Memory bugs often stay silent: the program reads past the end of an array and prints an almost right number. A sanitizer adds checks to the program. Compile with -g -fsanitize=address,undefined and run as usual. At the first bad access it stops and prints the kind of error, the file and the line. On Linux it also lists memory nobody freed at the end. MSVC has /fsanitize=address, the MinGW g++ has no sanitizers."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint main() {\n    int* ingoty = new int[3]{4, 7, 9};\n    int vaha = 0;\n    for (int i = 0; i < 3; i++) vaha += ingoty[i];\n    delete[] ingoty;\n    std::cout << vaha << \"\\n\";\n}\n",
+        "output": "20",
+        "note": {
+          "cs": "Tenhle program je čistý. S i <= 3 by nejspíš také něco vypsal, ale sanitizer by ohlásil heap-buffer-overflow na řádku 6.",
+          "en": "This program is clean. With i <= 3 it would probably print something too, but the sanitizer would report heap-buffer-overflow on line 6."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Hláška zní heap-use-after-free. Co program udělal?",
+          "en": "The message says heap-use-after-free. What did the program do?"
+        },
+        "options": [
+          {
+            "cs": "Četl paměť po delete",
+            "en": "It read memory after delete"
+          },
+          {
+            "cs": "Zapomněl na delete",
+            "en": "It forgot delete"
+          },
+          {
+            "cs": "Dělil nulou",
+            "en": "It divided by zero"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Use after free znamená použití po uvolnění. Zapomenuté delete se hlásí jako leak.",
+          "en": "Use after free means exactly that. A forgotten delete is reported as a leak."
+        }
+      },
+      "tip": {
+        "cs": "Čti první řádek hlášky s druhem chyby a pak první řádek výpisu, který patří tvému souboru.",
+        "en": "Read the first line of the report with the kind of error, then the first listed line that belongs to your file."
+      },
+      "mistake": {
+        "cs": "int* p = new int(5); return 0;\nProgram doběhne, vypíše správný výsledek a paměť přesto unikla. Že nespadl, neznamená, že je v pořádku.",
+        "en": "int* p = new int(5); return 0;\nThe program finishes with the right result, yet the memory leaked. Not crashing does not mean it is correct."
+      }
+    },
+    "error_handling": {
+      "text": {
+        "cs": "Vstup od lidí je občas nesmysl a program s tím musí počítat. Zeptej se, kdo má chybu řešit. Chybějící výsledek je běžná věc? Vrať std::optional a volající si vybere náhradu. Nedá se pokračovat a řešení zná až někdo výš? Vyhoď výjimku. Cizí výjimku můžeš chytit na hranici a změnit ji na prázdný optional, jako tady. Slovo noexcept u funkce slibuje, že z ní výjimka nikdy neodejde.",
+        "en": "Input from people is sometimes nonsense and your program must expect it. Ask who should handle the problem. Is a missing result an ordinary thing? Return std::optional and let the caller pick a fallback. Is it impossible to go on, and only someone higher up knows what to do? Throw an exception. You can catch a foreign exception at the border and turn it into an empty optional, as here. The word noexcept on a function promises that no exception ever leaves it."
+      },
+      "example": {
+        "code": "#include <iostream>\n#include <optional>\n#include <stdexcept>\n#include <string>\n\nstd::optional<int> precti(const std::string& text) {\n    try {\n        return std::stoi(text);\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nint main() {\n    std::cout << precti(\"42\").value_or(0) << \"\\n\";\n    std::cout << precti(\"sova\").value_or(0) << \"\\n\";\n}\n",
+        "output": "42\n0",
+        "note": {
+          "cs": "std::stoi vyhodí na slově sova výjimku. Z funkce precti ven už ale jde jen prázdný optional.",
+          "en": "std::stoi throws on the word sova (owl). Outside precti, however, there is only an empty optional."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Funkce hledá hráče podle jména a často ho nenajde. Co má vrátit?",
+          "en": "A function looks up a player by name and often finds none. What should it return?"
+        },
+        "options": [
+          {
+            "cs": "Vyhodit výjimku",
+            "en": "Throw an exception"
+          },
+          "std::optional",
+          {
+            "cs": "Číslo -1",
+            "en": "The number -1"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Nenalezení je tu běžný výsledek a optional volajícího upozorní, že má prázdno ošetřit.",
+          "en": "Not finding anyone is a normal result here, and optional reminds the caller to handle emptiness."
+        }
+      },
+      "tip": {
+        "cs": "Běžné „nic tu není“ vrať jako optional, skutečný problém vyhoď jako výjimku.",
+        "en": "Return an ordinary “nothing here” as an optional, throw a real problem as an exception."
+      },
+      "mistake": {
+        "cs": "catch (...) { }\nPrázdný catch chybu spolkne a program jede dál se špatnými daty. V catch chybu ohlas, vrať náhradu nebo ji pošli dál přes throw;",
+        "en": "catch (...) { }\nAn empty catch swallows the error and the program goes on with bad data. In a catch, report the error, return a fallback or pass it on with throw;"
+      }
+    },
+    "debugger": {
+      "text": {
+        "cs": "Výsledek je špatně a z kódu nevidíš proč. Debugger program zastaví uprostřed běhu a ukáže, co je v proměnných. Přelož s -g -O0 a otevři gdb ./hra. break 6 dá zarážku na řádek 6, run spustí, print kod ukáže hodnotu, next udělá jeden řádek a continue běží k další zarážce. bt vypíše, kdo funkci zavolal. Ve VS Code a Visual Studiu je totéž pod klávesami F9, F5 a F10.",
+        "en": "The result is wrong and the code does not show why. A debugger stops the program mid-run and shows what the variables hold. Compile with -g -O0 and open gdb ./hra. break 6 sets a breakpoint on line 6, run starts, print kod shows a value, next does one line and continue runs to the next breakpoint. bt lists who called the function. VS Code and Visual Studio offer the same under F9, F5 and F10."
+      },
+      "example": {
+        "code": "#include <iostream>\n\nint zamek() {\n    int kod = 7;\n    for (int i = 1; i <= 3; i++) {\n        kod = kod * 2 + i;   // sem dej zarazku\n    }\n    return kod;\n}\n\nint main() {\n    std::cout << zamek() << \"\\n\";\n}\n",
+        "output": "67",
+        "note": {
+          "cs": "Na zarážce uvidíš kod postupně 7, 15 a 32. Po posledním kole je v něm 67.",
+          "en": "At the breakpoint you see kod as 7, 15 and then 32. After the last round it holds 67."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Program stojí na zarážce na řádku 6. Už se tento řádek provedl?",
+          "en": "The program is stopped at a breakpoint on line 6. Has that line run yet?"
+        },
+        "options": [
+          {
+            "cs": "ano",
+            "en": "yes"
+          },
+          {
+            "cs": "ne",
+            "en": "no"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Zastaví se těsně před ním. Novou hodnotu uvidíš až po next.",
+          "en": "It stops just before it. You see the new value after next."
+        }
+      },
+      "tip": {
+        "cs": "Dej zarážku před podezřelé místo a hledej první řádek, po kterém je hodnota špatně.",
+        "en": "Put a breakpoint before the suspicious spot and look for the first line after which a value is wrong."
+      },
+      "mistake": {
+        "cs": "g++ -O2 main.cpp -o hra\nBez -g debugger nezná řádky ani jména proměnných a po -O2 kód skáče, protože ho kompilátor přeskládal. Na ladění patří -g -O0.",
+        "en": "g++ -O2 main.cpp -o hra\nWithout -g the debugger knows neither lines nor variable names, and after -O2 the code jumps around because the compiler rearranged it. Debugging needs -g -O0."
+      }
+    },
+    "cmake": {
+      "text": {
+        "cs": "Příkaz g++ s deseti soubory a přepínači nikdo psát nechce a na jiném počítači vypadá jinak. Do CMakeLists.txt napíšeš, z čeho se program skládá, a CMake připraví stavbu pro tvůj systém. add_library dá dohromady společný kód, add_executable program a target_link_libraries je propojí. Stavíš dvěma příkazy: cmake -S . -B build připraví složku build, cmake --build build program přeloží.",
+        "en": "Nobody wants to type a g++ command with ten files and flags, and on another computer it looks different. In CMakeLists.txt you write what the program is made of, and CMake prepares a build for your system. add_library collects shared code, add_executable makes a program and target_link_libraries connects them. You build with two commands: cmake -S . -B build prepares the folder build, cmake --build build compiles the program."
+      },
+      "example": {
+        "code": "// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Hodiny CXX)\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\n\nadd_library(jadro cas.cpp)\nadd_executable(hodiny main.cpp)\ntarget_link_libraries(hodiny PRIVATE jadro)\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"cas.h\"\n\nint main() {\n    std::cout << minuty(2, 30) << \"\\n\";\n}\n// ===== soubor: cas.h =====\n#pragma once\nint minuty(int hodiny, int zbytek);\n// ===== soubor: cas.cpp =====\n#include \"cas.h\"\nint minuty(int hodiny, int zbytek) { return hodiny * 60 + zbytek; }\n",
+        "output": "150",
+        "note": {
+          "cs": "Knihovnu jadro může použít i druhý program, třeba testy. Hlavičky se do receptu psát nemusí.",
+          "en": "A second program, such as the tests, can use the library jadro too. Headers need not be listed."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Přidal jsi soubor budik.cpp a linker hlásí undefined reference. Co chybí?",
+          "en": "You added budik.cpp and the linker reports undefined reference. What is missing?"
+        },
+        "options": [
+          {
+            "cs": "budik.cpp v CMakeLists.txt",
+            "en": "budik.cpp in CMakeLists.txt"
+          },
+          {
+            "cs": "#include \"budik.cpp\"",
+            "en": "#include \"budik.cpp\""
+          },
+          {
+            "cs": "nová složka build",
+            "en": "a new build folder"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "CMake překládá jen soubory, které jsou v receptu vyjmenované.",
+          "en": "CMake only compiles the files listed in the recipe."
+        }
+      },
+      "tip": {
+        "cs": "Každý .cpp patří do add_library nebo add_executable a knihovnu k programu připoj.",
+        "en": "Every .cpp belongs in an add_library or add_executable, and the library must be linked to the program."
+      },
+      "mistake": {
+        "cs": "cmake -S . -B build a hned hledat hotový program. Tento příkaz jen připraví stavbu a nic nepřeloží. Program vznikne až po cmake --build build.",
+        "en": "cmake -S . -B build and then looking for the finished program. This command only prepares the build and compiles nothing. The program appears after cmake --build build."
+      }
+    },
+    "unit_tests": {
+      "text": {
+        "cs": "Opravíš jednu věc a jiná se potichu rozbije. Unit test je malý program, který zavolá tvou funkci a porovná výsledek s tím, co čekáš. Spustíš ho po každé změně. V knihovně doctest napíšeš TEST_CASE(\"jméno\") a do něj řádky CHECK(cena(3) == 30). Neúspěšný CHECK vypíše obě hodnoty a test pokračuje dál. Zkoušej hlavně hranice: nulu, prázdno a místo, kde se pravidlo mění.",
+        "en": "You fix one thing and another silently breaks. A unit test is a small program that calls your function and compares the result with what you expect. You run it after every change. In the doctest library you write TEST_CASE(\"name\") with lines such as CHECK(cena(3) == 30). A failed CHECK prints both values and the test goes on. Test the boundaries above all: zero, empty input and the point where the rule changes."
+      },
+      "example": {
+        "code": "#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n\nint cena(int kusy) {   // od 10 kusu sleva 5\n    int celkem = kusy * 3;\n    if (kusy >= 10) celkem -= 5;\n    return celkem;\n}\n\nTEST_CASE(\"sleva zacina na deseti\") {\n    CHECK(cena(0) == 0);\n    CHECK(cena(9) == 27);\n    CHECK(cena(10) == 25);\n}\n",
+        "output": "[doctest] Status: SUCCESS!",
+        "note": {
+          "cs": "Poslední řádek výpisu. Funkci main dodal doctest díky prvnímu řádku, sám ji nepíšeš.",
+          "en": "The last line of the output. doctest supplied main thanks to the first line, you do not write it."
+        },
+        "bundled": [
+          "doctest.h"
+        ]
+      },
+      "question": {
+        "q": {
+          "cs": "Někdo omylem napíše kusy > 10. Který CHECK to odhalí?",
+          "en": "Someone writes kusy > 10 by mistake. Which CHECK reveals it?"
+        },
+        "options": [
+          "CHECK(cena(9) == 27)",
+          "CHECK(cena(10) == 25)"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Obě verze se liší jen přesně na hranici, tedy pro 10 kusů.",
+          "en": "The two versions differ only exactly at the boundary, for 10 pieces."
+        }
+      },
+      "tip": {
+        "cs": "Očekávaný výsledek spočítej ručně ze zadání a přidej test pro každou hranici.",
+        "en": "Work out the expected result by hand from the task and add a test for every boundary."
+      },
+      "mistake": {
+        "cs": "CHECK(0.1 + 0.2 == 0.3);\nDesetinná čísla se v počítači ukládají přibližně, takže test selže. Porovnávej s doctest::Approx(0.3).",
+        "en": "CHECK(0.1 + 0.2 == 0.3);\nDecimals are stored approximately, so the test fails. Compare with doctest::Approx(0.3)."
+      }
+    },
+    "warnings": {
+      "text": {
+        "cs": "Kompilátor vidí i kód, který je dovolený, ale nejspíš špatně: přiřazení v podmínce, nepoužitou proměnnou, srovnání čísla se znaménkem a bez něj. Řekne ti to jen tehdy, když si o to řekneš. U g++ a clang++ zapni -Wall -Wextra, u MSVC /W4. S -Werror (u MSVC /WX) se z varování stane chyba a nikdo ho nepřehlédne. Varování oprav v kódu, nevypínej ho.",
+        "en": "The compiler also sees code that is allowed but probably wrong: an assignment in a condition, an unused variable, comparing a signed number with an unsigned one. It tells you only if you ask. With g++ and clang++ turn on -Wall -Wextra, with MSVC /W4. With -Werror (MSVC /WX) a warning becomes an error and nobody overlooks it. Fix a warning in the code instead of switching it off."
+      },
+      "example": {
+        "code": "#include <cstddef>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> kola = {3, 5, 8};\n    int zubu = 0;\n    for (std::size_t i = 0; i < kola.size(); i++) {\n        zubu += kola[i];\n    }\n    std::cout << zubu << \"\\n\";\n}\n",
+        "output": "16",
+        "note": {
+          "cs": "size() vrací číslo bez znaménka. S int i by -Wextra varovalo, se std::size_t je ticho.",
+          "en": "size() returns an unsigned number. With int i, -Wextra would warn, with std::size_t it is quiet."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Program se přeložil s jedním varováním. Spustí se?",
+          "en": "The program compiled with one warning. Will it run?"
+        },
+        "options": [
+          {
+            "cs": "ano, ale může být špatně",
+            "en": "yes, but it may be wrong"
+          },
+          {
+            "cs": "ne, varování překlad zastaví",
+            "en": "no, a warning stops the build"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Bez -Werror varování jen upozorní. Přečti ho dřív, než začneš hledat chybu jinde.",
+          "en": "Without -Werror a warning only informs. Read it before you hunt for the bug elsewhere."
+        }
+      },
+      "tip": {
+        "cs": "Překládej vždy s -Wall -Wextra a varování čti od prvního.",
+        "en": "Always compile with -Wall -Wextra and read warnings from the first one."
+      },
+      "mistake": {
+        "cs": "if (mana = 0)\nJedno rovnítko do mana uloží nulu a podmínka nikdy neplatí. Přeloží se to, ale -Wall upozorní na přiřazení v podmínce. Mělo být mana == 0.",
+        "en": "if (mana = 0)\nA single equals sign stores zero in mana and the condition never holds. It compiles, but -Wall points out the assignment in a condition. It should be mana == 0."
+      }
+    },
+    "constexpr": {
+      "text": {
+        "cs": "Některé hodnoty jde spočítat ještě před spuštěním, třeba velikost tabulky. constexpr u proměnné znamená, že její hodnotu zná už kompilátor. U funkce znamená, že ji kompilátor smí spočítat, když dostane konstanty. Se vstupem od hráče poběží stejná funkce normálně za běhu. static_assert(podmínka) pak ověří výsledek při překladu a špatný program vůbec nevznikne.",
+        "en": "Some values can be computed before the program runs, such as the size of a table. constexpr on a variable means that the compiler already knows its value. On a function it means the compiler may compute it when given constants. With input from the player the same function runs normally at run time. static_assert(condition) then checks the result during compilation, and a wrong program is never built."
+      },
+      "example": {
+        "code": "#include <array>\n#include <iostream>\n\nconstexpr int mocnina(int zaklad, int krat) {\n    int v = 1;\n    for (int i = 0; i < krat; i++) v *= zaklad;\n    return v;\n}\n\nstatic_assert(mocnina(2, 5) == 32);\n\nint main() {\n    constexpr int VELIKOST = mocnina(2, 3);\n    std::array<int, VELIKOST> runy{};\n    std::cout << runy.size() << \"\\n\";\n}\n",
+        "output": "8",
+        "note": {
+          "cs": "Velikost std::array musí být známá při překladu. Obyčejná proměnná by tu neprošla.",
+          "en": "The size of a std::array must be known at compile time. An ordinary variable would not work here."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kdy selže  static_assert(mocnina(2, 5) == 30); ?",
+          "en": "When does  static_assert(mocnina(2, 5) == 30);  fail?"
+        },
+        "options": [
+          {
+            "cs": "při překladu",
+            "en": "during compilation"
+          },
+          {
+            "cs": "po spuštění",
+            "en": "after the program starts"
+          },
+          {
+            "cs": "nikdy",
+            "en": "never"
+          }
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Kompilátor si mocninu spočítá sám, vyjde mu 32 a překlad zastaví.",
+          "en": "The compiler computes the power itself, gets 32 and stops the build."
+        }
+      },
+      "tip": {
+        "cs": "Co znáš už při psaní kódu, označ constexpr a ověř přes static_assert.",
+        "en": "Mark what you know while writing the code as constexpr and check it with static_assert."
+      },
+      "mistake": {
+        "cs": "int n; std::cin >> n; constexpr int v = mocnina(2, n);\nHodnotu n zná až běžící program, takže konstanta vzniknout nemůže a kód se nepřeloží. Tady stačí const int v.",
+        "en": "int n; std::cin >> n; constexpr int v = mocnina(2, n);\nOnly the running program knows n, so the constant cannot be made and the code does not compile. const int v is enough here."
+      }
+    },
+    "structured_bindings": {
+      "text": {
+        "cs": "Při procházení mapy dostaneš dvojici a zápis p.first a p.second nic neřekne o tom, co v ní je. auto [jmeno, body] = dvojice; ji rozbalí do dvou pojmenovaných proměnných. Funguje to na std::pair, std::tuple, pole i struct s veřejnými členy a jména jdou v pořadí členů. V cyklu piš const auto& [jmeno, body], ať se nic nekopíruje. Když chceš hodnoty měnit, vynech const.",
+        "en": "Walking a map gives you a pair, and p.first and p.second say nothing about what is inside. auto [jmeno, body] = pair; unpacks it into two named variables. It works for std::pair, std::tuple, arrays and structs with public members, and the names follow the order of the members. In a loop write const auto& [jmeno, body] so that nothing is copied. Leave const out if you want to change the values."
+      },
+      "example": {
+        "code": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> body = {{\"Ola\", 7}, {\"Ema\", 9}};\n    for (auto& [jmeno, pocet] : body) pocet += 1;\n    for (const auto& [jmeno, pocet] : body) {\n        std::cout << jmeno << \" \" << pocet << \"\\n\";\n    }\n}\n",
+        "output": "Ema 10\nOla 8",
+        "note": {
+          "cs": "První cyklus hodnoty v mapě změnil, protože má &. Druhý je jen čte, seřazené podle jména.",
+          "en": "The first loop changed the values in the map because it has &. The second only reads them, sorted by name."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "struct Bod { int x; int y; };  auto [a, b] = Bod{4, 9};  Kolik je b?",
+          "en": "struct Bod { int x; int y; };  auto [a, b] = Bod{4, 9};  What is b?"
+        },
+        "options": [
+          "4",
+          "9"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Rozhoduje pořadí členů, ne jméno: a je x, b je y.",
+          "en": "The order of the members decides, not the name: a is x, b is y."
+        }
+      },
+      "tip": {
+        "cs": "Dvojici rozbal do jmen: for (const auto& [klic, hodnota] : mapa).",
+        "en": "Unpack the pair into names: for (const auto& [key, value] : map)."
+      },
+      "mistake": {
+        "cs": "for (auto [jmeno, pocet] : body) pocet += 1;\nBez & měníš kopii dvojice a mapa zůstane stejná. Napiš auto& [jmeno, pocet].",
+        "en": "for (auto [jmeno, pocet] : body) pocet += 1;\nWithout & you change a copy of the pair and the map stays the same. Write auto& [jmeno, pocet]."
+      }
+    },
+    "string_view_span": {
+      "text": {
+        "cs": "Funkce, která text jen čte, si ho nemusí brát ani kopírovat. std::string_view je pohled: pamatuje si, kde text začíná a jak je dlouhý. Přijme string, text v uvozovkách i jejich kousek. std::span<const int> je totéž pro čísla vedle sebe, ať leží v poli, ve vectoru nebo v std::array. Pohled nic nevlastní. Text nebo pole pod ním proto musí žít aspoň tak dlouho jako on.",
+        "en": "A function that only reads text need not take or copy it. std::string_view is a view: it remembers where the text starts and how long it is. It accepts a string, quoted text and pieces of either. std::span<const int> is the same for numbers stored side by side, be it in an array, a vector or a std::array. A view owns nothing. The text or array below it must therefore live at least as long as the view."
+      },
+      "example": {
+        "code": "#include <iostream>\n#include <span>\n#include <string_view>\n#include <vector>\n\nbool jeKouzlo(std::string_view radek) { return radek.starts_with(\"kouzlo\"); }\n\nint soucet(std::span<const int> cisla) {\n    int s = 0;\n    for (int c : cisla) s += c;\n    return s;\n}\n\nint main() {\n    std::vector<int> v = {2, 3, 4};\n    int pole[] = {10, 20};\n    std::cout << jeKouzlo(\"kouzlo: led\") << \" \" << soucet(v) << \" \" << soucet(pole) << \"\\n\";\n}\n",
+        "output": "1 9 30",
+        "note": {
+          "cs": "Jedna funkce soucet stačí pro vector i pole a žádná data se nekopírují. true se vypíše jako 1.",
+          "en": "One function soucet serves both the vector and the array, and no data is copied. true prints as 1."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik znaků zkopíruje předání textu o 5000 znacích jako string_view?",
+          "en": "How many characters are copied when a 5000-character text is passed as a string_view?"
+        },
+        "options": [
+          "5000",
+          "0",
+          "1"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Předá se jen adresa a délka.",
+          "en": "Only an address and a length are passed."
+        }
+      },
+      "tip": {
+        "cs": "Na čtení ber parametr jako std::string_view nebo std::span<const T>. Do členů třídy si raději ulož vlastní kopii.",
+        "en": "For reading, take a std::string_view or std::span<const T> parameter. For class members, better store your own copy."
+      },
+      "mistake": {
+        "cs": "std::string_view v = std::string(\"led\") + \"ovec\";\nVpravo vznikne dočasný string a na konci řádku zanikne. Pohled v pak míří na uvolněnou paměť. Ulož výsledek do std::string.",
+        "en": "std::string_view v = std::string(\"led\") + \"ovec\";\nThe right side makes a temporary string that is gone at the end of the line. The view v then points to freed memory. Store the result in a std::string."
+      }
+    },
+    "ranges": {
+      "text": {
+        "cs": "Algoritmy s begin() a end() se píšou dlouze a neumí se řetězit. Knihovna <ranges> z C++20 bere celý kontejner: std::ranges::sort(v). Pohledy spojíš svislou čarou jako kroky u pásu: v | std::views::filter(…) | std::views::transform(…). Nic se přitom nekopíruje a každý prvek se spočítá, až když ho cyklus chce. Řadit můžeš i podle členu: std::ranges::sort(kniha, {}, &Kouzlo::sila).",
+        "en": "Algorithms with begin() and end() are long to write and cannot be chained. The C++20 library <ranges> takes the whole container: std::ranges::sort(v). Views are joined with a vertical bar like steps on a belt: v | std::views::filter(…) | std::views::transform(…). Nothing is copied and each element is computed only when the loop asks for it. You can also sort by a member: std::ranges::sort(kniha, {}, &Kouzlo::sila)."
+      },
+      "example": {
+        "code": "#include <algorithm>\n#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main() {\n    std::vector<int> sily = {9, 2, 7, 4};\n    std::ranges::sort(sily);\n    auto silne = [](int s) { return s > 3; };\n    auto zesil = [](int s) { return s + 100; };\n    for (int s : sily | std::views::filter(silne) | std::views::transform(zesil)) {\n        std::cout << s << \" \";\n    }\n    std::cout << \"\\n\";\n}\n",
+        "output": "104 107 109",
+        "note": {
+          "cs": "Seřadit, vybrat silnější než 3, přidat 100. Vector sily drží pořád původní čísla, jen seřazená.",
+          "en": "Sort, keep those above 3, add 100. The vector sily still holds the original numbers, just sorted."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kdy se zavolá lambda zesil?",
+          "en": "When is the lambda zesil called?"
+        },
+        "options": [
+          {
+            "cs": "hned při složení pohledu",
+            "en": "as soon as the view is built"
+          },
+          {
+            "cs": "když cyklus čte prvek",
+            "en": "when the loop reads an element"
+          },
+          {
+            "cs": "při překladu",
+            "en": "during compilation"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Pohledy jsou líné. Dokud výsledek nikdo nečte, nic se nepočítá.",
+          "en": "Views are lazy. Until someone reads the result, nothing is computed."
+        }
+      },
+      "tip": {
+        "cs": "Rozlož úlohu na kroky vyber, uprav, vezmi a spoj je přes |.",
+        "en": "Split the task into steps such as filter, transform, take and join them with |."
+      },
+      "mistake": {
+        "cs": "std::ranges::sort(v | std::views::filter(silne));\nVyfiltrovaný pohled neumí skákat na libovolné místo, takže se řadit nedá a kód se nepřeloží. Seřaď vector dřív, než ho filtruješ.",
+        "en": "std::ranges::sort(v | std::views::filter(silne));\nA filtered view cannot jump to any position, so it cannot be sorted and the code does not compile. Sort the vector before you filter it."
+      }
+    },
+    "masterwork": {
+      "text": {
+        "cs": "Velký program nevznikne najednou. Začni příklady vstupu a výstupu, z nich poznáš, jaké věci v programu jsou a co umějí. Pak rozhodni tři otázky: co mají společného (předek s virtuálními metodami), kdo je vlastní (vector s unique_ptr) a co se může pokazit (optional nebo výjimka). Napiš nejmenší kousek, který jde spustit, přelož ho, přidej test a teprve pak další. Nakonec rozděl kód do souborů.",
+        "en": "A large program is not built in one go. Start with examples of input and output, they show which things the program holds and what those things do. Then answer three questions: what do they share (a base with virtual methods), who owns them (a vector of unique_ptr) and what can go wrong (optional or an exception). Write the smallest piece that runs, compile it, add a test and only then go on. Finally split the code into files."
+      },
+      "example": {
+        "code": "#include <iostream>\n#include <memory>\n#include <vector>\n\nclass Budova {\npublic:\n    virtual ~Budova() = default;\n    virtual int vynos() const = 0;\n};\n\nclass Mlyn : public Budova {\npublic:\n    explicit Mlyn(int kameny) : kameny_(kameny) {}\n    int vynos() const override { return kameny_ * 4; }\nprivate:\n    int kameny_;\n};\n\nclass Trh : public Budova {\npublic:\n    int vynos() const override { return 15; }\n};\n\nint main() {\n    std::vector<std::unique_ptr<Budova>> mesto;\n    mesto.push_back(std::make_unique<Mlyn>(3));\n    mesto.push_back(std::make_unique<Trh>());\n    int celkem = 0;\n    for (const auto& b : mesto) celkem += b->vynos();\n    std::cout << celkem << \"\\n\";\n}\n",
+        "output": "27",
+        "note": {
+          "cs": "Mlýn dá 12, trh 15. Novou budovu přidáš jako další třídu a cyklus v main se nezmění.",
+          "en": "The mill gives 12, the market 15. A new building is just another class, the loop in main stays the same."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Čím začneš velký program?",
+          "en": "How do you start a large program?"
+        },
+        "options": [
+          {
+            "cs": "Napíšu všechny třídy a pak přeložím",
+            "en": "I write all the classes, then compile"
+          },
+          {
+            "cs": "Nejmenší částí, která jde spustit",
+            "en": "With the smallest part that runs"
+          },
+          {
+            "cs": "Rozdělením do dvaceti souborů",
+            "en": "By splitting it into twenty files"
+          }
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Od běžícího kousku víš po každém kroku, která změna něco rozbila.",
+          "en": "With a running piece you know after every step which change broke something."
+        }
+      },
+      "tip": {
+        "cs": "Rozhodni, co mají věci společného, kdo je vlastní a co se může pokazit. Pak stav po malých kouscích.",
+        "en": "Decide what the things share, who owns them and what can go wrong. Then build in small pieces."
+      },
+      "mistake": {
+        "cs": "std::vector<Budova> mesto;\nBudova je abstraktní, její objekt vzniknout nemůže a vector by navíc potomky ořezal na předka. Drž je přes std::unique_ptr<Budova>.",
+        "en": "std::vector<Budova> mesto;\nBudova is abstract, so no object of it can exist, and the vector would slice derived objects down to the base. Hold them with std::unique_ptr<Budova>."
       }
     }
   },
   "aliases": {
-    "compound_ops": "expressions",
-    "static_cast": "integer_division",
-    "blocks": "functions",
-    "algorithms_basic": "loops"
+    "comparisons": "comparison"
   }
 }

@@ -4,6 +4,34 @@ extends GutTest
 
 const Village := preload("res://scenes/main/village.tscn")
 
+## Herní print a Element pro skutečný kompilátor. lekce() vypíše výsledek stejně jako Lessons.run_example.
+const REAL_PRELUDE := """#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <numeric>
+#include <optional>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <vector>
+enum class Element { Fire, Ice, Lightning, Earth, Arcane };
+template <class T> void print(const T& x) { std::cout << std::boolalpha << x << "\\n"; }
+template <class F> void lekce(F f) {
+    using R = decltype(f());
+    if constexpr (std::is_void_v<R>) f();
+    else {
+        R r = f();
+        std::cout << std::boolalpha << r;
+        if constexpr (std::is_same_v<R, double>) if (r == std::floor(r)) std::cout << ".0";
+        std::cout << "\\n";
+    }
+    std::cout << "@@\\n";
+}
+"""
+
 
 func before_each() -> void:
 	GameState.reset()
@@ -22,11 +50,144 @@ func test_every_lesson_example_runs_and_question_is_valid() -> void:
 	assert_gte(lessons.size(), 20)
 	for c in lessons:
 		var l: Dictionary = lessons[c]
-		var r := Lessons.run_example(c, l.example.start)
+		var r := Lessons.run_example(c, l.example.get("start", 0))
 		assert_true(r.ok, "%s: příklad běží (%s)" % [c, r.text])
 		assert_ne(str(r.text), "", c)
 		assert_between(int(l.question.correct), 0, l.question.options.size() - 1, c)
 		assert_ne(Lessons.tip(c), "", c)
+
+
+func test_every_cpp_concept_has_its_own_complete_lesson() -> void:
+	var mistakes := {}
+	for c in Knowledge.concepts:
+		var l: Dictionary = Lessons.data().lessons.get(c.id, {})
+		assert_false(l.is_empty(), c.id + ": pojem nemá lekci")
+		if l.is_empty():
+			continue
+		for lang in ["cs", "en"]:
+			for text in [l.text, l.tip, l.mistake, l.example.note, l.question.q, l.question.why]:
+				assert_ne(str(text.get(lang, "")), "", "%s: chybí text (%s)" % [c.id, lang])
+			assert_false(mistakes.has(l.mistake[lang]), c.id + ": chyba se opakuje")
+			mistakes[l.mistake[lang]] = true
+		if int(c.act) == 1:
+			assert_true(Lessons.is_live(c.id), c.id + ": příklad 1. dějství běží ve hře")
+			var region := int(c.region) if str(c.region).is_valid_int() else 9
+			if c.id != "raii":   # poprvé v 9. oblasti, potřebuje třídy
+				assert_eq(int(l.example.phase), mini(region, 8), c.id + ": fáze podle oblasti")
+
+
+## Příklady 1. dějství dají ve skutečném C++ totéž co ve hře.
+func test_live_examples_match_real_cpp() -> void:
+	var compiler := Quests.native_compiler()
+	if compiler.is_empty():
+		pending("v počítači není kompilátor C++")
+		return
+	var source := REAL_PRELUDE
+	var calls := ""
+	var expected: Array = []
+	var ids: Array = []
+	for id in Lessons.data().lessons:
+		if not Lessons.is_live(id):
+			continue
+		var ex: Dictionary = Lessons.lesson(id).example
+		var code := str(ex.code).replace("{v}", str(int(ex.start)))
+		var shown := str(Lessons.run_example(id, ex.start).text)
+		if code.contains("int main()"):
+			_assert_program(compiler, id, {"main.cpp": code}, str(ex.stdin).replace("{v}", str(int(ex.start))), shown)
+			continue
+		source += "namespace l_%s {\n%s}\n" % [id, code]
+		calls += "    lekce([] { return l_%s::%s(); });\n" % [id, ex.entry]
+		ids.append(id)
+		expected.append(shown)
+	var built := _build(compiler, {"main.cpp": source + "int main() {\n" + calls + "}\n"})
+	assert_true(built.ok, built.output)
+	if not built.ok:
+		return
+	var parts: PackedStringArray = CompilerBackend.run(built.exe).stdout.split("@@\n", false)
+	assert_eq(parts.size(), ids.size())
+	for i in mini(parts.size(), ids.size()):
+		assert_eq(parts[i].strip_edges(), expected[i], ids[i])
+
+
+## Programy 2. dějství hra nespouští, proto jejich uvedený výstup hlídá skutečný kompilátor. Bez jediného varování.
+func test_native_examples_print_the_shown_output() -> void:
+	var compiler := Quests.native_compiler()
+	if compiler.is_empty():
+		pending("v počítači není kompilátor C++")
+		return
+	for id in Lessons.data().lessons:
+		if Lessons.is_live(id):
+			continue
+		var ex: Dictionary = Lessons.lesson(id).example
+		_assert_program(compiler, id, Quests.native_files(ex, str(ex.code)), str(ex.get("stdin", "")), str(ex.output))
+
+
+func _build(compiler: Dictionary, files: Dictionary) -> Dictionary:
+	return CompilerBackend.compile(compiler, CompilerBackend.write_project("test_lekce", files), CompilerBackend.exe_path("test_lekce"))
+
+
+func _assert_program(compiler: Dictionary, id: String, files: Dictionary, stdin_text: String, shown: String) -> void:
+	var built := _build(compiler, files)
+	assert_true(built.ok, "%s: %s" % [id, built.output])
+	if not built.ok:
+		return
+	assert_false(str(built.output).contains("warning"), "%s: %s" % [id, built.output])
+	var r := CompilerBackend.run(built.exe, stdin_text)
+	var output := CompilerBackend.normalize_output(r.stdout)
+	assert_eq(int(r.exit_code), 0, id)
+	if files.has("doctest.h"):
+		output = output.get_slice("\n", output.count("\n"))   # lekce ukazuje jen poslední řádek
+	assert_eq(output, shown, id)
+
+
+func test_native_and_program_quests_start_with_lesson() -> void:
+	var editor := QuestEditor.new()
+	add_child_autofree(editor)
+	editor.open_quest("r4_program")
+	assert_eq(editor.lesson_panel.current(), "main_cout")
+	assert_true(editor.lesson_panel.visible)
+	assert_true(editor.lesson_panel._value.visible)
+	editor.lesson_panel._value.value = 9
+	assert_string_contains(editor.lesson_panel._result.text, "10", "číslo jde programu na vstup")
+	editor.lesson_panel.finish()
+	editor.close()
+	editor.open_quest("r10_q02")
+	assert_eq(editor.lesson_panel.concepts, ["cin"], "main_cout už hráč viděl")
+	assert_false(editor.lesson_panel._value.visible, "program pro kompilátor se jen ukazuje")
+	assert_string_contains(editor.lesson_panel._result.text, "Horkych peci: 2")
+	assert_string_contains(editor.lesson_panel._try_label.text, "80 120 150")
+	assert_string_contains(editor.lesson_panel._mistake.text, "eof()")
+	editor.lesson_panel.finish()
+	assert_true(editor._main.visible)
+	editor.close()
+	editor.open_quest("r10_q02")
+	assert_false(editor.lesson_panel.visible, "podruhé už bez lekce")
+	editor.close()
+
+
+## Starší uložená hra: pojmy ze splněných úkolů hráč zná, i když k nim tehdy lekce nebyla.
+func test_older_save_skips_lessons_of_finished_quests() -> void:
+	assert_eq(Lessons.new_concepts(["compiler", "cin"]), ["compiler", "cin"])
+	Quests.states["r10_kovarna"] = "done"
+	assert_eq(Lessons.new_concepts(["compiler", "cin"]), ["cin"])
+	Quests.states["r2_q11"] = "done"
+	assert_eq(Lessons.new_concepts(["conditions"]), ["conditions"], "hack lekci neukazuje, takže ji nenahradí")
+
+
+func test_lesson_fits_quest_window(size: Vector2i = use_parameters([Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(960, 600)])) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = size
+	add_child_autofree(viewport)
+	var editor := QuestEditor.new()
+	viewport.add_child(editor)
+	editor.open_quest("r10_q02")
+	for id in ["masterwork", "cmake", "virtual"]:
+		editor.lesson_panel.start([id], "")
+		await wait_process_frames(4)
+		var screen := Rect2(Vector2.ZERO, Vector2(size)).grow(1.0)
+		assert_true(screen.encloses(editor.panel.get_global_rect()), "%s %s: okno %s" % [size, id, editor.panel.get_global_rect()])
+		assert_true(screen.encloses(editor.lesson_panel._next.get_global_rect()), "%s %s: tlačítko %s" % [size, id, editor.lesson_panel._next.get_global_rect()])
+	editor.close()
 
 
 func test_quest_with_new_concept_starts_with_lesson_once() -> void:
