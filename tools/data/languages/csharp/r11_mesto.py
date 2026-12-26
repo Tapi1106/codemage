@@ -113,38 +113,16 @@ def fill(cs):
         hints=[("Kterou službu poznáš podle toho, že Od je větší než Do?", "Which shift can you tell by Od being larger than Do?"),
                ("U služby přes půlnoc stačí, aby hodina splnila jen jednu z obou mezí.", "For a shift over midnight it is enough that the hour meets just one of the two limits.")])
 
-    cs.blanks("r11_q04", "bridgekeeper", ("Smlouva o mostech", "The bridge contract"),
-        ("Mostař chce, aby každý most uměl říct svou nosnost. Rozhraní IMost je smlouva a třídy Kamenny a Dreveny ji plní. "
-         "Funkce Prejde(vaha) má vrátit, kolik mostů danou váhu unese. Váhu přesně rovnou nosnosti most ještě unese. Doplň tři prázdná místa.",
-         "The bridgekeeper wants every bridge to tell its load limit. The interface IMost is a contract and the classes Kamenny and Dreveny "
-         "fulfil it. The function Prejde(vaha) should return how many bridges carry the given weight, including a weight equal to the limit. "
-         "Fill in the three blanks."),
+    cs.write("r11_q04", "bridgekeeper", ("Smlouva o mostech", "The bridge contract"),
+        ("Mostař chce, aby každý most uměl říct svou nosnost. Napiš rozhraní IMost s metodou int Nosnost() jako smlouvu a dvě třídy, které ji plní: Kamenny unese 500 a Dreveny 200. "
+         "Na cestě stojí kamenný, dřevěný a kamenný most. Funkce Prejde(vaha) vrátí, kolik z nich danou váhu unese. Váhu přesně rovnou nosnosti most ještě unese.",
+         "The bridgekeeper wants every bridge to tell its load limit. Write the interface IMost with the method int Nosnost() as a contract and two classes that fulfil it: Kamenny (stone) carries 500 and Dreveny (wooden) 200. "
+         "Along the road stand a stone, a wooden and a stone bridge. The function Prejde(vaha) returns how many of them carry the given weight, including a weight exactly equal to the limit."),
         entry="Prejde",
         starter=code("""
             int Prejde(int vaha)
             {
-                var mosty = new List<IMost> { new Kamenny(), new Dreveny(), new Kamenny() };
-                int pocet = 0;
-                foreach (var most in mosty)
-                {
-                    if (vaha ____ most.Nosnost()) pocet++;
-                }
-                return pocet;
-            }
-
-            ____ IMost
-            {
-                int Nosnost();
-            }
-
-            class Kamenny ____ IMost
-            {
-                public int Nosnost() => 500;
-            }
-
-            class Dreveny : IMost
-            {
-                public int Nosnost() => 200;
+                return 0;
             }
         """),
         solution=code("""
@@ -174,9 +152,10 @@ def fill(cs):
                 public int Nosnost() => 200;
             }
         """),
-        tests=[show([100], 3), show([200], 3), show([300], 2), hide([500], 2), hide([501], 0)],
-        hints=[("Rozhraní má vlastní klíčové slovo, třída ho jen splňuje.", "An interface has its own keyword, a class only fulfils it."),
-               ("Plnění smlouvy se píše dvojtečkou za jménem třídy.", "Fulfilling a contract is written with a colon after the class name.")])
+        tests=[show([100], 3), show([200], 3), show([300], 2), hide([500], 2, "přesně nosnost"), hide([501], 0, "nad nosnost")],
+        uses=[rule(r"\binterface\s+IMost\b", "Napiš rozhraní IMost.", "Write the interface IMost.")],
+        hints=[("Rozhraní jen vyjmenuje, co musí třída umět. Třída se k němu přihlásí dvojtečkou.", "An interface only lists what a class must be able to do. A class signs up to it with a colon."),
+               ("Mosty dej do seznamu List<IMost> a projdi je cyklem.", "Put the bridges into a List<IMost> and walk them in a loop.")])
 
     cs.program("r11_q05", "surveyor", ("Dvě daně, jedno jméno", "Two taxes, one name"),
         ("Zeměměřička počítá dvě daně z pozemku a obě se v listinách jmenují Dan. Městská je 2 groše za metr, královská 5 grošů za každých "

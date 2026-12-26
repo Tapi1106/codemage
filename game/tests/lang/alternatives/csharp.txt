@@ -1343,42 +1343,42 @@ class Mesec
 {
     private int mince;
     public Mesec(int start) { mince = start; }
-    public bool Utrat(int cena)
+    public bool Utrat(int cena, Dictionary<string, int> pamet)
     {
-        if (cena > mince) { return false; }
+        if (cena > mince) { pamet["odmitnuto"] += 1; return false; }
         mince -= cena;
         return true;
     }
 }
-int Koupeno(int mince, int[] ceny)
+int[] Koupeno(int mince, int[] ceny)
 {
     var mesec = new Mesec(mince);
+    var pamet = new Dictionary<string, int> { ["odmitnuto"] = 0 };
     int pocet = 0;
-    for (int i = 0; i < ceny.Length; i++) { pocet += mesec.Utrat(ceny[i]) ? 1 : 0; }
-    return pocet;
+    foreach (int cena in ceny) { if (mesec.Utrat(cena, pamet)) { pocet++; } }
+    return new[] { pocet, pamet["odmitnuto"] };
 }
 
 ### r7_q06
 class Mesec
 {
     private int mince;
-    public Mesec(int stav) { mince = stav; }
-    public bool Utrat(int cena)
+    public Mesec(int start) { mince = start; }
+    public bool Utrat(int cena, Dictionary<string, int> pamet)
     {
         bool staci = mince >= cena;
         if (staci) { mince -= cena; }
+        else { pamet["odmitnuto"]++; }
         return staci;
     }
 }
-int Koupeno(int mince, int[] ceny)
+int[] Koupeno(int mince, int[] ceny)
 {
     var mesec = new Mesec(mince);
+    var pamet = new Dictionary<string, int> { ["odmitnuto"] = 0 };
     int pocet = 0;
-    foreach (int cena in ceny) {
-        if (!mesec.Utrat(cena)) { continue; }
-        pocet++;
-    }
-    return pocet;
+    foreach (int cena in ceny) { if (mesec.Utrat(cena, pamet)) { pocet++; } }
+    return new[] { pocet, pamet["odmitnuto"] };
 }
 
 ### r7_q08
@@ -1836,29 +1836,48 @@ int Otevrene(int[] pruchody)
 }
 
 ### r9_q07
+string Vyber(int mince)
+{
+    try
+    {
+        Over(mince);
+        return $"mince: {mince}";
+    }
+    catch (Exception e)
+    {
+        return $"{e.GetType().Name}: {e.Message}";
+    }
+}
+void Over(int mince)
+{
+    if (mince > 0) { return; }
+    throw new PrazdnaTruhla("nic tu není");
+}
 class PrazdnaTruhla : Exception
 {
     public PrazdnaTruhla(string zprava) : base(zprava) { }
 }
-string Vyber(int mince)
-{
-    try {
-        if (mince > 0) { return "mince: " + mince; }
-        throw new PrazdnaTruhla("nic tu není");
-    } catch (PrazdnaTruhla e) { return e.Message; }
-}
 
 ### r9_q07
-class PrazdnaTruhla : System.Exception
-{
-    public PrazdnaTruhla(string zprava) : base(zprava) { }
-}
 string Vyber(int mince)
 {
-    try {
-        if (mince <= 0) { throw new PrazdnaTruhla("nic tu není"); }
+    try
+    {
+        Over(mince);
         return $"mince: {mince}";
-    } catch (PrazdnaTruhla e) { return e.Message; }
+    }
+    catch (Exception e)
+    {
+        return $"{e.GetType().Name}: {e.Message}";
+    }
+}
+void Over(int mince)
+{
+    if (mince < 1) { throw new PrazdnaTruhla(); }
+}
+class PrazdnaTruhla : System.Exception
+{
+    public PrazdnaTruhla() : base("nic tu není") { }
 }
 
 ### r9_q08
@@ -2621,19 +2640,25 @@ int Rozdil(int cena, int novaCena)
 record Nausnice(int Cena, int Velikost);
 
 ### r13_q04
-int[] Vzorky(int[] puvodni, int novy)
+string[] Vzorky(int[] hmotnosti, int novy)
 {
-    int[] kopie = new int[puvodni.Length + 1];
-    kopie[0] = novy;
-    for (int i = 0; i < puvodni.Length; i++) { kopie[i + 1] = puvodni[i]; }
-    return kopie;
+    var soupis = hmotnosti.Select((h, i) => new Vzorek(i + 1, h)).ToList();
+    var kopie = new List<Vzorek> { new Vzorek(1, novy) };
+    foreach (var v in soupis) { kopie.Add(v with { Poradi = kopie.Count + 1 }); }
+    return new[] { Vypis(kopie), Vypis(soupis) };
 }
+string Vypis(List<Vzorek> vzorky) => string.Join(" ", vzorky.Select(v => $"{v.Poradi}:{v.Hmotnost}"));
+record Vzorek(int Poradi, int Hmotnost);
 
 ### r13_q04
-int[] Vzorky(int[] puvodni, int novy)
+string[] Vzorky(int[] hmotnosti, int novy)
 {
-    return puvodni.Prepend(novy).ToArray();
+    var soupis = hmotnosti.Select((h, i) => new Vzorek(i + 1, h)).ToList();
+    var kopie = soupis.Select(v => v with { Poradi = v.Poradi + 1 }).Prepend(new Vzorek(1, novy)).ToList();
+    return new[] { Vypis(kopie), Vypis(soupis) };
 }
+string Vypis(List<Vzorek> vzorky) => string.Join(" ", vzorky.Select(v => $"{v.Poradi}:{v.Hmotnost}"));
+record Vzorek(int Poradi, int Hmotnost);
 
 ### r13_q05
 int[] Soucty(int[] rysky)
@@ -2780,33 +2805,34 @@ bool TrySpis(int cislo, out int platne)
 ### r14_q04
 int Uklid(int predchozi, bool vadny)
 {
-    var stav = new Pecet { Zavreno = predchozi };
-    try { if (vadny) { throw new InvalidOperationException("vadny"); } }
-    catch (InvalidOperationException) { }
-    finally { stav.Dispose(); }
-    return stav.Zavreno;
+    var kniha = new Kniha { Uklidy = predchozi };
+    try {
+        using var otevrena = kniha;
+        if (vadny) { throw new InvalidOperationException("vadny"); }
+    } catch (InvalidOperationException) { }
+    return kniha.Uklidy;
 }
-class Pecet : IDisposable
+class Kniha : IDisposable
 {
-    public int Zavreno;
-    public void Dispose() { Zavreno++; }
+    public int Uklidy;
+    public void Dispose() { Uklidy++; }
 }
 
 ### r14_q04
 int Uklid(int predchozi, bool vadny)
 {
-    var stav = new Pecet { Zavreno = predchozi };
+    var kniha = new Kniha { Uklidy = predchozi };
     try {
-        using (stav) {
+        using (kniha) {
             if (vadny) { throw new InvalidOperationException("vadny"); }
         }
     } catch (InvalidOperationException) { }
-    return stav.Zavreno;
+    return kniha.Uklidy;
 }
-class Pecet : IDisposable
+class Kniha : IDisposable
 {
-    public int Zavreno;
-    public void Dispose() { Zavreno++; }
+    public int Uklidy;
+    public void Dispose() { Uklidy++; }
 }
 
 ### r14_q05
@@ -3129,24 +3155,27 @@ int[] Hlasy(string[] zkratky)
 enum Katedra { A, B, Jina }
 
 ### r16_q05
-int Soucet(int[] body, bool[] doruceno)
+int Soucet(int[] body, int[] stavy)
 {
     int celkem = 0;
-    for (int i = 0; i < body.Length && i < doruceno.Length; i++) {
-        var zapis = new Zapis(body[i], doruceno[i]);
-        if (zapis.Doruceno) { celkem += zapis.Body; }
+    for (int i = 0; i < body.Length && i < stavy.Length; i++) {
+        var zapis = new Zapis(body[i], (Stav)stavy[i]);
+        if (zapis.Odevzdani == Stav.Odevzdano) { celkem += zapis.Body; }
+        else if (zapis.Odevzdani == Stav.Pozde) { celkem += zapis.Body / 2; }
     }
     return celkem;
 }
-record Zapis(int Body, bool Doruceno);
+enum Stav { Odevzdano, Pozde, Chybi }
+record Zapis(int Body, Stav Odevzdani);
 
 ### r16_q05
-int Soucet(int[] body, bool[] doruceno)
+int Soucet(int[] body, int[] stavy)
 {
-    var zapisy = body.Zip(doruceno, (b, d) => new Zapis(b, d));
-    return zapisy.Sum(zapis => zapis.Doruceno ? zapis.Body : 0);
+    return body.Zip(stavy, (b, s) => new Zapis(b, (Stav)s))
+        .Sum(z => z.Odevzdani switch { Stav.Odevzdano => z.Body, Stav.Pozde => z.Body / 2, _ => 0 });
 }
-record Zapis(int Body, bool Doruceno);
+enum Stav { Odevzdano, Pozde, Chybi }
+record Zapis(int Body, Stav Odevzdani);
 
 ### r16_q06
 string[] Vitriny(string[] nazvy)

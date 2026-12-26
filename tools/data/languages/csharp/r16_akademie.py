@@ -66,23 +66,30 @@ def fill(lang):
                 "Use a switch expression to turn the code into an enum value, then add the vote at its position.")])
 
     source = code("""
-        int Soucet(int[] body, bool[] doruceno) {
+        int Soucet(int[] body, int[] stavy) {
             var zapisy = new List<Zapis>();
-            for (int i = 0; i < Math.Min(body.Length, doruceno.Length); i++) {
-                zapisy.Add(new Zapis(body[i], doruceno[i]));
+            for (int i = 0; i < Math.Min(body.Length, stavy.Length); i++) {
+                zapisy.Add(new Zapis(body[i], (Stav)stavy[i]));
             }
             return zapisy.Select(z => z.Body).Sum();
         }
-        record Zapis(int Body, bool Doruceno);
+        enum Stav { Odevzdano, Pozde, Chybi }
+        record Zapis(int Body, Stav Odevzdani);
     """)
     lang.modify("r16_q05", "student", ("Známky s doručenkou", "Marks with receipts"),
-        ("Studentka má u bodů i příznak, jestli byla práce odevzdaná. Uprav funkci, ať sečte jen body z odevzdaných prací. Záznam vzniká z dvojice na stejném indexu a co nemá protějšek, do součtu nepatří.",
-         "The student now has a flag next to each mark saying whether the work was handed in. Change the function to add up only the marks of work handed in. A record is made from entries at the same index and unpaired entries do not count."),
-        "Soucet", source, source.replace("zapisy.Select", "zapisy.Where(z => z.Doruceno).Select"),
-        [show([[5, 9, 3], [True, False, True]], 8), show([[5, 9], [False]], 0),
-         hide([[], []], 0), hide([[7], [True, True]], 7)],
-        hints=[("Než vybereš číslo z každého záznamu, vyber celé doručené záznamy.",
-                "Before selecting the number from each record, select the delivered records themselves.")])
+        ("Studentka má u bodů i stav práce, zapsaný číslem podle výčtu Stav: 0 odevzdáno, 1 pozdě, 2 chybí. Uprav funkci: odevzdaná práce se počítá celá, pozdní polovinou bodů (celá část) a chybějící nebo neznámý stav ničím. Záznam vzniká z dvojice na stejném indexu a co nemá protějšek, do součtu nepatří.",
+         "Next to each mark the student now has the state of the work, written as a number following the enum Stav: 0 handed in, 1 late, 2 missing. Change the function: work handed in counts in full, late work counts half its points (whole part) and missing or unknown states count nothing. A record is made from entries at the same index and unpaired entries do not count."),
+        "Soucet", source, source.replace("return zapisy.Select(z => z.Body).Sum();", """return zapisy.Select(z => z.Odevzdani switch {
+        Stav.Odevzdano => z.Body,
+        Stav.Pozde => z.Body / 2,
+        _ => 0
+    }).Sum();"""),
+        [show([[5, 9, 3], [0, 2, 0]], 8), show([[5, 9], [1, 1]], 6),
+         hide([[], []], 0), hide([[7], [0, 0]], 7), hide([[10, 10], [2, 7]], 0, "chybí a neznámý stav")],
+        hints=[("Z každého záznamu udělej číslo podle jeho stavu. K tomu se hodí výraz switch.",
+                "Turn each record into a number according to its state. A switch expression fits."),
+               ("Celočíselné dělení dvěma samo zahodí zbytek. Poslední větev _ chytí všechno ostatní.",
+                "Integer division by two drops the remainder. The last arm _ catches everything else.")])
 
     lang.write("r16_q06", "dean", ("Do výstavní síně", "Into the exhibition hall"),
         ("Děkanka řadí exponáty do vitrín podle prvního písmene názvu. Pro každou vitrínu vrať štítek ve tvaru „m: mec, misa“, vitríny v pořadí, v jakém se jejich písmeno objevilo poprvé, a prázdné názvy vynech. Použij GroupBy: nazvy.GroupBy(n => n[0]) udělá skupiny, každá má klíč Key a dá se projít i spojit přes string.Join.",

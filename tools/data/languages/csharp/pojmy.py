@@ -105,7 +105,7 @@ def fill(lang):
         "r7_q03": ["cs_classes"],
         "r7_q04": ["cs_classes"],
         "r7_q05": ["cs_classes"],
-        "r7_q06": ["cs_classes", "conditions"],
+        "r7_q06": ["cs_classes", "familiar", "conditions"],
         "r7_q07": ["cs_classes"],
         "r7_q08": ["cs_classes", "loops"],
         "r7_q09": ["cs_classes"],
@@ -171,7 +171,7 @@ def fill(lang):
         "r13_q01": ["cs_classes", "variables"],
         "r13_q02": ["cs_classes", "variables"],
         "r13_q03": ["cs_with", "cs_records"],
-        "r13_q04": ["arrays", "loops"],
+        "r13_q04": ["cs_with", "cs_records", "arrays"],
         "r13_q05": ["arrays", "loops", "cs_linq"],
         # oblast 14
         "r14_boss": ["cs_using", "cs_exceptions", "loops"],
@@ -195,7 +195,7 @@ def fill(lang):
         "r16_q02": ["cs_linq", "arrays"],
         "r16_q03": ["arrays", "loops"],
         "r16_q04": ["cs_enums", "cs_switch", "arrays"],
-        "r16_q05": ["cs_records", "cs_linq"],
+        "r16_q05": ["cs_enums", "cs_records", "cs_switch", "cs_linq"],
         "r16_q06": ["cs_linq", "string"],
         # oblast 17
         "r17_boss": ["cs_ledger", "cs_dictionary", "cs_exceptions"],

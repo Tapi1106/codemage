@@ -227,8 +227,8 @@ def fill(cs):
                ("Konstruktor volá jen new, pouhé přiřazení ho nespustí.", "Only new calls a constructor, a plain assignment does not run it.")])
 
     cs.write("r7_q06", "armorer", ("Napiš: poctivý měšec", "Write: the honest purse"),
-        ("Zbrojíř nakupuje věci jednu po druhé. Dokonči metodu Utrat: když měšec na cenu stačí, odečte ji a vrátí true, jinak nic nemění a vrátí false. Funkce Koupeno vrátí, kolik věcí se podařilo koupit.",
-         "The armorer buys items in turn. Finish the Utrat method: if the purse covers the price it subtracts it and returns true, otherwise it changes nothing and returns false. The function Koupeno returns how many items were bought."),
+        ("Zbrojíř nakupuje věci jednu po druhé. Dokonči metodu Utrat: když měšec na cenu stačí, odečte ji a vrátí true. Jinak peníze nemění, vrátí false a udělá čárku do paměti pod klíčem odmitnuto. Paměť je slovník, který dostává při každém volání tentýž, takže čárky přibývají. Funkce Koupeno vrátí dvě čísla: kolik věcí se koupilo a kolik nákupů měšec odmítl.",
+         "The armorer buys items in turn. Finish the Utrat method: if the purse covers the price it subtracts it and returns true. Otherwise it leaves the money alone, returns false and makes a mark in memory under the key odmitnuto. The memory is a dictionary, the same one on every call, so the marks add up. The function Koupeno returns two numbers: how many items were bought and how many purchases the purse refused."),
         entry="Koupeno",
         starter=code("""
             class Mesec
@@ -240,24 +240,26 @@ def fill(cs):
                     this.mince = mince;
                 }
 
-                public bool Utrat(int cena)
+                public bool Utrat(int cena, Dictionary<string, int> pamet)
                 {
                     return false;
                 }
             }
 
-            int Koupeno(int mince, int[] ceny)
+            int[] Koupeno(int mince, int[] ceny)
             {
                 var mesec = new Mesec(mince);
+                var pamet = new Dictionary<string, int>();
                 int pocet = 0;
                 foreach (int cena in ceny)
                 {
-                    if (mesec.Utrat(cena))
+                    if (mesec.Utrat(cena, pamet))
                     {
                         pocet++;
                     }
                 }
-                return pocet;
+                pamet.TryGetValue("odmitnuto", out int odmitnuto);
+                return new[] { pocet, odmitnuto };
             }
         """),
         solution=code("""
@@ -270,10 +272,12 @@ def fill(cs):
                     this.mince = mince;
                 }
 
-                public bool Utrat(int cena)
+                public bool Utrat(int cena, Dictionary<string, int> pamet)
                 {
                     if (cena > mince)
                     {
+                        pamet.TryGetValue("odmitnuto", out int dosud);
+                        pamet["odmitnuto"] = dosud + 1;
                         return false;
                     }
                     mince -= cena;
@@ -281,23 +285,25 @@ def fill(cs):
                 }
             }
 
-            int Koupeno(int mince, int[] ceny)
+            int[] Koupeno(int mince, int[] ceny)
             {
                 var mesec = new Mesec(mince);
+                var pamet = new Dictionary<string, int>();
                 int pocet = 0;
                 foreach (int cena in ceny)
                 {
-                    if (mesec.Utrat(cena))
+                    if (mesec.Utrat(cena, pamet))
                     {
                         pocet++;
                     }
                 }
-                return pocet;
+                pamet.TryGetValue("odmitnuto", out int odmitnuto);
+                return new[] { pocet, odmitnuto };
             }
         """),
-        tests=[show([10, [4, 4, 4]], 2), show([20, [5, 30, 5]], 2), hide([5, [5]], 1, "přesně na cenu"), hide([0, [1, 2]], 0, "prázdný měšec"), hide([7, []], 0)],
+        tests=[show([10, [4, 4, 4]], [2, 1]), show([20, [5, 30, 5]], [2, 1]), hide([5, [5]], [1, 0], "přesně na cenu"), hide([0, [1, 2]], [0, 2], "prázdný měšec"), hide([7, []], [0, 0])],
         hints=[("Proměnná mince ve třídě je soukromá, měnit ji smějí jen metody té třídy.", "The mince field is private, only the class's methods may change it."),
-               ("Nejdřív zkontroluj, jestli je dost, a teprve pak ubírej.", "First check there is enough, only then subtract.")])
+               ("Při prvním odmítnutí klíč ve slovníku ještě není. TryGetValue pak dá nulu.", "On the first refusal the key is not in the dictionary yet. TryGetValue then gives zero.")])
 
     cs.predict("r7_q07", "scholar", ("Předpověz: učencova rodina ptáků", "Predict: the scholar's family of birds"),
         ("Potomek dědí všechno z předka. Zápis : base(jmeno) pošle hodnotu konstruktoru předka, ten proběhne první. Co program vypíše?",

@@ -1,5 +1,5 @@
 """Kovárna paměti: samostatná pracovní kopie."""
-from kit import code, hide, show
+from kit import code, hide, rule, show
 
 
 def fill(lang):
@@ -49,24 +49,28 @@ def fill(lang):
         hints=[("Podívej se, kterou vlastnost mění blok with.", "Check which property the with block changes.")])
 
     common = code("""
-        int[] Vzorky(int[] puvodni, int novy) {
-            var kopie = puvodni.ToList();
-            kopie.Add(novy);
-            return kopie.ToArray();
+        string[] Vzorky(int[] hmotnosti, int novy) {
+            var soupis = hmotnosti.Select((h, i) => new Vzorek(i + 1, h)).ToList();
+            var kopie = soupis.ToList();
+            kopie.Add(new Vzorek(kopie.Count + 1, novy));
+            return new[] { Vypis(kopie), Vypis(soupis) };
         }
+        string Vypis(List<Vzorek> vzorky) => string.Join(" ", vzorky.Select(v => $"{v.Poradi}:{v.Hmotnost}"));
+        record Vzorek(int Poradi, int Hmotnost);
     """)
     lang.modify("r13_q04", "assayer", ("Vzorek na první místo", "The sample goes first"),
-        ("Zkoušeč přechází na nový soupis. Dřív přidával vzorek na konec kopie. Nyní vrať kopii s novým vzorkem na začátku a původním pořadím zbytku. Prázdný soupis pak bude mít jednu položku.",
-         "The assayer is switching to a new register. He used to add a sample to the end of the copy. Return a copy with the new sample first and the other items in their original order. An empty inventory will then hold one item."),
-        "Vzorky", common, code("""
-            int[] Vzorky(int[] puvodni, int novy) {
-                var kopie = new List<int> { novy };
-                foreach (int vzorek in puvodni) kopie.Add(vzorek);
-                return kopie.ToArray();
-            }
-        """),
-        [show([[3, 5], 7], [7, 3, 5]), show([[2], 0], [0, 2]), hide([[], 5], [5]), hide([[4, 4], 4], [4, 4, 4])],
-        hints=[("Zkus rozhodnout pořadí už při sestavování nové kopie.", "Try setting the order as you build the new copy.")])
+        ("Zkoušeč vede soupis vzorků jako záznamy s pořadím a hmotností. Dřív přidával nový vzorek na konec kopie. Nyní ať v kopii stojí první s pořadím 1 a ostatní se posunou o jedno dál. Posunuté záznamy vytvoř jako nové verze přes with, původní soupis se měnit nesmí. Funkce vrací výpis kopie a výpis původního soupisu.",
+         "The assayer keeps a register of samples as records with a position and a weight. He used to add a new sample to the end of the copy. Now let it stand first in the copy with position 1 and move the others one place on. Make the moved records as new versions with with, the original register must not change. The function returns the listing of the copy and of the original register."),
+        "Vzorky", common, common.replace("""    var kopie = soupis.ToList();
+    kopie.Add(new Vzorek(kopie.Count + 1, novy));
+""", """    var kopie = new List<Vzorek> { new Vzorek(1, novy) };
+    kopie.AddRange(soupis.Select(v => v with { Poradi = v.Poradi + 1 }));
+"""),
+        [show([[3, 5], 7], ["1:7 2:3 3:5", "1:3 2:5"]), show([[2], 0], ["1:0 2:2", "1:2"]),
+         hide([[], 5], ["1:5", ""], "prázdný soupis"), hide([[4, 4], 4], ["1:4 2:4 3:4", "1:4 2:4"], "stejné hmotnosti")],
+        uses=[rule(r"\bwith\s*\{", "Posunuté záznamy vytvoř přes with.", "Make the moved records with with.")],
+        hints=[("Zkus rozhodnout pořadí už při sestavování nové kopie: nejdřív nový vzorek, pak ostatní.", "Set the order as you build the new copy: the new sample first, then the others."),
+               ("v with { Poradi = v.Poradi + 1 } vytvoří nový záznam a v starém nic nezmění.", "v with { Poradi = v.Poradi + 1 } makes a new record and leaves the old one alone.")])
 
     lang.write("r13_q05", "jeweler", ("Dvojí vosková tabulka", "Twin wax tablets"),
         ("Klenotnice opisuje rysky z jedné voskové tabulky na druhou a záporné hodnoty přitom nahrazuje nulou. První tabulka se měnit nesmí. Vrať pole dvou čísel: součet původních rysek a součet opsaných. Prázdná řada dá dvě nuly.",

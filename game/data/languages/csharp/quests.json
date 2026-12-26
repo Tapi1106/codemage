@@ -6241,8 +6241,8 @@
    "en": "Write: the honest purse"
   },
   "own_story": {
-   "cs": "Zbrojíř nakupuje věci jednu po druhé. Dokonči metodu Utrat: když měšec na cenu stačí, odečte ji a vrátí true, jinak nic nemění a vrátí false. Funkce Koupeno vrátí, kolik věcí se podařilo koupit.",
-   "en": "The armorer buys items in turn. Finish the Utrat method: if the purse covers the price it subtracts it and returns true, otherwise it changes nothing and returns false. The function Koupeno returns how many items were bought."
+   "cs": "Zbrojíř nakupuje věci jednu po druhé. Dokonči metodu Utrat: když měšec na cenu stačí, odečte ji a vrátí true. Jinak peníze nemění, vrátí false a udělá čárku do paměti pod klíčem odmitnuto. Paměť je slovník, který dostává při každém volání tentýž, takže čárky přibývají. Funkce Koupeno vrátí dvě čísla: kolik věcí se koupilo a kolik nákupů měšec odmítl.",
+   "en": "The armorer buys items in turn. Finish the Utrat method: if the purse covers the price it subtracts it and returns true. Otherwise it leaves the money alone, returns false and makes a mark in memory under the key odmitnuto. The memory is a dictionary, the same one on every call, so the marks add up. The function Koupeno returns two numbers: how many items were bought and how many purchases the purse refused."
   },
   "hints": [
    {
@@ -6250,8 +6250,8 @@
     "en": "The mince field is private, only the class's methods may change it."
    },
    {
-    "cs": "Nejdřív zkontroluj, jestli je dost, a teprve pak ubírej.",
-    "en": "First check there is enough, only then subtract."
+    "cs": "Při prvním odmítnutí klíč ve slovníku ještě není. TryGetValue pak dá nulu.",
+    "en": "On the first refusal the key is not in the dictionary yet. TryGetValue then gives zero."
    }
   ],
   "constraints": {},
@@ -6269,7 +6269,10 @@
       4
      ]
     ],
-    "expect": 2,
+    "expect": [
+     2,
+     1
+    ],
     "visible": true
    },
    {
@@ -6281,7 +6284,10 @@
       5
      ]
     ],
-    "expect": 2,
+    "expect": [
+     2,
+     1
+    ],
     "visible": true
    },
    {
@@ -6291,7 +6297,10 @@
       5
      ]
     ],
-    "expect": 1,
+    "expect": [
+     1,
+     0
+    ],
     "visible": false,
     "category": "přesně na cenu"
    },
@@ -6303,7 +6312,10 @@
       2
      ]
     ],
-    "expect": 0,
+    "expect": [
+     0,
+     2
+    ],
     "visible": false,
     "category": "prázdný měšec"
    },
@@ -6312,17 +6324,21 @@
      7,
      []
     ],
-    "expect": 0,
+    "expect": [
+     0,
+     0
+    ],
     "visible": false
    }
   ],
   "entry": "Koupeno",
-  "starter_code": "class Mesec\n{\n    private int mince;\n\n    public Mesec(int mince)\n    {\n        this.mince = mince;\n    }\n\n    public bool Utrat(int cena)\n    {\n        return false;\n    }\n}\n\nint Koupeno(int mince, int[] ceny)\n{\n    var mesec = new Mesec(mince);\n    int pocet = 0;\n    foreach (int cena in ceny)\n    {\n        if (mesec.Utrat(cena))\n        {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
-  "solution": "class Mesec\n{\n    private int mince;\n\n    public Mesec(int mince)\n    {\n        this.mince = mince;\n    }\n\n    public bool Utrat(int cena)\n    {\n        if (cena > mince)\n        {\n            return false;\n        }\n        mince -= cena;\n        return true;\n    }\n}\n\nint Koupeno(int mince, int[] ceny)\n{\n    var mesec = new Mesec(mince);\n    int pocet = 0;\n    foreach (int cena in ceny)\n    {\n        if (mesec.Utrat(cena))\n        {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
-  "signature": "int Koupeno(int mince, int[] ceny)",
+  "starter_code": "class Mesec\n{\n    private int mince;\n\n    public Mesec(int mince)\n    {\n        this.mince = mince;\n    }\n\n    public bool Utrat(int cena, Dictionary<string, int> pamet)\n    {\n        return false;\n    }\n}\n\nint[] Koupeno(int mince, int[] ceny)\n{\n    var mesec = new Mesec(mince);\n    var pamet = new Dictionary<string, int>();\n    int pocet = 0;\n    foreach (int cena in ceny)\n    {\n        if (mesec.Utrat(cena, pamet))\n        {\n            pocet++;\n        }\n    }\n    pamet.TryGetValue(\"odmitnuto\", out int odmitnuto);\n    return new[] { pocet, odmitnuto };\n}\n",
+  "solution": "class Mesec\n{\n    private int mince;\n\n    public Mesec(int mince)\n    {\n        this.mince = mince;\n    }\n\n    public bool Utrat(int cena, Dictionary<string, int> pamet)\n    {\n        if (cena > mince)\n        {\n            pamet.TryGetValue(\"odmitnuto\", out int dosud);\n            pamet[\"odmitnuto\"] = dosud + 1;\n            return false;\n        }\n        mince -= cena;\n        return true;\n    }\n}\n\nint[] Koupeno(int mince, int[] ceny)\n{\n    var mesec = new Mesec(mince);\n    var pamet = new Dictionary<string, int>();\n    int pocet = 0;\n    foreach (int cena in ceny)\n    {\n        if (mesec.Utrat(cena, pamet))\n        {\n            pocet++;\n        }\n    }\n    pamet.TryGetValue(\"odmitnuto\", out int odmitnuto);\n    return new[] { pocet, odmitnuto };\n}\n",
+  "signature": "int[] Koupeno(int mince, int[] ceny)",
   "giver": "armorer",
   "topics": [
    "cs_classes",
+   "familiar",
    "conditions"
   ]
  },
@@ -7249,13 +7265,13 @@
    "en": "Write: the longest name in the prophecy"
   },
   "own_story": {
-   "cs": "Věštkyně chce ze jmen to nejdelší. Když je jich víc stejně dlouhých, vyhraje první v pořadí, a pro prázdné pole vrať prázdný text. Vyzkoušej OrderByDescending a First.",
-   "en": "The oracle wants the longest of the names. If several are equally long, the first in order wins, and for an empty array return an empty string. Try OrderByDescending and First."
+   "cs": "Věštkyně chce ze jmen to nejdelší. Když je jich víc stejně dlouhých, vyhraje první v pořadí, a pro prázdné pole vrať prázdný text.",
+   "en": "The oracle wants the longest of the names. If several are equally long, the first in order wins, and for an empty array return an empty string."
   },
   "hints": [
    {
-    "cs": "Nejdelší je první po seřazení podle délky od největší.",
-    "en": "The longest comes first after sorting by length from the largest."
+    "cs": "Nejdelší je první po seřazení podle délky od největší: OrderByDescending a First.",
+    "en": "The longest comes first after sorting by length from the largest: OrderByDescending and First."
    },
    {
     "cs": "Na prázdném poli First spadne, proto se ptej předem. Řazení stejně dlouhých nechává jejich pořadí.",
@@ -8066,24 +8082,24 @@
   ]
  },
  "r9_q07": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "csharp",
   "own_title": {
-   "cs": "Doplň: vlastní chyba hlídky",
-   "en": "Fill in: the sentry's own error"
+   "cs": "Napiš: vlastní chyba hlídky",
+   "en": "Write: the sentry's own error"
   },
   "own_story": {
-   "cs": "Hlídka chce vlastní typ výjimky pro prázdnou truhlu. Doplň, od čeho třída dědí a jak pošle zprávu konstruktoru předka.",
-   "en": "The sentry wants their own exception type for an empty chest. Fill in what the class inherits from and how it passes the message to the base constructor."
+   "cs": "Hlídka chce vlastní typ výjimky pro prázdnou truhlu. Napiš třídu PrazdnaTruhla, která je výjimkou a přijme zprávu, a doplň Over(mince): když mincí není aspoň jedna, vyhodí ji se zprávou „nic tu není“, jinak neudělá nic. Funkci Vyber neměň.",
+   "en": "The sentry wants their own exception type for an empty chest. Write the class PrazdnaTruhla which is an exception and takes a message, and complete Over(mince): when there is not at least one coin it throws it with the message “nic tu není” (nothing here), otherwise it does nothing. Do not change Vyber."
   },
   "hints": [
    {
-    "cs": "Každá výjimka je třída, která stojí na jedné základní.",
-    "en": "Every exception is a class built on one basic one."
+    "cs": "Každá výjimka je třída, která stojí na jedné základní: class Jmeno : Exception.",
+    "en": "Every exception is a class built on one basic one: class Name : Exception."
    },
    {
-    "cs": "Dědičnost se píše dvojtečkou a konstruktor předka se volá slovem base.",
-    "en": "Inheritance is written with a colon and the base constructor is called with base."
+    "cs": "Zprávu předá konstruktoru předka zápis : base(zprava).",
+    "en": "The notation : base(zprava) passes the message to the parent's constructor."
    }
   ],
   "constraints": {},
@@ -8103,14 +8119,14 @@
     "args": [
      0
     ],
-    "expect": "nic tu není",
+    "expect": "PrazdnaTruhla: nic tu není",
     "visible": true
    },
    {
     "args": [
      -3
     ],
-    "expect": "nic tu není",
+    "expect": "PrazdnaTruhla: nic tu není",
     "visible": false,
     "category": "záporný počet"
    },
@@ -8123,8 +8139,8 @@
    }
   ],
   "entry": "Vyber",
-  "starter_code": "class PrazdnaTruhla : ____\n{\n    public PrazdnaTruhla(string zprava) : ____(zprava)\n    {\n    }\n}\n\nstring Vyber(int mince)\n{\n    try\n    {\n        if (mince <= 0)\n        {\n            throw new PrazdnaTruhla(\"nic tu není\");\n        }\n        return $\"mince: {mince}\";\n    }\n    catch (PrazdnaTruhla e)\n    {\n        return e.Message;\n    }\n}\n",
-  "solution": "class PrazdnaTruhla : Exception\n{\n    public PrazdnaTruhla(string zprava) : base(zprava)\n    {\n    }\n}\n\nstring Vyber(int mince)\n{\n    try\n    {\n        if (mince <= 0)\n        {\n            throw new PrazdnaTruhla(\"nic tu není\");\n        }\n        return $\"mince: {mince}\";\n    }\n    catch (PrazdnaTruhla e)\n    {\n        return e.Message;\n    }\n}\n",
+  "starter_code": "string Vyber(int mince)\n{\n    try\n    {\n        Over(mince);\n        return $\"mince: {mince}\";\n    }\n    catch (Exception e)\n    {\n        return $\"{e.GetType().Name}: {e.Message}\";\n    }\n}\n\nvoid Over(int mince)\n{\n}\n",
+  "solution": "string Vyber(int mince)\n{\n    try\n    {\n        Over(mince);\n        return $\"mince: {mince}\";\n    }\n    catch (Exception e)\n    {\n        return $\"{e.GetType().Name}: {e.Message}\";\n    }\n}\n\nvoid Over(int mince)\n{\n    if (mince <= 0)\n    {\n        throw new PrazdnaTruhla(\"nic tu není\");\n    }\n}\n\nclass PrazdnaTruhla : Exception\n{\n    public PrazdnaTruhla(string zprava) : base(zprava)\n    {\n    }\n}\n",
   "signature": "string Vyber(int mince)",
   "giver": "sentinel",
   "topics": [
@@ -9239,27 +9255,35 @@
   ]
  },
  "r11_q04": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "csharp",
   "own_title": {
    "cs": "Smlouva o mostech",
    "en": "The bridge contract"
   },
   "own_story": {
-   "cs": "Mostař chce, aby každý most uměl říct svou nosnost. Rozhraní IMost je smlouva a třídy Kamenny a Dreveny ji plní. Funkce Prejde(vaha) má vrátit, kolik mostů danou váhu unese. Váhu přesně rovnou nosnosti most ještě unese. Doplň tři prázdná místa.",
-   "en": "The bridgekeeper wants every bridge to tell its load limit. The interface IMost is a contract and the classes Kamenny and Dreveny fulfil it. The function Prejde(vaha) should return how many bridges carry the given weight, including a weight equal to the limit. Fill in the three blanks."
+   "cs": "Mostař chce, aby každý most uměl říct svou nosnost. Napiš rozhraní IMost s metodou int Nosnost() jako smlouvu a dvě třídy, které ji plní: Kamenny unese 500 a Dreveny 200. Na cestě stojí kamenný, dřevěný a kamenný most. Funkce Prejde(vaha) vrátí, kolik z nich danou váhu unese. Váhu přesně rovnou nosnosti most ještě unese.",
+   "en": "The bridgekeeper wants every bridge to tell its load limit. Write the interface IMost with the method int Nosnost() as a contract and two classes that fulfil it: Kamenny (stone) carries 500 and Dreveny (wooden) 200. Along the road stand a stone, a wooden and a stone bridge. The function Prejde(vaha) returns how many of them carry the given weight, including a weight exactly equal to the limit."
   },
   "hints": [
    {
-    "cs": "Rozhraní má vlastní klíčové slovo, třída ho jen splňuje.",
-    "en": "An interface has its own keyword, a class only fulfils it."
+    "cs": "Rozhraní jen vyjmenuje, co musí třída umět. Třída se k němu přihlásí dvojtečkou.",
+    "en": "An interface only lists what a class must be able to do. A class signs up to it with a colon."
    },
    {
-    "cs": "Plnění smlouvy se píše dvojtečkou za jménem třídy.",
-    "en": "Fulfilling a contract is written with a colon after the class name."
+    "cs": "Mosty dej do seznamu List<IMost> a projdi je cyklem.",
+    "en": "Put the bridges into a List<IMost> and walk them in a loop."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "\\binterface\\s+IMost\\b",
+     "text_cs": "Napiš rozhraní IMost.",
+     "text_en": "Write the interface IMost."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -9291,18 +9315,20 @@
      500
     ],
     "expect": 2,
-    "visible": false
+    "visible": false,
+    "category": "přesně nosnost"
    },
    {
     "args": [
      501
     ],
     "expect": 0,
-    "visible": false
+    "visible": false,
+    "category": "nad nosnost"
    }
   ],
   "entry": "Prejde",
-  "starter_code": "int Prejde(int vaha)\n{\n    var mosty = new List<IMost> { new Kamenny(), new Dreveny(), new Kamenny() };\n    int pocet = 0;\n    foreach (var most in mosty)\n    {\n        if (vaha ____ most.Nosnost()) pocet++;\n    }\n    return pocet;\n}\n\n____ IMost\n{\n    int Nosnost();\n}\n\nclass Kamenny ____ IMost\n{\n    public int Nosnost() => 500;\n}\n\nclass Dreveny : IMost\n{\n    public int Nosnost() => 200;\n}\n",
+  "starter_code": "int Prejde(int vaha)\n{\n    return 0;\n}\n",
   "solution": "int Prejde(int vaha)\n{\n    var mosty = new List<IMost> { new Kamenny(), new Dreveny(), new Kamenny() };\n    int pocet = 0;\n    foreach (var most in mosty)\n    {\n        if (vaha <= most.Nosnost()) pocet++;\n    }\n    return pocet;\n}\n\ninterface IMost\n{\n    int Nosnost();\n}\n\nclass Kamenny : IMost\n{\n    public int Nosnost() => 500;\n}\n\nclass Dreveny : IMost\n{\n    public int Nosnost() => 200;\n}\n",
   "signature": "int Prejde(int vaha)",
   "giver": "bridgekeeper",
@@ -10185,16 +10211,28 @@
    "en": "The sample goes first"
   },
   "own_story": {
-   "cs": "Zkoušeč přechází na nový soupis. Dřív přidával vzorek na konec kopie. Nyní vrať kopii s novým vzorkem na začátku a původním pořadím zbytku. Prázdný soupis pak bude mít jednu položku.",
-   "en": "The assayer is switching to a new register. He used to add a sample to the end of the copy. Return a copy with the new sample first and the other items in their original order. An empty inventory will then hold one item."
+   "cs": "Zkoušeč vede soupis vzorků jako záznamy s pořadím a hmotností. Dřív přidával nový vzorek na konec kopie. Nyní ať v kopii stojí první s pořadím 1 a ostatní se posunou o jedno dál. Posunuté záznamy vytvoř jako nové verze přes with, původní soupis se měnit nesmí. Funkce vrací výpis kopie a výpis původního soupisu.",
+   "en": "The assayer keeps a register of samples as records with a position and a weight. He used to add a new sample to the end of the copy. Now let it stand first in the copy with position 1 and move the others one place on. Make the moved records as new versions with with, the original register must not change. The function returns the listing of the copy and of the original register."
   },
   "hints": [
    {
-    "cs": "Zkus rozhodnout pořadí už při sestavování nové kopie.",
-    "en": "Try setting the order as you build the new copy."
+    "cs": "Zkus rozhodnout pořadí už při sestavování nové kopie: nejdřív nový vzorek, pak ostatní.",
+    "en": "Set the order as you build the new copy: the new sample first, then the others."
+   },
+   {
+    "cs": "v with { Poradi = v.Poradi + 1 } vytvoří nový záznam a v starém nic nezmění.",
+    "en": "v with { Poradi = v.Poradi + 1 } makes a new record and leaves the old one alone."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "\\bwith\\s*\\{",
+     "text_cs": "Posunuté záznamy vytvoř přes with.",
+     "text_en": "Make the moved records with with."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -10209,9 +10247,8 @@
      7
     ],
     "expect": [
-     7,
-     3,
-     5
+     "1:7 2:3 3:5",
+     "1:3 2:5"
     ],
     "visible": true
    },
@@ -10223,8 +10260,8 @@
      0
     ],
     "expect": [
-     0,
-     2
+     "1:0 2:2",
+     "1:2"
     ],
     "visible": true
    },
@@ -10234,9 +10271,11 @@
      5
     ],
     "expect": [
-     5
+     "1:5",
+     ""
     ],
-    "visible": false
+    "visible": false,
+    "category": "prázdný soupis"
    },
    {
     "args": [
@@ -10247,21 +10286,22 @@
      4
     ],
     "expect": [
-     4,
-     4,
-     4
+     "1:4 2:4 3:4",
+     "1:4 2:4"
     ],
-    "visible": false
+    "visible": false,
+    "category": "stejné hmotnosti"
    }
   ],
   "entry": "Vzorky",
-  "starter_code": "int[] Vzorky(int[] puvodni, int novy) {\n    var kopie = puvodni.ToList();\n    kopie.Add(novy);\n    return kopie.ToArray();\n}\n",
-  "solution": "int[] Vzorky(int[] puvodni, int novy) {\n    var kopie = new List<int> { novy };\n    foreach (int vzorek in puvodni) kopie.Add(vzorek);\n    return kopie.ToArray();\n}\n",
-  "signature": "int[] Vzorky(int[] puvodni, int novy)",
+  "starter_code": "string[] Vzorky(int[] hmotnosti, int novy) {\n    var soupis = hmotnosti.Select((h, i) => new Vzorek(i + 1, h)).ToList();\n    var kopie = soupis.ToList();\n    kopie.Add(new Vzorek(kopie.Count + 1, novy));\n    return new[] { Vypis(kopie), Vypis(soupis) };\n}\nstring Vypis(List<Vzorek> vzorky) => string.Join(\" \", vzorky.Select(v => $\"{v.Poradi}:{v.Hmotnost}\"));\nrecord Vzorek(int Poradi, int Hmotnost);\n",
+  "solution": "string[] Vzorky(int[] hmotnosti, int novy) {\n    var soupis = hmotnosti.Select((h, i) => new Vzorek(i + 1, h)).ToList();\n    var kopie = new List<Vzorek> { new Vzorek(1, novy) };\n    kopie.AddRange(soupis.Select(v => v with { Poradi = v.Poradi + 1 }));\n    return new[] { Vypis(kopie), Vypis(soupis) };\n}\nstring Vypis(List<Vzorek> vzorky) => string.Join(\" \", vzorky.Select(v => $\"{v.Poradi}:{v.Hmotnost}\"));\nrecord Vzorek(int Poradi, int Hmotnost);\n",
+  "signature": "string[] Vzorky(int[] hmotnosti, int novy)",
   "giver": "assayer",
   "topics": [
-   "arrays",
-   "loops"
+   "cs_with",
+   "cs_records",
+   "arrays"
   ]
  },
  "r13_q05": {
@@ -10635,16 +10675,33 @@
    "en": "The book must close"
   },
   "own_story": {
-   "cs": "Když jde všechno hladce, kód vypůjčenou knihu uklidí. Když ale vadný případ skončí výjimkou, kniha zůstane ležet. Uprav to, ať se v obou případech uklidí právě jednou. Funkce vrací počet úklidů, tedy dosavadní počet i s tím novým.",
-   "en": "When everything goes smoothly the code puts the borrowed book away. When an invalid case ends in an exception, the book is left lying. Change it so that it is put away exactly once in both cases. The function returns the number of cleanups, the previous count with the new one included."
+   "cs": "Soud vede u knihy počet úklidů. Když jde všechno hladce, kód knihu uklidí ručně, ale vadný případ skončí výjimkou a kniha zůstane ležet. Nauč knihu uklidit se sama: třída Kniha ať splní IDisposable, v Dispose přičte úklid a půjčka ať je v using. V obou případech se má uklidit právě jednou. Funkce vrací dosavadní počet i s tím novým.",
+   "en": "The court counts how many times a book was put away. When everything goes smoothly the code puts it away by hand, but an invalid case ends in an exception and the book is left lying. Teach the book to put itself away: let the class Kniha implement IDisposable, add the cleanup in Dispose and borrow it inside using. In both cases it must be put away exactly once. The function returns the previous count with the new one included."
   },
   "hints": [
    {
-    "cs": "Vypůjčení zapiš do using. Ruční úklid pak zkontroluj, ať není dvojí.",
-    "en": "Express the borrowing with using. Check the manual cleanup so it does not happen twice."
+    "cs": "IDisposable chce jedinou metodu: public void Dispose().",
+    "en": "IDisposable asks for a single method: public void Dispose()."
+   },
+   {
+    "cs": "using zavolá Dispose i při výjimce, takže ruční úklid už nepatří nikam.",
+    "en": "using calls Dispose even on an exception, so the manual cleanup has no place left."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "\\busing\\s*(\\(|[\\w<>]+\\s+\\w+\\s*=)",
+     "text_cs": "Knihu si vypůjč v using.",
+     "text_en": "Borrow the book inside using."
+    },
+    {
+     "pattern": "\\bIDisposable\\b",
+     "text_cs": "Třída Kniha má splnit IDisposable.",
+     "text_en": "The class Kniha should implement IDisposable."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -10677,8 +10734,8 @@
    }
   ],
   "entry": "Uklid",
-  "starter_code": "int Uklid(int predchozi, bool vadny) {\n    var stav = new Pecet { Zavreno = predchozi };\n    try {\n        if (vadny) throw new InvalidOperationException(\"vadny\");\n        stav.Dispose();\n    } catch (InvalidOperationException) {\n    }\n    return stav.Zavreno;\n}\nclass Pecet : IDisposable {\n    public int Zavreno;\n    public void Dispose() { Zavreno++; }\n}\n",
-  "solution": "int Uklid(int predchozi, bool vadny) {\n    var stav = new Pecet { Zavreno = predchozi };\n    try {\n        using (var vypujcena = stav) {\n            if (vadny) throw new InvalidOperationException(\"vadny\");\n        }\n    } catch (InvalidOperationException) {\n    }\n    return stav.Zavreno;\n}\nclass Pecet : IDisposable {\n    public int Zavreno;\n    public void Dispose() { Zavreno++; }\n}\n",
+  "starter_code": "int Uklid(int predchozi, bool vadny) {\n    var kniha = new Kniha { Uklidy = predchozi };\n    try {\n        if (vadny) throw new InvalidOperationException(\"vadny\");\n        kniha.Uklidy++;\n    } catch (InvalidOperationException) {\n    }\n    return kniha.Uklidy;\n}\nclass Kniha { public int Uklidy; }\n",
+  "solution": "int Uklid(int predchozi, bool vadny) {\n    var kniha = new Kniha { Uklidy = predchozi };\n    try {\n        using (var otevrena = kniha) {\n            if (vadny) throw new InvalidOperationException(\"vadny\");\n        }\n    } catch (InvalidOperationException) {\n    }\n    return kniha.Uklidy;\n}\nclass Kniha : IDisposable {\n    public int Uklidy;\n    public void Dispose() { Uklidy++; }\n}\n",
   "signature": "int Uklid(int predchozi, bool vadny)",
   "giver": "judge",
   "topics": [
@@ -11638,13 +11695,17 @@
    "en": "Marks with receipts"
   },
   "own_story": {
-   "cs": "Studentka má u bodů i příznak, jestli byla práce odevzdaná. Uprav funkci, ať sečte jen body z odevzdaných prací. Záznam vzniká z dvojice na stejném indexu a co nemá protějšek, do součtu nepatří.",
-   "en": "The student now has a flag next to each mark saying whether the work was handed in. Change the function to add up only the marks of work handed in. A record is made from entries at the same index and unpaired entries do not count."
+   "cs": "Studentka má u bodů i stav práce, zapsaný číslem podle výčtu Stav: 0 odevzdáno, 1 pozdě, 2 chybí. Uprav funkci: odevzdaná práce se počítá celá, pozdní polovinou bodů (celá část) a chybějící nebo neznámý stav ničím. Záznam vzniká z dvojice na stejném indexu a co nemá protějšek, do součtu nepatří.",
+   "en": "Next to each mark the student now has the state of the work, written as a number following the enum Stav: 0 handed in, 1 late, 2 missing. Change the function: work handed in counts in full, late work counts half its points (whole part) and missing or unknown states count nothing. A record is made from entries at the same index and unpaired entries do not count."
   },
   "hints": [
    {
-    "cs": "Než vybereš číslo z každého záznamu, vyber celé doručené záznamy.",
-    "en": "Before selecting the number from each record, select the delivered records themselves."
+    "cs": "Z každého záznamu udělej číslo podle jeho stavu. K tomu se hodí výraz switch.",
+    "en": "Turn each record into a number according to its state. A switch expression fits."
+   },
+   {
+    "cs": "Celočíselné dělení dvěma samo zahodí zbytek. Poslední větev _ chytí všechno ostatní.",
+    "en": "Integer division by two drops the remainder. The last arm _ catches everything else."
    }
   ],
   "constraints": {},
@@ -11661,9 +11722,9 @@
       3
      ],
      [
-      true,
-      false,
-      true
+      0,
+      2,
+      0
      ]
     ],
     "expect": 8,
@@ -11676,10 +11737,11 @@
       9
      ],
      [
-      false
+      1,
+      1
      ]
     ],
-    "expect": 0,
+    "expect": 6,
     "visible": true
    },
    {
@@ -11696,21 +11758,38 @@
       7
      ],
      [
-      true,
-      true
+      0,
+      0
      ]
     ],
     "expect": 7,
     "visible": false
+   },
+   {
+    "args": [
+     [
+      10,
+      10
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "expect": 0,
+    "visible": false,
+    "category": "chybí a neznámý stav"
    }
   ],
   "entry": "Soucet",
-  "starter_code": "int Soucet(int[] body, bool[] doruceno) {\n    var zapisy = new List<Zapis>();\n    for (int i = 0; i < Math.Min(body.Length, doruceno.Length); i++) {\n        zapisy.Add(new Zapis(body[i], doruceno[i]));\n    }\n    return zapisy.Select(z => z.Body).Sum();\n}\nrecord Zapis(int Body, bool Doruceno);\n",
-  "solution": "int Soucet(int[] body, bool[] doruceno) {\n    var zapisy = new List<Zapis>();\n    for (int i = 0; i < Math.Min(body.Length, doruceno.Length); i++) {\n        zapisy.Add(new Zapis(body[i], doruceno[i]));\n    }\n    return zapisy.Where(z => z.Doruceno).Select(z => z.Body).Sum();\n}\nrecord Zapis(int Body, bool Doruceno);\n",
-  "signature": "int Soucet(int[] body, bool[] doruceno)",
+  "starter_code": "int Soucet(int[] body, int[] stavy) {\n    var zapisy = new List<Zapis>();\n    for (int i = 0; i < Math.Min(body.Length, stavy.Length); i++) {\n        zapisy.Add(new Zapis(body[i], (Stav)stavy[i]));\n    }\n    return zapisy.Select(z => z.Body).Sum();\n}\nenum Stav { Odevzdano, Pozde, Chybi }\nrecord Zapis(int Body, Stav Odevzdani);\n",
+  "solution": "int Soucet(int[] body, int[] stavy) {\n    var zapisy = new List<Zapis>();\n    for (int i = 0; i < Math.Min(body.Length, stavy.Length); i++) {\n        zapisy.Add(new Zapis(body[i], (Stav)stavy[i]));\n    }\n    return zapisy.Select(z => z.Odevzdani switch {\n        Stav.Odevzdano => z.Body,\n        Stav.Pozde => z.Body / 2,\n        _ => 0\n    }).Sum();\n}\nenum Stav { Odevzdano, Pozde, Chybi }\nrecord Zapis(int Body, Stav Odevzdani);\n",
+  "signature": "int Soucet(int[] body, int[] stavy)",
   "giver": "student",
   "topics": [
+   "cs_enums",
    "cs_records",
+   "cs_switch",
    "cs_linq"
   ]
  },

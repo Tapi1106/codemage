@@ -284,61 +284,60 @@ def fill(cs):
         hints=[("Kde je první catch, který výjimku zastaví?", "Where is the first catch that stops the exception?"),
                ("Řádky za voláním, které selhalo, se přeskočí. finally ale ne.", "Lines after the failing call are skipped. finally is not.")])
 
-    cs.blanks("r9_q07", "sentinel", ("Doplň: vlastní chyba hlídky", "Fill in: the sentry's own error"),
-        ("Hlídka chce vlastní typ výjimky pro prázdnou truhlu. Doplň, od čeho třída dědí a jak pošle zprávu konstruktoru předka.",
-         "The sentry wants their own exception type for an empty chest. Fill in what the class inherits from and how it passes the message to the base constructor."),
+    cs.write("r9_q07", "sentinel", ("Napiš: vlastní chyba hlídky", "Write: the sentry's own error"),
+        ("Hlídka chce vlastní typ výjimky pro prázdnou truhlu. Napiš třídu PrazdnaTruhla, která je výjimkou a přijme zprávu, a doplň Over(mince): když mincí není aspoň jedna, vyhodí ji se zprávou „nic tu není“, jinak neudělá nic. Funkci Vyber neměň.",
+         "The sentry wants their own exception type for an empty chest. Write the class PrazdnaTruhla which is an exception and takes a message, and complete Over(mince): when there is not at least one coin it throws it with the message “nic tu není” (nothing here), otherwise it does nothing. Do not change Vyber."),
         entry="Vyber",
         starter=code("""
-            class PrazdnaTruhla : ____
-            {
-                public PrazdnaTruhla(string zprava) : ____(zprava)
-                {
-                }
-            }
-
             string Vyber(int mince)
             {
                 try
                 {
-                    if (mince <= 0)
-                    {
-                        throw new PrazdnaTruhla("nic tu není");
-                    }
+                    Over(mince);
                     return $"mince: {mince}";
                 }
-                catch (PrazdnaTruhla e)
+                catch (Exception e)
                 {
-                    return e.Message;
+                    return $"{e.GetType().Name}: {e.Message}";
                 }
+            }
+
+            void Over(int mince)
+            {
             }
         """),
         solution=code("""
+            string Vyber(int mince)
+            {
+                try
+                {
+                    Over(mince);
+                    return $"mince: {mince}";
+                }
+                catch (Exception e)
+                {
+                    return $"{e.GetType().Name}: {e.Message}";
+                }
+            }
+
+            void Over(int mince)
+            {
+                if (mince <= 0)
+                {
+                    throw new PrazdnaTruhla("nic tu není");
+                }
+            }
+
             class PrazdnaTruhla : Exception
             {
                 public PrazdnaTruhla(string zprava) : base(zprava)
                 {
                 }
             }
-
-            string Vyber(int mince)
-            {
-                try
-                {
-                    if (mince <= 0)
-                    {
-                        throw new PrazdnaTruhla("nic tu není");
-                    }
-                    return $"mince: {mince}";
-                }
-                catch (PrazdnaTruhla e)
-                {
-                    return e.Message;
-                }
-            }
         """),
-        tests=[show([5], "mince: 5"), show([0], "nic tu není"), hide([-3], "nic tu není", "záporný počet"), hide([1], "mince: 1")],
-        hints=[("Každá výjimka je třída, která stojí na jedné základní.", "Every exception is a class built on one basic one."),
-               ("Dědičnost se píše dvojtečkou a konstruktor předka se volá slovem base.", "Inheritance is written with a colon and the base constructor is called with base.")])
+        tests=[show([5], "mince: 5"), show([0], "PrazdnaTruhla: nic tu není"), hide([-3], "PrazdnaTruhla: nic tu není", "záporný počet"), hide([1], "mince: 1")],
+        hints=[("Každá výjimka je třída, která stojí na jedné základní: class Jmeno : Exception.", "Every exception is a class built on one basic one: class Name : Exception."),
+               ("Zprávu předá konstruktoru předka zápis : base(zprava).", "The notation : base(zprava) passes the message to the parent's constructor.")])
 
     cs.modify("r9_q08", "pilgrim", ("Uprav: chyba s číslem brány", "Modify: an error with a gate number"),
         ("Funkce hlásí jen zprávu „zavřeno“. Poutnice chce vědět i číslo brány. Udělej vlastní výjimku BranaChyba, která z čísla složí zprávu „brána 4 zavřeno“, a vyhazuj ji.",
