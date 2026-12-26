@@ -1813,3 +1813,10 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - Vlastní dílna učí dělit program do souborů, jenže interprety JavaScriptu, C#, Javy a C uměly jen jeden. Teď čtou celý projekt, takže „Načíst ze složky“ funguje i po rozdělení.
 - Soubory mají v JavaScriptu oddělená jména. Zapomenutý import proto skončí chybou jako v Node, ne tichým úspěchem.
 - C, C# a Java jsou v tom mírnější než skutečný překladač (seznam je v `docs/LANGUAGES.md`). Konečné slovo má kontrola skutečným nástrojem z D-286.
+
+## D-290 – Kurz Pythonu má vlastní úkoly
+
+- Python už není překlad úkolů z C++. Má 181 vlastních úkolů, 48 témat a 165 úloh do terénu, které učí Python tak, jak se v něm opravdu píše (slovníky, výjimky, soubory, třídy, testy, generátory). Příběh, postavy, místa a identifikátory úkolů zůstávají společné s C++, takže uložené hry fungují dál.
+- Obsah píše `tools/data/languages/python` stejným nástrojem jako ostatní jazyky a hra ho čte z `game/data/languages/python`. Staré soubory `python_*.json` a generátory `tools/data/python_*.py` zanikly. Jména oblastí, seznam kouzel bossů a oprav bere `kit.py` z dat C++.
+- Hotové úkoly zůstávají hotové. Rozepsaný kód ke starému zadání se nemaže: úkol se otevře s novým zadáním a starý kód je pod ním v komentáři.
+- Úloha na nástěnce smí mít čísla k dosazení i uvnitř seznamů a slovníků (`"{a}"` je tam číslo, jiný text zůstane textem).
