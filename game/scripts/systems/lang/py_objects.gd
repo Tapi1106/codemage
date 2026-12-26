@@ -53,15 +53,14 @@ class Type extends Obj:
 	func refresh() -> void:
 		cache.clear()
 		data = {}
-		for t: Type in mro:
-			if not t.user and t != self:
+		for base: Type in bases:
+			for t: Type in ([base] if base.user else base.mro):   # vestavěné třídy znají jen vlastní jména
 				data.merge(t.data)
-				continue
-			for key: String in t.ns:
-				var value: Variant = t.ns[key]
-				if value is Property or value is Slot or (value is Obj and not value is Type and value.cls != null
-						and value.cls.user and (value.cls.find("__set__") is Obj or value.cls.find("__delete__") is Obj)):
-					data[key] = true
+		for key: String in ns:
+			var value: Variant = ns[key]
+			if value is Property or value is Slot or (value is Obj and not value is Type and value.cls != null
+					and value.cls.user and (value.cls.find("__set__") is Obj or value.cls.find("__delete__") is Obj)):
+				data[key] = true
 		guarded = false
 		for key in ["__getattribute__", "__setattr__", "__delattr__"]:
 			var hook: Variant = find(key)

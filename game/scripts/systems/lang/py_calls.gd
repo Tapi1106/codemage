@@ -498,6 +498,9 @@ func wrapper(fn: Variant, type: O.Type) -> O.Wrapper:
 
 ## Pořadí tříd C3.
 func _linearize(type: O.Type) -> bool:
+	if type.bases.size() == 1:
+		type.mro = [type] + type.bases[0].mro
+		return true
 	var lists: Array = []
 	for base: O.Type in type.bases:
 		if type.bases.count(base) > 1:

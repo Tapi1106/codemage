@@ -29,6 +29,7 @@ var modules := {}
 var files := {}                     ## soubory, které program vidí: cesta -> text
 var open_files: Array = []
 var clock_time := 0.0
+var declared := 0                   ## třídy založené knihovnou v tomto běhu, viz _declare v py_modules.gd
 var _sources := {}                  ## cesta -> Source
 var _entries := {}                  ## funkce na nejvyšší úrovni main.py -> uzel def
 var _explanations := {}
@@ -166,6 +167,7 @@ func _call(entry: String, args: Array, opts: Dictionary) -> Variant:
 	if modules.is_empty():
 		builtins = Functions.names()
 		clock_time = 0.0
+		declared = 0
 	var values: Array = args.map(to_python)
 	var value: Variant = null
 	var main: Variant = settle(import_module("__main__"))
@@ -302,19 +304,28 @@ func _library(name: String) -> Variant:
 	modules[name] = module
 	var code := library_code(name)
 	if code != null:
-		var before := [_steps, _spare, _limit, _depth, _deepest]
-		_limit = LIBRARY_STEPS + _steps
+		var depth := _depth
+		var deepest := _deepest
 		_depth = 0
-		var out: Variant = settle(_execute(code, module))
-		_steps = before[0]
-		_spare = before[1]
-		_limit = before[2]
-		_depth = before[3]
-		_deepest = before[4]
+		var out: Variant = unpaid(func() -> Variant: return settle(_execute(code, module)))
+		_depth = depth
+		_deepest = deepest
 		if out is Vector2i:
 			modules.erase(name)
 			return out
 	return _bind_parent(module)
+
+
+## Provede práci knihovny, která se do kroků programu nepočítá.
+func unpaid(job: Callable, most := LIBRARY_STEPS) -> Variant:
+	var before := [_steps, _spare, _limit]
+	_limit = most + _steps
+	var out: Variant = job.call()
+	if not _out_of_steps:
+		_steps = before[0]
+		_spare = before[1]
+	_limit = before[2]
+	return out
 
 
 static func library_code(name: String) -> O.Code:

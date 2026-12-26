@@ -11,6 +11,7 @@ const Json := preload("res://scripts/systems/lang/py_json.gd")
 const Lexer := preload("res://scripts/systems/lang/py_lexer.gd")
 const Stdlib := preload("res://scripts/systems/lang/py_stdlib.gd")
 const FAIL := O.FAIL
+const FREE_CLASSES := 60
 const UNARY := ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "exp", "sqrt", "fabs", "degrees", "radians"]
 
 
@@ -58,9 +59,11 @@ static func content(rt: Object, name: String) -> Variant:
 		"functools":
 			return {"partial": O.PARTIAL, "_cached": O.native("cached", _cached, 3, 3)}
 		"collections":
-			return {"_count": O.native("count", _count, 2, 2), "_define": O.native("define", _define, 3, 3), "_keywords": O.tuple(Lexer.KEYWORDS.keys())}
+			return {"_count": O.native("count", _count, 2, 2), "_define": O.native("define", _define, 3, 3), "_keywords": O.tuple(Lexer.KEYWORDS.keys()), "_declare": O.native("declare", _declare, 1, -1, ["*"])}
 		"dataclasses":
-			return {"_define": O.native("define", _define, 3, 3)}
+			return {"_define": O.native("define", _define, 3, 3), "_declare": O.native("declare", _declare, 1, -1, ["*"])}
+		"enum":
+			return {"_declare": O.native("declare", _declare, 1, -1, ["*"])}
 		"copy":
 			return {"_parts": O.native("parts", _parts, 1, 1), "_put": O.native("put", _put, 2, 2)}
 		"abc":
@@ -373,6 +376,15 @@ static func _cached(_rt: Object, args: Array, _kw: Variant) -> Variant:
 
 
 # ---------------------------------------------------------------- collections, copy
+
+## _declare(funkce, ...): založení třídy knihovnou (dataclass, namedtuple, Enum) je pro program jeden příkaz. Zlevní se
+## jen prvních FREE_CLASSES, aby je program nemohl zakládat zadarmo v nekonečném cyklu.
+static func _declare(rt: Object, args: Array, kw: Variant) -> Variant:
+	if rt.declared >= FREE_CLASSES:
+		return rt.enter(args[0], args.slice(1), kw)
+	rt.declared += 1
+	return rt.unpaid(func() -> Variant: return rt.call_now(args[0], args.slice(1), kw), 20000)
+
 
 ## _define(text, jména, jméno): přeloží funkci zapsanou textem. Dostane ji jen knihovna, ne program hráče.
 static func _define(rt: Object, args: Array, _kw: Variant) -> Variant:

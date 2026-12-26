@@ -52,6 +52,8 @@ func test_text_and_library_steps():
 	assert_lt(short, 10)
 	assert_gt(long, 500, "práce knihovny se počítá")
 	assert_lt(_run("import dataclasses, typing, enum, json, re").steps, 20, "import knihovny je zdarma")
+	assert_lt(_run("from dataclasses import dataclass\n@dataclass\nclass A:\n    x: int\n    y: int = 3\nprint(A(1))").steps, 40, "dekorátor je jeden příkaz")
+	assert_eq(_run("from dataclasses import dataclass\nwhile True:\n    @dataclass\n    class A:\n        x: int").error_kind, "step_limit")
 
 
 func test_trace_does_not_change_steps():

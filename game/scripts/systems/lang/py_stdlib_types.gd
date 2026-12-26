@@ -560,6 +560,9 @@ class UserString:
     def __hash__(self): return hash(self.data)
 
 def namedtuple(typename, field_names, *, rename=False, defaults=None, module=None):
+    return _declare(_namedtuple, typename, field_names, rename, defaults, module)
+
+def _namedtuple(typename, field_names, rename, defaults, module):
     if isinstance(field_names, str): field_names = field_names.replace(',', ' ').split()
     fields = [str(f) for f in field_names]
     seen = set()
@@ -778,10 +781,12 @@ class EnumMeta(type):
         for b in bases:
             if isinstance(b, EnumMeta) and b._member_map_:
                 raise TypeError(f"<enum '{name}'> cannot extend {b!r}")
+        return _declare(EnumMeta._build, meta, name, bases, ns)
+    def _build(meta, name, bases, ns):
         ns = dict(ns)
-        values = {k: v for k, v in ns.items() if not k.startswith('_') and _plain(v)}
+        values = {k: v for k, v in ns.items() if not k.startswith('_') and _plain(v)} if ns['__module__'] != 'enum' else {}
         for k in values: del ns[k]
-        cls = super().__new__(meta, name, bases, ns)
+        cls = type.__new__(meta, name, bases, ns)
         members = {}
         type.__setattr__(cls, '_member_map_', members)
         data = next((b for b in cls.__mro__ if b in (int, str, float, tuple)), None)
@@ -946,7 +951,7 @@ def field(*, default=MISSING, default_factory=MISSING, init=True, repr=True, has
 
 def dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False, unsafe_hash=False, frozen=False,
               match_args=True, kw_only=False, slots=False, weakref_slot=False):
-    def wrap(cls): return _process(cls, init, repr, eq, order, unsafe_hash, frozen, match_args, kw_only)
+    def wrap(cls): return _declare(_process, cls, init, repr, eq, order, unsafe_hash, frozen, match_args, kw_only)
     return wrap if cls is None else wrap(cls)
 
 def _kind(type):
@@ -1100,8 +1105,6 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, **kw):
 """,
 	"typing": r"""
 from abc import ABCMeta
-import collections
-import collections.abc as _abc
 from types import GenericAlias as _GenericAlias
 
 TYPE_CHECKING = False
@@ -1116,8 +1119,15 @@ def _show(x):
 class _Form:
     def __init__(self, name, origin=None):
         self._name = name
-        self.__origin__ = origin
+        self._of = origin
         self.__args__ = ()
+    @property
+    def __origin__(self):
+        # Třídy z collections se načtou, až když je program opravdu potřebuje.
+        if type(self._of) is str:
+            module, name = self._of.split(':')
+            self._of = getattr(__import__(module, None, None, [name]), name)
+        return self._of
     def __getitem__(self, args):
         args = args if isinstance(args, tuple) else (args,)
         if self._name == 'Optional': return Union[args[0], None]
@@ -1129,7 +1139,7 @@ class _Form:
                     if one not in flat: flat.append(one)
             if len(flat) == 1: return flat[0]
             args = tuple(flat)
-        out = _Form(self._name, self.__origin__ if self.__origin__ is not None else self)
+        out = _Form(self._name, self._of if self._of is not None else self)
         out.__args__ = args
         return out
     def __call__(self, *args, **kw):
@@ -1156,11 +1166,11 @@ class _Form:
 for _name in ('Any', 'Union', 'Optional', 'Literal', 'Final', 'ClassVar', 'NoReturn', 'Never', 'Self', 'Annotated', 'TypeAlias', 'LiteralString', 'Concatenate', 'TypeGuard', 'Required', 'NotRequired', 'Unpack'):
     globals()[_name] = _Form(_name)
 for _name, _origin in {'List': list, 'Dict': dict, 'Tuple': tuple, 'Set': set, 'FrozenSet': frozenset, 'Type': type, 'Text': str,
-        'Deque': collections.deque, 'DefaultDict': collections.defaultdict, 'OrderedDict': collections.OrderedDict, 'Counter': collections.Counter, 'ChainMap': collections.ChainMap}.items():
+        'Deque': 'collections:deque', 'DefaultDict': 'collections:defaultdict', 'OrderedDict': 'collections:OrderedDict', 'Counter': 'collections:Counter', 'ChainMap': 'collections:ChainMap'}.items():
     globals()[_name] = _Form(_name, _origin)
 for _name in ('Callable', 'Iterable', 'Iterator', 'Generator', 'Sequence', 'MutableSequence', 'Mapping', 'MutableMapping', 'MutableSet', 'Collection', 'Container', 'Sized', 'Hashable', 'Reversible', 'KeysView', 'ValuesView', 'ItemsView'):
-    globals()[_name] = _Form(_name, getattr(_abc, _name))
-AbstractSet = _Form('AbstractSet', _abc.Set)
+    globals()[_name] = _Form(_name, 'collections.abc:' + _name)
+AbstractSet = _Form('AbstractSet', 'collections.abc:Set')
 Text = str
 
 class TypeVar:
@@ -1213,14 +1223,16 @@ class _NamedTupleMeta(type):
         for field in notes:
             if field in ns: defaults.append(ns[field])
             elif defaults: raise TypeError(f'Non-default namedtuple field {field} cannot follow default field{"s" if len(defaults) > 1 else ""} {", ".join([f for f in notes if f in ns])}')
-        out = collections.namedtuple(name, list(notes), defaults=defaults, module=ns['__module__'])
+        from collections import namedtuple
+        out = namedtuple(name, list(notes), defaults=defaults, module=ns['__module__'])
         for key, value in ns.items():
             if key not in notes and key not in ('__module__', '__qualname__', '__classcell__') and value is not None: setattr(out, key, value)
         out.__annotations__ = notes
         out.__qualname__ = ns.get('__qualname__', name)
         return out
     def __call__(cls, typename, fields=()):
-        out = collections.namedtuple(typename, [f for f, _ in fields])
+        from collections import namedtuple
+        out = namedtuple(typename, [f for f, _ in fields])
         out.__annotations__ = dict(fields)
         return out
 class NamedTuple(metaclass=_NamedTupleMeta): pass

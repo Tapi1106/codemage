@@ -222,9 +222,12 @@ def dump(obj, fp, **kw): fp.write(dumps(obj, **kw))
 def load(fp, **kw): return loads(fp.read(), **kw)
 """,
 	"sys": r"""
-from collections import namedtuple as _namedtuple
-version_info = _namedtuple('version_info', 'major minor micro releaselevel serial')(3, 12, 0, 'final', 0)
-float_info = _namedtuple('float_info', 'max min dig epsilon')(1.7976931348623157e+308, 2.2250738585072014e-308, 15, 2.220446049250313e-16)
+class _Version(tuple):
+    major, minor, micro = 3, 12, 0
+    def __repr__(self): return "sys.version_info(major=3, minor=12, micro=0, releaselevel='final', serial=0)"
+version_info = _Version((3, 12, 0, 'final', 0))
+class float_info:
+    max, min, dig, epsilon = 1.7976931348623157e+308, 2.2250738585072014e-308, 15, 2.220446049250313e-16
 def set_int_max_str_digits(n): pass
 """,
 	"os.path": r"""

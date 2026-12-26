@@ -707,6 +707,10 @@ func is_instance(value: Variant, kind: Variant) -> Variant:
 			return _registered(type_of(value), kind)
 		var out: Variant = call_now(fn, [kind, value])
 		return out if out is Vector2i else truth(out)
+	var asked: Variant = hook(kind, "__instancecheck__")
+	if asked != null:
+		var out: Variant = call_now(asked, [kind, value])
+		return out if out is Vector2i else truth(out)
 	return _any_kind(kind, func(one): return is_instance(value, one), "isinstance() arg 2 must be a type, a tuple of types, or a union")
 
 
@@ -720,6 +724,10 @@ func is_subclass(type: Variant, kind: Variant) -> Variant:
 		if fn == null:
 			return _registered(type, kind)
 		var out: Variant = call_now(fn, [kind, type])
+		return out if out is Vector2i else truth(out)
+	var asked: Variant = hook(kind, "__subclasscheck__")
+	if asked != null:
+		var out: Variant = call_now(asked, [kind, type])
 		return out if out is Vector2i else truth(out)
 	return _any_kind(kind, func(one): return is_subclass(type, one), "issubclass() arg 2 must be a class, a tuple of classes, or a union")
 

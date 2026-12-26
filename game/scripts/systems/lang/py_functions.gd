@@ -85,7 +85,7 @@ static func _build() -> Dictionary:
 		"locals": [_locals],
 		"open": [Files.open, 1, 4, ["mode", "encoding", "newline", "errors", "buffering"]],
 		"exit": [func(rt, a, _k): return rt.fail_with("SystemExit", a), 0, 1],
-		"__import__": [func(rt, a, _k): return rt.import_module(a[0]), 1, 5],
+		"__import__": [_import, 1, 5],
 		"wait": [func(rt, a, _k): return rt.game_call("wait", null, a), 0, -1],
 		"rand": [func(rt, a, _k): return rt.game_call("rand", null, a), 0, -1],
 		"level": [func(rt, a, _k): return rt.game_call("level", null, a), 0, -1],
@@ -109,6 +109,15 @@ static func _build() -> Dictionary:
 
 
 # ---------------------------------------------------------------- vstup a výstup
+
+## __import__("a.b") vrátí a, s vyjmenovanými jmény (4. argument) přímo a.b.
+static func _import(rt: Object, args: Array, _kw: Variant) -> Variant:
+	if not args[0] is String:
+		return rt.fail("TypeError", "__import__() argument 1 must be str, not %s" % rt.type_name(args[0]))
+	var out: Variant = rt.settle(rt.import_module(args[0]))
+	var listed: bool = args.size() > 3 and args[3] != null and not (args[3] is O.List and args[3].a.is_empty())
+	return out if out is Vector2i or listed or not args[0].contains(".") else rt.settle(rt.import_module(args[0].get_slice(".", 0)))
+
 
 static func _print(rt: Object, args: Array, kw: Variant) -> Variant:
 	var separator: Variant = " "
