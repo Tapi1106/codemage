@@ -54,6 +54,17 @@ func test_javascript_mistakes() -> void:
 	_error("javascript", {"start.js": "console.log(1);\n", "b.js": ""}, "start.js", 0, "chybí hlavní soubor main.js")
 
 
+## Editor překládá i nedopsaný text. Ať hráč přestane psát kdekoli, překlad musí skončit hned.
+func test_unfinished_javascript_modules_end() -> void:
+	var runtime := CodeLanguage.of("javascript").runtime()
+	for line in ["import popis, * as vse from \"./sklad.js\";", "import { a as b, c } from \"./sklad.js\";", "export default async function f() {}",
+			"export const a = [1, 2], { b } = {};", "export { a as b };", "const { a } = require(\"./sklad.js\");", "if (require.main === module) {}", "import * as"]:
+		for length in line.length() + 1:
+			var start := Time.get_ticks_msec()
+			var result: Dictionary = runtime.compile(_join({"main.js": line.left(length), "sklad.js": "export const a = 1;\n"}))
+			assert_true(Time.get_ticks_msec() - start < 1000 and result.diagnostics.size() < 50, line.left(length))
+
+
 func test_csharp_files() -> void:
 	var files := {"Sklad.cs": "using System.Collections.Generic;\n\nnamespace Obchod;\n\npublic class Sklad\n{\n    private readonly List<string> veci = new();\n    public void Pridej(string v) => veci.Add(v);\n    public int Pocet => veci.Count;\n}\n",
 		"Zbozi.cs": "namespace Obchod\n{\n    public record Zbozi(string Nazev, int Cena);\n}\n",

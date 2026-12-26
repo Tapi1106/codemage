@@ -170,7 +170,7 @@ func _import(module: Module, t: Array[Lexer.Token], i: int) -> int:
 		i += 1
 		if t[i].text == ",":
 			i += 1
-	if t[i].text == "*" and t[i + 1].text == "as":
+	if t[i].text == "*" and t[i + 1].text == "as" and t[i + 2].type == Lexer.WORD:
 		all = t[i + 2]
 		i += 3
 	elif t[i].text == "{":
