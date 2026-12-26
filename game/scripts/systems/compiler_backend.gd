@@ -75,9 +75,18 @@ static func _which(name: String) -> String:
 	return str(out[0]).strip_edges()
 
 
+## Překladač čerstvě nainstalovaný přes winget: běžící hra má PATH z doby svého spuštění a bez restartu by ho neviděla.
+static func winget_dirs() -> Array:
+	var packages := OS.get_environment("LOCALAPPDATA").replace("\\", "/").path_join("Microsoft/WinGet/Packages")
+	if not packages.is_absolute_path() or not DirAccess.dir_exists_absolute(packages):
+		return []
+	return Array(DirAccess.get_directories_at(packages)).filter(func(name): return name.begins_with("BrechtSanders.WinLibs")) \
+		.map(func(name): return packages.path_join(name).path_join("mingw64/bin"))
+
+
 ## Windows: projde PATH. Příkaz where píše v jiném kódování a cestu s háčkem (winget instaluje do profilu) zkomolí.
 static func _where(name: String) -> Array:
-	return Array(OS.get_environment("PATH").split(";", false)) \
+	return (Array(OS.get_environment("PATH").split(";", false)) + winget_dirs()) \
 		.map(func(dir): return dir.strip_edges().trim_prefix("\"").trim_suffix("\"").path_join(name + ".exe").replace("/", "\\")) \
 		.filter(func(path): return path.is_absolute_path() and FileAccess.file_exists(path))
 

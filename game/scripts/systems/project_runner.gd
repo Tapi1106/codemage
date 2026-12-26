@@ -36,6 +36,7 @@ func _find(name: String) -> String:
 	if win and lang in ["cpp", "c"]:
 		for exe: String in CompilerBackend.WINDOWS_GNU_PATHS:
 			dirs.append(exe.get_base_dir())
+		dirs.append_array(CompilerBackend.winget_dirs())
 	for dir in dirs:
 		var path := dir.trim_prefix('"').trim_suffix('"').path_join(name + (".exe" if win else ""))
 		if path.is_absolute_path() and not path.to_lower().contains("windowsapps") and FileAccess.file_exists(path):

@@ -179,6 +179,13 @@ func test_tool_runs_from_paths_with_spaces() -> void:
 	DirAccess.copy_absolute(tool, work.path_join("cm_prekladac.exe"))
 	assert_eq(CompilerBackend._where("cm_prekladac"), [work.path_join("cm_prekladac.exe").replace("/", "\\")], "překladač v profilu se najde")
 	OS.set_environment("PATH", path)
+	var local := OS.get_environment("LOCALAPPDATA")
+	var fresh := work.path_join("Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_x/mingw64/bin")
+	DirAccess.make_dir_recursive_absolute(fresh)
+	DirAccess.copy_absolute(tool, fresh.path_join("cm_prekladac.exe"))
+	OS.set_environment("LOCALAPPDATA", work.replace("/", "\\"))
+	assert_eq(CompilerBackend._where("cm_prekladac"), [fresh.path_join("cm_prekladac.exe").replace("/", "\\")], "čerstvá instalace nepotřebuje restart hry")
+	OS.set_environment("LOCALAPPDATA", local)
 	# program z úkolu (2. dějství C++) běží ze složky profilu stejně
 	var own := work.path_join("sort.exe")
 	assert_eq(DirAccess.copy_absolute(OS.get_environment("SystemRoot").path_join("System32/sort.exe"), own), OK)
