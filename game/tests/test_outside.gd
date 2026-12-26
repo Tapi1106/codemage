@@ -27,6 +27,9 @@ func test_paths_collision_and_modules() -> void:
 	assert_true(warning.contains("main.py.copy1"))
 	assert_eq(ProjectFiles.read_text(path, "main.py.copy1"), "print(2)")
 	assert_eq(ProjectFiles.sources("python", path), files)
+	ProjectFiles.create("python", "venku_dilna", "print(2)")
+	ProjectFiles.create("python", "venku_dilna", code)
+	assert_eq(Array(DirAccess.get_files_at(path)), ["main.py", "main.py.copy1", "prices.py"], "stejný obsah se nekopíruje znovu")
 	assert_eq(ProjectFiles.folder("../", "venku_dilna", true), "")
 	assert_eq(ProjectFiles.folder("cpp", "../outside", true), "")
 	ProjectFiles.save("python", "venku_dilna", {"../escape.py":"x"})
@@ -101,8 +104,16 @@ func test_journal_and_ledger_buttons() -> void:
 	assert_true(Codex.bbcode("git").contains("git status"))
 	editor.open_quest("kniha_12")
 	assert_true(editor._import_btn.visible and editor._export_btn.visible)
+	editor.code_panel.set_code("print(12)")
 	editor._import_btn.pressed.emit()
+	assert_eq(editor.current_code().strip_edges(), "print(12)", "bez potvrzení se kód ve hře nenahradí")
+	var confirm: ConfirmationDialog = editor.get_node("ReplaceCode")
+	confirm.confirmed.emit()
 	assert_eq(editor.current_code().strip_edges(), "print(10)")
+	await get_tree().process_frame
+	editor._import_btn.pressed.emit()
+	assert_false(editor.has_node("ReplaceCode"), "nezměněný kód se načte bez ptaní")
+	editor.code_panel.set_code("print(12)")
 	editor._export_btn.pressed.emit()
 	assert_true(editor._results.text.contains("copy1"))
 	editor.close()
@@ -146,3 +157,42 @@ func test_unlocks_save_and_review() -> void:
 	add_child_autofree(tree)
 	tree.refresh()
 	assert_true(tree._titles.text.contains("Python"))
+
+
+## Jméno profilu ve Windows může mít mezeru, háčky i &, nástroj bývá v Program Files.
+func test_tool_runs_from_paths_with_spaces() -> void:
+	if not CompilerBackend.is_windows():
+		pending("jen Windows")
+		return
+	var tools := temp.get_current_dir().path_join("Program Files & spol")
+	var work := temp.get_current_dir().path_join("Jiří Novák & b")
+	for dir in [tools, work]:
+		DirAccess.make_dir_recursive_absolute(dir)
+	var tool := tools.path_join("findstr.exe")
+	assert_eq(DirAccess.copy_absolute(OS.get_environment("SystemRoot").path_join("System32/findstr.exe"), tool), OK)
+	var runner := ProjectRunner.new("python", Quests.outside_task("venku_vlastni"), true)
+	var r := runner._run(work, [tool, "ahoj"], "ahoj\njiný řádek\n")
+	assert_eq(r.stdout, "ahoj\n", str(r))
+	assert_eq(r.exit_code, 0)
+	# program z úkolu (2. dějství C++) běží ze složky profilu stejně
+	var own := work.path_join("sort.exe")
+	assert_eq(DirAccess.copy_absolute(OS.get_environment("SystemRoot").path_join("System32/sort.exe"), own), OK)
+	var sorted := CompilerBackend.run(own, "beta\nalfa\ngama\n")
+	assert_eq(sorted.stdout, "alfa\nbeta\ngama\n", str(sorted))
+
+
+## Složka z OneDrive má ve Windows stejný příznak jako odkaz, ale vede sama na sebe.
+func test_only_links_leading_elsewhere_are_refused() -> void:
+	var root := temp.get_current_dir()
+	for dir in ["CodeMage", "jinam"]:
+		temp.make_dir(dir)
+	var dir := DirAccess.open(root)
+	assert_false(ProjectFiles.leads_away(dir, "CodeMage"))
+	if CompilerBackend.is_windows():
+		assert_eq(dir.read_link("CodeMage").replace("\\", "/").to_lower(), dir.read_link(root).replace("\\", "/").to_lower().path_join("codemage"))
+		OS.execute("cmd.exe", ["/d", "/c", "mklink", "/J", root.path_join("odkaz").replace("/", "\\"), root.path_join("jinam").replace("/", "\\")])
+	else:
+		dir.create_link(root.path_join("jinam"), root.path_join("odkaz"))
+	assert_true(dir.is_link("odkaz"))
+	assert_true(ProjectFiles.leads_away(dir, "odkaz"))
+	dir.remove("odkaz")

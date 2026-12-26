@@ -96,7 +96,7 @@ static func _find_vcvars() -> String:
 
 static func _version_of(c: Dictionary) -> String:
 	if c.kind == "msvc":
-		var r := _run_script(_tmp_dir(), "@call \"%s\" >nul\r\n@cl.exe 2>&1\r\n" % c.vcvars.replace("/", "\\"), "", 30000, 4096)
+		var r := _run_script(_tmp_dir(), "@call \"%s\" >nul\r\n@cl.exe 2>&1\r\n" % c.vcvars.replace("/", "\\"), 30000, 4096)
 		var first := str(r.stdout).strip_edges().split("\n")[0] if r.stdout != "" else ""
 		return first.strip_edges() if first.contains("Microsoft") else ""
 	var out: Array = []
@@ -211,8 +211,9 @@ static func compile(c: Dictionary, files: Array, exe: String, extra: Array = [])
 	var r: Dictionary
 	if c.kind == "msvc":
 		var args := " ".join(compile_args(c, files, exe, extra).map(func(a): return _msvc_arg(str(a))))
-		r = _run_script(dir, "@call \"%s\" >nul\r\n@cd /d \"%s\"\r\n@cl.exe %s 2>&1\r\n@exit /b %%errorlevel%%\r\n" % [c.vcvars.replace("/", "\\"), dir.replace("/", "\\"), args],
-			"", COMPILE_TIMEOUT_MS, MAX_OUTPUT)
+		# cesty v dávce jsou v UTF-8, bez chcp by jméno profilu s háčkem nenašla
+		r = _run_script(dir, "@chcp 65001 >nul\r\n@call \"%s\" >nul\r\n@cd /d \"%s\"\r\n@cl.exe %s 2>&1\r\n@exit /b %%errorlevel%%\r\n" % [c.vcvars.replace("/", "\\"), dir.replace("/", "\\"), args],
+			COMPILE_TIMEOUT_MS, MAX_OUTPUT)
 	else:
 		r = _run_process(c.path, compile_args(c, files, exe, extra), COMPILE_TIMEOUT_MS, MAX_OUTPUT)
 	var output := (str(r.stdout) + str(r.stderr)).strip_edges()
@@ -242,8 +243,7 @@ static func run(exe: String, stdin_text := "", timeout_ms := RUN_TIMEOUT_MS, max
 	f.store_string(stdin_text)
 	f.close()
 	if is_windows():
-		return _run_script(dir, "@\"%s\" < \"%s\"\r\n@exit /b %%errorlevel%%\r\n" % [exe.replace("/", "\\"), input.replace("/", "\\")],
-			"", timeout_ms, max_output)
+		return _run_script(dir, "@\"%%~dp0%s\" < \"%%~dp0stdin.txt\"\r\n@exit /b %%errorlevel%%\r\n" % exe.get_file(), timeout_ms, max_output)
 	return _run_process("/bin/sh", ["-c", "exec \"$0\" < \"$1\"", exe, input], timeout_ms, max_output)
 
 
@@ -262,13 +262,21 @@ static func _tmp_dir() -> String:
 	return d
 
 
-## Windows: příkazy v dávce (vcvars, přesměrování stdin) – cmd.exe /c soubor.bat.
-static func _run_script(dir: String, script: String, _stdin: String, timeout_ms: int, max_output: int) -> Dictionary:
+## Windows: příkazy v dávce (vcvars, přesměrování stdin).
+static func _run_script(dir: String, script: String, timeout_ms: int, max_output: int) -> Dictionary:
 	var bat := dir.path_join("codemage_run.bat")
 	var f := FileAccess.open(bat, FileAccess.WRITE)
 	f.store_string(script)
 	f.close()
-	return _run_process("cmd.exe", ["/c", bat.replace("/", "\\")], timeout_ms, max_output)
+	return run_batch(bat, [], timeout_ms, max_output)
+
+
+## Spustí dávku s argumenty. /s ubere jen krajní uvozovky, cesty s mezerou nebo & (jméno profilu, Program Files) zůstanou celé.
+## Obyčejné přepínače jsou bez uvozovek, spouštěč py by "-3" nepoznal.
+static func run_batch(bat: String, args: Array, timeout_ms: int, max_output: int) -> Dictionary:
+	var plain := RegEx.create_from_string("^[A-Za-z0-9_.:\\\\-]+$")
+	var line := " ".join(([bat.replace("/", "\\")] + args).map(func(part): return part if plain.search(part) else "\"%s\"" % part))
+	return _run_process("cmd.exe", ["/d", "/v:off", "/s", "/c", line], timeout_ms, max_output)
 
 
 ## Spuštění procesu s rourami: výstup čtou vlákna (aby se roura nezaplnila), po limitu se proces ukončí.

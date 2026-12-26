@@ -204,10 +204,7 @@ func _run(dir: String, command: Array, input: String) -> Dictionary:
 		var script := "@echo off\r\ncd /d \"%~dp0\" || exit /b 1\r\n%* < _input.txt\r\nexit /b %errorlevel%\r\n"
 		if not _write(dir, "_start.bat", script):
 			return {"timed_out":false, "exit_code":-1, "stdout":"", "stderr":"_start.bat", "truncated":false}
-		var args := ["/d", "/v:off", "/c", dir.path_join("_start.bat").replace("/", "\\")]
-		var fixed := command.duplicate()
-		fixed[0] = fixed[0].replace("/", "\\")
-		return CompilerBackend._run_process("cmd.exe", args + fixed, RUN_MS, LIMIT)
+		return CompilerBackend.run_batch(dir.path_join("_start.bat"), [str(command[0]).replace("/", "\\")] + command.slice(1), RUN_MS, LIMIT)
 	return CompilerBackend._run_process("/bin/sh", ["-c", 'cd "$1" || exit 1; shift; exec "$@" < _input.txt', "run", dir] + command, RUN_MS, LIMIT)
 
 

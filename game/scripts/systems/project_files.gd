@@ -20,13 +20,23 @@ static func folder(lang: String, id: String, create := false) -> String:
 		return ""
 	var dir := DirAccess.open(root)
 	for part in ["CodeMage", lang, id]:
-		if dir == null or dir.is_link(part):
+		if dir == null or leads_away(dir, part):
 			return ""
 		if create and not dir.dir_exists(part) and dir.make_dir(part) != OK:
 			return ""
 		if dir.change_dir(part) != OK:
 			return ""
 	return dir.get_current_dir()
+
+
+## Odkaz vedoucí jinam (symlink, junction). Soubory a složky z OneDrive mají ve Windows stejný příznak, ale vedou samy na sebe.
+static func leads_away(dir: DirAccess, name: String) -> bool:
+	if not dir.is_link(name):
+		return false
+	if not CompilerBackend.is_windows():
+		return true
+	var here := dir.read_link(dir.get_current_dir()).replace("\\", "/")
+	return dir.read_link(name).replace("\\", "/").to_lower() != here.path_join(name).to_lower()
 
 
 static func allowed(lang: String, name: String) -> bool:
@@ -70,7 +80,7 @@ static func sources(lang: String, path: String, include_tests := false) -> Dicti
 		return {}
 	var total := 0
 	for name in dir.get_files():
-		if not allowed(lang, name) or (not include_tests and is_test(name)) or dir.is_link(name):
+		if not allowed(lang, name) or (not include_tests and is_test(name)) or leads_away(dir, name):
 			continue
 		var file := FileAccess.open(path.path_join(name), FileAccess.READ)
 		if not file:
@@ -84,7 +94,7 @@ static func sources(lang: String, path: String, include_tests := false) -> Dicti
 
 static func read_text(path: String, name: String) -> String:
 	var dir := DirAccess.open(path) if path != "" else null
-	if not dir or dir.is_link(name) or not dir.file_exists(name):
+	if not dir or leads_away(dir, name) or not dir.file_exists(name):
 		return ""
 	var f := FileAccess.open(path.path_join(name), FileAccess.READ)
 	return f.get_as_text().replace("\r\n", "\n") if f and f.get_length() <= MAX_BYTES else ""
@@ -124,9 +134,16 @@ static func save(lang: String, id: String, files: Dictionary) -> String:
 	for name: String in files:
 		var dest := name
 		var n := 0
-		while dir.is_link(dest) or dir.file_exists(dest) or dir.dir_exists(dest):
-			n += 1
-			dest = name + ".copy%d" % n
+		var same := false
+		while not same and (dir.is_link(dest) or dir.file_exists(dest) or dir.dir_exists(dest)):
+			same = read_text(path, dest) == str(files[name]).replace("\r\n", "\n")
+			if not same:
+				n += 1
+				dest = name + ".copy%d" % n
+		if same:   # tenhle obsah už ve složce je
+			if n:
+				copies.append(dest)
+			continue
 		var f := FileAccess.open(path.path_join(dest), FileAccess.WRITE)
 		if not f or not f.store_string(str(files[name])):
 			return failure + " " + dest
@@ -143,9 +160,9 @@ static func commits(path: String) -> Dictionary:
 	var result := {"count":0, "days":0}
 	var dir := DirAccess.open(path) if path != "" else null
 	for part in [".git", "logs"]:
-		if not dir or dir.is_link(part) or dir.change_dir(part) != OK:
+		if not dir or leads_away(dir, part) or dir.change_dir(part) != OK:
 			return result
-	if dir.is_link("HEAD") or not dir.file_exists("HEAD"):
+	if leads_away(dir, "HEAD") or not dir.file_exists("HEAD"):
 		return result
 	var file := FileAccess.open(dir.get_current_dir().path_join("HEAD"), FileAccess.READ)
 	if not file or file.get_length() > MAX_BYTES:
