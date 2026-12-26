@@ -24,6 +24,8 @@ class Block extends RefCounted:
 	var stop := 0                   ## loop: návěští za cyklem a dalšího průchodu
 	var again := 0
 	var mark := -1                  ## loop: registr s počtem akcí
+	var made := -1                  ## loop: registr s iterátorem, který vznikl jen pro tento cyklus, a s jeho zdrojem
+	var source := -1
 	var guard: Array = []           ## [od, návěští, výjimka, předchozí výjimka], prázdné = nic nehlídá
 	var from := -1
 	var name := ""                  ## arm: proměnná za as
@@ -943,7 +945,7 @@ func _comp_part(n: Ast, i: int, out: int) -> void:
 
 
 ## Začátek cyklu for: připraví iterátor a na začátku každého průchodu uloží další prvek.
-func _loop_head(target: Ast, source: int, again: int, end: int) -> void:
+func _loop_head(target: Ast, source: int, again: int, end: int) -> int:
 	var iterator := _temp(3)
 	_emit([Op.ITER, iterator, source] as Array[int])
 	_place(again)
@@ -955,6 +957,7 @@ func _loop_head(target: Ast, source: int, again: int, end: int) -> void:
 	_jump([Op.FORDONE, item] as Array[int], end)
 	_to(target, item)
 	_line = line
+	return iterator
 
 
 # ---------------------------------------------------------------- příkazy
@@ -1204,7 +1207,10 @@ func _for(n: Ast) -> void:
 	var before: Variant = _snapshot()
 	var loop := _enter_loop()
 	var end := _label()
-	_loop_head(n.a, source, loop.again, end)
+	var iterator := _loop_head(n.a, source, loop.again, end)
+	if n.b.t in ["call", "comp"]:
+		loop.made = iterator
+		loop.source = source
 	_loop_body(loop, n.c)
 	_place(end)
 	_u.known = before
@@ -1226,8 +1232,16 @@ func _leave_loop(stop: bool) -> void:
 	var loop := _u.blocks[at]
 	_leave_blocks(at + 1, func():
 		_loop_pass(loop)
+		if stop:
+			_abandon(loop)
 		_jump([Op.JUMP] as Array[int], loop.stop if stop else loop.again))
 	_dead()
+
+
+## Cyklus končí předčasně: generátor, který už nikdo nemá, se hned zavře a provede své finally.
+func _abandon(loop: Block) -> void:
+	if loop.made >= 0:
+		_emit([Op.ABANDON, _temp(), loop.made, loop.source] as Array[int])
 
 
 func _loop_index() -> int:
@@ -1238,7 +1252,7 @@ func _loop_index() -> int:
 
 
 func _return(n: Ast) -> void:
-	if _u.blocks.all(func(b): return b.t == "loop" and b.mark < 0):
+	if _u.blocks.all(func(b): return b.t == "loop" and b.mark < 0 and b.made < 0):
 		_emit([Op.RETURN, _expr(n.a) if n.a != null else _const(null)] as Array[int])
 		_dead()
 		return
@@ -1267,6 +1281,7 @@ func _leave_blocks(keep: int, final: Callable) -> void:
 		match b.t:
 			"loop":
 				_loop_pass(b)
+				_abandon(b)
 				_u.loops -= 1
 			"arm":
 				if b.name != "":

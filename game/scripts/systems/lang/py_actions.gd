@@ -6,7 +6,7 @@ var _actions: Array[Callable] = [_dict, _new_set, _slice, _unpack, _format, _una
 	_import_all, _raise, _reraise, _matches, _handling, _with, _exit, _unset, _clear, _delete_global, _delete_item, _delete_attribute,
 	_load_name, _store_name, _delete_name, _load_cell_name, _assert, _extend, _set_add, _set_extend, _update, _to_tuple, _call_named,
 	_call_spread, _send, _result_of, _sequence, _part, _parts, _mapping, _instance, _annotate, _super, _trace_name, _trace_line,
-	_loop_mark, _loop_pass, _make_cell, _delegate]
+	_loop_mark, _loop_pass, _make_cell, _delegate, _abandon]
 const GAME_FUNCTIONS: Array[String] = ["level", "rand", "wait", "vec2"]
 
 var _quiet := false                 ## záznam běhu nesmí spouštět metody hráče
@@ -436,7 +436,11 @@ func _update(f: O.Frame, pc: int) -> Variant:
 static func called_name(fn: Variant) -> String:
 	if fn is O.Bound:
 		fn = fn.fn
-	return fn.qualname if fn is O.Func or fn is O.Type else (fn.name if fn is O.Native else "function")
+	if fn is O.Func:
+		return "%s.%s" % [fn.globals.get("__name__", "__main__"), fn.qualname]
+	if fn is O.Type:
+		return "%s.%s" % [fn.module, fn.qualname] if fn.user else fn.name
+	return fn.name if fn is O.Native else "function"
 
 
 func _to_tuple(f: O.Frame, pc: int) -> Variant:
@@ -600,6 +604,18 @@ func _trace_line(f: O.Frame, pc: int) -> Variant:
 	if not f.code.library:
 		trace_statement(f.code.lines[pc])
 	return null
+
+
+## Zavře generátor, na který kromě tohoto cyklu nikdo neukazuje. Počítají se odkazy z úklidu, z jeho rámce,
+## z registrů a z proměnné tady.
+func _abandon(f: O.Frame, pc: int) -> Variant:
+	var at := f.code.ops[pc + 2]
+	var source := f.code.ops[pc + 3]
+	var generator: Variant = f.r[at]
+	if not generator is O.Generator or generator.state != 1:
+		return null
+	var own := 4 + int(source != at and is_same(f.r[source], generator))
+	return close(generator) if generator.get_reference_count() <= own else null
 
 
 func _loop_mark(_f: O.Frame, _pc: int) -> Variant:

@@ -293,7 +293,7 @@ func extend(list: O.List, more: Variant) -> bool:
 
 ## dict.update: slovník, objekt s keys(), nebo dvojice.
 func update_dict(dict: O.Dict, more: Variant) -> bool:
-	if more is O.Dict and hook(more, "__getitem__") == null and hook(more, "keys") == null:
+	if more is O.Dict and hook(more, "__iter__") == null and hook(more, "keys") == null:
 		if not roomy(more.m.size() * 2):
 			return false
 		dict.m.merge(more.m, true)

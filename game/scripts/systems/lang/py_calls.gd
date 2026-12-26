@@ -49,6 +49,8 @@ func call_native(fn: O.Native, args: Array, kw: Variant) -> Variant:
 		if count == 0:
 			return fail("TypeError", "unbound method %s.%s() needs an argument" % [fn.owner.name, fn.name])
 		if not is_a(args[0], fn.owner):
+			if fn.name.begins_with("__"):
+				return fail("TypeError", "descriptor '%s' requires a '%s' object but received a '%s'" % [fn.name, fn.owner.name, type_name(args[0])])
 			return fail("TypeError", "descriptor '%s' for '%s' objects doesn't apply to a '%s' object" % [fn.name, fn.owner.name, type_name(args[0])])
 		count -= 1
 	if kw != null and not kw.is_empty():
@@ -833,6 +835,19 @@ func _run_throwing(error: O.Exc) -> Variant:
 
 
 ## generator.close(): null, nebo FAIL.
+## Generátory, které držel jen právě zavřený generátor (for x in jiny(): yield x). Počítají se odkazy z úklidu,
+## z rámce, z registrů a z proměnné tady.
+func _close_held(held: Array) -> Variant:
+	for item: Variant in held:
+		if item is O.Generator and item.state == 1:
+			var places := 0
+			for i in held.size():
+				places += int(is_same(held[i], item))
+			if item.get_reference_count() <= 3 + places and nested(close.bind(item)) is Vector2i:
+				return FAIL
+	return null
+
+
 func close(generator: O.Generator) -> Variant:
 	if generator.state == 2:
 		return fail("ValueError", "generator already executing")
@@ -842,9 +857,10 @@ func close(generator: O.Generator) -> Variant:
 	fail_with("GeneratorExit", [])
 	var error := exc
 	exc = null
+	var held: Array = generator.frame.r
 	var out: Variant = throw_in(generator, error)
 	if out is Vector2i:
 		if out == DONE or caught("GeneratorExit") or caught("StopIteration"):
-			return null
+			return _close_held(held)
 		return FAIL
 	return fail("RuntimeError", "generator ignored GeneratorExit")

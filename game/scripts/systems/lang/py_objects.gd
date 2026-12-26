@@ -479,7 +479,7 @@ static func slot(name: String, read: Callable, write := Callable()) -> Slot:
 
 static func bound(fn: Variant, me: Variant) -> Bound:
 	var out := Bound.new()
-	out.cls = METHOD
+	out.cls = NATIVE if fn is Native else METHOD
 	out.fn = fn
 	out.me = me
 	return out

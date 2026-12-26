@@ -159,6 +159,8 @@ def singledispatch(func):
             if isinstance(cls, type): return lambda f: register(cls, f)
             fn = cls
             cls = next(iter(fn.__annotations__.values()))
+            if isinstance(cls, str):
+                cls = {t.__name__: t for t in (int, float, str, bool, list, dict, tuple, set, frozenset, object)}.get(cls) or fn.__globals__[cls]
         registry[cls] = fn
         return fn
     def wrapper(*args, **kw):
@@ -853,7 +855,13 @@ class Enum(metaclass=EnumMeta):
     def value(self): return self._value_
     @staticmethod
     def _generate_next_value_(name, start, count, last_values):
-        return max(last_values) + 1 if last_values else start
+        if not last_values: return start
+        try: return max(last_values) + 1
+        except TypeError: pass
+        for value in reversed(last_values):
+            try: return value + 1
+            except TypeError: pass
+        return start
     @classmethod
     def _missing_(cls, value): return None
     def __repr__(self): return f'<{self.__class__.__name__}.{self._name_}: {self._value_!r}>'

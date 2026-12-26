@@ -220,9 +220,12 @@ static func _functions() -> void:
 	O.FUNCTION.final = true
 	O.slots(O.CODE, {})
 	O.slots(O.NATIVE, {
-		"__name__": func(_rt, x): return x.name,
-		"__qualname__": func(_rt, x): return x.name if x.owner == null else x.owner.name + "." + x.name,
-		"__module__": func(_rt, x): return "builtins" if x.owner == null else null,
+		"__name__": func(_rt, x): return x.name if x is O.Native else x.fn.name,
+		"__qualname__": func(_rt, x):
+			if x is O.Bound:
+				x = x.fn
+			return x.name if x.owner == null else x.owner.name + "." + x.name,
+		"__module__": func(_rt, x): return "builtins" if x is O.Native and x.owner == null else null,
 		"__doc__": func(_rt, _x): return null,
 		"__self__": func(_rt, x): return x.me,
 	})

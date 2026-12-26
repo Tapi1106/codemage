@@ -112,10 +112,11 @@ const LOOP_MARK := 99   ## d: počet akcí na začátku průchodu
 const LOOP_PASS := 100  ## d a w: konec průchodu, w hloubka cyklu
 const NEW_CELL := 101   ## d a: buňka s hodnotou a
 const DEFAULT := 102    ## d a: a.__iter__ pro yield from
+const ABANDON := 103    ## d a b: konec cyklu přes break nebo return, a = jeho iterátor, b = zdroj
 
 ## Délka vzácných instrukcí od RARE.
 const LENGTHS: Array[int] = [4, 4, 3, 6, 5, 4, 3, 3, 6, 5, 4, 4, 3, 5, 4, 4, 4, 4, 4, 2, 3, 3, 4, 4, 3, 4, 3, 4, 4,
-	3, 3, 3, 4, 3, 6, 5, 4, 3, 5, 4, 5, 5, 6, 4, 4, 4, 2, 2, 4, 3, 3]
+	3, 3, 3, 4, 3, 6, 5, 4, 3, 5, 4, 5, 5, 6, 4, 4, 4, 2, 2, 4, 3, 3, 4]
 
 ## Operátory pro BINARY a INPLACE.
 const NAMES: Array[String] = ["+", "-", "*", "%", "//", "/", "**", "<<", ">>", "&", "|", "^", "@"]

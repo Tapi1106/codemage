@@ -11,9 +11,20 @@ const UNESCAPES := {"\"": "\"", "\\": "\\", "/": "/", "n": "\n", "r": "\r", "t":
 
 static func content() -> Dictionary:
 	return {
-		"dumps": O.native("dumps", func(rt, a, k): return Writer.new(rt, k if k != null else {}).start(a[0]), 1, 1, OPTIONS),
+		"dumps": O.native("dumps", _dumps, 1, 1, OPTIONS),
 		"loads": O.native("loads", _loads, 1, 1, ["cls", "object_hook", "parse_float", "parse_int", "object_pairs_hook"]),
 	}
+
+
+## Vlastní cls=... má poslední slovo: vyrobí se a zavolá se jeho encode().
+static func _dumps(rt: Object, args: Array, kw: Variant) -> Variant:
+	var options: Dictionary = kw.duplicate() if kw != null else {}
+	var encoder: Variant = options.get("cls")
+	options.erase("cls")
+	if encoder == null:
+		return Writer.new(rt, options).start(args[0])
+	var made: Variant = rt.call_now(encoder, [], options)
+	return made if made is Vector2i else rt.call_method(made, "encode", [args[0]])
 
 
 class Writer extends RefCounted:

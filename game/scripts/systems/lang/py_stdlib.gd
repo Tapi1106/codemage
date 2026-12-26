@@ -218,6 +218,18 @@ class JSONDecodeError(ValueError):
         self.doc = doc
         self.pos = pos
 
+class JSONEncoder:
+    def __init__(self, **options):
+        self._options = options
+        if options.get('default') is not None: self.default = options['default']
+    def default(self, o):
+        raise TypeError(f'Object of type {o.__class__.__name__} is not JSON serializable')
+    def encode(self, o): return dumps(o, **{**self._options, 'default': self.default})
+    def iterencode(self, o): yield self.encode(o)
+class JSONDecoder:
+    def __init__(self, **options): self._options = options
+    def decode(self, s): return loads(s, **self._options)
+
 def dump(obj, fp, **kw): fp.write(dumps(obj, **kw))
 def load(fp, **kw): return loads(fp.read(), **kw)
 """,
