@@ -36,6 +36,18 @@ def load(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
 
+# Jména oblastí Stromu Znalostí, která v C++ mluví o věcech jen z C++; jazyk si je smí přepsat přes region().
+PLAIN_REGIONS = {
+    "6": {"cs": "Propast Ozvěn", "en": "Abyss of Echoes"},
+    "7": {"cs": "Citadela Záznamů", "en": "Citadel of Records"},
+    "8": {"cs": "Věž Algoritmů", "en": "Tower of Algorithms"},
+    "9": {"cs": "Brána Programů", "en": "Program Gate"},
+    "10": {"cs": "Město Funkčních Cechů", "en": "City of Function Guilds"},
+    "11": {"cs": "Sklady Algoritmů", "en": "Algorithm Warehouses"},
+    "15": {"cs": "Akademie Pythonu", "en": "Python Academy"},
+}
+# Opravy rozbitých věcí a lekce s golemem (entry funkcí), které musí mít každý jazyk.
+REPAIRS = ["uderu", "prkna", "utocit", "kroky", "stit", "reaguj"]
 BASE = {q["id"]: q for q in (load("quests/" + f.name) for f in sorted((DATA / "quests").glob("*.json")))}
 SLOTS = [i for i, q in BASE.items() if q["type"] in CODE_TYPES]
 MAINS = [i for i, q in BASE.items() if (q["type"] in ("talk", "boss") or i == "r1_meadow_patrol")]
@@ -292,7 +304,7 @@ class Language:
             "solution": solution, "entry": entry, "tests": tests, "params": params, "start": 5})
 
     def region(self, region, name):
-        """Jméno oblasti ve Stromu Znalostí. Klíče: 1 až 8, jadro, 9 až 15, finale2 (viz knowledge/python.json)."""
+        """Jméno oblasti ve Stromu Znalostí. Klíče: 1 až 8, jadro, 9 až 15, finale2 (viz knowledge/concepts.json)."""
         self.regions[str(region)] = pair(name)
 
     def say(self, key, cs, en):
@@ -327,7 +339,7 @@ class Language:
     # ------------------------------------------------------------ výstup
 
     def _curriculum(self):
-        original = load("knowledge/python.json")
+        original = load("knowledge/concepts.json")
         lessons, concepts, challenges, primary = {}, [], [], {}
         previous = []
         for t in self.topics:
@@ -352,7 +364,7 @@ class Language:
                     "starter_code": c["starter"], "solution": c["solution"], "tests": tests})
         out = {"lessons": lessons, "aliases": {"expressions": "variables", "vector": "arrays", "game_vs_cpp": "variables", "hacking": "conditions",
                "nested_loops": "loops", "logic": "short_circuit", "string_index": "string"}, "primary": primary, "concepts": concepts,
-               "regions": {**original["regions"], **self.regions}, "region_order": original["region_order"], "challenges": challenges}
+               "regions": {**original["regions"], **PLAIN_REGIONS, **self.regions}, "region_order": original["region_order"], "challenges": challenges}
         return out
 
     def _guidebook(self):
@@ -417,8 +429,8 @@ class Language:
         for i in range(1, 18):
             if not any(t["region"] == str(i) for t in self.topics):
                 errors.append("oblast %d nemá téma" % i)
-        errors += ["chybí kouzlo %s" % i for i in load("boss_spells/python.json") if i not in self.boss_spells]
-        errors += ["chybí oprava %s" % i for i in load("tutorial/python_repairs.json") if i not in self.repairs]
+        errors += ["chybí kouzlo %s" % i for i in sorted(f.stem for f in (DATA / "boss_spells").glob("*.json")) if i not in self.boss_spells]
+        errors += ["chybí oprava %s" % i for i in REPAIRS if i not in self.repairs]
         errors += ["chybí výzva %s" % q["id"] for q in load("master/challenges.json")["challenges"] if q["id"] not in self.challenges]
         if self.prologue_edit is None:
             errors.append("chybí prolog")

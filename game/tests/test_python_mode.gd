@@ -74,7 +74,7 @@ func test_python_quest_references_pass() -> void:
 
 
 func test_python_boss_spells_preserve_unedited_combat() -> void:
-	var variants: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/boss_spells/python.json"))
+	var variants: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/languages/python/boss_spells.json"))
 	var cpp := {}
 	var host := func(_name, _args): return null
 	for id in variants:
@@ -363,3 +363,16 @@ func test_python_game_windows_show_selected_language() -> void:
 	assert_eq(result.output, "4\n")
 	editor.close()
 	assert_true(Quests.node_by_id("dean", "start").cs.contains("Akademii Pythonu"))
+
+
+func test_outdated_draft_stays_under_the_new_assignment() -> void:
+	var editor := preload("res://scripts/ui/quest_editor.gd")
+	var q := {"type": "write_function", "entry": "soucet", "code_language": "python"}
+	var starter := "def soucet(a, b):\n    pass\n"
+	var old := "def stara(n):\n\n    return n\n"
+	var opened: String = editor.with_new_assignment(q, old, starter, false)
+	assert_true(opened.begins_with("def soucet(a, b):\n    pass\n\n# "), opened)
+	assert_true(opened.ends_with("# def stara(n):\n#\n#     return n\n"), opened)
+	assert_eq(editor.with_new_assignment(q, old, starter, true), old, "hotový úkol se nemění")
+	var current := "def soucet(a, b):\n    return a\n"
+	assert_eq(editor.with_new_assignment(q, current, starter, false), current, "rozepsaný kód nového zadání se nemění")

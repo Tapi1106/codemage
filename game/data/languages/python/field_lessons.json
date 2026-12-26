@@ -1,0 +1,6893 @@
+{
+ "field_01_1_2": {
+  "code_language": "python",
+  "template": "def zbyle(penize, utraceno):\n    return penize + utraceno\n",
+  "solution": "def zbyle(penize, utraceno):\n    return penize - utraceno\n",
+  "entry": "zbyle",
+  "desc_cs": "Z peněz něco utratíš. Vrať, kolik zbude.",
+  "desc_en": "You spend some of your money. Return what is left.",
+  "tests": [
+   {
+    "args": [
+     10,
+     3
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     8,
+     8
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     25,
+     0
+    ],
+    "expect": 25,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_2_2": {
+  "code_language": "python",
+  "template": "def prumer_tri(a, b, c):\n    return a + b + c / 3\n",
+  "solution": "def prumer_tri(a, b, c):\n    return (a + b + c) / 3\n",
+  "entry": "prumer_tri",
+  "desc_cs": "Vrať přesný průměr tří čísel.",
+  "desc_en": "Return the exact average of three numbers.",
+  "tests": [
+   {
+    "args": [
+     3,
+     4,
+     5
+    ],
+    "expect": 4.0,
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     1,
+     2
+    ],
+    "expect": 1.3333333333333333,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     0,
+     0
+    ],
+    "expect": 0.0,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_3_1": {
+  "code_language": "python",
+  "template": "def krabice(kusy):\n    return kusy / 6\n",
+  "solution": "def krabice(kusy):\n    return kusy // 6\n",
+  "entry": "krabice",
+  "desc_cs": "Do krabice se vejde šest kusů. Vrať počet plných krabic.",
+  "desc_en": "A box holds six items. Return the number of full boxes.",
+  "tests": [
+   {
+    "args": [
+     14
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     18
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     5
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_3_2": {
+  "code_language": "python",
+  "template": "def navic(kusy):\n    return kusy // 5\n",
+  "solution": "def navic(kusy):\n    return kusy % 5\n",
+  "entry": "navic",
+  "desc_cs": "Věci se balí po pěti. Vrať, kolik jich zbude mimo balíky.",
+  "desc_en": "Items are packed in fives. Return how many are left over.",
+  "tests": [
+   {
+    "args": [
+     13
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     10
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     4
+    ],
+    "expect": 4,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_4_3": {
+  "code_language": "python",
+  "template": "def hlaska(pocet):\n    return \"Máš {pocet} mincí.\"\n",
+  "solution": "def hlaska(pocet):\n    return f\"Máš {pocet} mincí.\"\n",
+  "entry": "hlaska",
+  "desc_cs": "Text má obsahovat skutečný počet, ne jméno v závorkách. Oprav ho.",
+  "desc_en": "The text must contain the real count, not the name in braces. Fix it.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": "Máš 5 mincí.",
+    "visible": true
+   },
+   {
+    "args": [
+     12
+    ],
+    "expect": "Máš 12 mincí.",
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": "Máš 0 mincí.",
+    "visible": false
+   }
+  ]
+ },
+ "field_01_7_1": {
+  "code_language": "python",
+  "template": "def minuty_celkem(hodiny, minuty):\n    return hodiny * 60 ____ minuty\n",
+  "solution": "def minuty_celkem(hodiny, minuty):\n    return hodiny * 60 + minuty\n",
+  "entry": "minuty_celkem",
+  "desc_cs": "Doplň znaménko: spočítej celkový počet minut z hodin a minut.",
+  "desc_en": "Fill in the operator: total minutes from hours and minutes.",
+  "tests": [
+   {
+    "args": [
+     1,
+     15
+    ],
+    "expect": 75,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     9
+    ],
+    "expect": 9,
+    "visible": true
+   },
+   {
+    "args": [
+     2,
+     0
+    ],
+    "expect": 120,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_7_2": {
+  "code_language": "python",
+  "template": "def posledni(cislo):\n    return cislo // 10\n",
+  "solution": "def posledni(cislo):\n    return cislo % 10\n",
+  "entry": "posledni",
+  "desc_cs": "Vrať poslední číslici nezáporného čísla.",
+  "desc_en": "Return the last digit of a non-negative number.",
+  "tests": [
+   {
+    "args": [
+     347
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     50
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     8
+    ],
+    "expect": 8,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_8_2": {
+  "code_language": "python",
+  "template": "def zisk(trzba, naklady):\n    vysledek = naklady - trzba\n    return vysledek\n",
+  "solution": "def zisk(trzba, naklady):\n    vysledek = trzba - naklady\n    return vysledek\n",
+  "entry": "zisk",
+  "desc_cs": "Zisk je tržba bez nákladů. Oprav výpočet.",
+  "desc_en": "Profit is the takings without the costs. Fix the calculation.",
+  "tests": [
+   {
+    "args": [
+     20,
+     5
+    ],
+    "expect": 15,
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     9
+    ],
+    "expect": -6,
+    "visible": true
+   },
+   {
+    "args": [
+     7,
+     7
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_01_8_3": {
+  "code_language": "python",
+  "template": "def ucet(kusy, cena, poplatek):\n    celkem = kusy * cena\n    celkem = poplatek\n    return celkem\n",
+  "solution": "def ucet(kusy, cena, poplatek):\n    celkem = kusy * cena\n    celkem += poplatek\n    return celkem\n",
+  "entry": "ucet",
+  "desc_cs": "K ceně za všechny kusy se má poplatek přičíst, ne ji nahradit.",
+  "desc_en": "The fee must be added to the price of all items, not replace it.",
+  "tests": [
+   {
+    "args": [
+     3,
+     4,
+     2
+    ],
+    "expect": 14,
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     9,
+     1
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     5,
+     3
+    ],
+    "expect": 3,
+    "visible": false
+   }
+  ]
+ },
+ "field_02_1_2": {
+  "code_language": "python",
+  "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 10\n    return cena\n",
+  "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 10\n    return cena\n",
+  "entry": "sleva",
+  "desc_cs": "Od stovky výš platí sleva 10, jinak cena zůstává.",
+  "desc_en": "From one hundred up there is a discount of 10, otherwise the price stays.",
+  "tests": [
+   {
+    "args": [
+     150
+    ],
+    "expect": 140,
+    "visible": true
+   },
+   {
+    "args": [
+     100
+    ],
+    "expect": 90,
+    "visible": true
+   },
+   {
+    "args": [
+     99
+    ],
+    "expect": 99,
+    "visible": false
+   }
+  ]
+ },
+ "field_02_2_2": {
+  "code_language": "python",
+  "template": "def pustit(klic, zakazany):\n    return klic or not zakazany\n",
+  "solution": "def pustit(klic, zakazany):\n    return klic and not zakazany\n",
+  "entry": "pustit",
+  "desc_cs": "Pustit smí jen ten, kdo má klíč a zároveň není zakázaný.",
+  "desc_en": "Only someone with a key who is not banned may pass.",
+  "tests": [
+   {
+    "args": [
+     true,
+     false
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     true,
+     true
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     false,
+     false
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     false,
+     true
+    ],
+    "expect": false,
+    "visible": false
+   }
+  ]
+ },
+ "field_02_3_1": {
+  "code_language": "python",
+  "template": "def znamenko(n):\n    return \"zaporne nebo nula\" if n > 0 else \"kladne\"\n",
+  "solution": "def znamenko(n):\n    return \"kladne\" if n > 0 else \"zaporne nebo nula\"\n",
+  "entry": "znamenko",
+  "desc_cs": "Kladné číslo dá kladne, ostatní zaporne nebo nula.",
+  "desc_en": "A positive number gives kladne, everything else zaporne nebo nula.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": "kladne",
+    "visible": true
+   },
+   {
+    "args": [
+     -3
+    ],
+    "expect": "zaporne nebo nula",
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": "zaporne nebo nula",
+    "visible": false
+   }
+  ]
+ },
+ "field_02_3_2": {
+  "code_language": "python",
+  "template": "def sude(n):\n    return n % 2 == 1\n",
+  "solution": "def sude(n):\n    return n % 2 == 0\n",
+  "entry": "sude",
+  "desc_cs": "Vrať True jen pro sudé číslo.",
+  "desc_en": "Return True only for an even number.",
+  "tests": [
+   {
+    "args": [
+     4
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     7
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": true,
+    "visible": false
+   }
+  ]
+ },
+ "field_02_4_3": {
+  "code_language": "python",
+  "template": "def semafor(barva):\n    match barva:\n        case \"zelena\":\n            return \"jdi\"\n        case \"cervena\":\n            return \"cekej\"\n        case _:\n            return \"cekej\"\n",
+  "solution": "def semafor(barva):\n    match barva:\n        case \"zelena\":\n            return \"jdi\"\n        case \"cervena\":\n            return \"stuj\"\n        case _:\n            return \"cekej\"\n",
+  "entry": "semafor",
+  "desc_cs": "Barva zelena znamená jdi, cervena stuj, jiná cekej.",
+  "desc_en": "zelena means jdi, cervena means stuj, anything else cekej.",
+  "tests": [
+   {
+    "args": [
+     "zelena"
+    ],
+    "expect": "jdi",
+    "visible": true
+   },
+   {
+    "args": [
+     "cervena"
+    ],
+    "expect": "stuj",
+    "visible": true
+   },
+   {
+    "args": [
+     "modra"
+    ],
+    "expect": "cekej",
+    "visible": false
+   }
+  ]
+ },
+ "field_02_7_1": {
+  "code_language": "python",
+  "template": "def osloveni(jmeno):\n    return jmeno and \"cizinec\"\n",
+  "solution": "def osloveni(jmeno):\n    return jmeno or \"cizinec\"\n",
+  "entry": "osloveni",
+  "desc_cs": "Vrať jméno, a když je prázdné, vrať cizinec.",
+  "desc_en": "Return the name, or cizinec when it is empty.",
+  "tests": [
+   {
+    "args": [
+     "Vela"
+    ],
+    "expect": "Vela",
+    "visible": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": "cizinec",
+    "visible": true
+   },
+   {
+    "args": [
+     "Orm"
+    ],
+    "expect": "Orm",
+    "visible": false
+   }
+  ]
+ },
+ "field_02_7_2": {
+  "code_language": "python",
+  "template": "def v_rozsahu(x):\n    return x >= 1 ____ x <= 10\n",
+  "solution": "def v_rozsahu(x):\n    return x >= 1 and x <= 10\n",
+  "entry": "v_rozsahu",
+  "desc_cs": "Doplň: číslo je v rozsahu od 1 do 10 včetně.",
+  "desc_en": "Fill in: the number is in the range 1 to 10 inclusive.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     11
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     10
+    ],
+    "expect": true,
+    "visible": false
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": false,
+    "visible": false
+   }
+  ]
+ },
+ "field_02_8_2": {
+  "code_language": "python",
+  "template": "def vekova_skupina(vek):\n    if vek <= 12:\n        return \"dite\"\n    if vek <= 64:\n        return \"senior\"\n    return \"dospely\"\n",
+  "solution": "def vekova_skupina(vek):\n    if vek <= 12:\n        return \"dite\"\n    if vek <= 64:\n        return \"dospely\"\n    return \"senior\"\n",
+  "entry": "vekova_skupina",
+  "desc_cs": "Do 12 let je dítě, do 64 dospělý, jinak senior.",
+  "desc_en": "Up to 12 a child, up to 64 an adult, otherwise a senior.",
+  "tests": [
+   {
+    "args": [
+     7
+    ],
+    "expect": "dite",
+    "visible": true
+   },
+   {
+    "args": [
+     30
+    ],
+    "expect": "dospely",
+    "visible": true
+   },
+   {
+    "args": [
+     65
+    ],
+    "expect": "senior",
+    "visible": false
+   },
+   {
+    "args": [
+     12
+    ],
+    "expect": "dite",
+    "visible": false
+   }
+  ]
+ },
+ "field_02_8_3": {
+  "code_language": "python",
+  "template": "def vikend(den):\n    return den == 6 and den == 7\n",
+  "solution": "def vikend(den):\n    return den == 6 or den == 7\n",
+  "entry": "vikend",
+  "desc_cs": "Víkend jsou dny 6 a 7.",
+  "desc_en": "Days 6 and 7 are the weekend.",
+  "tests": [
+   {
+    "args": [
+     6
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     7
+    ],
+    "expect": true,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_1_2": {
+  "code_language": "python",
+  "template": "def soucet_do(n):\n    s = 0\n    for i in range(1, n):\n        s += i\n    return s\n",
+  "solution": "def soucet_do(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n",
+  "entry": "soucet_do",
+  "desc_cs": "Sečti čísla od 1 do n, poslední nesmí chybět.",
+  "desc_en": "Add the numbers from 1 to n, the last one must not be missing.",
+  "tests": [
+   {
+    "args": [
+     4
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_2_2": {
+  "code_language": "python",
+  "template": "def pocet_sudych(n):\n    pocet = 0\n    for i in range(1, n + 1):\n        if i % 2 == 1:\n            pocet += 1\n    return pocet\n",
+  "solution": "def pocet_sudych(n):\n    pocet = 0\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            pocet += 1\n    return pocet\n",
+  "entry": "pocet_sudych",
+  "desc_cs": "Spočítej sudá čísla od 1 do n.",
+  "desc_en": "Count the even numbers from 1 to n.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     8
+    ],
+    "expect": 4,
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_3_1": {
+  "code_language": "python",
+  "template": "def davky(n):\n    pocet = 0\n    while n > 4:\n        n -= 4\n        pocet += 1\n    return pocet\n",
+  "solution": "def davky(n):\n    pocet = 0\n    while n >= 4:\n        n -= 4\n        pocet += 1\n    return pocet\n",
+  "entry": "davky",
+  "desc_cs": "Spočítej, kolikrát se dá od n odečíst 4, než zbude méně.",
+  "desc_en": "Count how many times 4 can be taken from n before less remains.",
+  "tests": [
+   {
+    "args": [
+     10
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     12
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     4
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_3_2": {
+  "code_language": "python",
+  "template": "def pulky(n):\n    pocet = 0\n    while n > 1:\n        pocet += 1\n    return pocet\n",
+  "solution": "def pulky(n):\n    pocet = 0\n    while n > 1:\n        n //= 2\n        pocet += 1\n    return pocet\n",
+  "entry": "pulky",
+  "desc_cs": "Cyklus nesmí běžet donekonečna.",
+  "desc_en": "The loop must not run forever.",
+  "tests": [
+   {
+    "args": [
+     8
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     5
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_4_3": {
+  "code_language": "python",
+  "template": "def nasob(a, b):\n    vysledek = 0\n    for i in range(a):\n        vysledek ____ b\n    return vysledek\n",
+  "solution": "def nasob(a, b):\n    vysledek = 0\n    for i in range(a):\n        vysledek += b\n    return vysledek\n",
+  "entry": "nasob",
+  "desc_cs": "Doplň: násobení sčítáním, a-krát b.",
+  "desc_en": "Fill in: multiplication by adding, a times b.",
+  "tests": [
+   {
+    "args": [
+     3,
+     4
+    ],
+    "expect": 12,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     2
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     9
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_7_1": {
+  "code_language": "python",
+  "template": "def soucin(n):\n    vysledek = 0\n    for i in range(1, n + 1):\n        vysledek *= i\n    return vysledek\n",
+  "solution": "def soucin(n):\n    vysledek = 1\n    for i in range(1, n + 1):\n        vysledek *= i\n    return vysledek\n",
+  "entry": "soucin",
+  "desc_cs": "Faktoriál je součin 1 krát 2 až n.",
+  "desc_en": "A factorial is the product of 1 times 2 up to n.",
+  "tests": [
+   {
+    "args": [
+     4
+    ],
+    "expect": 24,
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_7_2": {
+  "code_language": "python",
+  "template": "def odpocet(n):\n    s = 0\n    for i in range(n, 0):\n        s += i\n    return s\n",
+  "solution": "def odpocet(n):\n    s = 0\n    for i in range(n, 0, -1):\n        s += i\n    return s\n",
+  "entry": "odpocet",
+  "desc_cs": "Odpočet má jít od n dolů po jedné a sečíst čísla.",
+  "desc_en": "The countdown should go from n down by one and add the numbers.",
+  "tests": [
+   {
+    "args": [
+     4
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     2
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_8_2": {
+  "code_language": "python",
+  "template": "def dalsi_patka(n):\n    nalez = 0\n    for i in range(n + 1, n + 6):\n        if i % 5 == 0:\n            nalez = i\n            continue\n    return nalez + n\n",
+  "solution": "def dalsi_patka(n):\n    nalez = 0\n    for i in range(n + 1, n + 6):\n        if i % 5 == 0:\n            nalez = i\n            break\n    return nalez\n",
+  "entry": "dalsi_patka",
+  "desc_cs": "Najdi první násobek pěti větší než n a ukonči hledání.",
+  "desc_en": "Find the first multiple of five above n and stop searching.",
+  "tests": [
+   {
+    "args": [
+     3
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     10
+    ],
+    "expect": 15,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 5,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_8_3": {
+  "code_language": "python",
+  "template": "def soucet_bez(n, chybi):\n    s = 0\n    for i in range(1, n + 1):\n        if i == chybi:\n            break\n        s += i\n    return s\n",
+  "solution": "def soucet_bez(n, chybi):\n    s = 0\n    for i in range(1, n + 1):\n        if i == chybi:\n            continue\n        s += i\n    return s\n",
+  "entry": "soucet_bez",
+  "desc_cs": "Přeskoč číslo, které chybí, a sečti ostatní od 1 do n.",
+  "desc_en": "Skip the missing number and add the others from 1 to n.",
+  "tests": [
+   {
+    "args": [
+     5,
+     2
+    ],
+    "expect": 13,
+    "visible": true
+   },
+   {
+    "args": [
+     4,
+     4
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     9
+    ],
+    "expect": 6,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_1_2": {
+  "code_language": "python",
+  "template": "def obsah(a, b):\n    plocha = a * b\n",
+  "solution": "def obsah(a, b):\n    plocha = a * b\n    return plocha\n",
+  "entry": "obsah",
+  "desc_cs": "Vrať výsledek funkce, ne jen jeho výpočet.",
+  "desc_en": "Return the function's result, do not just compute it.",
+  "tests": [
+   {
+    "args": [
+     3,
+     4
+    ],
+    "expect": 12,
+    "visible": true
+   },
+   {
+    "args": [
+     2,
+     5
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     9
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_2_2": {
+  "code_language": "python",
+  "template": "def ctverec(x):\n    return x * x\n\ndef soucet_ctvercu(a, b):\n    return ctverec(a) + b\n",
+  "solution": "def ctverec(x):\n    return x * x\n\ndef soucet_ctvercu(a, b):\n    return ctverec(a) + ctverec(b)\n",
+  "entry": "soucet_ctvercu",
+  "desc_cs": "Použij pomocnou funkci čtverec a sečti dva čtverce.",
+  "desc_en": "Use the helper ctverec and add two squares.",
+  "tests": [
+   {
+    "args": [
+     2,
+     3
+    ],
+    "expect": 13,
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     4
+    ],
+    "expect": 17,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_3_1": {
+  "code_language": "python",
+  "template": "def meze(a, b):\n    return min(a, b), max(a, b)\n\ndef rozdil(a, b):\n    velke, male = meze(a, b)\n    return velke - male\n",
+  "solution": "def meze(a, b):\n    return min(a, b), max(a, b)\n\ndef rozdil(a, b):\n    male, velke = meze(a, b)\n    return velke - male\n",
+  "entry": "rozdil",
+  "desc_cs": "Funkce vrací dvě hodnoty, ulož je ve správném pořadí.",
+  "desc_en": "The function returns two values, store them in the right order.",
+  "tests": [
+   {
+    "args": [
+     2,
+     9
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     10,
+     4
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     5
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_3_2": {
+  "code_language": "python",
+  "template": "def celkem(cena, dan=1):\n    return cena + dan\n",
+  "solution": "def celkem(cena, dan=0):\n    return cena + dan\n",
+  "entry": "celkem",
+  "desc_cs": "Výchozí daň má být nula.",
+  "desc_en": "The default tax should be zero.",
+  "tests": [
+   {
+    "args": [
+     10
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     10,
+     2
+    ],
+    "expect": 12,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_4_3": {
+  "code_language": "python",
+  "template": "def rozdil(velke, male):\n    return velke - male\n\ndef ukol(a, b):\n    return rozdil(male=a, velke=b)\n",
+  "solution": "def rozdil(velke, male):\n    return velke - male\n\ndef ukol(a, b):\n    return rozdil(male=b, velke=a)\n",
+  "entry": "ukol",
+  "desc_cs": "Argumenty jdou v opačném pořadí, pojmenuj je správně.",
+  "desc_en": "The arguments are swapped, name them correctly.",
+  "tests": [
+   {
+    "args": [
+     9,
+     4
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     7,
+     10
+    ],
+    "expect": -3,
+    "visible": true
+   },
+   {
+    "args": [
+     6,
+     6
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_7_1": {
+  "code_language": "python",
+  "template": "def mocnina(a, n):\n    return a * mocnina(a, n - 1)\n",
+  "solution": "def mocnina(a, n):\n    if n == 0:\n        return 1\n    return a * mocnina(a, n - 1)\n",
+  "entry": "mocnina",
+  "desc_cs": "Rekurzi chybí základní případ pro nulu.",
+  "desc_en": "The recursion is missing the base case for zero.",
+  "tests": [
+   {
+    "args": [
+     2,
+     3
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     2
+    ],
+    "expect": 25,
+    "visible": true
+   },
+   {
+    "args": [
+     7,
+     0
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_7_2": {
+  "code_language": "python",
+  "template": "def kroky(n):\n    if n <= 0:\n        return 0\n    return 1 + kroky(n + 1)\n",
+  "solution": "def kroky(n):\n    if n <= 0:\n        return 0\n    return 1 + kroky(n - 1)\n",
+  "entry": "kroky",
+  "desc_cs": "Rekurze musí v každém volání postupovat k nule.",
+  "desc_en": "Each call must move the recursion toward zero.",
+  "tests": [
+   {
+    "args": [
+     3
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_8_2": {
+  "code_language": "python",
+  "template": "def dvojnasobek(n):\n    print(n * 2)\n",
+  "solution": "def dvojnasobek(n):\n    return n * 2\n",
+  "entry": "dvojnasobek",
+  "desc_cs": "Funkce má vrátit hodnotu, ne ji jen vytisknout.",
+  "desc_en": "The function must return the value, not just print it.",
+  "tests": [
+   {
+    "args": [
+     4
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     9
+    ],
+    "expect": 18,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_04_8_3": {
+  "code_language": "python",
+  "template": "def stitek(vec, pocet):\n    return f\"{pocet}x {vec}\"\n\ndef popis(vec, n):\n    return stitek(n, vec)\n",
+  "solution": "def stitek(vec, pocet):\n    return f\"{pocet}x {vec}\"\n\ndef popis(vec, n):\n    return stitek(vec, n)\n",
+  "entry": "popis",
+  "desc_cs": "Volej pomocnou funkci se dvěma argumenty ve správném pořadí.",
+  "desc_en": "Call the helper with two arguments in the right order.",
+  "tests": [
+   {
+    "args": [
+     "mec",
+     2
+    ],
+    "expect": "2x mec",
+    "visible": true
+   },
+   {
+    "args": [
+     "luk",
+     1
+    ],
+    "expect": "1x luk",
+    "visible": true
+   },
+   {
+    "args": [
+     "sul",
+     0
+    ],
+    "expect": "0x sul",
+    "visible": false
+   }
+  ]
+ },
+ "field_05_1_2": {
+  "code_language": "python",
+  "template": "def posledni(hodnoty):\n    return hodnoty[len(hodnoty)]\n",
+  "solution": "def posledni(hodnoty):\n    return hodnoty[-1]\n",
+  "entry": "posledni",
+  "desc_cs": "Vrať poslední prvek seznamu.",
+  "desc_en": "Return the last item of the list.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      8
+     ]
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5,
+      4
+     ]
+    ],
+    "expect": 4,
+    "visible": false
+   }
+  ]
+ },
+ "field_05_2_2": {
+  "code_language": "python",
+  "template": "def pridej(veci, nova):\n    veci.insert(0, nova)\n    return veci\n",
+  "solution": "def pridej(veci, nova):\n    veci.append(nova)\n    return veci\n",
+  "entry": "pridej",
+  "desc_cs": "Přidej na konec seznamu zadanou věc.",
+  "desc_en": "Add the given item to the end of the list.",
+  "tests": [
+   {
+    "args": [
+     [
+      "a"
+     ],
+     "b"
+    ],
+    "expect": [
+     "a",
+     "b"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     3
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     "x"
+    ],
+    "expect": [
+     "x"
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_05_3_1": {
+  "code_language": "python",
+  "template": "def pocet_kladnych(hodnoty):\n    pocet = 0\n    for h in hodnoty:\n        if h >= 0:\n            pocet += 1\n    return pocet\n",
+  "solution": "def pocet_kladnych(hodnoty):\n    pocet = 0\n    for h in hodnoty:\n        if h > 0:\n            pocet += 1\n    return pocet\n",
+  "entry": "pocet_kladnych",
+  "desc_cs": "Spočítej kladná čísla v seznamu.",
+  "desc_en": "Count the positive numbers in the list.",
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      -1,
+      0
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_05_3_2": {
+  "code_language": "python",
+  "template": "def pocet_slov(veta):\n    return len(veta)\n",
+  "solution": "def pocet_slov(veta):\n    return len(veta.split())\n",
+  "entry": "pocet_slov",
+  "desc_cs": "Rozděl větu na slova a vrať jejich počet.",
+  "desc_en": "Split the sentence into words and return how many there are.",
+  "tests": [
+   {
+    "args": [
+     "ohen a led"
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     "runa"
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_05_4_3": {
+  "code_language": "python",
+  "template": "def spoj(slova):\n    return \"-\".join(slova)\n",
+  "solution": "def spoj(slova):\n    return \", \".join(slova)\n",
+  "entry": "spoj",
+  "desc_cs": "Spoj slova čárkou a mezerou.",
+  "desc_en": "Join the words with a comma and a space.",
+  "tests": [
+   {
+    "args": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "expect": "a, b",
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "mec"
+     ]
+    ],
+    "expect": "mec",
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": "",
+    "visible": false
+   }
+  ]
+ },
+ "field_05_7_1": {
+  "code_language": "python",
+  "template": "def upravit(text):\n    return text.upper()\n",
+  "solution": "def upravit(text):\n    return text.strip().upper()\n",
+  "entry": "upravit",
+  "desc_cs": "Vrať text velkými písmeny s oříznutými mezerami.",
+  "desc_en": "Return the text in capitals with surrounding spaces removed.",
+  "tests": [
+   {
+    "args": [
+     "  led "
+    ],
+    "expect": "LED",
+    "visible": true
+   },
+   {
+    "args": [
+     "ohen"
+    ],
+    "expect": "OHEN",
+    "visible": true
+   },
+   {
+    "args": [
+     "   "
+    ],
+    "expect": "",
+    "visible": false
+   }
+  ]
+ },
+ "field_05_7_2": {
+  "code_language": "python",
+  "template": "def prvni_dva(hodnoty):\n    return hodnoty[1:3]\n",
+  "solution": "def prvni_dva(hodnoty):\n    return hodnoty[:2]\n",
+  "entry": "prvni_dva",
+  "desc_cs": "Vrať první dva prvky seznamu.",
+  "desc_en": "Return the first two items of the list.",
+  "tests": [
+   {
+    "args": [
+     [
+      5,
+      6,
+      7
+     ]
+    ],
+    "expect": [
+     5,
+     6
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      9,
+      8
+     ]
+    ],
+    "expect": [
+     9,
+     8
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expect": [
+     1
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_05_8_2": {
+  "code_language": "python",
+  "template": "def obrat(hodnoty):\n    return hodnoty[::____]\n",
+  "solution": "def obrat(hodnoty):\n    return hodnoty[::-1]\n",
+  "entry": "obrat",
+  "desc_cs": "Doplň: otoč seznam pozpátku řezem.",
+  "desc_en": "Fill in: reverse the list with a slice.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expect": [
+     3,
+     2,
+     1
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      5
+     ]
+    ],
+    "expect": [
+     5,
+     4
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   }
+  ]
+ },
+ "field_05_8_3": {
+  "code_language": "python",
+  "template": "def kraje(hodnoty):\n    return hodnoty[1] + hodnoty[-1]\n",
+  "solution": "def kraje(hodnoty):\n    return hodnoty[0] + hodnoty[-1]\n",
+  "entry": "kraje",
+  "desc_cs": "Sečti první a poslední prvek neprázdného seznamu.",
+  "desc_en": "Add the first and last item of a non-empty list.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expect": 4,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5,
+      9
+     ]
+    ],
+    "expect": 14,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      7,
+      0,
+      0
+     ]
+    ],
+    "expect": 7,
+    "visible": false
+   }
+  ]
+ },
+ "field_06_1_2": {
+  "code_language": "python",
+  "template": "def pridej(veci, nova):\n    kopie = veci\n    kopie.append(nova)\n    return [veci, kopie]\n",
+  "solution": "def pridej(veci, nova):\n    kopie = veci.copy()\n    kopie.append(nova)\n    return [veci, kopie]\n",
+  "entry": "pridej",
+  "desc_cs": "Vrať seznam s přidanou položkou. Původní seznam se nesmí změnit, proto vrať oba: [původní, nový].",
+  "desc_en": "Return the list with an added item. The original must not change, so return both: [original, new].",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     3
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     5
+    ],
+    "expect": [
+     [],
+     [
+      5
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      7
+     ],
+     7
+    ],
+    "expect": [
+     [
+      7
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_06_2_2": {
+  "code_language": "python",
+  "template": "def nebo_deset(hodnota):\n    return hodnota or 10\n",
+  "solution": "def nebo_deset(hodnota):\n    return 10 if hodnota is None else hodnota\n",
+  "entry": "nebo_deset",
+  "desc_cs": "Hodnota None znamená, že nic nepřišlo, a nahradí se desítkou. Nula je platná hodnota.",
+  "desc_en": "None means that nothing arrived and ten replaces it. Zero is a valid value.",
+  "tests": [
+   {
+    "args": [
+     null
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     4
+    ],
+    "expect": 4,
+    "visible": false
+   }
+  ]
+ },
+ "field_06_3_1": {
+  "code_language": "python",
+  "template": "def prohod(a, b):\n    a = b\n    b = a\n    return [a, b]\n",
+  "solution": "def prohod(a, b):\n    a, b = b, a\n    return [a, b]\n",
+  "entry": "prohod",
+  "desc_cs": "Prohoď dvě hodnoty a vrať je jako seznam.",
+  "desc_en": "Swap two values and return them as a list.",
+  "tests": [
+   {
+    "args": [
+     1,
+     2
+    ],
+    "expect": [
+     2,
+     1
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     0
+    ],
+    "expect": [
+     0,
+     5
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     -3,
+     8
+    ],
+    "expect": [
+     8,
+     -3
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_06_3_2": {
+  "code_language": "python",
+  "template": "def mrizka(radky):\n    pole = [[0] * 3] * radky\n    pole[0][0] = 1\n    return pole\n",
+  "solution": "def mrizka(radky):\n    pole = [[0] * 3 for _ in range(radky)]\n    pole[0][0] = 1\n    return pole\n",
+  "entry": "mrizka",
+  "desc_cs": "Vytvoř mřížku nul o daném počtu řádků a třech sloupcích a do levého horního rohu dej 1. Ostatní řádky zůstanou nulové.",
+  "desc_en": "Make a grid of zeros with the given number of rows and three columns and put 1 in the top left corner. The other rows stay zero.",
+  "tests": [
+   {
+    "args": [
+     2
+    ],
+    "expect": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": [
+     [
+      1,
+      0,
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_06_4_3": {
+  "code_language": "python",
+  "template": "def rozdel(cisla):\n    prvni, zbytek = cisla[0], cisla[2:]\n    return [prvni, zbytek]\n",
+  "solution": "def rozdel(cisla):\n    prvni, *zbytek = cisla\n    return [prvni, zbytek]\n",
+  "entry": "rozdel",
+  "desc_cs": "Vrať první prvek a seznam všech ostatních: [první, zbytek].",
+  "desc_en": "Return the first item and a list of all the others: [first, rest].",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expect": [
+     1,
+     [
+      2,
+      3
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      9
+     ]
+    ],
+    "expect": [
+     9,
+     []
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      4
+     ]
+    ],
+    "expect": [
+     4,
+     [
+      4
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_06_7_1": {
+  "code_language": "python",
+  "template": "def stejne(a, b):\n    return a is b\n",
+  "solution": "def stejne(a, b):\n    return a == b\n",
+  "entry": "stejne",
+  "desc_cs": "Zjisti, jestli oba seznamy obsahují totéž. Nemusí to být jeden a ten samý seznam.",
+  "desc_en": "Find out whether both lists contain the same values. They need not be one and the same list.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     []
+    ],
+    "expect": true,
+    "visible": false
+   }
+  ]
+ },
+ "field_06_7_2": {
+  "code_language": "python",
+  "template": "def serad(cisla):\n    return cisla.sort()\n",
+  "solution": "def serad(cisla):\n    return sorted(cisla)\n",
+  "entry": "serad",
+  "desc_cs": "Seřaď čísla do nového seznamu a vrať ho.",
+  "desc_en": "Sort the numbers into a new list and return it.",
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      1,
+      2
+     ]
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5
+     ]
+    ],
+    "expect": [
+     5
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   }
+  ]
+ },
+ "field_06_8_2": {
+  "code_language": "python",
+  "template": "def meze(cisla):\n    return min(cisla), max(cisla)\n\n\ndef rozpeti(cisla):\n    nejvic, nejmin = meze(cisla)\n    return nejvic - nejmin\n",
+  "solution": "def meze(cisla):\n    return min(cisla), max(cisla)\n\n\ndef rozpeti(cisla):\n    nejmin, nejvic = meze(cisla)\n    return nejvic - nejmin\n",
+  "entry": "rozpeti",
+  "desc_cs": "Pomocná funkce vrací dvojici nejmenší a největší. Vrať jejich rozdíl, nikdy ne záporný.",
+  "desc_en": "The helper returns a pair, the smallest and the largest. Return their difference, never a negative one.",
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      9,
+      4
+     ]
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5,
+      1
+     ]
+    ],
+    "expect": 4,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      3
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_06_8_3": {
+  "code_language": "python",
+  "template": "def plocha(dvojice):\n    soucet = 0\n    for x, y in dvojice:\n        soucet += x + y\n    return soucet\n",
+  "solution": "def plocha(dvojice):\n    soucet = 0\n    for x, y in dvojice:\n        soucet += x * y\n    return soucet\n",
+  "entry": "plocha",
+  "desc_cs": "V každé dvojici [x, y] vynásob x a y a výsledky sečti.",
+  "desc_en": "Multiply x and y in every pair [x, y] and add up the results.",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       5
+      ]
+     ]
+    ],
+    "expect": 26,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      [
+       1,
+       1
+      ]
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_07_1_2": {
+  "code_language": "python",
+  "template": "def celkem(zaznam):\n    return zaznam[\"cena\"] + zaznam[\"kusu\"]\n",
+  "solution": "def celkem(zaznam):\n    return zaznam[\"cena\"] * zaznam[\"kusu\"]\n",
+  "entry": "celkem",
+  "desc_cs": "Záznam je slovník s klíči cena a kusu. Vrať celkovou cenu.",
+  "desc_en": "A record is a dictionary with the keys cena (price) and kusu (count). Return the total price.",
+  "tests": [
+   {
+    "args": [
+     {
+      "cena": 5,
+      "kusu": 3
+     }
+    ],
+    "expect": 15,
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "cena": 7,
+      "kusu": 1
+     }
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "cena": 9,
+      "kusu": 0
+     }
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_07_2_2": {
+  "code_language": "python",
+  "template": "def po_sleve(zaznam):\n    return zaznam[\"cena\"] - zaznam[\"sleva\"]\n",
+  "solution": "def po_sleve(zaznam):\n    return zaznam[\"cena\"] - zaznam.get(\"sleva\", 0)\n",
+  "entry": "po_sleve",
+  "desc_cs": "Záznam nemusí mít klíč sleva. Když chybí, počítej s nulou.",
+  "desc_en": "A record may lack the key sleva (discount). Use zero when it is missing.",
+  "tests": [
+   {
+    "args": [
+     {
+      "cena": 20,
+      "sleva": 5
+     }
+    ],
+    "expect": 15,
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "cena": 8
+     }
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "cena": 3,
+      "sleva": 3
+     }
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_07_3_1": {
+  "code_language": "python",
+  "template": "class Truhla:\n    def __init__(self):\n        self.mince = 0\n\n    def pridej(self, kolik):\n        mince = kolik\n\n\ndef uspory(vklady):\n    truhla = Truhla()\n    for vklad in vklady:\n        truhla.pridej(vklad)\n    return truhla.mince\n",
+  "solution": "class Truhla:\n    def __init__(self):\n        self.mince = 0\n\n    def pridej(self, kolik):\n        self.mince += kolik\n\n\ndef uspory(vklady):\n    truhla = Truhla()\n    for vklad in vklady:\n        truhla.pridej(vklad)\n    return truhla.mince\n",
+  "entry": "uspory",
+  "desc_cs": "Truhla má v atributu sčítat všechny vklady, ale metoda pridej si je nechává pro sebe.",
+  "desc_en": "The chest should add up all deposits in an attribute, but the method pridej keeps them to itself.",
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      3
+     ]
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      10
+     ]
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_07_3_2": {
+  "code_language": "python",
+  "template": "class Batoh:\n    veci = []\n\n    def vloz(self, vec):\n        self.veci.append(vec)\n\n\ndef dva_batohy(prvni, druhy):\n    a, b = Batoh(), Batoh()\n    a.vloz(prvni)\n    b.vloz(druhy)\n    return [a.veci, b.veci]\n",
+  "solution": "class Batoh:\n    def __init__(self):\n        self.veci = []\n\n    def vloz(self, vec):\n        self.veci.append(vec)\n\n\ndef dva_batohy(prvni, druhy):\n    a, b = Batoh(), Batoh()\n    a.vloz(prvni)\n    b.vloz(druhy)\n    return [a.veci, b.veci]\n",
+  "entry": "dva_batohy",
+  "desc_cs": "Každý batoh má mít vlastní seznam věcí. Teď ho sdílejí všechny.",
+  "desc_en": "Every backpack should have its own list of things. Right now they all share one.",
+  "tests": [
+   {
+    "args": [
+     1,
+     2
+    ],
+    "expect": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     0
+    ],
+    "expect": [
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     -5,
+     9
+    ],
+    "expect": [
+     [
+      -5
+     ],
+     [
+      9
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_07_4_3": {
+  "code_language": "python",
+  "template": "class Mec:\n    def __init__(self, sila):\n        self.sila = sila\n\n    def __str__(self):\n        print(f\"mec {self.sila}\")\n        return \"\"\n\n\ndef popis(sila):\n    return str(Mec(sila))\n",
+  "solution": "class Mec:\n    def __init__(self, sila):\n        self.sila = sila\n\n    def __str__(self):\n        return f\"mec {self.sila}\"\n\n\ndef popis(sila):\n    return str(Mec(sila))\n",
+  "entry": "popis",
+  "desc_cs": "Metoda __str__ má text vrátit, ne vypsat.",
+  "desc_en": "The method __str__ should return the text, not print it.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": "mec 5",
+    "visible": true
+   },
+   {
+    "args": [
+     12
+    ],
+    "expect": "mec 12",
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": "mec 0",
+    "visible": false
+   }
+  ]
+ },
+ "field_07_7_1": {
+  "code_language": "python",
+  "template": "class Zvire:\n    def zvuk(self, sila):\n        return \"...\"\n\n\nclass Pes(Zvire):\n    def zvuky(self, sila):\n        return \"haf\" * sila\n\n\ndef stekot(sila):\n    return Pes().zvuk(sila)\n",
+  "solution": "class Zvire:\n    def zvuk(self, sila):\n        return \"...\"\n\n\nclass Pes(Zvire):\n    def zvuk(self, sila):\n        return \"haf\" * sila\n\n\ndef stekot(sila):\n    return Pes().zvuk(sila)\n",
+  "entry": "stekot",
+  "desc_cs": "Pes má přepsat metodu předka a štěkat tolikrát, kolik je síla. Zatím se ozve jen obecné zvíře.",
+  "desc_en": "The dog should override the parent's method and bark as many times as sila says. So far only the general animal answers.",
+  "tests": [
+   {
+    "args": [
+     1
+    ],
+    "expect": "haf",
+    "visible": true
+   },
+   {
+    "args": [
+     2
+    ],
+    "expect": "hafhaf",
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": "",
+    "visible": false
+   }
+  ]
+ },
+ "field_07_7_2": {
+  "code_language": "python",
+  "template": "class Postava:\n    jmeno = \"?\"\n\n    def __init__(self, jmeno):\n        self.jmeno = jmeno\n\n\nclass Rytir(Postava):\n    def __init__(self, jmeno, stit):\n        self.stit = stit\n\n\ndef predstav(jmeno, stit):\n    rytir = Rytir(jmeno, stit)\n    return f\"{rytir.jmeno} {rytir.stit}\"\n",
+  "solution": "class Postava:\n    jmeno = \"?\"\n\n    def __init__(self, jmeno):\n        self.jmeno = jmeno\n\n\nclass Rytir(Postava):\n    def __init__(self, jmeno, stit):\n        super().__init__(jmeno)\n        self.stit = stit\n\n\ndef predstav(jmeno, stit):\n    rytir = Rytir(jmeno, stit)\n    return f\"{rytir.jmeno} {rytir.stit}\"\n",
+  "entry": "predstav",
+  "desc_cs": "Rytíř má jméno od předka a k tomu štít. Nech předka, ať jméno nastaví sám.",
+  "desc_en": "A knight takes the name from its parent class and adds a shield. Let the parent set the name.",
+  "tests": [
+   {
+    "args": [
+     "Vit",
+     3
+    ],
+    "expect": "Vit 3",
+    "visible": true
+   },
+   {
+    "args": [
+     "Ana",
+     10
+    ],
+    "expect": "Ana 10",
+    "visible": true
+   },
+   {
+    "args": [
+     "Bor",
+     0
+    ],
+    "expect": "Bor 0",
+    "visible": false
+   }
+  ]
+ },
+ "field_07_8_2": {
+  "code_language": "python",
+  "template": "class Bod:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n\ndef totozne(a, b):\n    return Bod(a[0], a[1]) == Bod(b[0], b[1])\n",
+  "solution": "from dataclasses import dataclass\n\n\n@dataclass\nclass Bod:\n    x: int\n    y: int\n\n\ndef totozne(a, b):\n    return Bod(a[0], a[1]) == Bod(b[0], b[1])\n",
+  "entry": "totozne",
+  "desc_cs": "Dva body se stejnými souřadnicemi se mají rovnat. Udělej z třídy dataclass.",
+  "desc_en": "Two points with the same coordinates should be equal. Turn the class into a dataclass.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "expect": true,
+    "visible": false
+   }
+  ]
+ },
+ "field_07_8_3": {
+  "code_language": "python",
+  "template": "def zasah(hrdina, sila):\n    hrdina[\"zivot\"] -= sila\n    return hrdina[\"zivot\"]\n",
+  "solution": "def zasah(hrdina, sila):\n    hrdina[\"zivot\"] = max(0, hrdina[\"zivot\"] - sila)\n    return hrdina[\"zivot\"]\n",
+  "entry": "zasah",
+  "desc_cs": "Zásah ubere hrdinovi život v záznamu, ale nikdy pod nulu. Vrať nový život.",
+  "desc_en": "A hit lowers the hero's health (zivot) in the record, but never below zero. Return the new health.",
+  "tests": [
+   {
+    "args": [
+     {
+      "zivot": 10
+     },
+     4
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "zivot": 3
+     },
+     9
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "zivot": 5
+     },
+     5
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_08_1_2": {
+  "code_language": "python",
+  "template": "def podle_delky(slova):\n    return sorted(slova)\n",
+  "solution": "def podle_delky(slova):\n    return sorted(slova, key=len)\n",
+  "entry": "podle_delky",
+  "desc_cs": "Seřaď slova podle délky od nejkratšího.",
+  "desc_en": "Sort the words by length, the shortest first.",
+  "tests": [
+   {
+    "args": [
+     [
+      "sova",
+      "les",
+      "a"
+     ]
+    ],
+    "expect": [
+     "a",
+     "les",
+     "sova"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "cc",
+      "b",
+      "aaa"
+     ]
+    ],
+    "expect": [
+     "b",
+     "cc",
+     "aaa"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   }
+  ]
+ },
+ "field_08_2_2": {
+  "code_language": "python",
+  "template": "def sestupne(cisla):\n    return sorted(cisla)\n",
+  "solution": "def sestupne(cisla):\n    return sorted(cisla, reverse=True)\n",
+  "entry": "sestupne",
+  "desc_cs": "Seřaď čísla od největšího.",
+  "desc_en": "Sort the numbers, the largest first.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      3,
+      2
+     ]
+    ],
+    "expect": [
+     3,
+     2,
+     1
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5,
+      9
+     ]
+    ],
+    "expect": [
+     9,
+     5
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      -1,
+      0,
+      -2
+     ]
+    ],
+    "expect": [
+     0,
+     -1,
+     -2
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_08_3_1": {
+  "code_language": "python",
+  "template": "def suda(cisla):\n    return [n * n for n in cisla]\n",
+  "solution": "def suda(cisla):\n    return [n * n for n in cisla if n % 2 == 0]\n",
+  "entry": "suda",
+  "desc_cs": "Jedním výrazem vyber sudá čísla a každé umocni na druhou.",
+  "desc_en": "Pick the even numbers and square each of them in one expression.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "expect": [
+     4,
+     16
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5
+     ]
+    ],
+    "expect": [],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      0,
+      -2
+     ]
+    ],
+    "expect": [
+     0,
+     4
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_08_3_2": {
+  "code_language": "python",
+  "template": "def cetnost(slova):\n    pocty = {}\n    for slovo in slova:\n        pocty[slovo] = 1\n    return pocty\n",
+  "solution": "def cetnost(slova):\n    pocty = {}\n    for slovo in slova:\n        pocty[slovo] = pocty.get(slovo, 0) + 1\n    return pocty\n",
+  "entry": "cetnost",
+  "desc_cs": "Spočítej, kolikrát je v seznamu které slovo. Vrať slovník.",
+  "desc_en": "Count how many times each word occurs in the list. Return a dictionary.",
+  "tests": [
+   {
+    "args": [
+     [
+      "a",
+      "b",
+      "a"
+     ]
+    ],
+    "expect": {
+     "a": 2,
+     "b": 1
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "x"
+     ]
+    ],
+    "expect": {
+     "x": 1
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": {},
+    "visible": false
+   }
+  ]
+ },
+ "field_08_4_3": {
+  "code_language": "python",
+  "template": "def ruznych(cisla):\n    return len(cisla)\n",
+  "solution": "def ruznych(cisla):\n    return len(set(cisla))\n",
+  "entry": "ruznych",
+  "desc_cs": "Kolik různých hodnot seznam obsahuje?",
+  "desc_en": "How many different values does the list contain?",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      1,
+      2
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      4,
+      4
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_08_7_1": {
+  "code_language": "python",
+  "template": "def spolecne(a, b):\n    return sorted(set(a) | set(b))\n",
+  "solution": "def spolecne(a, b):\n    return sorted(set(a) & set(b))\n",
+  "entry": "spolecne",
+  "desc_cs": "Vrať seřazené hodnoty, které jsou v obou seznamech.",
+  "desc_en": "Return the sorted values present in both lists.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      3,
+      2,
+      9
+     ]
+    ],
+    "expect": [
+     2,
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "expect": [],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5,
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "expect": [
+     5
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_08_7_2": {
+  "code_language": "python",
+  "template": "def vitez(body):\n    return max(body)\n",
+  "solution": "def vitez(body):\n    return max(body, key=body.get)\n",
+  "entry": "vitez",
+  "desc_cs": "Najdi jméno s nejvyšším počtem bodů ve slovníku {jméno: body}.",
+  "desc_en": "Find the name with the most points in the dictionary {name: points}.",
+  "tests": [
+   {
+    "args": [
+     {
+      "Ana": 9,
+      "Vit": 3
+     }
+    ],
+    "expect": "Ana",
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "Bor": 1,
+      "Ada": 7
+     }
+    ],
+    "expect": "Ada",
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "Zoe": 0
+     }
+    ],
+    "expect": "Zoe",
+    "visible": false
+   }
+  ]
+ },
+ "field_08_8_2": {
+  "code_language": "python",
+  "template": "def obrat(slovnik):\n    return {klic: hodnota for klic, hodnota in slovnik.items()}\n",
+  "solution": "def obrat(slovnik):\n    return {hodnota: klic for klic, hodnota in slovnik.items()}\n",
+  "entry": "obrat",
+  "desc_cs": "Obrať slovník: z hodnot se stanou klíče.",
+  "desc_en": "Invert the dictionary: values become keys.",
+  "tests": [
+   {
+    "args": [
+     {
+      "a": "x",
+      "b": "y"
+     }
+    ],
+    "expect": {
+     "x": "a",
+     "y": "b"
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "m": "n"
+     }
+    ],
+    "expect": {
+     "n": "m"
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     {}
+    ],
+    "expect": {},
+    "visible": false
+   }
+  ]
+ },
+ "field_08_8_3": {
+  "code_language": "python",
+  "template": "def podle_veku(lide):\n    return sorted(lide, key=lambda clovek: clovek[0])\n",
+  "solution": "def podle_veku(lide):\n    return sorted(lide, key=lambda clovek: clovek[1])\n",
+  "entry": "podle_veku",
+  "desc_cs": "Seřaď dvojice [jméno, věk] podle věku, od nejmladšího.",
+  "desc_en": "Sort the pairs [name, age] by age, the youngest first.",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       "Ana",
+       30
+      ],
+      [
+       "Vit",
+       9
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "Vit",
+      9
+     ],
+     [
+      "Ana",
+      30
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      [
+       "Bor",
+       5
+      ],
+      [
+       "Ada",
+       6
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "Bor",
+      5
+     ],
+     [
+      "Ada",
+      6
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   }
+  ]
+ },
+ "field_09_1_2": {
+  "code_language": "python",
+  "template": "def podil(a, b):\n    return a / b\n",
+  "solution": "def podil(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n",
+  "entry": "podil",
+  "desc_cs": "Vyděl a / b. Při dělení nulou vrať 0.",
+  "desc_en": "Divide a / b. Return 0 when dividing by zero.",
+  "tests": [
+   {
+    "args": [
+     9,
+     2
+    ],
+    "expect": 4.5,
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     0
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     4
+    ],
+    "expect": 1.25,
+    "visible": false
+   }
+  ]
+ },
+ "field_09_2_2": {
+  "code_language": "python",
+  "template": "def soucet(texty):\n    celkem = 0\n    try:\n        for text in texty:\n            celkem += int(text)\n    except ValueError:\n        pass\n    return celkem\n",
+  "solution": "def soucet(texty):\n    celkem = 0\n    for text in texty:\n        try:\n            celkem += int(text)\n        except ValueError:\n            pass\n    return celkem\n",
+  "entry": "soucet",
+  "desc_cs": "Převeď texty na čísla a sečti je. Text, který číslo není, přeskoč, ale pokračuj dalším.",
+  "desc_en": "Convert the texts to numbers and add them up. Skip a text that is not a number, but go on with the next one.",
+  "tests": [
+   {
+    "args": [
+     [
+      "1",
+      "x",
+      "5"
+     ]
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "7"
+     ]
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "?",
+      "2",
+      "",
+      "3"
+     ]
+    ],
+    "expect": 5,
+    "visible": false
+   }
+  ]
+ },
+ "field_09_3_1": {
+  "code_language": "python",
+  "template": "def najdi(slovnik, klic):\n    try:\n        return slovnik[klic]\n    except IndexError:\n        return \"neznam\"\n",
+  "solution": "def najdi(slovnik, klic):\n    try:\n        return slovnik[klic]\n    except KeyError:\n        return \"neznam\"\n",
+  "entry": "najdi",
+  "desc_cs": "Když klíč ve slovníku chybí, vrať text neznam. Zachytáváš tu správnou výjimku?",
+  "desc_en": "When the key is missing, return the text neznam. Are you catching the right exception?",
+  "tests": [
+   {
+    "args": [
+     {
+      "a": "x"
+     },
+     "a"
+    ],
+    "expect": "x",
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "a": "x"
+     },
+     "b"
+    ],
+    "expect": "neznam",
+    "visible": true
+   },
+   {
+    "args": [
+     {},
+     "a"
+    ],
+    "expect": "neznam",
+    "visible": false
+   }
+  ]
+ },
+ "field_09_3_2": {
+  "code_language": "python",
+  "template": "def over(vek):\n    if vek < 0:\n        return ValueError(\"zaporny vek\")\n    return vek\n\n\ndef zkus(vek):\n    try:\n        return str(over(vek))\n    except ValueError:\n        return \"chyba\"\n",
+  "solution": "def over(vek):\n    if vek < 0:\n        raise ValueError(\"zaporny vek\")\n    return vek\n\n\ndef zkus(vek):\n    try:\n        return str(over(vek))\n    except ValueError:\n        return \"chyba\"\n",
+  "entry": "zkus",
+  "desc_cs": "Záporný věk má funkce over odmítnout výjimkou ValueError. Funkce zkus ji zachytí a vrátí chyba.",
+  "desc_en": "The function over should reject a negative age with ValueError. The function zkus catches it and returns chyba.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": "5",
+    "visible": true
+   },
+   {
+    "args": [
+     -1
+    ],
+    "expect": "chyba",
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": "0",
+    "visible": false
+   }
+  ]
+ },
+ "field_09_4_3": {
+  "code_language": "python",
+  "template": "def navsteva(cislo):\n    udalosti = [\"otevrit\"]\n    try:\n        udalosti.append(str(10 // cislo))\n        udalosti.append(\"zavrit\")\n    except ZeroDivisionError:\n        udalosti.append(\"chyba\")\n    return udalosti\n",
+  "solution": "def navsteva(cislo):\n    udalosti = [\"otevrit\"]\n    try:\n        udalosti.append(str(10 // cislo))\n    except ZeroDivisionError:\n        udalosti.append(\"chyba\")\n    finally:\n        udalosti.append(\"zavrit\")\n    return udalosti\n",
+  "entry": "navsteva",
+  "desc_cs": "Dveře se mají zavřít vždycky, i po chybě. Vrať seznam událostí.",
+  "desc_en": "The door must always close, even after an error. Return the list of events.",
+  "tests": [
+   {
+    "args": [
+     5
+    ],
+    "expect": [
+     "otevrit",
+     "2",
+     "zavrit"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": [
+     "otevrit",
+     "chyba",
+     "zavrit"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     10
+    ],
+    "expect": [
+     "otevrit",
+     "1",
+     "zavrit"
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_09_7_1": {
+  "code_language": "python",
+  "template": "def prvek(seznam, i):\n    try:\n        return seznam[i]\n    except IndexError:\n        return -1\n",
+  "solution": "def prvek(seznam, i):\n    if i < 0:\n        return -1\n    try:\n        return seznam[i]\n    except IndexError:\n        return -1\n",
+  "entry": "prvek",
+  "desc_cs": "Vrať prvek na daném místě. Když v seznamu není nebo je index záporný, vrať -1.",
+  "desc_en": "Return the item at the given place. Return -1 when the list has none or the index is negative.",
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      5
+     ],
+     1
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      5
+     ],
+     -1
+    ],
+    "expect": -1,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      5
+     ],
+     2
+    ],
+    "expect": -1,
+    "visible": false
+   },
+   {
+    "args": [
+     [],
+     0
+    ],
+    "expect": -1,
+    "visible": false
+   }
+  ]
+ },
+ "field_09_7_2": {
+  "code_language": "python",
+  "template": "class MaloMany(Exception):\n    pass\n\n\ndef sesli(mana, cena):\n    if mana < cena:\n        raise RuntimeError(\"malo many\")\n    return mana - cena\n\n\ndef zkus(mana, cena):\n    try:\n        return sesli(mana, cena)\n    except MaloMany:\n        return -1\n    except RuntimeError:\n        return -99\n",
+  "solution": "class MaloMany(Exception):\n    pass\n\n\ndef sesli(mana, cena):\n    if mana < cena:\n        raise MaloMany(\"malo many\")\n    return mana - cena\n\n\ndef zkus(mana, cena):\n    try:\n        return sesli(mana, cena)\n    except MaloMany:\n        return -1\n    except RuntimeError:\n        return -99\n",
+  "entry": "zkus",
+  "desc_cs": "Když je many málo, má sesli vyhodit vlastní výjimku MaloMany. Teď vyhazuje obecnou a zkus ji nepozná.",
+  "desc_en": "With too little mana, sesli should raise your own exception MaloMany. Now it raises a general one that zkus does not recognise.",
+  "tests": [
+   {
+    "args": [
+     10,
+     4
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     4
+    ],
+    "expect": -1,
+    "visible": true
+   },
+   {
+    "args": [
+     4,
+     4
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_09_8_2": {
+  "code_language": "python",
+  "template": "def dvojnasobek(text):\n    cislo = -1\n    try:\n        cislo = int(text)\n    except ValueError:\n        pass\n    return cislo * 2\n",
+  "solution": "def dvojnasobek(text):\n    try:\n        cislo = int(text)\n    except ValueError:\n        return -1\n    else:\n        return cislo * 2\n",
+  "entry": "dvojnasobek",
+  "desc_cs": "Vrať dvojnásobek čísla z textu. Když text číslo není, vrať přesně -1.",
+  "desc_en": "Return twice the number in the text. When the text is not a number, return exactly -1.",
+  "tests": [
+   {
+    "args": [
+     "4"
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     "sova"
+    ],
+    "expect": -1,
+    "visible": true
+   },
+   {
+    "args": [
+     "0"
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     "-3"
+    ],
+    "expect": -6,
+    "visible": false
+   }
+  ]
+ },
+ "field_09_8_3": {
+  "code_language": "python",
+  "template": "def kolik(text):\n    try:\n        return 100 // int(text)\n    except ValueError:\n        return None\n",
+  "solution": "def kolik(text):\n    try:\n        return 100 // int(text)\n    except (ValueError, ZeroDivisionError):\n        return None\n",
+  "entry": "kolik",
+  "desc_cs": "Text, který není číslo, i dělení nulou mají vrátit None. Teď je ošetřená jen jedna z chyb.",
+  "desc_en": "Both a text that is not a number and a division by zero should return None. Only one of the errors is handled now.",
+  "tests": [
+   {
+    "args": [
+     "20"
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     "0"
+    ],
+    "expect": null,
+    "visible": true
+   },
+   {
+    "args": [
+     "x"
+    ],
+    "expect": null,
+    "visible": false
+   }
+  ]
+ },
+ "field_10_1_2": {
+  "code_language": "python",
+  "template": "def soucet_radku(radek):\n    soucet = \"\"\n    for cast in radek.split():\n        soucet += cast\n    return int(soucet or 0)\n",
+  "solution": "def soucet_radku(radek):\n    return sum(int(cast) for cast in radek.split())\n",
+  "entry": "soucet_radku",
+  "desc_cs": "Řádek obsahuje čísla oddělená mezerami. Vrať jejich součet.",
+  "desc_en": "A line contains numbers separated by spaces. Return their sum.",
+  "tests": [
+   {
+    "args": [
+     "1 2 3"
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     "10"
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     "4  5"
+    ],
+    "expect": 9,
+    "visible": false
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_10_2_2": {
+  "code_language": "python",
+  "template": "def sloupec(slova):\n    return [f\"{slovo:<6}\" for slovo in slova]\n",
+  "solution": "def sloupec(slova):\n    return [f\"{slovo:>6}\" for slovo in slova]\n",
+  "entry": "sloupec",
+  "desc_cs": "Zarovnej každé slovo doprava na 6 znaků.",
+  "desc_en": "Align every word to the right in 6 characters.",
+  "tests": [
+   {
+    "args": [
+     [
+      "sul"
+     ]
+    ],
+    "expect": [
+     "   sul"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "a",
+      "mouka"
+     ]
+    ],
+    "expect": [
+     "     a",
+     " mouka"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "dlouhe slovo"
+     ]
+    ],
+    "expect": [
+     "dlouhe slovo"
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_10_3_1": {
+  "code_language": "python",
+  "template": "def cena(castka):\n    return f\"{castka} zl\"\n",
+  "solution": "def cena(castka):\n    return f\"{castka:.2f} zl\"\n",
+  "entry": "cena",
+  "desc_cs": "Vypiš cenu na dvě desetinná místa.",
+  "desc_en": "Format the price with two decimal places.",
+  "tests": [
+   {
+    "args": [
+     2.5
+    ],
+    "expect": "2.50 zl",
+    "visible": true
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": "3.00 zl",
+    "visible": true
+   },
+   {
+    "args": [
+     0.75
+    ],
+    "expect": "0.75 zl",
+    "visible": false
+   }
+  ]
+ },
+ "field_10_3_2": {
+  "code_language": "python",
+  "template": "def pred_koncem(radky):\n    pocet = 0\n    for radek in radky:\n        pocet += 1\n        if radek == \"konec\":\n            break\n    return pocet\n",
+  "solution": "def pred_koncem(radky):\n    pocet = 0\n    for radek in radky:\n        if radek == \"konec\":\n            break\n        pocet += 1\n    return pocet\n",
+  "entry": "pred_koncem",
+  "desc_cs": "Čti řádky až po slovo konec. Vrať, kolik jich bylo před ním.",
+  "desc_en": "Read lines up to the word konec (end). Return how many came before it.",
+  "tests": [
+   {
+    "args": [
+     [
+      "a",
+      "b",
+      "konec",
+      "c"
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "konec"
+     ]
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "a"
+     ]
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_10_4_3": {
+  "code_language": "python",
+  "template": "def nastaveni(radek):\n    return radek.split(\"=\")\n",
+  "solution": "def nastaveni(radek):\n    return radek.split(\"=\", 1)\n",
+  "entry": "nastaveni",
+  "desc_cs": "Řádek má tvar jmeno=hodnota. Vrať [jméno, hodnota]; hodnota smí sama obsahovat rovnítko.",
+  "desc_en": "A line looks like name=value. Return [name, value]; the value itself may contain an equals sign.",
+  "tests": [
+   {
+    "args": [
+     "zvuk=5"
+    ],
+    "expect": [
+     "zvuk",
+     "5"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     "vzorec=a=b"
+    ],
+    "expect": [
+     "vzorec",
+     "a=b"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     "heslo="
+    ],
+    "expect": [
+     "heslo",
+     ""
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_10_7_1": {
+  "code_language": "python",
+  "template": "def hodiny(minuty):\n    return f\"{minuty // 60}:{minuty % 60}\"\n",
+  "solution": "def hodiny(minuty):\n    return f\"{minuty // 60}:{minuty % 60:02d}\"\n",
+  "entry": "hodiny",
+  "desc_cs": "Čas v minutách vypiš jako hodiny a minuty, minuty vždy na dvě místa: 1:05.",
+  "desc_en": "Show a time in minutes as hours and minutes, with two digits for minutes: 1:05.",
+  "tests": [
+   {
+    "args": [
+     65
+    ],
+    "expect": "1:05",
+    "visible": true
+   },
+   {
+    "args": [
+     130
+    ],
+    "expect": "2:10",
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": "0:00",
+    "visible": false
+   },
+   {
+    "args": [
+     719
+    ],
+    "expect": "11:59",
+    "visible": false
+   }
+  ]
+ },
+ "field_10_7_2": {
+  "code_language": "python",
+  "template": "def uloz(polozky):\n    with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        for polozka in polozky:\n            soubor.write(polozka)\n    with open(\"denik.txt\", encoding=\"utf-8\") as soubor:\n        return len(soubor.readlines())\n",
+  "solution": "def uloz(polozky):\n    with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        for polozka in polozky:\n            soubor.write(polozka + \"\\n\")\n    with open(\"denik.txt\", encoding=\"utf-8\") as soubor:\n        return len(soubor.readlines())\n",
+  "entry": "uloz",
+  "desc_cs": "Ulož položky do souboru, každou na vlastní řádek, a vrať, kolik řádků v něm opravdu je.",
+  "desc_en": "Store the items in a file, each on its own line, and return how many lines it really has.",
+  "tests": [
+   {
+    "args": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "x"
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_10_8_2": {
+  "code_language": "python",
+  "template": "def dva_zapisy(prvni, druhy):\n    with open(\"zapis.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{prvni};\")\n    with open(\"zapis.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{druhy};\")\n    with open(\"zapis.txt\", encoding=\"utf-8\") as soubor:\n        return soubor.read()\n",
+  "solution": "def dva_zapisy(prvni, druhy):\n    with open(\"zapis.txt\", \"w\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{prvni};\")\n    with open(\"zapis.txt\", \"a\", encoding=\"utf-8\") as soubor:\n        soubor.write(f\"{druhy};\")\n    with open(\"zapis.txt\", encoding=\"utf-8\") as soubor:\n        return soubor.read()\n",
+  "entry": "dva_zapisy",
+  "desc_cs": "Druhý zápis má k prvnímu přidat, ne ho přepsat. Vrať celý obsah souboru.",
+  "desc_en": "The second write should add to the first one, not replace it. Return the whole file.",
+  "tests": [
+   {
+    "args": [
+     1,
+     2
+    ],
+    "expect": "1;2;",
+    "visible": true
+   },
+   {
+    "args": [
+     7,
+     7
+    ],
+    "expect": "7;7;",
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     -4
+    ],
+    "expect": "0;-4;",
+    "visible": false
+   }
+  ]
+ },
+ "field_10_8_3": {
+  "code_language": "python",
+  "template": "def delka(jmeno):\n    with open(jmeno, encoding=\"utf-8\") as soubor:\n        return len(soubor.read())\n",
+  "solution": "def delka(jmeno):\n    try:\n        with open(jmeno, encoding=\"utf-8\") as soubor:\n            return len(soubor.read())\n    except FileNotFoundError:\n        return 0\n",
+  "entry": "delka",
+  "desc_cs": "Chybějící soubor není konec světa: místo něj počítej s prázdným textem. Vrať délku obsahu.",
+  "desc_en": "A missing file is not the end of the world: use an empty text instead. Return the length of the content.",
+  "tests": [
+   {
+    "args": [
+     "neni.txt"
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     "ztraceny.txt"
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     "prazdno.csv"
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_1_2": {
+  "code_language": "python",
+  "template": "def s_dani(cena):\n    return cena + cena // 10\n\n\ndef ucet(prvni, druha):\n    return s_dani(prvni) + druha\n",
+  "solution": "def s_dani(cena):\n    return cena + cena // 10\n\n\ndef ucet(prvni, druha):\n    return s_dani(prvni) + s_dani(druha)\n",
+  "entry": "ucet",
+  "desc_cs": "Pomocná funkce přičte daň 10 % v celých číslech. Použij ji na každou cenu zvlášť.",
+  "desc_en": "The helper adds a 10 % tax in whole numbers. Use it for each price separately.",
+  "tests": [
+   {
+    "args": [
+     100,
+     50
+    ],
+    "expect": 165,
+    "visible": true
+   },
+   {
+    "args": [
+     10,
+     10
+    ],
+    "expect": 22,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     9
+    ],
+    "expect": 9,
+    "visible": false
+   },
+   {
+    "args": [
+     19,
+     20
+    ],
+    "expect": 42,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_2_2": {
+  "code_language": "python",
+  "template": "def prepona(a, b):\n    return sqrt(a * a + b * b)\n",
+  "solution": "from math import sqrt\n\n\ndef prepona(a, b):\n    return sqrt(a * a + b * b)\n",
+  "entry": "prepona",
+  "desc_cs": "Odmocninu umí modul math. Funkce ho ale zapomněla naimportovat.",
+  "desc_en": "The math module knows square roots, but the program forgot to import it.",
+  "tests": [
+   {
+    "args": [
+     3,
+     4
+    ],
+    "expect": 5.0,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     12
+    ],
+    "expect": 13.0,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     2
+    ],
+    "expect": 2.0,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_3_1": {
+  "code_language": "python",
+  "template": "def prumer(cisla: list[int]) -> int:\n    return sum(cisla) / len(cisla)\n",
+  "solution": "def prumer(cisla: list[int]) -> int:\n    return sum(cisla) // len(cisla)\n",
+  "entry": "prumer",
+  "desc_cs": "Hlavička slibuje celé číslo (-> int), průměr zaokrouhlený dolů. Dodrž slib.",
+  "desc_en": "The header promises an int, the average rounded down. Keep the promise.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      5,
+      9
+     ]
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      7,
+      8
+     ]
+    ],
+    "expect": 7,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      2,
+      2,
+      3
+     ]
+    ],
+    "expect": 2,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_3_2": {
+  "code_language": "python",
+  "template": "def pozdrav(jmeno: str | None) -> str:\n    return f\"Ahoj {jmeno}\"\n",
+  "solution": "def pozdrav(jmeno: str | None) -> str:\n    if jmeno is None:\n        return \"Ahoj poutnik\"\n    return f\"Ahoj {jmeno}\"\n",
+  "entry": "pozdrav",
+  "desc_cs": "Anotace dovoluje None. Když jméno chybí, pozdrav poutníka: Ahoj poutnik.",
+  "desc_en": "The annotation allows None. When the name is missing, greet the pilgrim: Ahoj poutnik.",
+  "tests": [
+   {
+    "args": [
+     "Ana"
+    ],
+    "expect": "Ahoj Ana",
+    "visible": true
+   },
+   {
+    "args": [
+     null
+    ],
+    "expect": "Ahoj poutnik",
+    "visible": true
+   },
+   {
+    "args": [
+     "Vit"
+    ],
+    "expect": "Ahoj Vit",
+    "visible": false
+   }
+  ]
+ },
+ "field_11_4_3": {
+  "code_language": "python",
+  "template": "def zdvoj(cisla):\n    for i in range(len(cisla)):\n        cisla[i] *= 2\n    return cisla\n\n\ndef porovnej(cisla):\n    nova = zdvoj(cisla)\n    return [cisla, nova]\n",
+  "solution": "def zdvoj(cisla):\n    return [cislo * 2 for cislo in cisla]\n\n\ndef porovnej(cisla):\n    nova = zdvoj(cisla)\n    return [cisla, nova]\n",
+  "entry": "porovnej",
+  "desc_cs": "Pomocná funkce nesmí měnit cizí seznam. Vrať [původní, zdvojený].",
+  "desc_en": "The helper must not change somebody else's list. Return [original, doubled].",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5
+     ]
+    ],
+    "expect": [
+     [
+      5
+     ],
+     [
+      10
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [
+     [],
+     []
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_11_7_1": {
+  "code_language": "python",
+  "template": "def sleva(cena):\n    return cena - 5\n\n\ndef dvakrat(cena):\n    return cena * 2\n\n\ndef vysledek(cena):\n    return sleva(dvakrat(cena))\n",
+  "solution": "def sleva(cena):\n    return cena - 5\n\n\ndef dvakrat(cena):\n    return cena * 2\n\n\ndef vysledek(cena):\n    return dvakrat(sleva(cena))\n",
+  "entry": "vysledek",
+  "desc_cs": "Nejdřív se má odečíst sleva 5, teprve potom se cena zdvojí. Pomocné funkce se volají v opačném pořadí.",
+  "desc_en": "The discount of 5 comes off first, only then does the price double. The helpers are called in the opposite order.",
+  "tests": [
+   {
+    "args": [
+     10
+    ],
+    "expect": 10,
+    "visible": true
+   },
+   {
+    "args": [
+     20
+    ],
+    "expect": 30,
+    "visible": true
+   },
+   {
+    "args": [
+     5
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_7_2": {
+  "code_language": "python",
+  "template": "def opakuj(akce, hodnota, kolikrat):\n    return akce(hodnota)\n\n\ndef ztrojuj(cislo, kolikrat):\n    return opakuj(lambda n: n * 3, cislo, kolikrat)\n",
+  "solution": "def opakuj(akce, hodnota, kolikrat):\n    for _ in range(kolikrat):\n        hodnota = akce(hodnota)\n    return hodnota\n\n\ndef ztrojuj(cislo, kolikrat):\n    return opakuj(lambda n: n * 3, cislo, kolikrat)\n",
+  "entry": "ztrojuj",
+  "desc_cs": "Funkce opakuj dostane jinou funkci jako parametr a má ji zavolat tolikrát, kolikrát jí řekneš. Volá ji jen jednou.",
+  "desc_en": "The function opakuj receives another function and should call it as many times as told. It calls it only once.",
+  "tests": [
+   {
+    "args": [
+     2,
+     2
+    ],
+    "expect": 18,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     1
+    ],
+    "expect": 15,
+    "visible": true
+   },
+   {
+    "args": [
+     4,
+     0
+    ],
+    "expect": 4,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_8_2": {
+  "code_language": "python",
+  "template": "import math\n\n\ndef beden(kusu):\n    return math.floor(kusu / 6)\n",
+  "solution": "import math\n\n\ndef beden(kusu):\n    return math.ceil(kusu / 6)\n",
+  "entry": "beden",
+  "desc_cs": "Kolik beden po 6 kusech je potřeba? I neúplná bedna se počítá.",
+  "desc_en": "How many boxes of 6 pieces are needed? A box that is not full counts too.",
+  "tests": [
+   {
+    "args": [
+     7
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     12
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_11_8_3": {
+  "code_language": "python",
+  "template": "LIMIT = 100\n\n\ndef v_limitu(vaha):\n    LIMIT = 10\n    return vaha <= LIMIT\n",
+  "solution": "LIMIT = 100\n\n\ndef v_limitu(vaha):\n    return vaha <= LIMIT\n",
+  "entry": "v_limitu",
+  "desc_cs": "Limit pro celý modul je 100. Funkce si ho ale tajně zastínila vlastní hodnotou.",
+  "desc_en": "The limit for the whole module is 100, but the function secretly shadows it with its own value.",
+  "tests": [
+   {
+    "args": [
+     50
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     101
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     100
+    ],
+    "expect": true,
+    "visible": false
+   }
+  ]
+ },
+ "field_12_1_2": {
+  "code_language": "python",
+  "template": "def nej_dvojice(cisla):\n    nejvic = 0\n    for a, b in zip(cisla, cisla[1:]):\n        nejvic = max(nejvic, a + b)\n    return nejvic\n",
+  "solution": "def nej_dvojice(cisla):\n    return max(a + b for a, b in zip(cisla, cisla[1:]))\n",
+  "entry": "nej_dvojice",
+  "desc_cs": "Vrať největší součet dvou sousedních čísel. Seznam má aspoň dvě čísla, klidně samá záporná.",
+  "desc_en": "Return the largest sum of two neighbouring numbers. The list has at least two numbers, possibly all negative.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      5,
+      4,
+      2
+     ]
+    ],
+    "expect": 9,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      -3,
+      -1,
+      -7
+     ]
+    ],
+    "expect": -4,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      0,
+      -2
+     ]
+    ],
+    "expect": -2,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      2,
+      2,
+      9
+     ]
+    ],
+    "expect": 11,
+    "visible": false
+   }
+  ]
+ },
+ "field_12_2_2": {
+  "code_language": "python",
+  "template": "def prubeh(cisla):\n    soucty = []\n    celkem = 0\n    for cislo in cisla:\n        soucty.append(celkem)\n        celkem += cislo\n    return soucty\n",
+  "solution": "def prubeh(cisla):\n    soucty = []\n    celkem = 0\n    for cislo in cisla:\n        celkem += cislo\n        soucty.append(celkem)\n    return soucty\n",
+  "entry": "prubeh",
+  "desc_cs": "Vrať průběžné součty seznamu: první číslo, součet prvních dvou a tak dál.",
+  "desc_en": "Return the running totals of the list: the first number, the sum of the first two and so on.",
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "expect": [
+     2,
+     5,
+     9
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      -1,
+      1
+     ]
+    ],
+    "expect": [
+     -1,
+     0
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      7
+     ]
+    ],
+    "expect": [
+     7
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_12_3_1": {
+  "code_language": "python",
+  "template": "def prvni_dvojnik(prvky):\n    for prvek in prvky:\n        if prvky.count(prvek) > 1:\n            return prvek\n    return None\n",
+  "solution": "def prvni_dvojnik(prvky):\n    videne = set()\n    for prvek in prvky:\n        if prvek in videne:\n            return prvek\n        videne.add(prvek)\n    return None\n",
+  "entry": "prvni_dvojnik",
+  "desc_cs": "Vrať prvek, který se v seznamu objevil jako první podruhé. Když se nic neopakuje, vrať None.",
+  "desc_en": "Return the first item to appear for the second time. If nothing repeats, return None.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      2,
+      1
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      5
+     ]
+    ],
+    "expect": null,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": null,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      "a",
+      "b",
+      "c",
+      "b",
+      "a"
+     ]
+    ],
+    "expect": "b",
+    "visible": false
+   }
+  ]
+ },
+ "field_12_3_2": {
+  "code_language": "python",
+  "template": "def presmycka(prvni, druhe):\n    return set(prvni) == set(druhe)\n",
+  "solution": "from collections import Counter\n\n\ndef presmycka(prvni, druhe):\n    return Counter(prvni) == Counter(druhe)\n",
+  "entry": "presmycka",
+  "desc_cs": "Vrať True, když jsou slova složená ze stejných písmen ve stejném počtu.",
+  "desc_en": "Return True when the words are made of the same letters in the same numbers.",
+  "tests": [
+   {
+    "args": [
+     "kolo",
+     "loko"
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     "kosa",
+     "kasa"
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     "oko",
+     "ko"
+    ],
+    "expect": false,
+    "visible": false
+   },
+   {
+    "args": [
+     "",
+     ""
+    ],
+    "expect": true,
+    "visible": false
+   }
+  ]
+ },
+ "field_12_4_3": {
+  "code_language": "python",
+  "template": "from collections import deque\n\n\ndef posledni_tri(hodnoty):\n    pamet = deque(maxlen=3)\n    for hodnota in hodnoty:\n        pamet.appendleft(hodnota)\n    return list(pamet)\n",
+  "solution": "from collections import deque\n\n\ndef posledni_tri(hodnoty):\n    pamet = deque(maxlen=3)\n    for hodnota in hodnoty:\n        pamet.append(hodnota)\n    return list(pamet)\n",
+  "entry": "posledni_tri",
+  "desc_cs": "Vrať poslední tři přidané hodnoty v pořadí, v jakém přišly. Když jich je míň, vrať všechny.",
+  "desc_en": "Return the last three added values in arrival order. If there are fewer, return them all.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    "expect": [
+     3,
+     4,
+     5
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      8,
+      9
+     ]
+    ],
+    "expect": [
+     8,
+     9
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      0,
+      0,
+      7,
+      1
+     ]
+    ],
+    "expect": [
+     0,
+     7,
+     1
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_12_7_1": {
+  "code_language": "python",
+  "template": "from collections import defaultdict\n\n\ndef podle_delky(slova):\n    skupiny = defaultdict(list)\n    for slovo in slova:\n        skupiny[len(slovo)] = [slovo]\n    return [skupiny[delka] for delka in sorted(skupiny)]\n",
+  "solution": "from collections import defaultdict\n\n\ndef podle_delky(slova):\n    skupiny = defaultdict(list)\n    for slovo in slova:\n        skupiny[len(slovo)].append(slovo)\n    return [skupiny[delka] for delka in sorted(skupiny)]\n",
+  "entry": "podle_delky",
+  "desc_cs": "Rozděl slova podle délky. Vrať seznamy slov od nejkratší délky, uvnitř v původním pořadí.",
+  "desc_en": "Group the words by length. Return the lists of words from the shortest length, original order inside.",
+  "tests": [
+   {
+    "args": [
+     [
+      "pes",
+      "ryba",
+      "les"
+     ]
+    ],
+    "expect": [
+     [
+      "pes",
+      "les"
+     ],
+     [
+      "ryba"
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "a"
+     ]
+    ],
+    "expect": [
+     [
+      "a"
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      "sova",
+      "had",
+      "",
+      "vlk"
+     ]
+    ],
+    "expect": [
+     [
+      ""
+     ],
+     [
+      "had",
+      "vlk"
+     ],
+     [
+      "sova"
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_12_7_2": {
+  "code_language": "python",
+  "template": "import heapq\n\n\ndef tri_nejmensi(cisla):\n    return sum(heapq.nlargest(3, cisla))\n",
+  "solution": "import heapq\n\n\ndef tri_nejmensi(cisla):\n    return sum(heapq.nsmallest(3, cisla))\n",
+  "entry": "tri_nejmensi",
+  "desc_cs": "Vrať součet tří nejmenších čísel. Seznam nech beze změny. Méně než tři čísla sečti všechna.",
+  "desc_en": "Return the sum of the three smallest numbers. Leave the list unchanged. With fewer than three, add them all.",
+  "tests": [
+   {
+    "args": [
+     [
+      9,
+      1,
+      5,
+      3
+     ]
+    ],
+    "expect": 9,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      4
+     ]
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      -2,
+      7,
+      0,
+      -1
+     ]
+    ],
+    "expect": -3,
+    "visible": false
+   }
+  ]
+ },
+ "field_12_8_2": {
+  "code_language": "python",
+  "template": "def spolecne(prvni, druhe):\n    return sorted(set(prvni) | set(druhe))\n",
+  "solution": "def spolecne(prvni, druhe):\n    return sorted(set(prvni) & set(druhe))\n",
+  "entry": "spolecne",
+  "desc_cs": "Vrať hodnoty, které jsou v obou seznamech, každou jednou a vzestupně.",
+  "desc_en": "Return the values present in both lists, each once and ascending.",
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      1,
+      3
+     ],
+     [
+      3,
+      4,
+      1
+     ]
+    ],
+    "expect": [
+     1,
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "expect": [],
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     [
+      5
+     ]
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      7,
+      7
+     ],
+     [
+      7
+     ]
+    ],
+    "expect": [
+     7
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_12_8_3": {
+  "code_language": "python",
+  "template": "def zavorky(text):\n    return text.count(\"(\") == text.count(\")\")\n",
+  "solution": "def zavorky(text):\n    otevrene = 0\n    for znak in text:\n        if znak == \"(\":\n            otevrene += 1\n        elif znak == \")\":\n            otevrene -= 1\n            if otevrene < 0:\n                return False\n    return otevrene == 0\n",
+  "entry": "zavorky",
+  "desc_cs": "Závorky ( a ) jsou v pořádku, když každá zavírací má před sebou volnou otevírací a žádná nezbude. Vrať True, nebo False.",
+  "desc_en": "The brackets ( and ) are fine when each closing one has a free opening one before it and none is left over. Return True or False.",
+  "tests": [
+   {
+    "args": [
+     "(a(b))"
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     ")("
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": true,
+    "visible": false
+   },
+   {
+    "args": [
+     "(()"
+    ],
+    "expect": false,
+    "visible": false
+   }
+  ]
+ },
+ "field_13_1_2": {
+  "code_language": "python",
+  "template": "def tabulka(radku, sloupcu, r, s):\n    pole = [[0] * sloupcu] * radku\n    pole[r][s] = 1\n    return pole\n",
+  "solution": "def tabulka(radku, sloupcu, r, s):\n    pole = [[0] * sloupcu for _ in range(radku)]\n    pole[r][s] = 1\n    return pole\n",
+  "entry": "tabulka",
+  "desc_cs": "Připrav tabulku nul. Do řádku r a sloupce s zapiš jedničku a tabulku vrať. Ostatní řádky mají zůstat nulové.",
+  "desc_en": "Prepare a table of zeros. Write a one into row r and column s and return the table. The other rows must stay zero.",
+  "tests": [
+   {
+    "args": [
+     2,
+     2,
+     0,
+     1
+    ],
+    "expect": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     3,
+     0,
+     0
+    ],
+    "expect": [
+     [
+      1,
+      0,
+      0
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "expect": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_13_2_2": {
+  "code_language": "python",
+  "template": "def bez_nul(cisla):\n    for cislo in cisla:\n        if cislo == 0:\n            cisla.remove(cislo)\n    return cisla\n",
+  "solution": "def bez_nul(cisla):\n    return [cislo for cislo in cisla if cislo != 0]\n",
+  "entry": "bez_nul",
+  "desc_cs": "Odstraň ze seznamu všechny nuly a vrať ho. Pořadí ostatních čísel zachovej.",
+  "desc_en": "Remove all zeros from the list and return it. Keep the order of the other numbers.",
+  "tests": [
+   {
+    "args": [
+     [
+      0,
+      0,
+      3
+     ]
+    ],
+    "expect": [
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expect": [
+     1,
+     2
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      5,
+      0,
+      0,
+      6,
+      0
+     ]
+    ],
+    "expect": [
+     5,
+     6
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_13_3_1": {
+  "code_language": "python",
+  "template": "def puvodni_a_serazeny(cisla):\n    serazeny = cisla\n    serazeny.sort()\n    return cisla, serazeny\n",
+  "solution": "def puvodni_a_serazeny(cisla):\n    return cisla, sorted(cisla)\n",
+  "entry": "puvodni_a_serazeny",
+  "desc_cs": "Vrať dvojici: původní seznam beze změny a jeho seřazenou kopii.",
+  "desc_en": "Return a pair: the original list unchanged and its sorted copy.",
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      1,
+      2
+     ]
+    ],
+    "expect": [
+     [
+      3,
+      1,
+      2
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1
+     ]
+    ],
+    "expect": [
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [
+     [],
+     []
+    ],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      2,
+      1
+     ]
+    ],
+    "expect": [
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_13_3_2": {
+  "code_language": "python",
+  "template": "def nasobky(x, seznam):\n    funkce = []\n    for nasobek in seznam:\n        funkce.append(lambda cislo: cislo * nasobek)\n    return [f(x) for f in funkce]\n",
+  "solution": "def nasobky(x, seznam):\n    funkce = []\n    for nasobek in seznam:\n        funkce.append(lambda cislo, nasobek=nasobek: cislo * nasobek)\n    return [f(x) for f in funkce]\n",
+  "entry": "nasobky",
+  "desc_cs": "Vrať výsledky násobení čísla x každým násobkem. Funkce se nejdřív vyrobí a zavolají až potom.",
+  "desc_en": "Return the results of multiplying x by each multiplier. The functions are created first and called only later.",
+  "tests": [
+   {
+    "args": [
+     5,
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expect": [
+     5,
+     10,
+     15
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     2,
+     [
+      4
+     ]
+    ],
+    "expect": [
+     8
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     1,
+     [
+      0,
+      7
+     ]
+    ],
+    "expect": [
+     0,
+     7
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_13_4_3": {
+  "code_language": "python",
+  "template": "def volani(n):\n    kolik = 0\n\n    def dalsi():\n        kolik = 0\n        kolik += 1\n        return kolik\n\n    return [dalsi() for _ in range(n)]\n",
+  "solution": "def volani(n):\n    kolik = 0\n\n    def dalsi():\n        nonlocal kolik\n        kolik += 1\n        return kolik\n\n    return [dalsi() for _ in range(n)]\n",
+  "entry": "volani",
+  "desc_cs": "Počítadlo má při každém zavolání vrátit o jedna víc, začíná jedničkou. Vrať seznam jeho odpovědí na n volání.",
+  "desc_en": "The counter should return one more with every call, starting at one. Return the list of its answers to n calls.",
+  "tests": [
+   {
+    "args": [
+     3
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": [
+     1
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     5
+    ],
+    "expect": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_13_7_1": {
+  "code_language": "python",
+  "template": "def uklid(zasoby):\n    for nazev in zasoby:\n        if zasoby[nazev] == 0:\n            del zasoby[nazev]\n    return zasoby\n",
+  "solution": "def uklid(zasoby):\n    for nazev in list(zasoby):\n        if zasoby[nazev] == 0:\n            del zasoby[nazev]\n    return zasoby\n",
+  "entry": "uklid",
+  "desc_cs": "Zahoď ze slovníku položky s nulovým počtem a slovník vrať.",
+  "desc_en": "Drop the entries with a zero count from the dictionary and return it.",
+  "tests": [
+   {
+    "args": [
+     {
+      "sul": 0,
+      "med": 2,
+      "len": 0
+     }
+    ],
+    "expect": {
+     "med": 2
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "sul": 1
+     }
+    ],
+    "expect": {
+     "sul": 1
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     {}
+    ],
+    "expect": {},
+    "visible": false
+   },
+   {
+    "args": [
+     {
+      "a": 0,
+      "b": 0
+     }
+    ],
+    "expect": {},
+    "visible": false
+   }
+  ]
+ },
+ "field_13_7_2": {
+  "code_language": "python",
+  "template": "def s_prvkem(seznam, prvek):\n    kopie = seznam\n    kopie += [prvek]\n    return seznam, kopie\n",
+  "solution": "def s_prvkem(seznam, prvek):\n    kopie = seznam + [prvek]\n    return seznam, kopie\n",
+  "entry": "s_prvkem",
+  "desc_cs": "Přidej prvek na konec kopie seznamu. Vrať dvojici původní seznam a kopie, původní se nesmí změnit.",
+  "desc_en": "Append an item to a copy of the list. Return the pair original list and copy; the original must not change.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     3
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     5
+    ],
+    "expect": [
+     [],
+     [
+      5
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "a"
+     ],
+     "a"
+    ],
+    "expect": [
+     [
+      "a"
+     ],
+     [
+      "a",
+      "a"
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_13_8_2": {
+  "code_language": "python",
+  "template": "def ruzne_skupiny(skupiny):\n    videne = set()\n    for skupina in skupiny:\n        videne.add(tuple(skupina))\n    return len(videne)\n",
+  "solution": "def ruzne_skupiny(skupiny):\n    videne = set()\n    for skupina in skupiny:\n        videne.add(tuple(sorted(skupina)))\n    return len(videne)\n",
+  "entry": "ruzne_skupiny",
+  "desc_cs": "Spočítej, kolik různých skupin jmen přišlo. Na pořadí jmen ve skupině nezáleží.",
+  "desc_en": "Count how many distinct groups of names arrived. The order of names within a group does not matter.",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       "Eva",
+       "Ota"
+      ],
+      [
+       "Ota",
+       "Eva"
+      ]
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      [
+       "Eva"
+      ],
+      [
+       "Jan"
+      ]
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      [],
+      [],
+      [
+       "A"
+      ]
+     ]
+    ],
+    "expect": 2,
+    "visible": false
+   }
+  ]
+ },
+ "field_13_8_3": {
+  "code_language": "python",
+  "template": "def tri_nejvetsi(cisla):\n    poradi = cisla.sort(reverse=True)\n    return poradi[:3]\n",
+  "solution": "def tri_nejvetsi(cisla):\n    return sorted(cisla, reverse=True)[:3]\n",
+  "entry": "tri_nejvetsi",
+  "desc_cs": "Vrať tři největší čísla od největšího. Když jich je míň, vrať všechna.",
+  "desc_en": "Return the three largest numbers, largest first. If there are fewer, return them all.",
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      9,
+      1,
+      7
+     ]
+    ],
+    "expect": [
+     9,
+     7,
+     4
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      2,
+      5
+     ]
+    ],
+    "expect": [
+     5,
+     2
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      3,
+      3,
+      3,
+      3
+     ]
+    ],
+    "expect": [
+     3,
+     3,
+     3
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_14_1_2": {
+  "code_language": "python",
+  "template": "def podil(a, b):\n    try:\n        return a / b\n    except ValueError:\n        return None\n",
+  "solution": "def podil(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n",
+  "entry": "podil",
+  "desc_cs": "Vrať podíl a / b. Při dělení nulou vrať None, jiné chyby neskrývej.",
+  "desc_en": "Return a / b. For division by zero return None, do not hide other errors.",
+  "tests": [
+   {
+    "args": [
+     9,
+     2
+    ],
+    "expect": 4.5,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     0
+    ],
+    "expect": null,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     4
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     0,
+     0
+    ],
+    "expect": null,
+    "visible": false
+   }
+  ]
+ },
+ "field_14_2_2": {
+  "code_language": "python",
+  "template": "def prubeh(text):\n    denik = [\"start\"]\n    try:\n        denik.append(int(text))\n        denik.append(\"konec\")\n    except ValueError:\n        denik.append(\"chyba\")\n    return denik\n",
+  "solution": "def prubeh(text):\n    denik = [\"start\"]\n    try:\n        denik.append(int(text))\n    except ValueError:\n        denik.append(\"chyba\")\n    finally:\n        denik.append(\"konec\")\n    return denik\n",
+  "entry": "prubeh",
+  "desc_cs": "Funkce zapisuje průběh do deníku. Slovo „konec“ v něm má být vždy poslední a právě jednou, i po chybě.",
+  "desc_en": "The function logs its progress. The word “konec” must always come last and exactly once, even after an error.",
+  "tests": [
+   {
+    "args": [
+     "7"
+    ],
+    "expect": [
+     "start",
+     7,
+     "konec"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     "sedm"
+    ],
+    "expect": [
+     "start",
+     "chyba",
+     "konec"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": [
+     "start",
+     "chyba",
+     "konec"
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_14_3_1": {
+  "code_language": "python",
+  "template": "def platny_vek(vek):\n    return 0 <= vek <= 150 and isinstance(vek, int)\n",
+  "solution": "def platny_vek(vek):\n    return isinstance(vek, int) and 0 <= vek <= 150\n",
+  "entry": "platny_vek",
+  "desc_cs": "Věk je platný od 0 do 150 včetně. Vrať True jen pro celé číslo v těchto mezích, pro cokoli jiného False.",
+  "desc_en": "An age is valid from 0 to 150 inclusive. Return True only for a whole number within these bounds, False for anything else.",
+  "tests": [
+   {
+    "args": [
+     30
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     "třicet"
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     null
+    ],
+    "expect": false,
+    "visible": false
+   },
+   {
+    "args": [
+     150
+    ],
+    "expect": true,
+    "visible": false
+   },
+   {
+    "args": [
+     -1
+    ],
+    "expect": false,
+    "visible": false
+   }
+  ]
+ },
+ "field_14_3_2": {
+  "code_language": "python",
+  "template": "def cislo_nebo(text, nahrada):\n    try:\n        cislo = int(text)\n    except ValueError:\n        cislo = None\n    return cislo or nahrada\n",
+  "solution": "def cislo_nebo(text, nahrada):\n    try:\n        return int(text)\n    except ValueError:\n        return nahrada\n",
+  "entry": "cislo_nebo",
+  "desc_cs": "Vrať celé číslo z textu. Když převod selže, vrať náhradu. Nula je platné číslo.",
+  "desc_en": "Return the whole number from the text. If the conversion fails, return the fallback. Zero is a valid number.",
+  "tests": [
+   {
+    "args": [
+     "12",
+     5
+    ],
+    "expect": 12,
+    "visible": true
+   },
+   {
+    "args": [
+     "x",
+     5
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     "0",
+     5
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     "",
+     -1
+    ],
+    "expect": -1,
+    "visible": false
+   }
+  ]
+ },
+ "field_14_4_3": {
+  "code_language": "python",
+  "template": "class Zamek:\n    zamceno = False\n\n    def __enter__(self):\n        self.zamceno = True\n\n    def __exit__(self, druh, chyba, stopa):\n        if druh is None:\n            self.zamceno = False\n\n\ndef prace(cisla, i):\n    zamek = Zamek()\n    try:\n        with zamek:\n            vysledek = cisla[i]\n    except IndexError:\n        vysledek = \"chyba\"\n    return [zamek.zamceno, vysledek]\n",
+  "solution": "class Zamek:\n    zamceno = False\n\n    def __enter__(self):\n        self.zamceno = True\n\n    def __exit__(self, druh, chyba, stopa):\n        self.zamceno = False\n\n\ndef prace(cisla, i):\n    zamek = Zamek()\n    try:\n        with zamek:\n            vysledek = cisla[i]\n    except IndexError:\n        vysledek = \"chyba\"\n    return [zamek.zamceno, vysledek]\n",
+  "entry": "prace",
+  "desc_cs": "Zámek se má po každé práci odemknout. Vrať stav [zamčeno, výsledek], při chybě je výsledek „chyba“.",
+  "desc_en": "The lock must be released after every job. Return the state [locked, result]; on an error the result is “chyba”.",
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      8
+     ],
+     1
+    ],
+    "expect": [
+     false,
+     8
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      8
+     ],
+     5
+    ],
+    "expect": [
+     false,
+     "chyba"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     0
+    ],
+    "expect": [
+     false,
+     "chyba"
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_14_7_1": {
+  "code_language": "python",
+  "template": "def chyby_hesla(heslo):\n    if len(heslo) < 8:\n        return [\"délka\"]\n    if not any(znak.isdigit() for znak in heslo):\n        return [\"číslice\"]\n    return []\n",
+  "solution": "def chyby_hesla(heslo):\n    chyby = []\n    if len(heslo) < 8:\n        chyby.append(\"délka\")\n    if not any(znak.isdigit() for znak in heslo):\n        chyby.append(\"číslice\")\n    return chyby\n",
+  "entry": "chyby_hesla",
+  "desc_cs": "Heslo má aspoň 8 znaků a aspoň jednu číslici. Vrať seznam porušených pravidel: „délka“, „číslice“.",
+  "desc_en": "A password has at least 8 characters and at least one digit. Return the list of broken rules: “délka”, “číslice”.",
+  "tests": [
+   {
+    "args": [
+     "drak"
+    ],
+    "expect": [
+     "délka",
+     "číslice"
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     "drakobijec7"
+    ],
+    "expect": [],
+    "visible": true
+   },
+   {
+    "args": [
+     "drakobijec"
+    ],
+    "expect": [
+     "číslice"
+    ],
+    "visible": false
+   },
+   {
+    "args": [
+     "d7"
+    ],
+    "expect": [
+     "délka"
+    ],
+    "visible": false
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": [
+     "délka",
+     "číslice"
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_14_7_2": {
+  "code_language": "python",
+  "template": "import re\n\n\ndef minuty(cas):\n    if not re.fullmatch(r\"[0-9]{2}:[0-9]{2}\", cas):\n        return None\n    hodiny, minuty = map(int, cas.split(\":\"))\n    return hodiny * 60 + minuty\n",
+  "solution": "import re\n\n\ndef minuty(cas):\n    if not re.fullmatch(r\"[0-9]{2}:[0-9]{2}\", cas):\n        return None\n    hodiny, minuty = map(int, cas.split(\":\"))\n    if hodiny > 23 or minuty > 59:\n        return None\n    return hodiny * 60 + minuty\n",
+  "entry": "minuty",
+  "desc_cs": "Čas je ve tvaru HH:MM, 00:00 až 23:59, vždy dvě číslice. Vrať minuty od půlnoci, pro špatný tvar None.",
+  "desc_en": "A time looks like HH:MM, 00:00 to 23:59, always two digits. Return the minutes since midnight, None for a bad shape.",
+  "tests": [
+   {
+    "args": [
+     "01:30"
+    ],
+    "expect": 90,
+    "visible": true
+   },
+   {
+    "args": [
+     "24:00"
+    ],
+    "expect": null,
+    "visible": true
+   },
+   {
+    "args": [
+     "7:05"
+    ],
+    "expect": null,
+    "visible": false
+   },
+   {
+    "args": [
+     "23:59"
+    ],
+    "expect": 1439,
+    "visible": false
+   },
+   {
+    "args": [
+     "12:60"
+    ],
+    "expect": null,
+    "visible": false
+   }
+  ]
+ },
+ "field_14_8_2": {
+  "code_language": "python",
+  "template": "def uplne(zaznamy, povinne):\n    return [z for z in zaznamy if any(klic in z for klic in povinne)]\n",
+  "solution": "def uplne(zaznamy, povinne):\n    return [z for z in zaznamy if all(klic in z for klic in povinne)]\n",
+  "entry": "uplne",
+  "desc_cs": "Vyber ze záznamů ty, které mají všechny povinné klíče. Pořadí zachovej.",
+  "desc_en": "Pick the records that have all the required keys. Keep the order.",
+  "tests": [
+   {
+    "args": [
+     [
+      {
+       "a": 1,
+       "b": 2
+      },
+      {
+       "a": 3
+      }
+     ],
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "expect": [
+     {
+      "a": 1,
+      "b": 2
+     }
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      {
+       "a": 0
+      }
+     ],
+     [
+      "a"
+     ]
+    ],
+    "expect": [
+     {
+      "a": 0
+     }
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      {}
+     ],
+     [
+      "a"
+     ]
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      {},
+      {
+       "b": 1
+      }
+     ],
+     []
+    ],
+    "expect": [
+     {},
+     {
+      "b": 1
+     }
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_14_8_3": {
+  "code_language": "python",
+  "template": "class Mesec:\n    def __init__(self, zustatek):\n        self.zustatek = zustatek\n\n    def zaplat(self, cena):\n        self.zustatek -= cena\n        if self.zustatek < 0:\n            raise ValueError(\"málo peněz\")\n\n\ndef nakupy(zustatek, ceny):\n    mesec = Mesec(zustatek)\n    for cena in ceny:\n        try:\n            mesec.zaplat(cena)\n        except ValueError:\n            pass\n    return mesec.zustatek\n",
+  "solution": "class Mesec:\n    def __init__(self, zustatek):\n        self.zustatek = zustatek\n\n    def zaplat(self, cena):\n        if cena > self.zustatek:\n            raise ValueError(\"málo peněz\")\n        self.zustatek -= cena\n\n\ndef nakupy(zustatek, ceny):\n    mesec = Mesec(zustatek)\n    for cena in ceny:\n        try:\n            mesec.zaplat(cena)\n        except ValueError:\n            pass\n    return mesec.zustatek\n",
+  "entry": "nakupy",
+  "desc_cs": "Odečti cenu ze zůstatku. Když nestačí, vyvolej ValueError a zůstatek neměň. Vrať zůstatek po všech nákupech, neúspěšné přeskoč.",
+  "desc_en": "Subtract the price from the balance. If it is not enough, raise ValueError and leave the balance alone. Return the balance after all purchases, skipping failed ones.",
+  "tests": [
+   {
+    "args": [
+     10,
+     [
+      4,
+      20,
+      6
+     ]
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     [
+      5
+     ]
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     [
+      9,
+      9
+     ]
+    ],
+    "expect": 3,
+    "visible": false
+   },
+   {
+    "args": [
+     7,
+     []
+    ],
+    "expect": 7,
+    "visible": false
+   },
+   {
+    "args": [
+     10,
+     [
+      11,
+      10
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_1_2": {
+  "code_language": "python",
+  "template": "def posledni(seznam):\n    if not seznam:\n        return None\n    return seznam[len(seznam)]\n",
+  "solution": "def posledni(seznam):\n    if not seznam:\n        return None\n    return seznam[-1]\n",
+  "entry": "posledni",
+  "desc_cs": "Vrať poslední prvek seznamu, pro prázdný seznam None.",
+  "desc_en": "Return the last item of the list, None for an empty list.",
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      7
+     ]
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "a"
+     ]
+    ],
+    "expect": "a",
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": null,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      0
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_2_2": {
+  "code_language": "python",
+  "template": "def nejvetsi(cisla):\n    nej = 0\n    for cislo in cisla:\n        if cislo > nej:\n            nej = cislo\n    return nej\n",
+  "solution": "def nejvetsi(cisla):\n    nej = cisla[0]\n    for cislo in cisla:\n        if cislo > nej:\n            nej = cislo\n    return nej\n",
+  "entry": "nejvetsi",
+  "desc_cs": "Vrať největší číslo seznamu. Seznam není prázdný, ale může být celý záporný.",
+  "desc_en": "Return the largest number of the list. The list is not empty but may be all negative.",
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      9,
+      4
+     ]
+    ],
+    "expect": 9,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      -5,
+      -2
+     ]
+    ],
+    "expect": -2,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      -1
+     ]
+    ],
+    "expect": -1,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      0,
+      -3
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_3_1": {
+  "code_language": "python",
+  "template": "def v_mezich(x, nejmin, nejvic):\n    return nejmin < x < nejvic\n",
+  "solution": "def v_mezich(x, nejmin, nejvic):\n    return nejmin <= x <= nejvic\n",
+  "entry": "v_mezich",
+  "desc_cs": "Vrať True, když je číslo uvnitř mezí včetně obou krajů.",
+  "desc_en": "Return True when the number lies within the limits, both ends included.",
+  "tests": [
+   {
+    "args": [
+     5,
+     1,
+     10
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     10,
+     1,
+     10
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     1,
+     1
+    ],
+    "expect": true,
+    "visible": false
+   },
+   {
+    "args": [
+     0,
+     1,
+     10
+    ],
+    "expect": false,
+    "visible": false
+   },
+   {
+    "args": [
+     11,
+     1,
+     10
+    ],
+    "expect": false,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_3_2": {
+  "code_language": "python",
+  "template": "def kazde_druhe(cisla):\n    celkem = 0\n    for i in range(len(cisla)):\n        if cisla[i] % 2 == 0:\n            celkem += cisla[i]\n    return celkem\n",
+  "solution": "def kazde_druhe(cisla):\n    celkem = 0\n    for i in range(len(cisla)):\n        if i % 2 == 0:\n            celkem += cisla[i]\n    return celkem\n",
+  "entry": "kazde_druhe",
+  "desc_cs": "Vrať součet čísel na sudých pozicích: první, třetí, páté…",
+  "desc_en": "Return the sum of the numbers at every other position: first, third, fifth…",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      10,
+      5
+     ]
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      2,
+      4
+     ]
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      7
+     ]
+    ],
+    "expect": 7,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      0,
+      9,
+      0,
+      9
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_4_3": {
+  "code_language": "python",
+  "template": "def absolutni(x):\n    return x if x > 0 else -x\n\n\ndef selhani(pripady):\n    spatne = []\n    for vstup, cekame in pripady:\n        if absolutni(vstup) == cekame:\n            spatne.append(vstup)\n    return spatne\n",
+  "solution": "def absolutni(x):\n    return x if x > 0 else -x\n\n\ndef selhani(pripady):\n    spatne = []\n    for vstup, cekame in pripady:\n        if absolutni(vstup) != cekame:\n            spatne.append(vstup)\n    return spatne\n",
+  "entry": "selhani",
+  "desc_cs": "Případy jsou dvojice [vstup, očekávaný výsledek]. Vrať vstupy, u kterých se výsledek funkce absolutni liší od očekávání.",
+  "desc_en": "The cases are pairs [input, expected result]. Return the inputs for which the result of absolutni differs from the expectation.",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       3,
+       3
+      ],
+      [
+       -2,
+       2
+      ],
+      [
+       5,
+       -5
+      ]
+     ]
+    ],
+    "expect": [
+     5
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      [
+       0,
+       0
+      ]
+     ]
+    ],
+    "expect": [],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    "expect": [
+     -1,
+     1
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_15_7_1": {
+  "code_language": "python",
+  "template": "def pocet_slov(text):\n    return len(text.split(\" \"))\n",
+  "solution": "def pocet_slov(text):\n    return len(text.split())\n",
+  "entry": "pocet_slov",
+  "desc_cs": "Spočítej slova v textu. Víc mezer za sebou neznamená další slovo.",
+  "desc_en": "Count the words in the text. Several spaces in a row do not mean another word.",
+  "tests": [
+   {
+    "args": [
+     "dva draci"
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     "dva  draci"
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     "  kámen "
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_7_2": {
+  "code_language": "python",
+  "template": "def prumer_dolu(cisla):\n    return sum(cisla) // len(cisla)\n",
+  "solution": "def prumer_dolu(cisla):\n    if not cisla:\n        return 0\n    return sum(cisla) // len(cisla)\n",
+  "entry": "prumer_dolu",
+  "desc_cs": "Vrať průměr zaokrouhlený na celé číslo dolů. Pro prázdný seznam vrať 0.",
+  "desc_en": "Return the mean rounded down to a whole number. For an empty list return 0.",
+  "tests": [
+   {
+    "args": [
+     [
+      4,
+      5
+     ]
+    ],
+    "expect": 4,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      9
+     ]
+    ],
+    "expect": 9,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      -1,
+      -2
+     ]
+    ],
+    "expect": -2,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_8_2": {
+  "code_language": "python",
+  "template": "def vyskyty(slova, hledane):\n    pocet = 0\n    for slovo in slova:\n        if slovo == hledane:\n            pocet += 1\n    return poctet\n",
+  "solution": "def vyskyty(slova, hledane):\n    pocet = 0\n    for slovo in slova:\n        if slovo == hledane:\n            pocet += 1\n    return pocet\n",
+  "entry": "vyskyty",
+  "desc_cs": "Spočítej, kolikrát se hledané slovo v seznamu objevilo. Program spadne s NameError, najdi překlep.",
+  "desc_en": "Count how many times the wanted word appeared in the list. The program crashes with a NameError, find the typo.",
+  "tests": [
+   {
+    "args": [
+     [
+      "a",
+      "b",
+      "a"
+     ],
+     "a"
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "x"
+     ],
+     "y"
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     "a"
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      "a",
+      "A"
+     ],
+     "A"
+    ],
+    "expect": 1,
+    "visible": false
+   }
+  ]
+ },
+ "field_15_8_3": {
+  "code_language": "python",
+  "template": "def celkova_delka(slova):\n    delky = [str(len(slovo)) for slovo in slova]\n    return sum(delky)\n",
+  "solution": "def celkova_delka(slova):\n    delky = [len(slovo) for slovo in slova]\n    return sum(delky)\n",
+  "entry": "celkova_delka",
+  "desc_cs": "Sečti délky všech slov. Program míchá čísla a texty a padá s TypeError.",
+  "desc_en": "Add up the lengths of all words. The program mixes numbers with texts and crashes with a TypeError.",
+  "tests": [
+   {
+    "args": [
+     [
+      "pes",
+      "had"
+     ]
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "",
+      "a"
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      "drakobijec"
+     ]
+    ],
+    "expect": 10,
+    "visible": false
+   }
+  ]
+ },
+ "field_16_1_2": {
+  "code_language": "python",
+  "template": "def dolu(n):\n    while n > 0:\n        n -= 1\n        yield n\n\n\ndef odpocet(n):\n    return list(dolu(n))\n",
+  "solution": "def dolu(n):\n    while n > 0:\n        yield n\n        n -= 1\n\n\ndef odpocet(n):\n    return list(dolu(n))\n",
+  "entry": "odpocet",
+  "desc_cs": "Vydávej čísla od n dolů k jedničce, jednu hodnotu po druhé.",
+  "desc_en": "Hand out the numbers from n down to one, one value after another.",
+  "tests": [
+   {
+    "args": [
+     3
+    ],
+    "expect": [
+     3,
+     2,
+     1
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": [
+     1
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     5
+    ],
+    "expect": [
+     5,
+     4,
+     3,
+     2,
+     1
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_16_2_2": {
+  "code_language": "python",
+  "template": "def soucet_a_nejvetsi(cisla):\n    dvojnasobky = (2 * x for x in cisla)\n    return [sum(dvojnasobky), max(dvojnasobky, default=0)]\n",
+  "solution": "def soucet_a_nejvetsi(cisla):\n    dvojnasobky = [2 * x for x in cisla]\n    return [sum(dvojnasobky), max(dvojnasobky, default=0)]\n",
+  "entry": "soucet_a_nejvetsi",
+  "desc_cs": "Vrať součet a největší hodnotu dvojnásobků. Pro prázdný seznam vrať [0, 0].",
+  "desc_en": "Return the sum and the largest of the doubled values. For an empty list return [0, 0].",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      4,
+      2
+     ]
+    ],
+    "expect": [
+     14,
+     8
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5
+     ]
+    ],
+    "expect": [
+     10,
+     10
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [
+     0,
+     0
+    ],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      -3,
+      -1
+     ]
+    ],
+    "expect": [
+     -8,
+     -2
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_16_3_1": {
+  "code_language": "python",
+  "template": "from itertools import groupby\n\n\ndef useky(text):\n    return [[znak, len(list(skupina))] for znak, skupina in groupby(sorted(text))]\n",
+  "solution": "from itertools import groupby\n\n\ndef useky(text):\n    return [[znak, len(list(skupina))] for znak, skupina in groupby(text)]\n",
+  "entry": "useky",
+  "desc_cs": "Spočítej, v kolika úsecích stejných znaků za sebou se text dá zapsat, a vrať dvojice [znak, délka].",
+  "desc_en": "Split the text into runs of equal neighbouring characters and return pairs [character, length].",
+  "tests": [
+   {
+    "args": [
+     "aabaa"
+    ],
+    "expect": [
+     [
+      "a",
+      2
+     ],
+     [
+      "b",
+      1
+     ],
+     [
+      "a",
+      2
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     "xx"
+    ],
+    "expect": [
+     [
+      "x",
+      2
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     "abc"
+    ],
+    "expect": [
+     [
+      "a",
+      1
+     ],
+     [
+      "b",
+      1
+     ],
+     [
+      "c",
+      1
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_16_3_2": {
+  "code_language": "python",
+  "template": "def dvakrat(funkce):\n    def obal(*argumenty):\n        2 * funkce(*argumenty)\n    return obal\n\n\n@dvakrat\ndef cena(kusy, za_kus):\n    return kusy * za_kus\n",
+  "solution": "def dvakrat(funkce):\n    def obal(*argumenty):\n        return 2 * funkce(*argumenty)\n    return obal\n\n\n@dvakrat\ndef cena(kusy, za_kus):\n    return kusy * za_kus\n",
+  "entry": "cena",
+  "desc_cs": "Dekorátor má výsledek funkce zdvojnásobit. Oprav ho, aby hodnotu opravdu vrátil.",
+  "desc_en": "The decorator should double the function's result. Fix it so that the value really is returned.",
+  "tests": [
+   {
+    "args": [
+     3,
+     5
+    ],
+    "expect": 30,
+    "visible": true
+   },
+   {
+    "args": [
+     1,
+     1
+    ],
+    "expect": 2,
+    "visible": true
+   },
+   {
+    "args": [
+     0,
+     9
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     4,
+     25
+    ],
+    "expect": 200,
+    "visible": false
+   }
+  ]
+ },
+ "field_16_4_3": {
+  "code_language": "python",
+  "template": "KROKY = {\"plus\": lambda x: x + 1, \"krat\": lambda x: x * 2, \"minus\": lambda x: -x}\n\n\ndef retizek(x, jmena):\n    for jmeno in jmena:\n        vysledek = KROKY[jmeno](x)\n    return vysledek\n",
+  "solution": "KROKY = {\"plus\": lambda x: x + 1, \"krat\": lambda x: x * 2, \"minus\": lambda x: -x}\n\n\ndef retizek(x, jmena):\n    for jmeno in jmena:\n        x = KROKY[jmeno](x)\n    return x\n",
+  "entry": "retizek",
+  "desc_cs": "Proveď funkce ze seznamu zleva doprava. Výsledek jedné je vstupem další.",
+  "desc_en": "Run the functions of the list from left to right. One result is the next input.",
+  "tests": [
+   {
+    "args": [
+     3,
+     [
+      "plus",
+      "krat"
+     ]
+    ],
+    "expect": 8,
+    "visible": true
+   },
+   {
+    "args": [
+     3,
+     [
+      "krat",
+      "plus"
+     ]
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     5,
+     []
+    ],
+    "expect": 5,
+    "visible": false
+   },
+   {
+    "args": [
+     1,
+     [
+      "minus",
+      "minus",
+      "plus"
+     ]
+    ],
+    "expect": 2,
+    "visible": false
+   }
+  ]
+ },
+ "field_16_7_1": {
+  "code_language": "python",
+  "template": "class Obdelnik:\n    def __init__(self, a, b):\n        self.a, self.b = a, b\n\n    def obsah(self):\n        return self.a * self.b\n\n\nclass Ctverec(Obdelnik):\n    def __init__(self, a):\n        self.a = a\n\n\ndef plocha(rozmery):\n    tvary = [Ctverec(*r) if len(r) == 1 else Obdelnik(*r) for r in rozmery]\n    return sum(tvar.obsah() for tvar in tvary)\n",
+  "solution": "class Obdelnik:\n    def __init__(self, a, b):\n        self.a, self.b = a, b\n\n    def obsah(self):\n        return self.a * self.b\n\n\nclass Ctverec(Obdelnik):\n    def __init__(self, a):\n        super().__init__(a, a)\n\n\ndef plocha(rozmery):\n    tvary = [Ctverec(*r) if len(r) == 1 else Obdelnik(*r) for r in rozmery]\n    return sum(tvar.obsah() for tvar in tvary)\n",
+  "entry": "plocha",
+  "desc_cs": "Sečti obsahy tvarů. Každý tvar má metodu obsah, čtverci chybí.",
+  "desc_en": "Add up the areas of the shapes. Every shape has the method obsah, the square lacks it.",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       2,
+       3
+      ],
+      [
+       4
+      ]
+     ]
+    ],
+    "expect": 22,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      [
+       1
+      ]
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      [
+       5,
+       2
+      ]
+     ]
+    ],
+    "expect": 10,
+    "visible": false
+   }
+  ]
+ },
+ "field_16_7_2": {
+  "code_language": "python",
+  "template": "from itertools import pairwise\n\n\ndef rust(cisla):\n    return [(a, b) for a, b in pairwise(sorted(cisla)) if a < b]\n",
+  "solution": "from itertools import pairwise\n\n\ndef rust(cisla):\n    return [(a, b) for a, b in pairwise(cisla) if a < b]\n",
+  "entry": "rust",
+  "desc_cs": "Vrať sousední dvojice čísel, ve kterých hodnota roste.",
+  "desc_en": "Return the neighbouring pairs of numbers in which the value grows.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      3,
+      2,
+      5
+     ]
+    ],
+    "expect": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4,
+      4
+     ]
+    ],
+    "expect": [],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      9
+     ]
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      3,
+      2,
+      1
+     ]
+    ],
+    "expect": [],
+    "visible": false
+   }
+  ]
+ },
+ "field_16_8_2": {
+  "code_language": "python",
+  "template": "def projdi(vec):\n    for cast in vec:\n        if isinstance(cast, list):\n            yield projdi(cast)\n        else:\n            yield cast\n\n\ndef rozbal(vec):\n    return [x for x in projdi(vec) if isinstance(x, int)]\n",
+  "solution": "def projdi(vec):\n    for cast in vec:\n        if isinstance(cast, list):\n            yield from projdi(cast)\n        else:\n            yield cast\n\n\ndef rozbal(vec):\n    return [x for x in projdi(vec) if isinstance(x, int)]\n",
+  "entry": "rozbal",
+  "desc_cs": "Rozbal seznamy do jednoho, i ty vnořené libovolně hluboko.",
+  "desc_en": "Flatten the lists into one, including those nested arbitrarily deep.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      [
+       2,
+       3
+      ]
+     ]
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      4
+     ]
+    ],
+    "expect": [
+     4
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      [
+       [
+        5
+       ]
+      ],
+      [],
+      6
+     ]
+    ],
+    "expect": [
+     5,
+     6
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_16_8_3": {
+  "code_language": "python",
+  "template": "from functools import reduce\n\n\ndef soucin(cisla):\n    return reduce(lambda a, b: a * b, cisla)\n",
+  "solution": "from functools import reduce\n\n\ndef soucin(cisla):\n    return reduce(lambda a, b: a * b, cisla, 1)\n",
+  "entry": "soucin",
+  "desc_cs": "Vrať součin čísel. Prázdný seznam dá jedničku.",
+  "desc_en": "Return the product of the numbers. An empty list gives one.",
+  "tests": [
+   {
+    "args": [
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "expect": 24,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      7
+     ]
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 1,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      5,
+      0
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_17_1_2": {
+  "code_language": "python",
+  "template": "import json\n\n\ndef soucet_kusu(text):\n    return sum(zaznam[\"kusy\"] for zaznam in json.loads(text))\n",
+  "solution": "import json\n\n\ndef soucet_kusu(text):\n    return sum(zaznam.get(\"kusy\", 0) for zaznam in json.loads(text))\n",
+  "entry": "soucet_kusu",
+  "desc_cs": "Z textu JSON se seznamem záznamů vrať součet hodnot pod klíčem kusy. Chybějící klíč znamená nulu.",
+  "desc_en": "From a JSON text with a list of records return the sum of the values under the key kusy. A missing key means zero.",
+  "tests": [
+   {
+    "args": [
+     "[{\"kusy\": 2}, {\"kusy\": 5}]"
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     "[{\"jmeno\": \"lano\"}, {\"kusy\": 1}]"
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     "[]"
+    ],
+    "expect": 0,
+    "visible": false
+   }
+  ]
+ },
+ "field_17_2_2": {
+  "code_language": "python",
+  "template": "import csv\n\n\ndef soucet_cen(radky):\n    return sum(radek[\"cena\"] for radek in csv.DictReader(radky))\n",
+  "solution": "import csv\n\n\ndef soucet_cen(radky):\n    return sum(int(radek[\"cena\"]) for radek in csv.DictReader(radky))\n",
+  "entry": "soucet_cen",
+  "desc_cs": "Přečti řádky CSV s hlavičkou a vrať součet sloupce cena jako číslo.",
+  "desc_en": "Read CSV lines with a header and return the sum of the column cena as a number.",
+  "tests": [
+   {
+    "args": [
+     [
+      "zbozi,cena",
+      "sul,4",
+      "med,9"
+     ]
+    ],
+    "expect": 13,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "cena,zbozi",
+      "7,len"
+     ]
+    ],
+    "expect": 7,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "zbozi,cena"
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      "zbozi,cena",
+      "\"sul, mletá\",3"
+     ]
+    ],
+    "expect": 3,
+    "visible": false
+   }
+  ]
+ },
+ "field_17_3_1": {
+  "code_language": "python",
+  "template": "import json\n\n\ndef tam_a_zpet(nastaveni):\n    text = json.dumps(str(nastaveni))\n    return json.loads(text)\n",
+  "solution": "import json\n\n\ndef tam_a_zpet(nastaveni):\n    text = json.dumps(nastaveni)\n    return json.loads(text)\n",
+  "entry": "tam_a_zpet",
+  "desc_cs": "Ulož nastavení do textu JSON a zase ho načti. Vrácený slovník má být stejný jako předaný.",
+  "desc_en": "Save the settings to a JSON text and load them again. The returned dictionary should equal the one given.",
+  "tests": [
+   {
+    "args": [
+     {
+      "hlasitost": 5
+     }
+    ],
+    "expect": {
+     "hlasitost": 5
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "jazyk": "čeština",
+      "zvuk": true
+     }
+    ],
+    "expect": {
+     "jazyk": "čeština",
+     "zvuk": true
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     {}
+    ],
+    "expect": {},
+    "visible": false
+   },
+   {
+    "args": [
+     {
+      "okno": [
+       800,
+       600
+      ],
+      "profil": null
+     }
+    ],
+    "expect": {
+     "okno": [
+      800,
+      600
+     ],
+     "profil": null
+    },
+    "visible": false
+   }
+  ]
+ },
+ "field_17_3_2": {
+  "code_language": "python",
+  "template": "def sluc(vychozi, vlastni):\n    slouceni = vychozi\n    slouceni.update(vlastni)\n    return [slouceni, vychozi]\n",
+  "solution": "def sluc(vychozi, vlastni):\n    slouceni = {**vychozi, **vlastni}\n    return [slouceni, vychozi]\n",
+  "entry": "sluc",
+  "desc_cs": "Sloučí výchozí nastavení s vlastním. Vlastní hodnota má přednost, výchozí slovník se nesmí změnit. Vrať [sloučené, výchozí].",
+  "desc_en": "Merge the default settings with custom ones. The custom value wins and the default dictionary must not change. Return [merged, default].",
+  "tests": [
+   {
+    "args": [
+     {
+      "a": 1,
+      "b": 2
+     },
+     {
+      "b": 9
+     }
+    ],
+    "expect": [
+     {
+      "a": 1,
+      "b": 9
+     },
+     {
+      "a": 1,
+      "b": 2
+     }
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     {},
+     {
+      "x": 0
+     }
+    ],
+    "expect": [
+     {
+      "x": 0
+     },
+     {}
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     {
+      "a": 1
+     },
+     {}
+    ],
+    "expect": [
+     {
+      "a": 1
+     },
+     {
+      "a": 1
+     }
+    ],
+    "visible": false
+   },
+   {
+    "args": [
+     {
+      "a": 1
+     },
+     {
+      "a": null
+     }
+    ],
+    "expect": [
+     {
+      "a": null
+     },
+     {
+      "a": 1
+     }
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_17_4_3": {
+  "code_language": "python",
+  "template": "def proved(prikazy):\n    stav = 0\n    for prikaz in prikazy:\n        jmeno, cislo = prikaz.split()\n        if jmeno == \"plus\":\n            stav += int(cislo)\n        else:\n            stav -= int(cislo)\n    return stav\n",
+  "solution": "def proved(prikazy):\n    stav = 0\n    for prikaz in prikazy:\n        jmeno, cislo = prikaz.split()\n        if jmeno == \"plus\":\n            stav += int(cislo)\n        elif jmeno == \"minus\":\n            stav -= int(cislo)\n    return stav\n",
+  "entry": "proved",
+  "desc_cs": "Proveď příkazy „plus N“ a „minus N“ po sobě od nuly. Neznámý příkaz přeskoč. Vrať výsledek.",
+  "desc_en": "Carry out the commands “plus N” and “minus N” one after another from zero. Skip an unknown command. Return the result.",
+  "tests": [
+   {
+    "args": [
+     [
+      "plus 5",
+      "minus 2"
+     ]
+    ],
+    "expect": 3,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "krat 3",
+      "plus 1"
+     ]
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      "minus 4",
+      "deleno 2"
+     ]
+    ],
+    "expect": -4,
+    "visible": false
+   }
+  ]
+ },
+ "field_17_7_1": {
+  "code_language": "python",
+  "template": "def s_historii(kroky):\n    stav = 0\n    historie = []\n    for krok in kroky:\n        if krok == \"zpet\":\n            if historie:\n                stav = historie[-1]\n        else:\n            historie.append(stav)\n            stav += krok\n    return stav\n",
+  "solution": "def s_historii(kroky):\n    stav = 0\n    historie = []\n    for krok in kroky:\n        if krok == \"zpet\":\n            if historie:\n                stav = historie.pop()\n        else:\n            historie.append(stav)\n            stav += krok\n    return stav\n",
+  "entry": "s_historii",
+  "desc_cs": "Krok zpět zruší poslední změnu. Seznam obsahuje čísla k přičtení a slovo „zpet“. Bez historie „zpet“ nic nedělá.",
+  "desc_en": "Undo cancels the last change. The list holds numbers to add and the word “zpet”. With no history “zpet” does nothing.",
+  "tests": [
+   {
+    "args": [
+     [
+      5,
+      3,
+      "zpet"
+     ]
+    ],
+    "expect": 5,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      5,
+      3,
+      "zpet",
+      "zpet"
+     ]
+    ],
+    "expect": 0,
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      "zpet"
+     ]
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      4,
+      "zpet",
+      "zpet",
+      8
+     ]
+    ],
+    "expect": 9,
+    "visible": false
+   }
+  ]
+ },
+ "field_17_7_2": {
+  "code_language": "python",
+  "template": "def poradi(zaznamy):\n    return sorted(zaznamy, key=lambda z: (z[\"cena\"], z[\"jmeno\"]), reverse=True)\n",
+  "solution": "def poradi(zaznamy):\n    return sorted(zaznamy, key=lambda z: (-z[\"cena\"], z[\"jmeno\"]))\n",
+  "entry": "poradi",
+  "desc_cs": "Vrať záznamy seřazené podle ceny od nejvyšší, při shodě podle jména abecedně.",
+  "desc_en": "Return the records sorted by price from the highest, ties by name alphabetically.",
+  "tests": [
+   {
+    "args": [
+     [
+      {
+       "jmeno": "a",
+       "cena": 1
+      },
+      {
+       "jmeno": "b",
+       "cena": 5
+      }
+     ]
+    ],
+    "expect": [
+     {
+      "jmeno": "b",
+      "cena": 5
+     },
+     {
+      "jmeno": "a",
+      "cena": 1
+     }
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      {
+       "jmeno": "b",
+       "cena": 2
+      },
+      {
+       "jmeno": "a",
+       "cena": 2
+      }
+     ]
+    ],
+    "expect": [
+     {
+      "jmeno": "a",
+      "cena": 2
+     },
+     {
+      "jmeno": "b",
+      "cena": 2
+     }
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [],
+    "visible": false
+   }
+  ]
+ },
+ "field_17_8_2": {
+  "code_language": "python",
+  "template": "def soucty(dvojice):\n    return {jmeno: kusy for jmeno, kusy in dvojice}\n",
+  "solution": "from collections import Counter\n\n\ndef soucty(dvojice):\n    celkem = Counter()\n    for jmeno, kusy in dvojice:\n        celkem[jmeno] += kusy\n    return dict(celkem)\n",
+  "entry": "soucty",
+  "desc_cs": "Vytvoř z dvojic slovník jméno: součet. Stejné jméno se sčítá.",
+  "desc_en": "Build a dictionary name: total from the pairs. Equal names add up.",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       "sul",
+       2
+      ],
+      [
+       "med",
+       1
+      ],
+      [
+       "sul",
+       3
+      ]
+     ]
+    ],
+    "expect": {
+     "sul": 5,
+     "med": 1
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      [
+       "len",
+       4
+      ]
+     ]
+    ],
+    "expect": {
+     "len": 4
+    },
+    "visible": true
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": {},
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      [
+       "a",
+       0
+      ],
+      [
+       "a",
+       0
+      ]
+     ]
+    ],
+    "expect": {
+     "a": 0
+    },
+    "visible": false
+   }
+  ]
+ },
+ "field_17_8_3": {
+  "code_language": "python",
+  "template": "def stranky(seznam, k):\n    return [seznam[i:i + k] for i in range(0, len(seznam) - k + 1, k)]\n",
+  "solution": "def stranky(seznam, k):\n    return [seznam[i:i + k] for i in range(0, len(seznam), k)]\n",
+  "entry": "stranky",
+  "desc_cs": "Rozděl seznam na stránky po k prvcích. Poslední stránka může být kratší.",
+  "desc_en": "Split the list into pages of k items. The last page may be shorter.",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     2
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [
+      1,
+      2
+     ],
+     2
+    ],
+    "expect": [
+     [
+      1,
+      2
+     ]
+    ],
+    "visible": true
+   },
+   {
+    "args": [
+     [],
+     3
+    ],
+    "expect": [],
+    "visible": false
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     5
+    ],
+    "expect": [
+     [
+      1
+     ]
+    ],
+    "visible": false
+   }
+  ]
+ },
+ "field_02_trial": {
+  "code_language": "python",
+  "template": "def straz(druh):\n    return True\n",
+  "solution": "def straz(druh):\n    return druh == 1\n",
+  "entry": "straz",
+  "desc_cs": "Druh 1 je vlk a druh 2 pocestný. Vrať True jen pro vlka.",
+  "desc_en": "Kind 1 is a wolf and kind 2 is a traveller. Return True only for the wolf.",
+  "tests": [
+   {
+    "args": [
+     1
+    ],
+    "expect": true,
+    "visible": true
+   },
+   {
+    "args": [
+     2
+    ],
+    "expect": false,
+    "visible": true
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": false,
+    "visible": false
+   }
+  ]
+ },
+ "field_03_trial": {
+  "code_language": "python",
+  "template": "def pulzy(pocet):\n    return pocet\n",
+  "solution": "def pulzy(pocet):\n    return sum(range(1, pocet + 1))\n",
+  "entry": "pulzy",
+  "desc_cs": "Sečti čísla od 1 do počtu run včetně. Pro 0 run vrať 0.",
+  "desc_en": "Add the numbers from 1 to the number of runes inclusive. Return 0 for no runes.",
+  "tests": [
+   {
+    "args": [
+     1
+    ],
+    "expect": 1,
+    "visible": true
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": 6,
+    "visible": true
+   },
+   {
+    "args": [
+     0
+    ],
+    "expect": 0,
+    "visible": false
+   },
+   {
+    "args": [
+     10
+    ],
+    "expect": 55,
+    "visible": false
+   }
+  ]
+ }
+}

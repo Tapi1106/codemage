@@ -76,7 +76,7 @@ def compile_job(job_id, source, code, entry="main"):
 
 def master_jobs(challenges, language):
     """Čekané výsledky spočítá vzorové řešení v Pythonu (stejné id a argumenty)."""
-    python = {c["id"]: c for c in read(DATA / "master" / "python.json")["challenges"]}
+    python = {c["id"]: c for c in read(DATA / "languages" / "python" / "master.json")["challenges"]}
     for challenge in challenges:
         reference = python[challenge["id"]]
         namespace = {}

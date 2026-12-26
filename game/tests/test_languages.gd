@@ -162,7 +162,7 @@ func test_riddles_print_the_right_answer_and_finish_the_quest() -> void:
 
 
 func test_boss_spells_keep_the_original_fight() -> void:
-	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/boss_spells/python.json"))
+	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/languages/python/boss_spells.json"))
 	var host := func(_name, _args): return null
 	var cpp := {}
 	for id in names:

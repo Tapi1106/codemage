@@ -3,7 +3,7 @@ from kit import code, load
 
 
 def fill(c):
-    original = {row["id"]: row for row in load("master/python.json")["challenges"]}
+    original = {row["id"]: row for row in load("languages/python/master.json")["challenges"]}
 
     def challenge(challenge_id, params, solution, story=None):
         row = original[challenge_id]

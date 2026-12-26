@@ -59,15 +59,17 @@ func test_reference_solutions_pass_and_templates_fail_on_a_visible_test() -> voi
 	GameState.new_game()
 
 
-func test_python_field_lessons_keep_their_own_concepts() -> void:
+func test_python_field_lessons_practise_python_topics() -> void:
+	GameState.new_game("python")
 	var language := CodeLanguage.of("python")
 	var variants: Dictionary = language.data("field_lessons")
-	var count := 0
-	for q in Quests._load_field(language):
-		if not variants.has(q.id):
-			continue
-		assert_eq(q.concepts, variants[q.id].concepts, q.id)
-		assert_eq(q.lesson.tests, variants[q.id].tests, q.id)
-		count += 1
-	assert_eq(count, variants.size())
+	var lessons: Dictionary = language.curriculum().lessons
+	for id in variants:
+		var q: Dictionary = Quests.defs[id]
+		assert_eq(q.lesson.tests, variants[id].tests, id)
+		assert_eq(q.lesson.code_language, "python", id)
+		assert_false(q.concepts.is_empty(), id)
+		for topic in q.concepts:
+			assert_true(lessons.has(topic), "%s: %s" % [id, topic])
+	assert_gt(variants.size(), 100)
 	GameState.new_game()

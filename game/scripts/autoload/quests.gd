@@ -89,7 +89,8 @@ var own_idle := {}      ## zadavatel polních úkolů jazyka → co říká, kdy
 var field_place := {}   ## polní úkol → úkol z field_quests.json, na jehož místě se odehrává
 
 
-## D-269: každý další jazyk má vlastní polní úkoly a příběh cechu (tools/data/languages/<id>), C++ a Python společné.
+## D-269: každý další jazyk má vlastní polní úkoly a příběh cechu (tools/data/languages/<id>). Python má příběh
+## společný s C++ a k němu vlastní úlohy (field_lessons).
 ## Místa jsou vždy z field_quests.json, takže zůstávají dostupná.
 func _load_field(language: CodeLanguage) -> Array:
 	field_place.clear()
@@ -105,7 +106,7 @@ func _load_field(language: CodeLanguage) -> Array:
 				q.lesson.code_language = language.id
 		return field
 	var shared: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
-	var lessons: Dictionary = {} if language.id != "python" else language.data("field_lessons")
+	var lessons: Dictionary = language.data("field_lessons") if language.has_data("field_lessons") else {}
 	for q in shared:
 		field_place[q.id] = q.id
 		if lessons.has(q.id):

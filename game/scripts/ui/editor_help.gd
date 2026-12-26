@@ -7,14 +7,17 @@ const TWO_CHAR_OPS := ["==", "!=", "<=", ">=", "++", "--", "+=", "-=", "*=", "/=
 
 const PYTHON_TOPICS := {
 	"def": "functions", "return": "functions", "=": "variables", "#number": "variables",
-	"//": "integer_division", "/": "integer_division", "%": "integer_division",
+	"//": "integer_division", "/": "integer_division", "%": "modulo",
 	"if": "conditions", "elif": "conditions", "else": "conditions",
 	"and": "short_circuit", "or": "short_circuit", "not": "short_circuit",
-	"for": "loops", "while": "loops", "range": "loops", "break": "loops", "continue": "loops",
+	"for": "loops", "while": "py_while", "range": "loops", "break": "py_while", "continue": "py_while",
 	"append": "arrays", "[": "arrays", "#string": "string", "str": "string",
 	"None": "py_aliases", "get": "py_records", "sorted": "py_sorting",
 	"try": "exceptions", "except": "exceptions", "raise": "exceptions", "finally": "py_cleanup",
 	"input": "py_input", "print": "py_input", "int": "py_input", "assert": "py_testing",
+	"class": "py_classes", "self": "py_classes", "super": "py_inheritance", "import": "py_modules", "from": "py_modules",
+	"lambda": "py_sorting", "with": "py_files", "open": "py_files", "yield": "py_generators", "match": "py_match", "case": "py_match",
+	"len": "arrays", "dict": "py_dicts", "tuple": "py_tuples", "dataclass": "py_dataclass",
 }
 
 

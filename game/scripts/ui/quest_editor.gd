@@ -332,8 +332,24 @@ func open_quest(id: String) -> void:
 	var code := str(Quests.solutions.get(id, starter))
 	if CodeLanguage.for_quest(q).id == "python" and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
 		code = starter
+	code = with_new_assignment(q, code, starter, Quests.state(id) in ["ready", "done"])
 	_open(q, Quests.title(id), Quests.story(id), code)
 	_maybe_lesson(q)
+
+
+## Úkol dostal po aktualizaci hry nové zadání: rozepsaný kód ze staré verze nemá funkci, kterou testy volají.
+## Hráč dostane nové zadání a jeho starý kód zůstane pod ním v komentáři, nic se nemaže.
+static func with_new_assignment(q: Dictionary, code: String, starter: String, completed: bool) -> String:
+	var entry := str(q.get("entry", ""))
+	if completed or code == starter or code.strip_edges().is_empty() or entry in ["", "main"] \
+			or q.type not in ["write_function", "fix_bug", "modify"]:
+		return code
+	if RegEx.create_from_string("\\b%s\\b" % entry).search(code) != null:
+		return code
+	var mark := CodeLanguage.for_quest(q).comment
+	var note := "Úkol má nové zadání. Tvůj dřívější kód:" if Loc.language == "cs" else "This quest has a new assignment. Your earlier code:"
+	var old := "\n".join(Array(code.strip_edges().split("\n")).map(func(line): return ("%s %s" % [mark, line]).strip_edges(false, true)))
+	return "%s\n\n%s %s\n%s\n" % [starter.strip_edges(false, true), mark, note, old]
 
 
 func _legacy_cpp_draft(code: String) -> bool:

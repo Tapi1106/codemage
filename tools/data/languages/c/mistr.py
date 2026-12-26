@@ -6,7 +6,7 @@ STDLIB = "#include <stdlib.h>\n"
 
 
 def vyzva(c, id, podpis, telo, uvod="", starter=None, zadani=None):
-    original = next(row for row in load("master/python.json")["challenges"] if row["id"] == id)
+    original = next(row for row in load("languages/python/master.json")["challenges"] if row["id"] == id)
     if starter is None:
         starter = "return 0;"
     if zadani is None:

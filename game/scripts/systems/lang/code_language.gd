@@ -22,14 +22,6 @@ const RUNTIMES := {
 	"c": "res://scripts/systems/lang/c_runtime.gd",
 	"sql": "res://scripts/systems/lang/sql_runtime.gd",
 }
-## Data Pythonu vznikla dřív než ostatní jazyky, proto mají vlastní cesty.
-const PYTHON_FILES := {
-	"quests": "res://data/python_quests.json", "field_lessons": "res://data/python_field_lessons.json",
-	"curriculum": "res://data/knowledge/python.json", "dialogue": "res://data/python_dialogue.json",
-	"guidebook": "res://data/guidebook_python.json", "prologue": "res://data/tutorial/prologue_python.json",
-	"repairs": "res://data/tutorial/python_repairs.json", "boss_spells": "res://data/boss_spells/python.json",
-	"master": "res://data/master/python.json",
-}
 ## Popis volání hry v příručce editoru kouzel: [skupina, volání, česky, anglicky].
 const API_ROWS := [
 	["me", "Mage.shoot", "výstřel: element, směr, síla, volitelný dosah v metrech", "shot: element, direction, power, optional range in metres"],
@@ -79,7 +71,7 @@ static func of(language_id: String) -> CodeLanguage:
 
 ## Jazyky s hotovým obsahem, které nabízí nová hra.
 static func playable() -> Array:
-	return IDS.filter(func(id): return id in ["cpp", "python"] or FileAccess.file_exists("%s%s/quests.json" % [DIR, id]))
+	return IDS.filter(func(id): return id == "cpp" or FileAccess.file_exists("%s%s/quests.json" % [DIR, id]))
 
 
 ## Jazyk rozehrané hry.
@@ -113,14 +105,14 @@ func runtime() -> RefCounted:
 
 ## Obsah jazyka z dat (quests, curriculum, prologue…). C++ má vlastní původní soubory.
 func data(kind: String) -> Variant:
-	var path: String = PYTHON_FILES[kind] if id == "python" else "%s%s/%s.json" % [DIR, id, kind]
+	var path := "%s%s/%s.json" % [DIR, id, kind]
 	if not _data.has(path):
 		_data[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return _data[path]
 
 
 func has_data(kind: String) -> bool:
-	return id not in ["cpp", "python"] and FileAccess.file_exists("%s%s/%s.json" % [DIR, id, kind])
+	return id != "cpp" and FileAccess.file_exists("%s%s/%s.json" % [DIR, id, kind])
 
 
 ## Příběh, který s jazykem hráč zažije (nová hra). Každý další jazyk má vlastní cech (D-269).
