@@ -1,0 +1,60 @@
+-- Kniha cechu
+-- 1: regál po bednách
+CREATE VIEW regal AS
+SELECT nazev || ' (' || druh || ')' AS popis, kusy / 12 AS beden, kusy % 12 AS navic, kusy * cena AS hodnota
+FROM zbozi;
+
+-- 2: co dokoupit
+CREATE VIEW doplnit AS
+SELECT nazev, kusy
+FROM zbozi
+WHERE (kusy < 5
+    OR druh IN ('potraviny', 'svetlo') AND kusy < 30
+    OR cena BETWEEN 100 AND 500 AND kusy < 12)
+  AND nazev NOT LIKE 'stary %';
+
+-- 3: přehledy pro mistra
+CREATE VIEW nejdrazsi AS
+SELECT nazev, cena FROM zbozi ORDER BY cena DESC, nazev LIMIT 3;
+
+CREATE VIEW souhrn AS
+SELECT COUNT(*) AS polozek, COUNT(DISTINCT druh) AS druhu, SUM(kusy) AS kusu, MAX(cena) AS nejvyssi
+FROM zbozi;
+
+-- 4: účtenky
+CREATE VIEW uctenky AS
+SELECT cislo, zakaznik, zbozi, kusy,
+    CASE
+        WHEN kusy <= 0 THEN 0
+        WHEN kusy * cena >= 500 THEN kusy * cena * 80 / 100
+        WHEN kusy * cena >= 100 THEN kusy * cena * 90 / 100
+        ELSE kusy * cena
+    END AS castka,
+    UPPER(SUBSTR(zbozi, 1, 3)) || '-' || cislo AS stitek
+FROM prodeje;
+
+-- 5: útraty a tahouni
+CREATE VIEW utraty AS
+SELECT zakaznik, COUNT(*) AS nakupu, SUM(castka) AS celkem, ROUND(AVG(castka), 1) AS prumer
+FROM uctenky
+WHERE kusy > 0
+GROUP BY zakaznik;
+
+CREATE VIEW tahouni AS
+SELECT zbozi, SUM(kusy) AS prodano
+FROM uctenky
+WHERE kusy > 0
+GROUP BY zbozi
+HAVING SUM(kusy) >= 5;
+
+-- 6: karta zákazníka a sousedé
+CREATE VIEW karta AS
+SELECT z.jmeno, COALESCE(z.mesto, 'nezname') AS mesto,
+    COALESCE(u.nakupu, 0) AS nakupu, COALESCE(u.celkem, 0) AS celkem
+FROM zakaznici z
+LEFT JOIN utraty u ON u.zakaznik = z.id;
+
+CREATE VIEW sousede AS
+SELECT a.jmeno AS prvni, b.jmeno AS druhy
+FROM zakaznici a
+JOIN zakaznici b ON a.mesto = b.mesto AND a.id < b.id;

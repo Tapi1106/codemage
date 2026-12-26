@@ -34,7 +34,8 @@ func test_every_language_has_the_whole_project() -> void:
 
 func test_reference_solutions_pass() -> void:
 	for language: String in FILES:
-		if _solution(language, "final").is_empty() or OS.get_environment("PROJECT") not in ["", language]:
+		# SQL nemá společné final, jen řešení po krocích
+		if (_solution(language, "final") + _solution(language, "step_01")).is_empty() or OS.get_environment("PROJECT") not in ["", language]:
 			continue
 		GameState.new_game(language)
 		var stages := _stages()
