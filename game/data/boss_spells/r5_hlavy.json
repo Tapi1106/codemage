@@ -5,13 +5,13 @@
   "entry": "hlavy",
   "phase": 5,
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.0,
     "element": 2,
     "scale": 1.8
   },
-  "hint": "Každá hlava z pole kousne. Kolik kol proběhne s jinou mezí? A co hlava kousnuti[3], která neexistuje?",
+  "hint": "Hydru vede poslední hlava, ale kouzlo se ptá jiné. První prvek má index 0. Jaký index má poslední ze tří?",
   "codex": "arrays",
   "reflectable": true
 }

@@ -4,8 +4,12 @@
   "source": "r1_naboj.cpp",
   "entry": "naboj",
   "phase": 2,
+  "features": [
+    "conditions",
+    "loops"
+  ],
   "time_limit": 14,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "homing": false,
     "speed": 7.8,
@@ -14,7 +18,7 @@
     "charge_seconds": 2.4,
     "hack_range": 14
   },
-  "hint": "Přetížený náboj (víc než 40) se neodrazí. Na odraz potřebuješ dvě úpravy: s.target = strazce a jeden dělitel větší, aby 240/levy + 240/pravy bylo nejvýš 40. Jen zrušení: oba dělitele větší než 240.",
+  "hint": "Přetížený náboj, tedy silnější než 40, se vždycky vrátí na tebe. Nejdřív ho zeslab přes dělitele, potom teprve má smysl měnit cíl.",
   "codex": "integer_division",
   "reflectable": true
 }

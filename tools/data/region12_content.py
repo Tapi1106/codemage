@@ -175,7 +175,12 @@ def build(quest, tr) -> dict:
         }, ("Zkouška: ceník skladů", "Trial: the warehouse price list"),
             ("Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů.",
              "Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries."),
-            []),
+            [("Rozhoduje rychlost: 100 000 dotazů nad 100 000 položkami. Procházet kvůli každému dotazu celý seznam je příliš pomalé. A pozor, zboží může být méně než tři kusy.",
+              "Speed decides: 100,000 queries over 100,000 items. Walking the whole list for every query is too slow. And mind that there may be fewer than three items."),
+             ("Máš dva různé úkoly a každému sedí jiný kontejner. Na dotazy podle názvu se hodí hašovací tabulka, na tři nejdražší seznam, který jde seřadit. Při řazení rozhoduje nejdřív cena sestupně, potom název vzestupně.",
+              "There are two different jobs and each suits a different container. Queries by name want a hash table; the three most expensive want a list you can sort. Sort by price descending first, then by name ascending."),
+             ("std::unordered_map<std::string, long long> cenik;\nstd::vector<std::pair<long long, std::string>> zbozi;\nfor (int i = 0; i < n; i++) {\n    // TODO: načti název a cenu, ulož je do obou kontejnerů\n}\nfor (int i = 0; i < q; i++) {\n    auto it = cenik.find(/* TODO */);\n    // TODO: nenalezené počítej, nalezené sčítej\n}\nint k = std::min(3, n);\n// TODO: seřaď aspoň prvních k a vypiš je s mezerou jen mezi názvy",
+              "std::unordered_map<std::string, long long> cenik;\nstd::vector<std::pair<long long, std::string>> zbozi;\nfor (int i = 0; i < n; i++) {\n    // TODO: read the name and price, store them in both containers\n}\nfor (int i = 0; i < q; i++) {\n    auto it = cenik.find(/* TODO */);\n    // TODO: count the missing, add up the found\n}\nint k = std::min(3, n);\n// TODO: sort at least the first k and print them with spaces only between names")]),
     ]
 
     codex = [

@@ -1,0 +1,180 @@
+{
+  "r1_tlak": {
+    "*": {"reflect": [[["stit = 3", "stit = 4"]], [["stit = 3", "stit = 10"]]], "cancel": [["stit = 3", "stit = 200"]]},
+    "sql": {"reflect": [[["VALUES (3)", "VALUES (4)"]], [["VALUES (3)", "VALUES (5)"]]], "cancel": [["VALUES (3)", "VALUES (200)"]]}
+  },
+  "r1_naboj": {
+    "*": {"reflect": [[["levy = 10", "levy = 12"]], [["pravy = 12", "pravy = 15"]]], "cancel": [["levy = 10", "levy = 241"], ["pravy = 12", "pravy = 241"]]},
+    "sql": {"reflect": [[["MAX(1, 10)", "MAX(1, 12)"]], [["MAX(1, 12)", "MAX(1, 15)"]]], "cancel": [["MAX(1, 10)", "MAX(1, 241)"], ["MAX(1, 12)", "MAX(1, 241)"]]}
+  },
+  "r1_presnost": {
+    "*": {"reflect": [[["7 / 2", "7.0 / 2"]], [["7 / 2", "7 / 2.0"]]], "cancel": [["< 5", "> 5"]]},
+    "python": {"reflect": [[["7 // 2", "7 / 2"]], [["7 // 2", "8 // 2"]]], "cancel": [["< 5", "> 5"]]},
+    "javascript": {"reflect": [[["Math.floor", "Math.ceil"]], [["Math.floor", "Math.round"]]], "cancel": [["< 5", "> 5"]]}
+  },
+  "r1_obr": {
+    "*": {"reflect": [[["rana = 25", "rana = 40"]], [["rana = 25", "rana = 47"]]], "cancel": [["rana = 25", "rana = 0"]]},
+    "python": {"reflect": [[["obr = 125", "obr = 25"]], [["obr = 125", "obr = 99"]]], "cancel": [["obr = 125", "obr = 100"]]},
+    "javascript": {"reflect": [[["\"2\" + 5", "\"2\" * 5"]], [["\"2\" + 5", "+\"2\" + 5"]]], "cancel": [["\"2\" + 5", "\"2\" * 0"]]},
+    "sql": {"reflect": [[["VALUES (125)", "VALUES (25)"]], [["VALUES (125)", "VALUES (99)"]]], "cancel": [["VALUES (125)", "VALUES (100)"]]}
+  },
+  "r2_kousnuti": {
+    "*": {"reflect": [[["daleko = vzdalenost < 5", "daleko = vzdalenost > 5"]], [["daleko = vzdalenost < 5", "daleko = vzdalenost >= 5"]]], "cancel": [["< 4 ||", "< 4 &&"]]},
+    "python": {"reflect": [[["daleko = vzdalenost < 5", "daleko = vzdalenost > 5"]], [["daleko = vzdalenost < 5", "daleko = vzdalenost >= 5"]]], "cancel": [["< 4 or", "< 4 and"]]},
+    "sql": {"reflect": [[["6.0 < 5", "6.0 > 5"]], [["6.0 < 5", "6.0 >= 5"]]], "cancel": [["6.0 < 4 OR", "6.0 < 4 AND"]]}
+  },
+  "r2_obe_hlavy": {
+    "*": {"reflect": [[["!stit && !blizko", "!stit || !blizko"]], [["!stit && !blizko", "!stit && blizko"]]], "cancel": [["(stit && blizko)", "(stit || blizko)"]]},
+    "python": {"reflect": [[["not stit and not blizko", "not stit or not blizko"]], [["not stit and not blizko", "not stit and blizko"]]], "cancel": [["(stit and blizko)", "(stit or blizko)"]]},
+    "sql": {"reflect": [[["NOT 0 = 1 AND NOT 1 = 1", "NOT 0 = 1 OR NOT 1 = 1"]], [["AND NOT 1 = 1", "AND NOT 1 = 0"]]], "cancel": [["NOT (0 = 1 AND 1 = 1);", "NOT (0 = 1 OR 1 = 1);"]]}
+  },
+  "r2_vyti": {
+    "*": {"reflect": [[["= 30;", "= 30; break;"]], [["= 30", "= 25"]], [["+= 5;", "+= 0;"]]], "cancel": [["= 30", "= 0"], ["+= 5", "+= 0"]]},
+    "python": {"reflect": [[[">= 1", "== 1"]], [[">= 1", "> 2"]]], "cancel": [["damage = 35", "damage = 0"]]},
+    "csharp": {"reflect": [[["1 => true", "2 => true"]], [["1 => true", "> 1 => true"]]], "cancel": [["2 => 35", "2 => 0"]]},
+    "java": {"reflect": [[["case 0, 1 -> true", "case 0, 2 -> true"]], [["default -> false", "default -> true"]]], "cancel": [["2 -> 35", "2 -> 0"]]},
+    "sql": {"reflect": [[["BETWEEN 0 AND 1", "BETWEEN 0 AND 2"]], [["BETWEEN 0 AND 1", "BETWEEN 0 AND 3"]]], "cancel": [["BETWEEN 1 AND 3", "BETWEEN 3 AND 3"]]}
+  },
+  "r3_lavina": {
+    "*": {"reflect": [[["i <= 4", "i < 4"]], [["i <= 4", "i <= 3"]]], "cancel": [["i <= 4", "i < 0"]]},
+    "python": {"reflect": [[["range(5)", "range(4)"]], [["range(5)", "range(1, 5)"]]], "cancel": [["range(5)", "range(0)"]]},
+    "sql": {"reflect": [[["ORDER BY vaha", "ORDER BY vaha DESC"]], [["ORDER BY vaha", "ORDER BY -vaha"]]], "cancel": [["COUNT(*) * 6", "COUNT(*) * 0"]]}
+  },
+  "r3_otresy": {
+    "*": {"reflect": [[["k < 3", "k < 2"]], [["k < 3", "k < 1"]]], "cancel": [["k < 3", "k < 0"]]},
+    "python": {"reflect": [[["k in range(3)", "k in range(2)"]], [["k in range(3)", "k in range(1)"]]], "cancel": [["k in range(3)", "k in range(0)"]]}
+  },
+  "r3_valouny": {
+    "*": {"reflect": [[["vyska -= 2", "vyska -= 3"]], [["vyska -= 2", "vyska -= 4"]]], "cancel": [["vyska > 0", "vyska > 10"]]},
+    "sql": {"reflect": [[["COUNT(vyska)", "COUNT(DISTINCT vyska)"]]], "cancel": [["COUNT(*) * 4", "COUNT(*) * 0"]]}
+  },
+  "r4_katalog": {
+    "*": {"reflect": [[["svazky(6)", "svazky(5)"]], [["svazky(6)", "svazky(3)"]]], "cancel": [["svazky(6)", "svazky(0)"]]},
+    "csharp": {"reflect": [[["Svazky(6)", "Svazky(5)"]], [["Svazky(6)", "Svazky(3)"]]], "cancel": [["Svazky(6)", "Svazky(0)"]]},
+    "sql": {"reflect": [[["'svazek', 1, 3", "'svazek', 2, 3"]], [["'svazek', 1", "'vazek', 1"]]], "cancel": [["LENGTH('svazek')", "LENGTH('')"]]}
+  },
+  "r4_odkaz": {
+    "*": {"reflect": [[["return puvodni", "return sila"]], [["return puvodni", "return puvodni - 10"]]], "cancel": [["return puvodni", "return 0"]]},
+    "cpp": {"reflect": [[["oslab(int sila)", "oslab(int& sila)"]], [["s.damage = 24", "s.damage = 20"]]], "cancel": [["s.damage = 24", "s.damage = 0"]]},
+    "csharp": {"reflect": [[["Oslab(sila)", "Oslab(ref sila)"], ["Oslab(int sila)", "Oslab(ref int sila)"]], [["sila = 24", "sila = 20"]]], "cancel": [["sila = 24", "sila = 0"]]},
+    "sql": {"reflect": [[["24 > 10", "24 > 30"]], [["24 > 10", "24 < 10"]]], "cancel": [["damage = 24", "damage = 0"]]}
+  },
+  "r4_pretizeni": {
+    "*": {"reflect": [[["uder(10)", "uder(10.5)"]], [["uder(10)", "uder(5)"]]], "cancel": [["uder(10)", "uder(0)"]]},
+    "python": {"reflect": [[["uder(10, 0)", "uder(10, 15)"]], [["uder(10, 0)", "uder(5, 0)"]]], "cancel": [["uder(10, 0)", "uder(0, 0)"]]},
+    "c": {"reflect": [[["int sila = 5", "sila = 5"]], [["uder(10)", "uder(6)"]]], "cancel": [["int sila = uder(10)", "int sila = uder(0)"]]},
+    "csharp": {"reflect": [[["Uder(10)", "Uder(10.5)"]], [["Uder(10)", "Uder(5)"]]], "cancel": [["Uder(10)", "Uder(0)"]]},
+    "javascript": {"reflect": [[["uder(10)", "uder(10, 2)"]], [["uder(10)", "uder(5)"]]], "cancel": [["uder(10)", "uder(0)"]]},
+    "sql": {"reflect": [[["10 / 4", "10 / 4.0"]], [["10 / 4", "10.0 / 4"]]], "cancel": [["CAST(30.4", "CAST(0.4"]]}
+  },
+  "r5_hlavy": {
+    "*": {"reflect": [[["kousnuti[1]", "kousnuti[2]"]], [["8, 10", "10, 10"]]], "cancel": [["i < 3", "i < 0"]]},
+    "python": {"reflect": [[["kousnuti[1]", "kousnuti[2]"]], [["8, 10", "10, 10"]], [["kousnuti[1]", "kousnuti[-1]"]]], "cancel": [["range(3)", "range(0)"]]},
+    "c": {"reflect": [[["rany[1]", "rany[2]"]], [["8, 10", "10, 10"]]], "cancel": [["i < 3", "i < 0"]]},
+    "sql": {"reflect": [[["> 3", "> 2"]], [["> 3", "= 3"]]], "cancel": [["SUM(kousnuti)", "SUM(0)"]]}
+  },
+  "r5_jed": {
+    "*": {"reflect": [[["\"sssss\"", "\"sssst\""]], [["\"sssss\"", "\"jed\""]]], "cancel": [["\"sssss\"", "\"\""]]},
+    "sql": {"reflect": [[["('s');", "('t');"]], [["COUNT(*) = 1", "COUNT(*) = 5"]]], "cancel": [["COUNT(*) * 5", "COUNT(*) * 0"]]}
+  },
+  "r5_utoky": {
+    "*": {"reflect": [[["push_back(9)", "push_back(5)"]], [["push_back(7)", "push_back(9)"]]], "cancel": [["push_back(7)", "push_back(0)"], ["push_back(9)", "push_back(0)"]]},
+    "python": {"reflect": [[["append(9)", "append(5)"]], [["[7]", "[9]"]]], "cancel": [["[7]", "[0]"], ["append(9)", "append(0)"]]},
+    "c": {"reflect": [[["{7, 9}", "{9, 9}"]], [["{7, 9}", "{7, 5}"]]], "cancel": [["{7, 9}", "{0, 0}"]]},
+    "csharp": {"reflect": [[["Add(9)", "Add(5)"]], [["Add(7)", "Add(9)"]]], "cancel": [["Add(7)", "Add(0)"], ["Add(9)", "Add(0)"]]},
+    "java": {"reflect": [[["add(9)", "add(5)"]], [["add(7)", "add(9)"]]], "cancel": [["add(7)", "add(0)"], ["add(9)", "add(0)"]]},
+    "javascript": {"reflect": [[["push(9)", "unshift(9)"]], [["push(9)", "push(5)"]]], "cancel": [["[7]", "[0]"], ["push(9)", "push(0)"]]},
+    "sql": {"reflect": [[["sila > 8", "sila > 0"]], [["sila > 8", "sila < 10"]]], "cancel": [["(7), (9)", "(0), (0)"]]}
+  },
+  "r6_halda": {
+    "*": {"reflect": [[["rany + 1", "rany + 2"]], [["7, 9}", "9, 9}"]]], "cancel": [["i < 3", "i < 0"]]},
+    "python": {"reflect": [[["rany = puvodni", "rany = kopie"]]], "cancel": [["[0] = 5", "[0] = -16"]]},
+    "csharp": {"reflect": [[["rany = puvodni", "rany = kopie"]]], "cancel": [["[0] = 5", "[0] = -16"]]},
+    "java": {"reflect": [[["rany = puvodni", "rany = kopie"]]], "cancel": [["[0] = 5", "[0] = -16"]]},
+    "javascript": {"reflect": [[["rany = puvodni", "rany = kopie"]]], "cancel": [["[0] = 5", "[0] = -16"]]},
+    "sql": {"reflect": [[["JOIN zamky", "LEFT JOIN zamky"]], [["z.id IS NULL", "z.id = 1"]]], "cancel": [["SUM(sila)", "SUM(0)"]]}
+  },
+  "r6_presun": {
+    "*": {"reflect": [[["std::move(zbytek)", "std::move(uder)"]]], "cancel": [["= *uder", "= 0"]]},
+    "python": {"reflect": [[["odemceno = None", "odemceno = 0"]], [["zamek = 3", "zamek = 0"]]], "cancel": [["\"damage\": 25", "\"damage\": 0"]]},
+    "c": {"reflect": [[["&zbytek", "&stin"]]], "cancel": [["int stin = 25", "int stin = 0"]]},
+    "csharp": {"reflect": [[["odemceno = null", "odemceno = 0"]], [["?? 3", "?? 0"]]], "cancel": [["Damage = 25", "Damage = 0"]]},
+    "java": {"reflect": [[["odemceno = stejnyObjekt", "odemceno = stejnyText"]]], "cancel": [["25", "0"]]},
+    "javascript": {"reflect": [[["|| 3", "&& 3"]], [["|| 3", "?? 3"]]], "cancel": [["25", "0"]]},
+    "sql": {"reflect": [[["vlastnik = NULL", "vlastnik IS NULL"]], [["vlastnik = NULL", "sila = 25"]]], "cancel": [["(25,", "(0,"]]}
+  },
+  "r6_stin": {
+    "*": {"reflect": [[["&rana", "&zamek"]], [["zamek = 0", "zamek = 1"]]], "cancel": [["*p = 18", "*p = 0"]]},
+    "python": {"reflect": [[["odkaz = rana", "odkaz = zamek"]], [["zamek = [0]", "zamek = [1]"]]], "cancel": [["odkaz[0] = 18", "odkaz[0] = 0"]]},
+    "csharp": {"reflect": [[["odkaz = rana", "odkaz = zamek"]]], "cancel": [["odkaz[0] = 18", "odkaz[0] = 0"]]},
+    "java": {"reflect": [[["odkaz = rana", "odkaz = zamek"]]], "cancel": [["odkaz[0] = 18", "odkaz[0] = 0"]]},
+    "javascript": {"reflect": [[["p = rana", "p = zamek"]]], "cancel": [["p.sila = 18", "p.sila = 0"]]},
+    "sql": {"reflect": [[["p.id = s.id", "p.id = s.pan"]]], "cancel": [["damage = 18", "damage = 0"]]}
+  },
+  "r7_dedictvi": {
+    "*": {"reflect": [[["rana() * 3", "rana() * 2"]], [["rana() * 3", "rana() + 3"]]], "cancel": [["rana() * 3", "rana() * 0"]]},
+    "python": {"reflect": [[["[\"rana\"] * 3", "[\"rana\"] * 2"]], [["[\"rana\"] * 3", "[\"rana\"] + 3"]]], "cancel": [["[\"rana\"] * 3", "[\"rana\"] * 0"]]},
+    "c": {"reflect": [[["sila * 3", "sila * 2"]], [["sila * 3", "sila + 3"]]], "cancel": [["sila * 3", "sila * 0"]]},
+    "csharp": {"reflect": [[["Rana() * 3", "Rana() * 2"]], [["Rana() * 3", "Rana() + 3"]]], "cancel": [["Rana() * 3", "Rana() * 0"]]},
+    "sql": {"reflect": [[["DEFAULT 3", "DEFAULT 2"]]], "cancel": [["VALUES (6)", "VALUES (0)"]]}
+  },
+  "r7_pancir": {
+    "*": {"reflect": [[["pevny = pevny;", "this.pevny = pevny;"]], [["pevny = true", "pevny = false"]]], "cancel": [["(9, false)", "(0, false)"]]},
+    "cpp": {"reflect": [[["pevny = pevny;", "this->pevny = pevny;"]], [["bool pevny = true", "bool pevny = false"]]], "cancel": [["p(9, false)", "p(0, false)"]]},
+    "python": {"reflect": [[["\"pevny\": True", "\"pevny\": pevny"]], [["\"pevny\": True", "\"pevny\": False"]]], "cancel": [["postav(9, False)", "postav(0, False)"]]},
+    "c": {"reflect": [[["uvolni(p);", "p = uvolni(p);"]], [["p = {9, 1}", "p = {9, 0}"]]], "cancel": [["p = {9, 1}", "p = {0, 1}"]]},
+    "sql": {"reflect": [[["IGNORE", "REPLACE"]], [["'rytíř', 1", "'rytíř', 0"]]], "cancel": [["2 * 9", "2 * 0"]]}
+  },
+  "r7_uder": {
+    "*": {"reflect": [[["poslusna()", "poslusny()"]], [["poslusny() { return false; }", "poslusny() { return true; }"]]], "cancel": [["return 20", "return 0"]]},
+    "cpp": {"reflect": [[["    bool poslusny() const { return false; }", "    virtual bool poslusny() const { return false; }"]], [["return false", "return true"]]], "cancel": [["return 20", "return 0"]]},
+    "python": {"reflect": [[["\"poslusny\"", "\"poslusne\""]], [["\"poslusne\": False", "\"poslusne\": True"]]], "cancel": [["\"sila\": 20", "\"sila\": 0"]]},
+    "c": {"reflect": [[["&kopie", "&kopi"]], [["{20, 0}", "{20, 1}"]]], "cancel": [["{20, 0}", "{0, 0}"]]},
+    "csharp": {"reflect": [[["public bool Poslusny()", "public override bool Poslusny()"]], [["return false", "return true"]]], "cancel": [["return 20", "return 0"]]},
+    "sql": {"reflect": [[["WHERE id = 2", "WHERE id = 1"]], [["DEFAULT 0", "DEFAULT 1"]]], "cancel": [["SELECT sila FROM", "SELECT 0 FROM"]]}
+  },
+  "r8_lambda": {
+    "*": {"reflect": [[["nasobek = 5", "nasobek = 3"]], [["nasobek = 5", "nasobek = 4"]]], "cancel": [["nasobek = 5", "nasobek = 0"]]},
+    "cpp": {"reflect": [[["[nasobek]", "[&nasobek]"]], [["nasobek = 5", "nasobek = 4"]]], "cancel": [["uder(4)", "uder(0)"]]},
+    "python": {"reflect": [[["nasobky[-1]", "nasobky[1]"]], [["nasobky[-1]", "nasobky[0]"]]], "cancel": [["nasobek * 4", "nasobek * 0"]]},
+    "c": {"reflect": [[["= zesil", "= potlac"]], [["5 * n", "4 * n"]]], "cancel": [["vypocet(4)", "vypocet(0)"]]},
+    "sql": {"reflect": [[["WHERE n > (", "WHERE n = ("]], [["SELECT MAX(n) FROM nasobky);", "SELECT MIN(n) FROM nasobky);"]]], "cancel": [["4 * (SELECT", "0 * (SELECT"]]}
+  },
+  "r8_mapa": {
+    "*": {"reflect": [[["a - b", "b - a"]], [["[9, 12]", "[12, 12]"]]], "cancel": [["soucet + runa", "0"]]},
+    "cpp": {"reflect": [[["runy[\"Ohen\"]", "runy[\"ohen\"]"]], [["runy[\"Ohen\"]", "runy[\"led\"]"]]], "cancel": [["runy.at(\"ohen\")", "runy.at(\"blesk\")"]]},
+    "python": {"reflect": [[["get(runa, 1)", "get(runa, 0)"]]], "cancel": [["damage += ", "damage = 0 * "]]},
+    "c": {"reflect": [[["a < b", "a > b"]], [["a < b", "b < a"]]], "cancel": [["{9, 12}", "{0, 0}"]]},
+    "csharp": {"reflect": [[["OrderBy(", "OrderByDescending("]], [["First()", "Last()"]]], "cancel": [["{9, 12}", "{0, 0}"]]},
+    "java": {"reflect": [[["naturalOrder", "reverseOrder"]]], "cancel": [["x -> x", "x -> 0"]]},
+    "sql": {"reflect": [[["INTERSECT", "EXCEPT"]], [["INTERSECT", "UNION"]]], "cancel": [["SUM(sila)", "SUM(0)"]]}
+  },
+  "r8_sablona": {
+    "*": {"reflect": [[["predano(1)", "predano(1.0)"]], [["(1) / 2", "(1) / 2.0"]]], "cancel": [["predano(19)", "predano(0)"]]},
+    "cpp": {"reflect": [[["pulka(1)", "pulka(1.0)"]], [["pulka(1)", "pulka(2)"]]], "cancel": [["pulka(38)", "pulka(0)"]]},
+    "csharp": {"reflect": [[["Predano(1)", "Predano(1.0)"]], [["(1) / 2", "(1) / 2.0"]]], "cancel": [["Predano(19)", "Predano(0)"]]},
+    "javascript": {"reflect": [[["> 10", "> 5"]], [["> 10", "< 10"]]], "cancel": [["sila * 2", "sila * 0"]]},
+    "python": {"reflect": [[["sila < nejvic", "sila > nejvic"]], [["sila < nejvic", "sila >= nejvic"]]], "cancel": [["zdvoj(9) + 1", "zdvoj(9) - 18"]]},
+    "c": {"reflect": [[["[stred] > 19", "[stred] < 19"]], [["od = 0", "od = 2"]]], "cancel": [["9, 19}", "9, 0}"]]},
+    "sql": {"reflect": [[["SUM(sila)", "MAX(sila)"]]], "cancel": [["damage = 19", "damage = 0"]]}
+  },
+  "r9_nahoda": {
+    "*": {"reflect": [[["(-14)", "(14)"]], [["(-14)", "(1)"]]], "cancel": [["zdroj(14)", "zdroj(0)"]]},
+    "python": {"reflect": [[["(-14)", "(14)"]], [["(-14)", "(1)"]]], "cancel": [["zdroj(14)", "zdroj(0)"]]},
+    "csharp": {"reflect": [[["(-14)", "(14)"]], [["(-14)", "(1)"]]], "cancel": [["Zdroj(14)", "Zdroj(0)"]]},
+    "cpp": {"reflect": [[["sila > 14", "sila >= 14"]], [["sila > 14", "sila > 0"]], [["int klic;", "int klic = 14;"]]], "cancel": [["sila = 14", "sila = 0"]]},
+    "c": {"reflect": [[["zdroj(-14", "zdroj(14"]], [["klic = 0", "klic = 1"]]], "cancel": [["zdroj(14,", "zdroj(0,"]]},
+    "sql": {"reflect": [[["WHERE x = 14", "WHERE x < 14"]], [["WHERE x = 14", "WHERE x = -14"]]], "cancel": [["14 * 2", "14 * 0"]]}
+  },
+  "r9_preteceni": {
+    "*": {"reflect": [[["i < 2", "i < 3"]], [["i < 2", "i <= 2"]]], "cancel": [["rany[2] * 3", "rany[2] * 0"]]},
+    "python": {"reflect": [[["range(2)", "range(3)"]]], "cancel": [["rany[2] * 3", "rany[2] * 0"]]},
+    "sql": {"reflect": [[["poradi > 3", "poradi > 2"]], [["poradi > 3", "poradi = 3"]]], "cancel": [["MAX(sila) * 3", "MAX(sila) * 0"]]}
+  },
+  "r9_vyjimka": {
+    "*": {"reflect": [[["        utok(9)", "        utok(11)"]], [["        utok(9)", "        utok(20)"]]], "cancel": [["= utok(9)", "= utok(0)"]]},
+    "c": {"reflect": [[["utok(9, &zkouska)", "utok(11, &zkouska)"]], [["utok(9, &zkouska)", "utok(20, &zkouska)"]]], "cancel": [["utok(9, &sila)", "utok(0, &sila)"]]},
+    "csharp": {"reflect": [[["        Utok(9)", "        Utok(11)"]], [["        Utok(9)", "        Utok(20)"]]], "cancel": [["= Utok(9)", "= Utok(0)"]]},
+    "sql": {"reflect": [[["VALUES (9)", "VALUES (11)"]], [["sila > 10", "sila > 8"]]], "cancel": [["9 * 3", "9 * 0"]]}
+  }
+}

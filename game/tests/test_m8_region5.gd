@@ -2,6 +2,9 @@ extends GutTest
 ## M8 – Region 5 „Bažina Polí“: lidé v bažině, hlavní quest čarodějnice, všechny questy přes dialog,
 ## cesta z města a Hydra (pole, string a vector jdou rozbít hackem).
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
+
+
 func before_each() -> void:
 	Settings.difficulty = "kouzelnik"
 	GameState.new_game()
@@ -92,7 +95,7 @@ func test_region5_full_playthrough() -> void:
 		if arena.boss.is_alive():
 			p = arena.boss.cast_spell(id)
 			arena.hack_system.start(p)
-			arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+			arena.hack_editor.code_panel.set_code(Solutions.solve(arena.hack_editor.code_panel.get_code(), id))
 			assert_eq(arena.hack_editor.submit().get("outcome", ""), "reflected", id + " jde odrazit")
 			p._land(arena.boss)
 		if arena.boss.is_alive():

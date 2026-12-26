@@ -100,6 +100,7 @@ func test_guide_code_examples_compile() -> void:
 			var flags := GameState.feature_flags()
 			flags.api = flags.api.duplicate()
 			flags.api.append("Mage.recoverMana")   # prsten
+			flags.api.append("Target.isBoss")      # kouzlo bosse: hackování svitky nevyžaduje
 			var r: Dictionary = rt.compile(body, flags, "cs")
 			assert_true(bool(r.ok), "%s: %s" % [s.heading_cs, str(r.diagnostics)])
 	GameState.set_phase(1)

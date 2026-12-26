@@ -5,13 +5,13 @@
   "entry": "nahoda",
   "phase": 8,
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.4,
     "element": 5,
     "scale": 1.9
   },
-  "hint": "Síla má hodnotu 14. Co když hodnotu nedostane vůbec? Čtení neinicializované proměnné je nedefinované chování – a kouzlo se zhroutí.",
+  "hint": "Proměnná bez počáteční hodnoty obsahuje cokoliv. Dokud kouzlo letí na tebe, nikdo klíč nečte, ale jak ho otočíš, čtení je nedefinované chování a kouzlo se zhroutí. Zjisti, proč se klíč nenastavil.",
   "codex": "exceptions",
   "reflectable": true
 }

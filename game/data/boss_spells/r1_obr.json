@@ -4,6 +4,10 @@
   "source": "r1_obr.cpp",
   "entry": "obr",
   "phase": 1,
+  "features": [
+    "conditions",
+    "loops"
+  ],
   "time_limit": 20,
   "hack_points": 3,
   "projectile": {
@@ -12,7 +16,7 @@
     "element": 1,
     "scale": 2.2
   },
-  "hint": "Odraz (omráčí Strážce): s.target = strazce. Jen zrušení: obr + rana je na hraně intu – co se stane, když přeteče?",
+  "hint": "Největší int je 2147483647. Obr k němu má blízko a pojistka drží, dokud mu zbývá víc než 10 volných míst. Kolik mu ještě můžeš přidat, než narazí na mez?",
   "codex": "overflow",
   "reflectable": true
 }

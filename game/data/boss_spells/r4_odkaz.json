@@ -8,13 +8,13 @@
     "references"
   ],
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.2,
     "element": 1,
     "scale": 1.6
   },
-  "hint": "oslab má poškození vynulovat, ale dostane jen kopii. Co když parametr předáš referencí (&)?",
+  "hint": "oslab ránu opravdu zeslabí, ale jen svou vlastní kopii čísla. Co přidáš k typu parametru, aby funkce pracovala s původní proměnnou? Kletba silnější než 20 se vrací na tebe.",
   "codex": "references",
   "reflectable": true
 }

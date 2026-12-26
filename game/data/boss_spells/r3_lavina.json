@@ -5,13 +5,13 @@
   "entry": "lavina",
   "phase": 3,
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 2.8,
     "element": 4,
     "scale": 2.0
   },
-  "hint": "Každé kolo cyklu přidá 6 poškození. Kolik kol proběhne? Co když podmínka neplatí hned na začátku?",
+  "hint": "Lavina má mít čtyři balvany po šesti. Spočítej na prstech, kolikrát cyklus opravdu proběhne. Balvan navíc strhne kouzlo zpátky na tebe.",
   "codex": "loops",
   "reflectable": true
 }

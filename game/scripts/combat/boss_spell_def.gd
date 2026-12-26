@@ -112,8 +112,9 @@ func hack_points_used(code: String) -> int:
 	return _edit_cost(source, code, language.comment)
 
 
-## Kód bez značek [EDIT]: pokročilí si místo úpravy najdou sami.
+## Kód bez značek [EDIT]: pokročilí si místo úpravy najdou sami. Vysvětlení za značkou zůstane komentářem.
 static func unmarked(code: String) -> String:
+	code = RegEx.create_from_string("(//|#|--)[ \\t]*\\[EDIT\\][ \\t]*(?=[^\\s])").sub(code, "$1 ", true)
 	return RegEx.create_from_string("[ \\t]*(//|#|--)[ \\t]*\\[EDIT\\]").sub(code, "", true)
 
 

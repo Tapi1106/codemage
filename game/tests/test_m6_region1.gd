@@ -2,6 +2,9 @@ extends GutTest
 ## Akceptace M6: Region 1 od začátku po bosse (dialogy → 3 úkoly s testy → boss přes hackování),
 ## uložit, „vypnout“ (reset stavu), načíst. Bedny se zámkem.
 
+const Solutions := preload("res://tests/boss_spell_solutions.gd")
+
+
 func before_each() -> void:
 	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.new_game()
@@ -95,7 +98,7 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	while arena.boss.is_alive() and rounds < 20:
 		var p = arena.boss.cast_spell("r1_tlak")
 		arena.hack_system.start(p)
-		arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
+		arena.hack_editor.code_panel.set_code(Solutions.solve(arena.hack_editor.code_panel.get_code(), "r1_tlak"))
 		arena.hack_editor.submit()
 		for i in 60:
 			if not is_instance_valid(p):

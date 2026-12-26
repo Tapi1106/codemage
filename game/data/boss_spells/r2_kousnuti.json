@@ -4,14 +4,17 @@
   "source": "r2_kousnuti.cpp",
   "entry": "kousnuti",
   "phase": 2,
+  "features": [
+    "loops"
+  ],
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.2,
     "element": 4,
     "scale": 1.6
   },
-  "hint": "Hlava kousne, když jsi blízko NEBO když máš málo životů. Stojíš na 6 sáhů – co když musí platit obojí?",
+  "hint": "Vlk pustí kouzlo zpátky, jen když stojíš daleko. Přečti nahlas porovnání, které to má zjistit: neptá se náhodou na opak? Kousnutí samo platí, když vyjde aspoň jedna strana podmínky.",
   "codex": "short_circuit",
   "reflectable": true
 }

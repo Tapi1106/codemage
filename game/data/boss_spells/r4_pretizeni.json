@@ -5,13 +5,13 @@
   "entry": "pretizeni",
   "phase": 4,
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.5,
     "element": 3,
     "scale": 2.0
   },
-  "hint": "Existují dvě funkce uder. Pro 10 se zavolá verze s int. Jaký argument vybere tu druhou?",
+  "hint": "Dvě funkce mají stejné jméno a vybírá se podle typu argumentu. Celé číslo zavolá tu silnou a silná kletba se vrací na tebe. Co musíš předat, aby se zavolala druhá?",
   "codex": "overloading",
   "reflectable": true
 }

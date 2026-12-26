@@ -198,7 +198,12 @@ def build(quest, tr) -> dict:
         }, ("Zkouška: Brána Překladače", "Trial: The Compiler Gate"),
             ("Strážkyně tě pustí, až napíšeš skutečný program, který načte vstup a spočítá výsledek: N čísel → nejmenší, největší a součet. Testy jsou většinou skryté – mysli na krajní případy.",
              "The Gatekeeper lets you through once you write a real program that reads input and computes a result: N numbers → smallest, largest and sum. Most tests are hidden – think about edge cases."),
-            []),
+            [("Hlídej skryté testy: jedna jediná hodnota, samá záporná čísla a velký součet. Právě na nich se pozná, z čeho nejmenší a největší hodnota začíná.",
+              "Mind the hidden tests: a single value, only negative numbers and a large sum. They show what the smallest and the largest value start from."),
+             ("Čísla si nemusíš ukládat, stačí je číst po jednom a průběžně upravovat tři proměnné. Nezačínej od nuly, ta mezi čísly být nemusí. Začni první načtenou hodnotou a cyklem projdi zbytek.",
+              "You need not store the numbers; read them one at a time and keep three variables up to date. Don't start from zero, it may not be among the numbers. Start with the first value read and loop over the rest."),
+             ("int n, x;\nstd::cin >> n >> x;\nint nejmensi = x;\n// TODO: další dvě proměnné; součet může být velký\nfor (/* TODO: zbývajících n - 1 čísel */) {\n    std::cin >> x;\n    // TODO: porovnej x s oběma rekordy a přičti ho\n}\n// TODO: tři řádky výstupu",
+              "int n, x;\nstd::cin >> n >> x;\nint nejmensi = x;\n// TODO: two more variables; the sum can be large\nfor (/* TODO: the remaining n - 1 numbers */) {\n    std::cin >> x;\n    // TODO: compare x with both records and add it\n}\n// TODO: three lines of output")]),
     ]
 
     codex = [

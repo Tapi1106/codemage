@@ -351,24 +351,24 @@ def build(quest, tr) -> dict:
 
 BOSS_SPELLS = {
     "r4_katalog": {
-        "cpp": "// Archivář – Nekonečný katalog\nint svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + svazky(police - 1);\n}\n\nSpell katalog(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = svazky(6);   // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Archivář – Nekonečný katalog\nint svazky(int police) {\n    if (police == 0) return 0;\n    return 4 + svazky(police - 1);\n}\n\nSpell katalog(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = svazky(6);   // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je katalog silnější než 20, vrací se na tebe\n    while (s.target.isBoss() && s.damage > 20) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r4_katalog", "name": "Nekonečný katalog", "source": "r4_katalog.cpp", "entry": "katalog", "phase": 4,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.0, "element": 5, "scale": 1.8},
-                 "hint": "Každá police přidá 4. Kolik vrátí svazky(0)? A co svazky(-1) – dojde rekurze někdy k nule?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.0, "element": 5, "scale": 1.8},
+                 "hint": "Funkce volá sama sebe a každá police přidá 4. Katalog silnější než 20 se vrací na tebe. Kolik polic smíš předat? A kolik vrátí nula polic?",
                  "codex": "recursion"},
     },
     "r4_odkaz": {
-        "cpp": "// Archivář – Kopie kletby\nvoid oslab(int sila) {   // [EDIT]\n    sila = 0;\n}\n\nSpell odkaz(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = 24;\n    oslab(s.damage);\n    s.element = Element::Fire;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Archivář – Kopie kletby\nvoid oslab(int sila) {   // [EDIT]\n    sila = sila - 10;\n}\n\nSpell odkaz(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = 24;\n    oslab(s.damage);\n    s.element = Element::Fire;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je kletba silnější než 20, vrací se na tebe\n    while (s.target.isBoss() && s.damage > 20) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r4_odkaz", "name": "Kopie kletby", "source": "r4_odkaz.cpp", "entry": "odkaz", "phase": 4, "features": ["references"],
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.2, "element": 1, "scale": 1.6},
-                 "hint": "oslab má poškození vynulovat, ale dostane jen kopii. Co když parametr předáš referencí (&)?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.2, "element": 1, "scale": 1.6},
+                 "hint": "oslab ránu opravdu zeslabí, ale jen svou vlastní kopii čísla. Co přidáš k typu parametru, aby funkce pracovala s původní proměnnou? Kletba silnější než 20 se vrací na tebe.",
                  "codex": "references"},
     },
     "r4_pretizeni": {
-        "cpp": "// Archivář – Přetížená kletba\nint uder(int sila) {\n    return sila * 3;\n}\n\nint uder(double sila) {\n    return 0;\n}\n\nSpell pretizeni(Target& t) {\n    Spell s;\n    s.hit = true;\n    s.damage = uder(10);   // [EDIT]\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Archivář – Přetížená kletba\nint uder(int sila) {\n    return sila * 3;\n}\n\nint uder(double sila) {\n    return 12;\n}\n\nSpell pretizeni(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = uder(10);   // [EDIT]\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je kletba silnější než 20, vrací se na tebe\n    while (s.target.isBoss() && s.damage > 20) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r4_pretizeni", "name": "Přetížená kletba", "source": "r4_pretizeni.cpp", "entry": "pretizeni", "phase": 4,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.5, "element": 3, "scale": 2.0},
-                 "hint": "Existují dvě funkce uder. Pro 10 se zavolá verze s int. Jaký argument vybere tu druhou?",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.5, "element": 3, "scale": 2.0},
+                 "hint": "Dvě funkce mají stejné jméno a vybírá se podle typu argumentu. Celé číslo zavolá tu silnou a silná kletba se vrací na tebe. Co musíš předat, aby se zavolala druhá?",
                  "codex": "overloading"},
     },
 }

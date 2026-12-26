@@ -4,14 +4,17 @@
   "source": "r2_obe_hlavy.cpp",
   "entry": "skok",
   "phase": 2,
+  "features": [
+    "loops"
+  ],
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.6,
     "element": 3,
     "scale": 2.1
   },
-  "hint": "!(stit && blizko): závorka je false, takže ! z ní udělá true a skok zasáhne. Co když ! odstraníš – nebo otočíš && na ||?",
+  "hint": "„Neplatí obojí najednou“ je něco jiného než „neplatí ani jedno“. Když negaci rozdělíš na obě části podmínky, změní se i spojka mezi nimi.",
   "codex": "de_morgan",
   "reflectable": true
 }

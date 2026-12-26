@@ -332,24 +332,24 @@ def build(quest, tr) -> dict:
 
 BOSS_SPELLS = {
     "r6_stin": {
-        "cpp": "// Stín Dangling – Rána přes adresu\nSpell stin(Target& t) {\n    int rana = 18;\n    int* p = &rana;   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = *p;\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Stín Dangling – Rána přes adresu\nSpell stin(Target& t, Target& strazce) {\n    Spell s;\n    int rana = 18;\n    int zamek = 0;\n    int* p = &rana;   // [EDIT] má mířit na zámek\n    *p = 18;\n    s.hit = true;\n    s.damage = rana;\n    s.element = Element::Arcane;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je v zámku nula, vrací se rána na tebe\n    while (s.target.isBoss() && zamek == 0) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r6_stin", "name": "Rána přes adresu", "source": "r6_stin.cpp", "entry": "stin", "phase": 6,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.0, "element": 5, "scale": 1.8},
-                 "hint": "Poškození je *p. Kam ukazuje p? A co když neukazuje nikam (nullptr)?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.0, "element": 5, "scale": 1.8},
+                 "hint": "Zápis přes odkaz změní to, na co odkaz ukazuje. Teď se přepisuje rána, ale otevřít se má zámek.",
                  "codex": "pointers"},
     },
     "r6_halda": {
-        "cpp": "// Stín Dangling – Rány z haldy\nSpell halda(Target& t) {\n    int* rany = new int[3]{5, 7, 9};   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 3; i++) {\n        s.damage += rany[i];\n    }\n    delete[] rany;\n    s.element = Element::Fire;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Stín Dangling – Rány z haldy\nSpell halda(Target& t, Target& strazce) {\n    int* rany = new int[3]{5, 7, 9};\n    int* posledni = rany + 1;       // [EDIT] má mířit na poslední ránu\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 3; i++) {   // [EDIT]\n        s.damage += rany[i];\n    }\n    s.element = Element::Fire;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud ukazatel nemíří na devítku, vrací se rány na tebe\n    while (s.target.isBoss() && *posledni != 9) s.target = t;\n    delete[] rany;\n    return s;\n}\n",
         "json": {"id": "r6_halda", "name": "Rány z haldy", "source": "r6_halda.cpp", "entry": "halda", "phase": 6,
                  "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.2, "element": 1, "scale": 1.6},
-                 "hint": "Stín si na haldě připraví tři rány a sečte je. Co když budou všechny nulové? A co když místo pole dostane nullptr?",
+                 "hint": "Hodnota přes ukazatel patří jen té adrese, na kterou míří. Pojistka chce poslední ránu z pole, ukazatel se ale posunul jen o jednu.",
                  "codex": "heap"},
     },
     "r6_presun": {
-        "cpp": "// Stín Dangling – Vlastněný úder\nSpell presun(Target& t) {\n    std::unique_ptr<int> uder = std::make_unique<int>(25);\n    std::unique_ptr<int> zbytek = std::make_unique<int>(0);   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = *uder;\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Stín Dangling – Vlastněný úder\nSpell presun(Target& t, Target& strazce) {\n    Spell s;\n    std::unique_ptr<int> uder = std::make_unique<int>(25);\n    std::unique_ptr<int> zbytek = std::make_unique<int>(0);\n    s.hit = true;\n    s.damage = *uder;       // [EDIT]\n    std::unique_ptr<int> tvuj = std::move(zbytek);   // [EDIT] úder má dostat nového vlastníka\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud úder vlastní Stín, vrací se na tebe\n    while (s.target.isBoss() && uder != nullptr) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r6_presun", "name": "Vlastněný úder", "source": "r6_presun.cpp", "entry": "presun", "phase": 6,
-                 "time_limit": 18, "hack_points": 8, "projectile": {"speed": 3.5, "element": 3, "scale": 2.0},
-                 "hint": "Úder vlastní unique_ptr uder. Co se s ním stane, když ho přesuneš (std::move) do zbytku?",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.5, "element": 3, "scale": 2.0},
+                 "hint": "Úder patří Stínu, dokud mu ho někdo nevezme. Podívej se, čí vlastnictví se tu ve skutečnosti předává.",
                  "codex": "smart_pointers"},
     },
 }

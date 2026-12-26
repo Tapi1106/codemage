@@ -9,226 +9,226 @@
  },
  "r1_tlak": {
   "entry": "tlak",
-  "source": "-- Strážce Typů: Tlak\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = 100 / 3;         -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Strážce Typů: Tlak\nCREATE TABLE stit (sila INTEGER);\nINSERT INTO stit VALUES (3);  -- [EDIT]\nUPDATE spell SET damage = 100 / (SELECT sila FROM stit);  -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud po dělení zbývá zbytek, vrací se tlak na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT 100 % sila FROM stit) <> 0;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT 100 % sila FROM stit) <> 0;\n",
   "hint": {
-   "cs": "Když kouzlo odrazíš přes target = 'guardian', omráčíš Strážce. Nebo zmenši sílu, celočíselné dělení zahodí zbytek.",
-   "en": "Reflect it (stuns the Guardian): target = 'guardian'. Or shrink the power: whole number division drops the remainder."
+   "cs": "Pojistka drží kouzlo na tobě, dokud po dělení stovky štítem zbývá zbytek (%). Kterým číslem jde sto rozdělit beze zbytku?",
+   "en": "The safeguard keeps the spell on you while dividing one hundred by the shield leaves a remainder (%). Which number divides one hundred evenly?"
   }
  },
  "r1_naboj": {
   "entry": "naboj",
-  "source": "-- Strážce Typů: Dvojitý náboj\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage =\n      240 / MAX(1, 10)                     -- [EDIT]\n    + 240 / MAX(1, 12);                    -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\nUPDATE spell SET target = 'player' WHERE damage > 40;  -- přetížený náboj se neodrazí\n",
+  "source": "-- Strážce Typů: Dvojitý náboj\nUPDATE spell SET damage =\n      240 / MAX(1, 10)   -- [EDIT]\n    + 240 / MAX(1, 12);  -- [EDIT]\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je náboj přetížený (víc než 40), vrací se na tebe\nUPDATE spell SET target = 'player' WHERE damage > 40;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND damage > 40;\n",
   "hint": {
-   "cs": "Zvětši dělitele, aby síla klesla na 40 nebo méně, a teprve pak se náboj dá odrazit: target = 'guardian'.",
-   "en": "Raise the divisors so the power drops to at most 40, only then can the charge be reflected: target = 'guardian'."
+   "cs": "Přetížený náboj, tedy silnější než 40, se vždycky vrátí na tebe. Nejdřív ho zeslab přes dělitele, potom teprve má smysl měnit cíl.",
+   "en": "An overloaded charge, stronger than 40, always returns to you. Weaken it through the divisors first; only then does changing the target make sense."
   }
  },
  "r1_obr": {
   "entry": "obr",
-  "source": "-- Strážce Typů: Obr\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = 2025 % 100;      -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Strážce Typů: Obr\nCREATE TABLE obr (vyska INTEGER);\nINSERT INTO obr VALUES (125);  -- [EDIT]\nUPDATE spell SET damage = (SELECT vyska % 100 FROM obr);\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud má Obr aspoň jednu celou stovku, vrací se na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT vyska / 100 FROM obr) > 0;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT vyska / 100 FROM obr) > 0;\n",
   "hint": {
-   "cs": "Znak % dává zbytek po dělení. Zvol čísla se zbytkem nula, nebo střelu pošli zpátky: target = 'guardian'.",
-   "en": "The % sign gives the remainder. Pick numbers with remainder zero, or send the bolt back: target = 'guardian'."
+   "cs": "Znak % dá zbytek po dělení a dělení celých čísel počet celých stovek. Obr zasáhne zbytkem, ale drží ho stovky. Jaké číslo nemá ani jednu celou stovku, a přitom mu zbytek zůstane?",
+   "en": "The % sign gives the remainder and whole number division the number of whole hundreds. The Giant hits with the remainder but the hundreds hold him. Which number has no whole hundred and still leaves a remainder?"
   }
  },
  "r1_presnost": {
   "entry": "presnost",
-  "source": "-- Strážce Typů: Přesná rána\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = 18;\nUPDATE spell SET hit = 3.5 < 5;            -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Strážce Typů: Přesná rána\nCREATE VIEW klic AS SELECT 7 / 2 AS vzdalenost;  -- [EDIT] má to být 3.5\nUPDATE spell SET damage = 18;\nUPDATE spell SET hit = (SELECT vzdalenost < 5 FROM klic);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je vzdálenost změřená nepřesně, vrací se rána na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT vzdalenost FROM klic) < 3.5;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT vzdalenost FROM klic) < 3.5;\n",
   "hint": {
-   "cs": "Porovnání dá 1, nebo 0. Když hit bude 0, rána mine. Cíl se dá také obrátit.",
-   "en": "A comparison gives 1 or 0. When hit is 0 the blow misses. The target can be turned around too."
+   "cs": "Dělení dvou celých čísel zahodí desetinnou část, a tak ze vzdálenosti zbylo jen celé číslo. Nepřesná rána se vrací na tebe. Jak dát databázi najevo, že má počítat s desetinami?",
+   "en": "Dividing two whole numbers throws the fraction away, so only a whole number is left of the distance. An imprecise strike returns to you. How do you tell the database to count with decimals?"
   }
  },
  "r2_kousnuti": {
   "entry": "kousnuti",
-  "source": "-- Dvouhlavý Vlk: Kousnutí\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = 20;\nUPDATE spell SET hit = 0;\nUPDATE spell SET hit = 1 WHERE 6.0 < 4 OR 40 < 50;   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Dvouhlavý Vlk: Kousnutí (vzdálenost 6, životy 40)\nCREATE VIEW klic AS SELECT 'daleko' AS stopa WHERE 6.0 < 5;  -- [EDIT] stojíš dál než 5 sáhů?\nUPDATE spell SET damage = 20;\nUPDATE spell SET hit = 0;\nUPDATE spell SET hit = 1 WHERE 6.0 < 4 OR 40 < 50;  -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud nejsi daleko, vrací se kousnutí na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "U OR stačí, aby platila jedna strana. Které porovnání platí a jak to změnit?",
-   "en": "OR needs only one true side. Which comparison is true and how do you break it?"
+   "cs": "WHERE pustí řádek, jen když podmínka platí. Klíč má vzniknout, když stojíš daleko. Přečti to porovnání nahlas: neptá se na opak?",
+   "en": "WHERE lets a row through only when the condition holds. The key should appear when you stand far away. Read that comparison aloud: does it ask the opposite?"
   }
  },
  "r2_obe_hlavy": {
   "entry": "skok",
-  "source": "-- Dvouhlavý Vlk: Dvojitý skok (štít 0, blízko 1)\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = 25;\nUPDATE spell SET hit = 0;\nUPDATE spell SET hit = 1 WHERE NOT (0 = 1 AND 1 = 1);  -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Dvouhlavý Vlk: Dvojitý skok (štít 0, blízko 1)\nCREATE VIEW klic AS SELECT 'volno' AS stopa\n    WHERE NOT 0 = 1 AND NOT 1 = 1;  -- [EDIT] má znamenat totéž co NOT (0 = 1 AND 1 = 1)\nUPDATE spell SET damage = 25;\nUPDATE spell SET hit = 0;\nUPDATE spell SET hit = 1 WHERE NOT (0 = 1 AND 1 = 1);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud není volno, vrací se skok na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "NOT obrací výsledek závorky. AND platí, jen když platí obě strany.",
-   "en": "NOT flips the result of the brackets. AND holds only when both sides hold."
+   "cs": "„Neplatí obojí najednou“ je něco jiného než „neplatí ani jedno“. Když NOT rozdělíš na obě části podmínky, změní se i spojka mezi nimi.",
+   "en": "\"Not both at once\" differs from \"neither of them\". When you split NOT over both parts of a condition, the operator between them changes too."
   }
  },
  "r2_vyti": {
   "entry": "vyti",
-  "source": "-- Dvouhlavý Vlk: Vytí za úplňku (měsíc 2)\nUPDATE spell SET element = 'ice';\nUPDATE spell SET damage = 5;\nUPDATE spell SET damage = 35 WHERE 2 BETWEEN 2 AND 3;  -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Dvouhlavý Vlk: Vytí za úplňku (měsíc 2)\nCREATE VIEW klic AS SELECT 'klid' AS stopa WHERE 2 BETWEEN 0 AND 1;  -- [EDIT]\nUPDATE spell SET damage = 35;\nUPDATE spell SET hit = 2 BETWEEN 1 AND 3;  -- [EDIT]\nUPDATE spell SET element = 'ice';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud měsíc nepřinese klid, vrací se vytí na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "BETWEEN zahrnuje obě meze. Posuň je tak, aby do nich úplněk nespadl.",
-   "en": "BETWEEN includes both limits. Move them so that the full moon falls outside."
+   "cs": "BETWEEN zahrnuje obě meze. Klid nastane, když do nich padne i úplněk, tedy dvojka. Kterou mez posuneš?",
+   "en": "BETWEEN includes both limits. Calm comes when the full moon, number two, falls between them. Which limit will you move?"
   }
  },
  "r3_lavina": {
   "entry": "lavina",
-  "source": "-- Lavinový Golem: Lavina\nCREATE TABLE balvany (kus INTEGER);\nINSERT INTO balvany VALUES (1), (2), (3), (4), (5);\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = (SELECT COUNT(*) * 6 FROM (SELECT kus FROM balvany\n    LIMIT 5));                             -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Lavinový Golem: Lavina\nCREATE TABLE balvany (vaha INTEGER);\nINSERT INTO balvany VALUES (3), (1), (5), (2), (4);\nCREATE VIEW klic AS SELECT vaha FROM balvany ORDER BY vaha LIMIT 1;  -- [EDIT] první má být nejtěžší\nUPDATE spell SET damage = (SELECT COUNT(*) * 6 FROM balvany);  -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud nevede nejtěžší balvan (5), vrací se lavina na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT vaha FROM klic) <> 5;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT vaha FROM klic) <> 5;\n",
   "hint": {
-   "cs": "LIMIT určuje, kolik balvanů se sveze. Co se stane, když je jich méně?",
-   "en": "LIMIT decides how many boulders slide. What happens with fewer of them?"
+   "cs": "LIMIT 1 nechá jen první řádek, a který to bude, rozhodne řazení. ORDER BY řadí od nejmenšího. Jak se směr otočí?",
+   "en": "LIMIT 1 keeps only the first row, and the order decides which one it is. ORDER BY sorts from the smallest. How do you turn the direction around?"
   }
  },
  "r3_otresy": {
   "entry": "otresy",
-  "source": "-- Lavinový Golem: Otřesy\nCREATE TABLE radky (r INTEGER);\nCREATE TABLE sloupce (k INTEGER);\nINSERT INTO radky VALUES (0), (1), (2);\nINSERT INTO sloupce VALUES (0), (1), (2);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = (SELECT COUNT(*) * 3 FROM radky CROSS JOIN sloupce\n    WHERE k < 3);                          -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Lavinový Golem: Otřesy\nCREATE TABLE radky (r INTEGER);\nCREATE TABLE sloupce (k INTEGER);\nINSERT INTO radky VALUES (0), (1), (2);\nINSERT INTO sloupce VALUES (0), (1), (2);\nCREATE VIEW otresy AS SELECT COUNT(*) AS pocet FROM radky CROSS JOIN sloupce\n    WHERE k < 3;  -- [EDIT]\nUPDATE spell SET damage = (SELECT pocet * 3 FROM otresy);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je otřesů víc než 6, vrací se na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT pocet FROM otresy) > 6;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT pocet FROM otresy) > 6;\n",
   "hint": {
-   "cs": "Dvě tabulky dohromady dávají každou dvojici. Kolik sloupců projde podmínkou?",
-   "en": "Two tables together give every pair. How many columns pass the condition?"
+   "cs": "Dvě tabulky dohromady dávají každou dvojici, teď tedy tři krát tři. Pojistka snese nejvýš šest otřesů. Kolik sloupců smí projít podmínkou?",
+   "en": "Two tables together give every pair, so three times three now. The safeguard tolerates at most six tremors. How many columns may pass the condition?"
   }
  },
  "r3_valouny": {
   "entry": "valouny",
-  "source": "-- Lavinový Golem: Valouny\nCREATE TABLE schody (vyska INTEGER);\nINSERT INTO schody VALUES (2), (4), (6), (8), (10);\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = (SELECT COUNT(*) * 4 FROM (SELECT vyska FROM schody ORDER BY vyska DESC\n    LIMIT 5));                             -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Lavinový Golem: Valouny\nCREATE TABLE valouny (vyska INTEGER);\nINSERT INTO valouny VALUES (2), (4), (4), (6), (10);\nCREATE VIEW klic AS SELECT COUNT(vyska) AS ruznych FROM valouny;  -- [EDIT] každou výšku počítej jednou\nUPDATE spell SET damage = (SELECT COUNT(*) * 4 FROM valouny);  -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud nesedí počet různých výšek (4), vrací se valouny na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT ruznych FROM klic) <> 4;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT ruznych FROM klic) <> 4;\n",
   "hint": {
-   "cs": "Každý schod přidá 4. Omez, po kolika schodech valouny projedou.",
-   "en": "Every step adds 4. Limit how many steps the boulders roll down."
+   "cs": "COUNT počítá každý řádek, i když se hodnota opakuje. Které slovo opakované hodnoty vynechá?",
+   "en": "COUNT counts every row even when the value repeats. Which word leaves the repeated values out?"
   }
  },
  "r4_katalog": {
   "entry": "katalog",
-  "source": "-- Archivář: Nekonečný katalog\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = LENGTH('svazek') * 4;   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Archivář: Nekonečný katalog\nCREATE VIEW klic AS SELECT UPPER(SUBSTR('svazek', 1, 3)) AS heslo;  -- [EDIT]\nUPDATE spell SET damage = LENGTH('svazek') * 4;  -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud heslo není VAZ, vrací se katalog na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT heslo FROM klic) <> 'VAZ';\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT heslo FROM klic) <> 'VAZ';\n",
   "hint": {
-   "cs": "LENGTH počítá znaky. Kratší slovo znamená slabší zásah.",
-   "en": "LENGTH counts characters. A shorter word means a weaker hit."
+   "cs": "SUBSTR(text, od, kolik) vyřízne kus textu a znaky počítá od jedničky. Najdi ve slově svazek, kde heslo začíná.",
+   "en": "SUBSTR(text, from, how many) cuts a piece out of the text and counts characters from one. Find where the password starts in the word svazek."
   }
  },
  "r4_odkaz": {
   "entry": "odkaz",
-  "source": "-- Archivář: Kopie kletby\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = CASE WHEN 0 = 1 THEN 0 ELSE 24 END;   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Archivář: Kopie kletby\nUPDATE spell SET damage = 24;  -- [EDIT]\nCREATE VIEW klic AS SELECT CASE\n    WHEN 24 > 10 THEN 'originál'  -- [EDIT]\n    WHEN 24 > 20 THEN 'kopie' END AS kletba;\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud CASE nevybere kopii, vrací se kletba na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT kletba FROM klic) <> 'kopie';\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT kletba FROM klic) <> 'kopie';\n",
   "hint": {
-   "cs": "CASE vybere první pravdivou větev. Která se vybere teď?",
-   "en": "CASE picks the first true branch. Which one is picked now?"
+   "cs": "CASE zkouší větve shora a vezme první, která platí. Ke druhé se teď nikdy nedostane. Co musí platit o první větvi?",
+   "en": "CASE tries the branches from the top and takes the first true one. It never gets to the second now. What must hold for the first branch?"
   }
  },
  "r4_pretizeni": {
   "entry": "pretizeni",
-  "source": "-- Archivář: Přetížená kletba\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = CASE WHEN 10 = CAST(10.0 AS INTEGER) THEN 30 ELSE 0 END;   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Archivář: Přetížená kletba\nCREATE VIEW klic AS SELECT ROUND(10 / 4) AS zavora;  -- [EDIT] 2.5 se zaokrouhlí na 3\nUPDATE spell SET damage = CAST(30.4 AS INTEGER);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud závora není 3, vrací se kletba na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT zavora FROM klic) <> 3;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT zavora FROM klic) <> 3;\n",
   "hint": {
-   "cs": "CAST udělá z desetinného čísla celé. Zjisti, kdy vyhraje větev s nulou.",
-   "en": "CAST turns a decimal into a whole number. See when the zero branch wins."
+   "cs": "ROUND dostane až výsledek dělení, a ten je u dvou celých čísel zase celý. Zaokrouhlit jde jen to, co desetinnou část ještě má.",
+   "en": "ROUND receives the result of the division, and with two whole numbers that is whole again. Only something that still has a fraction can be rounded."
   }
  },
  "r5_hlavy": {
   "entry": "hlavy",
-  "source": "-- Hydra: Útok všech hlav\nCREATE TABLE hlavy (tlama TEXT, kousnuti INTEGER);\nINSERT INTO hlavy VALUES ('ledová', 6), ('ledová', 8), ('ledová', 10);\nUPDATE spell SET element = 'ice';\nUPDATE spell SET damage = COALESCE((SELECT SUM(kousnuti) FROM hlavy GROUP BY tlama\n    HAVING tlama = 'ledová'), 0);          -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Hydra: Útok všech hlav\nCREATE TABLE hlavy (tlama TEXT, kousnuti INTEGER);\nINSERT INTO hlavy VALUES ('ledová', 6), ('ledová', 8), ('ledová', 10);\nCREATE VIEW klic AS SELECT tlama FROM hlavy GROUP BY tlama\n    HAVING COUNT(*) > 3;  -- [EDIT] má najít trojici hlav\nUPDATE spell SET damage = (SELECT SUM(kousnuti) FROM hlavy);  -- [EDIT]\nUPDATE spell SET element = 'ice';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud se nenajde trojice hlav, vrací se útok na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "HAVING nechá jen vybrané skupiny. Když žádná neprojde, zásah je nula.",
-   "en": "HAVING keeps only chosen groups. When none passes, the hit is zero."
+   "cs": "HAVING vybírá celé skupiny podle toho, kolik mají řádků. Ledové hlavy jsou tři. Projde trojka podmínkou?",
+   "en": "HAVING picks whole groups by how many rows they have. There are three ice heads. Does three pass the condition?"
   }
  },
  "r5_jed": {
   "entry": "jed",
-  "source": "-- Hydra: Jedovatý dech\nCREATE TABLE dech (pismeno TEXT);\nINSERT INTO dech VALUES ('s'), ('s'), ('s'), ('s'), ('s');   -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = COALESCE((SELECT LENGTH(GROUP_CONCAT(pismeno, '')) * 5 FROM dech), 0);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Hydra: Jedovatý dech\nCREATE TABLE dech (pismeno TEXT);\nINSERT INTO dech VALUES ('s'), ('s'), ('s'), ('s'), ('s');  -- [EDIT]\nCREATE VIEW klic AS SELECT pismeno FROM dech GROUP BY pismeno HAVING COUNT(*) = 1;\nUPDATE spell SET damage = (SELECT COUNT(*) * 5 FROM dech);  -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je dech bez písmene, které zazní jen jednou, vrací se na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "GROUP_CONCAT slepí písmena do jednoho textu a zásah roste s jeho délkou.",
-   "en": "GROUP_CONCAT glues the letters into one text and the hit grows with its length."
+   "cs": "GROUP BY dá stejná písmena do jedné skupiny a klíč hledá skupinu s jediným řádkem. Teď je skupina jen jedna a má pět řádků.",
+   "en": "GROUP BY puts equal letters into one group and the key looks for a group with a single row. Right now there is one group and it has five rows."
   }
  },
  "r5_utoky": {
   "entry": "utoky",
-  "source": "-- Hydra: Dvojitý úder\nCREATE TABLE udery (sila INTEGER);\nINSERT INTO udery VALUES (7);\nINSERT INTO udery VALUES (9);              -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = (SELECT SUM(sila) FROM udery);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Hydra: Dvojitý úder\nCREATE TABLE udery (sila INTEGER);\nINSERT INTO udery VALUES (7), (9);  -- [EDIT]\nCREATE VIEW klic AS SELECT AVG(sila) AS prumer FROM udery WHERE sila > 8;  -- [EDIT] oba údery\nUPDATE spell SET damage = (SELECT SUM(sila) FROM udery);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud průměr úderů není 8, vrací se na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT prumer FROM klic) <> 8;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT prumer FROM klic) <> 8;\n",
   "hint": {
-   "cs": "Zásah je součet všech řádků. Druhý řádek máš v rukou.",
-   "en": "The hit is the sum of all rows. The second row is yours."
+   "cs": "WHERE vyřadí řádky ještě před tím, než se počítá průměr. Kolik úderů do průměru teď vstoupí a kolik by mělo?",
+   "en": "WHERE removes rows before the average is computed. How many blows enter the average now and how many should?"
   }
  },
  "r6_halda": {
   "entry": "halda",
-  "source": "-- Stín: Rány z haldy\nCREATE TABLE rany (id INTEGER, sila INTEGER);\nCREATE TABLE halda (id INTEGER);\nINSERT INTO rany VALUES (1, 5), (2, 7), (3, 9);\nINSERT INTO halda VALUES (1), (2), (3);    -- [EDIT]\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = COALESCE((SELECT SUM(r.sila) FROM rany AS r JOIN halda AS h ON h.id = r.id), 0);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Stín: Rány z haldy\nCREATE TABLE rany (id INTEGER, sila INTEGER);\nCREATE TABLE zamky (id INTEGER);\nINSERT INTO rany VALUES (1, 5), (2, 7), (3, 9);\nINSERT INTO zamky VALUES (1), (2);\nCREATE VIEW klic AS SELECT r.id FROM rany AS r\n    JOIN zamky AS z ON z.id = r.id WHERE z.id IS NULL;  -- [EDIT] rána bez zámku\nUPDATE spell SET damage = (SELECT SUM(sila) FROM rany);  -- [EDIT]\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud se nenajde rána bez zámku, vrací se na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "JOIN nechá jen rány, které mají v haldě svého dvojníka, a jen ty se sečtou.",
-   "en": "The JOIN keeps only the blows that have a partner in the heap, and only those are added up."
+   "cs": "Obyčejný JOIN zahodí ránu, která nemá v druhé tabulce dvojníka, a právě tu hledáš. Které spojení ji nechá a místo zámku doplní NULL?",
+   "en": "A plain JOIN drops the blow without a partner in the other table, and that is the one you want. Which join keeps it and fills NULL in place of the lock?"
   }
  },
  "r6_presun": {
   "entry": "presun",
-  "source": "-- Stín: Vlastněný úder\nCREATE TABLE udery (id INTEGER, sila INTEGER);\nINSERT INTO udery VALUES (1, 25), (2, 0);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = COALESCE((SELECT sila FROM udery WHERE id = 1), 0);   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Stín: Vlastněný úder\nCREATE TABLE udery (sila INTEGER, vlastnik TEXT);\nINSERT INTO udery VALUES (25, NULL);\nCREATE VIEW klic AS SELECT sila FROM udery WHERE vlastnik = NULL;  -- [EDIT] úder bez vlastníka\nUPDATE spell SET damage = (SELECT sila FROM udery);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud se nenajde úder bez vlastníka, vrací se na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "Který řádek tabulky si kouzlo bere? Jiné id znamená jinou sílu.",
-   "en": "Which row does the spell take? A different id means a different strength."
+   "cs": "NULL znamená, že hodnota chybí. Rovnost s ním nikdy neplatí, ani když vlastník opravdu chybí. Na chybějící hodnotu se SQL ptá jiným slovem.",
+   "en": "NULL means the value is missing. Equality with it never holds, not even when the owner really is missing. SQL asks about a missing value with a different word."
   }
  },
  "r6_stin": {
   "entry": "stin",
-  "source": "-- Stín: Rána přes adresu\nCREATE TABLE rany (nazev TEXT, sila INTEGER);\nCREATE TABLE volba (nazev TEXT);\nINSERT INTO rany VALUES ('stín', 18), ('světlo', 0);\nINSERT INTO volba VALUES ('stín');         -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = COALESCE((SELECT r.sila FROM volba AS v LEFT JOIN rany AS r ON r.nazev = v.nazev), 0);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Stín: Rána přes adresu\nCREATE TABLE stiny (id INTEGER, jmeno TEXT, pan INTEGER);\nINSERT INTO stiny VALUES (1, 'strážce', NULL), (2, 'stín', 1);\nCREATE VIEW klic AS SELECT p.jmeno FROM stiny AS s\n    JOIN stiny AS p ON p.id = s.id  -- [EDIT] p má být pán stínu\n    WHERE s.jmeno = 'stín';\nUPDATE spell SET damage = 18;  -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud se nenajde pán stínu, vrací se rána na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT jmeno FROM klic) <> 'strážce';\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT jmeno FROM klic) <> 'strážce';\n",
   "hint": {
-   "cs": "Ke každé volbě se dohledá rána. Když se žádná nenajde, vyjde NULL a z něj nula.",
-   "en": "Every choice looks up a blow. Finding nothing gives NULL, which becomes zero."
+   "cs": "Tabulka se tu spojuje sama se sebou a stín teď najde zase jen sebe. Ve kterém sloupci je napsané, komu patří?",
+   "en": "The table is joined with itself here and the shadow finds only itself again. Which column says whom it belongs to?"
   }
  },
  "r7_dedictvi": {
   "entry": "dedictvi",
-  "source": "-- Rytíř: Odkaz předků\nCREATE TABLE predek (zaklad INTEGER,\n    nasobek INTEGER DEFAULT 3);            -- [EDIT]\nINSERT INTO predek (zaklad) VALUES (6);\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = (SELECT zaklad * nasobek FROM predek);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Rytíř: Odkaz předků\nCREATE TABLE predek (zaklad INTEGER,\n    nasobek INTEGER DEFAULT 3);  -- [EDIT]\nINSERT INTO predek (zaklad) VALUES (6);  -- [EDIT]\nUPDATE spell SET damage = (SELECT zaklad * nasobek FROM predek);\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je násobek větší než 2, vrací se odkaz na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT nasobek FROM predek) > 2;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT nasobek FROM predek) > 2;\n",
   "hint": {
-   "cs": "DEFAULT doplní hodnotu, kterou nikdo nezadal. Zmenši násobek.",
-   "en": "DEFAULT fills in a value nobody gave. Lower the multiplier."
+   "cs": "DEFAULT doplní hodnotu, kterou INSERT nezadal. Násobek nikdo nezadal, a přesto je větší, než pojistka dovolí.",
+   "en": "DEFAULT fills in a value the INSERT did not give. Nobody gave the multiplier, yet it is larger than the safeguard allows."
   }
  },
  "r7_pancir": {
   "entry": "pancir",
-  "source": "-- Rytíř: Pancéřový náraz\nCREATE TABLE pancir (platy INTEGER CHECK (platy >= 0));\nINSERT INTO pancir VALUES (9);             -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET damage = (SELECT 2 * platy FROM pancir);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Rytíř: Pancéřový náraz\nCREATE TABLE pancir (majitel TEXT UNIQUE, pevny INTEGER);\nINSERT INTO pancir VALUES ('rytíř', 1);\nINSERT OR IGNORE INTO pancir VALUES ('rytíř', 0);  -- [EDIT] má pancíř povolit\nUPDATE spell SET damage = 2 * 9;  -- [EDIT]\nUPDATE spell SET element = 'earth';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je pancíř pevný, vrací se náraz na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT pevny FROM pancir WHERE majitel = 'rytíř') = 1;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT pevny FROM pancir WHERE majitel = 'rytíř') = 1;\n",
   "hint": {
-   "cs": "CHECK nedovolí záporné pláty, nulu ale ano.",
-   "en": "CHECK forbids negative plates, but zero is allowed."
+   "cs": "UNIQUE nepustí druhého rytíře a OR IGNORE ten střet tiše přejde, takže pancíř zůstane pevný. Při střetu jde starý řádek i nahradit.",
+   "en": "UNIQUE does not let a second knight in and OR IGNORE passes over the conflict silently, so the armour stays solid. On conflict the old row can also be replaced."
   }
  },
  "r7_uder": {
   "entry": "uder",
-  "source": "-- Rytíř: Zděděný úder\nCREATE TABLE zbrane (nazev TEXT PRIMARY KEY, sila INTEGER NOT NULL);\nINSERT INTO zbrane VALUES ('kopí', 20), ('cvičná', 0);\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = (SELECT sila FROM zbrane WHERE nazev = 'kopí');   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Rytíř: Zděděný úder\nCREATE TABLE zbrane (id INTEGER PRIMARY KEY, nazev TEXT NOT NULL, sila INTEGER, poslusna INTEGER DEFAULT 0);\nINSERT INTO zbrane (id, nazev, sila) VALUES (1, 'kopí', 20), (2, 'dýka', 5);\nUPDATE zbrane SET poslusna = 1 WHERE id = 2;  -- [EDIT] poslechnout má kopí\nUPDATE spell SET damage = (SELECT sila FROM zbrane WHERE id = 1);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud kopí neposlechne, vrací se úder na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT poslusna FROM zbrane WHERE id = 1) = 0;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT poslusna FROM zbrane WHERE id = 1) = 0;\n",
   "hint": {
-   "cs": "Rytíř vybírá zbraň podle jména. V tabulce je i tupější zbraň.",
-   "en": "The knight picks a weapon by name. There is a blunter one in the table."
+   "cs": "Primární klíč určuje, kterého řádku se změna týká. Kouzlo udeří kopím, ale poslouchá tě jiná zbraň.",
+   "en": "The primary key says which row a change applies to. The spell strikes with the spear, but a different weapon obeys you."
   }
  },
  "r8_lambda": {
   "entry": "vypocet",
-  "source": "-- Generický Mág: Půjčená síla\nCREATE TABLE nasobky (n INTEGER);\nINSERT INTO nasobky VALUES (4);\nINSERT INTO nasobky VALUES (5);            -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = 4 * (SELECT MAX(n) FROM nasobky);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Generický Mág: Půjčená síla\nCREATE TABLE nasobky (n INTEGER);\nINSERT INTO nasobky VALUES (4), (5);\nCREATE VIEW klic AS SELECT n FROM nasobky\n    WHERE n > (SELECT MAX(n) FROM nasobky);  -- [EDIT]\nUPDATE spell SET damage = 4 * (SELECT MAX(n) FROM nasobky);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud dotaz nenajde žádný násobek, vrací se úder na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "Poddotaz bere největší násobek. Když ten velký zmizí nebo se zmenší, zásah klesne.",
-   "en": "The subquery takes the largest multiplier. Remove or shrink it and the hit drops."
+   "cs": "Poddotaz vrátí největší číslo z tabulky a vnější dotaz s ním porovná každý řádek. Může být některý řádek větší než největší?",
+   "en": "The subquery returns the largest number in the table and the outer query compares every row with it. Can any row be larger than the largest?"
   }
  },
  "r8_mapa": {
   "entry": "mapa",
-  "source": "-- Generický Mág: Runy z mapy\nCREATE TABLE runy (nazev TEXT, sila INTEGER);\nINSERT INTO runy VALUES ('oheň', 12), ('led', 9);\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = COALESCE((SELECT SUM(sila) FROM runy WHERE nazev IN (\n    SELECT 'oheň' UNION SELECT 'led')), 0);  -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Generický Mág: Runy z mapy\nCREATE TABLE runy (nazev TEXT, sila INTEGER);\nINSERT INTO runy VALUES ('oheň', 12), ('led', 9);\nCREATE VIEW klic AS SELECT nazev FROM runy\n    INTERSECT SELECT 'led';  -- [EDIT] všechny runy kromě ledu\nUPDATE spell SET damage = (SELECT SUM(sila) FROM runy);  -- [EDIT]\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud výběr neobsahuje oheň, vrací se kouzlo na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic WHERE nazev = 'oheň');\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic WHERE nazev = 'oheň');\n",
   "hint": {
-   "cs": "IN hledá v seznamu z poddotazu. Co v seznamu není, do součtu nejde.",
-   "en": "IN asks a list from a subquery. What is not in the list is not added."
+   "cs": "INTERSECT nechá jen to, co je v obou dotazech. Ty chceš naopak z prvního odebrat, co je ve druhém. Která množinová operace to dělá?",
+   "en": "INTERSECT keeps only what both queries share. You want the opposite: take what is in the second away from the first. Which set operation does that?"
   }
  },
  "r8_sablona": {
   "entry": "sablona",
-  "source": "-- Generický Mág: Kouzlo pro každý typ\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = (SELECT CAST(MAX(x) * 2 AS INTEGER) FROM (SELECT 9.5 AS x));   -- [EDIT]\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Generický Mág: Kouzlo pro každý typ\nCREATE VIEW runy AS SELECT 4 AS sila UNION SELECT 9 UNION SELECT 19;\nCREATE VIEW klic AS SELECT sila FROM runy\n    WHERE sila = (SELECT SUM(sila) FROM runy);  -- [EDIT] nejsilnější runa\nUPDATE spell SET damage = 19;  -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud se nenajde nejsilnější runa, vrací se kouzlo na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic WHERE sila = 19);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic WHERE sila = 19);\n",
   "hint": {
-   "cs": "Desetinné číslo se vynásobí a teprve pak usekne. Změň číslo v poddotazu.",
-   "en": "The decimal is multiplied and only then cut off. Change the subquery's input."
+   "cs": "Vnější dotaz hledá runu, která se rovná výsledku poddotazu. Součet všech run ale žádná jednotlivá runa nemá. Který souhrn vrátí tu nejsilnější?",
+   "en": "The outer query looks for a rune equal to the subquery's result. But no single rune equals the sum of all of them. Which aggregate returns the strongest one?"
   }
  },
  "r9_nahoda": {
   "entry": "nahoda",
-  "source": "-- Undefined Behavior: Náhodná rána\nCREATE TABLE sila (x INTEGER);\nINSERT INTO sila VALUES (14);              -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET damage = (SELECT x * 2 FROM sila);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Undefined Behavior: Náhodná rána\nCREATE TABLE klice (x INTEGER);\nINSERT INTO klice VALUES (-14);\nUPDATE klice SET x = 14 WHERE x = 14;  -- [EDIT] má opravit záporný klíč\nUPDATE spell SET damage = 14 * 2;  -- [EDIT]\nUPDATE spell SET element = 'arcane';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je klíč záporný, vrací se rána na tebe\nUPDATE spell SET target = 'player' WHERE (SELECT x FROM klice) < 0;\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND (SELECT x FROM klice) < 0;\n",
   "hint": {
-   "cs": "Vložená hodnota se zdvojnásobí. Menší vklad, menší rána.",
-   "en": "The inserted value is doubled. A smaller insert means a smaller blow."
+   "cs": "UPDATE změní jen řádky, které vybere WHERE. Když nevybere žádný, neohlásí chybu a nic se nestane. Jaká hodnota v tabulce opravdu je?",
+   "en": "UPDATE changes only the rows WHERE picks. When it picks none, it reports no error and nothing happens. Which value is really in the table?"
   }
  },
  "r9_preteceni": {
   "entry": "preteceni",
-  "source": "-- Undefined Behavior: Sáhnutí za okraj\nCREATE TABLE rany (poradi INTEGER, sila INTEGER);\nINSERT INTO rany VALUES (1, 5), (2, 6), (3, 7);\nDELETE FROM rany WHERE poradi < 3;         -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET damage = COALESCE((SELECT SUM(sila) * 3 FROM rany), 0);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Undefined Behavior: Sáhnutí za okraj\nCREATE TABLE rany (poradi INTEGER, sila INTEGER);\nCREATE TABLE klic (sila INTEGER);\nINSERT INTO rany VALUES (1, 5), (2, 6), (3, 7);\nINSERT INTO klic SELECT sila FROM rany WHERE poradi > 3;  -- [EDIT] přesuň poslední ránu\nUPDATE spell SET damage = (SELECT MAX(sila) * 3 FROM rany);  -- [EDIT]\nUPDATE spell SET element = 'lightning';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud je klíč prázdný, vrací se rána na tebe\nUPDATE spell SET target = 'player' WHERE NOT EXISTS (SELECT * FROM klic);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND NOT EXISTS (SELECT * FROM klic);\n",
   "hint": {
-   "cs": "DELETE rozhoduje, které rány v tabulce zůstanou.",
-   "en": "DELETE decides which blows stay in the table."
+   "cs": "INSERT ze SELECTu vloží jen to, co dotaz najde. Rány mají pořadí 1 až 3 a podmínka sahá za okraj.",
+   "en": "INSERT from a SELECT inserts only what the query finds. The blows are numbered 1 to 3 and the condition reaches past the edge."
   }
  },
  "r9_vyjimka": {
   "entry": "vyjimka",
-  "source": "-- Undefined Behavior: Odražená výjimka\nCREATE TABLE utok (sila INTEGER);\nINSERT INTO utok VALUES (9);               -- [EDIT]\nDELETE FROM utok WHERE sila > 10;\nUPDATE spell SET element = 'fire';\nUPDATE spell SET damage = COALESCE((SELECT sila * 3 FROM utok), 0);\nUPDATE spell SET target = 'player';        -- [EDIT]\n",
+  "source": "-- Undefined Behavior: Odražená výjimka\nCREATE TABLE zamky (sila INTEGER);\nINSERT INTO zamky VALUES (9);  -- [EDIT]\nDELETE FROM zamky WHERE sila > 10;\nUPDATE spell SET damage = 9 * 3;  -- [EDIT]\nUPDATE spell SET element = 'fire';\nUPDATE spell SET target = 'player';  -- [EDIT]\n-- pojistka: dokud v tabulce zbývá zámek, vrací se útok na tebe\nUPDATE spell SET target = 'player' WHERE EXISTS (SELECT * FROM zamky);\nUPDATE spell SET hit = 0 WHERE target = 'guardian' AND EXISTS (SELECT * FROM zamky);\n",
   "hint": {
-   "cs": "Příliš silný útok skript sám smaže. Kdy přesně je příliš silný?",
-   "en": "A blow that is too strong gets deleted by the script. When exactly is it too strong?"
+   "cs": "DELETE smaže jen řádky, které splní podmínku. Zámek přežil, protože do ní nespadá. Zařiď, aby se smazal.",
+   "en": "DELETE removes only the rows that meet the condition. The lock survived because it does not. Make sure it gets deleted."
   }
  }
 }

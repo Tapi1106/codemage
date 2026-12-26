@@ -161,7 +161,12 @@ def build(quest, tr) -> dict:
         }, ("Zkouška: program bez úniků", "Trial: a leak-free program"),
             ("Brok tě nechá vést dílnu a pokladnici: artefakty se kovou, předávají (přesun vlastnictví, ne kopie) a tají. Na konci vypiš počty a sílu v pokladnici – a žádná paměť nesmí uniknout ani se uvolnit dvakrát. Nový artefakt se stejným id nahradí starý.",
              "Brok lets you run the workshop and treasury: artefacts are forged, handed over (ownership moves, no copies) and melted. Print the counts and the treasury's power at the end – and no memory may leak or be freed twice. A new artefact with the same id replaces the old one."),
-            []),
+            [("Každý artefakt má v každé chvíli právě jednoho majitele: dílnu, nebo pokladnici. Projdi si i potíže: neznámé id, dvakrát předaný artefakt a nový artefakt s už použitým id.",
+              "At any moment every artefact has exactly one owner: the workshop or the treasury. Go through the trouble cases too: an unknown id, an artefact given twice and a new artefact with an id already used."),
+             ("Když bude majitelem std::unique_ptr uložený v mapě podle id, o uvolnění se postará sám. Předání je přesun přes std::move, ne kopie. V dílně ale po něm zůstane záznam s prázdným ukazatelem, a ten je potřeba odstranit.",
+              "If the owner is a std::unique_ptr stored in a map by id, freeing takes care of itself. Handing over is a move with std::move, not a copy. It leaves an entry with an empty pointer in the workshop, though, and that one has to be removed."),
+             ("std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;\nstd::string prikaz;\nwhile (std::cin >> prikaz) {\n    int id;\n    std::cin >> id;\n    if (prikaz == \"new\") {\n        // TODO: načti zbytek a vytvoř artefakt přes std::make_unique\n    } else if (prikaz == \"give\") {\n        auto it = dilna.find(id);\n        // TODO: když existuje, přesuň ho a smaž prázdný záznam\n    } else if (prikaz == \"melt\") {\n        // TODO\n    }\n}\n// TODO: sečti sílu v pokladnici a vypiš tři čísla",
+              "std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;\nstd::string prikaz;\nwhile (std::cin >> prikaz) {\n    int id;\n    std::cin >> id;\n    if (prikaz == \"new\") {\n        // TODO: read the rest and create the artefact with std::make_unique\n    } else if (prikaz == \"give\") {\n        auto it = dilna.find(id);\n        // TODO: if it exists, move it and erase the empty entry\n    } else if (prikaz == \"melt\") {\n        // TODO\n    }\n}\n// TODO: add up the treasury's power and print three numbers")]),
     ]
 
     codex = [

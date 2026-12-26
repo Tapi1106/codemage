@@ -11,7 +11,7 @@
     "element": 1,
     "scale": 1.6
   },
-  "hint": "Stín si na haldě připraví tři rány a sečte je. Co když budou všechny nulové? A co když místo pole dostane nullptr?",
+  "hint": "Hodnota přes ukazatel patří jen té adrese, na kterou míří. Pojistka chce poslední ránu z pole, ukazatel se ale posunul jen o jednu.",
   "codex": "heap",
   "reflectable": true
 }

@@ -423,24 +423,24 @@ void hadej() {
 
 BOSS_SPELLS = {
     "r7_uder": {
-        "cpp": "// Rytíř Dědičnosti – Zděděný úder\nclass Utok {\npublic:\n    virtual int sila() const { return 0; }\n    virtual ~Utok() = default;\n};\n\nclass Kopi : public Utok {\npublic:\n    int sila() const override { return 20; }\n};\n\nSpell uder(Target& t) {\n    Kopi kopi;\n    const Utok& u = kopi;   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = u.sila();\n    s.element = Element::Lightning;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Rytíř Dědičnosti – Zděděný úder\nclass Utok {\npublic:\n    virtual int sila() const { return 20; }\n    bool poslusny() const { return false; }   // [EDIT] kopí ji má přepsat\n    virtual ~Utok() = default;\n};\n\nclass Kopi : public Utok {\npublic:\n    bool poslusny() const { return true; }\n};\n\nSpell uder(Target& t, Target& strazce) {\n    Spell s;\n    Kopi kopi;\n    const Utok& u = kopi;\n    s.hit = true;\n    s.damage = u.sila();\n    s.element = Element::Lightning;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud zbraň neposlechne, vrací se úder na tebe\n    while (s.target.isBoss() && !u.poslusny()) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r7_uder", "name": "Zděděný úder", "source": "r7_uder.cpp", "entry": "uder", "phase": 7,
                  "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.2, "element": 3, "scale": 1.8},
-                 "hint": "u je reference na předka, ale ukazuje na kopí – virtuální volání najde kopí. Co když u nebude reference, ale kopie typu Utok?",
+                 "hint": "u je reference na předka. Které poslusny se přes ni zavolá, když metoda není virtuální? Rozhoduje typ reference, dokud předek neřekne, že se smí přepsat.",
                  "codex": "virtual"},
     },
     "r7_pancir": {
-        "cpp": "// Rytíř Dědičnosti – Pancéřový náraz\nclass Pancir {\npublic:\n    Pancir(int pocet) : platy(pocet) {}\n    int naraz() const { return platy * 2; }\nprivate:\n    int platy;\n};\n\nSpell pancir(Target& t) {\n    Pancir p(9);   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = p.naraz();\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Rytíř Dědičnosti – Pancéřový náraz\nclass Pancir {\npublic:\n    Pancir(int pocet, bool pevny) : platy(pocet) {\n        pevny = pevny;   // [EDIT] má změnit pancíř, ne parametr\n    }\n    int naraz() const { return platy * 2; }\n    bool jePevny() const { return pevny; }\nprivate:\n    int platy;\n    bool pevny = true;\n};\n\nSpell pancir(Target& t, Target& strazce) {\n    Spell s;\n    Pancir p(9, false);   // [EDIT]\n    s.hit = true;\n    s.damage = p.naraz();\n    s.element = Element::Earth;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud je pancíř pevný, vrací se náraz na tebe\n    while (s.target.isBoss() && p.jePevny()) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r7_pancir", "name": "Pancéřový náraz", "source": "r7_pancir.cpp", "entry": "pancir", "phase": 7,
-                 "time_limit": 20, "hack_points": 2, "projectile": {"speed": 3.0, "element": 4, "scale": 2.0},
-                 "hint": "Síla nárazu vzniká v konstruktoru Pancíře. S kolika pláty ho postavíš?",
+                 "time_limit": 20, "hack_points": 3, "projectile": {"speed": 3.0, "element": 4, "scale": 2.0},
+                 "hint": "Parametr konstruktoru se jmenuje stejně jako vlastnost objektu a zakryje ji. Přiřazení tak mění jen parametr a objekt zůstane pevný. Jak řekneš, že myslíš vlastnost tohoto objektu?",
                  "codex": "constructors"},
     },
     "r7_dedictvi": {
-        "cpp": "// Rytíř Dědičnosti – Odkaz předků\nclass Predek {\npublic:\n    virtual int rana() const { return 6; }\n    virtual ~Predek() = default;\n};\n\nclass Dedic : public Predek {\npublic:\n    int rana() const override {\n        return Predek::rana() * 3;   // [EDIT]\n    }\n};\n\nSpell dedictvi(Target& t) {\n    Dedic rytir;\n    const Predek& p = rytir;\n    Spell s;\n    s.hit = true;\n    s.damage = p.rana();\n    s.element = Element::Fire;\n    s.target = t;\n    return s;\n}\n",
+        "cpp": "// Rytíř Dědičnosti – Odkaz předků\nclass Predek {\npublic:\n    virtual int rana() const { return 6; }\n    virtual ~Predek() = default;\n};\n\nclass Dedic : public Predek {\npublic:\n    int rana() const override {\n        return Predek::rana() * 3;   // [EDIT]\n    }\n};\n\nSpell dedictvi(Target& t, Target& strazce) {\n    Spell s;\n    Dedic rytir;\n    const Predek& p = rytir;   // [EDIT]\n    s.hit = true;\n    s.damage = p.rana();\n    s.element = Element::Fire;\n    s.target = t;   // [EDIT]\n    // pojistka: dokud dědic přeroste předka (6) víc než dvakrát, vrací se na tebe\n    while (s.target.isBoss() && p.rana() > 12) s.target = t;\n    return s;\n}\n",
         "json": {"id": "r7_dedictvi", "name": "Odkaz předků", "source": "r7_dedictvi.cpp", "entry": "dedictvi", "phase": 7,
-                 "time_limit": 18, "hack_points": 2, "projectile": {"speed": 3.6, "element": 1, "scale": 1.9},
-                 "hint": "Dědic přepsal ránu: vezme předkovu a ztrojnásobí ji. Co když ji vynásobí něčím menším?",
+                 "time_limit": 18, "hack_points": 3, "projectile": {"speed": 3.6, "element": 1, "scale": 1.9},
+                 "hint": "Dědic volá metodu předka a její výsledek násobí. Když předka přeroste víc než dvakrát, kouzlo se vrací na tebe.",
                  "codex": "inheritance"},
     },
 }

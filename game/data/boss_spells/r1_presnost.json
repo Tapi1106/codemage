@@ -4,15 +4,19 @@
   "source": "r1_presnost.cpp",
   "entry": "presnost",
   "phase": 1,
+  "features": [
+    "conditions",
+    "loops"
+  ],
   "time_limit": 20,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "homing": false,
     "speed": 3.4,
     "element": 3,
     "scale": 1.6
   },
-  "hint": "Odraz (omráčí Strážce): s.target = strazce. Jen zrušení: s.hit je podmínka – kdy bude false?",
+  "hint": "Vzdálenost má být přesně tři a půl, jenže dělení zahodilo desetinnou část. Nepřesná rána se vrací na tebe. Jak se dělí tak, aby část za čárkou zůstala?",
   "codex": "bool",
   "reflectable": true
 }

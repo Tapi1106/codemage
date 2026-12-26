@@ -5,13 +5,13 @@
   "entry": "dedictvi",
   "phase": 7,
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.6,
     "element": 1,
     "scale": 1.9
   },
-  "hint": "Dědic přepsal ránu: vezme předkovu a ztrojnásobí ji. Co když ji vynásobí něčím menším?",
+  "hint": "Dědic volá metodu předka a její výsledek násobí. Když předka přeroste víc než dvakrát, kouzlo se vrací na tebe.",
   "codex": "inheritance",
   "reflectable": true
 }

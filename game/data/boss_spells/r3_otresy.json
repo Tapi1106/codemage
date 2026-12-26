@@ -5,13 +5,13 @@
   "entry": "otresy",
   "phase": 3,
   "time_limit": 18,
-  "hack_points": 2,
+  "hack_points": 3,
   "projectile": {
     "speed": 3.4,
     "element": 3,
     "scale": 2.2
   },
-  "hint": "3 × 3 kola po 3 poškození. Vnitřní cyklus můžeš změnit – co když nikdy neproběhne?",
+  "hint": "Třetí otřes v každé řadě přepíše cíl zpátky na tebe, a to při každém průchodu vnějšího cyklu. Co když se vnitřní cyklus k třetímu otřesu vůbec nedostane?",
   "codex": "nested_loops",
   "reflectable": true
 }

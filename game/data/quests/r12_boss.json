@@ -53,7 +53,11 @@
   "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <unordered_map>\n#include <utility>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::unordered_map<std::string, long long> cenik;\n    std::vector<std::pair<long long, std::string>> zbozi;\n    for (int i = 0; i < n; i++) {\n        std::string nazev;\n        long long cena;\n        std::cin >> nazev >> cena;\n        cenik[nazev] = cena;\n        zbozi.push_back({-cena, nazev});   // záporná cena: řazení od nejdražšího, při shodě abecedně\n    }\n    long long soucet = 0;\n    int chybi = 0;\n    for (int i = 0; i < q; i++) {\n        std::string nazev;\n        std::cin >> nazev;\n        auto it = cenik.find(nazev);\n        if (it == cenik.end()) chybi++;\n        else soucet += it->second;\n    }\n    std::cout << soucet << \" \" << chybi << \"\\n\";\n    int k = std::min(3, n);\n    std::partial_sort(zbozi.begin(), zbozi.begin() + k, zbozi.end());\n    for (int i = 0; i < k; i++) {\n        std::cout << zbozi[i].second << (i + 1 < k ? \" \" : \"\\n\");\n    }\n    return 0;\n}\n",
   "title_key": "quest.r12_boss.title",
   "story_key": "quest.r12_boss.story",
-  "hints": [],
+  "hints": [
+    "hint.r12_boss.1",
+    "hint.r12_boss.2",
+    "hint.r12_boss.3"
+  ],
   "features_required": [],
   "constraints": {}
 }
