@@ -376,3 +376,17 @@ func test_outdated_draft_stays_under_the_new_assignment() -> void:
 	assert_eq(editor.with_new_assignment(q, old, starter, true), old, "hotový úkol se nemění")
 	var current := "def soucet(a, b):\n    return a\n"
 	assert_eq(editor.with_new_assignment(q, current, starter, false), current, "rozepsaný kód nového zadání se nemění")
+
+
+## Hráč nemusí psát totéž co autor: jiná správná řešení (ověřená skutečným Pythonem) musí projít taky.
+func test_other_good_python_solutions_pass_too() -> void:
+	var content := preload("res://tests/lang/check_content.gd")
+	GameState.new_game("python")
+	for pair in content.alternatives("python"):
+		var id: String = pair[0]
+		assert_true(Quests.defs.has(id), id)
+		var quest: Dictionary = Quests.defs.get(id, {})
+		if quest.has("lesson"):
+			quest = {"type": "write_function", "code_language": "python", "tests": quest.lesson.tests, "entry": quest.lesson.entry}
+		if not quest.is_empty():
+			assert_true(Quests.evaluate_def(quest, pair[1]).passed, id)
