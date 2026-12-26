@@ -264,8 +264,8 @@ def fill(c):
                ("Struktura může nést dva výsledky najednou. Plň ji po kusech.", "A struct can carry two results at once. Fill it piece by piece.")])
 
     c.predict("r7_q07", "scholar", ("Předpověz: seznam učených", "Predict: the list of scholars"),
-        ("Učenec má pole struktur a chce vypsat ty, kdo znají aspoň 3 jazyky. Co program vypíše?",
-         "The scholar has an array of structs and wants the names of those who know at least 3 languages. What does the program print?"),
+        ("Učenec má pole struktur a chce vypsat ty, kdo znají aspoň 3 jazyky. Funkce posud dostává u každého učence stejnou paměť state, takže si v ní může počítat. Co program vypíše?",
+         "The scholar has an array of structs and wants the names of those who know at least 3 languages. The function posud gets the same memory state for every scholar, so it can count in it. What does the program print?"),
         code(r"""
             #include <stdio.h>
 
@@ -274,21 +274,27 @@ def fill(c):
                 int jazyky;
             } Ucenec;
 
+            void posud(Ucenec u, int state[8]) {
+                state[0]++;
+                if (u.jazyky >= 3) {
+                    state[1]++;
+                    printf("%s %d\n", u.jmeno, state[0]);
+                }
+            }
+
             int main(void) {
                 Ucenec kruh[3] = {{"Ota", 2}, {"Iva", 5}, {"Jan", 3}};
-                int pocet = 0;
+                int state[8] = {0};
                 for (int i = 0; i < 3; i++) {
-                    if (kruh[i].jazyky >= 3) {
-                        printf("%s\n", kruh[i].jmeno);
-                        pocet++;
-                    }
+                    posud(kruh[i], state);
                 }
-                printf("%d\n", pocet);
+                printf("%d z %d\n", state[1], state[0]);
                 return 0;
             }
-        """), "Iva\nJan\n2",
-        hints=[("Projdi strukturu po struktuře a zkontroluj podmínku.", "Go struct by struct and check the condition."),
-               ("kruh[i] je celá struktura, tečkou z ní vybereš položku.", "kruh[i] is a whole struct, a dot picks a field from it.")])
+        """), "Iva 2\nJan 3\n2 z 3",
+        hints=[("Projdi učence po jednom a veď si stranou obě počítadla.", "Go through the scholars one by one and keep both counters on the side."),
+               ("Pole state vzniklo jen jednou, takže state[0] roste i u učence, který se nevypíše.",
+                "The array state was created once, so state[0] also grows for a scholar who is not printed.")])
 
     c.fix("r7_q08", "armorer", ("Oprav: štíty se neopotřebovávají", "Fix: the shields never wear out"),
         ("Po bitvě má každý štít o 1 menší výdrž, ale ne pod nulu. Funkce upravuje jen kopie, takže v poli se nic nezmění. Oprav ji.",

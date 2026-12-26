@@ -125,19 +125,14 @@ def fill(c):
         hints=[("Rozhodnutí o vjezdu patří na jedno místo, do funkce vpust.", "The decision about entering belongs in one place, the function vpust."),
                ("Než váhu přičteš, zeptej se, jaký by byl součet po vjezdu.", "Before adding the weight, ask what the total would be after the wagon enters.")])
 
-    c.blanks("r11_q04", "notary", ("Smlouva mezi funkcemi", "A contract between functions"),
-        ("Zápis listiny stojí 2.5 groše za stranu a 1 groš za pečeť. Funkce zaplatit účtuje dva opisy. Prototyp nahoře je smlouva, která musí sedět s funkcí dole. Doplň v něm typy.",
-         "Writing a deed costs 2.5 groats per page plus 1 groat for the seal. The function zaplatit charges for two copies. The prototype at the top is a contract that has to match the function below. Fill in its types."),
+    c.write("r11_q04", "notary", ("Smlouva mezi funkcemi", "A contract between functions"),
+        ("Zápis listiny stojí 2.5 groše za stranu a 1 groš za pečeť. Funkce zaplatit účtuje dva opisy. Cenu jednoho opisu počítej ve vlastní funkci cena_zapisu a tu napiš až pod funkci zaplatit. Aby o ní zaplatit vědělo, patří nad něj její prototyp.",
+         "Writing a deed costs 2.5 groats per page plus 1 groat for the seal. The function zaplatit charges for two copies. Work out the price of one copy in your own function cena_zapisu and write it below zaplatit. For zaplatit to know about it, its prototype goes above."),
         entry="zaplatit",
         starter=code("""
-            ____ cena_zapisu(____ stran);
-
             double zaplatit(int stran) {
-                return cena_zapisu(stran) * 2;
-            }
-
-            double cena_zapisu(int stran) {
-                return stran * 2.5 + 1.0;
+                (void)stran;
+                return 0.0;
             }
         """),
         solution=code("""
@@ -152,7 +147,9 @@ def fill(c):
             }
         """),
         tests=[show([2], 12.0), show([3], 17.0), hide([0], 2.0, "jen pečeť"), hide([1], 7.0)],
-        hints=[("Správné typy najdeš u funkce, která je napsaná celá.", "The right types are on the function that is written out in full."),
+        uses=[rule(r"\bdouble\s+cena_zapisu\s*\(\s*int(\s+\w+)?\s*\)\s*;", "Nad funkci zaplatit napiš prototyp funkce cena_zapisu.",
+                   "Write a prototype of cena_zapisu above zaplatit.")],
+        hints=[("Prototyp je hlavička funkce zakončená středníkem.", "A prototype is the header of the function ended by a semicolon."),
                ("Prototyp a definice se musí shodnout v typu výsledku i v typech parametrů.",
                 "A prototype and its definition must agree on the result type and the parameter types.")])
 
