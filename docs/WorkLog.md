@@ -1,11 +1,19 @@
 # WorkLog
 
+## 2026-12-26 · Vydání v0.1.41-playtest
+
+- Vydání (D-279 až D-282) je na commitu 5421220f. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
+- `release_local.py`: GUT 894/895 (1 odložený), exporty se spustily. `test_update.py` prošel na Windows.
+- Zkouška z veřejné adresy: Windows 8/8, čisté Ubuntu 24.04 (headless) 7/7. Uložené hry beze změny.
+- Neověřeno: plynulost na Latitude 7320 Detachable (nová videa a stopy kouzel), skutečný ovladač (jen test), úplně čistý počítač s Windows.
+
 ## 2026-12-26 · Vydání v0.1.40-playtest
 
 - Vydání (D-273 až D-278) je na commitu c161c003. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
 - `release_local.py` prošel celý, `test_update.py` prošel na Windows.
 - Zkouška z veřejné adresy: Windows 8/8, čisté Ubuntu 24.04 (headless) 7/7. Uložené hry beze změny. První pokus o novou instalaci na Windows spadl jen na příliš dlouhé cestě zkušební složky.
 - Neověřeno: plynulost na Latitude 7320 Detachable, úplně čistý počítač s Windows.
+
 ## 2026-12-26 · 162 druhů monster, míchání kouzel a videa dovedností (D-279 až D-282)
 
 - D-279 až D-281: 115 nových druhů, kouzla monster nechávají stopy a míchají elementy, 31 tvarů střel.
