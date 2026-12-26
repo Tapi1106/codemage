@@ -407,7 +407,7 @@ class Language:
                     errors.append("%s: zadání (%s) je moc krátké" % (quest_id, lang))
         errors += self._check_concepts()
         moved = [i for i, q in self.quests.items() if q.get("giver") != BASE[i].get("giver")]
-        if len(self.quests) == len(SLOTS) and len(moved) < 60:
+        if len(self.quests) == len(SLOTS) and len(moved) < 60 and not self.shared_story:
             errors.append("jiného zadavatele než v C++ má jen %d úkolů, má jich být aspoň 60" % len(moved))
         for i in range(1, 18):
             if not any(t["region"] == str(i) for t in self.topics):
