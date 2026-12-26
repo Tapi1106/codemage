@@ -26,6 +26,8 @@ var _run_btn: Button
 var _program_console: VBoxContainer
 var _program_input: TextEdit
 var _restore_btn: Button
+var _export_btn := Button.new()
+var _import_btn := Button.new()
 var _field_draft_id := ""
 var _program_output: TextEdit
 var _program_status: Label
@@ -194,6 +196,12 @@ func _init() -> void:
 	_restore_btn.flat = true
 	_restore_btn.add_theme_color_override("font_color", UiTheme.DIM)
 	buttons.add_child(_restore_btn)
+	_export_btn.text = "Uložit do složky" if Loc.language == "cs" else "Save to folder"
+	_import_btn.text = "Načíst ze složky" if Loc.language == "cs" else "Load from folder"
+	_export_btn.pressed.connect(_save_project)
+	_import_btn.pressed.connect(_load_project)
+	buttons.add_child(_export_btn)
+	buttons.add_child(_import_btn)
 	var main_actions := HBoxContainer.new()
 	main_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_actions.alignment = BoxContainer.ALIGNMENT_END
@@ -464,6 +472,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_program_console.visible = q.type in ["program", "native"]
 	_resize_quest_panel()
 	_restore_btn.visible = (not quest_id.is_empty() or not _field_draft_id.is_empty()) and q.type != "demo"
+	_export_btn.visible = q.get("project", false) and Quests.state("venku_dilna") == "done"
+	_import_btn.visible = _export_btn.visible
 	_program_input.text = ""
 	_program_input.placeholder_text = ""
 	for sample in q.get("tests", []):
@@ -541,6 +551,29 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		code_panel.focus_first_hole()
 	else:
 		code_panel.editor.grab_focus()
+
+
+func _save_project() -> void:
+	_results.text = ProjectFiles.create(CodeLanguage.current().id, "venku_dilna", current_code()).replace("[", "[lb]")
+
+
+func _load_project() -> void:
+	var lang := CodeLanguage.current().id
+	var files := ProjectFiles.sources(lang, ProjectFiles.folder(lang, "venku_dilna"), true)
+	if files.is_empty():
+		_results.text = "Ve složce chybí čitelný kód." if Loc.language == "cs" else "No readable code in the folder."
+		return
+	var code := ProjectFiles.join(lang, files)
+	_retire_build()
+	code_panel.remember()
+	if qdef.type == "native":
+		_open_native_files(code)
+	else:
+		code_panel.set_code(code)
+	last_result = {}
+	_turn_in.disabled = true
+	_mark_main_action(false)
+	_results.text = ("Načteno. Spusť testy." if Loc.language == "cs" else "Loaded. Run the tests.")
 
 
 ## 2. dějství: projekt z více souborů – záložka na soubor, editor ukazuje vybraný soubor.

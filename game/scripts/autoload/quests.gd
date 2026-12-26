@@ -9,6 +9,7 @@ signal reward_message(text: String)
 
 const DIR := "res://data/quests/"
 const PROJECT := "res://data/projects/ledger.json"
+const OUTSIDE := "res://data/projects/outside.json"
 const BLANK := "____"
 const LAST_HINT := 3   ## od této úrovně nápovědy se úkol nepočítá do procvičení a dává polovinu odměny
 
@@ -149,6 +150,7 @@ func load_defs(code_language := "cpp") -> void:
 			q.merge(variants[id].duplicate(true), true)
 		_adapt_progression(language)
 	_load_project(language)
+	_load_outside(language)
 	order = defs.keys()
 	order.sort()
 
@@ -188,6 +190,49 @@ func _load_project(language: CodeLanguage) -> void:
 				test.category = Tutorial.txt(test.category)
 		defs[q.id] = q
 		before = q.id
+
+
+func _load_outside(language: CodeLanguage) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUTSIDE))
+	var guide: Dictionary = data.guides[language.id]["windows" if CompilerBackend.is_windows() else "linux"]
+	for stage: Dictionary in data.stages:
+		if not defs.has(stage.after) or (stage.id == "venku_cizi" and not ProjectFiles.has_starter(language.id)):
+			continue
+		var q := stage.duplicate(true)
+		q.type = "outside"
+		q.prerequisites = [stage.after]
+		q.region = 10 if q.id == "venku_dilna" else 17
+		q.own_title = stage.title
+		q.own_story = {}
+		q.guide_text = guide
+		for locale in ["cs", "en"]:
+			var body := str(stage.get("story", guide)[locale])
+			if q.id != "venku_dilna":
+				body += "\n\n" + str(data.files[locale]) % ProjectFiles.MAIN[language.id]
+				if q.get("own_tests", false):
+					body += " " + str(data.own_tests[locale])
+				if language.id == "sql":
+					body += "\n" + str(data.sql[locale])
+			q.own_story["text_" + locale] = body + "\n\n" + str(data.warning[locale])
+		defs[q.id] = q
+
+
+func last_ledger() -> String:
+	for n in range(17, 9, -1):
+		var id := "kniha_%02d" % n
+		if state(id) == "done":
+			return id
+	return ""
+
+
+func outside_task(id: String) -> Dictionary:
+	var task: Dictionary = defs[id].duplicate(true)
+	task.guide = Tutorial.txt(task.guide_text)
+	if id == "venku_dilna":
+		var step := last_ledger()
+		task.tests = defs[step].tests.duplicate(true)
+		task.step = title(step)
+	return task
 
 
 ## Kód, se kterým se úkol poprvé otevře: u projektu vlastní řešení předchozího kroku, jinak zadání.
@@ -304,6 +349,8 @@ func region_progress(region: int) -> Vector2i:
 func available(id: String) -> bool:
 	if state(id) != "inactive" or not prerequisites_met(id) or defs[id].get("main", false):
 		return false
+	if defs[id].type == "outside":
+		return true
 	var region := int(defs[id].get("region", 1))
 	if defs[id].type == "field":
 		return GameState.region == region and GameState.language_phase >= int(defs[id].get("lesson", {}).get("phase", 1))
