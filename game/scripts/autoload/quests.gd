@@ -9,6 +9,7 @@ signal reward_message(text: String)
 
 const DIR := "res://data/quests/"
 const BLANK := "____"
+const LAST_HINT := 3   ## od této úrovně nápovědy se úkol nepočítá do procvičení a dává polovinu odměny
 
 var defs: Dictionary = {}          ## id → definice
 var order: Array = []              ## pořadí questů (podle id)
@@ -174,7 +175,8 @@ func _adapt_progression(language: CodeLanguage) -> void:
 				if q.hints.size() < 2:
 					q.hints.append({"cs": "Zkontroluj výsledek pro každý z viditelných testů.",
 						"en": "Check the result for each visible test."})
-				q.hints.append({"cs": q.solution, "en": q.solution})
+				var skeleton := HintSkeleton.of(str(q.solution), str(q.starter_code), language.id)
+				q.hints.append({"cs": "Kostra řešení, mezery doplň sám:\n" + skeleton, "en": "Skeleton of the solution, fill in the gaps:\n" + skeleton})
 	var combat: Dictionary = defs.r1_q07
 	var lightning := language.element("Lightning")
 	combat.own_story = {"cs": "Poraz tři cvičné terče jediným sesláním. Blesk %s přeskočí mezi blízkými cíli." % lightning,
@@ -847,7 +849,7 @@ func submit_result(id: String, code: String, r: Dictionary) -> Dictionary:
 func compute_stars(id: String, r: Dictionary) -> int:
 	var q: Dictionary = defs[id]
 	var st: Dictionary = q.get("stars", {})
-	if int(hint_level.get(id, 0)) >= 3:
+	if int(hint_level.get(id, 0)) >= LAST_HINT:
 		return 1
 	var stars := 1
 	var no_hints := int(hint_level.get(id, 0)) <= 1
@@ -894,9 +896,40 @@ func adaptive_offer(id: String) -> String:
 	var n := int(test_failures.get(id, 0)) + int(attempts.get(id, 0))
 	if n >= int(a.get("offer_example_after_failures", 5)) and defs[id].has("similar"):
 		return "example"
+	# dlouho bez úspěchu i s poslední nápovědou: hra ukáže řešení, úkol se ale do procvičení nepočítá
+	if n >= int(a.get("offer_solution_after_failures", 10)) and int(hint_level.get(id, 0)) >= LAST_HINT and defs[id].has("solution"):
+		return "solution"
 	if n >= int(a.get("offer_hint_after_failures", 3)) and int(hint_level.get(id, 0)) == 0 and not defs[id].get("hints", []).is_empty():
 		return "hint"
 	return ""
+
+
+## Splněný úkol, který se kvůli poslední nápovědě nezapočítal do procvičení. Jde zopakovat bez nápověd.
+func can_retake(id: String) -> bool:
+	return state(id) == "done" and int(hint_level.get(id, 0)) >= LAST_HINT and is_code_quest(id) and defs[id].type != "demo" \
+		and defs[id].get("concepts", []).any(func(c): return Knowledge.by_id.has(c) and not id in Knowledge.progress.get(c, {}).get("quests", []))
+
+
+func retakes_for(concept: String) -> Array:
+	return defs.keys().filter(func(id): return concept in defs[id].get("concepts", []) and can_retake(id))
+
+
+## Zopakovaný úkol se započítá a hráč dostane druhou polovinu odměny.
+func complete_retake(id: String) -> void:
+	if not can_retake(id):
+		return
+	Knowledge.on_quest_completed(id, defs[id].concepts, 0)
+	var rewards: Dictionary = defs[id].get("rewards", {})
+	GameState.gold += _hinted_share(int(rewards.get("gold", 0)))
+	GameState.add_xp(_hinted_share(int(rewards.get("xp", 0))))
+	GameState.stars[id] = maxi(int(GameState.stars.get(id, 0)), 2)
+	reward_message.emit(("Zopakováno bez nápovědy: %s" if Loc.language == "cs" else "Repeated without hints: %s") % title(id))
+	quest_changed.emit(id, "done")
+	GameState.autosave()
+
+
+static func _hinted_share(amount: int) -> int:
+	return amount / 2
 
 
 ## Adaptivní nabídka: první nápověda zdarma, i když by stála runy.
@@ -1042,9 +1075,14 @@ func complete(id: String, stars := 1) -> void:
 ## XP bonus za hvězdy: +25 % za každou hvězdu nad první.
 func _give_rewards(q: Dictionary, stars: int) -> void:
 	var r: Dictionary = q.get("rewards", {})
-	GameState.gold += int(r.get("gold", 0))
+	var gold := int(r.get("gold", 0))
+	var xp := int(r.get("xp", 0))
+	if int(hint_level.get(q.id, 0)) >= LAST_HINT:   # druhá polovina čeká na zopakování bez nápovědy
+		gold -= _hinted_share(gold)
+		xp -= _hinted_share(xp)
+	GameState.gold += gold
 	GameState.hint_runes += 1 if stars >= 3 else 0
-	GameState.add_xp(int(round(float(r.get("xp", 0)) * (1.0 + 0.25 * (stars - 1)))))
+	GameState.add_xp(int(round(float(xp) * (1.0 + 0.25 * (stars - 1)))))
 	for it in r.get("items", []):
 		var item := ItemData.create(it.slot, it.tier, true, int(q.get("region", GameState.region)))
 		GameState.inventory.append(item)

@@ -172,7 +172,7 @@ Jazyk má:
 - Vzorové řešení projde ve hře i ve skutečném překladači, šablona neprojde. `fix` má v šabloně jednu skutečnou chybu, kterou hráč opravdu dělá.
 - Dva a víc testů je vidět, skryté hlídají hranice (nula, prázdno, jeden prvek, rovnost, záporné číslo).
 - `uses` a `avoid` jen tam, kde má hráč procvičit určitý zápis (`filter`, `JOIN`). Řešení jinou správnou cestou jinak musí projít.
-- První nápověda řekne, na co se zaměřit, druhá pojmenuje princip. Celé řešení přidá hra sama jako poslední.
+- První nápověda řekne, na co se zaměřit, druhá pojmenuje princip. Poslední přidá hra sama: kostru řešení s mezerami (`hint_skeleton.gd`).
 - Jména v kódu jsou česky bez háčků (`pocet`, `cenaHusy`) podle zvyku jazyka.
 
 ### Osnovy

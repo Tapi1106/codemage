@@ -1,6 +1,7 @@
 extends Node
 ## KnowledgeSystem (DESIGN_ONBOARDING §7): Strom Znalostí, stav pojmů a výběr opakovacích výzev.
-## Pojem: neznámý → seznámen (prošel ukázkou / prologem) → zvládnutý (≥ 3 questy s pojmem bez nápovědy 3. úrovně).
+## Pojem: neznámý → seznámen (prošel ukázkou / prologem) → procvičený (≥ 3 questy s pojmem bez nápovědy 3. úrovně, v kódu
+## "mastered", stačí na bosse) → zvládnutý (zkouška z nástěnky: vlastní kód bez nápovědy, s odstupem). Zkouška se vrací.
 ## Data o pokroku zůstávají jen lokálně v savu.
 
 signal concept_changed(id: String, status: String)
@@ -10,6 +11,9 @@ const DATA := "res://data/knowledge/concepts.json"
 const CHALLENGES := "res://data/knowledge/challenges.json"
 const BOARD_SIZE := 3
 const REVIEW_AGE := 6        ## D-162: po kolika dokončených úlohách je pojem „dávno“ (opakování ×2)
+const EXAM_WAIT := 4          ## po kolika dalších úlohách se z procvičeného pojmu dá skládat zkouška
+const EXAM_TRIES := 3         ## kolikrát smí hráč při zkoušce spustit testy
+const BOARD_XP := {"practice": 25, "review": 45, "exam": 60}
 const DUEL_SECONDS := 60.0   ## D-161: časový limit kódového souboje
 const DUEL_GOLD := 25
 
@@ -20,11 +24,12 @@ var boss_requires: Dictionary = {}
 var region_names: Dictionary = {}
 var region_order: Array = []
 var templates: Array = []
-## id → {familiar: bool, quests: [quest/výzva], errors: int, last_used: int}
+## id → {familiar: bool, quests: [quest/výzva], errors: int, last_used: int, exams: int, exam_at: int}
 var progress: Dictionary = {}
 var clock := 0                 ## počítadlo dokončených úloh (stáří pojmů)
 var board: Array = []          ## aktuální výzvy na nástěnce (definice ve formátu questu)
 var board_round := 0
+var titled := false           ## titul Arcimág získaný ve starší verzi, kdy stačilo procvičení
 
 
 func _ready() -> void:
@@ -51,6 +56,7 @@ func reset() -> void:
 	clock = 0
 	board = []
 	board_round = 0
+	titled = false
 
 
 func _entry(id: String) -> Dictionary:
@@ -75,6 +81,47 @@ func status(id: String) -> String:
 	return "unknown"
 
 
+## Stav pro hráče: procvičený pojem se zkouškou je „proven“.
+func stage(id: String) -> String:
+	return "proven" if proven(id) else status(id)
+
+
+func proven(id: String) -> bool:
+	return status(id) == "mastered" and int(progress[id].get("exams", 0)) > 0
+
+
+## Zkoušet jde jen pojem, pro který existuje výzva v odemčené fázi. Hlavní pojem výzvy je první.
+func exam_templates(id: String) -> Array:
+	return templates.filter(func(t): return t.concepts[0] == id and int(t.get("phase", 1)) <= GameState.language_phase)
+
+
+func exam_due(id: String) -> bool:
+	return status(id) == "mastered" and clock >= int(progress[id].get("exam_at", 0)) and not exam_templates(id).is_empty()
+
+
+## Kolik úloh zbývá do další zkoušky (0 = hned).
+func exam_wait(id: String) -> int:
+	return maxi(0, int(progress.get(id, {}).get("exam_at", 0)) - clock)
+
+
+## Po úspěchu se odstup zdvojnásobí, po neúspěchu se zkouška vrátí brzy.
+func on_exam_finished(id: String, passed: bool) -> void:
+	var e := _entry(id)
+	if passed:
+		e.exams = int(e.get("exams", 0)) + 1
+		e.exam_at = clock + EXAM_WAIT * int(pow(2, mini(int(e.exams), 5)))
+	else:
+		e.exam_at = clock + 2
+		e.errors += 1
+	concept_changed.emit(id, status(id))
+
+
+func on_exam_failed(ch: Dictionary) -> void:
+	on_exam_finished(str(ch.exam), false)
+	board = board.filter(func(b): return b.id != ch.id)
+	board_refreshed.emit()
+
+
 func mark_familiar(id: String) -> void:
 	if not by_id.has(id):
 		return
@@ -97,6 +144,8 @@ func on_quest_completed(quest_id: String, quest_concepts: Array, hint_level: int
 		if not demo and hint_level < 3 and not quest_id in e.quests:
 			e.quests.append(quest_id)
 		if status(c) != before:
+			if status(c) == "mastered":
+				e.exam_at = clock + EXAM_WAIT
 			concept_changed.emit(c, status(c))
 
 
@@ -120,7 +169,11 @@ func missing_text(missing: Array) -> String:
 	var parts: Array = []
 	for c in missing:
 		var e: Dictionary = progress.get(c, {})
-		parts.append("%s (%d/%d)" % [name_of(c), e.get("quests", []).size(), mastery_quests])
+		var text := "%s (%d/%d)" % [name_of(c), e.get("quests", []).size(), mastery_quests]
+		var again := Quests.retakes_for(c)
+		if not again.is_empty():
+			text += (" – v deníku zopakuj „%s“" if Loc.language == "cs" else " – repeat “%s” from your journal") % Quests.title(again[0])
+		parts.append(text)
 	return ", ".join(parts)
 
 
@@ -129,15 +182,19 @@ func concepts_of_region(region: String) -> Array:
 
 
 func counts() -> Dictionary:
-	var out := {"unknown": 0, "familiar": 0, "mastered": 0}
+	var out := {"unknown": 0, "familiar": 0, "mastered": 0, "proven": 0}
 	for c in concepts:
-		out[status(c.id)] += 1
+		out[stage(c.id)] += 1
 	return out
 
 
-## Titul Arcimág C++: celý strom zvládnutý (DESIGN_ONBOARDING §14.4).
+## Titul Arcimág: každý pojem procvičený a u těch, které zkouška umí ověřit, i zvládnutý (DESIGN_ONBOARDING §14.4).
 func archmage() -> bool:
-	return counts().mastered == concepts.size()
+	return titled or concepts.all(func(c): return proven(c.id) or status(c.id) == "mastered" and not _examinable(c.id))
+
+
+func _examinable(id: String) -> bool:
+	return templates.any(func(t): return t.concepts[0] == id)
 
 
 # ---------------------------------------------------------------- nástěnka (opakování)
@@ -163,10 +220,37 @@ func refresh_board(seed_value := -1) -> Array:
 		scored.append([score + rng.randf() * 2.0, t])
 	scored.sort_custom(func(a, b): return a[0] > b[0])
 	board = []
-	for i in mini(BOARD_SIZE, scored.size()):
-		board.append(instantiate(scored[i][1], rng))
+	# nejdřív zkoušky z procvičených pojmů (nejvýš dvě, nejdéle čekající první), zbytek procvičování
+	var due: Array = concepts.map(func(c): return c.id).filter(exam_due)
+	due.sort_custom(func(a, b): return int(progress[a].get("exam_at", 0)) < int(progress[b].get("exam_at", 0)))
+	var used := {}
+	for id in due.slice(0, BOARD_SIZE - 1):
+		var pool := exam_templates(id)
+		var t: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
+		used[t.id] = true
+		board.append(make_exam(id, t, rng))
+	for entry in scored:
+		if board.size() < BOARD_SIZE and not used.has(entry[1].id):
+			board.append(instantiate(entry[1], rng))
 	board_refreshed.emit()
 	return board
+
+
+func make_exam(id: String, t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var ch := instantiate(t, rng)
+	var cs := Loc.language == "cs"
+	ch.id = "exam_%s_%d" % [t.id, board_round]
+	ch.exam = id
+	ch.review = false
+	ch.tries = EXAM_TRIES
+	ch.title = ("Zkouška: " if cs else "Exam: ") + name_of(id)
+	ch.story += ("\n\nZkouška je bez nápověd. Testy smíš spustit %d×, tak si kód nejdřív projdi v hlavě." if cs
+		else "\n\nThe exam has no hints. You may run the tests %d times, so walk through your code first.") % EXAM_TRIES
+	return ch
+
+
+static func reward_xp(ch: Dictionary) -> int:
+	return BOARD_XP["exam" if ch.has("exam") else "review" if ch.get("review", false) else "practice"]
 
 
 ## Text s dosazenou hodnotou; samotné číslo zůstane číslem.
@@ -219,7 +303,9 @@ func on_challenge_completed(ch: Dictionary) -> void:
 	on_quest_completed(str(ch.id), ch.concepts, 0)
 	board = board.filter(func(b): return b.id != ch.id)
 	var review: bool = ch.get("review", false)
-	GameState.add_xp(30 if review else 15)
+	if ch.has("exam"):
+		on_exam_finished(str(ch.exam), true)
+	GameState.add_xp(reward_xp(ch))
 	GameState.hint_runes += 1
 	if review:
 		GameState.gold += 15
@@ -249,7 +335,7 @@ func make_duel(seed_value := -1) -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"progress": progress, "clock": clock, "board_round": board_round}
+	return {"progress": progress, "clock": clock, "board_round": board_round, "titled": titled, "exams": true}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -257,3 +343,5 @@ func from_dict(d: Dictionary) -> void:
 	progress = d.get("progress", {})
 	clock = int(d.get("clock", 0))
 	board_round = int(d.get("board_round", 0))
+	titled = d.get("titled", false) or not d.has("exams") and not progress.is_empty() \
+		and concepts.all(func(c): return status(c.id) == "mastered")

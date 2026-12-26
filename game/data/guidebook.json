@@ -180,8 +180,14 @@
       {
         "heading_cs": "Kodex a Strom Znalostí",
         "heading_en": "Codex and Tree of Knowledge",
-        "text_cs": "Kodex v deníku má vysvětlení pojmů C++ s příklady. Nové záznamy se odemykají úkoly. Strom Znalostí (K) ukazuje všech 78 pojmů po regionech: šedý neznámý, jantarový seznámen, zelený zvládnutý. Pojem je zvládnutý po 3 úlohách bez třetí nápovědy. Kliknutím na pojem uvidíš, na co navazuje, a otevřeš Kodex. Celý zvládnutý strom dá titul Arcimág C++.",
-        "text_en": "The Codex in the journal explains C++ concepts with examples; tasks unlock new entries. The Tree of Knowledge (K) shows all 78 concepts by region: grey unknown, amber familiar, green mastered. A concept is mastered after 3 tasks without the third hint. Click a concept to see what it builds on and open the Codex. The whole tree mastered earns the title Archmage of C++."
+        "text_cs": "Kodex v deníku má vysvětlení pojmů C++ s příklady. Nové záznamy se odemykají úkoly. Strom Znalostí (K) ukazuje všech 78 pojmů po regionech: šedý neznámý, jantarový seznámen, zelený procvičený nebo zvládnutý. Kliknutím na pojem uvidíš, na co navazuje, a otevřeš Kodex. Celý zvládnutý strom dá titul Arcimág C++.",
+        "text_en": "The Codex in the journal explains C++ concepts with examples; tasks unlock new entries. The Tree of Knowledge (K) shows all 78 concepts by region: grey unknown, amber familiar, green practised or mastered. Click a concept to see what it builds on and open the Codex. The whole tree mastered earns the title Archmage of C++."
+      },
+      {
+        "heading_cs": "Kdy pojem opravdu umíš",
+        "heading_en": "When you really know a concept",
+        "text_cs": "Pojem je procvičený po 3 úlohách bez poslední nápovědy a to stačí na bosse. Zvládnutý je až po zkoušce. Tu najdeš na nástěnce ve vesnici, když mezitím splníš několik dalších úloh: napíšeš vlastní kód bez nápověd a testy smíš spustit třikrát. Zkoušky se vracejí, pokaždé po delší době. Poslední nápověda ukáže jen kostru řešení nebo jeho část. Úkol s ní dá polovinu odměny a do procvičení se nepočítá. V deníku ho pak můžeš zopakovat bez nápovědy, započítá se a dostaneš i druhou polovinu.",
+        "text_en": "A concept is practised after 3 tasks without the last hint, which is enough to face a boss. It is mastered only after an exam. Exams appear on the village board once you have finished a few more tasks: you write your own code without hints and may run the tests three times. Exams return, each time after a longer break. The last hint shows only a skeleton or part of the solution. A task finished with it gives half the reward and does not count as practice. You can repeat it without hints from the journal, then it counts and you get the other half."
       },
       {
         "heading_cs": "Deník",

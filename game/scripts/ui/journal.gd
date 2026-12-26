@@ -254,6 +254,9 @@ func show_quest(id: String) -> void:
 		sections.append(("[b]Zadal:[/b] %s" if cs else "[b]Quest giver:[/b] %s") % giver[0 if cs else 1])
 	if state == "done":
 		sections.append(("Splněno" if cs else "Completed") + ("  ·  " + "★".repeat(stars) if stars > 0 else ""))
+		if Quests.can_retake(id):
+			sections.append("Tenhle úkol jsi dokončil s poslední nápovědou, proto se nepočítá do procvičení. Zopakuj ho bez ní a získáš i druhou polovinu odměny." if cs
+				else "You finished this quest with the last hint, so it does not count as practice. Repeat it without hints to earn the other half of the reward.")
 		sections.append(Quests.story(id))
 	else:
 		var step := Quests.story(id)
@@ -273,6 +276,9 @@ func show_quest(id: String) -> void:
 	var can_start: bool = q.type == "program" and Quests.available(id)
 	_open_btn.text = ("Začít úkol" if cs else "Start task") if can_start else ("Otevřít úkol" if cs else "Open task")
 	_open_btn.visible = Quests.is_code_quest(id) and (state == "active" or can_start)
+	if Quests.can_retake(id):
+		_open_btn.text = "Zopakovat bez nápovědy" if cs else "Repeat without hints"
+		_open_btn.visible = true
 	_track_btn.visible = trackable.is_valid() and trackable.call(id)
 	_track_btn.text = "Sledovat na mapě" if cs else "Track on map"
 	_actions.visible = _open_btn.visible or _track_btn.visible
@@ -334,4 +340,4 @@ func _open_selected() -> void:
 			return
 		Quests.start(_selected)
 	close()
-	Quests.request_ui.emit("open_quest", _selected)
+	Quests.request_ui.emit("retake_quest" if Quests.can_retake(_selected) else "open_quest", _selected)

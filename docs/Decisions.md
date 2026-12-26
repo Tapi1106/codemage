@@ -1766,3 +1766,16 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Na ovladači se mezi oddíly přechází tlačítky LB a RB a strom dovedností jde projít bez myši.
 - Hráče ve městě nezraní ani střela nebo rána, kterou monstrum začalo venku (`Enemy.spares`). Souboje vyvolané úkolem ve městě platí dál.
 - Víc stop kolem hráče zraňuje stejně často jako jedna.
+
+## D-283 – Zopakování úkolu bez nápovědy
+
+- Úkol s poslední nápovědou se nepočítá do procvičení. Pojmy s přesně třemi úkoly (switch, reference a dalších 11) tak šly jednou nápovědou navždy pokazit a boss zůstal zamčený.
+- Takový úkol jde v deníku zopakovat od zadání a bez nápověd (`Quests.can_retake`). Započítá se a hráč dostane druhou polovinu odměny. Text před bossem řekne, který úkol zopakovat. Pomůže i starším uloženým hrám.
+- Úkol s poslední nápovědou proto dává jen polovinu zlata a zkušeností. Hra na to předem upozorní.
+
+## D-284 – Zvládnuto znamená zkoušku s odstupem
+
+- Tři úkoly bez poslední nápovědy znamenají „procvičeno“ a stačí na bosse. „Zvládnuto“ dá až zkouška z nástěnky: vlastní kód bez nápověd, tři spuštění testů, nejdřív po čtyřech dalších úkolech. Další zkouška přijde po 8, 16, 32… úkolech, po neúspěchu po dvou.
+- Neúspěch nikdy nezamkne bosse a nic nebere. Kdo titul Arcimág získal dřív, má ho dál.
+- Poslední nápověda jazyků mimo C++ je kostra s mezerami místo celého řešení (`hint_skeleton.gd`). Celé řešení hra nabídne až po deseti neúspěších.
+- Nástěnka platí 25, 45 a 60 zkušeností, tedy stejně jako úkoly ve světě.

@@ -1001,6 +1001,7 @@ func _on_cast_result(_slot: int, r: Dictionary) -> void:
 func _on_request_ui(kind: String, arg: String) -> void:
 	match kind:
 		"open_quest": quest_editor.open_quest(arg)
+		"retake_quest": quest_editor.open_retake(arg)
 		"track_quest":
 			if is_instance_valid(region_map):
 				_quest_navigation.selected_id = arg

@@ -116,8 +116,7 @@ func _add_row(entry: Dictionary) -> void:
 		"hunt": summary = "35 zl." if cs else "35 gold"
 		"duel": summary = ("%d s  ·  +%d zl." if cs else "%d s  ·  +%d gold") % [int(Knowledge.DUEL_SECONDS), Knowledge.DUEL_GOLD]
 		_:
-			var xp := 30 if entry.get("review", false) else 15
-			summary = ("Fáze %d  ·  %d XP" if cs else "Phase %d  ·  %d XP") % [int(entry.get("phase", 1)), xp]
+			summary = ("Fáze %d  ·  %d XP" if cs else "Phase %d  ·  %d XP") % [int(entry.get("phase", 1)), Knowledge.reward_xp(entry)]
 	button.text = entry.title + "\n" + summary
 	button.tooltip_text = button.text
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -146,14 +145,14 @@ func _show_challenge(entry: Dictionary) -> void:
 		"duel":
 			_description.text = ("Vyřeš vylosovanou úlohu do %d sekund a získáš zlatý bonus." if cs
 				else "Solve a random challenge within %d seconds to earn bonus gold.") % int(Knowledge.DUEL_SECONDS)
-			_reward.text = ("Odměna  ·  15 XP  ·  1 runa  ·  %d zl. v limitu" if cs
-				else "Reward  ·  15 XP  ·  1 rune  ·  %d gold within the time limit") % Knowledge.DUEL_GOLD
+			_reward.text = ("Odměna  ·  %d XP  ·  1 runa  ·  %d zl. v limitu" if cs
+				else "Reward  ·  %d XP  ·  1 rune  ·  %d gold within the time limit") % [Knowledge.BOARD_XP.practice, Knowledge.DUEL_GOLD]
 		_:
 			var concepts: Array = entry.concepts.map(func(c): return Knowledge.name_of(c))
 			var review: bool = entry.get("review", false)
 			_description.text = ("Učivo z fáze %d\n%s\n\n%s" if cs else "Phase %d concepts\n%s\n\n%s") % [
 				int(entry.get("phase", 1)), ", ".join(concepts), entry.story]
-			_reward.text = ("Odměna  ·  %d XP  ·  1 runa" if cs else "Reward  ·  %d XP  ·  1 rune") % (30 if review else 15)
+			_reward.text = ("Odměna  ·  %d XP  ·  1 runa" if cs else "Reward  ·  %d XP  ·  1 rune") % Knowledge.reward_xp(entry)
 			if review:
 				_reward.text += "  ·  15 zl." if cs else "  ·  15 gold"
 

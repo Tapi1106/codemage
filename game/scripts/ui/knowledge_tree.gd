@@ -8,7 +8,8 @@ const COLUMN_MIN_WIDTH := 272
 const STATUS := {
 	"unknown": ["Neznámý", "Unknown", UiTheme.DIM, 9],
 	"familiar": ["Seznámen", "Familiar", UiTheme.ACCENT, 2],
-	"mastered": ["Zvládnutý", "Mastered", UiTheme.OK, 0],
+	"mastered": ["Procvičený", "Practised", UiTheme.OK, 2],
+	"proven": ["Zvládnutý", "Mastered", UiTheme.OK, 0],
 }
 
 var view: HBoxContainer
@@ -131,8 +132,8 @@ func _on_open() -> void:
 func refresh() -> void:
 	_rebuild_columns()
 	var n := Knowledge.counts()
-	_summary.text = ("Zvládnuto %d z %d · Seznámení %d" if Loc.language == "cs" else
-		"Mastered %d of %d · Familiar %d") % [n.mastered, Knowledge.concepts.size(), n.familiar]
+	_summary.text = ("Zvládnuto %d z %d · Procvičeno %d · Seznámení %d" if Loc.language == "cs" else
+		"Mastered %d of %d · Practised %d · Familiar %d") % [n.proven, Knowledge.concepts.size(), n.mastered, n.familiar]
 	var title := "Arcimág %s" if Loc.language == "cs" else "%s Archmage"
 	_summary.tooltip_text = title % CodeLanguage.current().label
 	_summary.tooltip_text += (" · získán" if Loc.language == "cs" else " · earned") if Knowledge.archmage() else (
@@ -186,7 +187,7 @@ func _rebuild_columns() -> void:
 		rows.add_child(list)
 		for concept: Dictionary in Knowledge.concepts_of_region(region):
 			var id: String = concept.id
-			var state: Array = STATUS[Knowledge.status(id)]
+			var state: Array = STATUS[Knowledge.stage(id)]
 			var button := UiTheme.make_menu_item(Button.new())
 			button.custom_minimum_size.y = 76
 			button.toggle_mode = true
@@ -255,9 +256,21 @@ func _apply_tab(tab: int) -> void:
 		_show_region(_selected_region if _selected_region > 0 else clampi(GameState.region, 1, LearningProgress.REGION_COUNT))
 
 
+## Kdy a kde se dá pojem ověřit zkouškou.
+func _exam_note(id: String, cs: bool) -> String:
+	if Knowledge.exam_templates(id).is_empty():
+		return "Pojem máš procvičený." if cs else "You've practised this concept."
+	var wait := Knowledge.exam_wait(id)
+	if wait > 0:
+		return ("Další zkouška bez nápověd bude na nástěnce. Zbývá úloh: %d." if cs
+			else "The next exam without hints will be on the village board. Quests to go: %d.") % wait
+	return ("Pojem čeká na zkoušku bez nápověd. Najdeš ji na nástěnce ve vesnici." if cs
+		else "This concept is ready for an exam without hints. Find it on the village board.")
+
+
 func _show(id: String) -> void:
 	var c: Dictionary = Knowledge.by_id[id]
-	var st := Knowledge.status(id)
+	var st := Knowledge.stage(id)
 	var e: Dictionary = Knowledge.progress.get(id, {})
 	var state: Array = STATUS[st]
 	var cs := Loc.language == "cs"
@@ -284,7 +297,9 @@ func _show(id: String) -> void:
 			lines.append("\n" + ("Splň další úlohy s tímto pojmem. Opakování nabízí nástěnka ve vesnici." if cs else
 				"Complete more quests using this concept. Find practice on the village board."))
 		"mastered":
-			lines.append("\n" + ("Pojem máš zvládnutý." if cs else "You've mastered this concept."))
+			lines.append("\n" + _exam_note(id, cs))
+		"proven":
+			lines.append("\n" + (("Zkoušky splněné: %d. " if cs else "Exams passed: %d. ") % int(e.exams)) + _exam_note(id, cs))
 	if not c.requires.is_empty():
 		lines.append("\n" + ("Navazuje na" if cs else "Builds on") + "\n" + ", ".join(c.requires.map(_concept_link)))
 	var next := Knowledge.concepts.filter(func(other): return id in other.requires)

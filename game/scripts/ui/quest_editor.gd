@@ -391,6 +391,20 @@ func open_challenge(ch: Dictionary) -> void:
 	_duel_title = str(ch.title)
 
 
+## Splněný úkol znovu od začátku a bez nápověd, aby se započítal do procvičení (Quests.can_retake).
+func open_retake(id: String) -> void:
+	_keep_draft()
+	_field_draft_id = ""
+	quest_id = ""
+	var q: Dictionary = Quests.defs[id].duplicate(true)
+	q.erase("hints")
+	on_challenge = func():
+		Quests.solutions[id] = _tested_code
+		Quests.complete_retake(id)
+	var cs := Loc.language == "cs"
+	_open(q, (Quests.title(id) + (" – bez nápovědy" if cs else " – without hints")), Quests.story(id), str(q.get("starter_code", "")))
+
+
 ## Režim Mistra: vygenerované kolo výzvy (quest typu native bez id) – po vyřešení zavolá on_done.
 func open_master(q: Dictionary, on_done: Callable) -> void:
 	_keep_draft()
@@ -427,6 +441,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	on_solved = Callable()
 	_local_hint_level = 0
 	_replay_case = -1
+	_run_btn.disabled = false
 	code_panel.hint_line = -1
 	code_panel.early_steps = _can_replay_case()
 	failed_runs = 0
@@ -804,12 +819,27 @@ func _apply_result(r: Dictionary, code: String) -> Dictionary:
 		Quests.note_test_failure(quest_id)
 	_results.text = format_results(r)
 	_turn_in.disabled = not r.passed
+	if qdef.has("exam") and not r.passed:
+		_exam_attempt_failed()
 	_mark_main_action(r.passed)
 	Audio.play_sfx("tests_pass" if r.passed else "tests_fail", -5.0)   # D-195
 	if r.passed:
 		_help_timer.stop()
 	_refresh_adaptive()
 	return r
+
+
+## Zkouška z nástěnky má omezený počet spuštění testů. Po posledním se vrátí později.
+func _exam_attempt_failed() -> void:
+	var cs := Loc.language == "cs"
+	var left := int(qdef.tries) - failed_runs
+	if left > 0:
+		_results.text += "\n\n" + (("Zbývá pokusů: %d." if cs else "Attempts left: %d.") % left)
+		return
+	_run_btn.disabled = true
+	Knowledge.on_exam_failed(qdef)
+	_results.text += "\n\n" + (("Zkouška dnes nevyšla. Zopakuj si pojem „%s“ v Kodexu, za dva další úkoly se vrátí na nástěnku." if cs
+		else "Not this time. Review “%s” in the Codex. The exam returns to the board after two more quests.") % Knowledge.name_of(str(qdef.exam)))
 
 
 ## Adaptivní pomoc: po 3 neúspěších nápověda zdarma, po 5 podobný vyřešený příklad.
@@ -826,6 +856,10 @@ func _refresh_adaptive() -> void:
 			_adaptive.text = "[b]Podobný příklad[/b] – jiná úloha, stejný princip:\n%s\n[code]%s[/code]\n[i]%s[/i]" % [
 				Tutorial.txt(sim.title), str(sim.code).replace("[", "[lb]"), Tutorial.txt(sim.explain)]
 			_adaptive.visible = true
+		"solution":
+			_adaptive.text = ("[b]Pořád to nejde?[/b] [url=solution][color=#7a1f2b]Ukaž hotové řešení[/color][/url] a projdi si ho řádek po řádku. Úkol pak v deníku zopakuj bez nápovědy." if Loc.language == "cs"
+				else "[b]Still stuck?[/b] [url=solution][color=#7a1f2b]Show the full solution[/color][/url] and read it line by line. Then repeat the quest without hints from your journal.")
+			_adaptive.visible = true
 		_:
 			_adaptive.visible = false
 
@@ -835,6 +869,8 @@ func _on_adaptive_meta(meta) -> void:
 		Quests.reveal_free_hint(quest_id)
 		_refresh_hints()
 		_adaptive.visible = false
+	elif str(meta) == "solution" and quest_id != "":
+		_adaptive.text = "[code]%s[/code]" % str(qdef.solution).replace("[", "[lb]")
 
 
 ## Režim Učeň: 90 s bez úspěchu → nabídka pomoci.
@@ -1120,8 +1156,15 @@ func _refresh_hints() -> void:
 	var lines: Array = []
 	for i in shown.size():
 		lines.append("[b]%d.[/b] %s" % [i + 1, str(shown[i]).replace("[", "[lb]")])
-	if level >= 3:
-		lines.append("[i][color=#7a1f2b]Částečné řešení: max. 1★.[/color][/i]")
+	var notice := ""
+	if level >= Quests.LAST_HINT:
+		notice = "Úkol dá 1★ a polovinu odměny a do procvičení se nepočítá. Zbytek získáš, když ho pak v deníku zopakuješ bez nápovědy." if Loc.language == "cs" \
+			else "This quest gives 1★ and half the reward, and does not count as practice. Repeat it without hints from your journal to earn the rest."
+	elif level == Quests.LAST_HINT - 1 and total >= Quests.LAST_HINT and Quests.max_hint_level() >= Quests.LAST_HINT:
+		notice = "Další nápověda ukáže velkou část řešení. Úkol pak dá polovinu odměny a do procvičení se započítá, až ho zopakuješ bez ní." if Loc.language == "cs" \
+			else "The next hint reveals much of the solution. The quest then gives half the reward and counts as practice only after you repeat it without hints."
+	if notice != "":
+		lines.append("[i][color=#7a1f2b]%s[/color][/i]" % notice)
 	_hints.text = "\n".join(lines)
 
 

@@ -162,15 +162,15 @@ static func region_rows() -> Array:
 			elif Quests.state(id) in ["active", "ready"]:
 				open_titles.append(Quests.title(id))
 		var concepts: Array = []
-		var counts := {"unknown": 0, "familiar": 0, "mastered": 0}
+		var counts := {"unknown": 0, "familiar": 0, "mastered": 0, "proven": 0}
 		for c in Knowledge.concepts_of_region(knowledge_key(region)):
-			var st := Knowledge.status(c.id)
+			var st := Knowledge.stage(c.id)
 			counts[st] += 1
 			concepts.append({"id": c.id, "name": Knowledge.name_of(c.id), "status": st, "main": bool(c.get("main", false))})
 		var boss_id := "r%d_boss" % region
 		out.append({"region": region, "name": region_name(region), "status": region_status(region),
 			"act": 2 if region >= 10 else 1, "quests_done": done, "quests_total": total, "open": open_titles,
-			"concepts": concepts, "concepts_total": concepts.size(), "mastered": counts.mastered,
+			"concepts": concepts, "concepts_total": concepts.size(), "mastered": counts.mastered + counts.proven,
 			"familiar": counts.familiar, "boss": Quests.title(boss_id) if Quests.defs.has(boss_id) else "",
 			"boss_done": Quests.state(boss_id) == "done",
 			"boss_needs": Knowledge.boss_requires.get(boss_id, [])})
@@ -223,10 +223,10 @@ static func bbcode(only_region := 0) -> String:
 	lines.append("")
 	lines.append("[font_size=30][b]%s[/b][/font_size]" % ("Regiony a co se v nich naučíš" if cs else "Regions and what you learn there"))
 	lines.append("[color=%s]%s[/color]" % [dim, (
-		"Pojem je [color=%s]zvládnutý ★[/color] po %d úlohách bez nejsilnější nápovědy, [color=%s]seznámen[/color] po prvním setkání, jinak [color=%s]neznámý[/color]. Pojmy označené * jsou hlavní – boss regionu je chce mít aspoň seznámené." if cs else
-		"A concept is [color=%s]mastered ★[/color] after %d tasks without the strongest hint, [color=%s]familiar[/color] after the first meeting, otherwise [color=%s]unknown[/color]. Concepts marked * are main ones – the region boss needs them.") % [ok, Knowledge.mastery_quests, gold, dim]])
-	var names := {"unknown": "neznámý" if cs else "unknown", "familiar": "seznámen" if cs else "familiar", "mastered": "zvládnutý ★" if cs else "mastered ★"}
-	var colors := {"unknown": dim, "familiar": gold, "mastered": ok}
+		"Pojem je [color=%s]procvičený[/color] po %d úlohách bez nejsilnější nápovědy a zvládnutý ★ po zkoušce z nástěnky, [color=%s]seznámen[/color] po prvním setkání, jinak [color=%s]neznámý[/color]. Pojmy označené * jsou hlavní – boss regionu je chce mít procvičené." if cs else
+		"A concept is [color=%s]practised[/color] after %d tasks without the strongest hint and mastered ★ after a board exam, [color=%s]familiar[/color] after the first meeting, otherwise [color=%s]unknown[/color]. Concepts marked * are main ones – the region boss needs them.") % [ok, Knowledge.mastery_quests, gold, dim]])
+	var names := {"unknown": "neznámý" if cs else "unknown", "familiar": "seznámen" if cs else "familiar", "mastered": "procvičený" if cs else "practised", "proven": "zvládnutý ★" if cs else "mastered ★"}
+	var colors := {"unknown": dim, "familiar": gold, "mastered": ok, "proven": ok}
 	for r in region_rows():
 		if only_region > 0 and r.region != only_region:
 			continue
