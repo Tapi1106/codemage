@@ -97,10 +97,10 @@ def fill(py):
         similar=soucet)
 
     py.write("r5_q03", "fisher", ("Napiš: největší ryba", "Write: the biggest fish"),
-        ("Rybář chce znát svou největší rybu a kolikátá v síti byla. Vrať seznam [váha, index]. V zimě váží ryby "
-         "záporně, je to bažina. Síť není prázdná a při shodě rozhoduje první.",
-         "The fisher wants to know the biggest fish and where it lay in the net. Return the list [weight, index]. In winter "
-         "fish have negative weight, it is a swamp. The net is not empty and on a tie the first one wins."),
+        ("Rybář chce znát svou největší rybu a kolikátá v síti byla. Vrať seznam [váha, index]. Váhy mohou být "
+         "i záporné. Síť není prázdná a při shodě rozhoduje první.",
+         "The fisher wants to know the biggest fish and where it lay in the net. Return the list [weight, index]. The weights "
+         "may be negative too. The net is not empty and on a tie the first one wins."),
         entry="nejvetsi",
         starter=code("""
             def nejvetsi(ryby):

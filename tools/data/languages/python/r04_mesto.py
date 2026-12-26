@@ -48,9 +48,9 @@ def fill(py):
         '''))
 
     py.program("r4_program", None, ("Kouzlo bez magie", "A spell without magic"),
-        ("Rozkresli dlažbu v sále pomocí funkce. Program přečte ze vstupu počet řádků a na dalším řádku počet sloupců. "
-         "input() vrací text, int() z něj udělá číslo. Vypiš jen počet polí.",
-         "Lay out the floor of the hall using a function. The program reads the number of rows from input and the number "
+        ("Spočítej dlaždice v sále pomocí funkce. Program přečte ze vstupu počet řádků a na dalším řádku počet sloupců. "
+         "input() vrací text, int() z něj udělá číslo. Vypiš jen počet dlaždic.",
+         "Count the tiles of the hall using a function. The program reads the number of rows from input and the number "
          "of columns from the next line. input() returns text and int() turns it into a number. Print only the number of tiles."),
         starter=code("""
             def pocet_poli(radky, sloupce):
@@ -70,7 +70,7 @@ def fill(py):
         tests=[io("3\n4\n", "12\n"), io("1\n8\n", "8\n"), io("0\n4\n", "0\n", False), io("25\n10\n", "250\n", False)],
         hints=[("Funkce má vrátit součin, ne nulu.", "The function should return the product, not zero."),
                ("Po načtení čísel ještě musíš výsledek vytisknout.", "After reading the numbers you still have to print the result.")],
-        uses=[rule(r"\bdef\b", "Spočítej pole ve funkci.", "Count the tiles in a function.")],
+        uses=[rule(r"\bdef\b", "Spočítej dlaždice ve funkci.", "Count the tiles in a function.")],
         similar=obvod)
 
     py.predict("r4_q01", "librarian", ("Předpověz: kopie, nebo originál?", "Predict: copy or original?"),

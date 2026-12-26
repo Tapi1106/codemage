@@ -48,14 +48,14 @@ def fill(py):
     task(6, "Vytvoř mřížku nul o daném počtu řádků a třech sloupcích a do levého horního rohu dej 1. Ostatní řádky zůstanou nulové.",
          "Make a grid of zeros with the given number of rows and three columns and put 1 in the top left corner. The other rows stay zero.", """
         def mrizka(radky):
-            pole = [[0] * 3] * radky
-            pole[0][0] = 1
-            return pole
+            mapa = [[0] * 3] * radky
+            mapa[0][0] = 1
+            return mapa
     """, """
         def mrizka(radky):
-            pole = [[0] * 3 for _ in range(radky)]
-            pole[0][0] = 1
-            return pole
+            mapa = [[0] * 3 for _ in range(radky)]
+            mapa[0][0] = 1
+            return mapa
     """, ([2], [[1, 0, 0], [0, 0, 0]]), ([1], [[1, 0, 0]]), ([3], [[1, 0, 0], [0, 0, 0], [0, 0, 0]]))
     task(6, "Vrať první prvek a seznam všech ostatních: [první, zbytek].", "Return the first item and a list of all the others: [first, rest].", """
         def rozdel(cisla):

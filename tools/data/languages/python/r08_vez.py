@@ -290,8 +290,8 @@ def fill(py):
                   "setdefault inserts an empty list only when the key is missing and returns the list stored in the dictionary.")))
 
     py.modify("r8_q11", "oracle", ("Uprav: nejsilnější předzvěsti", "Modify: the strongest omens"),
-        ("Věštkyně drží předzvěsti ve slovníku: jméno a síla. Funkce teď vrátí všechna jména podle abecedy. Uprav ji tak, aby vrátila nejvýš kolik nejsilnějších předzvěstí jako texty „jméno (síla)“, od nejsilnější. Při shodě rozhoduje abeceda.",
-         "The oracle keeps omens in a dictionary: name and power. The function now returns all names alphabetically. Change it to return at most kolik strongest omens as texts “name (power)”, starting with the strongest. The alphabet breaks ties."),
+        ("Věštkyně drží předzvěsti ve slovníku: jméno a síla. Funkce teď vrátí všechna jména podle abecedy. Uprav ji tak, aby vrátila jen nejsilnější předzvěsti jako texty „jméno (síla)“, od nejsilnější. Kolik jich má být nejvýš, říká parametr kolik. Při shodě rozhoduje abeceda.",
+         "The oracle keeps omens in a dictionary: name and power. The function now returns all names alphabetically. Change it to return only the strongest omens as texts “name (power)”, starting with the strongest. The parameter kolik says how many there may be at most. The alphabet breaks ties."),
         entry="nejsilnejsi",
         starter=code("""
             def nejsilnejsi(predzvesti, kolik):

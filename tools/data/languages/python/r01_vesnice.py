@@ -29,9 +29,9 @@ def fill(py):
 
     py.blanks("r1_q01", "elder", ("Vesnická pokladnice", "The village treasury"),
         ("V pokladnici leží zlaťáky v truhle a další v měšci. Kouzlo, které je počítá, má díru. "
-         "Jméno s = uchová hodnotu: celkem bude součet obou hromádek. Doplň místo ____ znaménko.",
+         "Zápisem = uložíš hodnotu pod jméno: celkem bude součet obou hromádek. Doplň místo ____ znaménko.",
          "Gold coins lie in the chest and more in the purse. The spell that counts them has a hole. "
-         "A name with = keeps a value: celkem will hold the sum of both piles. Fill the ____ with an operator."),
+         "Writing = stores a value under a name: celkem will hold the sum of both piles. Fill the ____ with an operator."),
         entry="poklad",
         starter=code("""
             def poklad(v_truhle, v_mesci):

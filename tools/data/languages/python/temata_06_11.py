@@ -630,7 +630,7 @@ def fill(py):
     py.topic("py_comprehensions", 8, ("Tvorba kolekcí výrazem", "Comprehensions"),
         ("[x * 2 for x in data if x > 0] vytvoří nový seznam: vlevo je, co uložit, uprostřed odkud brát a na konci, co pustit dál. Složené závorky s dvojtečkou vytvoří slovník {k: v for …}. Bez závorek navíc jde stejný zápis poslat přímo do sum, max nebo sorted.",
          "[x * 2 for x in data if x > 0] builds a new list: on the left is what to store, in the middle where to take it from and at the end what to let through. Braces with a colon build a dictionary {k: v for …}. Without extra brackets the same notation can go straight into sum, max or sorted."),
-        ("Podmínka výběru patří až za for. Vlevo smí stát jen celý výraz a if b else c.", "The selecting condition goes after the for. On the left only a full expression a if b else c may stand."),
+        ("Podmínka výběru patří až za for. Chceš-li if vlevo, musí mít i else: a if b else c.", "The selecting condition goes after the for. If you want an if on the left, it must have an else too: a if b else c."),
         code("""
             vahy = [1, 4, {v}]
             print([vaha + 1 for vaha in vahy if vaha > 3])

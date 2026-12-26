@@ -585,7 +585,7 @@ def fill(py):
             def v_mezich(x, nejmin, nejvic):
                 return nejmin <= x <= nejvic
         """), [show([5, 1, 10], True), show([10, 1, 10], True), hide([1, 1, 1], True), hide([0, 1, 10], False), hide([11, 1, 10], False)])
-    py.field(15, ("Vrať součet čísel na sudých pozicích: první, třetí, páté…", "Return the sum of the numbers at every other position: first, third, fifth…"),
+    py.field(15, ("Vrať součet čísel na každé druhé pozici: první, třetí, pátá…", "Return the sum of the numbers at every other position: first, third, fifth…"),
         "kazde_druhe", code("""
             def kazde_druhe(cisla):
                 celkem = 0

@@ -229,7 +229,7 @@ def fill(py):
         tests=[show([[2, 5, 5, 9], 5], 3), show([[2, 5, 5, 9], 1], 0), hide([[2, 5, 5, 9], 100], 4, "stačí na všechno"),
                hide([[], 10], 0, "prázdný ceník"), hide([[7], 7], 1, "jediná cena"), hide([list(range(0, 400, 2)), 199], 100, "dlouhý ceník")],
         hints=[("Meze od a do svírají místo, kde končí dostupné ceny. Na začátku svírají celý ceník.", "The bounds od and do enclose the place where affordable prices end. At first they enclose the whole list."),
-               ("Cykl musí úsek pokaždé zkrátit. Který z podobných řádků by u jediné ceny nic nezkrátil?", "The loop must shorten the range every time. Which of the similar lines would shorten nothing with a single price?")],
+               ("Cyklus musí úsek pokaždé zkrátit. Který z podobných řádků by u jediné ceny nic nezkrátil?", "The loop must shorten the range every time. Which of the similar lines would shorten nothing with a single price?")],
         similar=vzor(("Hádání čísla", "Guessing a number"), """
             tajne = 37
             od, do, pokusy = 1, 100, 0

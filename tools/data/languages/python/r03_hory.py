@@ -275,10 +275,10 @@ def fill(py):
         similar=mriz)
 
     py.predict("r3_q11", "pass_guard", ("Předpověz: branka, která se otevře jednou", "Predict: the gate that opens once"),
-        ("while True běží, dokud uvnitř nezavoláš break. Proto se tělo vždy provede aspoň jednou, i když je "
-         "pokusy hned nad pěti. Co kouzlo vypíše?",
-         "while True runs until a break inside it. So the body always runs at least once, even when the attempts "
-         "are already above five. What does the spell print?"),
+        ("while True běží, dokud uvnitř nezavoláš break. Proto se tělo vždy provede aspoň jednou, i když "
+         "má proměnná pokusy hned na začátku víc než pět. Co kouzlo vypíše?",
+         "while True runs until a break inside it. So the body always runs at least once, even when the variable "
+         "pokusy is above five from the start. What does the spell print?"),
         code("""
             pokusy = 10
 
@@ -318,7 +318,7 @@ def fill(py):
                ("Které číslo v range způsobí, že není co projít?", "Which number in range leaves nothing to walk through?")])
 
     py.write("r3_grand_ritual", "pass_guard", ("Velký rituál: kruhy z run", "Grand ritual: circles of runes"),
-        ("Vedlejší úkol. V prvním kruhu je dany počet run, v každém dalším o jednu víc. Spočítej runy ve všech "
+        ("Vedlejší úkol. V prvním kruhu je daný počet run, v každém dalším o jednu víc. Spočítej runy ve všech "
          "kruzích. Odměnou se odemknou Velké rituály, kouzla se dvěma vnořenými cykly.",
          "A side quest. The first circle holds a given number of runes and each following circle one more. Count the runes "
          "in all circles. The reward unlocks Grand Rituals, spells with two nested loops."),
