@@ -20,11 +20,14 @@ func test_every_quest_has_valid_data() -> void:
 		if q.type == "field":
 			for key in ["title_cs", "title_en", "story_cs", "story_en"]:
 				assert_false(str(q.get(key, "")).is_empty(), id + ": " + key)
+		elif q.has("own_title"):
+			for text: Dictionary in [q.own_title, q.own_story]:
+				assert_false(text.cs.is_empty() or text.en.is_empty(), id + ": vlastní texty")
 		else:
 			assert_true(Loc.has_key(q.title_key), id + ": title_key v CSV")
 			assert_true(Loc.has_key(q.story_key), id + ": story_key v CSV")
 		for h in q.get("hints", []):
-			assert_true(Loc.has_key(h), id + ": " + h)
+			assert_true(h is Dictionary or Loc.has_key(h), id + ": " + str(h))
 		for p in q.get("prerequisites", []):
 			assert_true(Quests.defs.has(p), id + ": prerekvizita " + p)
 		for r in q.get("requires", []):
@@ -36,7 +39,7 @@ func test_every_quest_has_valid_data() -> void:
 
 func test_every_code_quest_reference_solution_passes() -> void:
 	for id in Quests.defs:
-		if not Quests.is_code_quest(id):
+		if not Quests.is_code_quest(id) or Quests.defs[id].get("project", false):   # Knihu cechu řeší test_project.gd
 			continue
 		var q: Dictionary = Quests.defs[id]
 		if q.type == "native" and Quests.native_compiler().is_empty():

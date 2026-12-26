@@ -1789,3 +1789,12 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Projekt je nepovinný a příběh nezamyká. Krok jde splnit kdykoli po otevření své oblasti, i ve starší uložené hře.
 - V C++ běží kroky 9 až 17 ve skutečném kompilátoru, krok 9 proto čeká na Bránu Překladače.
 - Program projektu má strop 200 000 kroků místo 20 000. Po prvním nekonečném cyklu se další testy nespouštějí.
+
+## D-286 – Projekty mimo hru ve vlastní složce s Gitem
+
+- Čtyři volitelné projekty v deníku: Vlastní dílna (po 10. kroku Knihy cechu), Kam mizí peníze? (zadání od nuly, po 17. kroku), Rezervace klubovny (oprava a rozšíření cizího programu) a Tvůj vlastní nápad. Poslední dává titul Mistr jazyka.
+- Hráč píše ve svém editoru do složky `CodeMage/<jazyk>/<projekt>` v Dokumentech. Hra tam zapisuje jen na stisk tlačítka a existující soubor nikdy nepřepíše, novou verzi uloží vedle s příponou `.copyN`.
+- Zkontrolovat zkopíruje zdrojové soubory do dočasné složky a spustí je skutečným překladačem nebo interpretem s právy hráče. Není to sandbox, zadání na to upozorňuje. Hra nic nestahuje ani neinstaluje.
+- Commity se čtou z historie `.git/logs/HEAD`, Git se nespouští. Počítají se různé nové commity a dny.
+- U vlastního nápadu hra ověří jen to, co jde změřit (README, soubory, řádky, testy, commity, spuštění). Kvalitu posoudí hráč třemi otázkami.
+- Projekty jsou nepovinné a příběh nezamykají. Zadání píše `tools/data/projects/outside.py`, cizí program jazyka patří do `game/data/projects/cizi/<jazyk>`.

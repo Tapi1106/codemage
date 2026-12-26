@@ -29,7 +29,7 @@ func test_every_quest_solution_passes_and_template_fails() -> void:
 	for language in _languages():
 		GameState.new_game(language)
 		for id in Quests.defs:
-			if not Quests.is_code_quest(id):
+			if not Quests.is_code_quest(id) or Quests.defs[id].get("project", false):   # Knihu cechu řeší test_project.gd
 				continue
 			var quest: Dictionary = Quests.defs[id]
 			assert_eq(str(quest.get("code_language", "")), language, id)
