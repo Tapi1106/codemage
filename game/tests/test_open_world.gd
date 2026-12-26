@@ -354,7 +354,8 @@ func test_field_chains_rewards_and_lessons() -> void:
 				assert_has(ItemData.SLOTS, it.slot, id)
 				assert_true(GameState.tiers.tiers.has(it.tier), id)
 		if q.has("lesson"):
-			var top: int = 2 if q.region <= 2 else 3
+			# úlohy sledují látku oblasti (D-288); reference se učí ve 4. oblasti, ale interpret je zapíná až od fáze 6
+			var top: int = maxi(mini(int(q.region), 8), 6 if "references" in q.concepts else 1)
 			assert_lte(int(q.lesson.phase), top, id + ": cvičení odpovídá tomu, co hráč v regionu umí")
 			var flags: Dictionary = CppLiteRuntime.flags_for_phase(int(q.lesson.phase))
 			var r: Dictionary = CppLiteRuntime.new().compile(q.lesson.template, flags, "cs")

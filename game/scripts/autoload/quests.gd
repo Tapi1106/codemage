@@ -109,7 +109,10 @@ func _load_field(language: CodeLanguage) -> Array:
 	for q in shared:
 		field_place[q.id] = q.id
 		if lessons.has(q.id):
-			q.lesson.merge(lessons[q.id].duplicate(true), true)
+			var variant: Dictionary = lessons[q.id].duplicate(true)
+			q.concepts = variant.get("concepts", q.get("concepts", []))
+			variant.erase("concepts")
+			q.lesson.merge(variant, true)
 			q.lesson.code_language = language.id
 	return shared
 
@@ -467,7 +470,8 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 	rt.set_host(func(_fn, _a): return null)
 	# U výzev vzniká očekávaná hodnota za běhu. Převod zpět do CppLite
 	# by z char vytvořil string a z long long jen 32bitový int.
-	if q.has("template") and (q.signature.begins_with("char ") or q.signature.begins_with("long long ")):
+	var signature := str(q.get("signature", ""))
+	if q.has("template") and (signature.begins_with("char ") or signature.begins_with("long long ")):
 		out.statements = c.statements
 		return _evaluate_values(q, rt, out, true)
 	var r: Dictionary = rt.run_tests(q.entry, q.tests, cons)

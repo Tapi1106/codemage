@@ -1,8 +1,11 @@
-"""Generate Python variants of the integer-only exercises in field_quests.json."""
+"""Generate the Python lessons of the field quests in field_quests.json."""
 import ast
 import json
 import re
+from collections import defaultdict
 from pathlib import Path
+
+from field_bank import bank_lesson
 
 DATA = Path(__file__).resolve().parents[2] / "game" / "data"
 COUNTING_LOOP = re.compile(r"for \(int i = (\w+); i (<|<=) (\w+); i(?:\+\+| \+= (\w+))\)")
@@ -58,14 +61,30 @@ def convert(source):
 def main():
     quests = json.loads((DATA / "field_quests.json").read_text(encoding="utf-8"))
     variants = {}
+    used = defaultdict(set)
     for quest in quests:
         lesson = quest.get("lesson")
-        if lesson:
-            variants[quest["id"]] = {
-                "code_language": "python",
-                "template": convert(lesson["template"]),
-                "solution": convert(lesson["solution"]),
-            }
+        if not lesson:
+            continue
+        # Úlohy C++ patří k látce oblasti a Python je zatím neumí převzít, proto zůstává u cvičení z banky.
+        # Zkoušky (trial) jsou v obou jazycích stejné.
+        if quest["action"] != "trial":
+            region, contact, step = (int(part) for part in quest["id"].split("_")[1:])
+            lesson = bank_lesson(region, contact - 1, step - 1, used[region])
+        concepts = quest["concepts"]
+        if quest["action"] != "trial":
+            concepts = ["expressions", "return"] + {1: [], 2: ["conditions"], 3: ["conditions", "loops"]}[lesson["phase"]]
+        variants[quest["id"]] = {
+            "concepts": concepts,
+            "code_language": "python",
+            "entry": lesson["entry"],
+            "phase": lesson["phase"],
+            "desc_cs": lesson["desc_cs"],
+            "desc_en": lesson["desc_en"],
+            "template": convert(lesson["template"]),
+            "solution": convert(lesson["solution"]),
+            "tests": lesson["tests"],
+        }
     (DATA / "python_field_lessons.json").write_text(
         json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )

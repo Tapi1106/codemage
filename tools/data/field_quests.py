@@ -1,11 +1,18 @@
-"""Build the field quest catalog and place its objectives on reachable map cells."""
+"""Build the field quest catalog and place its objectives on reachable map cells.
+
+py tools/data/field_quests.py          jen obnoví úlohy z field_tasks.py; místa a příběh zůstanou,
+                                       protože na nich závisí uložené hry
+py tools/data/field_quests.py --place  znovu rozmístí a sestaví celý katalog podle map
+"""
 from collections import deque
 import json
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "maps"))
 from build_maps import OUT, REGION_CHAIN, _walkable
+from field_tasks import TASKS, lesson
 
 # Local assignments and enemies, in campaign order.
 REGIONS = [
@@ -74,57 +81,6 @@ def get_sites(name):
                          + (separation if road and rows[p[1]][p[0]] not in "=c" else 0)))
     return sites
 
-
-def lesson(kind, region, second):
-    if kind == "repair":
-        exercises = [
-            ("int posun(int sila, int odpor)", "return odpor - sila;", "return sila - odpor;",
-             [(8, 3, 5), (4, 4, 0), (12, 4, 8)],
-             "Vrať sílu po odečtení odporu.", "Return the force left after subtracting resistance."),
-            ("int posun(int sila, int odpor)", "return sila + odpor;", "if (sila <= odpor) return 0; return sila - odpor;",
-             [(9, 2, 7), (4, 9, 0), (6, 6, 0)],
-             "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.", "Return 0 if the force cannot beat resistance. Otherwise return the difference."),
-            ("int posun(int sila, int odpor)", "return sila / odpor;", "if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;",
-             [(11, 4, 3), (10, 5, 2), (7, 0, 0)],
-             "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.", "Return the number of pulses rounded up. Return 0 when resistance is zero or lower."),
-        ]
-    else:
-        exercises = [
-            ("int soucet(int prvni, int druha)", "return prvni - druha;", "return prvni + druha;",
-             [(4, 7, 11), (0, 5, 5), (9, 13, 22)],
-             "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.", "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs."),
-            ("int soucet(int prvni, int druha)", "return (prvni + druha) / 2;", "if (prvni > druha) return prvni; return druha;",
-             [(3, 7, 7), (8, 1, 8), (6, 6, 6)],
-             "Zámek čeká vyšší hodnotu z obou destiček.", "The lock expects the larger of the two values."),
-            ("int soucet(int prvni, int druha)", "return prvni * druha;", "if (druha <= 0) return 0; return prvni % druha;",
-             [(12, 5, 2), (15, 3, 0), (7, 0, 0)],
-             "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.", "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors."),
-        ]
-    if region >= 6:
-        if kind == "repair":
-            exercises.append(("int posun(int sila, int pulzy)", "return sila * pulzy;",
-                "int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;",
-                [(2, 4, 14), (3, 0, 0), (5, 3, 18)],
-                "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
-                "Each pulse is one point stronger than the last. Return the total force of all pulses."))
-        else:
-            exercises.append(("int soucet(int limit, int krok)", "return limit / krok;",
-                "int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;",
-                [(12, 4, 24), (3, 5, 0), (11, 3, 18)],
-                "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
-                "Sum the positive multiples of the step up to and including the limit. The step is always positive."))
-    tier = 0 if region <= 2 else (region + int(second)) % len(exercises)
-    signature, bug, solution, tests, cs, en = exercises[tier]
-    return {"entry": signature.split("(")[0].split()[1], "phase": [1, 2, 2, 3][tier],
-            "template": f"{signature} {{\n    {bug}\n}}",
-            "solution": f"{signature} {{\n    {solution}\n}}",
-            "desc_cs": cs, "desc_en": en,
-            "tests": [{"args": [a, b], "expect": result, "visible": i < 2}
-                      for i, (a, b, result) in enumerate(tests)]}
-
-
-from field_bank import BANK
-import re
 
 _GRID = (Path(__file__).resolve().parents[2] / "game/scripts/world/grid_world.gd").read_text(encoding="utf-8")
 _NPC_BLOCK = _GRID[_GRID.index("const NPCS := {"):_GRID.index("}\n", _GRID.index("const NPCS := {"))]
@@ -218,24 +174,6 @@ STORIES = {
 }
 
 
-def _lesson(region, contact, step, used):
-    """Vybere cvičení z banky podle toho, co hráč v regionu už umí, a bez opakování v regionu."""
-    top = 2 if region <= 2 else (3 if region == 3 else 4)
-    pool = [b for b in BANK if b[0] <= top and b[1] not in used]
-    newest = [b for b in pool if b[0] == top]
-    key = region * 31 + contact * 7 + step * 3
-    choice = (newest if newest and key % 3 != 0 else pool)[key % len(newest if newest and key % 3 != 0 else pool)]
-    used.add(choice[1])
-    tier, signature, solution, bugs, ref, args, cs, en = choice
-    bug = bugs[key % len(bugs)]
-    phase = {1: 1, 2: 2, 3: 3, 4: 3}[tier]
-    tests = [{"args": list(a), "expect": ref(*a), "visible": i < 2} for i, a in enumerate(args)]
-    return {"entry": signature.split("(")[0].split()[1], "phase": phase,
-            "template": f"{signature} {{\n    {bug}\n}}",
-            "solution": f"{signature} {{\n    {solution}\n}}",
-            "desc_cs": cs, "desc_en": en, "tests": tests}
-
-
 def _all_sites(name, need):
     """Prvních 9 míst je z D-172. Další se rozmístí co nejdál od ostatních, mimo nebezpečí."""
     sites = get_sites(name)
@@ -287,6 +225,16 @@ def _repairs_keep_map_open(rows, start, walk, blocked, needed):
     return all(n in seen for n in needed)
 
 
+def add_lessons(catalog):
+    """Úlohy oblasti rozdá po řadě (od nejlehčí) úkolům s opravou nebo bednou."""
+    tasks = {region: iter(own) for region, own in TASKS.items()}
+    for q in catalog:
+        if q["action"] in ("repair", "cache"):
+            task = next(tasks[q["region"]])
+            q["lesson"] = lesson(q["region"], task)
+            q["concepts"] = task["concepts"]
+
+
 def make_quests():
     catalog = []
     steps_total = sum(len(c[3]) for c in CONTACTS)
@@ -296,7 +244,6 @@ def make_quests():
         # rozdělení míst: 0-2 zadavatelé D-172, 3-8 jejich cíle, pak zadavatelé 4-8 a jejich cíle
         contact_pos = sites[:3] + sites[9:9 + len(CONTACTS) - 3]
         objective_pos = sites[3:9] + sites[9 + len(CONTACTS) - 3:]
-        used = set()
         objective = 0
         blocked = set()
         planned = []
@@ -339,8 +286,7 @@ def make_quests():
             if kind == "hunt":
                 q.update(enemy=enemy, guards=2 + j + (1 if region >= 6 else 0))
             if kind in ("repair", "cache"):
-                q["lesson"] = _lesson(region, i, j, used)
-                q["concepts"] = ["expressions", "return"] + {1: [], 2: ["conditions"], 3: ["conditions", "loops"]}[q["lesson"]["phase"]]
+                q["lesson"] = q["concepts"] = None   # doplní add_lessons, klíče drží místo v souboru
             items = []
             if kind == "cache":
                 items.append({"slot": "ring" if i == 2 else "armor", "tier": TIERS[min(rank + 1, 5)]})
@@ -349,6 +295,7 @@ def make_quests():
             if items:
                 q["rewards"]["items"] = items
             catalog.append(q)
+    add_lessons(catalog)
     # Keep authored forest objectives stable when the trail and clearings are repainted.
     forest_sites = {
         "field_02_2_1": [94, 59], "field_02_4_2": [119, 66], "field_02_4_3": [71, 92],
@@ -430,4 +377,9 @@ def field_trial(previous, qid, site, trial, title, story, signature, starter, so
 
 if __name__ == "__main__":
     path = OUT.parent / "field_quests.json"
-    path.write_text(json.dumps(make_quests(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if "--place" in sys.argv:
+        catalog = make_quests()
+    else:
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        add_lessons(catalog)
+    path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -1,777 +1,7427 @@
 {
   "field_01_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "sleva",
+    "phase": 2,
+    "desc_cs": "Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.",
+    "desc_en": "From 100 gold up there is a 15 gold discount; otherwise the price stays.",
     "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
-    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n",
+    "tests": [
+      {
+        "args": [
+          120
+        ],
+        "expect": 105,
+        "visible": true
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 85,
+        "visible": true
+      },
+      {
+        "args": [
+          99
+        ],
+        "expect": 99,
+        "visible": false
+      },
+      {
+        "args": [
+          40
+        ],
+        "expect": 40,
+        "visible": false
+      }
+    ]
   },
   "field_01_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "znamenko",
+    "phase": 2,
+    "desc_cs": "Vrať 1 pro kladné, -1 pro záporné a 0 pro nulu.",
+    "desc_en": "Return 1 for positive, -1 for negative and 0 for zero.",
     "template": "def znamenko(x):\n    if x >= 0:\n        return 1\n    return -1\n",
-    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          -3
+        ],
+        "expect": -1,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_01_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vzdalenost",
+    "phase": 2,
+    "desc_cs": "Vrať vzdálenost dvou značek na stezce (vždy kladnou).",
+    "desc_en": "Return the distance between two trail marks (never negative).",
     "template": "def vzdalenost(a, b):\n    if a > b:\n        return b - a\n    return a - b\n",
-    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          4
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_01_3_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "obvod",
+    "phase": 1,
+    "desc_cs": "Vrať obvod obdélníku se stranami a a b.",
+    "desc_en": "Return the perimeter of a rectangle with sides a and b.",
     "template": "def obvod(a, b):\n    return 2 * a + b\n",
-    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 14,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 20,
+        "visible": true
+      },
+      {
+        "args": [
+          10,
+          1
+        ],
+        "expect": 22,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          7
+        ],
+        "expect": 14,
+        "visible": false
+      }
+    ]
   },
   "field_01_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "omez",
+    "phase": 2,
+    "desc_cs": "Udrž sílu x v mezích lo až hi.",
+    "desc_en": "Keep the power x between lo and hi.",
     "template": "def omez(x, lo, hi):\n    if x < lo:\n        return hi\n    if x > hi:\n        return lo\n    return x\n",
-    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          -3,
+          0,
+          10
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          14,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      }
+    ]
   },
   "field_01_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "mensi",
+    "phase": 2,
+    "desc_cs": "Vrať menší ze dvou čísel.",
+    "desc_en": "Return the smaller of two numbers.",
     "template": "def mensi(a, b):\n    return b\n",
-    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n"
+    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          -9
+        ],
+        "expect": -9,
+        "visible": false
+      }
+    ]
   },
   "field_01_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "jeSude",
+    "phase": 2,
+    "desc_cs": "Vrať 1, když je číslo sudé, jinak 0.",
+    "desc_en": "Return 1 if the number is even, otherwise 0.",
     "template": "def jeSude(n):\n    if n % 2 == 1:\n        return 1\n    return 0\n",
-    "solution": "def jeSude(n):\n    if n % 2 == 0:\n        return 1\n    return 0\n"
+    "solution": "def jeSude(n):\n    if n % 2 == 0:\n        return 1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          4
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_01_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "zasah",
+    "phase": 2,
+    "desc_cs": "Kritický zásah (kriticky == 1) dává dvojnásobek, jinak základní sílu.",
+    "desc_en": "A critical hit (kriticky == 1) deals double, otherwise base power.",
     "template": "def zasah(sila, kriticky):\n    return sila * 2\n",
-    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          1
+        ],
+        "expect": 10,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          0
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          3,
+          0
+        ],
+        "expect": 3,
+        "visible": false
+      }
+    ]
   },
   "field_01_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "prujezd",
+    "phase": 2,
+    "desc_cs": "Vůz projede, když není vyšší než limit brány. Vrať 1 nebo 0.",
+    "desc_en": "The cart passes if it is not taller than the gate limit. Return 1 or 0.",
     "template": "def prujezd(vyska, limit):\n    if vyska < limit:\n        return 1\n    return 0\n",
-    "solution": "def prujezd(vyska, limit):\n    if vyska <= limit:\n        return 1\n    return 0\n"
+    "solution": "def prujezd(vyska, limit):\n    if vyska <= limit:\n        return 1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          4,
+          4
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          4
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_02_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "jeSude",
+    "phase": 2,
+    "desc_cs": "Vrať 1, když je číslo sudé, jinak 0.",
+    "desc_en": "Return 1 if the number is even, otherwise 0.",
     "template": "def jeSude(n):\n    return n % 2\n",
-    "solution": "def jeSude(n):\n    if n % 2 == 0:\n        return 1\n    return 0\n"
+    "solution": "def jeSude(n):\n    if n % 2 == 0:\n        return 1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          4
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_02_2_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "obvod",
+    "phase": 1,
+    "desc_cs": "Vrať obvod obdélníku se stranami a a b.",
+    "desc_en": "Return the perimeter of a rectangle with sides a and b.",
     "template": "def obvod(a, b):\n    return 2 * a + b\n",
-    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 14,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 20,
+        "visible": true
+      },
+      {
+        "args": [
+          10,
+          1
+        ],
+        "expect": 22,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          7
+        ],
+        "expect": 14,
+        "visible": false
+      }
+    ]
   },
   "field_02_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "sleva",
+    "phase": 2,
+    "desc_cs": "Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.",
+    "desc_en": "From 100 gold up there is a 15 gold discount; otherwise the price stays.",
     "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
-    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n",
+    "tests": [
+      {
+        "args": [
+          120
+        ],
+        "expect": 105,
+        "visible": true
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 85,
+        "visible": true
+      },
+      {
+        "args": [
+          99
+        ],
+        "expect": 99,
+        "visible": false
+      },
+      {
+        "args": [
+          40
+        ],
+        "expect": 40,
+        "visible": false
+      }
+    ]
   },
   "field_02_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "zasah",
+    "phase": 2,
+    "desc_cs": "Kritický zásah (kriticky == 1) dává dvojnásobek, jinak základní sílu.",
+    "desc_en": "A critical hit (kriticky == 1) deals double, otherwise base power.",
     "template": "def zasah(sila, kriticky):\n    return sila * 2\n",
-    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          1
+        ],
+        "expect": 10,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          0
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          3,
+          0
+        ],
+        "expect": 3,
+        "visible": false
+      }
+    ]
   },
   "field_02_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "nejvetsi",
+    "phase": 2,
+    "desc_cs": "Vrať největší ze tří hodnot.",
+    "desc_en": "Return the largest of three values.",
     "template": "def nejvetsi(a, b, c):\n    if a > b:\n        return a\n    return c\n",
-    "solution": "def nejvetsi(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n"
+    "solution": "def nejvetsi(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          1,
+          2,
+          3
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          4,
+          7
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          8,
+          2
+        ],
+        "expect": 8,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          6,
+          6
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_02_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vzdalenost",
+    "phase": 2,
+    "desc_cs": "Vrať vzdálenost dvou značek na stezce (vždy kladnou).",
+    "desc_en": "Return the distance between two trail marks (never negative).",
     "template": "def vzdalenost(a, b):\n    return a - b\n",
-    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          4
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_02_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "omez",
+    "phase": 2,
+    "desc_cs": "Udrž sílu x v mezích lo až hi.",
+    "desc_en": "Keep the power x between lo and hi.",
     "template": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    return x\n",
-    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          -3,
+          0,
+          10
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          14,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      }
+    ]
   },
   "field_02_8_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "cena",
+    "phase": 1,
+    "desc_cs": "Vrať cenu nákupu: počet kusů krát cena za kus, minus sleva.",
+    "desc_en": "Return the bill: count times price, minus the discount.",
     "template": "def cena(kusy, zaKus, sleva):\n    return kusy * (zaKus - sleva)\n",
-    "solution": "def cena(kusy, zaKus, sleva):\n    return kusy * zaKus - sleva\n"
+    "solution": "def cena(kusy, zaKus, sleva):\n    return kusy * zaKus - sleva\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          5,
+          2
+        ],
+        "expect": 13,
+        "visible": true
+      },
+      {
+        "args": [
+          1,
+          10,
+          0
+        ],
+        "expect": 10,
+        "visible": true
+      },
+      {
+        "args": [
+          4,
+          4,
+          6
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          2,
+          5
+        ],
+        "expect": 15,
+        "visible": false
+      }
+    ]
   },
   "field_02_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vetsi",
+    "phase": 2,
+    "desc_cs": "Vrať větší ze dvou čísel.",
+    "desc_en": "Return the larger of two numbers.",
     "template": "def vetsi(a, b):\n    return a\n",
-    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n"
+    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          -9
+        ],
+        "expect": -2,
+        "visible": false
+      }
+    ]
   },
   "field_03_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "omez",
+    "phase": 2,
+    "desc_cs": "Udrž sílu x v mezích lo až hi.",
+    "desc_en": "Keep the power x between lo and hi.",
     "template": "def omez(x, lo, hi):\n    if x < lo:\n        return hi\n    if x > hi:\n        return lo\n    return x\n",
-    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          -3,
+          0,
+          10
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          14,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      }
+    ]
   },
   "field_03_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "cifernySoucet",
+    "phase": 3,
+    "desc_cs": "Vrať součet cifer čísla n.",
+    "desc_en": "Return the digit sum of n.",
     "template": "def cifernySoucet(n):\n    s = 0\n    while n > 10:\n        s += n % 10\n        n = n // 10\n    return s\n",
-    "solution": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n = n // 10\n    return s\n"
+    "solution": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n = n // 10\n    return s\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 6,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          987
+        ],
+        "expect": 24,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      }
+    ]
   },
   "field_03_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "pocetCifer",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik cifer má nezáporné číslo n.",
+    "desc_en": "Return how many digits the non-negative number n has.",
     "template": "def pocetCifer(n):\n    k = 1\n    while n > 10:\n        n = n // 10\n        k += 1\n    return k\n",
-    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n"
+    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          345
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          99999
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_03_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "sudaMezi",
+    "phase": 3,
+    "desc_cs": "Spočítej sudá čísla od a do b včetně.",
+    "desc_en": "Count even numbers from a to b inclusive.",
     "template": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b):\n        if i % 2 == 0:\n            k += 1\n    return k\n",
-    "solution": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            k += 1\n    return k\n"
+    "solution": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          2,
+          2
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          3
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          6
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_03_4_3": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "obvod",
+    "phase": 1,
+    "desc_cs": "Vrať obvod obdélníku se stranami a a b.",
+    "desc_en": "Return the perimeter of a rectangle with sides a and b.",
     "template": "def obvod(a, b):\n    return 2 * a + b\n",
-    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 14,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 20,
+        "visible": true
+      },
+      {
+        "args": [
+          10,
+          1
+        ],
+        "expect": 22,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          7
+        ],
+        "expect": 14,
+        "visible": false
+      }
+    ]
   },
   "field_03_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nasobky",
+    "phase": 3,
+    "desc_cs": "Spočítej kladné násobky kroku do limitu včetně. Krok je kladný.",
+    "desc_en": "Count the positive multiples of step up to the limit, inclusive.",
     "template": "def nasobky(limit, krok):\n    k = 0\n    for i in range(0, limit + 1, krok):\n        k += 1\n    return k\n",
-    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n"
+    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          10,
+          2
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          3
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          7
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          20,
+          5
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_03_7_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "cena",
+    "phase": 1,
+    "desc_cs": "Vrať cenu nákupu: počet kusů krát cena za kus, minus sleva.",
+    "desc_en": "Return the bill: count times price, minus the discount.",
     "template": "def cena(kusy, zaKus, sleva):\n    return kusy * (zaKus - sleva)\n",
-    "solution": "def cena(kusy, zaKus, sleva):\n    return kusy * zaKus - sleva\n"
+    "solution": "def cena(kusy, zaKus, sleva):\n    return kusy * zaKus - sleva\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          5,
+          2
+        ],
+        "expect": 13,
+        "visible": true
+      },
+      {
+        "args": [
+          1,
+          10,
+          0
+        ],
+        "expect": 10,
+        "visible": true
+      },
+      {
+        "args": [
+          4,
+          4,
+          6
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          2,
+          5
+        ],
+        "expect": 15,
+        "visible": false
+      }
+    ]
   },
   "field_03_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "soucetDo",
+    "phase": 3,
+    "desc_cs": "Sečti čísla od 1 do n.",
+    "desc_en": "Sum the numbers from 1 to n.",
     "template": "def soucetDo(n):\n    s = 0\n    for i in range(0, n + 1):\n        s = i\n    return s\n",
-    "solution": "def soucetDo(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n"
+    "solution": "def soucetDo(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n",
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expect": 6,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 55,
+        "visible": false
+      }
+    ]
   },
   "field_03_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "faktorial",
+    "phase": 3,
+    "desc_cs": "Vrať faktoriál n (součin 1 · 2 · … · n, pro 0 je výsledek 1).",
+    "desc_en": "Return n factorial (1 · 2 · … · n; it is 1 for 0).",
     "template": "def faktorial(n):\n    f = 0\n    for i in range(2, n + 1):\n        f *= i\n    return f\n",
-    "solution": "def faktorial(n):\n    f = 1\n    for i in range(2, n + 1):\n        f *= i\n    return f\n"
+    "solution": "def faktorial(n):\n    f = 1\n    for i in range(2, n + 1):\n        f *= i\n    return f\n",
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expect": 6,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 120,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 720,
+        "visible": false
+      }
+    ]
   },
   "field_04_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_04_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_04_3_1": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "sekundy",
+    "phase": 1,
+    "desc_cs": "Kouzlo počítá v sekundách. Převeď minuty na sekundy.",
+    "desc_en": "The spell counts in seconds. Convert minutes to seconds.",
     "template": "def sekundy(minuty):\n    return minuty + 60\n",
-    "solution": "def sekundy(minuty):\n    return minuty * 60\n"
+    "solution": "def sekundy(minuty):\n    return minuty * 60\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 60,
+        "visible": true
+      },
+      {
+        "args": [
+          3
+        ],
+        "expect": 180,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 720,
+        "visible": false
+      }
+    ]
   },
   "field_04_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "mensi",
+    "phase": 2,
+    "desc_cs": "Vrať menší ze dvou čísel.",
+    "desc_en": "Return the smaller of two numbers.",
     "template": "def mensi(a, b):\n    return b\n",
-    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n"
+    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          -9
+        ],
+        "expect": -9,
+        "visible": false
+      }
+    ]
   },
   "field_04_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n // 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_04_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_04_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_04_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_04_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_05_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_05_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "fib",
+    "phase": 3,
+    "desc_cs": "Vrať n-té Fibonacciho číslo (fib(0) = 0, fib(1) = 1).",
+    "desc_en": "Return the n-th Fibonacci number (fib(0) = 0, fib(1) = 1).",
     "template": "def fib(n):\n    a = 1\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
-    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 13,
+        "visible": false
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 55,
+        "visible": false
+      }
+    ]
   },
   "field_05_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_05_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_05_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_05_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n // 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_05_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += b\n    return m\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_05_8_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "prumer",
+    "phase": 1,
+    "desc_cs": "Vrať průměr dvou měření (celočíselně).",
+    "desc_en": "Return the average of two readings (integer division).",
     "template": "def prumer(a, b):\n    return (a + b) * 2\n",
-    "solution": "def prumer(a, b):\n    return (a + b) // 2\n"
+    "solution": "def prumer(a, b):\n    return (a + b) // 2\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          10,
+          20
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          8
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      }
+    ]
   },
   "field_05_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "znamenko",
+    "phase": 2,
+    "desc_cs": "Vrať 1 pro kladné, -1 pro záporné a 0 pro nulu.",
+    "desc_en": "Return 1 for positive, -1 for negative and 0 for zero.",
     "template": "def znamenko(x):\n    if x > 0:\n        return 1\n    return -1\n",
-    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          -3
+        ],
+        "expect": -1,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_06_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vetsi",
+    "phase": 2,
+    "desc_cs": "Vrať větší ze dvou čísel.",
+    "desc_en": "Return the larger of two numbers.",
     "template": "def vetsi(a, b):\n    return a\n",
-    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n"
+    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          -9
+        ],
+        "expect": -2,
+        "visible": false
+      }
+    ]
   },
   "field_06_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_06_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_06_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_06_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "pocetCifer",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik cifer má nezáporné číslo n.",
+    "desc_en": "Return how many digits the non-negative number n has.",
     "template": "def pocetCifer(n):\n    k = 1\n    while n > 10:\n        n = n // 10\n        k += 1\n    return k\n",
-    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n"
+    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          345
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          99999
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_06_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "omez",
+    "phase": 2,
+    "desc_cs": "Udrž sílu x v mezích lo až hi.",
+    "desc_en": "Keep the power x between lo and hi.",
     "template": "def omez(x, lo, hi):\n    if x < lo:\n        return hi\n    if x > hi:\n        return lo\n    return x\n",
-    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          -3,
+          0,
+          10
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          14,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      }
+    ]
   },
   "field_06_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nasobky",
+    "phase": 3,
+    "desc_cs": "Spočítej kladné násobky kroku do limitu včetně. Krok je kladný.",
+    "desc_en": "Count the positive multiples of step up to the limit, inclusive.",
     "template": "def nasobky(limit, krok):\n    k = 0\n    for i in range(0, limit + 1, krok):\n        k += 1\n    return k\n",
-    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n"
+    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          10,
+          2
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          3
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          7
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          20,
+          5
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_06_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_06_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_07_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_07_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_07_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "vlny",
+    "phase": 3,
+    "desc_cs": "Každá vlna je o 1 silnější než předchozí. Vrať součet síly všech vln.",
+    "desc_en": "Each wave is 1 stronger than the previous. Return the total power.",
     "template": "def vlny(pocet, sila):\n    celkem = 0\n    for i in range(1, pocet):\n        celkem += sila + i\n    return celkem\n",
-    "solution": "def vlny(pocet, sila):\n    celkem = 0\n    for i in range(0, pocet):\n        celkem += sila + i\n    return celkem\n"
+    "solution": "def vlny(pocet, sila):\n    celkem = 0\n    for i in range(0, pocet):\n        celkem += sila + i\n    return celkem\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          2
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          0,
+          5
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          4,
+          1
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          1,
+          9
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_07_3_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "zbyle",
+    "phase": 1,
+    "desc_cs": "Vrať, kolik many zbude po seslání kouzla za danou cenu.",
+    "desc_en": "Return how much mana is left after a spell of the given cost.",
     "template": "def zbyle(mana, cena):\n    return cena - mana\n",
-    "solution": "def zbyle(mana, cena):\n    return mana - cena\n"
+    "solution": "def zbyle(mana, cena):\n    return mana - cena\n",
+    "tests": [
+      {
+        "args": [
+          20,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          8
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          30,
+          12
+        ],
+        "expect": 18,
+        "visible": false
+      },
+      {
+        "args": [
+          5,
+          1
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_07_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_07_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_07_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_07_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_07_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_08_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_08_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "sleva",
+    "phase": 2,
+    "desc_cs": "Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.",
+    "desc_en": "From 100 gold up there is a 15 gold discount; otherwise the price stays.",
     "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
-    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n",
+    "tests": [
+      {
+        "args": [
+          120
+        ],
+        "expect": 105,
+        "visible": true
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 85,
+        "visible": true
+      },
+      {
+        "args": [
+          99
+        ],
+        "expect": 99,
+        "visible": false
+      },
+      {
+        "args": [
+          40
+        ],
+        "expect": 40,
+        "visible": false
+      }
+    ]
   },
   "field_08_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_08_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_08_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b > 1:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_08_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_08_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_08_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "mensi",
+    "phase": 2,
+    "desc_cs": "Vrať menší ze dvou čísel.",
+    "desc_en": "Return the smaller of two numbers.",
     "template": "def mensi(a, b):\n    if a > b:\n        return a\n    return b\n",
-    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n"
+    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          -9
+        ],
+        "expect": -9,
+        "visible": false
+      }
+    ]
   },
   "field_08_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "fib",
+    "phase": 3,
+    "desc_cs": "Vrať n-té Fibonacciho číslo (fib(0) = 0, fib(1) = 1).",
+    "desc_en": "Return the n-th Fibonacci number (fib(0) = 0, fib(1) = 1).",
     "template": "def fib(n):\n    a = 1\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
-    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 13,
+        "visible": false
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 55,
+        "visible": false
+      }
+    ]
   },
   "field_09_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_09_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_09_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_09_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_09_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "zasah",
+    "phase": 2,
+    "desc_cs": "Kritický zásah (kriticky == 1) dává dvojnásobek, jinak základní sílu.",
+    "desc_en": "A critical hit (kriticky == 1) deals double, otherwise base power.",
     "template": "def zasah(sila, kriticky):\n    if kriticky == 0:\n        return sila * 2\n    return sila\n",
-    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          1
+        ],
+        "expect": 10,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          0
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          3,
+          0
+        ],
+        "expect": 3,
+        "visible": false
+      }
+    ]
   },
   "field_09_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vzdalenost",
+    "phase": 2,
+    "desc_cs": "Vrať vzdálenost dvou značek na stezce (vždy kladnou).",
+    "desc_en": "Return the distance between two trail marks (never negative).",
     "template": "def vzdalenost(a, b):\n    if a > b:\n        return b - a\n    return a - b\n",
-    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          4
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_09_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "sudaMezi",
+    "phase": 3,
+    "desc_cs": "Spočítej sudá čísla od a do b včetně.",
+    "desc_en": "Count even numbers from a to b inclusive.",
     "template": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b):\n        if i % 2 == 0:\n            k += 1\n    return k\n",
-    "solution": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            k += 1\n    return k\n"
+    "solution": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          2,
+          2
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          3
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          6
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_09_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 9:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_09_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_10_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_10_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_10_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "zasah",
+    "phase": 2,
+    "desc_cs": "Kritický zásah (kriticky == 1) dává dvojnásobek, jinak základní sílu.",
+    "desc_en": "A critical hit (kriticky == 1) deals double, otherwise base power.",
     "template": "def zasah(sila, kriticky):\n    if kriticky == 0:\n        return sila * 2\n    return sila\n",
-    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          1
+        ],
+        "expect": 10,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          0
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          3,
+          0
+        ],
+        "expect": 3,
+        "visible": false
+      }
+    ]
   },
   "field_10_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_10_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_10_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_10_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_10_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_10_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_11_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_11_2_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "plocha",
+    "phase": 1,
+    "desc_cs": "Vrať plochu pole o stranách a a b.",
+    "desc_en": "Return the area of a field with sides a and b.",
     "template": "def plocha(a, b):\n    return a * a\n",
-    "solution": "def plocha(a, b):\n    return a * b\n"
+    "solution": "def plocha(a, b):\n    return a * b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          6,
+          6
+        ],
+        "expect": 36,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          2
+        ],
+        "expect": 18,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          5
+        ],
+        "expect": 0,
+        "visible": false
+      }
+    ]
   },
   "field_11_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 9:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_11_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_11_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_11_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_11_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_11_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "prujezd",
+    "phase": 2,
+    "desc_cs": "Vůz projede, když není vyšší než limit brány. Vrať 1 nebo 0.",
+    "desc_en": "The cart passes if it is not taller than the gate limit. Return 1 or 0.",
     "template": "def prujezd(vyska, limit):\n    if vyska >= limit:\n        return 1\n    return 0\n",
-    "solution": "def prujezd(vyska, limit):\n    if vyska <= limit:\n        return 1\n    return 0\n"
+    "solution": "def prujezd(vyska, limit):\n    if vyska <= limit:\n        return 1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          4,
+          4
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          4
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_11_8_3": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "balicky",
+    "phase": 1,
+    "desc_cs": "Kolik plných balíčků naplníš? Vrať počet celých balíčků.",
+    "desc_en": "How many full packs can you fill? Return the number of whole packs.",
     "template": "def balicky(kusy, vBalicku):\n    return kusy % vBalicku\n",
-    "solution": "def balicky(kusy, vBalicku):\n    return kusy // vBalicku\n"
+    "solution": "def balicky(kusy, vBalicku):\n    return kusy // vBalicku\n",
+    "tests": [
+      {
+        "args": [
+          10,
+          3
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          12,
+          4
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          6
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          100,
+          7
+        ],
+        "expect": 14,
+        "visible": false
+      }
+    ]
   },
   "field_12_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "znamenko",
+    "phase": 2,
+    "desc_cs": "Vrať 1 pro kladné, -1 pro záporné a 0 pro nulu.",
+    "desc_en": "Return 1 for positive, -1 for negative and 0 for zero.",
     "template": "def znamenko(x):\n    if x >= 0:\n        return 1\n    return -1\n",
-    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          -3
+        ],
+        "expect": -1,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_12_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_12_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_12_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_12_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "nejvetsi",
+    "phase": 2,
+    "desc_cs": "Vrať největší ze tří hodnot.",
+    "desc_en": "Return the largest of three values.",
     "template": "def nejvetsi(a, b, c):\n    if a > b:\n        return a\n    return c\n",
-    "solution": "def nejvetsi(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n"
+    "solution": "def nejvetsi(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          1,
+          2,
+          3
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          4,
+          7
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          8,
+          2
+        ],
+        "expect": 8,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          6,
+          6
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_12_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vzdalenost",
+    "phase": 2,
+    "desc_cs": "Vrať vzdálenost dvou značek na stezce (vždy kladnou).",
+    "desc_en": "Return the distance between two trail marks (never negative).",
     "template": "def vzdalenost(a, b):\n    return a - b\n",
-    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          4
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_12_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_12_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_12_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_13_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_13_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b > 1:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_13_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "vetsi",
+    "phase": 2,
+    "desc_cs": "Vrať větší ze dvou čísel.",
+    "desc_en": "Return the larger of two numbers.",
     "template": "def vetsi(a, b):\n    return a\n",
-    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n"
+    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          8,
+          1
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          -2,
+          -9
+        ],
+        "expect": -2,
+        "visible": false
+      }
+    ]
   },
   "field_13_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "fib",
+    "phase": 3,
+    "desc_cs": "Vrať n-té Fibonacciho číslo (fib(0) = 0, fib(1) = 1).",
+    "desc_en": "Return the n-th Fibonacci number (fib(0) = 0, fib(1) = 1).",
     "template": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(1, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
-    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 13,
+        "visible": false
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 55,
+        "visible": false
+      }
+    ]
   },
   "field_13_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_13_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_13_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_13_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_13_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_14_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_14_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nasobky",
+    "phase": 3,
+    "desc_cs": "Spočítej kladné násobky kroku do limitu včetně. Krok je kladný.",
+    "desc_en": "Count the positive multiples of step up to the limit, inclusive.",
     "template": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit, krok):\n        k += 1\n    return k\n",
-    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n"
+    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          10,
+          2
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          3
+        ],
+        "expect": 3,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          7
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          20,
+          5
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_14_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_14_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n // 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_14_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_14_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_14_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    return a * b\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_14_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "pocetCifer",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik cifer má nezáporné číslo n.",
+    "desc_en": "Return how many digits the non-negative number n has.",
     "template": "def pocetCifer(n):\n    k = 0\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n",
-    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n"
+    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          345
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          99999
+        ],
+        "expect": 5,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_14_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "sleva",
+    "phase": 2,
+    "desc_cs": "Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.",
+    "desc_en": "From 100 gold up there is a 15 gold discount; otherwise the price stays.",
     "template": "def sleva(cena):\n    return cena - 15\n",
-    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n",
+    "tests": [
+      {
+        "args": [
+          120
+        ],
+        "expect": 105,
+        "visible": true
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 85,
+        "visible": true
+      },
+      {
+        "args": [
+          99
+        ],
+        "expect": 99,
+        "visible": false
+      },
+      {
+        "args": [
+          40
+        ],
+        "expect": 40,
+        "visible": false
+      }
+    ]
   },
   "field_15_1_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "obvod",
+    "phase": 1,
+    "desc_cs": "Vrať obvod obdélníku se stranami a a b.",
+    "desc_en": "Return the perimeter of a rectangle with sides a and b.",
     "template": "def obvod(a, b):\n    return 2 * a + b\n",
-    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 14,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 20,
+        "visible": true
+      },
+      {
+        "args": [
+          10,
+          1
+        ],
+        "expect": 22,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          7
+        ],
+        "expect": 14,
+        "visible": false
+      }
+    ]
   },
   "field_15_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_15_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_15_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_15_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "sleva",
+    "phase": 2,
+    "desc_cs": "Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.",
+    "desc_en": "From 100 gold up there is a 15 gold discount; otherwise the price stays.",
     "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
-    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n",
+    "tests": [
+      {
+        "args": [
+          120
+        ],
+        "expect": 105,
+        "visible": true
+      },
+      {
+        "args": [
+          100
+        ],
+        "expect": 85,
+        "visible": true
+      },
+      {
+        "args": [
+          99
+        ],
+        "expect": 99,
+        "visible": false
+      },
+      {
+        "args": [
+          40
+        ],
+        "expect": 40,
+        "visible": false
+      }
+    ]
   },
   "field_15_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "omez",
+    "phase": 2,
+    "desc_cs": "Udrž sílu x v mezích lo až hi.",
+    "desc_en": "Keep the power x between lo and hi.",
     "template": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    return x\n",
-    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          -3,
+          0,
+          10
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          14,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      }
+    ]
   },
   "field_15_7_2": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "plocha",
+    "phase": 1,
+    "desc_cs": "Vrať plochu pole o stranách a a b.",
+    "desc_en": "Return the area of a field with sides a and b.",
     "template": "def plocha(a, b):\n    return a + b\n",
-    "solution": "def plocha(a, b):\n    return a * b\n"
+    "solution": "def plocha(a, b):\n    return a * b\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          6,
+          6
+        ],
+        "expect": 36,
+        "visible": true
+      },
+      {
+        "args": [
+          9,
+          2
+        ],
+        "expect": 18,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          5
+        ],
+        "expect": 0,
+        "visible": false
+      }
+    ]
   },
   "field_15_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_15_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsd",
+    "phase": 3,
+    "desc_cs": "Vrať největší společný dělitel dvou čísel (Eukleidův algoritmus).",
+    "desc_en": "Return the greatest common divisor (Euclid's algorithm).",
     "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
-    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "tests": [
+      {
+        "args": [
+          12,
+          8
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          17,
+          5
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          100,
+          75
+        ],
+        "expect": 25,
+        "visible": false
+      },
+      {
+        "args": [
+          9,
+          0
+        ],
+        "expect": 9,
+        "visible": false
+      }
+    ]
   },
   "field_16_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_16_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_16_3_1": {
+    "concepts": [
+      "expressions",
+      "return"
+    ],
     "code_language": "python",
+    "entry": "obvod",
+    "phase": 1,
+    "desc_cs": "Vrať obvod obdélníku se stranami a a b.",
+    "desc_en": "Return the perimeter of a rectangle with sides a and b.",
     "template": "def obvod(a, b):\n    return 2 * a + b\n",
-    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n",
+    "tests": [
+      {
+        "args": [
+          3,
+          4
+        ],
+        "expect": 14,
+        "visible": true
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 20,
+        "visible": true
+      },
+      {
+        "args": [
+          10,
+          1
+        ],
+        "expect": 22,
+        "visible": false
+      },
+      {
+        "args": [
+          0,
+          7
+        ],
+        "expect": 14,
+        "visible": false
+      }
+    ]
   },
   "field_16_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "soucetDo",
+    "phase": 3,
+    "desc_cs": "Sečti čísla od 1 do n.",
+    "desc_en": "Sum the numbers from 1 to n.",
     "template": "def soucetDo(n):\n    s = 0\n    for i in range(0, n + 1):\n        s = i\n    return s\n",
-    "solution": "def soucetDo(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n"
+    "solution": "def soucetDo(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n",
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expect": 6,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          10
+        ],
+        "expect": 55,
+        "visible": false
+      }
+    ]
   },
   "field_16_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_16_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_16_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_16_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += b\n    return m\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_16_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_17_1_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "otoc",
+    "phase": 3,
+    "desc_cs": "Vrať číslo s ciframi v opačném pořadí (1200 dá 21).",
+    "desc_en": "Return the number with its digits reversed (1200 gives 21).",
     "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
-    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 321,
+        "visible": true
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          1200
+        ],
+        "expect": 21,
+        "visible": false
+      },
+      {
+        "args": [
+          908
+        ],
+        "expect": 809,
+        "visible": false
+      }
+    ]
   },
   "field_17_2_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "omez",
+    "phase": 2,
+    "desc_cs": "Udrž sílu x v mezích lo až hi.",
+    "desc_en": "Keep the power x between lo and hi.",
     "template": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    return x\n",
-    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n",
+    "tests": [
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expect": 5,
+        "visible": true
+      },
+      {
+        "args": [
+          -3,
+          0,
+          10
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          14,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      },
+      {
+        "args": [
+          10,
+          0,
+          10
+        ],
+        "expect": 10,
+        "visible": false
+      }
+    ]
   },
   "field_17_3_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "collatz",
+    "phase": 3,
+    "desc_cs": "Kolik kroků trvá, než se n dostane na 1? Sudé dělíme 2, liché měníme na 3n + 1.",
+    "desc_en": "How many steps until n reaches 1? Halve even numbers, turn odd ones into 3n + 1.",
     "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
-    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          6
+        ],
+        "expect": 8,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 16,
+        "visible": false
+      },
+      {
+        "args": [
+          16
+        ],
+        "expect": 4,
+        "visible": false
+      }
+    ]
   },
   "field_17_3_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nejvetsiCifra",
+    "phase": 3,
+    "desc_cs": "Vrať největší cifru čísla n.",
+    "desc_en": "Return the largest digit of n.",
     "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
-    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          3829
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 7,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          465
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_17_4_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "nsn",
+    "phase": 3,
+    "desc_cs": "Vrať nejmenší společný násobek dvou kladných čísel.",
+    "desc_en": "Return the least common multiple of two positive numbers.",
     "template": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += b\n    return m\n",
-    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n",
+    "tests": [
+      {
+        "args": [
+          4,
+          6
+        ],
+        "expect": 12,
+        "visible": true
+      },
+      {
+        "args": [
+          3,
+          5
+        ],
+        "expect": 15,
+        "visible": true
+      },
+      {
+        "args": [
+          7,
+          7
+        ],
+        "expect": 7,
+        "visible": false
+      },
+      {
+        "args": [
+          6,
+          8
+        ],
+        "expect": 24,
+        "visible": false
+      }
+    ]
   },
   "field_17_7_1": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jePrvocislo",
+    "phase": 3,
+    "desc_cs": "Vrať 1, když je n prvočíslo, jinak 0.",
+    "desc_en": "Return 1 if n is prime, otherwise 0.",
     "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
-    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "tests": [
+      {
+        "args": [
+          7
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": 1,
+        "visible": false
+      }
+    ]
   },
   "field_17_7_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "jedenacky",
+    "phase": 3,
+    "desc_cs": "Runa je zapsaná ve dvojkové soustavě. Vrať počet jedniček v zápisu n.",
+    "desc_en": "The rune is written in binary. Return the number of ones in n.",
     "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
-    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 3,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          255
+        ],
+        "expect": 8,
+        "visible": false
+      }
+    ]
   },
   "field_17_8_2": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "delitele",
+    "phase": 3,
+    "desc_cs": "Vrať, kolik má číslo n kladných dělitelů.",
+    "desc_en": "Return how many positive divisors n has.",
     "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
-    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "tests": [
+      {
+        "args": [
+          6
+        ],
+        "expect": 4,
+        "visible": true
+      },
+      {
+        "args": [
+          7
+        ],
+        "expect": 2,
+        "visible": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 6,
+        "visible": false
+      }
+    ]
   },
   "field_17_8_3": {
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions",
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "cifernySoucet",
+    "phase": 3,
+    "desc_cs": "Vrať součet cifer čísla n.",
+    "desc_en": "Return the digit sum of n.",
     "template": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n // 10\n        n = n // 10\n    return s\n",
-    "solution": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n = n // 10\n    return s\n"
+    "solution": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n = n // 10\n    return s\n",
+    "tests": [
+      {
+        "args": [
+          123
+        ],
+        "expect": 6,
+        "visible": true
+      },
+      {
+        "args": [
+          9
+        ],
+        "expect": 9,
+        "visible": true
+      },
+      {
+        "args": [
+          1000
+        ],
+        "expect": 1,
+        "visible": false
+      },
+      {
+        "args": [
+          987
+        ],
+        "expect": 24,
+        "visible": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      }
+    ]
   },
   "field_02_trial": {
+    "concepts": [
+      "conditions"
+    ],
     "code_language": "python",
+    "entry": "straz",
+    "phase": 2,
+    "desc_cs": "Druh 1 je vlk a druh 2 pocestný. Vrať 1 jen pro vlka. Pro ostatní vrať 0.",
+    "desc_en": "Type 1 is a wolf; type 2 is a traveler. Return 1 only for the wolf and 0 for everyone else.",
     "template": "def straz(druh):\n    return 1\n",
-    "solution": "def straz(druh):\n    if druh == 1:\n        return 1\n    return 0\n"
+    "solution": "def straz(druh):\n    if druh == 1:\n        return 1\n    return 0\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expect": 0,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      }
+    ]
   },
   "field_03_trial": {
+    "concepts": [
+      "loops"
+    ],
     "code_language": "python",
+    "entry": "pulzy",
+    "phase": 3,
+    "desc_cs": "Sečti čísla od 1 do počtu run včetně. Pro 0 run vrať 0.",
+    "desc_en": "Sum the numbers from 1 through the number of runes. Return 0 for zero runes.",
     "template": "def pulzy(pocet):\n    return pocet\n",
-    "solution": "def pulzy(pocet):\n    soucet = 0\n    for i in range(1, pocet + 1):\n        soucet += i\n    return soucet\n"
+    "solution": "def pulzy(pocet):\n    soucet = 0\n    for i in range(1, pocet + 1):\n        soucet += i\n    return soucet\n",
+    "tests": [
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": true
+      },
+      {
+        "args": [
+          3
+        ],
+        "expect": 6,
+        "visible": true
+      },
+      {
+        "args": [
+          0
+        ],
+        "expect": 0,
+        "visible": false
+      },
+      {
+        "args": [
+          5
+        ],
+        "expect": 15,
+        "visible": false
+      }
+    ]
   }
 }

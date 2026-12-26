@@ -1,4 +1,8 @@
-"""Banka cvičení pro terénní questy: každé má referenční řešení v Pythonu, z něhož se počítají testy."""
+"""Banka celočíselných cvičení, z níž se skládají pythonové verze polních úkolů (python_field_lessons.py).
+
+Úlohy C++ jsou podle látky oblasti v field_tasks.py. Python je odsud bere, dokud nedostane vlastní.
+Každé cvičení má referenční řešení v Pythonu, z něhož se počítají testy.
+"""
 
 
 def _digits(n):
@@ -172,3 +176,21 @@ BANK = [
      lambda a, b: a * b // _gcd(a, b), [(4, 6), (3, 5), (7, 7), (6, 8)],
      "Vrať nejmenší společný násobek dvou kladných čísel.", "Return the least common multiple of two positive numbers."),
 ]
+
+
+def bank_lesson(region, contact, step, used):
+    """Vybere cvičení z banky podle toho, co hráč v regionu už umí, a bez opakování v regionu."""
+    top = 2 if region <= 2 else (3 if region == 3 else 4)
+    pool = [b for b in BANK if b[0] <= top and b[1] not in used]
+    newest = [b for b in pool if b[0] == top]
+    key = region * 31 + contact * 7 + step * 3
+    choice = (newest if newest and key % 3 != 0 else pool)[key % len(newest if newest and key % 3 != 0 else pool)]
+    used.add(choice[1])
+    tier, signature, solution, bugs, ref, args, cs, en = choice
+    bug = bugs[key % len(bugs)]
+    phase = {1: 1, 2: 2, 3: 3, 4: 3}[tier]
+    tests = [{"args": list(a), "expect": ref(*a), "visible": i < 2} for i, a in enumerate(args)]
+    return {"entry": signature.split("(")[0].split()[1], "phase": phase,
+            "template": f"{signature} {{\n    {bug}\n}}",
+            "solution": f"{signature} {{\n    {solution}\n}}",
+            "desc_cs": cs, "desc_en": en, "tests": tests}

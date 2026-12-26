@@ -1803,3 +1803,7 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 ## D-287 – Přesnost výzev C++ na nástěnce
 
 U výzev vracejících char a long long porovnáváme výsledek hráče s výsledkem vzoru přímo v Godotu. Zpětný převod do CppLite měnil znak na řetězec a zužoval velká čísla. Výsledek musí mít stejný typ i přesnou hodnotu. Každá výzva s přeložitelnou chybnou kostrou má skrytý test, na kterém kostra selže.
+
+## D-288 – Terénní úlohy podle učiva kraje
+
+Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj opakuje předchozí látku. Každá oprava má alespoň dva viditelné a jeden skrytý test. Chyba v zadání se projeví už na viditelném testu. Místa, odměny a identifikátory zůstávají. Python přebírá z vlastní banky zároveň zadání, testy a pojmy, aby se hráči nezapočítávala témata z jiné úlohy. Generátory spouštěj v pořadí field_quests.py a python_field_lessons.py.

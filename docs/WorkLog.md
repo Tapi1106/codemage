@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-26 · Terénní úlohy C++ (D-288)
+
+V 17 krajích je 153 různých oprav kódu. Zkoušky zůstávají zvlášť. Testy kontrolují témata, vzorová řešení, výchozí chyby a oddělení Pythonu. Všech 155 původních úloh Pythonu má zachované zadání, kód, pojmy i testy.
+
 ## 2026-12-26 · Výuka v pracovní větvi (D-287)
 
 Kniha cechu v SQL má 17 kroků. C++ má minilekce pro 78 pojmů a 171 šablon výzev. U bossů prvních devíti krajů se procvičuje místní učivo, v dalších krajích přibyly nápovědy. Opraveno hodnocení znaků a velkých čísel na nástěnce i kontrola obou jazykových verzí zadání projektů.
