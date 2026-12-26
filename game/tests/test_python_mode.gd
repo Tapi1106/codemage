@@ -21,7 +21,9 @@ func test_python_functions_use_python_division_and_indentation() -> void:
 	assert_true(result.ok, str(result.errors))
 	assert_eq(result.return_value, [12, -2, 3.5])
 	assert_false(rt.compile("def broken():\nreturn 1").ok)
-	assert_false(rt.compile("import os\ndef test():\n    pass").ok)
+	assert_true(rt.compile("import os\ndef test():\n    pass").ok)
+	assert_true(rt.compile("import subprocess").ok)
+	assert_eq(rt.run("", []).exception, "ModuleNotFoundError")
 	assert_true(rt.compile("def bounded():\n    while True:\n        pass").ok)
 	assert_eq(rt.run("bounded", [], {"max_steps": 30}).error_kind, "step_limit")
 
@@ -61,7 +63,7 @@ func test_python_quest_references_pass() -> void:
 	GameState.new_game("python")
 	var count := 0
 	for q in Quests.defs.values():
-		if not q.has("code_language"):
+		if not q.has("code_language") or q.get("project", false):   # Knihu cechu řeší test_project.gd
 			continue
 		count += 1
 		var result := Quests.evaluate_def(q, q.solution)
