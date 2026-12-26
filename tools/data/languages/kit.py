@@ -49,6 +49,9 @@ PLAIN_REGIONS = {
 # Opravy rozbitých věcí a lekce s golemem (entry funkcí), které musí mít každý jazyk.
 REPAIRS = ["uderu", "prkna", "utocit", "kroky", "stit", "reaguj"]
 BASE = {q["id"]: q for q in (load("quests/" + f.name) for f in sorted((DATA / "quests").glob("*.json")))}
+# Nepovinné mezikroky 2. dějství (tools/data/act2_practice.py). Jazyk si je smí napsat po svém, zadavatel, oblast a odměny zůstanou.
+PRACTICE = {q["id"]: q for q in (load("practice/" + f.name) for f in sorted((DATA / "practice").glob("*.json")))}
+ANY = {**BASE, **PRACTICE}
 SLOTS = [i for i, q in BASE.items() if q["type"] in CODE_TYPES]
 MAINS = [i for i, q in BASE.items() if (q["type"] in ("talk", "boss") or i == "r1_meadow_patrol")]
 # Zadavatel, kterého drží dialog, zámek studny nebo zkouška oblasti.
@@ -139,6 +142,8 @@ class Language:
     after=[id] (co musí být hotové dřív, jinak platí pořadí z C++), statements (třetí hvězda za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek
     (v SQL je {0} první sloupec prvního řádku první tabulky a {result} poslední sloupec prvního řádku výsledku),
     similar=((cs, en), kód, (cs, en)) podobný vyřešený příklad.
+    continues=id (jen mezikrok): otevře se s hráčovými soubory z toho kroku, ze starter přibudou jen soubory, které nemá.
+    Mezikrok (id rN_pM z game/data/practice) je nepovinný a do kontrol povinných úkolů se nepočítá.
     """
 
     def __init__(self, language_id):
@@ -158,9 +163,9 @@ class Language:
     def _quest(self, quest_id, kind, giver, title, story, **fields):
         if quest_id in self.quests:
             self.errors.append("%s: dvakrát" % quest_id)
-        base = BASE[quest_id]
+        base = ANY[quest_id]
         region = region_of(quest_id)
-        if quest_id in FIXED_GIVER and giver != base.get("giver"):
+        if (quest_id in FIXED_GIVER or quest_id in PRACTICE) and giver != base.get("giver"):
             self.errors.append("%s: zadavatel musí zůstat %s" % (quest_id, base.get("giver")))
         elif giver not in givers(region) and not (giver is None and not base.get("giver")):
             self.errors.append("%s: %s v oblasti %d úkoly nezadává (%s)" % (quest_id, giver, region, ", ".join(sorted(givers(region)))))
@@ -324,9 +329,12 @@ class Language:
         self.challenges[challenge_id] = {"entry": entry, "story": pair(story), "starter_code": starter, "solution": solution,
                                          "samples": samples, **({"inputs": inputs} if inputs else {})}
 
-    def guide_section(self, heading_en, cs, en, source=None, heading=None):
-        """Oddíl příručky podle anglického nadpisu v guidebook.json. heading mění nadpis (cs, en)."""
-        self.guide[heading_en] = (pair((cs, en)), source, pair(heading) if heading else None)
+    def guide_section(self, heading_en, cs, en, source=None, heading=None, after=None):
+        """Oddíl příručky podle anglického nadpisu v guidebook.json. heading mění nadpis (cs, en).
+
+        after je anglický nadpis oddílu z guidebook.json, za který přijde nový oddíl jen pro tento jazyk (s heading).
+        """
+        self.guide[heading_en] = (pair((cs, en)), source, pair(heading) if heading else None, after)
 
     def concepts(self, table):
         """Témata, která úkoly procvičují: {id úkolu: [id tématu, …]}. První je hlavní, z něj je lekce před úkolem."""
@@ -370,15 +378,21 @@ class Language:
     def _guidebook(self):
         chapters = load("guidebook.json")
         headings = {s["heading_en"] for c in chapters for s in c["sections"]}
-        for unknown in sorted(set(self.guide) - headings):
-            self.errors.append("příručka: oddíl „%s“ v guidebook.json není" % unknown)
+        for heading_en, (_, _, heading, after) in sorted(self.guide.items()):
+            if (after or heading_en) not in headings:
+                self.errors.append("příručka: oddíl „%s“ v guidebook.json není" % (after or heading_en))
+            elif after:
+                for chapter in chapters:
+                    at = next((i for i, s in enumerate(chapter["sections"]) if s["heading_en"] == after), None)
+                    if at is not None:
+                        chapter["sections"].insert(at + 1, {"heading_cs": heading["cs"], "heading_en": heading_en})
         for chapter in chapters:
             for section in chapter["sections"]:
                 if "spell" in section:
                     section["code"] = self.boss_spells[section["spell"]]["source"].strip()
                 if section["heading_en"] not in self.guide:
                     continue
-                text, source, heading = self.guide[section["heading_en"]]
+                text, source, heading, _ = self.guide[section["heading_en"]]
                 section.update(text_cs=text["cs"], text_en=text["en"])
                 section.pop("code", None)
                 if source:
@@ -409,8 +423,12 @@ class Language:
         for quest_id, q in self.quests.items():
             region = region_of(quest_id)
             for other in q.get("prerequisites", []):
-                if other not in BASE or region_of(other) > region:
+                if other not in ANY or region_of(other) > region:
                     errors.append("%s: podmínka %s neexistuje nebo je později" % (quest_id, other))
+                if other in PRACTICE and quest_id not in PRACTICE:
+                    errors.append("%s: povinný úkol nesmí čekat na mezikrok %s" % (quest_id, other))
+            if "continues" in q and (quest_id not in PRACTICE or q["continues"] not in q.get("prerequisites", [])):
+                errors.append("%s: continues smí mít jen mezikrok a předchozí krok patří i do after" % quest_id)
             if q["type"] in ("write_function", "fix_bug", "fill_blanks", "modify", "parsons", "program"):
                 visible = sum(t["visible"] for t in q["tests"])
                 if visible < 2 or len(q["tests"]) < 3:
@@ -423,8 +441,9 @@ class Language:
                 if q["type"] not in ("demo", "predict_output") and len(q["own_story"][lang]) < 25:
                     errors.append("%s: zadání (%s) je moc krátké" % (quest_id, lang))
         errors += self._check_concepts()
-        moved = [i for i, q in self.quests.items() if q.get("giver") != BASE[i].get("giver")]
-        if len(self.quests) == len(SLOTS) and len(moved) < 60 and not self.shared_story:
+        required = {i: q for i, q in self.quests.items() if i not in PRACTICE}
+        moved = [i for i, q in required.items() if q.get("giver") != BASE[i].get("giver")]
+        if len(required) == len(SLOTS) and len(moved) < 60 and not self.shared_story:
             errors.append("jiného zadavatele než v C++ má jen %d úkolů, má jich být aspoň 60" % len(moved))
         for i in range(1, 18):
             if not any(t["region"] == str(i) for t in self.topics):
@@ -469,7 +488,7 @@ class Language:
                 elif regions[topic] > region_of(quest_id):
                     errors.append("%s: téma %s se učí až v oblasti %d" % (quest_id, topic, regions[topic]))
         errors += ["neznámý úkol %s v concepts" % i for i in self.practised if i not in self.quests]
-        used = [topic for topics in self.practised.values() for topic in topics]
+        used = [topic for quest_id, topics in self.practised.items() if quest_id not in PRACTICE for topic in topics]
         errors += ["téma %s procvičují jen %d úkoly, mají aspoň 2" % (t, used.count(t)) for t in regions if used.count(t) < (1 if t == "familiar" else 2)]
         return errors
 
