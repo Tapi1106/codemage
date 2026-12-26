@@ -1,5 +1,5 @@
 """JavaScript, oblast 9: Jádro. throw, try, catch, finally a vlastní chyba."""
-from kit import code, hide, show
+from kit import code, hide, rule, show
 
 
 def fill(js):
@@ -223,27 +223,20 @@ def fill(js):
         hints=[("finally běží dřív, než se vrácená hodnota dostane ven.", "finally runs before the returned value gets out."),
                ("U obou volání se hláška o svíčce objeví jako první.", "In both calls the candle message comes first.")])
 
-    js.blanks("r9_q07", "debugger", ("Doplň: chyba runy", "Fill in: a rune error"),
-        ("Ladička chce vlastní druh chyby. Potomek Error zavolá předka se zprávou a runu si uloží. Doplň volání předka a vyhození chyby.",
-         "The debugger wants an error of her own. A child of Error calls its parent with the message and stores the rune. Fill in the parent call and the throwing."),
+    js.write("r9_q07", "debugger", ("Napiš: chyba runy", "Write: a rune error"),
+        ("Ladička chce vlastní druh chyby. Runa \"x\" je vadná: funkce over(runa) pro ni vyhodí ChybaRuny, pro jinou runu neudělá nic. ChybaRuny je potomek Error, má name \"ChybaRuny\", zprávu „vadná runa x“ a runu si uloží do vlastnosti runa. Funkci zkontroluj neměň.",
+         "The debugger wants an error of her own. The rune \"x\" is faulty: the function over(runa) throws ChybaRuny for it and does nothing for any other rune. ChybaRuny is a child of Error, its name is \"ChybaRuny\", its message is “vadná runa x” (faulty rune x) and it keeps the rune in the property runa. Do not change zkontroluj."),
         entry="zkontroluj",
         starter=code("""
-            class ChybaRuny extends Error {
-                constructor(runa) {
-                    ____(`vadná runa ${runa}`);
-                    this.name = "ChybaRuny";
-                    this.runa = runa;
-                }
+            function over(runa) {
             }
 
             function zkontroluj(runa) {
                 try {
-                    if (runa === "x") {
-                        ____ new ChybaRuny(runa);
-                    }
+                    over(runa);
                     return "v pořádku";
                 } catch (chyba) {
-                    return `${chyba.name}: ${chyba.message}`;
+                    return `${chyba.name}: ${chyba.message} (${chyba.runa})`;
                 }
             }
         """),
@@ -256,20 +249,25 @@ def fill(js):
                 }
             }
 
+            function over(runa) {
+                if (runa === "x") {
+                    throw new ChybaRuny(runa);
+                }
+            }
+
             function zkontroluj(runa) {
                 try {
-                    if (runa === "x") {
-                        throw new ChybaRuny(runa);
-                    }
+                    over(runa);
                     return "v pořádku";
                 } catch (chyba) {
-                    return `${chyba.name}: ${chyba.message}`;
+                    return `${chyba.name}: ${chyba.message} (${chyba.runa})`;
                 }
             }
         """),
-        tests=[show(["x"], "ChybaRuny: vadná runa x"), show(["a"], "v pořádku"), hide([""], "v pořádku", "prázdná runa"), hide(["X"], "v pořádku", "velké X")],
-        hints=[("Jak se v potomkovi volá konstruktor předka?", "How does a child call its parent's constructor?"),
-               ("Chyba se vyhazuje jiným slovem, než se vrací hodnota.", "An error is raised with a different word from the one that returns a value.")])
+        tests=[show(["x"], "ChybaRuny: vadná runa x (x)"), show(["a"], "v pořádku"), hide([""], "v pořádku", "prázdná runa"), hide(["X"], "v pořádku", "velké X")],
+        uses=[rule(r"class\s+ChybaRuny\s+extends\s+Error", "Vytvoř třídu ChybaRuny jako potomka Error.", "Make the class ChybaRuny a child of Error.")],
+        hints=[("Potomek Error nejdřív zavolá konstruktor předka se zprávou: super(…).", "A child of Error first calls its parent's constructor with the message: super(…)."),
+               ("Potom nastav this.name a this.runa. Chybu pak vyhoď slovem throw.", "Then set this.name and this.runa. Raise the error with throw.")])
 
     js.modify("r9_q08", "sentinel", ("Uprav: obřad, který vždy skončí", "Modify: a rite that always ends"),
         ("Obřad zapisuje kroky do deníku a krok past vyhodí chybu. Uprav funkci, ať po pasti zapíše poplach, zbytek kroků přeskočí a v bloku finally vždy zapíše zavřeno.",

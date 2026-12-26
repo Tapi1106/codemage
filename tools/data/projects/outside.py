@@ -180,10 +180,17 @@ starts empty. Follow main → commands (parsing) → {day} (scheduling).
 """
 
 
+CSHARP_RUN = """dotnet run
+
+Složka potřebuje soubor .csproj. V jiné prázdné složce spusť `dotnet new console` a zkopíruj sem jen soubor .csproj.
+The folder needs a .csproj file. Run `dotnet new console` in a separate empty folder and copy just the .csproj file here."""
+
+
 def starters():
     """Ze vzorů odstraň nové příkazy a vrať původní chybu na hranici intervalu."""
     for lang, run in {"cpp": "g++ -std=c++20 main.cpp commands.cpp day.cpp -o klub (Windows .\\klub.exe / Linux ./klub)",
-                      "javascript": "node main.js", "python": "python3 main.py (Windows py -3 main.py)"}.items():
+                      "javascript": "node main.js", "python": "python3 main.py (Windows py -3 main.py)",
+                      "csharp": CSHARP_RUN}.items():
         src = ROOT / "game/tests/projects/outside" / lang / "cizi"
         dest = OUT.parent / "cizi" / lang
         dest.mkdir(parents=True, exist_ok=True)
@@ -191,10 +198,11 @@ def starters():
         for file in sorted(src.glob("*.*")):
             code = re.sub(r"(?ms)^ *(?:#|//) BEGIN CHANGE.*?END CHANGE\n", "", file.read_text(encoding="utf-8"))
             code = code.replace("start < other.end", "start <= other.end").replace("other.start < ", "other.start <= ")
+            code = code.replace("Start < other.End", "Start <= other.End").replace("other.Start < ", "other.Start <= ")
             lines += len(code.splitlines())
             (dest / file.name).write_text(code, encoding="utf-8", newline="\n")
         assert 250 <= lines <= 400, (lang, lines)
-        readme = README.format(run=run, day="calendar_day" if lang == "python" else "day")
+        readme = README.format(run=run, day={"python": "calendar_day", "csharp": "Day"}.get(lang, "day"))
         (dest / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
 

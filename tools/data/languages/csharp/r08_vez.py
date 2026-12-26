@@ -224,8 +224,8 @@ def fill(cs):
                ("Při každém Count nebo Sum projde seznam znovu i s novými prvky.", "Every Count or Sum walks the list again, new items included.")])
 
     cs.write("r8_q08", "oracle", ("Napiš: nejdelší jméno ve věštbě", "Write: the longest name in the prophecy"),
-        ("Věštkyně chce ze jmen to nejdelší. Když je jich víc stejně dlouhých, vyhraje první v pořadí, a pro prázdné pole vrať prázdný text. Vyzkoušej OrderByDescending a First.",
-         "The oracle wants the longest of the names. If several are equally long, the first in order wins, and for an empty array return an empty string. Try OrderByDescending and First."),
+        ("Věštkyně chce ze jmen to nejdelší. Když je jich víc stejně dlouhých, vyhraje první v pořadí, a pro prázdné pole vrať prázdný text.",
+         "The oracle wants the longest of the names. If several are equally long, the first in order wins, and for an empty array return an empty string."),
         entry="Nejdelsi",
         starter=code("""
             string Nejdelsi(string[] jmena)
@@ -244,7 +244,7 @@ def fill(cs):
             }
         """),
         tests=[show([["Aron", "Bet", "Kristof"]], "Kristof"), show([["Eva", "Ivo"]], "Eva"), hide([[]], "", "žádné jméno"), hide([["a"]], "a"), hide([["ab", "cde", "fgh"]], "cde", "stejná délka")],
-        hints=[("Nejdelší je první po seřazení podle délky od největší.", "The longest comes first after sorting by length from the largest."),
+        hints=[("Nejdelší je první po seřazení podle délky od největší: OrderByDescending a First.", "The longest comes first after sorting by length from the largest: OrderByDescending and First."),
                ("Na prázdném poli First spadne, proto se ptej předem. Řazení stejně dlouhých nechává jejich pořadí.", "First fails on an empty array, so check beforehand. Sorting keeps equal ones in their order.")])
 
     cs.parsons("r8_q09", "enchanter", ("Seřaď: prohlídka run", "Put in order: checking the runes"),

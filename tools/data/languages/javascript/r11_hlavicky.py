@@ -3,14 +3,13 @@ from kit import code, hide, rule, show
 
 
 def fill(js):
-    js.blanks("r11_q01", "surveyor", ("Doplň: rozměry parcely", "Fill in: the size of a plot"),
-        ("Zeměměřička zapisuje parcelu jako dvojici [šířka, délka]. Funkce vrátí výměru. Doplň místo, kde se dvojice rozbalí do dvou jmen. Rozklad pole vypadá takhle: const [x, y] = pole;",
-         "The surveyor writes a plot as a pair [width, length]. The function returns its area. Fill in the place where the pair is unpacked into two names. Unpacking an array looks like this: const [x, y] = array;"),
+    js.write("r11_q01", "surveyor", ("Napiš: rozměry parcely", "Write: the size of a plot"),
+        ("Zeměměřička zapisuje parcelu jako dvojici [šířka, délka]. Funkce vymera vrátí její výměru, parcela s nulovou stranou má výměru nula. Dvojici rozbal do dvou jmen rozkladem pole.",
+         "The surveyor writes a plot as a pair [width, length]. The function vymera returns its area, a plot with a zero side has area zero. Unpack the pair into two names by destructuring the array."),
         entry="vymera",
         starter=code("""
             function vymera(parcela) {
-                const ____ = parcela;
-                return sirka * delka;
+                return 0;
             }
         """),
         solution=code("""
@@ -20,8 +19,8 @@ def fill(js):
             }
         """),
         tests=[show([[3, 4]], 12), show([[10, 10]], 100), hide([[0, 8]], 0, "parcela bez šířky"), hide([[7, 1]], 7)],
-        uses=[rule(r"\[\s*[\w$]+\s*,\s*[\w$]+\s*\]\s*=", "Rozlož dvojici do dvou proměnných.", "Unpack the pair into two variables.")],
-        hints=[("Jména za rozkladem musí sedět s těmi, která se dál násobí.", "The names in the pattern must match those multiplied below."),
+        uses=[rule(r"\[\s*[\w$]+\s*,\s*[\w$]+\s*\]\s*(?:=(?!=)|\))", "Rozlož dvojici do dvou proměnných.", "Unpack the pair into two variables.")],
+        hints=[("Rozklad pole vypadá takhle: const [x, y] = pole;", "Unpacking an array looks like this: const [x, y] = array;"),
                ("Hranaté závorky na levé straně berou prvky podle pořadí.", "Square brackets on the left side take items by position.")])
 
     js.write("r11_q02", "mayor", ("Pozvánky na slavnost", "Invitations to the feast"),

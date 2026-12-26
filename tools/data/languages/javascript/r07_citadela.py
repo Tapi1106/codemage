@@ -214,8 +214,8 @@ def fill(js):
                ("Každý objekt má vlastní zlato.", "Every object has its own gold.")])
 
     js.write("r7_q06", "armorer", ("Napiš: výdejna zbrojnice", "Write: the armoury counter"),
-        ("Zbrojnice má daný počet mečů. Povel pujcit jeden vydá, vratit jeden přijme. Nikdy nesmí být záporný počet ani víc než na začátku. Dopiš metody a vrať zbylý počet.",
-         "The armoury holds a given number of swords. The command pujcit lends one, vratit takes one back. The count must never drop below zero or rise above the start. Complete the methods and return what is left."),
+        ("Zbrojnice má daný počet mečů. Povel pujcit jeden vydá, vratit jeden přijme. Počet nikdy nesmí klesnout pod nulu ani přesáhnout začátek. Povel, který nejde splnit, zbrojmistr odmítne a udělá čárku do paměti: pamet je objekt, který přežívá mezi povely. Dopiš metodu povel(co, pamet) a počítej v pamet.odmitnuto. Hotová funkce sklad vrátí [zbylé meče, počet odmítnutí].",
+         "The armoury holds a given number of swords. The command pujcit lends one, vratit takes one back. The count must never drop below zero or rise above the start. The armourer refuses a command that cannot be done and makes a mark in memory: pamet is an object that survives between commands. Complete the method povel(co, pamet) and count in pamet.odmitnuto. The supplied function sklad returns [swords left, number of refusals]."),
         entry="sklad",
         starter=code("""
             class Zbrojnice {
@@ -224,23 +224,17 @@ def fill(js):
                     this.kapacita = mecu;
                 }
 
-                pujcit() {
-                }
-
-                vratit() {
+                povel(co, pamet) {
                 }
             }
 
             function sklad(mecu, povely) {
                 const zbrojnice = new Zbrojnice(mecu);
-                for (const povel of povely) {
-                    if (povel === "pujcit") {
-                        zbrojnice.pujcit();
-                    } else {
-                        zbrojnice.vratit();
-                    }
+                const pamet = {};
+                for (const co of povely) {
+                    zbrojnice.povel(co, pamet);
                 }
-                return zbrojnice.mecu;
+                return [zbrojnice.mecu, pamet.odmitnuto ?? 0];
             }
         """),
         solution=code("""
@@ -250,34 +244,30 @@ def fill(js):
                     this.kapacita = mecu;
                 }
 
-                pujcit() {
-                    if (this.mecu > 0) {
+                povel(co, pamet) {
+                    if (co === "pujcit" && this.mecu > 0) {
                         this.mecu--;
-                    }
-                }
-
-                vratit() {
-                    if (this.mecu < this.kapacita) {
+                    } else if (co === "vratit" && this.mecu < this.kapacita) {
                         this.mecu++;
+                    } else {
+                        pamet.odmitnuto = (pamet.odmitnuto ?? 0) + 1;
                     }
                 }
             }
 
             function sklad(mecu, povely) {
                 const zbrojnice = new Zbrojnice(mecu);
-                for (const povel of povely) {
-                    if (povel === "pujcit") {
-                        zbrojnice.pujcit();
-                    } else {
-                        zbrojnice.vratit();
-                    }
+                const pamet = {};
+                for (const co of povely) {
+                    zbrojnice.povel(co, pamet);
                 }
-                return zbrojnice.mecu;
+                return [zbrojnice.mecu, pamet.odmitnuto ?? 0];
             }
         """),
-        tests=[show([3, ["pujcit", "pujcit"]], 1), show([3, ["vratit"]], 3), hide([1, ["pujcit", "pujcit", "vratit"]], 1, "víc půjček než mečů"), hide([0, ["pujcit"]], 0, "prázdná zbrojnice"), hide([2, []], 2)],
-        hints=[("Před změnou počtu se podívej, jestli to ještě jde.", "Before changing the count check whether it is still allowed."),
-               ("Objekt si hlídá svoje meze sám, ve dvou metodách.", "The object guards its own limits, in two methods.")])
+        tests=[show([3, ["pujcit", "pujcit"]], [1, 0]), show([3, ["vratit"]], [3, 1]), hide([1, ["pujcit", "pujcit", "vratit"]], [1, 1], "došly meče"),
+               hide([0, ["pujcit", "pujcit"]], [0, 2], "prázdná zbrojnice"), hide([2, []], [2, 0], "žádné povely")],
+        hints=[("Nejdřív rozhodni, kdy povel splnit jde. Všechno ostatní je odmítnutí.", "First decide when the command can be done. Everything else is a refusal."),
+               ("Nezaložený klíč je undefined, proto přičítej od (pamet.odmitnuto ?? 0).", "A missing key is undefined, so add to (pamet.odmitnuto ?? 0).")])
 
     js.predict("r7_q07", "armorer", ("Předpověz: meč a palcát", "Predict: sword and mace"),
         ("Palcat dědí z Zbran (extends), takže umí všechno, co předek. Metodu utok si ale přepsal. instanceof se ptá, jestli objekt vznikl z dané třídy. Konstruktor potomka musí zavolat super(…), než sáhne na this. Co se vypíše?",

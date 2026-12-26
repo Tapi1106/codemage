@@ -1,5 +1,5 @@
 """Soud výjimek: očekávaný nezdar a úklid."""
-from kit import code, hide, show
+from kit import code, hide, rule, show
 
 
 LEDGER = code("""
@@ -65,32 +65,39 @@ def fill(lang):
 
     source = code("""
         int Uklid(int predchozi, bool vadny) {
-            var stav = new Pecet { Zavreno = predchozi };
+            var kniha = new Kniha { Uklidy = predchozi };
             try {
                 if (vadny) throw new InvalidOperationException("vadny");
-                stav.Dispose();
+                kniha.Uklidy++;
             } catch (InvalidOperationException) {
             }
-            return stav.Zavreno;
+            return kniha.Uklidy;
         }
+        class Kniha { public int Uklidy; }
     """)
     lang.modify("r14_q04", "judge", ("Kniha se musí zavřít", "The book must close"),
-        ("Když jde všechno hladce, kód vypůjčenou knihu uklidí. Když ale vadný případ skončí výjimkou, kniha zůstane ležet. Uprav to, ať se v obou případech uklidí právě jednou. Funkce vrací počet úklidů, tedy dosavadní počet i s tím novým.",
-         "When everything goes smoothly the code puts the borrowed book away. When an invalid case ends in an exception, the book is left lying. Change it so that it is put away exactly once in both cases. The function returns the number of cleanups, the previous count with the new one included."),
-        "Uklid", source + LEDGER, code("""
+        ("Soud vede u knihy počet úklidů. Když jde všechno hladce, kód knihu uklidí ručně, ale vadný případ skončí výjimkou a kniha zůstane ležet. Nauč knihu uklidit se sama: třída Kniha ať splní IDisposable, v Dispose přičte úklid a půjčka ať je v using. V obou případech se má uklidit právě jednou. Funkce vrací dosavadní počet i s tím novým.",
+         "The court counts how many times a book was put away. When everything goes smoothly the code puts it away by hand, but an invalid case ends in an exception and the book is left lying. Teach the book to put itself away: let the class Kniha implement IDisposable, add the cleanup in Dispose and borrow it inside using. In both cases it must be put away exactly once. The function returns the previous count with the new one included."),
+        "Uklid", source, code("""
             int Uklid(int predchozi, bool vadny) {
-                var stav = new Pecet { Zavreno = predchozi };
+                var kniha = new Kniha { Uklidy = predchozi };
                 try {
-                    using (var vypujcena = stav) {
+                    using (var otevrena = kniha) {
                         if (vadny) throw new InvalidOperationException("vadny");
                     }
                 } catch (InvalidOperationException) {
                 }
-                return stav.Zavreno;
+                return kniha.Uklidy;
             }
-        """) + LEDGER, [show([0, True], 1), show([4, False], 5), hide([7, True], 8, "odmítnutý případ")],
-        hints=[("Vypůjčení zapiš do using. Ruční úklid pak zkontroluj, ať není dvojí.",
-                "Express the borrowing with using. Check the manual cleanup so it does not happen twice.")])
+            class Kniha : IDisposable {
+                public int Uklidy;
+                public void Dispose() { Uklidy++; }
+            }
+        """), [show([0, True], 1), show([4, False], 5), hide([7, True], 8, "odmítnutý případ")],
+        uses=[rule(r"\busing\s*(\(|[\w<>]+\s+\w+\s*=)", "Knihu si vypůjč v using.", "Borrow the book inside using."),
+              rule(r"\bIDisposable\b", "Třída Kniha má splnit IDisposable.", "The class Kniha should implement IDisposable.")],
+        hints=[("IDisposable chce jedinou metodu: public void Dispose().", "IDisposable asks for a single method: public void Dispose()."),
+               ("using zavolá Dispose i při výjimce, takže ruční úklid už nepatří nikam.", "using calls Dispose even on an exception, so the manual cleanup has no place left.")])
 
     lang.write("r14_q05", "recorder", ("Soupis dlužných poplatků", "A list of fees owed"),
         ("Zapisovatel sčítá dlužné poplatky. Započítej jen čísla od nuly výš. Záporná čísla, prázdné řádky a text, který číslo není, vynech. Čísla i jejich součet se vejdou do int a prázdný soupis dá nulu.",
