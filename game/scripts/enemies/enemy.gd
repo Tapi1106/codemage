@@ -412,6 +412,15 @@ func _barred_from_town() -> bool:
 	return _town_native == 0
 
 
+## Hráč ve městě nebo vesnici je v bezpečí i před útokem, který monstrum začalo venku (platí i pro letící střely).
+func spares(victim: Node3D) -> bool:
+	return _barred_from_town() and victim == target and target.world.is_settled(victim.global_position.x, victim.global_position.z)
+
+
+static func protected_by_town(attacker: Variant, victim: Node3D) -> bool:
+	return is_instance_valid(attacker) and attacker is Enemy and attacker.spares(victim)
+
+
 func _keep_out_of_town() -> void:
 	if Vector2(velocity.x, velocity.z).length_squared() < 0.01 or not _barred_from_town():
 		return
@@ -486,6 +495,8 @@ func _strike() -> void:
 		Color(str(config.get("slash", "#ffffff"))), 0.7 + float(config.get("scale", 1.0)) * 0.25)
 	if target is Player and target.is_jumping() and target.jump_height() >= Player.JUMP_CLEAR:
 		SpellEffects.float_text(get_parent(), target.global_position + Vector3(0, 1.6, 0), "Přeskočeno!" if Loc.language == "cs" else "Jumped!", Color("#9ef0ff"))
+		return
+	if spares(target):
 		return
 	if to.length() <= float(config.range) * 1.5 and (to.length() < 0.3 or to.normalized().dot(dir) >= 0.8):
 		target.take_damage(config.damage, 0, self)

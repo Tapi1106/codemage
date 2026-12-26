@@ -68,7 +68,7 @@ static func spawn(parent: Node, pos: Vector3, first: int, mix: int, power: int, 
 		oldest._expire()
 	# Nová stopa nahradí tu, na kterou dopadla: hráč pod nimi zůstane vidět a zranění se nesčítá.
 	for old: MonsterMagic in tree.get_nodes_in_group(GROUP):
-		if old.get_parent() == parent and old.global_position.distance_to(pos) < 0.9:
+		if old.get_parent() == parent and Vector2(old.global_position.x - pos.x, old.global_position.z - pos.z).length() < 0.9:
 			old._expire()
 	var reaction := Skills.reaction(first, mix)
 	var zone := MonsterMagic.new()
@@ -170,6 +170,11 @@ func _physics_process(delta: float) -> void:
 		player.slow_time = maxf(player.slow_time, TICK + 0.1)
 	if kind in ["wind", "quake"]:
 		player.gust = (offset.normalized() if not offset.is_zero_approx() else Vector3.FORWARD) * 3.0
+	# Víc stop kolem hráče zraňuje stejně často jako jedna. Dva snímky rezervy drží rytmus jediné stopy.
+	var now := Engine.get_physics_frames()
+	if now < int(player.get_meta(&"trace_hurts_at", 0)):
+		return
+	player.set_meta(&"trace_hurts_at", now + int(TICK * Engine.physics_ticks_per_second) - 2)
 	player.take_damage(damage, element, source if is_instance_valid(source) else null)
 
 

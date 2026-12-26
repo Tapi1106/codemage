@@ -1744,7 +1744,7 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 ## D-280 – Kouzla monster nechávají následky a míchají elementy
 
 - Středová střela monstra nechá po dopadu na zemi na chvíli stopu svého elementu: oheň hořící zem, led krystaly a zpomalení, vítr odhodí (`monster_magic.gd`). Stopa zraňuje jen hráče a až po půl vteřině, takže se dá uskočit nebo přeskočit.
-- 27 druhů míchá dva elementy (`mix` v tabulce druhů). Vznikne stejná reakce jako u hráče, například oheň a led dají páru. Platí pro všech 16 dvojic.
+- 29 druhů míchá dva elementy (`mix` v tabulce druhů). Vznikne stejná reakce jako u hráče, například oheň a led dají páru. Platí pro všech 16 dvojic.
 - Nová stopa nahradí tu pod sebou a najednou jich je nejvýš šest. Zranění se nesčítá a postava zůstane vidět. Mraky a smrště jsou ze stejného důvodu průhledné.
 - Kouzla monster nemají popisek reakce, na přání zadavatele. U hráčových kouzel zůstal.
 - Ve městech a vesnicích stopa nevznikne.
@@ -1762,3 +1762,7 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - `ClipPlayer` přehrává jen videa ve viditelné části okna, aby příručka nezatížila slabší počítač.
 - Oblasti a reakce hráče mají stejný vzhled jako kouzla monster (`MonsterMagic.show_look`). Zásahy se nezměnily.
 - Hoření, zmrazení a omráčení jsou na monstru vidět jako plamínky, led a hvězdičky (`status_look.gd`).
+- Karta píše příklady i názvy elementů v jazyce hry (`codes` skládá `skills_content.py` z C++ vzoru, test je v každém jazyce přeloží).
+- Na ovladači se mezi oddíly přechází tlačítky LB a RB a strom dovedností jde projít bez myši.
+- Hráče ve městě nezraní ani střela nebo rána, kterou monstrum začalo venku (`Enemy.spares`). Souboje vyvolané úkolem ve městě platí dál.
+- Víc stop kolem hráče zraňuje stejně často jako jedna.

@@ -326,10 +326,25 @@ func _input(event: InputEvent) -> void:
 			learn(_selected)
 			get_viewport().set_input_as_handled()
 			return
+	if get_viewport().gui_get_focus_owner() == null and _is_arrow(event):
+		_focus_first()
+		get_viewport().set_input_as_handled()
+		return
 	if _skill_card.visible and _skill_card.scroll_from_focus(event):
 		get_viewport().set_input_as_handled()
 		return
 	super(event)
+
+
+static func _is_arrow(event: InputEvent) -> bool:
+	return ["ui_left", "ui_right", "ui_up", "ui_down"].any(func(action: String) -> bool: return event.is_action_pressed(action))
+
+
+## Kdo hraje bez myši, začne šipkou nebo páčkou na naposledy vybraném uzlu, jinak na prvním viditelném.
+func _focus_first() -> void:
+	var shown: Array = buttons.keys().filter(func(id: String) -> bool: return buttons[id].is_visible_in_tree())
+	if not shown.is_empty():
+		(buttons[_last_selected if _last_selected in shown else shown[0]] as Button).grab_focus()
 
 
 func learn(id: String) -> bool:

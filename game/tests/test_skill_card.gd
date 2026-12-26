@@ -201,3 +201,13 @@ func test_reactions_button_keeps_the_table_and_opens_mixing_in_the_guide() -> vo
 	assert_true(guide.visible)
 	assert_eq(guide._chapters[guide._selected].title_en, "Mixing spells")
 	guide.close()
+
+
+func test_gamepad_reaches_the_first_node_without_a_mouse() -> void:
+	var press := InputEventJoypadButton.new()
+	press.button_index = JOY_BUTTON_DPAD_DOWN
+	press.pressed = true
+	_viewport.gui_release_focus()
+	_viewport.push_input(press, true)
+	assert_true(_viewport.gui_get_focus_owner() in _tree.buttons.values())
+	assert_true(_tree._skill_card.visible)

@@ -77,7 +77,7 @@ func show_skill(id: String) -> void:
 	_text.add_text(Skills.txt(node.name))
 	_text.pop()
 	_text.pop()
-	_text.add_text("\n" + Skills.txt(node.desc) + "\n\n")
+	_text.add_text("\n" + in_language(Skills.txt(node.desc)) + "\n\n")
 	if learned:
 		_line(reason if from_scroll else ("Naučeno – už to funguje." if cs else "Learned – it already works."), UiTheme.OK)
 	elif reason.is_empty():
@@ -117,8 +117,8 @@ func show_skill(id: String) -> void:
 	if node.has("use"):
 		_text.add_text("\n")
 		_line("Použití" if cs else "Use", UiTheme.ACCENT)
-		_line(Skills.txt(node.use).replace("Funguje samo: ", "Automaticky: ").replace("Works automatically: ", "Automatic: "))
-	var code := str(node.get("code", ""))
+		_line(in_language(Skills.txt(node.use)).replace("Funguje samo: ", "Automaticky: ").replace("Works automatically: ", "Automatic: "))
+	var code := str(node.get("codes", {}).get(CodeLanguage.current().id, node.get("code", "")))
 	if not code.is_empty():
 		_text.add_text("\n")
 		_line("Příklad kódu" if cs else "Code example", UiTheme.ACCENT)
@@ -145,6 +145,14 @@ func _requirement(value: String, met: bool) -> void:
 	var color := UiTheme.OK if met else UiTheme.WARN
 	_text.add_image(UiTheme.icon("widgets", 0 if met else 7), 20, 20, color, INLINE_ALIGNMENT_CENTER)
 	_line("  " + value, color)
+
+
+## Texty uzlů píšou elementy jako Element::Fire, hráč je uvidí tak, jak je píše ve svém jazyce.
+static func in_language(text: String) -> String:
+	for i in Skills.element_ids.size():
+		var name: String = Skills.element_info(i).enum
+		text = text.replace("Element::" + name, Skills.element_code(name))
+	return text
 
 
 static func _points_word(points: int) -> String:

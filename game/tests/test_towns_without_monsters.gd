@@ -62,6 +62,17 @@ func test_chasing_monster_stops_at_the_edge_and_gives_up() -> void:
 		assert_false(world.is_settled(wolf.global_position.x, wolf.global_position.z), "vlk nesmí do vesnice")
 	assert_eq(wolf.state, Enemy.State.IDLE, "hráče ve vesnici nechá být")
 	assert_eq(game.player.hp, hp)
+	# ani útok nebo střela vypuštěná ještě venku hráče ve vesnici nezraní
+	assert_true(wolf.spares(game.player))
+	var shot := Projectile.spawn(game.root3d, wolf, inside + Vector3.UP, Vector3.LEFT, 5, 1, "enemy")
+	shot._on_body_entered(game.player)
+	assert_eq(game.player.hp, hp)
+	game.player.global_position = outside
+	assert_false(wolf.spares(game.player))
+	shot = Projectile.spawn(game.root3d, wolf, outside + Vector3.UP, Vector3.LEFT, 5, 1, "enemy")
+	shot._on_body_entered(game.player)
+	assert_lt(game.player.hp, hp, "venku střela zraňuje dál")
+	game.player.global_position = inside
 	# odhozený dovnitř odejde ven
 	wolf.global_position = outside.lerp(inside, 0.8)
 	for i in 240:

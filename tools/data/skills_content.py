@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "data" / "skills" / "skill_tree.json"
@@ -189,8 +190,8 @@ USAGE = {
     "unlock_light": (t("Element::Light tě část poškození vyléčí a kostlivce a golemy pálí dvojnásob. Ověř si cíl a podle toho zvol element.",
                        "Element::Light heals you for part of the damage and burns skeletons and golems double. Check the target and choose."),
                      "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element::Light, me.facing(), 5);\n} else {\n    me.shoot(Element::Fire, me.facing(), 5);\n}"),
-    "unlock_shadow": (t("Element::Shadow dorazí oslabeného nepřítele (pod třetinou životů) silněji. Nejlepší jako druhá rána podle e->hp().",
-                        "Element::Shadow finishes weakened enemies (below a third of health) harder. Best as a second strike based on e->hp()."),
+    "unlock_shadow": (t("Element::Shadow dorazí oslabeného nepřítele (pod třetinou životů) silněji. Nejlepší jako druhá rána podle životů nepřítele.",
+                        "Element::Shadow finishes weakened enemies (below a third of health) harder. Best as a second strike based on the enemy's health."),
                       "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 3 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"),
     "fire_heat": (t("Funguje samo: každý zásah Ohněm hoří o 2 s déle. Stačí střílet Element::Fire.", "Works on its own: every Fire hit burns 2 s longer."), SHOOT % "Fire"),
     "fire_ground": (t("Funguje samo: zásah Ohněm zapálí zem pod cílem na 3 s. Nepřátelé, kteří v ní stojí nebo jí jdou, hoří. Střílej Ohněm na místa, kudy chodí.",
@@ -248,10 +249,71 @@ USAGE = {
     "alchemy_grand": (t("Reakce zasáhne i nepřátele v okruhu 2 m (polovinou síly).", "Reactions also hit enemies within 2 m (half power)."),
                       "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"),
 }
+
+
+def _calls(lang, element, power):
+    up = element.upper()
+    return {"python": f"me.shoot(Element.{up}, me.facing(), {power})", "javascript": f"me.shoot(Element.{up}, me.facing(), {power});",
+            "java": f"me.shoot(Element.{up}, me.facing(), {power});", "csharp": f"me.Shoot(Element.{element}, me.Facing(), {power});",
+            "c": f"mage_shoot(me, ELEMENT_{up}, mage_facing(me), {power});"}[lang]
+
+
+SHOT = r"me\.shoot\(Element::(\w+), me\.facing\(\), (\d+)\);"
+
+
+def in_languages(cpp):
+    """Příklad v ostatních jazycích. Umí jen tvary použité výš, na jiném skončí chybou."""
+    if not cpp:
+        return {}
+    out = {}
+    enemy = re.fullmatch(r"Enemy\* e = world\.nearestEnemy\(\);\nif \(e != nullptr && (.+)\) \{\n    " + SHOT + r"\n\}", cpp)
+    own = re.fullmatch(r"if \(me\.hp\(\) < me\.maxHp\(\) / 2\) \{\n    " + SHOT + r"\n\} else \{\n    " + SHOT + r"\n\}", cpp)
+    if enemy:
+        condition, element, power = enemy.groups()
+        weak = re.fullmatch(r"e->hp\(\) \* (\d) < e->maxHp\(\)", condition)
+        k = weak.group(1) if weak else None
+        assert weak or condition == "world.distance(me.pos(), e->pos()) < 3", condition
+        shot = {lang: _calls(lang, element, power) for lang in ("python", "javascript", "java", "csharp", "c")}
+        out["python"] = "e = world.nearest_enemy()\nif e is not None and %s:\n    %s" % (
+            f"e.hp() * {k} < e.max_hp()" if k else "world.distance(me.pos(), e.pos()) < 3", shot["python"])
+        plain = f"e.hp() * {k} < e.maxHp()" if k else "world.distance(me.pos(), e.pos()) < 3"
+        out["javascript"] = "const e = world.nearestEnemy();\nif (e !== null && %s) {\n    %s\n}" % (plain, shot["javascript"])
+        out["java"] = "Enemy e = world.nearestEnemy();\nif (e != null && %s) {\n    %s\n}" % (plain, shot["java"])
+        out["csharp"] = "Enemy e = world.NearestEnemy();\nif (e != null && %s)\n{\n    %s\n}" % (
+            f"e.Hp() * {k} < e.MaxHp()" if k else "world.Distance(me.Pos(), e.Pos()) < 3", shot["csharp"])
+        out["c"] = "Enemy *e = world_nearest_enemy(world);\nif (e != NULL && %s) {\n    %s\n}" % (
+            f"enemy_hp(e) * {k} < enemy_max_hp(e)" if k else "world_distance(world, mage_pos(me), enemy_pos(e)) < 3", shot["c"])
+        out["sql"] = "INSERT INTO actions (action, element, target, power)\nSELECT 'shoot', '%s', id, %s\nFROM enemies\nWHERE %s\nORDER BY distance LIMIT 1;" % (
+            element.lower(), power, f"hp * {k} < max_hp" if k else "distance < 3")
+        return out
+    if own:
+        a, pa, b, pb = own.groups()
+        assert pa == pb
+        out["python"] = "if me.hp() < me.max_hp() / 2:\n    %s\nelse:\n    %s" % (_calls("python", a, pa), _calls("python", b, pb))
+        for lang, condition in {"javascript": "me.hp() < me.maxHp() / 2", "java": "me.hp() < me.maxHp() / 2", "c": "mage_hp(me) < mage_max_hp(me) / 2"}.items():
+            out[lang] = "if (%s) {\n    %s\n} else {\n    %s\n}" % (condition, _calls(lang, a, pa), _calls(lang, b, pb))
+        out["csharp"] = "if (me.Hp() < me.MaxHp() / 2)\n{\n    %s\n}\nelse\n{\n    %s\n}" % (_calls("csharp", a, pa), _calls("csharp", b, pb))
+        out["sql"] = f"INSERT INTO actions (action, element, power)\nSELECT 'shoot',\n       CASE WHEN hp < max_hp / 2 THEN '{a.lower()}' ELSE '{b.lower()}' END, {pa}\nFROM me;"
+        return out
+    # Zbytek jsou střely za sebou, případně v cyklu.
+    blocks = re.findall(r"(?:for \(int i = 0; i < (\d+); i\+\+\) \{\n    )?" + SHOT + r"(?:\n\})?", cpp)
+    rebuilt = "\n".join((f"for (int i = 0; i < {n}; i++) {{\n    " if n else "") + SHOOT.replace("5)", f"{p})") % e + ("\n}" if n else "") for n, e, p in blocks)
+    assert blocks and rebuilt == cpp, cpp
+    loops = {"python": "for i in range(%s):\n    %s", "javascript": "for (let i = 0; i < %s; i++) {\n    %s\n}",
+             "java": "for (int i = 0; i < %s; i++) {\n    %s\n}", "csharp": "for (int i = 0; i < %s; i++)\n{\n    %s\n}",
+             "c": "for (int i = 0; i < %s; i++) {\n    %s\n}"}
+    for lang, loop in loops.items():
+        out[lang] = "\n".join(loop % (n, _calls(lang, e, p)) if n else _calls(lang, e, p) for n, e, p in blocks)
+    rows = [f"('shoot', '{e.lower()}', {p})" for n, e, p in blocks for _ in range(int(n or 1))]
+    out["sql"] = "INSERT INTO actions (action, element, power)\nVALUES " + ",\n       ".join(rows) + ";"
+    return out
+
+
 for _n in NODES:
     _u = USAGE[_n["id"]]
     _n["use"] = _u[0]
     _n["code"] = _u[1]
+    _n["codes"] = in_languages(_u[1])
 
 
 def main() -> None:

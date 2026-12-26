@@ -111,7 +111,7 @@ hag|Bažinná babice|Swamp hag|shoot|4|swamp dark|light|poison|1|poison|fire
 eel|Elektrický úhoř|Electric eel|shoot|3|swamp shore|earth|lightning|2|lightning
 mudman|Bahňák|Mudman|heavy|3|swamp|ice|earth|2
 flytrap|Masožravka|Flytrap|normal|2|swamp forest|fire|poison|2
-newt|Axolotl|Axolotl|shoot|1|swamp shore|lightning|ice|3|ice
+newt|Axolotl|Axolotl|shoot|1|swamp shore|lightning|ice|3|ice|fire
 plague|Morový doktor|Plague doctor|shoot|4|swamp dark|light|poison|1|poison|wind
 platypus|Ptakopysk detektiv|Detective platypus|normal|2|swamp shore|fire|poison|2
 basilisk|Bazilišek|Basilisk|sniper|5|swamp dark forest|light|poison|1|poison|ice
@@ -130,7 +130,7 @@ cat|Černá kočka|Black cat|shoot|2|dark forest|light|shadow|2|shadow
 hourglass|Přesýpací hodiny|Hourglass|shoot|4|dark|earth|arcane|2|arcane
 mirror|Prokleté zrcadlo|Cursed mirror|root|5|dark sand|earth|light|1|light|shadow
 void|Prázdno|Void|sniper|6|dark sand|light|shadow|1|shadow|light|3
-terminal|Rozbitý terminál|Broken terminal|shoot|3|dark|ice|lightning|2|lightning
+terminal|Rozbitý terminál|Broken terminal|shoot|3|dark|ice|lightning|2|lightning|earth
 bell|Umíráček|Death knell|heavy|4|dark|lightning|wind|1
 coffin|Chodící rakev|Walking coffin|normal|3|dark|fire|shadow|2
 lantern|Hřbitovní lucerna|Graveyard lantern|shoot|3|dark fire|ice|fire|3|fire|shadow

@@ -52,3 +52,32 @@ func test_burning_frozen_and_stunned_monsters_show_it() -> void:
 	enemy.burn_time = 0.0
 	enemy._tick_elements(0.01)
 	assert_null(enemy._status_look)
+
+
+func test_skill_examples_compile_in_every_language() -> void:
+	for language: String in CodeLanguage.IDS:
+		if language == "cpp":
+			continue
+		var lang := CodeLanguage.of(language)
+		for node: Dictionary in Skills.data.nodes:
+			var code := str(node.codes.get(language, ""))
+			assert_eq(code.is_empty(), str(node.code).is_empty(), node.id)
+			if code.is_empty():
+				continue
+			assert_false(code.contains("::"), code)
+			var program := code if language == "sql" else ("def cast(me, world):\n%s\n" if language == "python" else "%s {\n%s\n}\n" % [
+				{"javascript": "function cast(me, world)", "java": "void cast(Mage me, World world)", "csharp": "void Cast(Mage me, World world)",
+				"c": "void cast(Mage *me, World *world)"}.get(language, ""), "%s"]) % code.indent("    ")
+			var result: Dictionary = lang.runtime().compile(program)
+			assert_true(result.ok, "%s %s\n%s\n%s" % [language, node.id, program, result.diagnostics])
+
+
+func test_card_speaks_the_chosen_language() -> void:
+	var original: String = GameState.coding_language
+	GameState.coding_language = "python"
+	var card: SkillCard = autofree(SkillCard.new())
+	card.show_skill("unlock_lightning")
+	var text := card._text.get_parsed_text()
+	assert_string_contains(text, "Element.LIGHTNING")
+	assert_false(text.contains("::"), text)
+	GameState.coding_language = original

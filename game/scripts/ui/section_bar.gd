@@ -77,7 +77,12 @@ func go_to(section: String) -> void:
 
 
 ## Klávesa jiného oddílu na něj přepne, klávesa otevřeného oddílu okno zavře. Při psaní do pole se nic neděje.
+## Na ovladači přepínají horní tlačítka LB a RB.
 func handle_key(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		var order := windows.keys()
+		go_to(order[posmod(order.find(current) + (1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1), order.size())])
+		return true
 	if not event is InputEventKey or not event.is_pressed() or event.is_echo():
 		return false
 	var writing := get_viewport().gui_get_focus_owner()

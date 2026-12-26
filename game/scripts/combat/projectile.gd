@@ -294,7 +294,8 @@ func _on_body_entered(body: Node) -> void:
 			queue_free()
 	elif team == "enemy" and body.is_in_group("player"):
 		_leave_zone()
-		body.take_damage(damage, element, source)
+		if not Enemy.protected_by_town(source, body):
+			body.take_damage(damage, element, source)
 		queue_free()
 	elif body is GridMap or body is StaticBody3D:
 		_leave_zone()

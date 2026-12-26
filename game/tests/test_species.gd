@@ -60,3 +60,12 @@ func test_weakness_and_resistance_differ() -> void:
 	for config: Dictionary in Enemy.species().values():
 		assert_ne(config.weakness, config.resist, config.name)
 		assert_ne(int(config.get("ranged", -2)), config.weakness, config.name + " nestřílí vlastní slabinou")
+
+
+func test_monsters_use_every_reaction() -> void:
+	var used := {}
+	for kind: String in Enemy.KINDS:
+		var config: Dictionary = Enemy.KINDS[kind]
+		if config.has("mix"):
+			used[Skills.reaction(int(config.ranged), int(config.mix)).id] = true
+	assert_eq(used.size(), Skills.reaction_list().size())

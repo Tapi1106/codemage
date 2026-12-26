@@ -403,6 +403,7 @@ func _land(node: Node3D) -> void:
 	elif node != boss and node.has_method("take_damage"):
 		if node == player:
 			_leave_zone(global_position)
-		node.take_damage(maxi(0, dmg), element, boss)
+		if not Enemy.protected_by_town(boss, node):
+			node.take_damage(maxi(0, dmg), element, boss)
 	resolved.emit(self, outcome)
 	queue_free()

@@ -652,7 +652,15 @@
     "cs": "Po naučení piš do kouzla Element::Lightning. Blesk přeskočí z cíle na dalšího blízkého nepřítele (každý přeskok slabší). Hodí se na skupiny.",
     "en": "Once learned, write Element::Lightning in a spell. Lightning jumps from the target to another nearby enemy (weaker each jump). Great against groups."
    },
-   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHTNING, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Lightning, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHTNING, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'lightning', 5);"
+   }
   },
   {
    "id": "unlock_earth",
@@ -675,7 +683,15 @@
     "cs": "Element::Earth odhodí zasaženého nepřítele dozadu. Použij ho, když se k tobě něco moc blíží.",
     "en": "Element::Earth knocks the target back. Use it when something gets too close."
    },
-   "code": "me.shoot(Element::Earth, me.facing(), 5);"
+   "code": "me.shoot(Element::Earth, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.EARTH, me.facing(), 5)",
+    "javascript": "me.shoot(Element.EARTH, me.facing(), 5);",
+    "java": "me.shoot(Element.EARTH, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Earth, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_EARTH, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'earth', 5);"
+   }
   },
   {
    "id": "unlock_poison",
@@ -698,7 +714,15 @@
     "cs": "Element::Poison přidá dávku jedu, která ubírá životy i potom. Dávky se sčítají (až 3), takže stačí střílet opakovaně, třeba v cyklu.",
     "en": "Element::Poison adds a poison stack that keeps hurting. Stacks add up (up to 3), so fire repeatedly, e.g. in a loop."
    },
-   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Poison, me.facing(), 3);\n}"
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Poison, me.facing(), 3);\n}",
+   "codes": {
+    "python": "for i in range(3):\n    me.shoot(Element.POISON, me.facing(), 3)",
+    "javascript": "for (let i = 0; i < 3; i++) {\n    me.shoot(Element.POISON, me.facing(), 3);\n}",
+    "java": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element.POISON, me.facing(), 3);\n}",
+    "csharp": "for (int i = 0; i < 3; i++)\n{\n    me.Shoot(Element.Poison, me.Facing(), 3);\n}",
+    "c": "for (int i = 0; i < 3; i++) {\n    mage_shoot(me, ELEMENT_POISON, mage_facing(me), 3);\n}",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'poison', 3),\n       ('shoot', 'poison', 3),\n       ('shoot', 'poison', 3);"
+   }
   },
   {
    "id": "unlock_wind",
@@ -721,7 +745,15 @@
     "cs": "Element::Wind proletí prvním nepřítelem a zasáhne i toho za ním. Míř do řady nepřátel.",
     "en": "Element::Wind pierces the first enemy and hits the one behind. Aim at a line of enemies."
    },
-   "code": "me.shoot(Element::Wind, me.facing(), 5);"
+   "code": "me.shoot(Element::Wind, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.WIND, me.facing(), 5)",
+    "javascript": "me.shoot(Element.WIND, me.facing(), 5);",
+    "java": "me.shoot(Element.WIND, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Wind, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_WIND, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'wind', 5);"
+   }
   },
   {
    "id": "unlock_light",
@@ -744,7 +776,15 @@
     "cs": "Element::Light tě část poškození vyléčí a kostlivce a golemy pálí dvojnásob. Ověř si cíl a podle toho zvol element.",
     "en": "Element::Light heals you for part of the damage and burns skeletons and golems double. Check the target and choose."
    },
-   "code": "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element::Light, me.facing(), 5);\n} else {\n    me.shoot(Element::Fire, me.facing(), 5);\n}"
+   "code": "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element::Light, me.facing(), 5);\n} else {\n    me.shoot(Element::Fire, me.facing(), 5);\n}",
+   "codes": {
+    "python": "if me.hp() < me.max_hp() / 2:\n    me.shoot(Element.LIGHT, me.facing(), 5)\nelse:\n    me.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element.LIGHT, me.facing(), 5);\n} else {\n    me.shoot(Element.FIRE, me.facing(), 5);\n}",
+    "java": "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element.LIGHT, me.facing(), 5);\n} else {\n    me.shoot(Element.FIRE, me.facing(), 5);\n}",
+    "c": "if (mage_hp(me) < mage_max_hp(me) / 2) {\n    mage_shoot(me, ELEMENT_LIGHT, mage_facing(me), 5);\n} else {\n    mage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);\n}",
+    "csharp": "if (me.Hp() < me.MaxHp() / 2)\n{\n    me.Shoot(Element.Light, me.Facing(), 5);\n}\nelse\n{\n    me.Shoot(Element.Fire, me.Facing(), 5);\n}",
+    "sql": "INSERT INTO actions (action, element, power)\nSELECT 'shoot',\n       CASE WHEN hp < max_hp / 2 THEN 'light' ELSE 'fire' END, 5\nFROM me;"
+   }
   },
   {
    "id": "unlock_shadow",
@@ -764,10 +804,18 @@
     "element": "shadow"
    },
    "use": {
-    "cs": "Element::Shadow dorazí oslabeného nepřítele (pod třetinou životů) silněji. Nejlepší jako druhá rána podle e->hp().",
-    "en": "Element::Shadow finishes weakened enemies (below a third of health) harder. Best as a second strike based on e->hp()."
+    "cs": "Element::Shadow dorazí oslabeného nepřítele (pod třetinou životů) silněji. Nejlepší jako druhá rána podle životů nepřítele.",
+    "en": "Element::Shadow finishes weakened enemies (below a third of health) harder. Best as a second strike based on the enemy's health."
    },
-   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 3 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"
+   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 3 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}",
+   "codes": {
+    "python": "e = world.nearest_enemy()\nif e is not None and e.hp() * 3 < e.max_hp():\n    me.shoot(Element.SHADOW, me.facing(), 6)",
+    "javascript": "const e = world.nearestEnemy();\nif (e !== null && e.hp() * 3 < e.maxHp()) {\n    me.shoot(Element.SHADOW, me.facing(), 6);\n}",
+    "java": "Enemy e = world.nearestEnemy();\nif (e != null && e.hp() * 3 < e.maxHp()) {\n    me.shoot(Element.SHADOW, me.facing(), 6);\n}",
+    "csharp": "Enemy e = world.NearestEnemy();\nif (e != null && e.Hp() * 3 < e.MaxHp())\n{\n    me.Shoot(Element.Shadow, me.Facing(), 6);\n}",
+    "c": "Enemy *e = world_nearest_enemy(world);\nif (e != NULL && enemy_hp(e) * 3 < enemy_max_hp(e)) {\n    mage_shoot(me, ELEMENT_SHADOW, mage_facing(me), 6);\n}",
+    "sql": "INSERT INTO actions (action, element, target, power)\nSELECT 'shoot', 'shadow', id, 6\nFROM enemies\nWHERE hp * 3 < max_hp\nORDER BY distance LIMIT 1;"
+   }
   },
   {
    "id": "fire_heat",
@@ -790,7 +838,15 @@
     "cs": "Funguje samo: každý zásah Ohněm hoří o 2 s déle. Stačí střílet Element::Fire.",
     "en": "Works on its own: every Fire hit burns 2 s longer."
    },
-   "code": "me.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 5);"
+   }
   },
   {
    "id": "fire_ground",
@@ -816,7 +872,15 @@
     "cs": "Funguje samo: zásah Ohněm zapálí zem pod cílem na 3 s. Nepřátelé, kteří v ní stojí nebo jí jdou, hoří. Střílej Ohněm na místa, kudy chodí.",
     "en": "Works on its own: a Fire hit ignites the ground for 3 s. Enemies standing or walking there burn."
    },
-   "code": "me.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 5);"
+   }
   },
   {
    "id": "fire_explosion",
@@ -842,7 +906,15 @@
     "cs": "Funguje samo: ohnivá střela při zásahu vybuchne a zraní i nepřátele v okruhu 1,8 m (polovinou síly). Míř doprostřed skupiny.",
     "en": "Works on its own: a fire bolt explodes on impact and hurts enemies within 1.8 m (half power). Aim into a group."
    },
-   "code": "me.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 5);"
+   }
   },
   {
    "id": "fire_inferno",
@@ -869,7 +941,15 @@
     "cs": "Zvětší hořící zem i výbuchy o polovinu a hoření je silnější. Kód se nemění, jen střílej Ohněm.",
     "en": "Makes burning ground and explosions 50 % larger. No code change."
    },
-   "code": "me.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'fire', 5);"
+   }
   },
   {
    "id": "ice_chill",
@@ -893,7 +973,15 @@
     "cs": "Funguje samo: zásah Ledem nepřítele zpomalí silněji a na déle. Zpomalený nepřítel tě hůř dožene.",
     "en": "Works on its own: Ice slows harder and longer."
    },
-   "code": "me.shoot(Element::Ice, me.facing(), 5);"
+   "code": "me.shoot(Element::Ice, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.ICE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.ICE, me.facing(), 5);",
+    "java": "me.shoot(Element.ICE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Ice, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_ICE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 5);"
+   }
   },
   {
    "id": "ice_freeze",
@@ -919,7 +1007,15 @@
     "cs": "Třetí zásah Ledem do 4 s nepřítele zmrazí na 1,5 s. Proto střílej Ledem třikrát rychle za sebou, třeba v cyklu.",
     "en": "The third Ice hit within 4 s freezes the target for 1.5 s. Fire Ice three times quickly, e.g. in a loop."
    },
-   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}"
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}",
+   "codes": {
+    "python": "for i in range(3):\n    me.shoot(Element.ICE, me.facing(), 3)",
+    "javascript": "for (let i = 0; i < 3; i++) {\n    me.shoot(Element.ICE, me.facing(), 3);\n}",
+    "java": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element.ICE, me.facing(), 3);\n}",
+    "csharp": "for (int i = 0; i < 3; i++)\n{\n    me.Shoot(Element.Ice, me.Facing(), 3);\n}",
+    "c": "for (int i = 0; i < 3; i++) {\n    mage_shoot(me, ELEMENT_ICE, mage_facing(me), 3);\n}",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 3),\n       ('shoot', 'ice', 3),\n       ('shoot', 'ice', 3);"
+   }
   },
   {
    "id": "ice_shatter",
@@ -944,7 +1040,15 @@
     "cs": "Zmrzlý nepřítel dostane dvojnásobné poškození. Nejdřív ho zmraz Ledem, pak udeř silnou ranou.",
     "en": "A frozen target takes double damage. Freeze it first, then hit hard."
    },
-   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}\nme.shoot(Element::Fire, me.facing(), 10);"
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}\nme.shoot(Element::Fire, me.facing(), 10);",
+   "codes": {
+    "python": "for i in range(3):\n    me.shoot(Element.ICE, me.facing(), 3)\nme.shoot(Element.FIRE, me.facing(), 10)",
+    "javascript": "for (let i = 0; i < 3; i++) {\n    me.shoot(Element.ICE, me.facing(), 3);\n}\nme.shoot(Element.FIRE, me.facing(), 10);",
+    "java": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element.ICE, me.facing(), 3);\n}\nme.shoot(Element.FIRE, me.facing(), 10);",
+    "csharp": "for (int i = 0; i < 3; i++)\n{\n    me.Shoot(Element.Ice, me.Facing(), 3);\n}\nme.Shoot(Element.Fire, me.Facing(), 10);",
+    "c": "for (int i = 0; i < 3; i++) {\n    mage_shoot(me, ELEMENT_ICE, mage_facing(me), 3);\n}\nmage_shoot(me, ELEMENT_FIRE, mage_facing(me), 10);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 3),\n       ('shoot', 'ice', 3),\n       ('shoot', 'ice', 3),\n       ('shoot', 'fire', 10);"
+   }
   },
   {
    "id": "ice_nova",
@@ -969,7 +1073,15 @@
     "cs": "Když nepřítele zmrazíš, mráz zpomalí i nepřátele kolem (3 m). Kód stejný jako u Zmrazení.",
     "en": "Freezing an enemy also slows enemies within 3 m."
    },
-   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}"
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}",
+   "codes": {
+    "python": "for i in range(3):\n    me.shoot(Element.ICE, me.facing(), 3)",
+    "javascript": "for (let i = 0; i < 3; i++) {\n    me.shoot(Element.ICE, me.facing(), 3);\n}",
+    "java": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element.ICE, me.facing(), 3);\n}",
+    "csharp": "for (int i = 0; i < 3; i++)\n{\n    me.Shoot(Element.Ice, me.Facing(), 3);\n}",
+    "c": "for (int i = 0; i < 3; i++) {\n    mage_shoot(me, ELEMENT_ICE, mage_facing(me), 3);\n}",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 3),\n       ('shoot', 'ice', 3),\n       ('shoot', 'ice', 3);"
+   }
   },
   {
    "id": "lightning_arc",
@@ -994,7 +1106,15 @@
     "cs": "Blesk přeskočí na jednoho nepřítele navíc. Stačí střílet Element::Lightning.",
     "en": "Lightning chains to one more enemy."
    },
-   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHTNING, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Lightning, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHTNING, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'lightning', 5);"
+   }
   },
   {
    "id": "lightning_conduct",
@@ -1019,7 +1139,15 @@
     "cs": "Přeskoky Blesku slábnou méně: druhý cíl dostane 85 % místo 70 %.",
     "en": "Chains lose less: the next target gets 85 % instead of 70 %."
    },
-   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHTNING, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Lightning, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHTNING, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'lightning', 5);"
+   }
   },
   {
    "id": "lightning_overload",
@@ -1045,7 +1173,15 @@
     "cs": "Každý 4. zásah Bleskem omráčí cíl na 1 s. Počítají se všechny zásahy, i z přeskoků, takže na skupině se omráčení střídá rychle.",
     "en": "Every 4th Lightning hit stuns for 1 s. Chain hits count too."
    },
-   "code": "for (int i = 0; i < 4; i++) {\n    me.shoot(Element::Lightning, me.facing(), 3);\n}"
+   "code": "for (int i = 0; i < 4; i++) {\n    me.shoot(Element::Lightning, me.facing(), 3);\n}",
+   "codes": {
+    "python": "for i in range(4):\n    me.shoot(Element.LIGHTNING, me.facing(), 3)",
+    "javascript": "for (let i = 0; i < 4; i++) {\n    me.shoot(Element.LIGHTNING, me.facing(), 3);\n}",
+    "java": "for (int i = 0; i < 4; i++) {\n    me.shoot(Element.LIGHTNING, me.facing(), 3);\n}",
+    "csharp": "for (int i = 0; i < 4; i++)\n{\n    me.Shoot(Element.Lightning, me.Facing(), 3);\n}",
+    "c": "for (int i = 0; i < 4; i++) {\n    mage_shoot(me, ELEMENT_LIGHTNING, mage_facing(me), 3);\n}",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'lightning', 3),\n       ('shoot', 'lightning', 3),\n       ('shoot', 'lightning', 3),\n       ('shoot', 'lightning', 3);"
+   }
   },
   {
    "id": "lightning_storm",
@@ -1071,7 +1207,15 @@
     "cs": "Blesk přeskakuje dvakrát dál, takže zasáhne i rozptýlenou skupinu.",
     "en": "Lightning chains twice as far."
    },
-   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHTNING, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHTNING, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Lightning, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHTNING, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'lightning', 5);"
+   }
   },
   {
    "id": "earth_weight",
@@ -1096,7 +1240,15 @@
     "cs": "Odhození Zemí je o polovinu silnější. Odhoď nepřítele, který je moc blízko.",
     "en": "Earth knockback is 50 % stronger."
    },
-   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && world.distance(me.pos(), e->pos()) < 3) {\n    me.shoot(Element::Earth, me.facing(), 5);\n}"
+   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && world.distance(me.pos(), e->pos()) < 3) {\n    me.shoot(Element::Earth, me.facing(), 5);\n}",
+   "codes": {
+    "python": "e = world.nearest_enemy()\nif e is not None and world.distance(me.pos(), e.pos()) < 3:\n    me.shoot(Element.EARTH, me.facing(), 5)",
+    "javascript": "const e = world.nearestEnemy();\nif (e !== null && world.distance(me.pos(), e.pos()) < 3) {\n    me.shoot(Element.EARTH, me.facing(), 5);\n}",
+    "java": "Enemy e = world.nearestEnemy();\nif (e != null && world.distance(me.pos(), e.pos()) < 3) {\n    me.shoot(Element.EARTH, me.facing(), 5);\n}",
+    "csharp": "Enemy e = world.NearestEnemy();\nif (e != null && world.Distance(me.Pos(), e.Pos()) < 3)\n{\n    me.Shoot(Element.Earth, me.Facing(), 5);\n}",
+    "c": "Enemy *e = world_nearest_enemy(world);\nif (e != NULL && world_distance(world, mage_pos(me), enemy_pos(e)) < 3) {\n    mage_shoot(me, ELEMENT_EARTH, mage_facing(me), 5);\n}",
+    "sql": "INSERT INTO actions (action, element, target, power)\nSELECT 'shoot', 'earth', id, 5\nFROM enemies\nWHERE distance < 3\nORDER BY distance LIMIT 1;"
+   }
   },
   {
    "id": "earth_quake",
@@ -1121,7 +1273,15 @@
     "cs": "Každý zásah Zemí cíl na 0,6 s omráčí. Hodí se před nabitým útokem bosse.",
     "en": "Every Earth hit stuns for 0.6 s."
    },
-   "code": "me.shoot(Element::Earth, me.facing(), 5);"
+   "code": "me.shoot(Element::Earth, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.EARTH, me.facing(), 5)",
+    "javascript": "me.shoot(Element.EARTH, me.facing(), 5);",
+    "java": "me.shoot(Element.EARTH, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Earth, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_EARTH, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'earth', 5);"
+   }
   },
   {
    "id": "earth_skin",
@@ -1146,7 +1306,8 @@
     "cs": "Pasivní: dostáváš o 10 % menší poškození. V kódu nic nepíšeš.",
     "en": "Passive: you take 10 % less damage. No code needed."
    },
-   "code": ""
+   "code": "",
+   "codes": {}
   },
   {
    "id": "earth_fissure",
@@ -1172,7 +1333,15 @@
     "cs": "Zásah Zemí zraní i nepřátele v okruhu 1,5 m (40 % síly).",
     "en": "An Earth hit also hurts enemies within 1.5 m (40 %)."
    },
-   "code": "me.shoot(Element::Earth, me.facing(), 5);"
+   "code": "me.shoot(Element::Earth, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.EARTH, me.facing(), 5)",
+    "javascript": "me.shoot(Element.EARTH, me.facing(), 5);",
+    "java": "me.shoot(Element.EARTH, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Earth, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_EARTH, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'earth', 5);"
+   }
   },
   {
    "id": "poison_potent",
@@ -1197,7 +1366,15 @@
     "cs": "Jed se sčítá až do 5 dávek místo 3. Opakuj střely Jedem v cyklu.",
     "en": "Poison stacks up to 5 instead of 3."
    },
-   "code": "for (int i = 0; i < 5; i++) {\n    me.shoot(Element::Poison, me.facing(), 2);\n}"
+   "code": "for (int i = 0; i < 5; i++) {\n    me.shoot(Element::Poison, me.facing(), 2);\n}",
+   "codes": {
+    "python": "for i in range(5):\n    me.shoot(Element.POISON, me.facing(), 2)",
+    "javascript": "for (let i = 0; i < 5; i++) {\n    me.shoot(Element.POISON, me.facing(), 2);\n}",
+    "java": "for (int i = 0; i < 5; i++) {\n    me.shoot(Element.POISON, me.facing(), 2);\n}",
+    "csharp": "for (int i = 0; i < 5; i++)\n{\n    me.Shoot(Element.Poison, me.Facing(), 2);\n}",
+    "c": "for (int i = 0; i < 5; i++) {\n    mage_shoot(me, ELEMENT_POISON, mage_facing(me), 2);\n}",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'poison', 2),\n       ('shoot', 'poison', 2),\n       ('shoot', 'poison', 2),\n       ('shoot', 'poison', 2),\n       ('shoot', 'poison', 2);"
+   }
   },
   {
    "id": "poison_cloud",
@@ -1223,7 +1400,15 @@
     "cs": "Otrávený nepřítel po smrti vypustí jedový oblak na 3 s, který otráví okolí. Otrav víc nepřátel a dorážej je.",
     "en": "A poisoned enemy releases a poison cloud on death."
    },
-   "code": "me.shoot(Element::Poison, me.facing(), 5);"
+   "code": "me.shoot(Element::Poison, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.POISON, me.facing(), 5)",
+    "javascript": "me.shoot(Element.POISON, me.facing(), 5);",
+    "java": "me.shoot(Element.POISON, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Poison, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_POISON, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'poison', 5);"
+   }
   },
   {
    "id": "poison_wither",
@@ -1248,7 +1433,15 @@
     "cs": "Otrávení nepřátelé dostávají o 15 % víc poškození od všeho. Nejdřív Jed, pak jiný element.",
     "en": "Poisoned enemies take 15 % more damage. Poison first, then another element."
    },
-   "code": "me.shoot(Element::Poison, me.facing(), 3);\nme.shoot(Element::Fire, me.facing(), 8);"
+   "code": "me.shoot(Element::Poison, me.facing(), 3);\nme.shoot(Element::Fire, me.facing(), 8);",
+   "codes": {
+    "python": "me.shoot(Element.POISON, me.facing(), 3)\nme.shoot(Element.FIRE, me.facing(), 8)",
+    "javascript": "me.shoot(Element.POISON, me.facing(), 3);\nme.shoot(Element.FIRE, me.facing(), 8);",
+    "java": "me.shoot(Element.POISON, me.facing(), 3);\nme.shoot(Element.FIRE, me.facing(), 8);",
+    "csharp": "me.Shoot(Element.Poison, me.Facing(), 3);\nme.Shoot(Element.Fire, me.Facing(), 8);",
+    "c": "mage_shoot(me, ELEMENT_POISON, mage_facing(me), 3);\nmage_shoot(me, ELEMENT_FIRE, mage_facing(me), 8);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'poison', 3),\n       ('shoot', 'fire', 8);"
+   }
   },
   {
    "id": "wind_gust",
@@ -1273,7 +1466,15 @@
     "cs": "Větrná střela proletí o jednoho nepřítele víc.",
     "en": "Wind bolts pierce one more enemy."
    },
-   "code": "me.shoot(Element::Wind, me.facing(), 5);"
+   "code": "me.shoot(Element::Wind, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.WIND, me.facing(), 5)",
+    "javascript": "me.shoot(Element.WIND, me.facing(), 5);",
+    "java": "me.shoot(Element.WIND, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Wind, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_WIND, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'wind', 5);"
+   }
   },
   {
    "id": "wind_haste",
@@ -1298,7 +1499,8 @@
     "cs": "Pasivní: pohybuješ se o 10 % rychleji.",
     "en": "Passive: you move 10 % faster."
    },
-   "code": ""
+   "code": "",
+   "codes": {}
   },
   {
    "id": "wind_tornado",
@@ -1323,7 +1525,15 @@
     "cs": "Větrné střely letí rychleji a dál (×1,4).",
     "en": "Wind bolts fly faster and farther (×1.4)."
    },
-   "code": "me.shoot(Element::Wind, me.facing(), 5);"
+   "code": "me.shoot(Element::Wind, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.WIND, me.facing(), 5)",
+    "javascript": "me.shoot(Element.WIND, me.facing(), 5);",
+    "java": "me.shoot(Element.WIND, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Wind, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_WIND, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'wind', 5);"
+   }
   },
   {
    "id": "light_bless",
@@ -1348,7 +1558,15 @@
     "cs": "Světlo tě vyléčí víc: 20 % způsobeného poškození.",
     "en": "Light heals you more: 20 % of the damage dealt."
    },
-   "code": "me.shoot(Element::Light, me.facing(), 5);"
+   "code": "me.shoot(Element::Light, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHT, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHT, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHT, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Light, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHT, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'light', 5);"
+   }
   },
   {
    "id": "light_purge",
@@ -1373,7 +1591,15 @@
     "cs": "Světlo pálí nemrtvé (kostlivce) a golemy třikrát víc.",
     "en": "Light burns undead and golems three times as much."
    },
-   "code": "me.shoot(Element::Light, me.facing(), 5);"
+   "code": "me.shoot(Element::Light, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHT, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHT, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHT, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Light, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHT, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'light', 5);"
+   }
   },
   {
    "id": "light_halo",
@@ -1396,7 +1622,15 @@
     "cs": "Když máš plné životy, léčení ze Světla se změní ve štít.",
     "en": "At full health, Light's healing becomes a shield."
    },
-   "code": "me.shoot(Element::Light, me.facing(), 5);"
+   "code": "me.shoot(Element::Light, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.LIGHT, me.facing(), 5)",
+    "javascript": "me.shoot(Element.LIGHT, me.facing(), 5);",
+    "java": "me.shoot(Element.LIGHT, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Light, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_LIGHT, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'light', 5);"
+   }
   },
   {
    "id": "shadow_reap",
@@ -1421,7 +1655,15 @@
     "cs": "Stín dorazí silněji už nepřátele pod polovinou životů (místo 35 %).",
     "en": "Shadow finishes enemies below half health (instead of 35 %)."
    },
-   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 2 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"
+   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 2 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}",
+   "codes": {
+    "python": "e = world.nearest_enemy()\nif e is not None and e.hp() * 2 < e.max_hp():\n    me.shoot(Element.SHADOW, me.facing(), 6)",
+    "javascript": "const e = world.nearestEnemy();\nif (e !== null && e.hp() * 2 < e.maxHp()) {\n    me.shoot(Element.SHADOW, me.facing(), 6);\n}",
+    "java": "Enemy e = world.nearestEnemy();\nif (e != null && e.hp() * 2 < e.maxHp()) {\n    me.shoot(Element.SHADOW, me.facing(), 6);\n}",
+    "csharp": "Enemy e = world.NearestEnemy();\nif (e != null && e.Hp() * 2 < e.MaxHp())\n{\n    me.Shoot(Element.Shadow, me.Facing(), 6);\n}",
+    "c": "Enemy *e = world_nearest_enemy(world);\nif (e != NULL && enemy_hp(e) * 2 < enemy_max_hp(e)) {\n    mage_shoot(me, ELEMENT_SHADOW, mage_facing(me), 6);\n}",
+    "sql": "INSERT INTO actions (action, element, target, power)\nSELECT 'shoot', 'shadow', id, 6\nFROM enemies\nWHERE hp * 2 < max_hp\nORDER BY distance LIMIT 1;"
+   }
   },
   {
    "id": "shadow_leech",
@@ -1446,7 +1688,15 @@
     "cs": "Stín ti vrátí 10 % způsobeného poškození jako manu. Jediný způsob, jak získat manu útokem.",
     "en": "Shadow returns 10 % of damage as mana."
    },
-   "code": "me.shoot(Element::Shadow, me.facing(), 5);"
+   "code": "me.shoot(Element::Shadow, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.SHADOW, me.facing(), 5)",
+    "javascript": "me.shoot(Element.SHADOW, me.facing(), 5);",
+    "java": "me.shoot(Element.SHADOW, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Shadow, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_SHADOW, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'shadow', 5);"
+   }
   },
   {
    "id": "shadow_dread",
@@ -1472,7 +1722,15 @@
     "cs": "Když nepřítel padne Stínem, nepřátelé v okruhu 4 m na 2 s utečou.",
     "en": "A Shadow kill makes enemies within 4 m flee for 2 s."
    },
-   "code": "me.shoot(Element::Shadow, me.facing(), 5);"
+   "code": "me.shoot(Element::Shadow, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.SHADOW, me.facing(), 5)",
+    "javascript": "me.shoot(Element.SHADOW, me.facing(), 5);",
+    "java": "me.shoot(Element.SHADOW, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Shadow, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_SHADOW, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'shadow', 5);"
+   }
   },
   {
    "id": "arcane_focus",
@@ -1495,7 +1753,8 @@
     "cs": "Pasivní: všechna kouzla stojí o 10 % méně many. Grimoár ukazuje cenu už se slevou.",
     "en": "Passive: spells cost 10 % less mana."
    },
-   "code": ""
+   "code": "",
+   "codes": {}
   },
   {
    "id": "arcane_flow",
@@ -1518,7 +1777,8 @@
     "cs": "Pasivní: mana se obnovuje o 20 % rychleji.",
     "en": "Passive: mana regenerates 20 % faster."
    },
-   "code": ""
+   "code": "",
+   "codes": {}
   },
   {
    "id": "arcane_haste",
@@ -1543,7 +1803,8 @@
     "cs": "Pasivní: kouzla se dobíjejí o 15 % rychleji.",
     "en": "Passive: spells recharge 15 % faster."
    },
-   "code": ""
+   "code": "",
+   "codes": {}
   },
   {
    "id": "arcane_crit",
@@ -1569,7 +1830,15 @@
     "cs": "Každý zásah má 10% šanci na dvojnásobné poškození. Platí pro všechny elementy.",
     "en": "Every hit has a 10 % chance to deal double."
    },
-   "code": "me.shoot(Element::Arcane, me.facing(), 5);"
+   "code": "me.shoot(Element::Arcane, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.ARCANE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.ARCANE, me.facing(), 5);",
+    "java": "me.shoot(Element.ARCANE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Arcane, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_ARCANE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'arcane', 5);"
+   }
   },
   {
    "id": "arcane_epic",
@@ -1595,7 +1864,15 @@
     "cs": "Všechny střely jsou větší a dávají o 10 % víc.",
     "en": "All bolts are bigger and deal 10 % more."
    },
-   "code": "me.shoot(Element::Arcane, me.facing(), 5);"
+   "code": "me.shoot(Element::Arcane, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.ARCANE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.ARCANE, me.facing(), 5);",
+    "java": "me.shoot(Element.ARCANE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Arcane, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_ARCANE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'arcane', 5);"
+   }
   },
   {
    "id": "alchemy_mix",
@@ -1618,7 +1895,15 @@
     "cs": "Reakce fungují i bez tohoto uzlu, uzel je zesílí o 20 %. Reakci spustíš dvěma různými elementy do 4 s, nejsnáz dvěma střelami v jednom kouzle.",
     "en": "Reactions work without this node; it makes them 20 % stronger. Two different elements within 4 s, easiest as two shots in one spell."
    },
-   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.ICE, me.facing(), 5)\nme.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.ICE, me.facing(), 5);\nme.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.ICE, me.facing(), 5);\nme.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Ice, me.Facing(), 5);\nme.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_ICE, mage_facing(me), 5);\nmage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 5),\n       ('shoot', 'fire', 5);"
+   }
   },
   {
    "id": "alchemy_master",
@@ -1643,7 +1928,15 @@
     "cs": "Reakce jsou o dalších 25 % silnější. Kód stejný jako u mixování.",
     "en": "Reactions are a further 25 % stronger."
    },
-   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.ICE, me.facing(), 5)\nme.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.ICE, me.facing(), 5);\nme.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.ICE, me.facing(), 5);\nme.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Ice, me.Facing(), 5);\nme.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_ICE, mage_facing(me), 5);\nmage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 5),\n       ('shoot', 'fire', 5);"
+   }
   },
   {
    "id": "alchemy_chain",
@@ -1666,7 +1959,15 @@
     "cs": "Po reakci zůstane na cíli značka nového elementu, takže třetí element spustí další reakci.",
     "en": "After a reaction the new element's mark stays, so a third element reacts again."
    },
-   "code": "me.shoot(Element::Ice, me.facing(), 4);\nme.shoot(Element::Fire, me.facing(), 4);\nme.shoot(Element::Lightning, me.facing(), 4);"
+   "code": "me.shoot(Element::Ice, me.facing(), 4);\nme.shoot(Element::Fire, me.facing(), 4);\nme.shoot(Element::Lightning, me.facing(), 4);",
+   "codes": {
+    "python": "me.shoot(Element.ICE, me.facing(), 4)\nme.shoot(Element.FIRE, me.facing(), 4)\nme.shoot(Element.LIGHTNING, me.facing(), 4)",
+    "javascript": "me.shoot(Element.ICE, me.facing(), 4);\nme.shoot(Element.FIRE, me.facing(), 4);\nme.shoot(Element.LIGHTNING, me.facing(), 4);",
+    "java": "me.shoot(Element.ICE, me.facing(), 4);\nme.shoot(Element.FIRE, me.facing(), 4);\nme.shoot(Element.LIGHTNING, me.facing(), 4);",
+    "csharp": "me.Shoot(Element.Ice, me.Facing(), 4);\nme.Shoot(Element.Fire, me.Facing(), 4);\nme.Shoot(Element.Lightning, me.Facing(), 4);",
+    "c": "mage_shoot(me, ELEMENT_ICE, mage_facing(me), 4);\nmage_shoot(me, ELEMENT_FIRE, mage_facing(me), 4);\nmage_shoot(me, ELEMENT_LIGHTNING, mage_facing(me), 4);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 4),\n       ('shoot', 'fire', 4),\n       ('shoot', 'lightning', 4);"
+   }
   },
   {
    "id": "alchemy_grand",
@@ -1693,7 +1994,15 @@
     "cs": "Reakce zasáhne i nepřátele v okruhu 2 m (polovinou síly).",
     "en": "Reactions also hit enemies within 2 m (half power)."
    },
-   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
+   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);",
+   "codes": {
+    "python": "me.shoot(Element.ICE, me.facing(), 5)\nme.shoot(Element.FIRE, me.facing(), 5)",
+    "javascript": "me.shoot(Element.ICE, me.facing(), 5);\nme.shoot(Element.FIRE, me.facing(), 5);",
+    "java": "me.shoot(Element.ICE, me.facing(), 5);\nme.shoot(Element.FIRE, me.facing(), 5);",
+    "csharp": "me.Shoot(Element.Ice, me.Facing(), 5);\nme.Shoot(Element.Fire, me.Facing(), 5);",
+    "c": "mage_shoot(me, ELEMENT_ICE, mage_facing(me), 5);\nmage_shoot(me, ELEMENT_FIRE, mage_facing(me), 5);",
+    "sql": "INSERT INTO actions (action, element, power)\nVALUES ('shoot', 'ice', 5),\n       ('shoot', 'fire', 5);"
+   }
   }
  ],
  "scrolls": {

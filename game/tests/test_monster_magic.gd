@@ -246,3 +246,20 @@ func test_performance_omits_lights() -> void:
 	for zone: MonsterMagic in [_zone(1), _zone(6, 3)]:
 		assert_true(zone.find_children("*", "Light3D", true, false).is_empty())
 	Settings.graphics_quality = previous
+
+
+func test_overlapping_traces_hurt_as_often_as_one() -> void:
+	for i in 3:
+		MonsterMagic.spawn(field, Vector3(0.7, 0, 0).rotated(Vector3.UP, TAU / 3.0 * i), 1, -1, 20, shooter)
+	assert_eq(_zones().size(), 3)
+	var hp := player.hp
+	for zone: MonsterMagic in _zones():
+		zone._physics_process(0.51)
+		player._tick_stats(0.5)      # nezranitelnost po zásahu už vypršela
+	assert_eq(player.hp, hp - 4)
+
+
+func test_trace_on_uneven_ground_replaces_the_one_below() -> void:
+	MonsterMagic.spawn(field, Vector3.ZERO, 1, -1, 20, shooter)
+	MonsterMagic.spawn(field, Vector3(0, 1.5, 0), 2, -1, 20, shooter)
+	assert_eq(_zones().size(), 1)
