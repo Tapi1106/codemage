@@ -174,6 +174,11 @@ func test_tool_runs_from_paths_with_spaces() -> void:
 	var r := runner._run(work, [tool, "ahoj"], "ahoj\njiný řádek\n")
 	assert_eq(r.stdout, "ahoj\n", str(r))
 	assert_eq(r.exit_code, 0)
+	var path := OS.get_environment("PATH")
+	OS.set_environment("PATH", path + ";" + work.replace("/", "\\"))
+	DirAccess.copy_absolute(tool, work.path_join("cm_prekladac.exe"))
+	assert_eq(CompilerBackend._where("cm_prekladac"), [work.path_join("cm_prekladac.exe").replace("/", "\\")], "překladač v profilu se najde")
+	OS.set_environment("PATH", path)
 	# program z úkolu (2. dějství C++) běží ze složky profilu stejně
 	var own := work.path_join("sort.exe")
 	assert_eq(DirAccess.copy_absolute(OS.get_environment("SystemRoot").path_join("System32/sort.exe"), own), OK)

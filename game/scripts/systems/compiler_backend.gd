@@ -75,11 +75,11 @@ static func _which(name: String) -> String:
 	return str(out[0]).strip_edges()
 
 
+## Windows: projde PATH. Příkaz where píše v jiném kódování a cestu s háčkem (winget instaluje do profilu) zkomolí.
 static func _where(name: String) -> Array:
-	var out: Array = []
-	if OS.execute("where", [name], out, true) != 0 or out.is_empty():
-		return []
-	return Array(str(out[0]).strip_edges().split("\n", false)).map(func(s): return str(s).strip_edges())
+	return Array(OS.get_environment("PATH").split(";", false)) \
+		.map(func(dir): return dir.strip_edges().trim_prefix("\"").trim_suffix("\"").path_join(name + ".exe").replace("/", "\\")) \
+		.filter(func(path): return path.is_absolute_path() and FileAccess.file_exists(path))
 
 
 static func _find_vcvars() -> String:
