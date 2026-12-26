@@ -1545,6 +1545,120 @@
    ]
   },
   {
+   "id": "k_csharp_variables_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav pokladničku",
+    "en": "Fix the till"
+   },
+   "story": {
+    "cs": "V pokladně je 20 mincí. Kupec zaplatí n mincí a pak si vezme zpátky 3. Funkce má vrátit, kolik mincí v pokladně zůstane, ale vrací starý stav. Oprav ji.",
+    "en": "The till holds 20 coins. A merchant pays n coins and then takes 3 back. The function should return how many coins the till holds, but it returns the old amount. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    int pokladna = 20;\n    int po = pokladna + n;\n    po = po - 3;\n    return pokladna;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int pokladna = 20;\n    int po = pokladna + n;\n    po = po - 3;\n    return po;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_variables_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Balík s poplatkem",
+    "en": "A parcel with a fee"
+   },
+   "story": {
+    "cs": "Balík stojí počet kusů krát cena za kus a posel si připlácí 2 mince. Vrať celkovou částku. První číslo je počet kusů, druhé cena za kus.",
+    "en": "A parcel costs the number of pieces times the price per piece, and the courier charges 2 more coins. Return the total. The first number is the piece count, the second the price per piece."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int kusy, int cena)",
+   "starter_code": "int Cviceni(int kusy, int cena) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int kusy, int cena) {\n    int balik = kusy * cena;\n    int celkem = balik + 2;\n    return celkem;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}",
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      4,
+      5
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      9
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_integer_division",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -1590,6 +1704,130 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_integer_division_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav podíl na hlavu",
+    "en": "Fix the share per head"
+   },
+   "story": {
+    "cs": "Družina si dělí kořist a chce znát i zlomky mincí. Funkce je ale odřízne. Oprav ji. První číslo je kořist, druhé počet členů.",
+    "en": "The party splits the loot and wants the fractions of coins too. The function cuts them off. Fix it. The first number is the loot, the second the number of members."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "double Cviceni(int koristi, int clenu)",
+   "starter_code": "double Cviceni(int koristi, int clenu) {\n    double podil = koristi / clenu;\n    return podil;\n}\n",
+   "solution": "double Cviceni(int koristi, int clenu) {\n    double podil = (double)koristi / clenu;\n    return podil;\n}\n",
+   "tests": [
+    {
+     "args": [
+      7,
+      2
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      9,
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0,
+      3
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_integer_division_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Celé bedny z vozu",
+    "en": "Whole crates from the cart"
+   },
+   "story": {
+    "cs": "Na vozu je n jablek a 4 jablka navíc spadlá z vršku. Do bedny se jich vejde 8. Vrať, kolik beden bude úplně plných.",
+    "en": "A cart carries n apples plus 4 that fell off the top. A crate holds 8. Return how many crates will be completely full."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    return (n + 4) / 8;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      20
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -1648,6 +1886,130 @@
    ]
   },
   {
+   "id": "k_csharp_modulo_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav zbytek na poličce",
+    "en": "Fix the leftover shelf"
+   },
+   "story": {
+    "cs": "Jablka se dávají po 7 do košů. Funkce má vrátit, kolik jablek zůstane mimo koše, ale vrací počet košů. Oprav ji.",
+    "en": "Apples go into baskets of 7. The function should return how many apples are left out of the baskets, but it returns the number of baskets. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int jablka)",
+   "starter_code": "int Cviceni(int jablka) {\n    return jablka / 7;\n}\n",
+   "solution": "int Cviceni(int jablka) {\n    return jablka % 7;\n}\n",
+   "tests": [
+    {
+     "args": [
+      10
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      14
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_modulo_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Hodiny na ciferníku",
+    "en": "Hours on the dial"
+   },
+   "story": {
+    "cs": "Ciferník má 12 dílků očíslovaných od 0 do 11. Ručička stojí na dílku start a posune se o n dílků dopředu. Vrať, na kterém dílku skončí.",
+    "en": "A dial has 12 marks numbered 0 to 11. The hand stands on mark start and moves n marks forward. Return the mark where it ends."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int start, int n)",
+   "starter_code": "int Cviceni(int start, int n) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int start, int n) {\n    return (start + n) % 12;\n}\n",
+   "tests": [
+    {
+     "args": [
+      10,
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      11,
+      1
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      5,
+      24
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_interpolation",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -1698,6 +2060,126 @@
    ]
   },
   {
+   "id": "k_csharp_cs_interpolation_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_interpolation"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Oprav cenovku",
+    "en": "Fix the price tag"
+   },
+   "story": {
+    "cs": "Cenovka má znít například „3 ks za 12“. Funkce ale píše jména v závorkách místo hodnot. Oprav ji. Cena za kus je 4 mince.",
+    "en": "The price tag should read like “3 ks za 12”. The function shows names in braces instead of values. Fix it. One piece costs 4 coins."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(int kusy)",
+   "starter_code": "string Cviceni(int kusy) {\n    int cena = kusy * 4;\n    return \"{kusy} ks za {cena}\";\n}\n",
+   "solution": "string Cviceni(int kusy) {\n    int cena = kusy * 4;\n    return $\"{kusy} ks za {cena}\";\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_interpolation_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_interpolation"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Vizitka bedny",
+    "en": "A crate label"
+   },
+   "story": {
+    "cs": "Na bednu patří štítek ve tvaru „Bedna 7: 2 řady, zbývá 1“, kde první číslo je počet kusů n, řady mají po 3 kusech a zbytek je, co se do řad nevešlo.",
+    "en": "A crate needs a label shaped like “Bedna 7: 2 řady, zbývá 1” (crate, rows, left), where the first number is the piece count n, a row holds 3 and the rest is what did not fit."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(int n)",
+   "starter_code": "string Cviceni(int n) {\n    return \"\";\n}\n",
+   "solution": "string Cviceni(int n) {\n    return $\"Bedna {n}: {n / 3} řady, zbývá {n % 3}\";\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_conditions",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -1743,6 +2225,133 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_conditions_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav strážní mez",
+    "en": "Fix the guard's limit"
+   },
+   "story": {
+    "cs": "Do brány smí jen poutník s nejméně 10 mincemi. Funkce vrací 1 pro vstup a 0 pro odmítnutí, ale toho s přesně deseti mincemi pouští špatně. Oprav ji.",
+    "en": "Only a traveller with at least 10 coins may enter. The function returns 1 for entry and 0 for refusal, but it treats exactly ten coins wrongly. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int mince)",
+   "starter_code": "int Cviceni(int mince) {\n    if (mince > 10) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "solution": "int Cviceni(int mince) {\n    if (mince >= 10) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      10
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      9
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      11
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_conditions_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Cena podle váhy",
+    "en": "Price by weight"
+   },
+   "story": {
+    "cs": "Posel účtuje podle váhy: do 5 kg včetně stojí 3 mince, do 15 kg včetně 7 mincí a těžší zásilka 12 mincí. Vrať cenu.",
+    "en": "The courier charges by weight: up to 5 kg inclusive costs 3 coins, up to 15 kg inclusive 7 coins and anything heavier 12 coins. Return the price."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int kg)",
+   "starter_code": "int Cviceni(int kg) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int kg) {\n    if (kg <= 5) {\n        return 3;\n    }\n    if (kg <= 15) {\n        return 7;\n    }\n    return 12;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      15
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      16
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      6
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -1808,6 +2417,142 @@
    ]
   },
   {
+   "id": "k_csharp_short_circuit_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav klíč i mince",
+    "en": "Fix the key and coins"
+   },
+   "story": {
+    "cs": "Truhlu otevře jen ten, kdo má klíč i aspoň 5 mincí. Funkci ale stačí jedno z toho. Oprav ji.",
+    "en": "Only someone with a key and at least 5 coins can open the chest. For the function, either one is enough. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "bool Cviceni(bool klic, int mince)",
+   "starter_code": "bool Cviceni(bool klic, int mince) {\n    return klic || mince >= 5;\n}\n",
+   "solution": "bool Cviceni(bool klic, int mince) {\n    return klic && mince >= 5;\n}\n",
+   "tests": [
+    {
+     "args": [
+      true,
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      false,
+      20
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      true,
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      true,
+      5
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_short_circuit_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Bezpečné dělení do řad",
+    "en": "Safe division into rows"
+   },
+   "story": {
+    "cs": "Vrať true, když se kusy dají rozdělit do řad po rady beze zbytku a řady nejsou prázdné. Pro rady rovné nule vrať false a nesmíš dělit nulou.",
+    "en": "Return true if the pieces split into rows of size rady with nothing left over and the rows are not empty. When rady is zero return false without dividing by zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "bool Cviceni(int kusy, int rady)",
+   "starter_code": "bool Cviceni(int kusy, int rady) {\n    return false;\n}\n",
+   "solution": "bool Cviceni(int kusy, int rady) {\n    return rady != 0 && kusy % rady == 0 && kusy > 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      12,
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5,
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0,
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      7,
+      7
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_switch",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -1853,6 +2598,133 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_switch_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_switch"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Oprav přehozené pásmo",
+    "en": "Fix the swapped band"
+   },
+   "story": {
+    "cs": "Zámek podle čísla klíče vrací komnatu: 1 je sklad (4), 2 věž (9), jinak sklep (1). Dvě větve jsou prohozené. Oprav je.",
+    "en": "A lock returns a room by key number: 1 is the store (4), 2 the tower (9), otherwise the cellar (1). Two arms are swapped. Fix them."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int klic)",
+   "starter_code": "int Cviceni(int klic) {\n    return klic switch { 1 => 9, 2 => 4, _ => 1 };\n}\n",
+   "solution": "int Cviceni(int klic) {\n    return klic switch { 1 => 4, 2 => 9, _ => 1 };\n}\n",
+   "tests": [
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_switch_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_switch"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Název dne směny",
+    "en": "The shift name"
+   },
+   "story": {
+    "cs": "Podle čísla směny vrať její jméno: 1 „ranní“, 2 „odpolední“, 3 „noční“, cokoli jiného „volno“. Použij výraz switch.",
+    "en": "Return the shift name by number: 1 “ranní” (morning), 2 “odpolední” (afternoon), 3 “noční” (night), anything else “volno” (off). Use a switch expression."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(int smena)",
+   "starter_code": "string Cviceni(int smena) {\n    return \"\";\n}\n",
+   "solution": "string Cviceni(int smena) {\n    return smena switch { 1 => \"ranní\", 2 => \"odpolední\", 3 => \"noční\", _ => \"volno\" };\n}\n",
+   "tests": [
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -1908,6 +2780,116 @@
    ]
   },
   {
+   "id": "k_csharp_loops_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Oprav sčítání beden",
+    "en": "Fix the crate count"
+   },
+   "story": {
+    "cs": "Sklad sčítá bedny čísla 1 až n, každá váží tolik kilogramů, kolik má číslo. Funkce vynechá poslední. Oprav ji. Pro nulu vyjde nula.",
+    "en": "The warehouse adds up crates numbered 1 to n, each weighing as many kilograms as its number. The function misses the last one. Fix it. Zero crates weigh zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    int vaha = 0;\n    for (int i = 1; i < n; i++) {\n        vaha += i;\n    }\n    return vaha;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int vaha = 0;\n    for (int i = 1; i <= n; i++) {\n        vaha += i;\n    }\n    return vaha;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_loops_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Kolikrát půlit",
+    "en": "How many halvings"
+   },
+   "story": {
+    "cs": "Lano se půlí, dokud není kratší než 2 metry. Vrať, kolikrát se muselo půlit. Zbytek metru se zahazuje.",
+    "en": "A rope is halved until it is shorter than 2 metres. Return how many halvings were needed. The leftover part of a metre is discarded."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int delka)",
+   "starter_code": "int Cviceni(int delka) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int delka) {\n    int pocet = 0;\n    while (delka >= 2) {\n        delka /= 2;\n        pocet++;\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      16
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_functions",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -1953,6 +2935,120 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_functions_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav předání zpět",
+    "en": "Fix the value coming back"
+   },
+   "story": {
+    "cs": "Metoda Prida má zvětšit počitadlo o n, ale změna se ven nedostane. Oprav ji tak, aby se počitadlo předalo odkazem. cviceni zavolá Prida dvakrát.",
+    "en": "The method Prida should raise the counter by n, but the change does not come out. Fix it so the counter is passed by reference. cviceni calls Prida twice."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    int pocitadlo = 1;\n    Prida(pocitadlo, n);\n    Prida(pocitadlo, n);\n    return pocitadlo;\n}\n\nvoid Prida(int cil, int o) {\n    cil += o;\n}\n",
+   "solution": "int Cviceni(int n) {\n    int pocitadlo = 1;\n    Prida(ref pocitadlo, n);\n    Prida(ref pocitadlo, n);\n    return pocitadlo;\n}\n\nvoid Prida(ref int cil, int o) {\n    cil += o;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_functions_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Sleva s výchozí hodnotou",
+    "en": "A discount with a default"
+   },
+   "story": {
+    "cs": "Napiš metodu Cena(zaklad, sleva), kde sleva je ve výchozím stavu 2 a cena nikdy neklesne pod nulu. Cviceni vrátí součet ceny bez uvedené slevy a ceny se slevou d.",
+    "en": "Write Cena(zaklad, sleva), where sleva defaults to 2 and the price never drops below zero. Cviceni returns the price with no discount given plus the price with discount d."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n, int d)",
+   "starter_code": "int Cviceni(int n, int d) {\n    return Cena(n) + Cena(n, d);\n}\n\nint Cena(int zaklad, int sleva = 2) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n, int d) {\n    return Cena(n) + Cena(n, d);\n}\n\nint Cena(int zaklad, int sleva = 2) {\n    return zaklad > sleva ? zaklad - sleva : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}",
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      10,
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1,
+      5
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      2,
+      0
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2008,6 +3104,126 @@
    ]
   },
   {
+   "id": "k_csharp_recursion_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Oprav odpočet",
+    "en": "Fix the countdown"
+   },
+   "story": {
+    "cs": "Metoda má rekurzí sečíst schody n až 1, ale běží donekonečna. Doplň správný konec. Pro nulu vyjde nula.",
+    "en": "The method should use recursion to add the steps n down to 1, but it runs forever. Add the correct stopping case. Zero gives zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    if (n == 1) {\n        return 1;\n    }\n    return n + Cviceni(n - 2);\n}\n",
+   "solution": "int Cviceni(int n) {\n    if (n <= 0) {\n        return 0;\n    }\n    return n + Cviceni(n - 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_recursion_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Číslice pozpátku",
+    "en": "Digits backwards"
+   },
+   "story": {
+    "cs": "Rekurzí otoč číslice nezáporného čísla: z 1230 bude 321 (úvodní nuly zmizí). Pro nulu vrať nulu.",
+    "en": "Use recursion to reverse the digits of a nonnegative number: 1230 becomes 321 (leading zeroes vanish). Return zero for zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    return Otoc(n, 0);\n}\n\nint Otoc(int n, int zatim) {\n    return 0;\n}\n",
+   "solution": "int Cviceni(int n) {\n    return Otoc(n, 0);\n}\n\nint Otoc(int n, int zatim) {\n    if (n == 0) {\n        return zatim;\n    }\n    return Otoc(n / 10, zatim * 10 + n % 10);\n}\n",
+   "tests": [
+    {
+     "args": [
+      1230
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      907
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_arrays",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2058,6 +3274,150 @@
    ]
   },
   {
+   "id": "k_csharp_arrays_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Oprav poslední kus",
+    "en": "Fix the last item"
+   },
+   "story": {
+    "cs": "Funkce má vrátit poslední prvek pole, ale spadne na indexu. Pro prázdné pole vrať -1.",
+    "en": "The function should return the last item of the array, but it crashes on the index. For an empty array return -1."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int[] vahy)",
+   "starter_code": "int Cviceni(int[] vahy) {\n    if (vahy.Length == 0) {\n        return -1;\n    }\n    return vahy[vahy.Length];\n}\n",
+   "solution": "int Cviceni(int[] vahy) {\n    if (vahy.Length == 0) {\n        return -1;\n    }\n    return vahy[vahy.Length - 1];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       9,
+       2
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       1,
+       8
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_arrays_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Jen dost těžké",
+    "en": "Only the heavy ones"
+   },
+   "story": {
+    "cs": "Vrať nové pole s vahami, které jsou aspoň tak velké jako mez. Pořadí zůstane. Když žádná nevyhoví, vrať prázdné pole.",
+    "en": "Return a new array with the weights at least as big as the limit. Keep their order. If none pass, return an empty array."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int[] vahy, int mez)",
+   "starter_code": "int[] Cviceni(int[] vahy, int mez) {\n    return new int[0];\n}\n",
+   "solution": "int[] Cviceni(int[] vahy, int mez) {\n    var vybrane = new List<int>();\n    foreach (int vaha in vahy) {\n        if (vaha >= mez) {\n            vybrane.Add(vaha);\n        }\n    }\n    return vybrane.ToArray();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       9,
+       2,
+       7
+      ],
+      7
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      3
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       5,
+       5
+      ],
+      5
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_string",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2103,6 +3463,143 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_string_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Oprav velké písmeno",
+    "en": "Fix the capital letter"
+   },
+   "story": {
+    "cs": "Funkce má vrátit slova s velkým prvním písmenem, ale první písmeno se nemění. Oprav ji. Slova nejsou prázdná.",
+    "en": "The function should return the words with a capital first letter, but the first letter stays as it was. Fix it. No word is empty."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string[] Cviceni(string[] slova)",
+   "starter_code": "string[] Cviceni(string[] slova) {\n    var vysledek = new List<string>();\n    foreach (string slovo in slova) {\n        slovo.Substring(0, 1).ToUpper();\n        vysledek.Add(slovo);\n    }\n    return vysledek.ToArray();\n}\n",
+   "solution": "string[] Cviceni(string[] slova) {\n    var vysledek = new List<string>();\n    foreach (string slovo in slova) {\n        vysledek.Add(slovo.Substring(0, 1).ToUpper() + slovo.Substring(1));\n    }\n    return vysledek.ToArray();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "runa",
+       "led"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "oheň"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a",
+       "Bob"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_string_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Iniciály družiny",
+    "en": "The party's initials"
+   },
+   "story": {
+    "cs": "Z pole jmen udělej text z jejich prvních písmen, velkých a zakončených tečkou: „eva“ a „ota“ dají „E.O.“. Prázdné jméno vynech, pro prázdné pole vrať prázdný text.",
+    "en": "Turn an array of names into their first letters, capitalised and each followed by a dot: “eva” and “ota” give “E.O.”. Skip empty names; an empty array gives an empty text."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(string[] jmena)",
+   "starter_code": "string Cviceni(string[] jmena) {\n    return \"\";\n}\n",
+   "solution": "string Cviceni(string[] jmena) {\n    string zkratka = \"\";\n    foreach (string jmeno in jmena) {\n        if (jmeno.Length > 0) {\n            zkratka += jmeno.Substring(0, 1).ToUpper() + \".\";\n        }\n    }\n    return zkratka;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "eva",
+       "ota"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "Jan"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "",
+       "bo",
+       ""
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2161,6 +3658,135 @@
    ]
   },
   {
+   "id": "k_csharp_cs_nullable_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_nullable"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Oprav výchozí výdrž",
+    "en": "Fix the default health"
+   },
+   "story": {
+    "cs": "Výdrž golema nemusí být zapsaná (null). Chybějící výdrž znamená 10, ale zapsaná nula je platná. Funkce ji přepíše na 10. Oprav ji.",
+    "en": "A golem's health may be missing (null). A missing value means 10, but a recorded zero is valid. The function turns it into 10. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int? vydrz)",
+   "starter_code": "int Cviceni(int? vydrz) {\n    if (vydrz > 0) {\n        return vydrz.Value;\n    }\n    return 10;\n}\n",
+   "solution": "int Cviceni(int? vydrz) {\n    return vydrz ?? 10;\n}\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      null
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_nullable_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_nullable"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "První platné jméno",
+    "en": "The first present name"
+   },
+   "story": {
+    "cs": "Kniha přívozu má pole jmen, některá chybějí (null). Vrať první zapsané jméno, nebo „neznámý“, když žádné není.",
+    "en": "The ferry book has an array of names and some are missing (null). Return the first name that is present, or “neznámý” (unknown) when there is none."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(string[] jmena)",
+   "starter_code": "string Cviceni(string[] jmena) {\n    return \"\";\n}\n",
+   "solution": "string Cviceni(string[] jmena) {\n    string nalez = null;\n    foreach (string jmeno in jmena) {\n        nalez ??= jmeno;\n    }\n    return nalez ?? \"neznámý\";\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       null,
+       "Vit",
+       "Ota"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "Eva"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       null,
+       null
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_classes",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2199,6 +3825,106 @@
     {
      "args": [
       7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_classes_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Oprav dolévání lampy",
+    "en": "Fix refilling the lamp"
+   },
+   "story": {
+    "cs": "Lampa má po každém dolití hlídat, kolik má oleje. Metoda Dolij ale mění jen svůj parametr. Oprav ji. Cviceni dolije dvakrát n a vrátí olej.",
+    "en": "The lamp should keep track of its oil after every refill. The method Dolij only changes its own parameter. Fix it. Cviceni refills n twice and returns the oil."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    var lampa = new Lampa();\n    lampa.Dolij(n);\n    lampa.Dolij(n);\n    return lampa.Olej;\n}\n\nclass Lampa {\n    public int Olej { get; private set; } = 1;\n    public void Dolij(int davka) {\n        davka += Olej;\n    }\n}\n",
+   "solution": "int Cviceni(int n) {\n    var lampa = new Lampa();\n    lampa.Dolij(n);\n    lampa.Dolij(n);\n    return lampa.Olej;\n}\n\nclass Lampa {\n    public int Olej { get; private set; } = 1;\n    public void Dolij(int davka) {\n        Olej += davka;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_classes_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_classes"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Vzácný druh zboží",
+    "en": "The rarer goods"
+   },
+   "story": {
+    "cs": "Třída Zbozi má základ a metodu Cena(). Potomek Vzacne má Cena() o polovinu větší (celočíselně). Vrať součet ceny obyčejného a vzácného kusu se základem n.",
+    "en": "Class Zbozi has a base and a method Cena(). The child class Vzacne has a Cena() half as much again (integer division). Return the price of an ordinary plus a rare item with base n."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    Zbozi obycejne = new Zbozi(n);\n    Zbozi vzacne = new Vzacne(n);\n    return obycejne.Cena() + vzacne.Cena();\n}\n\nclass Zbozi {\n    protected int zaklad;\n    public Zbozi(int zaklad) { this.zaklad = zaklad; }\n    public virtual int Cena() { return zaklad; }\n}\n\nclass Vzacne : Zbozi {\n    public Vzacne(int zaklad) : base(zaklad) { }\n}\n",
+   "solution": "int Cviceni(int n) {\n    Zbozi obycejne = new Zbozi(n);\n    Zbozi vzacne = new Vzacne(n);\n    return obycejne.Cena() + vzacne.Cena();\n}\n\nclass Zbozi {\n    protected int zaklad;\n    public Zbozi(int zaklad) { this.zaklad = zaklad; }\n    public virtual int Cena() { return zaklad; }\n}\n\nclass Vzacne : Zbozi {\n    public Vzacne(int zaklad) : base(zaklad) { }\n    public override int Cena() { return base.Cena() + base.Cena() / 2; }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2261,6 +3987,119 @@
    ]
   },
   {
+   "id": "k_csharp_familiar_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Oprav paměť sovy",
+    "en": "Fix the owl's memory"
+   },
+   "story": {
+    "cs": "Sova počítá, kolikrát ji kdo zavolal. Paměť je ze začátku prázdná a první zápis spadne. Oprav Zapis, aby chybějící hodnota začala na nule.",
+    "en": "The owl counts how often she has been called. Her memory starts empty and the first entry crashes. Fix Zapis so that a missing value starts at zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    var stav = new Dictionary<string, int>();\n    for (int i = 0; i < n; i++) {\n        Zapis(stav);\n    }\n    return stav.ContainsKey(\"volani\") ? stav[\"volani\"] : 0;\n}\n\nvoid Zapis(Dictionary<string, int> s) {\n    s[\"volani\"] = s[\"volani\"] + 1;\n}\n",
+   "solution": "int Cviceni(int n) {\n    var stav = new Dictionary<string, int>();\n    for (int i = 0; i < n; i++) {\n        Zapis(stav);\n    }\n    return stav.ContainsKey(\"volani\") ? stav[\"volani\"] : 0;\n}\n\nvoid Zapis(Dictionary<string, int> s) {\n    s.TryGetValue(\"volani\", out int dosud);\n    s[\"volani\"] = dosud + 1;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_familiar_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Nabíjení mezi voláními",
+    "en": "Charging between calls"
+   },
+   "story": {
+    "cs": "Sova se nabíjí: Update přidá do paměti jeden dílek. Při třetím dílku vystřelí, vrátí true a začne znovu od nuly, jinak vrátí false. Cviceni ji zavolá n-krát a vrátí počet výstřelů.",
+    "en": "The owl charges up: Update adds one unit to her memory. On the third unit she fires, returns true and starts again from zero, otherwise returns false. Cviceni calls her n times and returns the number of shots."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    var stav = new Dictionary<string, int>();\n    int strely = 0;\n    for (int i = 0; i < n; i++) {\n        if (Update(stav)) {\n            strely++;\n        }\n    }\n    return strely;\n}\n\nbool Update(Dictionary<string, int> stav) {\n    return false;\n}\n",
+   "solution": "int Cviceni(int n) {\n    var stav = new Dictionary<string, int>();\n    int strely = 0;\n    for (int i = 0; i < n; i++) {\n        if (Update(stav)) {\n            strely++;\n        }\n    }\n    return strely;\n}\n\nbool Update(Dictionary<string, int> stav) {\n    stav.TryGetValue(\"dilky\", out int dilky);\n    dilky++;\n    if (dilky == 3) {\n        stav[\"dilky\"] = 0;\n        return true;\n    }\n    stav[\"dilky\"] = dilky;\n    return false;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_linq",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2306,6 +4145,151 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_linq_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_linq"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav řazení vah",
+    "en": "Fix the sorting of weights"
+   },
+   "story": {
+    "cs": "Funkce má vrátit váhy od nejtěžší po nejlehčí, ale řadí obráceně. Oprav ji.",
+    "en": "The function should return the weights from heaviest to lightest, but it sorts the other way round. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int[] vahy)",
+   "starter_code": "int[] Cviceni(int[] vahy) {\n    return vahy.OrderBy(v => v).ToArray();\n}\n",
+   "solution": "int[] Cviceni(int[] vahy) {\n    return vahy.OrderByDescending(v => v).ToArray();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       3,
+       10,
+       2
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       5
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       7,
+       8,
+       9
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_linq_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_linq"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Body nad mezí",
+    "en": "Scores above the bar"
+   },
+   "story": {
+    "cs": "Dostaneš body hráčů a mez. Vrať dvě čísla: kolik bodů dosáhlo meze a jejich součet. Bez cyklů.",
+    "en": "You get players' scores and a bar. Return two numbers: how many scores reach it and their total. No loops."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int[] body, int mez)",
+   "starter_code": "int[] Cviceni(int[] body, int mez) {\n    return new int[2];\n}\n",
+   "solution": "int[] Cviceni(int[] body, int mez) {\n    var dobre = body.Where(x => x >= mez).ToList();\n    return new[] { dobre.Count, dobre.Sum() };\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       60,
+       40,
+       90
+      ],
+      50
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5,
+       5
+      ],
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      1
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       50
+      ],
+      50
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2364,6 +4348,132 @@
    ]
   },
   {
+   "id": "k_csharp_cs_exceptions_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav chytání chyby",
+    "en": "Fix the catch"
+   },
+   "story": {
+    "cs": "Funkce má vrátit 100 děleno n a pro dělení nulou -1, ale program pro nulu spadne. Oprav ji.",
+    "en": "The function should return 100 divided by n and -1 for division by zero, but the program crashes on zero. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    try {\n        return 100 / n;\n    } catch (FormatException) {\n        return -1;\n    }\n}\n",
+   "solution": "int Cviceni(int n) {\n    try {\n        return 100 / n;\n    } catch (DivideByZeroException) {\n        return -1;\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_exceptions_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_exceptions"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Odmítnutý odběr",
+    "en": "A refused withdrawal"
+   },
+   "story": {
+    "cs": "Napiš Odeber(stav, kolik): vyhodí InvalidOperationException, když je odběr větší než stav. Cviceni sečte, kolik zůstane po každém odběru, a u odmítnutého stav nechá beze změny. Vrací [zůstatek, odmítnuté].",
+    "en": "Write Odeber(stav, kolik): it throws InvalidOperationException when the withdrawal is larger than the stock. Cviceni applies the withdrawals in order and leaves the stock alone for a refused one. It returns [left, refused]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int stav, int[] odbery)",
+   "starter_code": "int[] Cviceni(int stav, int[] odbery) {\n    int odmitnuto = 0;\n    foreach (int kolik in odbery) {\n        try {\n            stav = Odeber(stav, kolik);\n        } catch (InvalidOperationException) {\n            odmitnuto++;\n        }\n    }\n    return new[] { stav, odmitnuto };\n}\n\nint Odeber(int stav, int kolik) {\n    return stav;\n}\n",
+   "solution": "int[] Cviceni(int stav, int[] odbery) {\n    int odmitnuto = 0;\n    foreach (int kolik in odbery) {\n        try {\n            stav = Odeber(stav, kolik);\n        } catch (InvalidOperationException) {\n            odmitnuto++;\n        }\n    }\n    return new[] { stav, odmitnuto };\n}\n\nint Odeber(int stav, int kolik) {\n    if (kolik > stav) {\n        throw new InvalidOperationException(\"málo\");\n    }\n    return stav - kolik;\n}\n",
+   "tests": [
+    {
+     "args": [
+      10,
+      [
+       3,
+       8,
+       4
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      5,
+      [
+       5,
+       1
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}",
+      [
+       100
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_console",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2409,6 +4519,154 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_console_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_console"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav sčítání řádků",
+    "en": "Fix the adding of lines"
+   },
+   "story": {
+    "cs": "Program dostal řádky s čísly jako texty. Funkce je má sečíst, ale spojuje je za sebou. Oprav ji. Pro prázdné pole vrať nulu.",
+    "en": "The program got lines with numbers as text. The function should add them but glues them together. Fix it. Return zero for an empty array."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(string[] radky)",
+   "starter_code": "int Cviceni(string[] radky) {\n    string soucet = \"\";\n    foreach (string radek in radky) {\n        soucet += radek;\n    }\n    return soucet.Length == 0 ? 0 : int.Parse(soucet);\n}\n",
+   "solution": "int Cviceni(string[] radky) {\n    int soucet = 0;\n    foreach (string radek in radky) {\n        soucet += int.Parse(radek);\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "2",
+       "3"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "10"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "0",
+       "5",
+       "7"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_console_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_console"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Řádek o zásobě",
+    "en": "A stock line"
+   },
+   "story": {
+    "cs": "Každý řádek má tvar „název kusy“ (název bez mezer, kusy celé číslo). Vrať název, kterého je nejvíc, při shodě první. Pro prázdné pole vrať „nic“.",
+    "en": "Each line looks like “name pieces” (a name without spaces, a whole number). Return the name with the most pieces, the first one on a tie. For an empty array return “nic” (nothing)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(string[] radky)",
+   "starter_code": "string Cviceni(string[] radky) {\n    return \"nic\";\n}\n",
+   "solution": "string Cviceni(string[] radky) {\n    string nejvic = \"nic\";\n    int kusu = -1;\n    foreach (string radek in radky) {\n        string[] casti = radek.Split(' ');\n        int pocet = int.Parse(casti[1]);\n        if (pocet > kusu) {\n            nejvic = casti[0];\n            kusu = pocet;\n        }\n    }\n    return nejvic;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "sul 3",
+       "med 12",
+       "caj 5"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "lano 1"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a 9",
+       "b 10"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "x 0",
+       "y 0"
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2464,6 +4722,140 @@
    ]
   },
   {
+   "id": "k_csharp_cs_records_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav porovnání pečetí",
+    "en": "Fix comparing seals"
+   },
+   "story": {
+    "cs": "Dvě pečeti jsou stejné, když mají stejnou barvu i číslo. Funkce porovná jen číslo. Oprav ji. Vrací true nebo false.",
+    "en": "Two seals are equal when both colour and number match. The function compares the number only. Fix it. It returns true or false."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "bool Cviceni(int prvni, int druhy)",
+   "starter_code": "bool Cviceni(int prvni, int druhy) {\n    var x = new Pecet(\"rudá\", prvni);\n    var y = new Pecet(druhy > 5 ? \"modrá\" : \"rudá\", prvni);\n    return x.Cislo == y.Cislo;\n}\n\nrecord Pecet(string Barva, int Cislo);\n",
+   "solution": "bool Cviceni(int prvni, int druhy) {\n    var x = new Pecet(\"rudá\", prvni);\n    var y = new Pecet(druhy > 5 ? \"modrá\" : \"rudá\", prvni);\n    return x == y;\n}\n\nrecord Pecet(string Barva, int Cislo);\n",
+   "tests": [
+    {
+     "args": [
+      "{a}",
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{a}",
+      8
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1,
+      5
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      1,
+      6
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_records_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_records"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejdražší doklad",
+    "en": "The most expensive receipt"
+   },
+   "story": {
+    "cs": "Ceny dokladů dostaneš v poli, číslo dokladu je jeho pořadí od 1. Udělej z nich záznamy Doklad(Cislo, Cena) a vrať dvě čísla: číslo a cenu nejdražšího, při shodě toho dřívějšího. Pro prázdné pole vrať [0, 0].",
+    "en": "You get receipt prices in an array; a receipt's number is its position from 1. Make records Doklad(Cislo, Cena) from them and return two numbers: the number and price of the most expensive one, the earlier on a tie. For an empty array return [0, 0]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int[] ceny)",
+   "starter_code": "int[] Cviceni(int[] ceny) {\n    return new int[2];\n}\n\nrecord Doklad(int Cislo, int Cena);\n",
+   "solution": "int[] Cviceni(int[] ceny) {\n    var nej = new Doklad(0, 0);\n    for (int i = 0; i < ceny.Length; i++) {\n        var doklad = new Doklad(i + 1, ceny[i]);\n        if (i == 0 || doklad.Cena > nej.Cena) {\n            nej = doklad;\n        }\n    }\n    return new[] { nej.Cislo, nej.Cena };\n}\n\nrecord Doklad(int Cislo, int Cena);\n",
+   "tests": [
+    {
+     "args": [
+      [
+       3,
+       9,
+       4
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5,
+       5
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       -2,
+       -8
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_dictionary",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2509,6 +4901,158 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_dictionary_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_dictionary"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav počítání hlasů",
+    "en": "Fix the vote counting"
+   },
+   "story": {
+    "cs": "Funkce má spočítat hlasy pro jména a vrátit počet pro „eva“, ale první hlas spadne na chybějícím klíči. Oprav ji. Pro jméno bez hlasů vrať nulu.",
+    "en": "The function should count votes per name and return the count for “eva”, but the first vote crashes on a missing key. Fix it. Return zero for a name without votes."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(string[] hlasy)",
+   "starter_code": "int Cviceni(string[] hlasy) {\n    var pocty = new Dictionary<string, int>();\n    foreach (string jmeno in hlasy) {\n        pocty[jmeno] += 1;\n    }\n    return pocty.ContainsKey(\"eva\") ? pocty[\"eva\"] : 0;\n}\n",
+   "solution": "int Cviceni(string[] hlasy) {\n    var pocty = new Dictionary<string, int>();\n    foreach (string jmeno in hlasy) {\n        pocty.TryGetValue(jmeno, out int dosud);\n        pocty[jmeno] = dosud + 1;\n    }\n    return pocty.ContainsKey(\"eva\") ? pocty[\"eva\"] : 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "eva",
+       "ota",
+       "eva"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "ota"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "eva"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_dictionary_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_dictionary"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Společné znaky",
+    "en": "Shared marks"
+   },
+   "story": {
+    "cs": "Dostaneš dvě pole značek. Vrať značky, které jsou v obou, každou jen jednou, v pořadí prvního pole. Použij HashSet.",
+    "en": "You get two arrays of marks. Return the marks found in both, each once, in the order of the first array. Use a HashSet."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string[] Cviceni(string[] prvni, string[] druhy)",
+   "starter_code": "string[] Cviceni(string[] prvni, string[] druhy) {\n    return new string[0];\n}\n",
+   "solution": "string[] Cviceni(string[] prvni, string[] druhy) {\n    var vDruhem = new HashSet<string>(druhy);\n    var uzMame = new HashSet<string>();\n    var spolecne = new List<string>();\n    foreach (string znacka in prvni) {\n        if (vDruhem.Contains(znacka) && uzMame.Add(znacka)) {\n            spolecne.Add(znacka);\n        }\n    }\n    return spolecne.ToArray();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "a",
+       "b",
+       "c"
+      ],
+      [
+       "c",
+       "a"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "x"
+      ],
+      [
+       "y"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      [
+       "a"
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "a",
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2564,6 +5108,142 @@
    ]
   },
   {
+   "id": "k_csharp_cs_with_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_with"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav hodnotu v nové verzi",
+    "en": "Fix the value in the new version"
+   },
+   "story": {
+    "cs": "Cenik se má zdražit o rozdíl, ale do nové verze jde jen rozdíl sám. Oprav ji. Vrací [stará cena, nová cena].",
+    "en": "The price list should rise by the difference, but the new version gets the difference alone. Fix it. It returns [old price, new price]."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int cena, int rozdil)",
+   "starter_code": "int[] Cviceni(int cena, int rozdil) {\n    var stary = new Cenik(cena, 1);\n    var novy = stary with { Cena = rozdil };\n    return new[] { stary.Cena, novy.Cena };\n}\n\nrecord Cenik(int Cena, int Kusy);\n",
+   "solution": "int[] Cviceni(int cena, int rozdil) {\n    var stary = new Cenik(cena, 1);\n    var novy = stary with { Cena = stary.Cena + rozdil };\n    return new[] { stary.Cena, novy.Cena };\n}\n\nrecord Cenik(int Cena, int Kusy);\n",
+   "tests": [
+    {
+     "args": [
+      10,
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}",
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0,
+      5
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      4,
+      -4
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_with_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_with"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Sleva na celý ceník",
+    "en": "A discount on the whole list"
+   },
+   "story": {
+    "cs": "Ceny dostaneš v poli, ke každé udělej záznam Polozka(Cena, Kusy) s jedním kusem. Vrať součet cen nových verzí po slevě (nejméně nula) a potom součet původních záznamů, které se nesmí změnit.",
+    "en": "You get prices in an array; make a record Polozka(Cena, Kusy) with one piece for each. Return the total of the new discounted versions (at least zero) and then the total of the original records, which must not change."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int[] ceny, int sleva)",
+   "starter_code": "int[] Cviceni(int[] ceny, int sleva) {\n    return new int[2];\n}\n\nrecord Polozka(int Cena, int Kusy);\n",
+   "solution": "int[] Cviceni(int[] ceny, int sleva) {\n    var puvodni = ceny.Select(c => new Polozka(c, 1)).ToList();\n    var zlevnene = puvodni.Select(p => p with { Cena = Math.Max(0, p.Cena - sleva) }).ToList();\n    return new[] { zlevnene.Sum(p => p.Cena), puvodni.Sum(p => p.Cena) };\n}\n\nrecord Polozka(int Cena, int Kusy);\n",
+   "tests": [
+    {
+     "args": [
+      [
+       10,
+       4
+      ],
+      3
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       2,
+       8
+      ],
+      "{a}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      2
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      9
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_using",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2609,6 +5289,116 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_using_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_using"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav pozdní čtení",
+    "en": "Fix reading too early"
+   },
+   "story": {
+    "cs": "Zdroj při úklidu zapíše, že je zavřený. Funkce ale stav přečte dřív, než úklid proběhne. Oprav ji, aby vrátila počet zavření.",
+    "en": "A resource notes that it was closed when it is cleaned up. The function reads the state before the cleanup runs. Fix it to return the number of closings."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    var zdroj = new Zdroj(n);\n    using (var drzeny = zdroj) {\n        return zdroj.Zavreni;\n    }\n}\n\nclass Zdroj : IDisposable {\n    public int Zavreni;\n    public Zdroj(int n) { Zavreni = n; }\n    public void Dispose() { Zavreni++; }\n}\n",
+   "solution": "int Cviceni(int n) {\n    var zdroj = new Zdroj(n);\n    using (var drzeny = zdroj) {\n    }\n    return zdroj.Zavreni;\n}\n\nclass Zdroj : IDisposable {\n    public int Zavreni;\n    public Zdroj(int n) { Zavreni = n; }\n    public void Dispose() { Zavreni++; }\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_using_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_using"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Dveře, které se zavřou",
+    "en": "A door that closes itself"
+   },
+   "story": {
+    "cs": "Napiš třídu Dvere, která implementuje IDisposable a v Dispose zapíše do seznamu „zavřeno“. Cviceni dveře otevře v using, pro kazí = true uvnitř vyhodí výjimku a zachytí ji venku. Vrať seznam událostí spojený čárkou.",
+    "en": "Write a class Dvere that implements IDisposable and records “zavřeno” (closed) in a list when disposed. Cviceni opens the door in using, throws an exception inside when kazi is true and catches it outside. Return the events joined with a comma."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(bool kazi)",
+   "starter_code": "string Cviceni(bool kazi) {\n    var zaznam = new List<string>();\n    try {\n        using (var dvere = new Dvere(zaznam)) {\n            if (kazi) {\n                throw new InvalidOperationException(\"zaseklé\");\n            }\n            zaznam.Add(\"prošel\");\n        }\n    } catch (InvalidOperationException) {\n        zaznam.Add(\"chyba\");\n    }\n    return string.Join(\",\", zaznam);\n}\n\nclass Dvere : IDisposable {\n    private List<string> zaznam;\n    public Dvere(List<string> zaznam) { this.zaznam = zaznam; }\n    public void Dispose() { }\n}\n",
+   "solution": "string Cviceni(bool kazi) {\n    var zaznam = new List<string>();\n    try {\n        using (var dvere = new Dvere(zaznam)) {\n            if (kazi) {\n                throw new InvalidOperationException(\"zaseklé\");\n            }\n            zaznam.Add(\"prošel\");\n        }\n    } catch (InvalidOperationException) {\n        zaznam.Add(\"chyba\");\n    }\n    return string.Join(\",\", zaznam);\n}\n\nclass Dvere : IDisposable {\n    private List<string> zaznam;\n    public Dvere(List<string> zaznam) { this.zaznam = zaznam; }\n    public void Dispose() { zaznam.Add(\"zavřeno\"); }\n}\n",
+   "tests": [
+    {
+     "args": [
+      false
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      true
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      false
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      true
+     ],
+     "expect": null,
      "visible": false
     }
    ]
@@ -2667,6 +5457,126 @@
    ]
   },
   {
+   "id": "k_csharp_cs_tests_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_tests"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Napiš zkoušky ke slevě",
+    "en": "Write checks for the discount"
+   },
+   "story": {
+    "cs": "Sleva(cena) má odečíst 10 od ceny 100 a víc, jinak nic. Napiš Kontrola(kandidat), která vyhodí výjimku, když se kandidát chová jinak, i přesně na hranici. Cviceni vrátí „ok“ nebo „chyba“.",
+    "en": "Sleva(price) should take 10 off a price of 100 or more and nothing otherwise. Write Kontrola(candidate) that throws an exception when the candidate behaves differently, right on the boundary too. Cviceni returns “ok” or “chyba” (error)."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string Cviceni(int cislo)",
+   "starter_code": "string Cviceni(int cislo) {\n    Func<int, int> kandidat = cislo switch {\n        0 => c => c >= 100 ? c - 10 : c,\n        1 => c => c > 100 ? c - 10 : c,\n        _ => c => c - 10,\n    };\n    try {\n        Kontrola(kandidat);\n        return \"ok\";\n    } catch (InvalidOperationException) {\n        return \"chyba\";\n    }\n}\n\nvoid Kontrola(Func<int, int> sleva) {\n}\n",
+   "solution": "string Cviceni(int cislo) {\n    Func<int, int> kandidat = cislo switch {\n        0 => c => c >= 100 ? c - 10 : c,\n        1 => c => c > 100 ? c - 10 : c,\n        _ => c => c - 10,\n    };\n    try {\n        Kontrola(kandidat);\n        return \"ok\";\n    } catch (InvalidOperationException) {\n        return \"chyba\";\n    }\n}\n\nvoid Kontrola(Func<int, int> sleva) {\n    if (sleva(100) != 90 || sleva(50) != 50 || sleva(200) != 190) {\n        throw new InvalidOperationException(\"špatná sleva\");\n    }\n}\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_tests_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_tests"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Najdi chybu na hranici",
+    "en": "Find the boundary bug"
+   },
+   "story": {
+    "cs": "Cviceni má vrátit, kolik beden po 4 je potřeba na kusy (nula kusů nula beden). Pro násobek čtyř vrací o jednu víc. Najdi to a oprav.",
+    "en": "Cviceni should return how many crates of 4 the pieces need (no pieces, no crates). For a multiple of four it returns one too many. Find it and fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int kusy)",
+   "starter_code": "int Cviceni(int kusy) {\n    return kusy / 4 + 1;\n}\n",
+   "solution": "int Cviceni(int kusy) {\n    return (kusy + 3) / 4;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      8
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_enums",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2720,6 +5630,136 @@
    ]
   },
   {
+   "id": "k_csharp_cs_enums_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_enums"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav stav zásilky",
+    "en": "Fix the parcel state"
+   },
+   "story": {
+    "cs": "Výčet Stav má Ceka, Jede a Dorazil. Funkce má vrátit 1, 2 a 3, ale u dorazivší zásilky dává 0. Oprav ji. Neznámé číslo dá 0.",
+    "en": "The enum Stav has Ceka, Jede and Dorazil. The function should return 1, 2 and 3, but a delivered parcel gets 0. Fix it. An unknown number gives 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int n)",
+   "starter_code": "int Cviceni(int n) {\n    Stav stav = (Stav)n;\n    return stav switch { Stav.Ceka => 1, Stav.Jede => 2, _ => 0 };\n}\n\nenum Stav { Ceka, Jede, Dorazil }\n",
+   "solution": "int Cviceni(int n) {\n    Stav stav = (Stav)n;\n    return stav switch { Stav.Ceka => 1, Stav.Jede => 2, Stav.Dorazil => 3, _ => 0 };\n}\n\nenum Stav { Ceka, Jede, Dorazil }\n",
+   "tests": [
+    {
+     "args": [
+      2
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_enums_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_enums"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Počet směn podle druhu",
+    "en": "Shifts by kind"
+   },
+   "story": {
+    "cs": "Výčet Smena má Ranni, Denni a Nocni. V poli jsou čísla směn (0, 1 nebo 2). Vrať tři počty v pořadí výčtu, neznámá čísla nepočítej.",
+    "en": "The enum Smena has Ranni, Denni and Nocni. The array holds shift numbers (0, 1 or 2). Return three counts in enum order and skip unknown numbers."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int[] Cviceni(int[] smeny)",
+   "starter_code": "int[] Cviceni(int[] smeny) {\n    return new int[3];\n}\n\nenum Smena { Ranni, Denni, Nocni }\n",
+   "solution": "int[] Cviceni(int[] smeny) {\n    var pocty = new int[3];\n    foreach (int cislo in smeny) {\n        var smena = (Smena)cislo;\n        switch (smena) {\n            case Smena.Ranni:\n            case Smena.Denni:\n            case Smena.Nocni:\n                pocty[(int)smena]++;\n                break;\n        }\n    }\n    return pocty;\n}\n\nenum Smena { Ranni, Denni, Nocni }\n",
+   "tests": [
+    {
+     "args": [
+      [
+       0,
+       2,
+       2
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       1
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       7,
+       -1,
+       1
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_csharp_cs_ledger",
    "code_language": "csharp",
    "entry": "Cviceni",
@@ -2765,6 +5805,157 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_ledger_2",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Oprav vybrané doklady",
+    "en": "Fix the selected receipts"
+   },
+   "story": {
+    "cs": "Do součtu patří jen schválené doklady, ale funkce sečte všechny. Oprav ji.",
+    "en": "Only approved receipts belong in the total, but the function adds them all. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int Cviceni(int[] castky, bool[] schvaleno)",
+   "starter_code": "int Cviceni(int[] castky, bool[] schvaleno) {\n    var doklady = new List<Doklad>();\n    for (int i = 0; i < castky.Length; i++) {\n        doklady.Add(new Doklad(castky[i], schvaleno[i]));\n    }\n    return doklady.Sum(d => d.Castka);\n}\n\nrecord Doklad(int Castka, bool Schvaleno);\n",
+   "solution": "int Cviceni(int[] castky, bool[] schvaleno) {\n    var doklady = new List<Doklad>();\n    for (int i = 0; i < castky.Length; i++) {\n        doklady.Add(new Doklad(castky[i], schvaleno[i]));\n    }\n    return doklady.Where(d => d.Schvaleno).Sum(d => d.Castka);\n}\n\nrecord Doklad(int Castka, bool Schvaleno);\n",
+   "tests": [
+    {
+     "args": [
+      [
+       5,
+       9
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       2,
+       3,
+       4
+      ],
+      [
+       true,
+       true,
+       true
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       7
+      ],
+      [
+       false
+      ]
+     ],
+     "expect": null,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_csharp_cs_ledger_3",
+   "code_language": "csharp",
+   "entry": "Cviceni",
+   "concepts": [
+    "cs_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přehled podle cechů",
+    "en": "A report by guild"
+   },
+   "story": {
+    "cs": "Řádky mají tvar „cech:částka“ (částka je celé kladné číslo). Vrať štítky „cech:součet“ od největšího součtu, při shodě dřív ten cech, který se objevil dřív.",
+    "en": "Lines look like “guild:amount” (a positive whole amount). Return labels “guild:total” from the largest total, on a tie the guild seen first."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "string[] Cviceni(string[] radky)",
+   "starter_code": "string[] Cviceni(string[] radky) {\n    return new string[0];\n}\n",
+   "solution": "string[] Cviceni(string[] radky) {\n    var soucty = new Dictionary<string, int>();\n    var poradi = new List<string>();\n    foreach (string radek in radky) {\n        string[] casti = radek.Split(':');\n        if (!soucty.ContainsKey(casti[0])) {\n            soucty[casti[0]] = 0;\n            poradi.Add(casti[0]);\n        }\n        soucty[casti[0]] += int.Parse(casti[1]);\n    }\n    return poradi.OrderByDescending(c => soucty[c]).Select(c => $\"{c}:{soucty[c]}\").ToArray();\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "a:2",
+       "b:5",
+       "a:1"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "x:4",
+       "y:4"
+      ]
+     ],
+     "expect": null,
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "expect": null,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "z:1"
+      ]
+     ],
+     "expect": null,
      "visible": false
     }
    ]
