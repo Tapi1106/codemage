@@ -1746,8 +1746,8 @@
  "field_06_3_2": {
   "code_language": "python",
   "revision": 2,
-  "template": "def mrizka(radky):\n    pole = [[0] * 3] * radky\n    pole[0][0] = 1\n    return pole\n",
-  "solution": "def mrizka(radky):\n    pole = [[0] * 3 for _ in range(radky)]\n    pole[0][0] = 1\n    return pole\n",
+  "template": "def mrizka(radky):\n    mapa = [[0] * 3] * radky\n    mapa[0][0] = 1\n    return mapa\n",
+  "solution": "def mrizka(radky):\n    mapa = [[0] * 3 for _ in range(radky)]\n    mapa[0][0] = 1\n    return mapa\n",
   "entry": "mrizka",
   "desc_cs": "Vytvoř mřížku nul o daném počtu řádků a třech sloupcích a do levého horního rohu dej 1. Ostatní řádky zůstanou nulové.",
   "desc_en": "Make a grid of zeros with the given number of rows and three columns and put 1 in the top left corner. The other rows stay zero.",
@@ -5601,7 +5601,7 @@
   "template": "def kazde_druhe(cisla):\n    celkem = 0\n    for i in range(len(cisla)):\n        if cisla[i] % 2 == 0:\n            celkem += cisla[i]\n    return celkem\n",
   "solution": "def kazde_druhe(cisla):\n    celkem = 0\n    for i in range(len(cisla)):\n        if i % 2 == 0:\n            celkem += cisla[i]\n    return celkem\n",
   "entry": "kazde_druhe",
-  "desc_cs": "Vrať součet čísel na sudých pozicích: první, třetí, páté…",
+  "desc_cs": "Vrať součet čísel na každé druhé pozici: první, třetí, pátá…",
   "desc_en": "Return the sum of the numbers at every other position: first, third, fifth…",
   "tests": [
    {

@@ -123,8 +123,8 @@
   "entry": "jed",
   "source": "def jed(t, strazce):\n    dech = \"sssss\"  # [EDIT]\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": len(dech) * 5, \"element\": Element.EARTH, \"target\": target}\n    # pojistka: dech se stejným prvním a posledním písmenem se vrací na tebe\n    while s[\"target\"] == strazce and dech[0] == dech[-1]:\n        s[\"target\"] = t\n    return s\n",
   "hint": {
-   "cs": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Řetězec jde číst po znacích jako pole. A jak dlouhý je prázdný řetězec?",
-   "en": "A breath that starts and ends with the same letter curls back to you. A string can be read character by character like an array. And how long is an empty string?"
+   "cs": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Text má znaky očíslované od nuly stejně jako seznam prvky a index -1 je poslední. A jak dlouhý je prázdný text?",
+   "en": "A breath that starts and ends with the same letter curls back to you. The characters of a text are numbered from zero just like the items of a list, and index -1 is the last one. And how long is an empty text?"
   }
  },
  "r5_utoky": {
@@ -139,8 +139,8 @@
   "entry": "halda",
   "source": "def halda(t, strazce):\n    puvodni = [7, 7, 9]\n    kopie = sorted(puvodni)\n    rany = puvodni  # [EDIT] originál má zůstat celý\n    rany[0] = 5\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rany[0] + rany[1] + rany[2], \"element\": Element.FIRE, \"target\": target}\n    # pojistka: dokud se s ranami změnil i originál, vrací se na tebe\n    while s[\"target\"] == strazce and puvodni[0] != 7:\n        s[\"target\"] = t\n    return s\n",
   "hint": {
-   "cs": "Dvě jména nemusí znamenat dvě pole. Když se rána přepíše přes jedno jméno, uvidíš změnu i přes druhé a pojistka to pozná. Se kterým polem máš pracovat, aby originál zůstal celý?",
-   "en": "Two names need not mean two arrays. When a blow is overwritten through one name, the change shows through the other too, and the safeguard notices. Which array should you work with so that the original stays intact?"
+   "cs": "Dvě jména nemusí znamenat dva seznamy. Když se rána přepíše přes jedno jméno, uvidíš změnu i přes druhé a pojistka to pozná. Se kterým seznamem máš pracovat, aby originál zůstal celý?",
+   "en": "Two names need not mean two lists. When a blow is overwritten through one name, the change shows through the other too, and the safeguard notices. Which list should you work with so that the original stays intact?"
   }
  },
  "r6_presun": {
@@ -155,8 +155,8 @@
   "entry": "stin",
   "source": "def stin(t, strazce):\n    rana = [18]\n    zamek = [0]\n    odkaz = rana  # [EDIT] má ukazovat na zámek\n    odkaz[0] = 18\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rana[0], \"element\": Element.ARCANE, \"target\": target}\n    # pojistka: dokud je v zámku nula, vrací se rána na tebe\n    while s[\"target\"] == strazce and zamek[0] == 0:\n        s[\"target\"] = t\n    return s\n",
   "hint": {
-   "cs": "Zápis přes ukazatel nebo odkaz změní to, na co míří. Teď se přepisuje rána, ale otevřít se má zámek.",
-   "en": "Writing through a pointer or a reference changes whatever it refers to. Right now the blow is overwritten, but the lock is what should open."
+   "cs": "Jméno odkaz jen ukazuje na seznam, který už existuje. Zápis přes něj změní právě ten seznam. Teď se přepisuje rána, ale otevřít se má zámek.",
+   "en": "The name odkaz only refers to a list that already exists. Writing through it changes that very list. Right now the blow is overwritten, but the lock is what should open."
   }
  },
  "r7_dedictvi": {
@@ -219,8 +219,8 @@
   "entry": "preteceni",
   "source": "def preteceni(t, strazce):\n    rany = [5, 6, 7]\n    nejvic = 0\n    for i in range(2):  # [EDIT] má projít všechny rány\n        nejvic = max(nejvic, rany[i])\n    target = t  # [EDIT]\n    s = {\"hit\": True, \"damage\": rany[2] * 3, \"element\": Element.LIGHTNING, \"target\": target}\n    # pojistka: dokud se nenašla nejsilnější rána, vrací se na tebe\n    while s[\"target\"] == strazce and nejvic < 7:\n        s[\"target\"] = t\n    return s\n",
   "hint": {
-   "cs": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celé pole. Pozor, o jeden krok dál už pole není.",
-   "en": "The safeguard looks for the strongest blow, but the loop stops before it has visited the whole array. Careful, one step further there is no array."
+   "cs": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celý seznam. Kolik prvků seznam má a kolik jich range(2) projde? Pozor, o jeden krok dál už žádný prvek není.",
+   "en": "The safeguard looks for the strongest blow, but the loop stops before it has walked the whole list. How many items does the list have and how many does range(2) visit? Careful, one step further there is no item."
   }
  },
  "r9_vyjimka": {

@@ -6,19 +6,19 @@
     "en": "Variables and expressions"
    },
    "text": {
-    "cs": "Znaménkem = dáš hodnotě jméno: vaha = 5. Celé číslo se jmenuje int, desetinné float (píše se s tečkou). Funkci založí def jmeno(parametry): a řádky pod ní odsadíš o čtyři mezery. Parametry jsou jména pro hodnoty, které funkce dostane, a return pošle výsledek zpět.",
-    "en": "With = you give a value a name: vaha = 5. A whole number is called int, a decimal one float (written with a point). def name(parameters): creates a function and the lines below it are indented by four spaces. Parameters name the values the function receives and return sends the result back."
+    "cs": "Znaménkem = dáš hodnotě jméno: vaha = 5. Celé číslo se jmenuje int, desetinné float (píše se s tečkou). Funkci založí def jmeno(parametry): a řádky pod ní odsadíš o čtyři mezery. Parametry jsou jména pro hodnoty, které funkce dostane, a return pošle výsledek zpět. Funkci spustíš (zavoláš) jménem a hodnotami v závorkách: pridej(5) dosadí 5 za parametr a na místě volání zůstane vrácená hodnota. print(hodnota) ji vypíše na obrazovku, bez print bys výsledek neviděl.",
+    "en": "With = you give a value a name: vaha = 5. A whole number is called int, a decimal one float (written with a point). def name(parameters): creates a function and the lines below it are indented by four spaces. Parameters name the values the function receives and return sends the result back. You run (call) a function by its name and values in parentheses: pridej(5) puts 5 into the parameter and the returned value takes the place of the call. print(value) shows it on the screen, without print you would not see the result."
    },
    "tip": {
-    "cs": "Znaménkem = dáš hodnotě jméno: vaha = 5. Celé číslo se jmenuje int, desetinné float (píše se s tečkou). Funkci založí def jmeno(parametry): a řádky pod ní odsadíš o čtyři mezery. Parametry jsou jména pro hodnoty, které funkce dostane, a return pošle výsledek zpět.",
-    "en": "With = you give a value a name: vaha = 5. A whole number is called int, a decimal one float (written with a point). def name(parameters): creates a function and the lines below it are indented by four spaces. Parameters name the values the function receives and return sends the result back."
+    "cs": "Znaménkem = dáš hodnotě jméno: vaha = 5. Celé číslo se jmenuje int, desetinné float (píše se s tečkou). Funkci založí def jmeno(parametry): a řádky pod ní odsadíš o čtyři mezery. Parametry jsou jména pro hodnoty, které funkce dostane, a return pošle výsledek zpět. Funkci spustíš (zavoláš) jménem a hodnotami v závorkách: pridej(5) dosadí 5 za parametr a na místě volání zůstane vrácená hodnota. print(hodnota) ji vypíše na obrazovku, bez print bys výsledek neviděl.",
+    "en": "With = you give a value a name: vaha = 5. A whole number is called int, a decimal one float (written with a point). def name(parameters): creates a function and the lines below it are indented by four spaces. Parameters name the values the function receives and return sends the result back. You run (call) a function by its name and values in parentheses: pridej(5) puts 5 into the parameter and the returned value takes the place of the call. print(value) shows it on the screen, without print you would not see the result."
    },
    "mistake": {
     "cs": "Jméno existuje až po přiřazení. Zápis vaha = vaha + 3 nejdřív přečte starou hodnotu a pak ji přepíše.",
     "en": "A name exists only after it is assigned. vaha = vaha + 3 reads the old value first and then replaces it."
    },
    "example": {
-    "code": "vaha = {v}\nvaha = vaha + 3\nprint(vaha)\n",
+    "code": "def pridej(vaha):\n    vaha = vaha + 3\n    return vaha\n\nprint(pridej({v}))\n",
     "entry": "main",
     "start": 5,
     "note": {
@@ -38,8 +38,8 @@
     ],
     "correct": 1,
     "why": {
-     "cs": "Do vaha se uloží 5 a potom se k němu přičtou 3.",
-     "en": "5 is stored in vaha and then 3 is added to it."
+     "cs": "Volání pridej(5) dá do vaha 5, funkce přičte 3 a vrátí 8. Tu print vypíše.",
+     "en": "The call pridej(5) puts 5 into vaha, the function adds 3 and returns 8. print then shows it."
     }
    }
   },
@@ -92,12 +92,12 @@
     "en": "Remainders"
    },
    "text": {
-    "cs": "% vrací, co zbude po celočíselném dělení: 17 % 5 je 2, protože 5 se do 17 vejde třikrát a dva zbudou. Zbytek je vždy menší než dělitel. Hodí se na kola hodin, dny v týdnu nebo poslední číslici (n % 10).",
-    "en": "% returns what is left after whole division: 17 % 5 is 2, because 5 goes into 17 three times and two are left. The remainder is always smaller than the divisor. It helps with clock faces, weekdays or the last digit (n % 10)."
+    "cs": "% vrací, co zbude po celočíselném dělení: 17 % 5 je 2, protože 5 se do 17 vejde třikrát a dva zbudou. Při dělení kladným číslem je zbytek vždy od nuly do čísla o jedna menšího než dělitel. Hodí se na kola hodin, dny v týdnu nebo poslední číslici. Tu dá n % 10, ale jen když n není záporné: -17 % 10 je v Pythonu 3.",
+    "en": "% returns what is left after whole division: 17 % 5 is 2, because 5 goes into 17 three times and two are left. When you divide by a positive number, the remainder is always between zero and one less than the divisor. It helps with clock faces, weekdays or the last digit. n % 10 gives that digit only when n is not negative: -17 % 10 is 3 in Python."
    },
    "tip": {
-    "cs": "% vrací, co zbude po celočíselném dělení: 17 % 5 je 2, protože 5 se do 17 vejde třikrát a dva zbudou. Zbytek je vždy menší než dělitel. Hodí se na kola hodin, dny v týdnu nebo poslední číslici (n % 10).",
-    "en": "% returns what is left after whole division: 17 % 5 is 2, because 5 goes into 17 three times and two are left. The remainder is always smaller than the divisor. It helps with clock faces, weekdays or the last digit (n % 10)."
+    "cs": "% vrací, co zbude po celočíselném dělení: 17 % 5 je 2, protože 5 se do 17 vejde třikrát a dva zbudou. Při dělení kladným číslem je zbytek vždy od nuly do čísla o jedna menšího než dělitel. Hodí se na kola hodin, dny v týdnu nebo poslední číslici. Tu dá n % 10, ale jen když n není záporné: -17 % 10 je v Pythonu 3.",
+    "en": "% returns what is left after whole division: 17 % 5 is 2, because 5 goes into 17 three times and two are left. When you divide by a positive number, the remainder is always between zero and one less than the divisor. It helps with clock faces, weekdays or the last digit. n % 10 gives that digit only when n is not negative: -17 % 10 is 3 in Python."
    },
    "mistake": {
     "cs": "Když se číslo vejde beze zbytku, zbytek je 0, ne dělitel.",
@@ -522,12 +522,12 @@
     "en": "Lists and indexes"
    },
    "text": {
-    "cs": "Seznam drží víc hodnot v pořadí: runy = [3, 8, 1]. Prvky se číslují od nuly, takže runy[0] je první a runy[-1] poslední. len(runy) je počet prvků, append přidá na konec a for runa in runy: projde prvky jeden po druhém. Vestavěné sum, max a min spočítají součet, největší a nejmenší.",
-    "en": "A list holds several values in order: runy = [3, 8, 1]. Items are numbered from zero, so runy[0] is the first and runy[-1] the last. len(runy) is the number of items, append adds to the end and for runa in runy: visits the items one by one. The built-ins sum, max and min give the total, the largest and the smallest."
+    "cs": "Seznam drží víc hodnot v pořadí: runy = [3, 8, 1]. Prvky se číslují od nuly, takže runy[0] je první a runy[-1] poslední. len(runy) je počet prvků a for runa in runy: projde prvky jeden po druhém. Seznam se mění na místě: runy.append(5) přidá pětku na konec, runy.insert(0, 5) ji vloží na pozici 0 a ostatní posune a runy.pop(0) prvek z pozice 0 vyjme a vrátí. runy.index(8) řekne, na které pozici je osmička poprvé, a 8 in runy, jestli tam vůbec je. sum(runy), max(runy) a min(runy) dají součet, největší a nejmenší prvek. max(a, b) a min(a, b) vyberou i ze dvou čísel.",
+    "en": "A list holds several values in order: runy = [3, 8, 1]. Items are numbered from zero, so runy[0] is the first and runy[-1] the last. len(runy) is the number of items and for runa in runy: visits the items one by one. A list changes in place: runy.append(5) adds five to the end, runy.insert(0, 5) puts it at position 0 and shifts the others, and runy.pop(0) takes the item at position 0 out and returns it. runy.index(8) tells the first position of eight and 8 in runy whether it is there at all. sum(runy), max(runy) and min(runy) give the total, the largest and the smallest item. max(a, b) and min(a, b) choose from two numbers too."
    },
    "tip": {
-    "cs": "Seznam drží víc hodnot v pořadí: runy = [3, 8, 1]. Prvky se číslují od nuly, takže runy[0] je první a runy[-1] poslední. len(runy) je počet prvků, append přidá na konec a for runa in runy: projde prvky jeden po druhém. Vestavěné sum, max a min spočítají součet, největší a nejmenší.",
-    "en": "A list holds several values in order: runy = [3, 8, 1]. Items are numbered from zero, so runy[0] is the first and runy[-1] the last. len(runy) is the number of items, append adds to the end and for runa in runy: visits the items one by one. The built-ins sum, max and min give the total, the largest and the smallest."
+    "cs": "Seznam drží víc hodnot v pořadí: runy = [3, 8, 1]. Prvky se číslují od nuly, takže runy[0] je první a runy[-1] poslední. len(runy) je počet prvků a for runa in runy: projde prvky jeden po druhém. Seznam se mění na místě: runy.append(5) přidá pětku na konec, runy.insert(0, 5) ji vloží na pozici 0 a ostatní posune a runy.pop(0) prvek z pozice 0 vyjme a vrátí. runy.index(8) řekne, na které pozici je osmička poprvé, a 8 in runy, jestli tam vůbec je. sum(runy), max(runy) a min(runy) dají součet, největší a nejmenší prvek. max(a, b) a min(a, b) vyberou i ze dvou čísel.",
+    "en": "A list holds several values in order: runy = [3, 8, 1]. Items are numbered from zero, so runy[0] is the first and runy[-1] the last. len(runy) is the number of items and for runa in runy: visits the items one by one. A list changes in place: runy.append(5) adds five to the end, runy.insert(0, 5) puts it at position 0 and shifts the others, and runy.pop(0) takes the item at position 0 out and returns it. runy.index(8) tells the first position of eight and 8 in runy whether it is there at all. sum(runy), max(runy) and min(runy) give the total, the largest and the smallest item. max(a, b) and min(a, b) choose from two numbers too."
    },
    "mistake": {
     "cs": "Index rovný délce už neexistuje a spadne to s IndexError.",
@@ -565,19 +565,19 @@
     "en": "Text methods"
    },
    "text": {
-    "cs": "Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metody vracejí nový text: upper a lower mění velikost písmen, strip ořízne okolní mezery a replace nahradí. split rozdělí text na slova a \" \".join(slova) je zase spojí. startswith a count odpoví na otázky o obsahu.",
-    "en": "Text can be indexed and looped like a list, but its characters cannot be replaced. Methods return a new text: upper and lower change the case, strip trims surrounding spaces and replace substitutes. split breaks text into words and \" \".join(words) joins them again. startswith and count answer questions about the content."
+    "cs": "Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metoda se píše za text s tečkou a vrátí novou hodnotu. slovo.upper() a slovo.lower() mění velikost písmen, slovo.title() dá velké první písmeno, slovo.strip() ořízne mezery na krajích a slovo.replace(\"a\", \"o\") nahradí každé a písmenem o. veta.split() rozdělí větu na seznam slov, veta.split(\",\") ji dělí u čárek a \" \".join(slova) slova zase spojí mezerou. Na obsah se ptáš takhle: slovo.startswith(\"k\") a slovo.endswith(\"k\") vrátí True, nebo False, slovo.count(\"a\") spočítá výskyty. slovo.isalpha() platí, když jsou v textu jen písmena, i ta s háčky a čárkami, a slovo.isdigit(), když jen číslice. Pro prázdný text neplatí ani jedno.",
+    "en": "Text can be indexed and looped like a list, but its characters cannot be replaced. A method is written after the text with a dot and returns a new value. word.upper() and word.lower() change the case, word.title() gives a capital first letter, word.strip() trims the spaces at the ends and word.replace(\"a\", \"o\") changes every a to o. sentence.split() breaks a sentence into a list of words, sentence.split(\",\") breaks it at commas and \" \".join(words) joins the words with a space again. You ask about the content like this: word.startswith(\"k\") and word.endswith(\"k\") return True or False, word.count(\"a\") counts occurrences. word.isalpha() holds when the text has only letters, accented ones included, and word.isdigit() when it has only digits. Neither holds for an empty text."
    },
    "tip": {
-    "cs": "Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metody vracejí nový text: upper a lower mění velikost písmen, strip ořízne okolní mezery a replace nahradí. split rozdělí text na slova a \" \".join(slova) je zase spojí. startswith a count odpoví na otázky o obsahu.",
-    "en": "Text can be indexed and looped like a list, but its characters cannot be replaced. Methods return a new text: upper and lower change the case, strip trims surrounding spaces and replace substitutes. split breaks text into words and \" \".join(words) joins them again. startswith and count answer questions about the content."
+    "cs": "Text se dá indexovat a procházet jako seznam, ale jednotlivé znaky nejde přepsat. Metoda se píše za text s tečkou a vrátí novou hodnotu. slovo.upper() a slovo.lower() mění velikost písmen, slovo.title() dá velké první písmeno, slovo.strip() ořízne mezery na krajích a slovo.replace(\"a\", \"o\") nahradí každé a písmenem o. veta.split() rozdělí větu na seznam slov, veta.split(\",\") ji dělí u čárek a \" \".join(slova) slova zase spojí mezerou. Na obsah se ptáš takhle: slovo.startswith(\"k\") a slovo.endswith(\"k\") vrátí True, nebo False, slovo.count(\"a\") spočítá výskyty. slovo.isalpha() platí, když jsou v textu jen písmena, i ta s háčky a čárkami, a slovo.isdigit(), když jen číslice. Pro prázdný text neplatí ani jedno.",
+    "en": "Text can be indexed and looped like a list, but its characters cannot be replaced. A method is written after the text with a dot and returns a new value. word.upper() and word.lower() change the case, word.title() gives a capital first letter, word.strip() trims the spaces at the ends and word.replace(\"a\", \"o\") changes every a to o. sentence.split() breaks a sentence into a list of words, sentence.split(\",\") breaks it at commas and \" \".join(words) joins the words with a space again. You ask about the content like this: word.startswith(\"k\") and word.endswith(\"k\") return True or False, word.count(\"a\") counts occurrences. word.isalpha() holds when the text has only letters, accented ones included, and word.isdigit() when it has only digits. Neither holds for an empty text."
    },
    "mistake": {
     "cs": "Metoda text původní text nezmění, výsledek musíš uložit nebo vrátit.",
     "en": "A method does not change the original text, you must store or return the result."
    },
    "example": {
-    "code": "veta = \"ohen led {v}\"\nprint(len(veta.split()))\n",
+    "code": "veta = \"ohen led {v}\"\nslova = veta.split()\nprint(len(slova), slova[2].isdigit())\n",
     "entry": "main",
     "start": 5,
     "note": {
@@ -591,14 +591,14 @@
      "en": "What does the example print for 5?"
     },
     "options": [
-     "2",
-     "3",
-     "10"
+     "2 True",
+     "3 True",
+     "3 False"
     ],
     "correct": 1,
     "why": {
-     "cs": "split rozdělí věty u mezer na tři kousky.",
-     "en": "split breaks the sentence at spaces into three pieces."
+     "cs": "split rozdělí větu u mezer na tři kousky a třetí z nich, text 5, je z číslic.",
+     "en": "split breaks the sentence at spaces into three pieces and the third one, the text 5, is made of digits."
     }
    }
   },
@@ -694,12 +694,12 @@
     "en": "Tuples and unpacking"
    },
    "text": {
-    "cs": "N-tice (3, 7) drží pevnou skupinu hodnot, které už nejde vyměnit. Zápis x, y = bod ji rozbalí do jmen a a, b = b, a hodnoty prohodí. Hvězdička posbírá zbytek: prvni, *dalsi = seznam. Rozbalovat jde i v hlavičce cyklu, enumerate(seznam) tak dá pořadí a hodnotu.",
-    "en": "A tuple (3, 7) holds a fixed group of values that cannot be replaced. x, y = point unpacks it into names and a, b = b, a swaps values. A star collects the rest: prvni, *dalsi = seznam. You can also unpack in a loop header, so enumerate(seznam) gives the position and the value."
+    "cs": "N-tice (3, 7) drží pevnou skupinu hodnot, které už nejde vyměnit. Zápis x, y = bod ji rozbalí do jmen a a, b = b, a hodnoty prohodí. Hvězdička posbírá zbytek: prvni, *dalsi = seznam. Rozbalovat jde i v hlavičce cyklu, enumerate(seznam) tak dá pořadí a hodnotu. Pořadí začíná nulou, enumerate(seznam, start=1) jedničkou.",
+    "en": "A tuple (3, 7) holds a fixed group of values that cannot be replaced. x, y = point unpacks it into names and a, b = b, a swaps values. A star collects the rest: prvni, *dalsi = seznam. You can also unpack in a loop header, so enumerate(seznam) gives the position and the value. Positions start at zero, with enumerate(seznam, start=1) at one."
    },
    "tip": {
-    "cs": "N-tice (3, 7) drží pevnou skupinu hodnot, které už nejde vyměnit. Zápis x, y = bod ji rozbalí do jmen a a, b = b, a hodnoty prohodí. Hvězdička posbírá zbytek: prvni, *dalsi = seznam. Rozbalovat jde i v hlavičce cyklu, enumerate(seznam) tak dá pořadí a hodnotu.",
-    "en": "A tuple (3, 7) holds a fixed group of values that cannot be replaced. x, y = point unpacks it into names and a, b = b, a swaps values. A star collects the rest: prvni, *dalsi = seznam. You can also unpack in a loop header, so enumerate(seznam) gives the position and the value."
+    "cs": "N-tice (3, 7) drží pevnou skupinu hodnot, které už nejde vyměnit. Zápis x, y = bod ji rozbalí do jmen a a, b = b, a hodnoty prohodí. Hvězdička posbírá zbytek: prvni, *dalsi = seznam. Rozbalovat jde i v hlavičce cyklu, enumerate(seznam) tak dá pořadí a hodnotu. Pořadí začíná nulou, enumerate(seznam, start=1) jedničkou.",
+    "en": "A tuple (3, 7) holds a fixed group of values that cannot be replaced. x, y = point unpacks it into names and a, b = b, a swaps values. A star collects the rest: prvni, *dalsi = seznam. You can also unpack in a loop header, so enumerate(seznam) gives the position and the value. Positions start at zero, with enumerate(seznam, start=1) at one."
    },
    "mistake": {
     "cs": "Počet jmen vlevo musí sedět s počtem hodnot, jinak přijde ValueError.",
@@ -952,12 +952,12 @@
     "en": "Sorting and lambda"
    },
    "text": {
-    "cs": "sorted(data) vrátí nový seřazený seznam, data.sort() seřadí seznam na místě. key je funkce, která z prvku vybere, podle čeho řadit, často krátká lambda x: x[1]. reverse=True obrátí směr. Klíč smí být n-tice, pak další složka rozhodne při shodě.",
-    "en": "sorted(data) returns a new ordered list, data.sort() orders the list in place. key is a function that picks what to sort an item by, often a short lambda x: x[1]. reverse=True turns the direction. The key may be a tuple, then the next part breaks ties."
+    "cs": "sorted(data) vrátí nový seřazený seznam, data.sort() seřadí seznam na místě. key je funkce, která z prvku vybere, podle čeho řadit, často krátká lambda x: x[1]. reverse=True obrátí směr. Stejný key berou i max a min: max(data, key=lambda x: x[1]) vrátí prvek s největší druhou složkou, při shodě první takový. Klíč smí být n-tice, pak další složka rozhodne při shodě.",
+    "en": "sorted(data) returns a new ordered list, data.sort() orders the list in place. key is a function that picks what to sort an item by, often a short lambda x: x[1]. reverse=True turns the direction. max and min take the same key: max(data, key=lambda x: x[1]) returns the item with the largest second part, the first one on a tie. The key may be a tuple, then the next part breaks ties."
    },
    "tip": {
-    "cs": "sorted(data) vrátí nový seřazený seznam, data.sort() seřadí seznam na místě. key je funkce, která z prvku vybere, podle čeho řadit, často krátká lambda x: x[1]. reverse=True obrátí směr. Klíč smí být n-tice, pak další složka rozhodne při shodě.",
-    "en": "sorted(data) returns a new ordered list, data.sort() orders the list in place. key is a function that picks what to sort an item by, often a short lambda x: x[1]. reverse=True turns the direction. The key may be a tuple, then the next part breaks ties."
+    "cs": "sorted(data) vrátí nový seřazený seznam, data.sort() seřadí seznam na místě. key je funkce, která z prvku vybere, podle čeho řadit, často krátká lambda x: x[1]. reverse=True obrátí směr. Stejný key berou i max a min: max(data, key=lambda x: x[1]) vrátí prvek s největší druhou složkou, při shodě první takový. Klíč smí být n-tice, pak další složka rozhodne při shodě.",
+    "en": "sorted(data) returns a new ordered list, data.sort() orders the list in place. key is a function that picks what to sort an item by, often a short lambda x: x[1]. reverse=True turns the direction. max and min take the same key: max(data, key=lambda x: x[1]) returns the item with the largest second part, the first one on a tie. The key may be a tuple, then the next part breaks ties."
    },
    "mistake": {
     "cs": "data = data.sort() data zahodí, protože sort vrací None.",
@@ -1003,8 +1003,8 @@
     "en": "[x * 2 for x in data if x > 0] builds a new list: on the left is what to store, in the middle where to take it from and at the end what to let through. Braces with a colon build a dictionary {k: v for …}. Without extra brackets the same notation can go straight into sum, max or sorted."
    },
    "mistake": {
-    "cs": "Podmínka výběru patří až za for. Vlevo smí stát jen celý výraz a if b else c.",
-    "en": "The selecting condition goes after the for. On the left only a full expression a if b else c may stand."
+    "cs": "Podmínka výběru patří až za for. Chceš-li if vlevo, musí mít i else: a if b else c.",
+    "en": "The selecting condition goes after the for. If you want an if on the left, it must have an else too: a if b else c."
    },
    "example": {
     "code": "vahy = [1, 4, {v}]\nprint([vaha + 1 for vaha in vahy if vaha > 3])\n",
@@ -1038,12 +1038,12 @@
     "en": "Dictionaries and sets in algorithms"
    },
    "text": {
-    "cs": "Slovník najde hodnotu podle klíče hned, bez procházení seznamu. Četnosti spočítáš přes pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() projde dvojice. Množina {1, 2} drží každou hodnotu jednou a umí průnik &, sjednocení | a rozdíl -.",
-    "en": "A dictionary finds a value by key at once, without walking a list. Count occurrences with pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() goes through pairs. A set {1, 2} holds each value once and offers intersection &, union | and difference -."
+    "cs": "Slovník najde hodnotu podle klíče hned, bez procházení seznamu. Četnosti spočítáš přes pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() projde dvojice, d.values() dá jen hodnoty, takže sum(d.values()) je sečte. del d[klic] položku smaže. Množina {1, 2} drží každou hodnotu jednou, mnozina.add(x) do ní přidá, x in mnozina odpoví hned a umí průnik &, sjednocení | a rozdíl -.",
+    "en": "A dictionary finds a value by key at once, without walking a list. Count occurrences with pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() goes through pairs, d.values() gives only the values, so sum(d.values()) adds them up. del d[klic] deletes an entry. A set {1, 2} holds each value once, mnozina.add(x) adds to it, x in mnozina answers at once and it offers intersection &, union | and difference -."
    },
    "tip": {
-    "cs": "Slovník najde hodnotu podle klíče hned, bez procházení seznamu. Četnosti spočítáš přes pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() projde dvojice. Množina {1, 2} drží každou hodnotu jednou a umí průnik &, sjednocení | a rozdíl -.",
-    "en": "A dictionary finds a value by key at once, without walking a list. Count occurrences with pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() goes through pairs. A set {1, 2} holds each value once and offers intersection &, union | and difference -."
+    "cs": "Slovník najde hodnotu podle klíče hned, bez procházení seznamu. Četnosti spočítáš přes pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() projde dvojice, d.values() dá jen hodnoty, takže sum(d.values()) je sečte. del d[klic] položku smaže. Množina {1, 2} drží každou hodnotu jednou, mnozina.add(x) do ní přidá, x in mnozina odpoví hned a umí průnik &, sjednocení | a rozdíl -.",
+    "en": "A dictionary finds a value by key at once, without walking a list. Count occurrences with pocty[x] = pocty.get(x, 0) + 1. for klic, hodnota in d.items() goes through pairs, d.values() gives only the values, so sum(d.values()) adds them up. del d[klic] deletes an entry. A set {1, 2} holds each value once, mnozina.add(x) adds to it, x in mnozina answers at once and it offers intersection &, union | and difference -."
    },
    "mistake": {
     "cs": "Prázdné závorky {} jsou slovník. Prázdnou množinu vytvoří set().",
@@ -1210,12 +1210,12 @@
     "en": "Aligned output"
    },
    "text": {
-    "cs": "Za dvojtečkou v f-stringu stojí formát. f\"{x:>6}\" zarovná vpravo na 6 znaků, < vlevo, ^ na střed. f\"{x:.2f}\" vypíše dvě desetinná místa a dohromady to je f\"{x:>8.2f}\". print má navíc sep (co dát mezi hodnoty) a end (čím skončit).",
-    "en": "After the colon in an f-string stands the format. f\"{x:>6}\" aligns right in 6 characters, < left, ^ centre. f\"{x:.2f}\" prints two decimal places and together it is f\"{x:>8.2f}\". print also has sep (what to put between values) and end (what to finish with)."
+    "cs": "Za dvojtečkou v f-stringu stojí formát. f\"{x:>6}\" zarovná vpravo na 6 znaků, < vlevo, ^ na střed. f\"{x:.2f}\" vypíše dvě desetinná místa a dohromady to je f\"{x:>8.2f}\". Šířku může určit i proměnná, dej ji do vlastních složených závorek: f\"{x:<{sirka}}\". print má navíc sep (co dát mezi hodnoty) a end (čím skončit).",
+    "en": "After the colon in an f-string stands the format. f\"{x:>6}\" aligns right in 6 characters, < left, ^ centre. f\"{x:.2f}\" prints two decimal places and together it is f\"{x:>8.2f}\". The width may come from a variable, put it in braces of its own: f\"{x:<{sirka}}\". print also has sep (what to put between values) and end (what to finish with)."
    },
    "tip": {
-    "cs": "Za dvojtečkou v f-stringu stojí formát. f\"{x:>6}\" zarovná vpravo na 6 znaků, < vlevo, ^ na střed. f\"{x:.2f}\" vypíše dvě desetinná místa a dohromady to je f\"{x:>8.2f}\". print má navíc sep (co dát mezi hodnoty) a end (čím skončit).",
-    "en": "After the colon in an f-string stands the format. f\"{x:>6}\" aligns right in 6 characters, < left, ^ centre. f\"{x:.2f}\" prints two decimal places and together it is f\"{x:>8.2f}\". print also has sep (what to put between values) and end (what to finish with)."
+    "cs": "Za dvojtečkou v f-stringu stojí formát. f\"{x:>6}\" zarovná vpravo na 6 znaků, < vlevo, ^ na střed. f\"{x:.2f}\" vypíše dvě desetinná místa a dohromady to je f\"{x:>8.2f}\". Šířku může určit i proměnná, dej ji do vlastních složených závorek: f\"{x:<{sirka}}\". print má navíc sep (co dát mezi hodnoty) a end (čím skončit).",
+    "en": "After the colon in an f-string stands the format. f\"{x:>6}\" aligns right in 6 characters, < left, ^ centre. f\"{x:.2f}\" prints two decimal places and together it is f\"{x:>8.2f}\". The width may come from a variable, put it in braces of its own: f\"{x:<{sirka}}\". print also has sep (what to put between values) and end (what to finish with)."
    },
    "mistake": {
     "cs": "Šířka je nejmenší počet znaků. Delší text se neořízne a sloupec rozhodí.",
@@ -1253,12 +1253,12 @@
     "en": "Files"
    },
    "text": {
-    "cs": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: otevře soubor a na konci bloku ho zavře. Režim \"w\" začne znovu, \"a\" přidává na konec, bez režimu se čte. soubor.write(text) nový řádek nepřidá, piš \\n. for radek in soubor čte po řádcích a radek.strip() odstraní konec řádku.",
-    "en": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: opens a file and closes it at the end of the block. Mode \"w\" starts over, \"a\" adds to the end, without a mode you read. soubor.write(text) adds no new line, write \\n. for radek in soubor reads line by line and radek.strip() removes the line end."
+    "cs": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: otevře soubor a na konci bloku ho zavře. Režim \"w\" začne znovu, \"a\" přidává na konec, bez režimu se čte. soubor.write(text) nový řádek nepřidá, piš \\n. for radek in soubor čte po řádcích a radek.strip() odstraní konec řádku. soubor.read() vrátí celý obsah jako jeden text.",
+    "en": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: opens a file and closes it at the end of the block. Mode \"w\" starts over, \"a\" adds to the end, without a mode you read. soubor.write(text) adds no new line, write \\n. for radek in soubor reads line by line and radek.strip() removes the line end. soubor.read() returns the whole contents as one text."
    },
    "tip": {
-    "cs": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: otevře soubor a na konci bloku ho zavře. Režim \"w\" začne znovu, \"a\" přidává na konec, bez režimu se čte. soubor.write(text) nový řádek nepřidá, piš \\n. for radek in soubor čte po řádcích a radek.strip() odstraní konec řádku.",
-    "en": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: opens a file and closes it at the end of the block. Mode \"w\" starts over, \"a\" adds to the end, without a mode you read. soubor.write(text) adds no new line, write \\n. for radek in soubor reads line by line and radek.strip() removes the line end."
+    "cs": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: otevře soubor a na konci bloku ho zavře. Režim \"w\" začne znovu, \"a\" přidává na konec, bez režimu se čte. soubor.write(text) nový řádek nepřidá, piš \\n. for radek in soubor čte po řádcích a radek.strip() odstraní konec řádku. soubor.read() vrátí celý obsah jako jeden text.",
+    "en": "with open(\"denik.txt\", \"w\", encoding=\"utf-8\") as soubor: opens a file and closes it at the end of the block. Mode \"w\" starts over, \"a\" adds to the end, without a mode you read. soubor.write(text) adds no new line, write \\n. for radek in soubor reads line by line and radek.strip() removes the line end. soubor.read() returns the whole contents as one text."
    },
    "mistake": {
     "cs": "Otevření s \"w\" smaže starý obsah hned, ještě než cokoli zapíšeš.",
@@ -1382,12 +1382,12 @@
     "en": "Type annotations"
    },
    "text": {
-    "cs": "Anotace říká, co funkce čeká a co vrací: def cena(kusu: int, jmeno: str) -> int:. Kolekce popíšeš jako list[int] nebo dict[str, int], možnost bez hodnoty jako str | None. Čtou je lidé a editory, za běhu je Python nekontroluje.",
-    "en": "An annotation says what a function expects and returns: def cena(kusu: int, jmeno: str) -> int:. Collections are written as list[int] or dict[str, int], a possibly missing value as str | None. People and editors read them, Python does not check them while running."
+    "cs": "Anotace říká, co funkce čeká a co vrací: def cena(kusu: int, jmeno: str) -> int:. Kolekce popíšeš jako list[int] nebo dict[str, int], dvojici textu a čísla jako tuple[str, int], možnost bez hodnoty jako str | None. Čtou je lidé a editory, za běhu je Python nekontroluje.",
+    "en": "An annotation says what a function expects and returns: def cena(kusu: int, jmeno: str) -> int:. Collections are written as list[int] or dict[str, int], a pair of text and number as tuple[str, int], a possibly missing value as str | None. People and editors read them, Python does not check them while running."
    },
    "tip": {
-    "cs": "Anotace říká, co funkce čeká a co vrací: def cena(kusu: int, jmeno: str) -> int:. Kolekce popíšeš jako list[int] nebo dict[str, int], možnost bez hodnoty jako str | None. Čtou je lidé a editory, za běhu je Python nekontroluje.",
-    "en": "An annotation says what a function expects and returns: def cena(kusu: int, jmeno: str) -> int:. Collections are written as list[int] or dict[str, int], a possibly missing value as str | None. People and editors read them, Python does not check them while running."
+    "cs": "Anotace říká, co funkce čeká a co vrací: def cena(kusu: int, jmeno: str) -> int:. Kolekce popíšeš jako list[int] nebo dict[str, int], dvojici textu a čísla jako tuple[str, int], možnost bez hodnoty jako str | None. Čtou je lidé a editory, za běhu je Python nekontroluje.",
+    "en": "An annotation says what a function expects and returns: def cena(kusu: int, jmeno: str) -> int:. Collections are written as list[int] or dict[str, int], a pair of text and number as tuple[str, int], a possibly missing value as str | None. People and editors read them, Python does not check them while running."
    },
    "mistake": {
     "cs": "Anotace int nepřevede text na číslo. Převod si pořád píšeš sám.",
@@ -1468,21 +1468,21 @@
     "en": "Ready-made collections"
    },
    "text": {
-    "cs": "Modul collections má kolekce pro časté práce. Counter počítá výskyty, defaultdict si chybějící hodnotu sám založí a deque rychle přidává i ubírá na obou koncích. Modul heapq udrží v seznamu haldu, ze které heappop vždy vydá nejmenší prvek.",
-    "en": "The collections module has collections for common jobs. Counter counts occurrences, defaultdict creates a missing value by itself and deque quickly adds and removes at both ends. The heapq module keeps a heap in a list, from which heappop always takes the smallest item."
+    "cs": "Modul collections má kolekce pro časté práce. Counter(data) spočítá výskyty: pocty[x] je počet, neznámé x má 0 a pocty.most_common(3) vrátí tři nejčastější dvojice (hodnota, počet). defaultdict(list) si pro nový klíč sám založí prázdný seznam. deque(data) je fronta, která rychle pracuje na obou koncích: append a pop vpravo, appendleft a popleft vlevo, remove(x) vyjme první výskyt x (a skončí ValueError, když tam není). Modul heapq udrží v seznamu haldu: heapify(seznam) ji vytvoří, heappush(halda, x) přidá a heappop(halda) vydá vždy nejmenší prvek. heapq.nsmallest(3, data) a nlargest(3, data) vyberou pár krajních hodnot bez řazení všeho a umějí i key.",
+    "en": "The collections module has collections for common jobs. Counter(data) counts occurrences: pocty[x] is the count, an unknown x has 0 and pocty.most_common(3) returns the three most frequent pairs (value, count). defaultdict(list) creates an empty list for a new key by itself. deque(data) is a queue that works quickly at both ends: append and pop on the right, appendleft and popleft on the left, remove(x) takes out the first x (and ends with a ValueError when it is not there). The heapq module keeps a heap in a list: heapify(seznam) makes it, heappush(halda, x) adds and heappop(halda) always gives the smallest item. heapq.nsmallest(3, data) and nlargest(3, data) pick a few extreme values without sorting everything, and they accept key too."
    },
    "tip": {
-    "cs": "Modul collections má kolekce pro časté práce. Counter počítá výskyty, defaultdict si chybějící hodnotu sám založí a deque rychle přidává i ubírá na obou koncích. Modul heapq udrží v seznamu haldu, ze které heappop vždy vydá nejmenší prvek.",
-    "en": "The collections module has collections for common jobs. Counter counts occurrences, defaultdict creates a missing value by itself and deque quickly adds and removes at both ends. The heapq module keeps a heap in a list, from which heappop always takes the smallest item."
+    "cs": "Modul collections má kolekce pro časté práce. Counter(data) spočítá výskyty: pocty[x] je počet, neznámé x má 0 a pocty.most_common(3) vrátí tři nejčastější dvojice (hodnota, počet). defaultdict(list) si pro nový klíč sám založí prázdný seznam. deque(data) je fronta, která rychle pracuje na obou koncích: append a pop vpravo, appendleft a popleft vlevo, remove(x) vyjme první výskyt x (a skončí ValueError, když tam není). Modul heapq udrží v seznamu haldu: heapify(seznam) ji vytvoří, heappush(halda, x) přidá a heappop(halda) vydá vždy nejmenší prvek. heapq.nsmallest(3, data) a nlargest(3, data) vyberou pár krajních hodnot bez řazení všeho a umějí i key.",
+    "en": "The collections module has collections for common jobs. Counter(data) counts occurrences: pocty[x] is the count, an unknown x has 0 and pocty.most_common(3) returns the three most frequent pairs (value, count). defaultdict(list) creates an empty list for a new key by itself. deque(data) is a queue that works quickly at both ends: append and pop on the right, appendleft and popleft on the left, remove(x) takes out the first x (and ends with a ValueError when it is not there). The heapq module keeps a heap in a list: heapify(seznam) makes it, heappush(halda, x) adds and heappop(halda) always gives the smallest item. heapq.nsmallest(3, data) and nlargest(3, data) pick a few extreme values without sorting everything, and they accept key too."
    },
    "mistake": {
     "cs": "Halda není seřazený seznam. Jistý je jen první prvek, zbytek vydá popořadě teprve heappop.",
     "en": "A heap is not a sorted list. Only the first item is certain; the rest comes in order only through heappop."
    },
    "example": {
-    "code": "import heapq\n\nhalda = [7, 3, {v}]\nheapq.heapify(halda)\nheapq.heappop(halda)\nprint(heapq.heappop(halda))\n",
+    "code": "from collections import Counter, deque\n\nfronta = deque([\"Eva\", \"Ota\"])\nfronta.append(\"Jan\")\nfronta.appendleft(\"Iva\")\nprvni = fronta.popleft()\n\npocty = Counter([1, 2, 1, {v}])\nprint(prvni, len(fronta), pocty[1])\n",
     "entry": "main",
-    "start": 5,
+    "start": 1,
     "note": {
      "cs": "Změň vstup a sleduj výsledek.",
      "en": "Change the input and watch the result."
@@ -1490,18 +1490,18 @@
    },
    "question": {
     "q": {
-     "cs": "Co ukázka vypíše pro hodnotu 5?",
-     "en": "What does the example print for 5?"
+     "cs": "Co ukázka vypíše pro hodnotu 1?",
+     "en": "What does the example print for 1?"
     },
     "options": [
-     "5",
-     "3",
-     "7"
+     "Iva 3 3",
+     "Eva 3 3",
+     "Iva 4 2"
     ],
     "correct": 0,
     "why": {
-     "cs": "První heappop vydá trojku a zahodí ji. Druhý vydá nejmenší ze zbylých, tedy 5.",
-     "en": "The first heappop gives three and drops it. The second gives the smallest of the rest, which is 5."
+     "cs": "Iva se postavila dopředu, a proto odešla první. Zbyli tři. Jednička je v seznamu třikrát.",
+     "en": "Iva stepped to the front, so she left first. Three remained. The number one is in the list three times."
     }
    }
   },
@@ -1554,12 +1554,12 @@
     "en": "What changes and what does not"
    },
    "text": {
-    "cs": "Seznam, slovník a množina se mění na místě a změnu vidí každé jméno, které na ně ukazuje. Číslo, text a n-tice se nemění, operace vrátí novou hodnotu. copy() kopíruje jen vnější úroveň, copy.deepcopy všechny. @dataclass(frozen=True) vyrobí objekt, do kterého už nejde zapsat, a replace z něj udělá upravenou kopii.",
-    "en": "A list, a dictionary and a set change in place, and every name pointing at them sees the change. A number, a text and a tuple do not change; operations return a new value. copy() copies only the outer level, copy.deepcopy all of them. @dataclass(frozen=True) makes an object that cannot be written to, and replace makes an altered copy of it."
+    "cs": "Seznam, slovník a množina se mění na místě a změnu vidí každé jméno, které na ně ukazuje. Číslo, text a n-tice se nemění, operace vrátí novou hodnotu. seznam.copy() kopíruje jen vnější úroveň, deepcopy(seznam) všechny, přineseš ji přes from copy import deepcopy. @dataclass(frozen=True) vyrobí objekt, do kterého už nejde zapsat, a replace(objekt, vek=5) z modulu dataclasses z něj udělá upravenou kopii.",
+    "en": "A list, a dictionary and a set change in place, and every name pointing at them sees the change. A number, a text and a tuple do not change; operations return a new value. seznam.copy() copies only the outer level, deepcopy(seznam) all of them; you get it with from copy import deepcopy. @dataclass(frozen=True) makes an object that cannot be written to, and replace(objekt, vek=5) from the dataclasses module makes an altered copy of it."
    },
    "tip": {
-    "cs": "Seznam, slovník a množina se mění na místě a změnu vidí každé jméno, které na ně ukazuje. Číslo, text a n-tice se nemění, operace vrátí novou hodnotu. copy() kopíruje jen vnější úroveň, copy.deepcopy všechny. @dataclass(frozen=True) vyrobí objekt, do kterého už nejde zapsat, a replace z něj udělá upravenou kopii.",
-    "en": "A list, a dictionary and a set change in place, and every name pointing at them sees the change. A number, a text and a tuple do not change; operations return a new value. copy() copies only the outer level, copy.deepcopy all of them. @dataclass(frozen=True) makes an object that cannot be written to, and replace makes an altered copy of it."
+    "cs": "Seznam, slovník a množina se mění na místě a změnu vidí každé jméno, které na ně ukazuje. Číslo, text a n-tice se nemění, operace vrátí novou hodnotu. seznam.copy() kopíruje jen vnější úroveň, deepcopy(seznam) všechny, přineseš ji přes from copy import deepcopy. @dataclass(frozen=True) vyrobí objekt, do kterého už nejde zapsat, a replace(objekt, vek=5) z modulu dataclasses z něj udělá upravenou kopii.",
+    "en": "A list, a dictionary and a set change in place, and every name pointing at them sees the change. A number, a text and a tuple do not change; operations return a new value. seznam.copy() copies only the outer level, deepcopy(seznam) all of them; you get it with from copy import deepcopy. @dataclass(frozen=True) makes an object that cannot be written to, and replace(objekt, vek=5) from the dataclasses module makes an altered copy of it."
    },
    "mistake": {
     "cs": "Výchozí hodnota parametru vznikne jednou. def pridej(x, seznam=[]) používá při všech voláních tentýž seznam, správně je seznam=None.",
@@ -1640,21 +1640,21 @@
     "en": "Clean-up under all circumstances"
    },
    "text": {
-    "cs": "Co otevřeš, musíš zavřít, i když uprostřed nastane chyba. Příkaz with to pohlídá: na začátku zavolá __enter__ a při odchodu z bloku vždy __exit__. Vlastní kontext napíšeš jako třídu s těmito metodami, nebo jako generátor s dekorátorem contextlib.contextmanager. Pro jednorázový úklid stačí finally.",
-    "en": "What you open you must close, even when an error happens in the middle. The with statement takes care of it: it calls __enter__ at the start and always __exit__ on leaving the block. You write your own context as a class with these methods, or as a generator with the decorator contextlib.contextmanager. For a one-off clean-up finally is enough."
+    "cs": "Co otevřeš, musíš zavřít, i když uprostřed nastane chyba. Příkaz with to pohlídá. Vlastní kontext napíšeš jako třídu se dvěma metodami. __enter__(self) proběhne na začátku bloku a co vrátí, uloží se do jména za as. __exit__(self, druh, chyba, stopa) proběhne při odchodu z bloku vždycky. Její tři parametry popisují výjimku, která blok přerušila: druh je třída výjimky, chyba výjimka sama a stopa místo v programu. Když blok skončil v pořádku, jsou všechny tři None. Podmínka if druh is not None tedy znamená „stala se chyba“. Pro jednorázový úklid stačí finally. V oblasti 16 poznáš yield a s ním kratší zápis kontextu, dekorátor contextlib.contextmanager.",
+    "en": "What you open you must close, even when an error happens in the middle. The with statement takes care of it. You write your own context as a class with two methods. __enter__(self) runs at the start of the block and what it returns goes to the name after as. __exit__(self, druh, chyba, stopa) always runs on leaving the block. Its three parameters describe the exception that broke the block: druh is the class of the exception, chyba the exception itself and stopa the place in the program. When the block ended well, all three are None. The condition if druh is not None therefore means “an error happened”. For a one-off clean-up finally is enough. In region 16 you will meet yield and with it a shorter way to write a context, the decorator contextlib.contextmanager."
    },
    "tip": {
-    "cs": "Co otevřeš, musíš zavřít, i když uprostřed nastane chyba. Příkaz with to pohlídá: na začátku zavolá __enter__ a při odchodu z bloku vždy __exit__. Vlastní kontext napíšeš jako třídu s těmito metodami, nebo jako generátor s dekorátorem contextlib.contextmanager. Pro jednorázový úklid stačí finally.",
-    "en": "What you open you must close, even when an error happens in the middle. The with statement takes care of it: it calls __enter__ at the start and always __exit__ on leaving the block. You write your own context as a class with these methods, or as a generator with the decorator contextlib.contextmanager. For a one-off clean-up finally is enough."
+    "cs": "Co otevřeš, musíš zavřít, i když uprostřed nastane chyba. Příkaz with to pohlídá. Vlastní kontext napíšeš jako třídu se dvěma metodami. __enter__(self) proběhne na začátku bloku a co vrátí, uloží se do jména za as. __exit__(self, druh, chyba, stopa) proběhne při odchodu z bloku vždycky. Její tři parametry popisují výjimku, která blok přerušila: druh je třída výjimky, chyba výjimka sama a stopa místo v programu. Když blok skončil v pořádku, jsou všechny tři None. Podmínka if druh is not None tedy znamená „stala se chyba“. Pro jednorázový úklid stačí finally. V oblasti 16 poznáš yield a s ním kratší zápis kontextu, dekorátor contextlib.contextmanager.",
+    "en": "What you open you must close, even when an error happens in the middle. The with statement takes care of it. You write your own context as a class with two methods. __enter__(self) runs at the start of the block and what it returns goes to the name after as. __exit__(self, druh, chyba, stopa) always runs on leaving the block. Its three parameters describe the exception that broke the block: druh is the class of the exception, chyba the exception itself and stopa the place in the program. When the block ended well, all three are None. The condition if druh is not None therefore means “an error happened”. For a one-off clean-up finally is enough. In region 16 you will meet yield and with it a shorter way to write a context, the decorator contextlib.contextmanager."
    },
    "mistake": {
     "cs": "Když __exit__ vrátí True, výjimka se tiše ztratí. Běžný úklid nevrací nic a chybu pustí dál.",
     "en": "When __exit__ returns True, the exception silently disappears. Ordinary clean-up returns nothing and lets the error through."
    },
    "example": {
-    "code": "denik = []\ntry:\n    try:\n        denik.append({v} // 0)\n    finally:\n        denik.append(\"úklid\")\nexcept ZeroDivisionError:\n    denik.append(\"chyba\")\nprint(\", \".join(denik))\n",
+    "code": "denik = []\n\nclass Dvere:\n    def __enter__(self):\n        denik.append(\"odemčeno\")\n\n    def __exit__(self, druh, chyba, stopa):\n        if druh is None:\n            denik.append(\"zamčeno\")\n        else:\n            denik.append(\"zamčeno po chybě\")\n\ntry:\n    with Dvere():\n        denik.append(str(10 // {v}))\nexcept ZeroDivisionError:\n    denik.append(\"chyba\")\nprint(\", \".join(denik))\n",
     "entry": "main",
-    "start": 3,
+    "start": 0,
     "note": {
      "cs": "Změň vstup a sleduj výsledek.",
      "en": "Change the input and watch the result."
@@ -1662,18 +1662,18 @@
    },
    "question": {
     "q": {
-     "cs": "Co ukázka vypíše pro hodnotu 3?",
-     "en": "What does the example print for 3?"
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
     },
     "options": [
-     "úklid, chyba",
-     "chyba, úklid",
-     "chyba"
+     "odemčeno, zamčeno po chybě, chyba",
+     "odemčeno, chyba, zamčeno po chybě",
+     "odemčeno, chyba"
     ],
     "correct": 0,
     "why": {
-     "cs": "finally proběhne při odchodu z vnitřního bloku, tedy dřív, než se k výjimce dostane vnější except.",
-     "en": "finally runs on leaving the inner block, before the outer except gets to the exception."
+     "cs": "Dělení nulou přeruší blok. Nejdřív proběhne __exit__ a teprve potom se výjimka dostane k except.",
+     "en": "Division by zero breaks the block. First __exit__ runs and only then does the exception get to except."
     }
    }
   },
@@ -1683,21 +1683,21 @@
     "en": "Do not trust foreign data"
    },
    "text": {
-    "cs": "Vstup od lidí kontroluj na jednom místě, hned na kraji programu, a dál už pracuj jen s hotovými správnými hodnotami. Ověř postupně, že údaj existuje, má správný typ, správný tvar a rozumný rozsah. Tvar textu popíše vzor: re.fullmatch(r\"[0-9]{1,3}\", text) pustí jen jednu až tři číslice.",
-    "en": "Check input from people in one place, right at the edge of the program, and work only with finished valid values from there on. Verify step by step that the item exists, has the right type, the right shape and a sensible range. A pattern describes the shape of a text: re.fullmatch(r\"[0-9]{1,3}\", text) lets through only one to three digits."
+    "cs": "Vstup od lidí kontroluj na jednom místě, hned na kraji programu, a dál už pracuj jen s hotovými správnými hodnotami. Ověř postupně, že údaj existuje, má správný typ, správný tvar a rozumný rozsah. Typ zjistí isinstance(vek, int), odpoví True, nebo False. Tvar textu popíše vzor z modulu re. [0-9] je jedna číslice, [A-Z] jedno velké písmeno a [abc] jeden z vyjmenovaných znaků. Značka za znakem nebo závorkou říká, kolikrát tam smí být: ? nejvýš jednou, + aspoň jednou, * kolikrát chceš, i ani jednou, {2} přesně dvakrát a {1,3} jednou až třikrát. re.fullmatch(r\"-?[0-9]{1,3}\", text) tedy pustí nepovinné minus a za ním jednu až tři číslice. Pro text, který nesedí, vrátí None.",
+    "en": "Check input from people in one place, right at the edge of the program, and work only with finished valid values from there on. Verify step by step that the item exists, has the right type, the right shape and a sensible range. isinstance(vek, int) checks the type and answers True or False. A pattern from the re module describes the shape of a text. [0-9] is one digit, [A-Z] one capital letter and [abc] one of the listed characters. A mark after a character or bracket says how many times it may occur: ? at most once, + at least once, * any number of times, even none, {2} exactly twice and {1,3} one to three times. So re.fullmatch(r\"-?[0-9]{1,3}\", text) lets through an optional minus followed by one to three digits. For a text that does not fit it returns None."
    },
    "tip": {
-    "cs": "Vstup od lidí kontroluj na jednom místě, hned na kraji programu, a dál už pracuj jen s hotovými správnými hodnotami. Ověř postupně, že údaj existuje, má správný typ, správný tvar a rozumný rozsah. Tvar textu popíše vzor: re.fullmatch(r\"[0-9]{1,3}\", text) pustí jen jednu až tři číslice.",
-    "en": "Check input from people in one place, right at the edge of the program, and work only with finished valid values from there on. Verify step by step that the item exists, has the right type, the right shape and a sensible range. A pattern describes the shape of a text: re.fullmatch(r\"[0-9]{1,3}\", text) lets through only one to three digits."
+    "cs": "Vstup od lidí kontroluj na jednom místě, hned na kraji programu, a dál už pracuj jen s hotovými správnými hodnotami. Ověř postupně, že údaj existuje, má správný typ, správný tvar a rozumný rozsah. Typ zjistí isinstance(vek, int), odpoví True, nebo False. Tvar textu popíše vzor z modulu re. [0-9] je jedna číslice, [A-Z] jedno velké písmeno a [abc] jeden z vyjmenovaných znaků. Značka za znakem nebo závorkou říká, kolikrát tam smí být: ? nejvýš jednou, + aspoň jednou, * kolikrát chceš, i ani jednou, {2} přesně dvakrát a {1,3} jednou až třikrát. re.fullmatch(r\"-?[0-9]{1,3}\", text) tedy pustí nepovinné minus a za ním jednu až tři číslice. Pro text, který nesedí, vrátí None.",
+    "en": "Check input from people in one place, right at the edge of the program, and work only with finished valid values from there on. Verify step by step that the item exists, has the right type, the right shape and a sensible range. isinstance(vek, int) checks the type and answers True or False. A pattern from the re module describes the shape of a text. [0-9] is one digit, [A-Z] one capital letter and [abc] one of the listed characters. A mark after a character or bracket says how many times it may occur: ? at most once, + at least once, * any number of times, even none, {2} exactly twice and {1,3} one to three times. So re.fullmatch(r\"-?[0-9]{1,3}\", text) lets through an optional minus followed by one to three digits. For a text that does not fit it returns None."
    },
    "mistake": {
     "cs": "re.match hlídá jen začátek textu, takže pustí i „12abc“. Na kontrolu celého textu patří re.fullmatch.",
     "en": "re.match watches only the start of the text, so it lets “12abc” through. To check the whole text use re.fullmatch."
    },
    "example": {
-    "code": "import re\n\ntext = str({v})\nprint(bool(re.fullmatch(r\"[1-9][0-9]\", text)))\n",
+    "code": "import re\n\ntext = str({v})\nprint(bool(re.fullmatch(r\"-?[1-9][0-9]*\", text)))\n",
     "entry": "main",
-    "start": 7,
+    "start": 0,
     "note": {
      "cs": "Změň vstup a sleduj výsledek.",
      "en": "Change the input and watch the result."
@@ -1705,8 +1705,8 @@
    },
    "question": {
     "q": {
-     "cs": "Co ukázka vypíše pro hodnotu 7?",
-     "en": "What does the example print for 7?"
+     "cs": "Co ukázka vypíše pro hodnotu 0?",
+     "en": "What does the example print for 0?"
     },
     "options": [
      "True",
@@ -1715,8 +1715,8 @@
     ],
     "correct": 2,
     "why": {
-     "cs": "Vzor chce dva znaky, první od 1 do 9 a druhý od 0 do 9. Samotná sedmička je krátká.",
-     "en": "The pattern wants two characters, the first 1 to 9 and the second 0 to 9. A single seven is too short."
+     "cs": "Minus je nepovinné a hvězdička dovolí i žádnou další číslici. První číslice ale musí být od 1 do 9, a proto nula nesedí.",
+     "en": "The minus is optional and the star allows no further digit at all. But the first digit must be 1 to 9, so zero does not fit."
     }
    }
   },
@@ -1726,19 +1726,19 @@
     "en": "Tests that guard something"
    },
    "text": {
-    "cs": "Test spustí kousek programu a porovná výsledek s tím, co má vyjít. Stačí na to assert, ve větším projektu třída odvozená od unittest.TestCase: každá metoda test_… je jedna zkouška, setUp připraví data a assertEqual nebo assertRaises porovnává. Zkoušej běžný případ, obě strany každé hranice a prázdný vstup.",
-    "en": "A test runs a piece of the program and compares the result with what should come out. assert is enough for that; in a larger project use a class derived from unittest.TestCase: every method test_… is one test, setUp prepares the data and assertEqual or assertRaises compares. Try the usual case, both sides of every boundary and an empty input."
+    "cs": "Test spustí kousek programu a porovná výsledek s tím, co má vyjít. Stačí na to assert podmínka, která při nepravdě vyvolá AssertionError. Ve větším projektu napiš třídu odvozenou od unittest.TestCase: každá metoda test_… je jedna zkouška a setUp připraví data před každou z nich. self.assertEqual(výsledek, očekávání) porovná dvě hodnoty, self.assertTrue(x) čeká pravdu a blok with self.assertRaises(ValueError): projde, jen když v něm ta výjimka nastane. Zkoušej běžný případ, obě strany každé hranice a prázdný vstup.",
+    "en": "A test runs a piece of the program and compares the result with what should come out. assert condition is enough for that; it raises AssertionError when the condition is false. In a larger project write a class derived from unittest.TestCase: every method test_… is one test and setUp prepares the data before each of them. self.assertEqual(result, expected) compares two values, self.assertTrue(x) wants a true value and the block with self.assertRaises(ValueError): passes only when that exception happens inside it. Try the usual case, both sides of every boundary and an empty input."
    },
    "tip": {
-    "cs": "Test spustí kousek programu a porovná výsledek s tím, co má vyjít. Stačí na to assert, ve větším projektu třída odvozená od unittest.TestCase: každá metoda test_… je jedna zkouška, setUp připraví data a assertEqual nebo assertRaises porovnává. Zkoušej běžný případ, obě strany každé hranice a prázdný vstup.",
-    "en": "A test runs a piece of the program and compares the result with what should come out. assert is enough for that; in a larger project use a class derived from unittest.TestCase: every method test_… is one test, setUp prepares the data and assertEqual or assertRaises compares. Try the usual case, both sides of every boundary and an empty input."
+    "cs": "Test spustí kousek programu a porovná výsledek s tím, co má vyjít. Stačí na to assert podmínka, která při nepravdě vyvolá AssertionError. Ve větším projektu napiš třídu odvozenou od unittest.TestCase: každá metoda test_… je jedna zkouška a setUp připraví data před každou z nich. self.assertEqual(výsledek, očekávání) porovná dvě hodnoty, self.assertTrue(x) čeká pravdu a blok with self.assertRaises(ValueError): projde, jen když v něm ta výjimka nastane. Zkoušej běžný případ, obě strany každé hranice a prázdný vstup.",
+    "en": "A test runs a piece of the program and compares the result with what should come out. assert condition is enough for that; it raises AssertionError when the condition is false. In a larger project write a class derived from unittest.TestCase: every method test_… is one test and setUp prepares the data before each of them. self.assertEqual(result, expected) compares two values, self.assertTrue(x) wants a true value and the block with self.assertRaises(ValueError): passes only when that exception happens inside it. Try the usual case, both sides of every boundary and an empty input."
    },
    "mistake": {
     "cs": "Test, který nikdy neselhal, nemusí nic hlídat. Zkus funkci schválně pokazit a podívej se, jestli zčervená.",
     "en": "A test that has never failed may guard nothing. Break the function on purpose and see whether the test turns red."
    },
    "example": {
-    "code": "def vstupne(vek):\n    return 0 if vek < 6 else 10\n\ntry:\n    assert vstupne({v}) == 0\n    print(\"prošel\")\nexcept AssertionError:\n    print(\"selhal\")\n",
+    "code": "import unittest\n\ndef vstupne(vek):\n    return 0 if vek < 6 else 10\n\nclass TestVstupneho(unittest.TestCase):\n    def test_dite(self):\n        self.assertEqual(vstupne({v}), 0)\n\ntry:\n    TestVstupneho().test_dite()\n    print(\"prošel\")\nexcept AssertionError as chyba:\n    print(\"selhal:\", chyba)\n",
     "entry": "main",
     "start": 6,
     "note": {
@@ -1753,13 +1753,13 @@
     },
     "options": [
      "prošel",
-     "selhal",
-     "0"
+     "selhal: 10 != 0",
+     "selhal: 0 != 10"
     ],
     "correct": 1,
     "why": {
-     "cs": "Šestiletý už platí, protože podmínka chce ostře méně než 6. Test proto selhal a hranici odhalil.",
-     "en": "A six-year-old already pays because the condition wants strictly less than 6. So the test failed and revealed the boundary."
+     "cs": "Šestiletý už platí, protože podmínka chce ostře méně než 6. assertEqual ukáže nejdřív výsledek a pak očekávání. Doma testy spustí příkaz python -m unittest.",
+     "en": "A six-year-old already pays because the condition wants strictly less than 6. assertEqual shows the result first and then the expectation. At home the command python -m unittest runs the tests."
     }
    }
   },
@@ -1898,19 +1898,19 @@
     "en": "A common interface"
    },
    "text": {
-    "cs": "Python se neptá, čím objekt je, ale co umí. Když mají třídy stejné metody, může s nimi pracovat jeden kód. Protocol z modulu typing takovou dohodu popíše pro čtenáře a kontrolu typů, třídy ho dědit nemusejí. ABC s @abstractmethod je přísnější: potomek, kterému metoda chybí, vůbec nevznikne. Stejně fungují i zvláštní metody: s __len__ jde na objekt použít len, s __iter__ ho projde for a s __lt__ ho seřadí sorted.",
-    "en": "Python does not ask what an object is but what it can do. When classes have the same methods, one piece of code can work with them all. Protocol from the typing module describes such an agreement for readers and type checkers; classes need not inherit from it. An ABC with @abstractmethod is stricter: a child missing the method cannot be created at all. Special methods work the same way: __len__ makes len usable on an object, __iter__ lets for walk through it and __lt__ lets sorted order it."
+    "cs": "Python se neptá, čím objekt je, ale co umí. Když mají třídy stejné metody, může s nimi pracovat jeden kód. Dohodu, co mají umět, zapíšeš dvěma způsoby. Protocol z modulu typing ji popíše pro čtenáře a kontrolu typů, třídy ho dědit nemusejí. ABC z modulu abc je přísnější: třídy od něj dědí a potomek, kterému chybí metoda označená @abstractmethod, vůbec nevznikne. Stejně fungují i zvláštní metody: s __len__ jde na objekt použít len, s __iter__ ho projde for a s __lt__ ho seřadí sorted. Když údaje pro novou věc přijdou jako slovník, rozlož ho dvěma hvězdičkami: Sova(**{\"jmeno\": \"Hú\", \"vek\": 3}) je totéž co Sova(jmeno=\"Hú\", vek=3). Chybějící nebo přebytečný údaj skončí chybou TypeError. Jedna hvězdička stejně rozloží seznam: Sova(*[\"Hú\", 3]).",
+    "en": "Python does not ask what an object is but what it can do. When classes have the same methods, one piece of code can work with them all. You can write down the agreement on what they must do in two ways. Protocol from the typing module describes it for readers and type checkers; classes need not inherit from it. ABC from the abc module is stricter: classes inherit from it and a child missing a method marked @abstractmethod cannot be created at all. Special methods work the same way: __len__ makes len usable on an object, __iter__ lets for walk through it and __lt__ lets sorted order it. When the data for a new thing arrive as a dictionary, spread it with two asterisks: Sova(**{\"jmeno\": \"Hú\", \"vek\": 3}) is the same as Sova(jmeno=\"Hú\", vek=3). A missing or extra value ends with a TypeError. One asterisk spreads a list the same way: Sova(*[\"Hú\", 3])."
    },
    "tip": {
-    "cs": "Python se neptá, čím objekt je, ale co umí. Když mají třídy stejné metody, může s nimi pracovat jeden kód. Protocol z modulu typing takovou dohodu popíše pro čtenáře a kontrolu typů, třídy ho dědit nemusejí. ABC s @abstractmethod je přísnější: potomek, kterému metoda chybí, vůbec nevznikne. Stejně fungují i zvláštní metody: s __len__ jde na objekt použít len, s __iter__ ho projde for a s __lt__ ho seřadí sorted.",
-    "en": "Python does not ask what an object is but what it can do. When classes have the same methods, one piece of code can work with them all. Protocol from the typing module describes such an agreement for readers and type checkers; classes need not inherit from it. An ABC with @abstractmethod is stricter: a child missing the method cannot be created at all. Special methods work the same way: __len__ makes len usable on an object, __iter__ lets for walk through it and __lt__ lets sorted order it."
+    "cs": "Python se neptá, čím objekt je, ale co umí. Když mají třídy stejné metody, může s nimi pracovat jeden kód. Dohodu, co mají umět, zapíšeš dvěma způsoby. Protocol z modulu typing ji popíše pro čtenáře a kontrolu typů, třídy ho dědit nemusejí. ABC z modulu abc je přísnější: třídy od něj dědí a potomek, kterému chybí metoda označená @abstractmethod, vůbec nevznikne. Stejně fungují i zvláštní metody: s __len__ jde na objekt použít len, s __iter__ ho projde for a s __lt__ ho seřadí sorted. Když údaje pro novou věc přijdou jako slovník, rozlož ho dvěma hvězdičkami: Sova(**{\"jmeno\": \"Hú\", \"vek\": 3}) je totéž co Sova(jmeno=\"Hú\", vek=3). Chybějící nebo přebytečný údaj skončí chybou TypeError. Jedna hvězdička stejně rozloží seznam: Sova(*[\"Hú\", 3]).",
+    "en": "Python does not ask what an object is but what it can do. When classes have the same methods, one piece of code can work with them all. You can write down the agreement on what they must do in two ways. Protocol from the typing module describes it for readers and type checkers; classes need not inherit from it. ABC from the abc module is stricter: classes inherit from it and a child missing a method marked @abstractmethod cannot be created at all. Special methods work the same way: __len__ makes len usable on an object, __iter__ lets for walk through it and __lt__ lets sorted order it. When the data for a new thing arrive as a dictionary, spread it with two asterisks: Sova(**{\"jmeno\": \"Hú\", \"vek\": 3}) is the same as Sova(jmeno=\"Hú\", vek=3). A missing or extra value ends with a TypeError. One asterisk spreads a list the same way: Sova(*[\"Hú\", 3])."
    },
    "mistake": {
     "cs": "Řada větví if isinstance(…) znamená, že chybí společná metoda. Nový druh pak musíš dopsat na všechna místa.",
     "en": "A chain of if isinstance(…) branches means a common method is missing. A new kind then has to be added everywhere."
    },
    "example": {
-    "code": "class Pes:\n    def hlasitost(self):\n        return 1\n\nclass Drak:\n    def hlasitost(self):\n        return {v}\n\nprint(sum(zvire.hlasitost() for zvire in [Pes(), Drak(), Pes()]))\n",
+    "code": "from abc import ABC, abstractmethod\nfrom typing import Protocol\n\nclass Hlasity(Protocol):\n    def hlasitost(self) -> int: ...\n\nclass Zvire(ABC):\n    @abstractmethod\n    def hlasitost(self): ...\n\nclass Pes(Zvire):\n    def hlasitost(self):\n        return 1\n\nclass Drak(Zvire):\n    def hlasitost(self):\n        return {v}\n\nclass Zvon:\n    def hlasitost(self):\n        return 3\n\ndef hluk(zdroje: list[Hlasity]) -> int:\n    return sum(zdroj.hlasitost() for zdroj in zdroje)\n\nprint(hluk([Pes(), Drak(), Zvon()]))\n",
     "entry": "main",
     "start": 5,
     "note": {
@@ -1924,14 +1924,14 @@
      "en": "What does the example print for 5?"
     },
     "options": [
-     "7",
+     "9",
      "6",
-     "3"
+     "8"
     ],
     "correct": 0,
     "why": {
-     "cs": "Dva psi po jedné a drak za 5. Sčítání se nestará, která třída odpovídá.",
-     "en": "Two dogs with one each and a dragon with 5. The summing does not care which class answers."
+     "cs": "Pes 1, drak 5 a zvon 3. Zvon od nikoho nedědí, ale metodu hlasitost má, a víc funkce hluk nechce. Samotné Zvire() by skončilo chybou, je abstraktní.",
+     "en": "The dog 1, the dragon 5 and the bell 3. Zvon inherits from nothing, but it has the method hlasitost and hluk wants no more. Zvire() alone would end with an error because it is abstract."
     }
    }
   },
@@ -2027,19 +2027,19 @@
     "en": "Storage: json and csv"
    },
    "text": {
-    "cs": "Aby si program pamatoval data i po skončení, zapiš je do souboru. Pro celý stav programu se hodí JSON: json.dumps udělá ze slovníků a seznamů text, json.loads z něj udělá zase data. Tabulku pro lidi a tabulkové programy zapisuje modul csv, který správně obalí i hodnoty s čárkou. Vlastní objekty před uložením převeď na slovníky, u dataclass to umí asdict.",
-    "en": "For a program to remember data after it ends, write them to a file. JSON suits the whole state of a program: json.dumps turns dictionaries and lists into text, json.loads turns it back into data. A table for people and spreadsheet programs is written by the csv module, which also quotes values with a comma correctly. Convert your own objects to dictionaries before saving; asdict does it for a dataclass."
+    "cs": "Aby si program pamatoval data i po skončení, zapiš je do souboru. Pro celý stav programu se hodí JSON: json.dumps(data) udělá ze slovníků a seznamů text a json.loads(text) z něj udělá zase data. S ensure_ascii=False zůstanou v textu háčky a čárky čitelné. Poškozený text ohlásí json.loads výjimkou json.JSONDecodeError, což je druh ValueError. Vlastní objekty před uložením převeď na slovníky, u dataclass to umí asdict(objekt) z modulu dataclasses. Tabulku pro lidi a tabulkové programy zapisuje modul csv. Soubor otevři s newline=\"\", vyrob si zapisovač tabulka = csv.writer(soubor) a každý řádek mu předej jako seznam: tabulka.writerow([\"Eva\", 2]). Hodnotu s čárkou sám obalí uvozovkami. Zpátky čte csv.reader(soubor), každý řádek je seznam textů, nebo csv.DictReader(soubor), tam je každý řádek slovník podle hlavičky.",
+    "en": "For a program to remember data after it ends, write them to a file. JSON suits the whole state of a program: json.dumps(data) turns dictionaries and lists into text and json.loads(text) turns it back into data. With ensure_ascii=False accented letters stay readable in the text. json.loads reports a damaged text with the exception json.JSONDecodeError, a kind of ValueError. Convert your own objects to dictionaries before saving; asdict(objekt) from the dataclasses module does it for a dataclass. A table for people and spreadsheet programs is written by the csv module. Open the file with newline=\"\", make a writer tabulka = csv.writer(soubor) and hand it each row as a list: tabulka.writerow([\"Eva\", 2]). It quotes a value with a comma by itself. csv.reader(soubor) reads it back, each row being a list of texts, or csv.DictReader(soubor), where each row is a dictionary by the header."
    },
    "tip": {
-    "cs": "Aby si program pamatoval data i po skončení, zapiš je do souboru. Pro celý stav programu se hodí JSON: json.dumps udělá ze slovníků a seznamů text, json.loads z něj udělá zase data. Tabulku pro lidi a tabulkové programy zapisuje modul csv, který správně obalí i hodnoty s čárkou. Vlastní objekty před uložením převeď na slovníky, u dataclass to umí asdict.",
-    "en": "For a program to remember data after it ends, write them to a file. JSON suits the whole state of a program: json.dumps turns dictionaries and lists into text, json.loads turns it back into data. A table for people and spreadsheet programs is written by the csv module, which also quotes values with a comma correctly. Convert your own objects to dictionaries before saving; asdict does it for a dataclass."
+    "cs": "Aby si program pamatoval data i po skončení, zapiš je do souboru. Pro celý stav programu se hodí JSON: json.dumps(data) udělá ze slovníků a seznamů text a json.loads(text) z něj udělá zase data. S ensure_ascii=False zůstanou v textu háčky a čárky čitelné. Poškozený text ohlásí json.loads výjimkou json.JSONDecodeError, což je druh ValueError. Vlastní objekty před uložením převeď na slovníky, u dataclass to umí asdict(objekt) z modulu dataclasses. Tabulku pro lidi a tabulkové programy zapisuje modul csv. Soubor otevři s newline=\"\", vyrob si zapisovač tabulka = csv.writer(soubor) a každý řádek mu předej jako seznam: tabulka.writerow([\"Eva\", 2]). Hodnotu s čárkou sám obalí uvozovkami. Zpátky čte csv.reader(soubor), každý řádek je seznam textů, nebo csv.DictReader(soubor), tam je každý řádek slovník podle hlavičky.",
+    "en": "For a program to remember data after it ends, write them to a file. JSON suits the whole state of a program: json.dumps(data) turns dictionaries and lists into text and json.loads(text) turns it back into data. With ensure_ascii=False accented letters stay readable in the text. json.loads reports a damaged text with the exception json.JSONDecodeError, a kind of ValueError. Convert your own objects to dictionaries before saving; asdict(objekt) from the dataclasses module does it for a dataclass. A table for people and spreadsheet programs is written by the csv module. Open the file with newline=\"\", make a writer tabulka = csv.writer(soubor) and hand it each row as a list: tabulka.writerow([\"Eva\", 2]). It quotes a value with a comma by itself. csv.reader(soubor) reads it back, each row being a list of texts, or csv.DictReader(soubor), where each row is a dictionary by the header."
    },
    "mistake": {
     "cs": "Z CSV se všechno vrátí jako text, takže čísla převeď. V JSON jsou klíče vždy texty a z n-tice se stane seznam.",
     "en": "Everything comes back from CSV as text, so convert the numbers. In JSON keys are always texts and a tuple becomes a list."
    },
    "example": {
-    "code": "import json\n\nstav = {\"patro\": 2, \"klice\": (1, {v})}\nnacteny = json.loads(json.dumps(stav))\nprint(nacteny[\"klice\"])\n",
+    "code": "import csv\nimport json\n\nwith open(\"hoste.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as soubor:\n    tabulka = csv.writer(soubor)\n    tabulka.writerow([\"jmeno\", \"noci\"])\n    tabulka.writerow([\"Eva\", {v}])\n\nwith open(\"hoste.csv\", encoding=\"utf-8\", newline=\"\") as soubor:\n    radky = list(csv.reader(soubor))\n\ntext = json.dumps([\"Eva\", {v}])\nprint(radky[1], json.loads(text))\n",
     "entry": "main",
     "start": 7,
     "note": {
@@ -2053,14 +2053,14 @@
      "en": "What does the example print for 7?"
     },
     "options": [
-     "[1, 7]",
-     "(1, 7)",
-     "\"[1, 7]\""
+     "['Eva', '7'] ['Eva', 7]",
+     "['Eva', 7] ['Eva', 7]",
+     "['jmeno', 'noci'] ['Eva', 7]"
     ],
     "correct": 0,
     "why": {
-     "cs": "JSON n-tici nezná, uloží ji jako seznam a seznam se také vrátí.",
-     "en": "JSON does not know tuples; it stores a list, and a list comes back."
+     "cs": "radky[0] je hlavička, radky[1] Eva. CSV vrátí všechno jako text, JSON si čísla pamatuje.",
+     "en": "radky[0] is the header, radky[1] is Eva. CSV returns everything as text, JSON remembers numbers."
     }
    }
   }
@@ -5073,6 +5073,138 @@
    ]
   },
   {
+   "id": "k_python_string_4",
+   "code_language": "python",
+   "entry": "roztrid",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Písmena, nebo číslice",
+    "en": "Letters or digits"
+   },
+   "story": {
+    "cs": "Funkce dostane seznam textů. Vrať seznam dvou čísel: kolik textů je jen z písmen a kolik jen z číslic.",
+    "en": "The function gets a list of texts. Return a list of two numbers: how many texts are only letters and how many only digits."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "def roztrid(texty):",
+   "starter_code": "def roztrid(texty):\n    pass\n",
+   "solution": "def roztrid(texty):\n    pismena = 0\n    cislice = 0\n    for text in texty:\n        if text.isalpha():\n            pismena += 1\n        elif text.isdigit():\n            cislice += 1\n    return [pismena, cislice]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "runa",
+       "42",
+       "a1"
+      ]
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "žába"
+      ]
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "",
+       " ",
+       "7",
+       "Žofie",
+       "dva draci"
+      ]
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_python_string_5",
+   "code_language": "python",
+   "entry": "stitky",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Čitelné štítky",
+    "en": "Readable labels"
+   },
+   "story": {
+    "cs": "Písař psal na štítky místo mezer pomlčky. Vrať nový seznam, ve kterém jsou v každém textu pomlčky nahrazené mezerami.",
+    "en": "The clerk wrote dashes on the labels instead of spaces. Return a new list where every dash in every text is replaced by a space."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "def stitky(texty):",
+   "starter_code": "def stitky(texty):\n    pass\n",
+   "solution": "def stitky(texty):\n    vysledek = []\n    for text in texty:\n        vysledek.append(text.replace(\"-\", \" \"))\n    return vysledek\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "rudý-drak",
+       "sůl"
+      ]
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "a-b-c"
+      ]
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "",
+       "--"
+      ]
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_python_py_slices",
    "code_language": "python",
    "entry": "cviceni",
@@ -7894,6 +8026,71 @@
    ]
   },
   {
+   "id": "k_python_py_format_4",
+   "code_language": "python",
+   "entry": "cviceni",
+   "concepts": [
+    "py_format"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Sloupec podle nejdelšího",
+    "en": "A column as wide as the longest"
+   },
+   "story": {
+    "cs": "Dostaneš seznam jmen. Každé doplň mezerami zprava na délku nejdelšího z nich a přidej za něj svislítko |. Vrať seznam hotových textů, pro prázdný seznam prázdný.",
+    "en": "You get a list of names. Pad each with spaces on the right to the length of the longest one and add a vertical bar | after it. Return the list of finished texts, an empty one for an empty list."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "def cviceni(jmena):",
+   "starter_code": "def cviceni(jmena):\n    pass\n",
+   "solution": "def cviceni(jmena):\n    sirka = 0\n    for jmeno in jmena:\n        sirka = max(sirka, len(jmeno))\n    return [f\"{jmeno:<{sirka}}|\" for jmeno in jmena]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "Eva",
+       "Maxmiliana"
+      ]
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "Bo"
+      ]
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "",
+       "Jan",
+       "Ota"
+      ]
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_python_py_files",
    "code_language": "python",
    "entry": "cviceni",
@@ -9786,8 +9983,8 @@
     "en": "A temporary setting"
    },
    "story": {
-    "cs": "Napiš kontext docasne(nastaveni, hodnota) s dekorátorem contextmanager. Uvnitř bloku má klíč \"jas\" novou hodnotu, po něm zase tu původní. Když klíč předtím chyběl, zase zmizí. Vrať trojici: jas uvnitř bloku, slovník po normálním konci bloku a slovník po bloku, ve kterém nastala chyba ValueError.",
-    "en": "Write a context docasne(nastaveni, hodnota) with the decorator contextmanager. Inside the block the key \"jas\" has the new value, after it the original one again. If the key was missing before, it disappears again. Return a triple: jas inside the block, the dictionary after the block ends normally and the dictionary after a block in which a ValueError occurred."
+    "cs": "Napiš kontext Docasne(nastaveni, hodnota) jako třídu s metodami __enter__ a __exit__. Uvnitř bloku má klíč \"jas\" novou hodnotu, po něm zase tu původní. Když klíč předtím chyběl, zase zmizí. Pomůže ti kopie slovníku: nastaveni.clear() slovník vyprázdní a nastaveni.update(kopie) ho z kopie znovu naplní. Vrať trojici: jas uvnitř bloku, slovník po normálním konci bloku a slovník po bloku, ve kterém nastala chyba ValueError.",
+    "en": "Write a context Docasne(nastaveni, hodnota) as a class with the methods __enter__ and __exit__. Inside the block the key \"jas\" has the new value, after it the original one again. If the key was missing before, it disappears again. A copy of the dictionary helps: nastaveni.clear() empties the dictionary and nastaveni.update(kopie) fills it again from the copy. Return a triple: jas inside the block, the dictionary after the block ends normally and the dictionary after a block in which a ValueError occurred."
    },
    "params": {
     "a": [
@@ -9797,7 +9994,7 @@
    },
    "signature": "def cviceni(nastaveni, hodnota):",
    "starter_code": "def cviceni(nastaveni, hodnota):\n    pass\n",
-   "solution": "from contextlib import contextmanager\n\n\n@contextmanager\ndef docasne(nastaveni, hodnota):\n    puvodni = dict(nastaveni)\n    nastaveni[\"jas\"] = hodnota\n    try:\n        yield nastaveni\n    finally:\n        nastaveni.clear()\n        nastaveni.update(puvodni)\n\n\ndef cviceni(nastaveni, hodnota):\n    with docasne(nastaveni, hodnota):\n        uvnitr = nastaveni[\"jas\"]\n    po_konci = dict(nastaveni)\n    try:\n        with docasne(nastaveni, hodnota):\n            raise ValueError(\"zkouška\")\n    except ValueError:\n        pass\n    return uvnitr, po_konci, nastaveni\n",
+   "solution": "class Docasne:\n    def __init__(self, nastaveni, hodnota):\n        self.nastaveni = nastaveni\n        self.hodnota = hodnota\n\n    def __enter__(self):\n        self.puvodni = self.nastaveni.copy()\n        self.nastaveni[\"jas\"] = self.hodnota\n\n    def __exit__(self, druh, chyba, stopa):\n        self.nastaveni.clear()\n        self.nastaveni.update(self.puvodni)\n\n\ndef cviceni(nastaveni, hodnota):\n    with Docasne(nastaveni, hodnota):\n        uvnitr = nastaveni[\"jas\"]\n    po_konci = dict(nastaveni)\n    try:\n        with Docasne(nastaveni, hodnota):\n            raise ValueError(\"zkouška\")\n    except ValueError:\n        pass\n    return uvnitr, po_konci, nastaveni\n",
    "tests": [
     {
      "args": [
@@ -9924,8 +10121,8 @@
     "en": "Do not trust foreign data"
    },
    "story": {
-    "cs": "Seznam má obsahovat hody kostkou, tedy celá čísla 1 až 6. Vrať indexy všeho, co hodem není: jiná čísla, texty, None i True a False.",
-    "en": "The list should contain dice rolls, whole numbers 1 to 6. Return the indexes of everything that is not a roll: other numbers, texts, None and also True and False."
+    "cs": "Seznam má obsahovat hody kostkou, tedy celá čísla 1 až 6. Vrať indexy všeho, co hodem není: jiná čísla, texty, None i True a False. Pozor, isinstance(True, int) platí, bool je druh celého čísla.",
+    "en": "The list should contain dice rolls, whole numbers 1 to 6. Return the indexes of everything that is not a roll: other numbers, texts, None and also True and False. Beware, isinstance(True, int) holds, bool is a kind of whole number."
    },
    "params": {
     "a": [
