@@ -1435,6 +1435,106 @@
    ]
   },
   {
+   "id": "k_c_variables_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Prohození truhel",
+    "en": "Swapping the chests"
+   },
+   "story": {
+    "cs": "V první truhle je `n` mincí, ve druhé 10. Funkce je má prohodit a vrátit první * 100 + druhá. Teď vyjde v obou truhlách totéž, oprav prohození.",
+    "en": "The first chest holds `n` coins, the second 10. The function should swap them and return first * 100 + second. Right now both chests end up equal. Fix the swap."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int prvni = n;\n    int druha = 10;\n    prvni = druha;\n    druha = prvni;\n    return prvni * 100 + druha;\n}\n",
+   "solution": "int cviceni(int n) {\n    int prvni = n;\n    int druha = 10;\n    int odlozena = prvni;\n    prvni = druha;\n    druha = odlozena;\n    return prvni * 100 + druha;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_variables_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "variables"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Ceník povozu",
+    "en": "The cart price list"
+   },
+   "story": {
+    "cs": "Jedna bedna stojí 7 mincí a za celý povoz se jednou platí mýto 3 mince. Vrať cenu za `n` beden. Obě pevná čísla ulož do konstant `const`.",
+    "en": "One crate costs 7 coins and the whole cart pays a toll of 3 coins once. Return the price for `n` crates. Keep both fixed numbers in `const` variables."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    const int za_bednu = 7;\n    const int myto = 3;\n    return n * za_bednu + myto;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_integer_division",
    "code_language": "c",
    "entry": "cviceni",
@@ -1473,6 +1573,106 @@
     {
      "args": [
       7
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_integer_division_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Průměr dvou vah",
+    "en": "The average of two weights"
+   },
+   "story": {
+    "cs": "Funkce má vrátit průměr čísla `n` a šestky i s desetinnou částí. Teď ji zahodí. Oprav výpočet.",
+    "en": "The function should return the average of `n` and six, fraction included. Right now the fraction is lost. Fix the calculation."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "double cviceni(int n)",
+   "starter_code": "double cviceni(int n) {\n    return (n + 6) / 2;\n}\n",
+   "solution": "double cviceni(int n) {\n    return (n + 6) / 2.0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_integer_division_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "integer_division"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Bedny na lahve",
+    "en": "Crates for bottles"
+   },
+   "story": {
+    "cs": "Do bedny se vejdou 4 lahve. Vrať nejmenší počet beden, do kterých se vejde `n` lahví. Poslední bedna nemusí být plná. Jde to i bez podmínky.",
+    "en": "A crate holds 4 bottles. Return the smallest number of crates that fits `n` bottles. The last one need not be full. It works without a condition."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return (n + 3) / 4;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1535,6 +1735,106 @@
    ]
   },
   {
+   "id": "k_c_modulo_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Hodiny na věži",
+    "en": "The tower clock"
+   },
+   "story": {
+    "cs": "Ručička stojí na čísle 10 a posune se o `n` hodin. Vrať číslo, na kterém skončí. Místo dvanáctky vrať 0.",
+    "en": "The hand points at 10 and moves on by `n` hours. Return the number it stops at. Return 0 instead of 12."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return (10 + n) % 12;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_modulo_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "modulo"
+   ],
+   "phase": 1,
+   "title": {
+    "cs": "Ciferný součet",
+    "en": "Digit sum"
+   },
+   "story": {
+    "cs": "`n` je nezáporné číslo menší než 100. Funkce má sečíst jeho desítky a jednotky. Jedna z číslic se teď počítá špatně.",
+    "en": "`n` is a non-negative number below 100. The function should add its tens and units. One of the digits is read wrongly."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return n / 10 + n / 10;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n / 10 + n % 10;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_conditions",
    "code_language": "c",
    "entry": "cviceni",
@@ -1580,6 +1880,140 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_conditions_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Tři pásma mrazu",
+    "en": "Three frost bands"
+   },
+   "story": {
+    "cs": "Teploměr hlásí `n`. Pod 4 vrať -1, od 4 do 9 vrať 0 a od 10 vrať 1.",
+    "en": "The thermometer reads `n`. Return -1 below 4, 0 from 4 to 9 and 1 from 10."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n < 4) {\n        return -1;\n    }\n    if (n < 10) {\n        return 0;\n    }\n    return 1;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      9
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_conditions_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "conditions"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Přiřazení v podmínce",
+    "en": "Assignment in a condition"
+   },
+   "story": {
+    "cs": "Funkce má vrátit 1 jen pro pětku, jinak 0. Vrací ale 1 pro každé číslo, protože podmínka hodnotu přiřazuje místo porovnání. Oprav ji.",
+    "en": "The function should return 1 only for five and 0 otherwise. It returns 1 for every number because the condition assigns instead of comparing. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    if (n = 5) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n == 5) {\n        return 1;\n    }\n    return 0;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      4
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
      "visible": false
     }
    ]
@@ -1635,6 +2069,126 @@
    ]
   },
   {
+   "id": "k_c_short_circuit_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Prázdný sud",
+    "en": "The empty barrel"
+   },
+   "story": {
+    "cs": "Vrať 1, když je `n` nula nebo je `60 / n` menší než 10. Jinak vrať 0. Nula nesmí dojít k dělení.",
+    "en": "Return 1 if `n` is zero or `60 / n` is below 10. Otherwise return 0. Zero must never reach the division."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n == 0 || 60 / n < 10;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_short_circuit_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "short_circuit"
+   ],
+   "phase": 2,
+   "title": {
+    "cs": "Zábrana na špatné straně",
+    "en": "A guard on the wrong side"
+   },
+   "story": {
+    "cs": "Funkce má vrátit 1, když je `100 / n` větší než 10. Pro `n` rovné nule má vrátit 0, ale spadne. Oprav pořadí.",
+    "en": "The function should return 1 if `100 / n` is above 10. For `n` equal to zero it should return 0, but it crashes. Fix the order."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return 100 / n > 10 && n != 0;\n}\n",
+   "solution": "int cviceni(int n) {\n    return n != 0 && 100 / n > 10;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_loops",
    "code_language": "c",
    "entry": "cviceni",
@@ -1673,6 +2227,106 @@
     {
      "args": [
       4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_loops_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Každý třetí sud",
+    "en": "Every third barrel"
+   },
+   "story": {
+    "cs": "Vrať, kolik čísel od 1 do `n` je dělitelných třemi.",
+    "en": "Return how many numbers from 1 to `n` are divisible by three."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    int pocet = 0;\n    for (int i = 1; i <= n; i++) {\n        if (i % 3 == 0) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_loops_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "loops"
+   ],
+   "phase": 3,
+   "title": {
+    "cs": "Součet čtverců",
+    "en": "Sum of squares"
+   },
+   "story": {
+    "cs": "Funkce má sečíst druhé mocniny čísel od 1 do `n` včetně. Poslední z nich vynechá. Oprav ji.",
+    "en": "The function should add the squares of numbers from 1 to `n` inclusive. It skips the last one. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    int soucet = 0;\n    for (int i = 1; i < n; i++) {\n        soucet += i * i;\n    }\n    return soucet;\n}\n",
+   "solution": "int cviceni(int n) {\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) {\n        soucet += i * i;\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1735,6 +2389,106 @@
    ]
   },
   {
+   "id": "k_c_functions_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Největší ze tří",
+    "en": "Largest of three"
+   },
+   "story": {
+    "cs": "Vrať největší z čísel `n`, 8 a `2 * n - 7`. Použij dvakrát hotovou funkci `vetsi`.",
+    "en": "Return the largest of `n`, 8 and `2 * n - 7`. Call the given function `vetsi` (larger) twice."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int vetsi(int x, int y) {\n    return x > y ? x : y;\n}\n\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int vetsi(int x, int y) {\n    return x > y ? x : y;\n}\n\nint cviceni(int n) {\n    return vetsi(vetsi(n, 8), 2 * n - 7);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_functions_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "functions"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Kopie argumentu",
+    "en": "A copy of the argument"
+   },
+   "story": {
+    "cs": "Po zásobení má být v zásobě o 5 víc. Funkce `pridej` ale mění jen svou kopii. Uprav obě funkce tak, aby se nová hodnota vrátila.",
+    "en": "After restocking the supply should be 5 larger. The function `pridej` (add) only changes its own copy. Change both functions so the new value comes back."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void pridej(int zasoba) {\n    zasoba += 5;\n}\n\nint cviceni(int n) {\n    pridej(n);\n    return n;\n}\n",
+   "solution": "int pridej(int zasoba) {\n    return zasoba + 5;\n}\n\nint cviceni(int n) {\n    return pridej(n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_recursion",
    "code_language": "c",
    "entry": "cviceni",
@@ -1773,6 +2527,106 @@
     {
      "args": [
       3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_recursion_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Zdvojování bez konce",
+    "en": "Doubling from nothing"
+   },
+   "story": {
+    "cs": "Funkce má rekurzí spočítat 2 na `n` (součin `n` dvojek). Pro všechno vrací nulu. Oprav ukončovací případ.",
+    "en": "The function should compute 2 to the power `n` (the product of `n` twos) recursively. It returns zero for everything. Fix the base case."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return 2 * cviceni(n - 1);\n}\n",
+   "solution": "int cviceni(int n) {\n    if (n == 0) {\n        return 1;\n    }\n    return 2 * cviceni(n - 1);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_recursion_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "recursion"
+   ],
+   "phase": 4,
+   "title": {
+    "cs": "Cifry pečeti",
+    "en": "The digits of a seal"
+   },
+   "story": {
+    "cs": "Číslo pečeti je `n * 137`. Vrať součet jeho číslic. Napiš si k tomu rekurzivní funkci, která z čísla po jedné odebírá poslední číslici.",
+    "en": "The seal number is `n * 137`. Return the sum of its digits. Write a recursive function that takes off the last digit one at a time."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int soucet_cislic(int x) {\n    if (x < 10) {\n        return x;\n    }\n    return x % 10 + soucet_cislic(x / 10);\n}\n\nint cviceni(int n) {\n    return soucet_cislic(n * 137);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1835,6 +2689,231 @@
    ]
   },
   {
+   "id": "k_c_arrays_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Nejhlubší měření",
+    "en": "The deepest reading"
+   },
+   "story": {
+    "cs": "Vrať největší hodnotu v neprázdném poli zmenšenou o `n`. Pole smí obsahovat i samá záporná čísla. Teď pro ně odpovídá špatně.",
+    "en": "Return the largest value in a nonempty array minus `n`. The array may hold only negative numbers. It answers wrongly for those."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(const int hodnoty[], int pocet, int n)",
+   "starter_code": "int cviceni(const int hodnoty[], int pocet, int n) {\n    int nejvetsi = 0;\n    for (int i = 0; i < pocet; i++) {\n        if (hodnoty[i] > nejvetsi) {\n            nejvetsi = hodnoty[i];\n        }\n    }\n    return nejvetsi - n;\n}\n",
+   "solution": "int cviceni(const int hodnoty[], int pocet, int n) {\n    int nejvetsi = hodnoty[0];\n    for (int i = 1; i < pocet; i++) {\n        if (hodnoty[i] > nejvetsi) {\n            nejvetsi = hodnoty[i];\n        }\n    }\n    return nejvetsi - n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       3,
+       9,
+       2
+      ],
+      3,
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       -4,
+       -1,
+       -9
+      ],
+      3,
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       7
+      ],
+      1,
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_arrays_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Nad čarou",
+    "en": "Above the line"
+   },
+   "story": {
+    "cs": "Vrať, kolik z `pocet` čísel v poli je větších než `mez`. Prázdné pole dává nulu.",
+    "en": "Return how many of the `pocet` numbers in the array are greater than `mez`. An empty array gives zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(const int hodnoty[], int pocet, int mez)",
+   "starter_code": "int cviceni(const int hodnoty[], int pocet, int mez) {\n    (void)hodnoty;\n    (void)pocet;\n    (void)mez;\n    return -99;\n}\n",
+   "solution": "int cviceni(const int hodnoty[], int pocet, int mez) {\n    int nad = 0;\n    for (int i = 0; i < pocet; i++) {\n        if (hodnoty[i] > mez) {\n            nad++;\n        }\n    }\n    return nad;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       4,
+       11,
+       7,
+       2,
+       19
+      ],
+      5,
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       5
+      ],
+      3,
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      0,
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       21,
+       30
+      ],
+      2,
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_arrays_4",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "arrays"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Délka, kterou pole nezná",
+    "en": "The length an array does not know"
+   },
+   "story": {
+    "cs": "Funkce má sečíst všech `pocet` hodnot. Délku si ale počítá přes `sizeof`, které uvnitř funkce vidí jen ukazatel. Oprav ji.",
+    "en": "The function should add all `pocet` values. It works the length out with `sizeof`, which only sees a pointer inside a function. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(const int hodnoty[], int pocet)",
+   "starter_code": "int cviceni(const int hodnoty[], int pocet) {\n    int delka = sizeof(hodnoty) / sizeof(hodnoty[0]);\n    int soucet = 0;\n    for (int i = 0; i < delka && i < pocet; i++) {\n        soucet += hodnoty[i];\n    }\n    return soucet;\n}\n",
+   "solution": "int cviceni(const int hodnoty[], int pocet) {\n    int soucet = 0;\n    for (int i = 0; i < pocet; i++) {\n        soucet += hodnoty[i];\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      4
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       10,
+       20,
+       30
+      ],
+      3
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      1
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_string",
    "code_language": "c",
    "entry": "cviceni",
@@ -1885,6 +2964,231 @@
    ]
   },
   {
+   "id": "k_c_string_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Dlouhá jména",
+    "en": "Long names"
+   },
+   "story": {
+    "cs": "Vrať, kolik z `pocet` jmen má víc než `n` znaků.",
+    "en": "Return how many of the `pocet` names have more than `n` characters."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(char *jmena[], int pocet, int n)",
+   "starter_code": "#include <string.h>\n\nint cviceni(char *jmena[], int pocet, int n) {\n    (void)jmena;\n    (void)pocet;\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <string.h>\n\nint cviceni(char *jmena[], int pocet, int n) {\n    int dlouhych = 0;\n    for (int i = 0; i < pocet; i++) {\n        if ((int)strlen(jmena[i]) > n) {\n            dlouhych++;\n        }\n    }\n    return dlouhych;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "Ada",
+       "Borek",
+       "Cyril",
+       "Dorota"
+      ],
+      4,
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "Eliska",
+       "Bo",
+       "Kvetoslav"
+      ],
+      3,
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      0,
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "Bartolomej"
+      ],
+      1,
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_string_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Místo na koncovou nulu",
+    "en": "Room for the final zero"
+   },
+   "story": {
+    "cs": "Spočítej slova, která se vejdou do pole `char kopie[5]` i s koncovou nulou. Funkce teď počítá i ta, pro která na nulu místo nezbude.",
+    "en": "Count the words that fit into the array `char kopie[5]` together with the final zero. The function also counts those that leave no room for it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(char *slova[], int pocet)",
+   "starter_code": "#include <string.h>\n\nint cviceni(char *slova[], int pocet) {\n    char kopie[5];\n    int vejde = 0;\n    for (int i = 0; i < pocet; i++) {\n        if (strlen(slova[i]) <= sizeof(kopie)) {\n            vejde++;\n        }\n    }\n    return vejde;\n}\n",
+   "solution": "#include <string.h>\n\nint cviceni(char *slova[], int pocet) {\n    char kopie[5];\n    int vejde = 0;\n    for (int i = 0; i < pocet; i++) {\n        if (strlen(slova[i]) < sizeof(kopie)) {\n            vejde++;\n        }\n    }\n    return vejde;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "mec",
+       "lano",
+       "kovar"
+      ],
+      3
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "sirka",
+       "luk"
+      ],
+      2
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "a"
+      ],
+      1
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_string_4",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "string"
+   ],
+   "phase": 5,
+   "title": {
+    "cs": "Délka spojeného nápisu",
+    "en": "The length of a joined sign"
+   },
+   "story": {
+    "cs": "Slova se spojí do jednoho nápisu a mezi každými dvěma bude jedna mezera. Vrať, kolik znaků nápis bude mít bez koncové nuly. Bez slov je to nula.",
+    "en": "The words are joined into one sign with a single space between each two. Return how many characters the sign has, without the final zero. With no words it is zero."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(char *slova[], int pocet)",
+   "starter_code": "#include <string.h>\n\nint cviceni(char *slova[], int pocet) {\n    (void)slova;\n    (void)pocet;\n    return -99;\n}\n",
+   "solution": "#include <string.h>\n\nint cviceni(char *slova[], int pocet) {\n    int delka = 0;\n    for (int i = 0; i < pocet; i++) {\n        if (i > 0) {\n            delka++;\n        }\n        delka += (int)strlen(slova[i]);\n    }\n    return delka;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "mec",
+       "a",
+       "stit"
+      ],
+      3
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "kovadlina"
+      ],
+      1
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       "",
+       ""
+      ],
+      2
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_c_pointers",
    "code_language": "c",
    "entry": "cviceni",
@@ -1923,6 +3227,106 @@
     {
      "args": [
       6
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_pointers_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_pointers"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Prohození přes adresy",
+    "en": "Swapping through addresses"
+   },
+   "story": {
+    "cs": "Doplň funkci `prohod`, která prohodí hodnoty na dvou adresách. `cviceni` pak vrátí první * 100 + druhá.",
+    "en": "Write the function `prohod` (swap) that exchanges the values at two addresses. `cviceni` then returns first * 100 + second."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void prohod(int *x, int *y) {\n    (void)x;\n    (void)y;\n}\n\nint cviceni(int n) {\n    int prvni = n;\n    int druha = 10;\n    prohod(&prvni, &druha);\n    return prvni * 100 + druha;\n}\n",
+   "solution": "void prohod(int *x, int *y) {\n    int odlozena = *x;\n    *x = *y;\n    *y = odlozena;\n}\n\nint cviceni(int n) {\n    int prvni = n;\n    int druha = 10;\n    prohod(&prvni, &druha);\n    return prvni * 100 + druha;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_pointers_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_pointers"
+   ],
+   "phase": 6,
+   "title": {
+    "cs": "Změna jen v kopii",
+    "en": "A change only in a copy"
+   },
+   "story": {
+    "cs": "Funkce `zdvoj` má zdvojnásobit hodnotu, na kterou ukazuje. Mění ale svou místní kopii. Oprav ji.",
+    "en": "The function `zdvoj` (double) should double the value it points to. It changes its own local copy. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void zdvoj(int *p) {\n    int kopie = *p;\n    kopie *= 2;\n    (void)kopie;\n}\n\nint cviceni(int n) {\n    int hodnota = n;\n    zdvoj(&hodnota);\n    return hodnota;\n}\n",
+   "solution": "void zdvoj(int *p) {\n    *p *= 2;\n}\n\nint cviceni(int n) {\n    int hodnota = n;\n    zdvoj(&hodnota);\n    return hodnota;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -1985,6 +3389,106 @@
    ]
   },
   {
+   "id": "k_c_c_struct_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_struct"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Obsah stěny",
+    "en": "The area of a wall"
+   },
+   "story": {
+    "cs": "Doplň funkci `obsah`, která z předaného záznamu přes ukazatel spočítá šířku krát výšku.",
+    "en": "Write the function `obsah` (area) that computes width times height from the record it gets a pointer to."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "typedef struct {\n    int sirka;\n    int vyska;\n} Stena;\n\nint obsah(const Stena *stena) {\n    (void)stena;\n    return 0;\n}\n\nint cviceni(int n) {\n    Stena stena = {n, 3};\n    return obsah(&stena);\n}\n",
+   "solution": "typedef struct {\n    int sirka;\n    int vyska;\n} Stena;\n\nint obsah(const Stena *stena) {\n    return stena->sirka * stena->vyska;\n}\n\nint cviceni(int n) {\n    Stena stena = {n, 3};\n    return obsah(&stena);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_struct_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_struct"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Záznam předaný hodnotou",
+    "en": "A record passed by value"
+   },
+   "story": {
+    "cs": "Do bedny se má přidat `k` kusů. Funkce dostane celý záznam jako kopii, takže změna se ztratí. Uprav ji, aby dostala adresu.",
+    "en": "`k` items should be added to the crate. The function gets a copy of the whole record, so the change is lost. Change it to receive an address."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "typedef struct {\n    int kusy;\n} Bedna;\n\nvoid pridej(Bedna bedna, int k) {\n    bedna.kusy += k;\n}\n\nint cviceni(int n) {\n    Bedna bedna = {2};\n    pridej(bedna, n);\n    return bedna.kusy;\n}\n",
+   "solution": "typedef struct {\n    int kusy;\n} Bedna;\n\nvoid pridej(Bedna *bedna, int k) {\n    bedna->kusy += k;\n}\n\nint cviceni(int n) {\n    Bedna bedna = {2};\n    pridej(&bedna, n);\n    return bedna.kusy;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_familiar",
    "code_language": "c",
    "entry": "cviceni",
@@ -2023,6 +3527,106 @@
     {
      "args": [
       4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_familiar_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Nejvyšší zahlédnutá hodnota",
+    "en": "The highest value seen"
+   },
+   "story": {
+    "cs": "Doplň `zapis`: do `state[0]` uloží nejvyšší dosud zapsanou hodnotu. Hodnoty jsou kladné a paměť začíná nulami.",
+    "en": "Write `zapis` (record): keep the highest value written so far in `state[0]`. Values are positive and the memory starts with zeroes."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void zapis(int state[8], int hodnota) {\n    (void)state;\n    (void)hodnota;\n}\n\nint cviceni(int n) {\n    int state[8] = {0};\n    zapis(state, 3);\n    zapis(state, n);\n    zapis(state, 7);\n    return state[0];\n}\n",
+   "solution": "void zapis(int state[8], int hodnota) {\n    if (hodnota > state[0]) {\n        state[0] = hodnota;\n    }\n}\n\nint cviceni(int n) {\n    int state[8] = {0};\n    zapis(state, 3);\n    zapis(state, n);\n    zapis(state, 7);\n    return state[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_familiar_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "familiar"
+   ],
+   "phase": 7,
+   "title": {
+    "cs": "Zapomnětlivá sova",
+    "en": "The forgetful owl"
+   },
+   "story": {
+    "cs": "`tik` má počítat volání v paměti, kterou dostane. Ta ale zůstává prázdná. Oprav funkci `tik`.",
+    "en": "`tik` (tick) should count calls in the memory it receives. The memory stays empty. Fix the function `tik`."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "void tik(int state[8]) {\n    int pamet[8] = {0};\n    pamet[0] = state[0] + 1;\n    (void)pamet;\n}\n\nint cviceni(int n) {\n    int state[8] = {0};\n    for (int i = 0; i < n; i++) {\n        tik(state);\n    }\n    return state[0];\n}\n",
+   "solution": "void tik(int state[8]) {\n    state[0]++;\n}\n\nint cviceni(int n) {\n    int state[8] = {0};\n    for (int i = 0; i < n; i++) {\n        tik(state);\n    }\n    return state[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2085,6 +3689,106 @@
    ]
   },
   {
+   "id": "k_c_c_callbacks_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_callbacks"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Dvakrát za sebou",
+    "en": "Twice in a row"
+   },
+   "story": {
+    "cs": "Doplň `dvakrat`: zavolá předanou funkci na `x` a na výsledek ji zavolá ještě jednou.",
+    "en": "Write `dvakrat` (twice): call the given function on `x` and then call it again on the result."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int pricti_tri(int x) {\n    return x + 3;\n}\n\nint dvakrat(int (*f)(int), int x) {\n    (void)f;\n    return x;\n}\n\nint cviceni(int n) {\n    return dvakrat(pricti_tri, n);\n}\n",
+   "solution": "int pricti_tri(int x) {\n    return x + 3;\n}\n\nint dvakrat(int (*f)(int), int x) {\n    return f(f(x));\n}\n\nint cviceni(int n) {\n    return dvakrat(pricti_tri, n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_callbacks_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_callbacks"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Tabulka operací",
+    "en": "A table of operations"
+   },
+   "story": {
+    "cs": "Zbytek po dělení třemi má vybrat sčítání, odčítání nebo násobení. Index do tabulky funkcí se ale počítá špatně. Oprav ho.",
+    "en": "The remainder modulo three should pick addition, subtraction or multiplication. The index into the function table is computed wrongly. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int secti(int x, int y) {\n    return x + y;\n}\n\nint odecti(int x, int y) {\n    return x - y;\n}\n\nint nasob(int x, int y) {\n    return x * y;\n}\n\nint cviceni(int n) {\n    int (*operace[3])(int, int) = {secti, odecti, nasob};\n    return operace[n % 2](n, 4);\n}\n",
+   "solution": "int secti(int x, int y) {\n    return x + y;\n}\n\nint odecti(int x, int y) {\n    return x - y;\n}\n\nint nasob(int x, int y) {\n    return x * y;\n}\n\nint cviceni(int n) {\n    int (*operace[3])(int, int) = {secti, odecti, nasob};\n    return operace[n % 3](n, 4);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_c_status",
    "code_language": "c",
    "entry": "cviceni",
@@ -2130,6 +3834,133 @@
      "args": [
       "{b}"
      ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_status_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_status"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Výdej ze zásoby",
+    "en": "Issuing from stock"
+   },
+   "story": {
+    "cs": "Doplň `odeber`: když je `kolik` záporné nebo víc než zásoba, vrať -1 a zásobu neměň. Jinak ubírej a vrať 0.",
+    "en": "Write `odeber` (take): if `kolik` is negative or more than the stock, return -1 and leave the stock alone. Otherwise subtract and return 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int odeber(int *zasoba, int kolik) {\n    (void)zasoba;\n    (void)kolik;\n    return -1;\n}\n\nint cviceni(int n) {\n    int zasoba = 10;\n    int stav = odeber(&zasoba, n);\n    return stav == 0 ? zasoba : stav;\n}\n",
+   "solution": "int odeber(int *zasoba, int kolik) {\n    if (kolik < 0 || kolik > *zasoba) {\n        return -1;\n    }\n    *zasoba -= kolik;\n    return 0;\n}\n\nint cviceni(int n) {\n    int zasoba = 10;\n    int stav = odeber(&zasoba, n);\n    return stav == 0 ? zasoba : stav;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      11
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_status_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_status"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přehlédnutý kód chyby",
+    "en": "An ignored error code"
+   },
+   "story": {
+    "cs": "Při dělení nulou má `cviceni` vrátit chybový kód -1. Stav funkce `vydel` se ale zahazuje. Oprav volání.",
+    "en": "On division by zero `cviceni` should return the error code -1. The status of `vydel` is thrown away. Fix the call."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int vydel(int delitel, int *vysledek) {\n    if (delitel == 0) {\n        return -1;\n    }\n    *vysledek = 60 / delitel;\n    return 0;\n}\n\nint cviceni(int n) {\n    int x = 0;\n    vydel(n, &x);\n    return x;\n}\n",
+   "solution": "int vydel(int delitel, int *vysledek) {\n    if (delitel == 0) {\n        return -1;\n    }\n    *vysledek = 60 / delitel;\n    return 0;\n}\n\nint cviceni(int n) {\n    int x = 0;\n    int stav = vydel(n, &x);\n    return stav == 0 ? x : stav;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
      "visible": false
     }
    ]
@@ -2185,6 +4016,129 @@
    ]
   },
   {
+   "id": "k_c_c_stdio_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_stdio"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Délka výpisu",
+    "en": "The length of the output"
+   },
+   "story": {
+    "cs": "Vrať, kolik znaků by zabral výpis čísla `n * n * n` formátem `%d`. Funkce `snprintf` s nulovou velikostí to umí spočítat, aniž by něco zapsala.",
+    "en": "Return how many characters printing `n * n * n` with `%d` would take. `snprintf` with a zero size can count that without writing anything."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdio.h>\n\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <stdio.h>\n\nint cviceni(int n) {\n    return snprintf(NULL, 0, \"%d\", n * n * n);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_stdio_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_stdio"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Řádky, které číslem nejsou",
+    "en": "Lines that are not numbers"
+   },
+   "story": {
+    "cs": "Sečti řádky, které se dají přečíst jako celé číslo, ostatní přeskoč. Funkce teď za vadný řádek přičte předchozí hodnotu. Oprav ji.",
+    "en": "Add the lines that read as whole numbers and skip the rest. The function adds the previous value for a bad line. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(char *radky[], int pocet)",
+   "starter_code": "#include <stdio.h>\n\nint cviceni(char *radky[], int pocet) {\n    int soucet = 0;\n    int x = 0;\n    for (int i = 0; i < pocet; i++) {\n        sscanf(radky[i], \"%d\", &x);\n        soucet += x;\n    }\n    return soucet;\n}\n",
+   "solution": "#include <stdio.h>\n\nint cviceni(char *radky[], int pocet) {\n    int soucet = 0;\n    int x = 0;\n    for (int i = 0; i < pocet; i++) {\n        if (sscanf(radky[i], \"%d\", &x) == 1) {\n            soucet += x;\n        }\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "4",
+       "abc",
+       "6"
+      ],
+      3
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "7",
+       "x"
+      ],
+      2
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       "?"
+      ],
+      1
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_c_static",
    "code_language": "c",
    "entry": "cviceni",
@@ -2223,6 +4177,106 @@
     {
      "args": [
       3
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_static_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_static"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Průběžný součet",
+    "en": "A running total"
+   },
+   "story": {
+    "cs": "Doplň `pridej`: ke svému vnitřnímu součtu přičte `k` a vrátí ho. Součet si musí pamatovat mezi voláními.",
+    "en": "Write `pridej` (add): add `k` to its internal total and return it. The total must survive between calls."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int pridej(int k) {\n    return k;\n}\n\nint cviceni(int n) {\n    pridej(n);\n    pridej(2);\n    return pridej(0);\n}\n",
+   "solution": "int pridej(int k) {\n    static int soucet = 0;\n    soucet += k;\n    return soucet;\n}\n\nint cviceni(int n) {\n    pridej(n);\n    pridej(2);\n    return pridej(0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_static_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_static"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Počítadlo, které zapomíná",
+    "en": "A counter that forgets"
+   },
+   "story": {
+    "cs": "Funkce `dalsi` má vydávat čísla 1, 2, 3 a tak dál. Pokaždé vrátí jedničku. Oprav ji.",
+    "en": "The function `dalsi` (next) should hand out 1, 2, 3 and so on. It returns one every time. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int dalsi(void) {\n    int cislo = 0;\n    return ++cislo;\n}\n\nint cviceni(int n) {\n    int posledni = 0;\n    for (int i = 0; i < n; i++) {\n        posledni = dalsi();\n    }\n    return posledni;\n}\n",
+   "solution": "int dalsi(void) {\n    static int cislo = 0;\n    return ++cislo;\n}\n\nint cviceni(int n) {\n    int posledni = 0;\n    for (int i = 0; i < n; i++) {\n        posledni = dalsi();\n    }\n    return posledni;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2285,6 +4339,161 @@
    ]
   },
   {
+   "id": "k_c_c_frequency_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_frequency"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Nejčastější hod",
+    "en": "The most frequent roll"
+   },
+   "story": {
+    "cs": "V poli jsou hody od 0 do 9. Vrať, kolikrát padla ta nejčastější hodnota. Pro žádné hody vrať nulu.",
+    "en": "The array holds rolls from 0 to 9. Return how many times the most frequent value came up. Return zero for no rolls."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(const int hody[], int pocet)",
+   "starter_code": "int cviceni(const int hody[], int pocet) {\n    (void)hody;\n    (void)pocet;\n    return -99;\n}\n",
+   "solution": "int cviceni(const int hody[], int pocet) {\n    int pocty[10] = {0};\n    int nejvic = 0;\n    for (int i = 0; i < pocet; i++) {\n        pocty[hody[i]]++;\n        if (pocty[hody[i]] > nejvic) {\n            nejvic = pocty[hody[i]];\n        }\n    }\n    return nejvic;\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       4,
+       4,
+       2
+      ],
+      4
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       9,
+       9,
+       9
+      ],
+      3
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       0,
+       1,
+       0,
+       1,
+       0
+      ],
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_frequency_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_frequency"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Přihrádka, která nepočítá",
+    "en": "A bin that does not count"
+   },
+   "story": {
+    "cs": "Dávky se třídí podle zbytku po dělení třemi a funkce vrací, kolik jich patří do přihrádky 0. Počítadlo se ale jen nastaví. Oprav ho.",
+    "en": "Batches are sorted by their remainder modulo three and the function returns how many land in bin 0. The counter is only set, never raised. Fix it."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(const int davky[], int pocet)",
+   "starter_code": "int cviceni(const int davky[], int pocet) {\n    int pocty[3] = {0};\n    for (int i = 0; i < pocet; i++) {\n        pocty[davky[i] % 3] = 1;\n    }\n    return pocty[0];\n}\n",
+   "solution": "int cviceni(const int davky[], int pocet) {\n    int pocty[3] = {0};\n    for (int i = 0; i < pocet; i++) {\n        pocty[davky[i] % 3]++;\n    }\n    return pocty[0];\n}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       3,
+       6,
+       9
+      ],
+      3
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       4,
+       12
+      ],
+      4
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      [
+       2,
+       0
+      ],
+      2
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_c_allocation",
    "code_language": "c",
    "entry": "cviceni",
@@ -2323,6 +4532,156 @@
     {
      "args": [
       4
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_allocation_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_allocation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Pole druhých mocnin",
+    "en": "An array of squares"
+   },
+   "story": {
+    "cs": "Vyhraď pole `n` čísel, naplň ho druhými mocninami čísel 1 až `n`, sečti je a paměť uvolni. Když se vyhrazení nepovede, vrať -1.",
+    "en": "Allocate an array of `n` numbers, fill it with the squares of 1 to `n`, add them up and release the memory. Return -1 if allocation fails."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\n\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *mocniny = malloc(n * sizeof(int));\n    if (mocniny == NULL) {\n        return -1;\n    }\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        mocniny[i] = (i + 1) * (i + 1);\n        soucet += mocniny[i];\n    }\n    free(mocniny);\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_allocation_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_allocation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Paměť bez majitele",
+    "en": "Memory without an owner"
+   },
+   "story": {
+    "cs": "Funkce spočítá součet v dočasném poli, ale pole nikdy neuvolní. Doplň úklid na správné místo, až po posledním čtení.",
+    "en": "The function adds up a temporary array but never releases it. Put the clean-up in the right place, after the last read."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *cisla = malloc(n * sizeof(int));\n    if (cisla == NULL) {\n        return -1;\n    }\n    for (int i = 0; i < n; i++) {\n        cisla[i] = i + 1;\n    }\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += cisla[i];\n    }\n    return soucet;\n}\n",
+   "solution": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *cisla = malloc(n * sizeof(int));\n    if (cisla == NULL) {\n        return -1;\n    }\n    for (int i = 0; i < n; i++) {\n        cisla[i] = i + 1;\n    }\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += cisla[i];\n    }\n    free(cisla);\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_allocation_4",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_allocation"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Řada pro volajícího",
+    "en": "A row for the caller"
+   },
+   "story": {
+    "cs": "Doplň `rada`: vyhradí `n` čísel, naplní je násobky tří (3, 6, 9 …) a vrátí adresu. Paměť uvolní volající. Při selhání vrať `NULL`.",
+    "en": "Write `rada` (row): allocate `n` numbers, fill them with multiples of three (3, 6, 9 …) and return the address. The caller releases the memory. Return `NULL` on failure."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\n\nint *rada(int n) {\n    (void)n;\n    return NULL;\n}\n\nint cviceni(int n) {\n    int *cisla = rada(n);\n    if (cisla == NULL) {\n        return -1;\n    }\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += cisla[i];\n    }\n    free(cisla);\n    return soucet;\n}\n",
+   "solution": "#include <stdlib.h>\n\nint *rada(int n) {\n    int *cisla = malloc(n * sizeof(int));\n    if (cisla == NULL) {\n        return NULL;\n    }\n    for (int i = 0; i < n; i++) {\n        cisla[i] = 3 * (i + 1);\n    }\n    return cisla;\n}\n\nint cviceni(int n) {\n    int *cisla = rada(n);\n    if (cisla == NULL) {\n        return -1;\n    }\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += cisla[i];\n    }\n    free(cisla);\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2385,6 +4744,176 @@
    ]
   },
   {
+   "id": "k_c_c_cleanup_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_cleanup"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zapomenutá větev",
+    "en": "The forgotten branch"
+   },
+   "story": {
+    "cs": "Pro číslo nad 5 má funkce vrátit -1. V té větvi ale vyhrazenou paměť neuvolní. Oprav ji tak, aby se uklidilo vždy.",
+    "en": "For a number above 5 the function should return -1. That branch does not release the allocated memory. Fix it so it always cleans up."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *zaznam = malloc(sizeof(int));\n    if (zaznam == NULL) {\n        return -2;\n    }\n    *zaznam = n;\n    if (*zaznam > 5) {\n        return -1;\n    }\n    int vysledek = *zaznam * 2;\n    free(zaznam);\n    return vysledek;\n}\n",
+   "solution": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *zaznam = malloc(sizeof(int));\n    if (zaznam == NULL) {\n        return -2;\n    }\n    *zaznam = n;\n    int vysledek = *zaznam > 5 ? -1 : *zaznam * 2;\n    free(zaznam);\n    return vysledek;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_cleanup_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_cleanup"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Dvě pole, dva úklidy",
+    "en": "Two arrays, two clean-ups"
+   },
+   "story": {
+    "cs": "Pro `n` nejméně 1 vyhraď dvě pole délky `n`: do prvního zapiš 1 až `n`, do druhého totéž pozpátku. Vrať první prvek druhého * 10 + poslední. Když se druhé nepovede, uvolni i první. Vše po sobě ukliď.",
+    "en": "For `n` at least 1 allocate two arrays of length `n`: write 1 to `n` into the first and the same backwards into the second. Return the first element of the second * 10 + its last. If the second allocation fails, release the first. Clean up everything."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\n\nint cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *rada = malloc(n * sizeof(int));\n    if (rada == NULL) {\n        return -1;\n    }\n    int *zpet = malloc(n * sizeof(int));\n    if (zpet == NULL) {\n        free(rada);\n        return -1;\n    }\n    for (int i = 0; i < n; i++) {\n        rada[i] = i + 1;\n    }\n    for (int i = 0; i < n; i++) {\n        zpet[i] = rada[n - 1 - i];\n    }\n    int vysledek = zpet[0] * 10 + zpet[n - 1];\n    free(zpet);\n    free(rada);\n    return vysledek;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_cleanup_4",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_cleanup"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Uklizeno dvakrát",
+    "en": "Cleaned up twice"
+   },
+   "story": {
+    "cs": "Pro číslo nad 10 funkce uvolní paměť ve větvi a potom ještě jednou na konci. Ponech jediný úklid, kterým projdou obě cesty.",
+    "en": "For a number above 10 the function releases the memory in the branch and then again at the end. Keep a single clean-up that both paths go through."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *zaznam = malloc(sizeof(int));\n    if (zaznam == NULL) {\n        return -2;\n    }\n    *zaznam = n;\n    int vysledek = *zaznam;\n    if (*zaznam > 10) {\n        vysledek = -1;\n        free(zaznam);\n    }\n    free(zaznam);\n    return vysledek;\n}\n",
+   "solution": "#include <stdlib.h>\n\nint cviceni(int n) {\n    int *zaznam = malloc(sizeof(int));\n    if (zaznam == NULL) {\n        return -2;\n    }\n    *zaznam = n;\n    int vysledek = *zaznam;\n    if (*zaznam > 10) {\n        vysledek = -1;\n    }\n    free(zaznam);\n    return vysledek;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_c_assert",
    "code_language": "c",
    "entry": "cviceni",
@@ -2423,6 +4952,123 @@
     {
      "args": [
       8
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_assert_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_assert"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Sevření do mezí",
+    "en": "Clamping to limits"
+   },
+   "story": {
+    "cs": "Doplň `omez`: číslo pod 1 změní na 1 a nad 10 na 10. `cviceni` pak ověří meze přes `assert`.",
+    "en": "Write `omez` (clamp): a number below 1 becomes 1 and above 10 becomes 10. `cviceni` then checks the limits with `assert`."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <assert.h>\n\nint omez(int x) {\n    return x;\n}\n\nint cviceni(int n) {\n    int vysledek = omez(n);\n    assert(vysledek >= 1 && vysledek <= 10);\n    return vysledek;\n}\n",
+   "solution": "#include <assert.h>\n\nint omez(int x) {\n    if (x < 1) {\n        return 1;\n    }\n    if (x > 10) {\n        return 10;\n    }\n    return x;\n}\n\nint cviceni(int n) {\n    int vysledek = omez(n);\n    assert(vysledek >= 1 && vysledek <= 10);\n    return vysledek;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "expect": 0,
+     "visible": true
+    },
+    {
+     "args": [
+      12
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expect": 0,
+     "visible": false
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "expect": 0,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_assert_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_assert"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Příliš přísná kontrola",
+    "en": "A check that is too strict"
+   },
+   "story": {
+    "cs": "Funkce smí dostat jakékoli kladné číslo a vrátit ho. `assert` ale odmítne i platné vstupy. Oprav podmínku.",
+    "en": "The function may receive any positive number and return it. The `assert` rejects valid inputs too. Fix the condition."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "#include <assert.h>\n\nint cviceni(int n) {\n    assert(n > 5);\n    return n;\n}\n",
+   "solution": "#include <assert.h>\n\nint cviceni(int n) {\n    assert(n > 0);\n    return n;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
@@ -2485,6 +5131,106 @@
    ]
   },
   {
+   "id": "k_c_c_bits_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_bits"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Čtvrtá kontrolka",
+    "en": "The fourth light"
+   },
+   "story": {
+    "cs": "Vrať 1, když je v `n` nastavený bit 3, jinak 0. Použij posun a `&`.",
+    "en": "Return 1 if bit 3 of `n` is set, otherwise 0. Use a shift and `&`."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    (void)n;\n    return -99;\n}\n",
+   "solution": "int cviceni(int n) {\n    return (n >> 3) & 1;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_bits_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_bits"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zhasnutí nejnižšího bitu",
+    "en": "Clearing the lowest bit"
+   },
+   "story": {
+    "cs": "Funkce má v `n` vynulovat nejnižší bit a ostatní nechat. Místo toho nechá jen ten nejnižší. Oprav masku.",
+    "en": "The function should clear the lowest bit of `n` and keep the rest. It keeps only the lowest one. Fix the mask."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "int cviceni(int n) {\n    return n & (1u << 0);\n}\n",
+   "solution": "int cviceni(int n) {\n    return n & ~(1u << 0);\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
    "id": "k_c_c_ledger",
    "code_language": "c",
    "entry": "cviceni",
@@ -2523,6 +5269,106 @@
     {
      "args": [
       0
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_ledger_2",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Zápis do evidence",
+    "en": "Writing into the register"
+   },
+   "story": {
+    "cs": "Doplň `pridej`: nekladné množství odmítne kódem -1, plnou evidenci kódem -2, jinak záznam uloží a vrátí 0.",
+    "en": "Write `pridej` (add): reject a non-positive amount with -1 and a full register with -2, otherwise store the entry and return 0."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "typedef struct {\n    int kusy[4];\n    int pocet;\n} Evidence;\n\nint pridej(Evidence *evidence, int kusy) {\n    (void)evidence;\n    (void)kusy;\n    return -1;\n}\n\nint cviceni(int n) {\n    Evidence evidence = {0};\n    pridej(&evidence, n);\n    pridej(&evidence, -1);\n    pridej(&evidence, 3);\n    int soucet = 0;\n    for (int i = 0; i < evidence.pocet; i++) {\n        soucet += evidence.kusy[i];\n    }\n    return soucet;\n}\n",
+   "solution": "typedef struct {\n    int kusy[4];\n    int pocet;\n} Evidence;\n\nint pridej(Evidence *evidence, int kusy) {\n    if (kusy <= 0) {\n        return -1;\n    }\n    if (evidence->pocet >= 4) {\n        return -2;\n    }\n    evidence->kusy[evidence->pocet++] = kusy;\n    return 0;\n}\n\nint cviceni(int n) {\n    Evidence evidence = {0};\n    pridej(&evidence, n);\n    pridej(&evidence, -1);\n    pridej(&evidence, 3);\n    int soucet = 0;\n    for (int i = 0; i < evidence.pocet; i++) {\n        soucet += evidence.kusy[i];\n    }\n    return soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      "{b}"
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "k_c_c_ledger_3",
+   "code_language": "c",
+   "entry": "cviceni",
+   "concepts": [
+    "c_ledger"
+   ],
+   "phase": 8,
+   "title": {
+    "cs": "Odmítnutá položka zabírá místo",
+    "en": "A rejected item takes a slot"
+   },
+   "story": {
+    "cs": "Odmítnutý záznam nesmí zabrat místo. Funkce ho ale zapíše dřív, než zkontroluje množství. Vrací počet záznamů * 100 + součet.",
+    "en": "A rejected entry must not take a slot. The function writes it before checking the amount. It returns the entry count * 100 + the sum."
+   },
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     3,
+     20
+    ]
+   },
+   "signature": "int cviceni(int n)",
+   "starter_code": "typedef struct {\n    int kusy[4];\n    int pocet;\n} Evidence;\n\nint pridej(Evidence *evidence, int kusy) {\n    evidence->kusy[evidence->pocet++] = kusy;\n    if (kusy <= 0) {\n        return -1;\n    }\n    return 0;\n}\n\nint cviceni(int n) {\n    Evidence evidence = {0};\n    pridej(&evidence, n);\n    pridej(&evidence, -1);\n    pridej(&evidence, 3);\n    int soucet = 0;\n    for (int i = 0; i < evidence.pocet; i++) {\n        soucet += evidence.kusy[i];\n    }\n    return evidence.pocet * 100 + soucet;\n}\n",
+   "solution": "typedef struct {\n    int kusy[4];\n    int pocet;\n} Evidence;\n\nint pridej(Evidence *evidence, int kusy) {\n    if (kusy <= 0) {\n        return -1;\n    }\n    evidence->kusy[evidence->pocet++] = kusy;\n    return 0;\n}\n\nint cviceni(int n) {\n    Evidence evidence = {0};\n    pridej(&evidence, n);\n    pridej(&evidence, -1);\n    pridej(&evidence, 3);\n    int soucet = 0;\n    for (int i = 0; i < evidence.pocet; i++) {\n        soucet += evidence.kusy[i];\n    }\n    return evidence.pocet * 100 + soucet;\n}\n",
+   "tests": [
+    {
+     "args": [
+      "{a}"
+     ],
+     "visible": true
+    },
+    {
+     "args": [
+      5
      ],
      "visible": true
     },
