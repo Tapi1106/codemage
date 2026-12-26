@@ -6093,17 +6093,17 @@
    "en": "Write: the armoury counter"
   },
   "own_story": {
-   "cs": "Zbrojnice má daný počet mečů. Povel pujcit jeden vydá, vratit jeden přijme. Nikdy nesmí být záporný počet ani víc než na začátku. Dopiš metody a vrať zbylý počet.",
-   "en": "The armoury holds a given number of swords. The command pujcit lends one, vratit takes one back. The count must never drop below zero or rise above the start. Complete the methods and return what is left."
+   "cs": "Zbrojnice má daný počet mečů. Povel pujcit jeden vydá, vratit jeden přijme. Počet nikdy nesmí klesnout pod nulu ani přesáhnout začátek. Povel, který nejde splnit, zbrojmistr odmítne a udělá čárku do paměti: pamet je objekt, který přežívá mezi povely. Dopiš metodu povel(co, pamet) a počítej v pamet.odmitnuto. Hotová funkce sklad vrátí [zbylé meče, počet odmítnutí].",
+   "en": "The armoury holds a given number of swords. The command pujcit lends one, vratit takes one back. The count must never drop below zero or rise above the start. The armourer refuses a command that cannot be done and makes a mark in memory: pamet is an object that survives between commands. Complete the method povel(co, pamet) and count in pamet.odmitnuto. The supplied function sklad returns [swords left, number of refusals]."
   },
   "hints": [
    {
-    "cs": "Před změnou počtu se podívej, jestli to ještě jde.",
-    "en": "Before changing the count check whether it is still allowed."
+    "cs": "Nejdřív rozhodni, kdy povel splnit jde. Všechno ostatní je odmítnutí.",
+    "en": "First decide when the command can be done. Everything else is a refusal."
    },
    {
-    "cs": "Objekt si hlídá svoje meze sám, ve dvou metodách.",
-    "en": "The object guards its own limits, in two methods."
+    "cs": "Nezaložený klíč je undefined, proto přičítej od (pamet.odmitnuto ?? 0).",
+    "en": "A missing key is undefined, so add to (pamet.odmitnuto ?? 0)."
    }
   ],
   "constraints": {},
@@ -6120,7 +6120,10 @@
       "pujcit"
      ]
     ],
-    "expect": 1,
+    "expect": [
+     1,
+     0
+    ],
     "visible": true
    },
    {
@@ -6130,7 +6133,10 @@
       "vratit"
      ]
     ],
-    "expect": 3,
+    "expect": [
+     3,
+     1
+    ],
     "visible": true
    },
    {
@@ -6142,18 +6148,25 @@
       "vratit"
      ]
     ],
-    "expect": 1,
+    "expect": [
+     1,
+     1
+    ],
     "visible": false,
-    "category": "víc půjček než mečů"
+    "category": "došly meče"
    },
    {
     "args": [
      0,
      [
+      "pujcit",
       "pujcit"
      ]
     ],
-    "expect": 0,
+    "expect": [
+     0,
+     2
+    ],
     "visible": false,
     "category": "prázdná zbrojnice"
    },
@@ -6162,17 +6175,22 @@
      2,
      []
     ],
-    "expect": 2,
-    "visible": false
+    "expect": [
+     2,
+     0
+    ],
+    "visible": false,
+    "category": "žádné povely"
    }
   ],
   "entry": "sklad",
-  "starter_code": "class Zbrojnice {\n    constructor(mecu) {\n        this.mecu = mecu;\n        this.kapacita = mecu;\n    }\n\n    pujcit() {\n    }\n\n    vratit() {\n    }\n}\n\nfunction sklad(mecu, povely) {\n    const zbrojnice = new Zbrojnice(mecu);\n    for (const povel of povely) {\n        if (povel === \"pujcit\") {\n            zbrojnice.pujcit();\n        } else {\n            zbrojnice.vratit();\n        }\n    }\n    return zbrojnice.mecu;\n}\n",
-  "solution": "class Zbrojnice {\n    constructor(mecu) {\n        this.mecu = mecu;\n        this.kapacita = mecu;\n    }\n\n    pujcit() {\n        if (this.mecu > 0) {\n            this.mecu--;\n        }\n    }\n\n    vratit() {\n        if (this.mecu < this.kapacita) {\n            this.mecu++;\n        }\n    }\n}\n\nfunction sklad(mecu, povely) {\n    const zbrojnice = new Zbrojnice(mecu);\n    for (const povel of povely) {\n        if (povel === \"pujcit\") {\n            zbrojnice.pujcit();\n        } else {\n            zbrojnice.vratit();\n        }\n    }\n    return zbrojnice.mecu;\n}\n",
+  "starter_code": "class Zbrojnice {\n    constructor(mecu) {\n        this.mecu = mecu;\n        this.kapacita = mecu;\n    }\n\n    povel(co, pamet) {\n    }\n}\n\nfunction sklad(mecu, povely) {\n    const zbrojnice = new Zbrojnice(mecu);\n    const pamet = {};\n    for (const co of povely) {\n        zbrojnice.povel(co, pamet);\n    }\n    return [zbrojnice.mecu, pamet.odmitnuto ?? 0];\n}\n",
+  "solution": "class Zbrojnice {\n    constructor(mecu) {\n        this.mecu = mecu;\n        this.kapacita = mecu;\n    }\n\n    povel(co, pamet) {\n        if (co === \"pujcit\" && this.mecu > 0) {\n            this.mecu--;\n        } else if (co === \"vratit\" && this.mecu < this.kapacita) {\n            this.mecu++;\n        } else {\n            pamet.odmitnuto = (pamet.odmitnuto ?? 0) + 1;\n        }\n    }\n}\n\nfunction sklad(mecu, povely) {\n    const zbrojnice = new Zbrojnice(mecu);\n    const pamet = {};\n    for (const co of povely) {\n        zbrojnice.povel(co, pamet);\n    }\n    return [zbrojnice.mecu, pamet.odmitnuto ?? 0];\n}\n",
   "signature": "function sklad(mecu, povely)",
   "giver": "armorer",
   "topics": [
    "js_objects",
+   "familiar",
    "conditions"
   ]
  },
@@ -7961,27 +7979,35 @@
   ]
  },
  "r9_q07": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "javascript",
   "own_title": {
-   "cs": "Doplň: chyba runy",
-   "en": "Fill in: a rune error"
+   "cs": "Napiš: chyba runy",
+   "en": "Write: a rune error"
   },
   "own_story": {
-   "cs": "Ladička chce vlastní druh chyby. Potomek Error zavolá předka se zprávou a runu si uloží. Doplň volání předka a vyhození chyby.",
-   "en": "The debugger wants an error of her own. A child of Error calls its parent with the message and stores the rune. Fill in the parent call and the throwing."
+   "cs": "Ladička chce vlastní druh chyby. Runa \"x\" je vadná: funkce over(runa) pro ni vyhodí ChybaRuny, pro jinou runu neudělá nic. ChybaRuny je potomek Error, má name \"ChybaRuny\", zprávu „vadná runa x“ a runu si uloží do vlastnosti runa. Funkci zkontroluj neměň.",
+   "en": "The debugger wants an error of her own. The rune \"x\" is faulty: the function over(runa) throws ChybaRuny for it and does nothing for any other rune. ChybaRuny is a child of Error, its name is \"ChybaRuny\", its message is “vadná runa x” (faulty rune x) and it keeps the rune in the property runa. Do not change zkontroluj."
   },
   "hints": [
    {
-    "cs": "Jak se v potomkovi volá konstruktor předka?",
-    "en": "How does a child call its parent's constructor?"
+    "cs": "Potomek Error nejdřív zavolá konstruktor předka se zprávou: super(…).",
+    "en": "A child of Error first calls its parent's constructor with the message: super(…)."
    },
    {
-    "cs": "Chyba se vyhazuje jiným slovem, než se vrací hodnota.",
-    "en": "An error is raised with a different word from the one that returns a value."
+    "cs": "Potom nastav this.name a this.runa. Chybu pak vyhoď slovem throw.",
+    "en": "Then set this.name and this.runa. Raise the error with throw."
    }
   ],
-  "constraints": {},
+  "constraints": {
+   "uses": [
+    {
+     "pattern": "class\\s+ChybaRuny\\s+extends\\s+Error",
+     "text_cs": "Vytvoř třídu ChybaRuny jako potomka Error.",
+     "text_en": "Make the class ChybaRuny a child of Error."
+    }
+   ]
+  },
   "stars": {
    "no_hints": true,
    "first_try": true
@@ -7991,7 +8017,7 @@
     "args": [
      "x"
     ],
-    "expect": "ChybaRuny: vadná runa x",
+    "expect": "ChybaRuny: vadná runa x (x)",
     "visible": true
    },
    {
@@ -8019,8 +8045,8 @@
    }
   ],
   "entry": "zkontroluj",
-  "starter_code": "class ChybaRuny extends Error {\n    constructor(runa) {\n        ____(`vadná runa ${runa}`);\n        this.name = \"ChybaRuny\";\n        this.runa = runa;\n    }\n}\n\nfunction zkontroluj(runa) {\n    try {\n        if (runa === \"x\") {\n            ____ new ChybaRuny(runa);\n        }\n        return \"v pořádku\";\n    } catch (chyba) {\n        return `${chyba.name}: ${chyba.message}`;\n    }\n}\n",
-  "solution": "class ChybaRuny extends Error {\n    constructor(runa) {\n        super(`vadná runa ${runa}`);\n        this.name = \"ChybaRuny\";\n        this.runa = runa;\n    }\n}\n\nfunction zkontroluj(runa) {\n    try {\n        if (runa === \"x\") {\n            throw new ChybaRuny(runa);\n        }\n        return \"v pořádku\";\n    } catch (chyba) {\n        return `${chyba.name}: ${chyba.message}`;\n    }\n}\n",
+  "starter_code": "function over(runa) {\n}\n\nfunction zkontroluj(runa) {\n    try {\n        over(runa);\n        return \"v pořádku\";\n    } catch (chyba) {\n        return `${chyba.name}: ${chyba.message} (${chyba.runa})`;\n    }\n}\n",
+  "solution": "class ChybaRuny extends Error {\n    constructor(runa) {\n        super(`vadná runa ${runa}`);\n        this.name = \"ChybaRuny\";\n        this.runa = runa;\n    }\n}\n\nfunction over(runa) {\n    if (runa === \"x\") {\n        throw new ChybaRuny(runa);\n    }\n}\n\nfunction zkontroluj(runa) {\n    try {\n        over(runa);\n        return \"v pořádku\";\n    } catch (chyba) {\n        return `${chyba.name}: ${chyba.message} (${chyba.runa})`;\n    }\n}\n",
   "signature": "function zkontroluj(runa)",
   "giver": "debugger",
   "topics": [
@@ -8912,20 +8938,20 @@
   ]
  },
  "r11_q01": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "javascript",
   "own_title": {
-   "cs": "Doplň: rozměry parcely",
-   "en": "Fill in: the size of a plot"
+   "cs": "Napiš: rozměry parcely",
+   "en": "Write: the size of a plot"
   },
   "own_story": {
-   "cs": "Zeměměřička zapisuje parcelu jako dvojici [šířka, délka]. Funkce vrátí výměru. Doplň místo, kde se dvojice rozbalí do dvou jmen. Rozklad pole vypadá takhle: const [x, y] = pole;",
-   "en": "The surveyor writes a plot as a pair [width, length]. The function returns its area. Fill in the place where the pair is unpacked into two names. Unpacking an array looks like this: const [x, y] = array;"
+   "cs": "Zeměměřička zapisuje parcelu jako dvojici [šířka, délka]. Funkce vymera vrátí její výměru, parcela s nulovou stranou má výměru nula. Dvojici rozbal do dvou jmen rozkladem pole.",
+   "en": "The surveyor writes a plot as a pair [width, length]. The function vymera returns its area, a plot with a zero side has area zero. Unpack the pair into two names by destructuring the array."
   },
   "hints": [
    {
-    "cs": "Jména za rozkladem musí sedět s těmi, která se dál násobí.",
-    "en": "The names in the pattern must match those multiplied below."
+    "cs": "Rozklad pole vypadá takhle: const [x, y] = pole;",
+    "en": "Unpacking an array looks like this: const [x, y] = array;"
    },
    {
     "cs": "Hranaté závorky na levé straně berou prvky podle pořadí.",
@@ -8935,7 +8961,7 @@
   "constraints": {
    "uses": [
     {
-     "pattern": "\\[\\s*[\\w$]+\\s*,\\s*[\\w$]+\\s*\\]\\s*=",
+     "pattern": "\\[\\s*[\\w$]+\\s*,\\s*[\\w$]+\\s*\\]\\s*(?:=(?!=)|\\))",
      "text_cs": "Rozlož dvojici do dvou proměnných.",
      "text_en": "Unpack the pair into two variables."
     }
@@ -8989,7 +9015,7 @@
    }
   ],
   "entry": "vymera",
-  "starter_code": "function vymera(parcela) {\n    const ____ = parcela;\n    return sirka * delka;\n}\n",
+  "starter_code": "function vymera(parcela) {\n    return 0;\n}\n",
   "solution": "function vymera(parcela) {\n    const [sirka, delka] = parcela;\n    return sirka * delka;\n}\n",
   "signature": "function vymera(parcela)",
   "giver": "surveyor",
@@ -12724,24 +12750,24 @@
   ]
  },
  "r16_q03": {
-  "type": "fill_blanks",
+  "type": "write_function",
   "code_language": "javascript",
   "own_title": {
-   "cs": "Doplň: zdražení ceníku",
-   "en": "Fill in: raising the price list"
+   "cs": "Zdražení ceníku",
+   "en": "Raising the price list"
   },
   "own_story": {
-   "cs": "Docent zdražuje ceník: objekt zboží: cena. Funkce přičte ke každé ceně stejnou částku a vrátí nový objekt. Doplň metodu, která z dvojic zase udělá objekt, a druhou hodnotu dvojice.",
-   "en": "The lecturer raises a price list: an object goods: price. The function adds the same amount to each price and returns a new object. Fill in the method that turns pairs back into an object, and the second value of the pair."
+   "cs": "Docent zdražuje zboží. Funkce zjisti(zbozi) vrací Promise s cenou a neznámé zboží odmítne chybou. Napiš zdrazit(nazvy, o): zeptej se na všechny ceny najednou, ke každé přičti o a vrať objekt zboží: cena. Neznámé zboží vynech, ostatní kvůli němu nesmí propadnout. Funkce zkus je hotová a hlídá, kolik dotazů běželo současně.",
+   "en": "The lecturer raises prices. The function zjisti(zbozi) returns a Promise with the price and rejects unknown goods with an error. Write zdrazit(nazvy, o): ask for all prices at once, add o to each and return an object goods: price. Leave unknown goods out, they must not spoil the others. The function zkus is done and watches how many requests ran at the same time."
   },
   "hints": [
    {
-    "cs": "Obrácená metoda k Object.entries bere pole dvojic.",
-    "en": "The opposite of Object.entries takes an array of pairs."
+    "cs": "Na všechny sliby se čeká najednou. Promise.allSettled počká i na ty odmítnuté a u každého řekne, jak dopadl.",
+    "en": "All promises are awaited together. Promise.allSettled waits for the rejected ones too and tells how each ended."
    },
    {
-    "cs": "V dvojici zůstává klíč a mění se jen hodnota.",
-    "en": "The key stays in the pair, only the value changes."
+    "cs": "Z úspěšných odpovědí sestav dvojice [zboží, cena] a objekt z nich udělá Object.fromEntries.",
+    "en": "Build pairs [goods, price] from the successful answers, Object.fromEntries turns them into an object."
    }
   ],
   "constraints": {},
@@ -12752,59 +12778,90 @@
   "tests": [
    {
     "args": [
-     {
-      "čaj": 5,
-      "med": 9
-     },
+     [
+      "čaj",
+      "med"
+     ],
      2
     ],
     "expect": {
-     "čaj": 7,
-     "med": 11
+     "cenik": {
+      "čaj": 7,
+      "med": 11
+     },
+     "najednou": 2
     },
     "visible": true
    },
    {
     "args": [
-     {
-      "lano": 10
-     },
+     [
+      "lano"
+     ],
      0
     ],
     "expect": {
-     "lano": 10
+     "cenik": {
+      "lano": 10
+     },
+     "najednou": 1
     },
     "visible": true
    },
    {
     "args": [
-     {},
-     3
+     [
+      "med",
+      "svíce",
+      "čaj"
+     ],
+     1
     ],
-    "expect": {},
+    "expect": {
+     "cenik": {
+      "med": 10,
+      "čaj": 6
+     },
+     "najednou": 3
+    },
     "visible": false,
-    "category": "prázdný ceník"
+    "category": "neznámé zboží"
    },
    {
     "args": [
-     {
-      "a": 4
-     },
-     -4
+     [],
+     3
     ],
     "expect": {
-     "a": 0
+     "cenik": {},
+     "najednou": 0
     },
-    "visible": false
+    "visible": false,
+    "category": "prázdný seznam"
+   },
+   {
+    "args": [
+     [
+      "ryba"
+     ],
+     1
+    ],
+    "expect": {
+     "cenik": {},
+     "najednou": 1
+    },
+    "visible": false,
+    "category": "jen neznámé"
    }
   ],
-  "entry": "zdrazit",
-  "starter_code": "function zdrazit(cenik, o) {\n    const dvojice = Object.entries(cenik).map(([zbozi, cena]) => [zbozi, ____]);\n    return Object.____(dvojice);\n}\n",
-  "solution": "function zdrazit(cenik, o) {\n    const dvojice = Object.entries(cenik).map(([zbozi, cena]) => [zbozi, cena + o]);\n    return Object.fromEntries(dvojice);\n}\n",
-  "signature": "function zdrazit(cenik, o)",
+  "entry": "zkus",
+  "starter_code": "const sklad = new Map([[\"čaj\", 5], [\"med\", 9], [\"lano\", 10]]);\nlet bezi = 0;\nlet najednou = 0;\n\nfunction zjisti(zbozi) {\n    bezi++;\n    najednou = Math.max(najednou, bezi);\n    return new Promise((hotovo, selhalo) => setTimeout(() => {\n        bezi--;\n        if (sklad.has(zbozi)) {\n            hotovo(sklad.get(zbozi));\n        } else {\n            selhalo(new Error(`neznámé zboží ${zbozi}`));\n        }\n    }, zbozi.length));\n}\n\nasync function zdrazit(nazvy, o) {\n    return {};\n}\n\nasync function zkus(nazvy, o) {\n    bezi = 0;\n    najednou = 0;\n    const cenik = await zdrazit(nazvy, o);\n    return { cenik, najednou };\n}\n",
+  "solution": "const sklad = new Map([[\"čaj\", 5], [\"med\", 9], [\"lano\", 10]]);\nlet bezi = 0;\nlet najednou = 0;\n\nfunction zjisti(zbozi) {\n    bezi++;\n    najednou = Math.max(najednou, bezi);\n    return new Promise((hotovo, selhalo) => setTimeout(() => {\n        bezi--;\n        if (sklad.has(zbozi)) {\n            hotovo(sklad.get(zbozi));\n        } else {\n            selhalo(new Error(`neznámé zboží ${zbozi}`));\n        }\n    }, zbozi.length));\n}\n\nasync function zdrazit(nazvy, o) {\n    const odpovedi = await Promise.allSettled(nazvy.map((zbozi) => zjisti(zbozi)));\n    const dvojice = odpovedi.flatMap((odpoved, i) =>\n        odpoved.status === \"fulfilled\" ? [[nazvy[i], odpoved.value + o]] : []);\n    return Object.fromEntries(dvojice);\n}\n\nasync function zkus(nazvy, o) {\n    bezi = 0;\n    najednou = 0;\n    const cenik = await zdrazit(nazvy, o);\n    return { cenik, najednou };\n}\n",
+  "signature": "async function zkus(nazvy, o)",
   "giver": "lecturer",
   "topics": [
    "js_composition",
+   "js_async",
    "js_array_methods",
    "js_destructuring"
   ]
@@ -12817,8 +12874,8 @@
    "en": "Who Hands In First?"
   },
   "own_story": {
-   "cs": "Děkanka Moderna sleduje, kdy tři studenti odevzdají repliky na akademickou zkoušku. Program už má všechny časy zadané. Vyber přesné pořadí vypsaných řádků, i když dvěma studentům práce trvá stejně dlouho.",
-   "en": "Dean Moderna is watching three students hand in lines for the Academy rehearsal. Their times are already in the program. Choose the exact order of the printed lines, including the two students who take equally long."
+   "cs": "Děkanka Moderna sleduje, jak tři studenti odevzdávají repliky na akademickou zkoušku. Eva svou repliku zapomněla, takže její slib skončí chybou. Napiš přesný výpis programu řádek po řádku.",
+   "en": "Dean Moderna is watching three students hand in lines for the Academy rehearsal. Eva forgot her line, so her promise ends with an error. Write the exact output of the program line by line."
   },
   "hints": [
    {
@@ -12826,8 +12883,8 @@
     "en": "Which line can print while all three students are still working?"
    },
    {
-    "cs": "await pozastaví jen funkci, ve které je. Časovače se stejnou dobou doběhnou v pořadí, v jakém byly založeny.",
-    "en": "await pauses only the function it is in. Timers with the same delay run in the order they were set."
+    "cs": "Chybu zachytí catch hned, jak slib selže. Časovače se stejnou dobou doběhnou v pořadí, v jakém byly založeny.",
+    "en": "catch receives the error as soon as the promise fails. Timers with the same delay run in the order they were set."
    }
   ],
   "constraints": {},
@@ -12837,14 +12894,8 @@
   },
   "tests": [],
   "entry": "main",
-  "code": "async function odevzdej(jmeno, doba) {\n    await new Promise((hotovo) => setTimeout(hotovo, doba));\n    console.log(jmeno);\n}\n\nodevzdej(\"Ota\", 20);\nodevzdej(\"Eva\", 5);\nodevzdej(\"Zita\", 5);\nconsole.log(\"Zkouška\");\n",
-  "solution": "Zkouška\nEva\nZita\nOta",
-  "choices": [
-   "Zkouška\nOta\nEva\nZita",
-   "Eva\nZita\nOta\nZkouška",
-   "Zkouška\nEva\nZita\nOta",
-   "Zkouška\nZita\nEva\nOta"
-  ],
+  "code": "async function odevzdej(jmeno, doba, zapomnel = false) {\n    await new Promise((hotovo) => setTimeout(hotovo, doba));\n    if (zapomnel) {\n        throw new Error(`${jmeno} bez repliky`);\n    }\n    console.log(jmeno);\n}\n\nfunction hlidej(slib) {\n    slib.catch((chyba) => console.log(chyba.message));\n}\n\nhlidej(odevzdej(\"Ota\", 20));\nhlidej(odevzdej(\"Eva\", 5, true));\nhlidej(odevzdej(\"Zita\", 5));\nconsole.log(\"Zkouška\");\n",
+  "solution": "Zkouška\nEva bez repliky\nZita\nOta",
   "giver": "dean",
   "topics": [
    "js_async"
@@ -13001,8 +13052,8 @@
    "en": "The Letter That Hasn't Arrived"
   },
   "own_story": {
-   "cs": "Studentka v Akademii čeká na posla s replikou pro divadlo. Její funkce delkaZpravy(text) má vrátit počet znaků doručeného textu. Prázdná zpráva má délku 0. Oprav jen delkaZpravy, doruc už funguje.",
-   "en": "A student at the Academy is waiting for a messenger with a line for the play. Her delkaZpravy(text) function should return the length of the delivered text. An empty message has length 0. Fix only delkaZpravy. doruc already works."
+   "cs": "Studentka v Akademii čeká na posla s replikou pro divadlo. Funkce delkaZpravy(text, dorazi) má vrátit počet znaků doručeného textu (prázdná zpráva má délku 0), a když posel nedorazí, -1. Oprav jen delkaZpravy, doruc už funguje.",
+   "en": "A student at the Academy is waiting for a messenger with a line for the play. The function delkaZpravy(text, dorazi) should return the length of the delivered text (an empty message has length 0), and -1 when the messenger never arrives. Fix only delkaZpravy. doruc already works."
   },
   "hints": [
    {
@@ -13010,8 +13061,8 @@
     "en": "Check what value zprava holds when you read its length."
    },
    {
-    "cs": "Funkce doruc vrací Promise. Uvnitř async funkce získáš hodnotu ze slibu pomocí await.",
-    "en": "doruc returns a Promise. Inside an async function, use await to get the value from the promise."
+    "cs": "Bez await je zprava jen slib a jeho chybu try vůbec nezachytí.",
+    "en": "Without await zprava is only a promise, and try never catches its error."
    }
   ],
   "constraints": {},
@@ -13022,21 +13073,32 @@
   "tests": [
    {
     "args": [
-     "Potlesk"
+     "Potlesk",
+     true
     ],
     "expect": 7,
     "visible": true
    },
    {
     "args": [
-     "Konec hry"
+     "Potlesk",
+     false
     ],
-    "expect": 9,
+    "expect": -1,
     "visible": true
    },
    {
     "args": [
-     ""
+     "Konec hry",
+     true
+    ],
+    "expect": 9,
+    "visible": false
+   },
+   {
+    "args": [
+     "",
+     true
     ],
     "expect": 0,
     "visible": false,
@@ -13044,17 +13106,27 @@
    },
    {
     "args": [
-     " "
+     " ",
+     true
     ],
     "expect": 1,
     "visible": false,
     "category": "jedna mezera"
+   },
+   {
+    "args": [
+     "",
+     false
+    ],
+    "expect": -1,
+    "visible": false,
+    "category": "nedorazila"
    }
   ],
   "entry": "delkaZpravy",
-  "starter_code": "async function delkaZpravy(text) {\n    const zprava = doruc(text);\n    return zprava.length;\n}\n\nfunction doruc(text) {\n    return new Promise((hotovo) => setTimeout(hotovo, 5, text));\n}\n",
-  "solution": "async function delkaZpravy(text) {\n    const zprava = await doruc(text);\n    return zprava.length;\n}\n\nfunction doruc(text) {\n    return new Promise((hotovo) => setTimeout(hotovo, 5, text));\n}\n",
-  "signature": "async function delkaZpravy(text)",
+  "starter_code": "async function delkaZpravy(text, dorazi) {\n    try {\n        const zprava = doruc(text, dorazi);\n        return zprava.length;\n    } catch (chyba) {\n        return -1;\n    }\n}\n\nfunction doruc(text, dorazi) {\n    return new Promise((hotovo, selhalo) => setTimeout(() => {\n        if (dorazi) {\n            hotovo(text);\n        } else {\n            selhalo(new Error(\"posel zabloudil\"));\n        }\n    }, 5));\n}\n",
+  "solution": "async function delkaZpravy(text, dorazi) {\n    try {\n        const zprava = await doruc(text, dorazi);\n        return zprava.length;\n    } catch (chyba) {\n        return -1;\n    }\n}\n\nfunction doruc(text, dorazi) {\n    return new Promise((hotovo, selhalo) => setTimeout(() => {\n        if (dorazi) {\n            hotovo(text);\n        } else {\n            selhalo(new Error(\"posel zabloudil\"));\n        }\n    }, 5));\n}\n",
+  "signature": "async function delkaZpravy(text, dorazi)",
   "giver": "student",
   "topics": [
    "js_async",

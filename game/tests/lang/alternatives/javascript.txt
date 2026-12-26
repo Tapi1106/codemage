@@ -1194,29 +1194,22 @@ class Zbrojnice {
         this.kapacita = mecu;
     }
 
-    pujcit() {
-        if (this.mecu > 0) {
-            this.mecu--;
+    povel(co, pamet) {
+        const nove = co === "pujcit" ? this.mecu - 1 : this.mecu + 1;
+        if (nove < 0 || nove > this.kapacita) {
+            pamet.odmitnuto ??= 0;
+            pamet.odmitnuto++;
+            return;
         }
-    }
-
-    vratit() {
-        if (this.mecu < this.kapacita) {
-            this.mecu++;
-        }
+        this.mecu = nove;
     }
 }
 
 function sklad(mecu, povely) {
     const zbrojnice = new Zbrojnice(mecu);
-    for (const povel of povely) {
-        if (povel === "pujcit") {
-            zbrojnice.pujcit();
-        } else {
-            zbrojnice.vratit();
-        }
-    }
-    return zbrojnice.mecu;
+    const pamet = {};
+    povely.forEach((co) => zbrojnice.povel(co, pamet));
+    return [zbrojnice.mecu, pamet.odmitnuto ?? 0];
 }
 ### r7_q06
 class Zbrojnice {
@@ -1225,25 +1218,26 @@ class Zbrojnice {
         this.kapacita = mecu;
     }
 
-    pujcit() {
-        this.mecu = Math.max(0, this.mecu - 1);
-    }
-
-    vratit() {
-        this.mecu = Math.min(this.kapacita, this.mecu + 1);
+    povel(co, pamet) {
+        if (co === "pujcit") {
+            if (this.mecu === 0) {
+                pamet.odmitnuto = (pamet.odmitnuto || 0) + 1;
+            } else {
+                this.mecu -= 1;
+            }
+        } else if (this.mecu === this.kapacita) {
+            pamet.odmitnuto = (pamet.odmitnuto || 0) + 1;
+        } else {
+            this.mecu += 1;
+        }
     }
 }
 
 function sklad(mecu, povely) {
     const zbrojnice = new Zbrojnice(mecu);
-    for (const povel of povely) {
-        if (povel === "pujcit") {
-            zbrojnice.pujcit();
-        } else {
-            zbrojnice.vratit();
-        }
-    }
-    return zbrojnice.mecu;
+    const pamet = {};
+    povely.forEach((co) => zbrojnice.povel(co, pamet));
+    return [zbrojnice.mecu, pamet.odmitnuto ?? 0];
 }
 ### r7_q08
 class Bojovnik {
@@ -1771,20 +1765,24 @@ function soucetZapisu(zapisy) {
 ### r9_q07
 class ChybaRuny extends Error {
     constructor(runa) {
-        super(`vadná runa ${runa}`);
+        super("vadná runa " + runa);
         this.name = "ChybaRuny";
         this.runa = runa;
     }
 }
 
+const over = (runa) => {
+    if (runa !== "x") return;
+    const chyba = new ChybaRuny(runa);
+    throw chyba;
+};
+
 function zkontroluj(runa) {
     try {
-        if (runa === "x") {
-            throw new ChybaRuny(runa);
-        }
+        over(runa);
         return "v pořádku";
     } catch (chyba) {
-        return `${chyba.name}: ${chyba.message}`;
+        return `${chyba.name}: ${chyba.message} (${chyba.runa})`;
     }
 }
 ### r9_q08
@@ -4056,21 +4054,58 @@ function vydrzi(odolnost, rany) {
 }
 ### r9_q07
 class ChybaRuny extends Error {
+    name = "ChybaRuny";
     constructor(runa) {
-        super("vadná runa " + runa);
-        this.name = "ChybaRuny";
+        super(`vadná runa ${runa}`);
         this.runa = runa;
     }
 }
 
+function over(runa) {
+    if (runa === "x") throw new ChybaRuny(runa);
+}
+
 function zkontroluj(runa) {
     try {
-        if (runa === "x") {
-            const chyba = new ChybaRuny(runa);
-            throw chyba;
-        }
+        over(runa);
         return "v pořádku";
     } catch (chyba) {
-        return `${chyba.name}: ${chyba.message}`;
+        return `${chyba.name}: ${chyba.message} (${chyba.runa})`;
     }
+}
+### r16_q03
+const sklad = new Map([["čaj", 5], ["med", 9], ["lano", 10]]);
+let bezi = 0;
+let najednou = 0;
+
+function zjisti(zbozi) {
+    bezi++;
+    najednou = Math.max(najednou, bezi);
+    return new Promise((hotovo, selhalo) => setTimeout(() => {
+        bezi--;
+        if (sklad.has(zbozi)) {
+            hotovo(sklad.get(zbozi));
+        } else {
+            selhalo(new Error(`neznámé zboží ${zbozi}`));
+        }
+    }, zbozi.length));
+}
+
+async function zdrazit(nazvy, o) {
+    const cenik = {};
+    await Promise.all(nazvy.map(async (zbozi) => {
+        try {
+            cenik[zbozi] = (await zjisti(zbozi)) + o;
+        } catch {
+            // neznámé zboží do ceníku nepatří
+        }
+    }));
+    return cenik;
+}
+
+async function zkus(nazvy, o) {
+    bezi = 0;
+    najednou = 0;
+    const cenik = await zdrazit(nazvy, o);
+    return { cenik, najednou };
 }
