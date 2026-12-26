@@ -465,6 +465,11 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 		if out.changes > int(cons.max_changes):
 			out.violations.append("příliš mnoho úprav: %d / %d" % [out.changes, int(cons.max_changes)])
 	rt.set_host(func(_fn, _a): return null)
+	# U výzev vzniká očekávaná hodnota za běhu. Převod zpět do CppLite
+	# by z char vytvořil string a z long long jen 32bitový int.
+	if q.has("template") and (q.signature.begins_with("char ") or q.signature.begins_with("long long ")):
+		out.statements = c.statements
+		return _evaluate_values(q, rt, out, true)
 	var r: Dictionary = rt.run_tests(q.entry, q.tests, cons)
 	out.statements = r.statements
 	out.violations.append_array(r.violations)
@@ -497,6 +502,10 @@ func _evaluate_adapted(q: Dictionary, code: String, out: Dictionary) -> Dictiona
 		return out
 	if not q.tests.is_empty() and q.tests[0].has("fixture"):
 		return _evaluate_adapted_unit_tests(q, code, out)
+	return _evaluate_values(q, rt, out)
+
+
+func _evaluate_values(q: Dictionary, rt: Object, out: Dictionary, exact := false) -> Dictionary:
 	out.passed = not q.tests.is_empty() and out.violations.is_empty()
 	for i in q.tests.size():
 		var test: Dictionary = q.tests[i]
@@ -510,7 +519,11 @@ func _evaluate_adapted(q: Dictionary, code: String, out: Dictionary) -> Dictiona
 			actual = {}
 			for key in expected:
 				actual[key] = whole.get(key)
-		var passed: bool = result.ok and same_value(expected, actual, test.has("tables") and not test.get("ordered", false))
+		var passed: bool = result.ok
+		if passed and exact:
+			passed = typeof(expected) == typeof(actual) and expected == actual
+		elif passed:
+			passed = same_value(expected, actual, test.has("tables") and not test.get("ordered", false))
 		out.passed = out.passed and passed
 		var shown := {"passed": passed, "visible": test.get("visible", true), "index": i + 1,
 			"args": test.get("args", []), "expect": expected, "actual": actual if result.ok else result.errors[0].message,

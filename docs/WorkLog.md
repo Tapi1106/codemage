@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-26 · Výuka v pracovní větvi (D-287)
+
+Kniha cechu v SQL má 17 kroků. C++ má minilekce pro 78 pojmů a 171 šablon výzev. U bossů prvních devíti krajů se procvičuje místní učivo, v dalších krajích přibyly nápovědy. Opraveno hodnocení znaků a velkých čísel na nástěnce i kontrola obou jazykových verzí zadání projektů.
+
 ## 2026-12-26 · Vydání v0.1.41-playtest
 
 - Vydání (D-279 až D-282) je na commitu 5421220f. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.

@@ -21,8 +21,10 @@ func test_every_quest_has_valid_data() -> void:
 			for key in ["title_cs", "title_en", "story_cs", "story_en"]:
 				assert_false(str(q.get(key, "")).is_empty(), id + ": " + key)
 		elif q.has("own_title"):
-			for text: Dictionary in [q.own_title, q.own_story]:
-				assert_false(text.cs.is_empty() or text.en.is_empty(), id + ": vlastní texty")
+			for locale in ["cs", "en"]:
+				assert_false(str(q.own_title.get(locale, "")).is_empty(), id + ": title " + locale)
+				var story: Dictionary = q.own_story
+				assert_false(str(story.get("text_" + locale, story.get(locale, ""))).is_empty(), id + ": story " + locale)
 		else:
 			assert_true(Loc.has_key(q.title_key), id + ": title_key v CSV")
 			assert_true(Loc.has_key(q.story_key), id + ": story_key v CSV")

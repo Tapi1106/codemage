@@ -109,11 +109,11 @@ add("integer_division", "int_div", 1, "Plné směny", "Complete shifts",
     "Dostaneš počet hodin a kladnou délku směny v hodinách. Vrať počet celých směn. Zbytek hodin nepočítej.",
     "Given the hours available and the positive shift length in hours, return the number of complete shifts. Ignore leftover hours.",
     "int smeny(int hodiny, int delka)", "return hodiny / delka;",
-    [("{a}", "{b}"), (12, 4), (3, 4), (0, 1)], params={"a": [10, 29], "b": [2, 7]})
+    [("{a}", "{b}"), (12, 4), (3, 4), (0, 1), (17, 5)], params={"a": [10, 29], "b": [2, 7]})
 add("integer_division", "division_signed", 1, "Připsané celé body", "Whole point adjustment",
     "Dostaneš změnu v desetinách bodu. Vrať celé body směrem k nule. Změna -9 desetin tedy připíše 0.",
     "Given an adjustment in tenths of a point, return whole points towards zero. An adjustment of -9 tenths adds 0.",
-    "int cele_body(int desetiny)", "return desetiny / 10;", [(25,), (-25,), (-9,), (0,)])
+    "int cele_body(int desetiny)", "return desetiny / 10;", [(25,), (-25,), (-9,), (0,), (-31,)])
 add("integer_division", "division_price", 1, "Dělení honby", "Splitting the reward",
     "Dostaneš odměnu v mincích a kladný počet členů. Vrať stejný podíl jednoho člena jako desetinné číslo. Podíl může být menší než jedna mince.",
     "Given the reward in coins and a positive party size, return one member's share as a decimal. It can be less than one coin.",
@@ -180,7 +180,7 @@ add("comparison", "compare_stock", 1, "Dost místa", "Room for delivery",
     "Dostaneš kapacitu, obsazená a nově potřebná místa. Vrať true, pokud se dodávka vejde. Zaplnit místo přesně je povolené.",
     "Given capacity, used slots, and new slots needed, return true if the delivery fits. Filling exactly to capacity is allowed.",
     "bool vejde(int kapacita, int obsazeno, int potreba)", "return obsazeno + potreba <= kapacita;",
-    [(10, 2, 3), (10, 8, 4), (12, 9, 3), (0, 0, 0)], starter="return potreba <= kapacita;")
+    [(10, 2, 3), (10, 8, 4), (12, 9, 3), (0, 0, 0), (9, 7, 4)], starter="return potreba <= kapacita;")
 
 add("bool", "bool_flip", 1, "Volná dráha", "Clear track",
     "Dostaneš příznak obsazení. Vrať pravdivost toho, že je dráha volná. Obsazená dráha dává false.",
@@ -264,7 +264,7 @@ add("elements", "elements", 1, "Ohnivá runa?", "A fire rune?",
     "Dostaneš platný kód herního živlu. Pracuj s typem Element a vrať true pro oheň, pro ostatní živly false.",
     "Given a valid game element code, work with Element and return true for fire and false for the other elements.",
     "bool je_ohen(int kod)", "Element zivel = static_cast<Element>(kod);\nreturn zivel == Element::Fire;",
-    [(0,), (1,), (2,), (3,)])
+    [(0,), (2,), (1,), (3,)])
 add("elements", "elements_ice", 1, "Ledový klíč", "Ice key",
     "Porovnej platný kód živlu s ledem jako hodnoty typu Element. Vrať true jen pro led. Ani oheň ani blesk klíč nenahradí.",
     "Compare a valid element code with ice as Element values. Return true only for ice. Fire and lightning cannot replace the key.",
@@ -321,7 +321,7 @@ add("conditions", "condition_bracket", 2, "Stav nádrže", "Tank status",
     "Dostaneš stav nádrže a její kapacitu. Vrať -1 při záporném stavu, 1 při přeplnění a 0 jinak. Naplnění přesně po okraj je v pořádku.",
     "Given tank level and capacity, return -1 for a negative level, 1 for overflow and 0 otherwise. Filling exactly to capacity is fine.",
     "int stav(int hladina, int kapacita)", "if (hladina < 0) return -1;\nif (hladina > kapacita) return 1;\nreturn 0;",
-    [(10, 4), (-3, 5), (5, 5), (0, 2)])
+    [(10, 4), (-3, 5), (5, 5), (0, 2), (8, 7)])
 add("conditions", "condition_limit", 2, "Nedočerpaná záloha", "Unused deposit",
     "Dostaneš zálohu a cenu. Vrať, kolik ze zálohy zbývá. Při ceně vyšší než záloha nic nezbývá.",
     "Given a deposit and charge, return the unused deposit. If the charge is larger, nothing is left.",
@@ -350,15 +350,15 @@ add("enum_class", "enum", 2, "Počasí na cestu", "Weather for the road",
     "int vrstvy(int kod)", "Pocasi stav = static_cast<Pocasi>(kod);\nif (stav == Pocasi::Slunce) return 1;\nif (stav == Pocasi::Dest) return 2;\nif (stav == Pocasi::Snih) return 3;\nreturn 0;",
     [(0,), (1,), (2,), (5,)], before="enum class Pocasi { Slunce, Dest, Snih };\n\n")
 add("enum_class", "enum_direction", 2, "Protilehlý směr", "Opposite direction",
-    "Kódy 2 a 5 jsou sever a jih, 7 a 9 východ a západ. Při práci s typem Smer vrať kód opačného směru. Neznámý kód vrací -1.",
-    "Codes 2 and 5 mean north and south, 7 and 9 east and west. Using Smer, return the code opposite the input. An unknown code returns -1.",
+    "Kódy 0 a 1 jsou sever a jih, 2 a 3 východ a západ. Při práci s typem Smer vrať kód opačného směru. Neznámý kód vrací -1.",
+    "Codes 0 and 1 mean north and south, 2 and 3 east and west. Using Smer, return the code opposite the input. An unknown code returns -1.",
     "int opak(int kod)", "switch (static_cast<Smer>(kod)) {\ncase Smer::Sever: return static_cast<int>(Smer::Jih);\ncase Smer::Jih: return static_cast<int>(Smer::Sever);\ncase Smer::Vychod: return static_cast<int>(Smer::Zapad);\ncase Smer::Zapad: return static_cast<int>(Smer::Vychod);\ndefault: return -1;\n}",
-    [(2,), (7,), (5,), (9,), (0,)], before="enum class Smer { Sever = 2, Jih = 5, Vychod = 7, Zapad = 9 };\n\n")
+    [(0,), (2,), (1,), (3,), (9,)], before="enum class Smer { Sever, Jih, Vychod, Zapad };\n\n")
 add("enum_class", "enum_machine", 2, "Po startu", "After start",
     "Kódy 0, 1, 2 jsou klid, běh a porucha. Zpracuj stav jako Rezim. Příkaz start mění pouze klid na běh. Vrať nový kód; porucha se startem nepřepíše.",
     "Codes 0, 1 and 2 mean idle, running and fault. Use Rezim. A start command changes only idle to running. Return the new code; a fault survives start.",
     "int otoc(int kod, bool start)", "Rezim stav = static_cast<Rezim>(kod);\nif (start && stav == Rezim::Klid) stav = Rezim::Beh;\nreturn static_cast<int>(stav);",
-    [(0, True), (1, True), (2, True), (0, False)], starter="return kod;",
+    [(0, False), (1, True), (2, True), (0, True)], starter="return kod;",
     before="enum class Rezim { Klid, Beh, Porucha };\n\n")
 
 add("short_circuit", "short_div", 2, "Dost plných balíků", "Enough full packs",
@@ -463,7 +463,7 @@ add("functions", "helpers_range", 4, "Omezení odběru", "Limiting withdrawal",
     "Dostaneš dva požadavky na odběr a dostupnou zásobu. Použij funkci mensi u každého odběru, druhý počítej až ze zbytku. Vrať zůstatek.",
     "Given two withdrawal requests and available stock, use mensi for each withdrawal. Apply the second to the remaining stock. Return the balance.",
     "int odecti(int stav, int prvni, int druhy)", "stav -= mensi(stav, prvni);\nstav -= mensi(stav, druhy);\nreturn stav;",
-    [(15, 2, 3), (10, 8, 4), (7, 9, 1), (0, 0, 7)], before="int mensi(int a, int b) { if (a < b) return a; return b; }\n\n")
+    [(15, 2, 3), (10, 8, 4), (7, 9, 1), (0, 0, 7), (11, 3, 5)], before="int mensi(int a, int b) { if (a < b) return a; return b; }\n\n")
 
 add("references", "ref_swap", 6, "Výměna hodnot", "Swapping values",
     "V pomocné funkci prohoď dvě vstupní číslice v původních proměnných. Volající vrací novou levou číslici v desítkách a pravou v jednotkách. Nula je platná.",
@@ -661,7 +661,7 @@ add("iterators", "iterators", 5, "Nad hranicí", "Above the limit",
     "Projdi daný vektor iterátorem a vrať počet hodnot přísně nad hranicí. Hodnoty rovné hranici nepočítej.",
     "Traverse the given vector with an iterator and return the count strictly above the limit. Exclude values equal to the limit.",
     "int vetsi(int hranice)", "int pocet = 0;\nfor (auto it = data.begin(); it != data.end(); ++it) if (*it > hranice) ++pocet;\nreturn pocet;",
-    [(4,), (0,), (9,), ("{a}",)], before="#include <vector>\n\n",
+    [(4,), (0,), (9,), ("{a}",), (2,)], before="#include <vector>\n\n",
     setup="std::vector<int> data = {{a}, {b}, 5, {c}};\n", params={"a": [1, 9], "b": [1, 9], "c": [1, 9]})
 add("iterators", "iterator_search", 5, "První shoda", "First match",
     "Najdi danou hodnotu ve vektoru {4, 7, 7, 9} iterátorem. Vrať index první shody od nuly, nebo -1, pokud chybí.",
@@ -779,9 +779,9 @@ add("smart_pointers", "smart_shared", 6, "Společný stav", "Shared state",
 add("smart_pointers", "smart_factory", 6, "Volitelná objednávka", "Optional order",
     "Vytvoř výlučně vlastněnou hodnotu jen pro kladný počet. Pro nulu nebo záporný počet vrať prázdného vlastníka. Volající případný obsah zvýší o 2.",
     "Create a uniquely owned value for positive counts only. Return an empty owner for zero or negative counts. The caller adds 2 to an available value.",
-    "std::unique_ptr<int> objednej(int pocet)", "if (pocet <= 0) return {};\nreturn std::make_unique<int>(pocet);",
+    "std::unique_ptr<int> objednej(int pocet)", "if (pocet <= 0) { std::unique_ptr<int> prazdny; return std::move(prazdny); }\nreturn std::make_unique<int>(pocet);",
     [(3,), (9,), (0,), (-1,)], before="#include <memory>\n\n", starter="return std::make_unique<int>(pocet);",
-    after="\nint zpracuj(int pocet) { auto p = objednej(pocet); if (!p) return -1; return *p + 2; }\n")
+    after="\nint zpracuj(int pocet) { auto p = objednej(pocet); if (p.get() == nullptr) return -1; return *p + 2; }\n")
 CHALLENGES[-1].update(entry="zpracuj", signature="int zpracuj(int pocet)")
 
 
@@ -880,7 +880,7 @@ CHALLENGES[-1]["starter_code"] = CHALLENGES[-1]["starter_code"].replace("Mereni(
 add("inheritance", "inherit_base", 7, "Rozšířené doplnění", "Extended refill",
     "Objekt Zaloha vychází ze skladu. Doplň jeho metodu pro příjem, aby přidala dvojnásobek zadané hodnoty do stavu předka. Nula zachová stav.",
     "Zaloha extends a store. Complete its receipt method so it adds twice the given quantity to the base state. Zero preserves the state.",
-    "void dopln(int kolik)", "pridej(2 * kolik);", [(12, 5), (7, 1), (9, 0), (0, 0)], starter="pridej(kolik);",
+    "void dopln(int kolik)", "pridej(2 * kolik);", [(12, 5), (7, 1), (9, 0), (0, 0), (0, 3)], starter="pridej(kolik);",
     before="class Sklad { int stav; public: Sklad(int pocet) : stav(pocet) {} void pridej(int kolik) { stav += kolik; } int cti() const { return stav; } };\nclass Zaloha : public Sklad {\npublic:\n    Zaloha(int pocet) : Sklad(pocet) {}\n",
     after="};\n\nint stav(int start, int dodavka) { Zaloha sklad(start); sklad.dopln(dodavka); return sklad.cti(); }\n")
 CHALLENGES[-1].update(entry="stav", signature="int stav(int start, int dodavka)")
@@ -891,7 +891,7 @@ add("virtual", "virtual_fee", 7, "Přepis výpočtu", "Overriding the fee",
     "int cena(int kusy) const override", "return 2 * kusy + 4;",
     [(4, True), (7, False), (0, True), (0, False)], starter="return 2 * kusy;",
     before="struct Bezna { virtual int cena(int kusy) const { return 2 * kusy; } };\nstruct Rychla : Bezna {\n",
-    after="};\n\nint uctuj(int kusy, bool rychle) { Bezna a; Rychla b; const Bezna& volba = rychle ? static_cast<const Bezna&>(b) : a; return volba.cena(kusy); }\n")
+    after="};\n\nint uctuj(int kusy, bool rychle) { Bezna a; Rychla b; if (rychle) { const Bezna& volba = b; return volba.cena(kusy); } return a.cena(kusy); }\n")
 CHALLENGES[-1].update(entry="uctuj", signature="int uctuj(int kusy, bool rychle)")
 add("virtual", "virtual_use", 7, "Měření přes rozhraní", "Measuring through the interface",
     "Doplň funkci pro čtení měřidla. Čti virtuální metodou, aby přímé měřidlo vrátilo vstup a posunuté vstup minus 3. Nula má u posunutého výstup -3.",
@@ -931,7 +931,7 @@ add("rule_of_five", "rule_assign", 7, "Přiřazení záznamu", "Record assignmen
     "Doplň kopírovací přiřazení. Zkopíruj hodnotu do vlastní paměti. Při přiřazení objektu sobě hodnota zůstává stejná.",
     "Complete copy assignment. Copy the value into the object's own memory. Self-assignment keeps the value.",
     "Zaznam& operator=(const Zaznam& jiny)", "*data = *jiny.data;\nreturn *this;",
-    [(4, 9, False), (2, 8, True), (0, 0, False), (0, 7, True)], starter="return *this;",
+    [(4, 9, False), (2, 8, True), (0, 0, False), (0, 7, True), (1, 6, False)], starter="return *this;",
     before="class Zaznam {\n    int* data;\npublic:\n    Zaznam(int start) : data(new int(start)) {}\n    ~Zaznam() { delete data; }\n",
     after="    int cti() const { return *data; }\n};\n\nint zapis(int a, int b, bool sam) { Zaznam prvni(a); Zaznam druhy(b); if (sam) prvni = prvni; else prvni = druhy; return prvni.cti(); }\n")
 CHALLENGES[-1].update(entry="zapis", signature="int zapis(int a, int b, bool sam)")
@@ -997,7 +997,7 @@ add("lambdas", "lambda_apply", 8, "Přepočet vzorků", "Scaling readings",
     "Použij lambdu, která k měření přidá zadaný posun a pak hodnotu zdvojnásobí. Vrať součet dvou přepočtených měření. Nulový posun se smí použít.",
     "Use a lambda that adds the given offset to a reading and then doubles it. Return the sum of two transformed readings. Zero offset is valid.",
     "int kalibruj(int a, int b, int posun)", "auto uprav = [posun](int x) { return 2 * (x + posun); };\nreturn uprav(a) + uprav(b);",
-    [(3, 5, 1), (7, 1, 3), (0, 0, 0), (3, 5, -4)])
+    [(3, 5, 1), (7, 1, 3), (0, 0, 0), (3, 5, -4), (2, 4, -1)])
 add("lambdas", "lambda_sort", 8, "Od nejvzdálenějšího", "Farthest first",
     "Seřaď tři hodnoty lambdou od největší vzdálenosti k nule. Při shodné vzdálenosti má přednost vyšší hodnota. Vrať první hodnotu.",
     "Sort the three values with a lambda by descending distance from zero. Break ties in favour of the higher value. Return the first value.",
@@ -1028,7 +1028,7 @@ add("stl_algorithms", "stl_sort", 8, "Prostřední hodnota", "Middle value",
     "Seřaď tři hodnoty pomocí algoritmu standardní knihovny a vrať prostřední. Pokud jsou dvě stejné, prostřední může být stejná.",
     "Sort the three values using a standard library algorithm and return the middle one. The middle may be a duplicate.",
     "int median(int a, int b, int c)", "std::sort(data.begin(), data.end());\nreturn data[1];",
-    [(3, 1, 2), (7, 8, 1), (-3, -3, 7), (0, 0, 0)], before="#include <algorithm>\n#include <vector>\n\n",
+    [(3, 1, 2), (7, 8, 1), (-3, -3, 7), (0, 0, 0), (4, 9, 6)], before="#include <algorithm>\n#include <vector>\n\n",
     setup="std::vector<int> data = {a, b, c};\n", starter="return data[1];")
 add("stl_algorithms", "stl_find", 8, "Místo ve frontě", "Queue position",
     "Pomocí algoritmu standardní knihovny vrať první index hledaného kódu ve frontě. Index začíná na 0. Chybějící kód vrací -1.",

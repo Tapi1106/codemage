@@ -1799,3 +1799,7 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Commity se čtou z historie `.git/logs/HEAD`, Git se nespouští. Počítají se různé nové commity a dny.
 - U vlastního nápadu hra ověří jen to, co jde změřit (README, soubory, řádky, testy, commity, spuštění). Kvalitu posoudí hráč třemi otázkami.
 - Projekty jsou nepovinné a příběh nezamykají. Zadání píše `tools/data/projects/outside.py`, cizí program jazyka patří do `game/data/projects/cizi/<jazyk>`.
+
+## D-287 – Přesnost výzev C++ na nástěnce
+
+U výzev vracejících char a long long porovnáváme výsledek hráče s výsledkem vzoru přímo v Godotu. Zpětný převod do CppLite měnil znak na řetězec a zužoval velká čísla. Výsledek musí mít stejný typ i přesnou hodnotu. Každá výzva s přeložitelnou chybnou kostrou má skrytý test, na kterém kostra selže.

@@ -1,5 +1,9 @@
 # CurrentState
 
+## 2026-12-26 · Výuka v pracovní větvi (D-287)
+
+Kniha cechu v SQL má 17 kroků. C++ má minilekce pro 78 pojmů a 171 šablon výzev. U bossů prvních devíti krajů se procvičuje místní učivo, v dalších krajích přibyly nápovědy. Opraveno hodnocení znaků a velkých čísel na nástěnce i kontrola obou jazykových verzí zadání projektů.
+
 ## Lidé při práci a lodě (D-277)
 
 Ve světě pracuje 519 lidí 29 řemesel s vlastní animací, nejvíc ve třech velkých městech, ve vesnicích a osadách jich je pár. Městy chodí 585 obyvatel a chodci jsou i v osadách. Po vodě plují veslice s lodníkem a plachetnice s posádkou. Hráč je při plavání ponořený po pás. Neměřeno na Latitude 7320.

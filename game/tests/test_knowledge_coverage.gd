@@ -66,3 +66,12 @@ func test_every_template_solution_passes_and_starter_fails_at_param_boundaries()
 			assert_gte(ch.tests.filter(func(test): return not test.visible).size(), 2, label)
 			for test in ch.tests:
 				assert_ne(test.expect, null, label + ": referenční řešení vrátilo hodnotu")
+
+
+func test_wide_product_requires_exact_coins() -> void:
+	var template: Dictionary = Knowledge.templates.filter(func(t): return t.id == "ch_types_wide")[0]
+	var ch := Knowledge.instantiate(template, RandomNumberGenerator.new())
+	var code := "long long mince(long long a, long long b) { return a * b + a / 50000; }"
+	var result := Quests.evaluate_def(ch, code)
+	assert_true(result.compile_errors.is_empty(), str(result.compile_errors))
+	assert_false(result.passed, str(result.results))

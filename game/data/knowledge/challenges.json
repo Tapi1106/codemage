@@ -815,6 +815,13 @@
             1
           ],
           "visible": false
+        },
+        {
+          "args": [
+            17,
+            5
+          ],
+          "visible": false
         }
       ]
     },
@@ -859,6 +866,12 @@
         {
           "args": [
             0
+          ],
+          "visible": false
+        },
+        {
+          "args": [
+            -31
           ],
           "visible": false
         }
@@ -1515,6 +1528,14 @@
             0,
             0,
             0
+          ],
+          "visible": false
+        },
+        {
+          "args": [
+            9,
+            7,
+            4
           ],
           "visible": false
         }
@@ -2289,13 +2310,13 @@
         },
         {
           "args": [
-            1
+            2
           ],
           "visible": true
         },
         {
           "args": [
-            2
+            1
           ],
           "visible": false
         },
@@ -2802,6 +2823,13 @@
             2
           ],
           "visible": false
+        },
+        {
+          "args": [
+            8,
+            7
+          ],
+          "visible": false
         }
       ]
     },
@@ -3071,15 +3099,21 @@
         "en": "Opposite direction"
       },
       "story": {
-        "cs": "Kódy 2 a 5 jsou sever a jih, 7 a 9 východ a západ. Při práci s typem Smer vrať kód opačného směru. Neznámý kód vrací -1.",
-        "en": "Codes 2 and 5 mean north and south, 7 and 9 east and west. Using Smer, return the code opposite the input. An unknown code returns -1."
+        "cs": "Kódy 0 a 1 jsou sever a jih, 2 a 3 východ a západ. Při práci s typem Smer vrať kód opačného směru. Neznámý kód vrací -1.",
+        "en": "Codes 0 and 1 mean north and south, 2 and 3 east and west. Using Smer, return the code opposite the input. An unknown code returns -1."
       },
       "signature": "int opak(int kod)",
       "entry": "opak",
       "params": {},
-      "starter_code": "enum class Smer { Sever = 2, Jih = 5, Vychod = 7, Zapad = 9 };\n\nint opak(int kod) {\n    return 0;\n}\n",
-      "solution": "enum class Smer { Sever = 2, Jih = 5, Vychod = 7, Zapad = 9 };\n\nint opak(int kod) {\n    switch (static_cast<Smer>(kod)) {\n    case Smer::Sever: return static_cast<int>(Smer::Jih);\n    case Smer::Jih: return static_cast<int>(Smer::Sever);\n    case Smer::Vychod: return static_cast<int>(Smer::Zapad);\n    case Smer::Zapad: return static_cast<int>(Smer::Vychod);\n    default: return -1;\n    }\n}\n",
+      "starter_code": "enum class Smer { Sever, Jih, Vychod, Zapad };\n\nint opak(int kod) {\n    return 0;\n}\n",
+      "solution": "enum class Smer { Sever, Jih, Vychod, Zapad };\n\nint opak(int kod) {\n    switch (static_cast<Smer>(kod)) {\n    case Smer::Sever: return static_cast<int>(Smer::Jih);\n    case Smer::Jih: return static_cast<int>(Smer::Sever);\n    case Smer::Vychod: return static_cast<int>(Smer::Zapad);\n    case Smer::Zapad: return static_cast<int>(Smer::Vychod);\n    default: return -1;\n    }\n}\n",
       "tests": [
+        {
+          "args": [
+            0
+          ],
+          "visible": true
+        },
         {
           "args": [
             2
@@ -3088,25 +3122,19 @@
         },
         {
           "args": [
-            7
+            1
           ],
-          "visible": true
+          "visible": false
         },
         {
           "args": [
-            5
+            3
           ],
           "visible": false
         },
         {
           "args": [
             9
-          ],
-          "visible": false
-        },
-        {
-          "args": [
-            0
           ],
           "visible": false
         }
@@ -3135,7 +3163,7 @@
         {
           "args": [
             0,
-            true
+            false
           ],
           "visible": true
         },
@@ -3156,7 +3184,7 @@
         {
           "args": [
             0,
-            false
+            true
           ],
           "visible": false
         }
@@ -4071,6 +4099,14 @@
             0,
             0,
             7
+          ],
+          "visible": false
+        },
+        {
+          "args": [
+            11,
+            3,
+            5
           ],
           "visible": false
         }
@@ -5690,6 +5726,12 @@
             "{a}"
           ],
           "visible": false
+        },
+        {
+          "args": [
+            2
+          ],
+          "visible": false
         }
       ]
     },
@@ -6689,8 +6731,8 @@
       "signature": "int zpracuj(int pocet)",
       "entry": "zpracuj",
       "params": {},
-      "starter_code": "#include <memory>\n\nstd::unique_ptr<int> objednej(int pocet) {\n    return std::make_unique<int>(pocet);\n}\n\nint zpracuj(int pocet) { auto p = objednej(pocet); if (!p) return -1; return *p + 2; }\n",
-      "solution": "#include <memory>\n\nstd::unique_ptr<int> objednej(int pocet) {\n    if (pocet <= 0) return {};\n    return std::make_unique<int>(pocet);\n}\n\nint zpracuj(int pocet) { auto p = objednej(pocet); if (!p) return -1; return *p + 2; }\n",
+      "starter_code": "#include <memory>\n\nstd::unique_ptr<int> objednej(int pocet) {\n    return std::make_unique<int>(pocet);\n}\n\nint zpracuj(int pocet) { auto p = objednej(pocet); if (p.get() == nullptr) return -1; return *p + 2; }\n",
+      "solution": "#include <memory>\n\nstd::unique_ptr<int> objednej(int pocet) {\n    if (pocet <= 0) { std::unique_ptr<int> prazdny; return std::move(prazdny); }\n    return std::make_unique<int>(pocet);\n}\n\nint zpracuj(int pocet) { auto p = objednej(pocet); if (p.get() == nullptr) return -1; return *p + 2; }\n",
       "tests": [
         {
           "args": [
@@ -7319,6 +7361,13 @@
             0
           ],
           "visible": false
+        },
+        {
+          "args": [
+            0,
+            3
+          ],
+          "visible": false
         }
       ]
     },
@@ -7339,8 +7388,8 @@
       "signature": "int uctuj(int kusy, bool rychle)",
       "entry": "uctuj",
       "params": {},
-      "starter_code": "struct Bezna { virtual int cena(int kusy) const { return 2 * kusy; } };\nstruct Rychla : Bezna {\nint cena(int kusy) const override {\n    return 2 * kusy;\n}\n};\n\nint uctuj(int kusy, bool rychle) { Bezna a; Rychla b; const Bezna& volba = rychle ? static_cast<const Bezna&>(b) : a; return volba.cena(kusy); }\n",
-      "solution": "struct Bezna { virtual int cena(int kusy) const { return 2 * kusy; } };\nstruct Rychla : Bezna {\nint cena(int kusy) const override {\n    return 2 * kusy + 4;\n}\n};\n\nint uctuj(int kusy, bool rychle) { Bezna a; Rychla b; const Bezna& volba = rychle ? static_cast<const Bezna&>(b) : a; return volba.cena(kusy); }\n",
+      "starter_code": "struct Bezna { virtual int cena(int kusy) const { return 2 * kusy; } };\nstruct Rychla : Bezna {\nint cena(int kusy) const override {\n    return 2 * kusy;\n}\n};\n\nint uctuj(int kusy, bool rychle) { Bezna a; Rychla b; if (rychle) { const Bezna& volba = b; return volba.cena(kusy); } return a.cena(kusy); }\n",
+      "solution": "struct Bezna { virtual int cena(int kusy) const { return 2 * kusy; } };\nstruct Rychla : Bezna {\nint cena(int kusy) const override {\n    return 2 * kusy + 4;\n}\n};\n\nint uctuj(int kusy, bool rychle) { Bezna a; Rychla b; if (rychle) { const Bezna& volba = b; return volba.cena(kusy); } return a.cena(kusy); }\n",
       "tests": [
         {
           "args": [
@@ -7617,6 +7666,14 @@
             0,
             7,
             true
+          ],
+          "visible": false
+        },
+        {
+          "args": [
+            1,
+            6,
+            false
           ],
           "visible": false
         }
@@ -8088,6 +8145,14 @@
             -4
           ],
           "visible": false
+        },
+        {
+          "args": [
+            2,
+            4,
+            -1
+          ],
+          "visible": false
         }
       ]
     },
@@ -8364,6 +8429,14 @@
             0,
             0,
             0
+          ],
+          "visible": false
+        },
+        {
+          "args": [
+            4,
+            9,
+            6
           ],
           "visible": false
         }
