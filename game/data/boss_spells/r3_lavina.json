@@ -13,5 +13,7 @@
   },
   "hint": "Lavina má mít čtyři balvany po šesti. Spočítej na prstech, kolikrát cyklus opravdu proběhne. Balvan navíc strhne kouzlo zpátky na tebe.",
   "codex": "loops",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Avalanche",
+  "hint_en": "The avalanche should have four boulders of six. Count on your fingers how many times the loop really runs. An extra boulder drags the spell back to you."
 }

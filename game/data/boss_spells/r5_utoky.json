@@ -13,5 +13,7 @@
   },
   "hint": "Pojistka porovnává dva prvky: dokud je první úder slabší než druhý, kouzlo se vrací. Změň hodnoty nebo pořadí, v jakém se do seznamu dostanou.",
   "codex": "out_of_bounds",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Double Blow",
+  "hint_en": "The safeguard compares two elements: while the first blow is weaker than the second, the spell returns. Change the values or the order in which they enter the list."
 }

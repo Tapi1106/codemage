@@ -13,5 +13,7 @@
   },
   "hint": "Parametr konstruktoru se jmenuje stejně jako vlastnost objektu a zakryje ji. Přiřazení tak mění jen parametr a objekt zůstane pevný. Jak řekneš, že myslíš vlastnost tohoto objektu?",
   "codex": "constructors",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Armoured Ram",
+  "hint_en": "The constructor's parameter has the same name as the object's member and hides it. The assignment changes only the parameter and the object stays solid. How do you say you mean this object's member?"
 }

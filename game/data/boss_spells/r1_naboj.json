@@ -20,5 +20,7 @@
   },
   "hint": "Přetížený náboj, tedy silnější než 40, se vždycky vrátí na tebe. Nejdřív ho zeslab přes dělitele, potom teprve má smysl měnit cíl.",
   "codex": "integer_division",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Twin Charge",
+  "hint_en": "An overloaded charge, stronger than 40, always returns to you. Weaken it through the divisors first; only then does changing the target make sense."
 }

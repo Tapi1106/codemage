@@ -13,5 +13,7 @@
   },
   "hint": "Funkce volá sama sebe a každá police přidá 4. Katalog silnější než 20 se vrací na tebe. Kolik polic smíš předat? A kolik vrátí nula polic?",
   "codex": "recursion",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Endless Catalogue",
+  "hint_en": "The function calls itself and each shelf adds 4. A catalogue stronger than 20 returns to you. How many shelves may you pass? And what do zero shelves return?"
 }

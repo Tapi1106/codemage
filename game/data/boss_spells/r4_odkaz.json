@@ -16,5 +16,7 @@
   },
   "hint": "oslab ránu opravdu zeslabí, ale jen svou vlastní kopii čísla. Co přidáš k typu parametru, aby funkce pracovala s původní proměnnou? Kletba silnější než 20 se vrací na tebe.",
   "codex": "references",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Copy of a Curse",
+  "hint_en": "oslab really weakens the blow, but only its own copy of the number. What do you add to the parameter type so that the function works with the original variable? A curse stronger than 20 returns to you."
 }

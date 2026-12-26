@@ -13,5 +13,7 @@
   },
   "hint": "Proměnná bez počáteční hodnoty obsahuje cokoliv. Dokud kouzlo letí na tebe, nikdo klíč nečte, ale jak ho otočíš, čtení je nedefinované chování a kouzlo se zhroutí. Zjisti, proč se klíč nenastavil.",
   "codex": "exceptions",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Random Strike",
+  "hint_en": "A variable without an initial value may contain anything. While the spell flies at you nobody reads the key, but once you turn it, the read is undefined behaviour and the spell collapses. Find out why the key was never set."
 }

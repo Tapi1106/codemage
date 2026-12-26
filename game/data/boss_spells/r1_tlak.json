@@ -18,5 +18,7 @@
   },
   "hint": "Pojistka drží kouzlo na tobě, dokud po dělení stovky štítem zbývá zbytek (%). Kterým číslem jde sto rozdělit beze zbytku? Hodně velký dělitel zase srazí sílu na nulu.",
   "codex": "integer_division",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Pressure",
+  "hint_en": "The safeguard keeps the spell on you while dividing one hundred by the shield leaves a remainder (%). Which number divides one hundred evenly? A very large divisor drops the power to zero instead."
 }

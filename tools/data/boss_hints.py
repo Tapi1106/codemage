@@ -4,6 +4,9 @@ Pojistka každého kouzla drží cíl na hráči, dokud je v programu chyba z l�
 Kde jazyk učí v kouzle něco jiného, má vlastní nápovědu ve svém souboru.
 """
 
+import json
+from pathlib import Path
+
 HINTS = {
     "r1_tlak": ("Pojistka drží kouzlo na tobě, dokud po dělení stovky štítem zbývá zbytek (%). Kterým číslem jde sto rozdělit beze zbytku? Hodně velký dělitel zase srazí sílu na nulu.",
                 "The safeguard keeps the spell on you while dividing one hundred by the shield leaves a remainder (%). Which number divides one hundred evenly? A very large divisor drops the power to zero instead."),
@@ -64,3 +67,38 @@ HINTS = {
     "r9_vyjimka": ("Zámek se otevře jen v bloku catch. Tam se program dostane, když pokusný útok vyhodí výjimku. Které vstupy k ní vedou?",
                    "The lock opens only in the catch block. The program gets there when the trial attack throws. Which inputs lead to that?"),
 }
+
+# Kouzla C++, která učí něco jiného než ostatní jazyky. České znění je v game/data/boss_spells/<id>.json.
+CPP_ENGLISH = {
+    "p_ada_cvicne": "The spell hurts you for s.damage. How much damage does not hurt? Time stands still, take as long as you need.",
+    "r4_odkaz": "oslab really weakens the blow, but only its own copy of the number. What do you add to the parameter type so that the function works with the original variable? A curse stronger than 20 returns to you.",
+    "r6_stin": "Writing through a reference changes whatever it refers to. Right now the blow is overwritten, but the lock is what should open.",
+    "r7_uder": "u is a reference to the ancestor. Which poslusny gets called through it when the method is not virtual? The type of the reference decides until the ancestor says that the method may be overridden.",
+    "r8_lambda": "The lambda copied the multiplier, so it does not know that it changed later. How does capture by value differ from capture by reference? While it multiplies by more than four, the blow returns to you.",
+    "r8_mapa": "Square brackets on a map report no error: when the key does not exist, they create it with a zero. Compare the keys letter by letter. at() would stop at a missing key.",
+    "r9_nahoda": "A variable without an initial value may contain anything. While the spell flies at you nobody reads the key, but once you turn it, the read is undefined behaviour and the spell collapses. Find out why the key was never set.",
+}
+
+NAMES = {
+    "p_ada_cvicne": "Ada's Practice Spell", "r1_naboj": "Twin Charge", "r1_obr": "Giant", "r1_presnost": "Precise Strike", "r1_tlak": "Pressure",
+    "r2_kousnuti": "Bite", "r2_obe_hlavy": "Double Leap", "r2_vyti": "Howl", "r3_lavina": "Avalanche", "r3_otresy": "Tremors", "r3_valouny": "Boulders",
+    "r4_katalog": "Endless Catalogue", "r4_odkaz": "Copy of a Curse", "r4_pretizeni": "Overloaded Curse", "r5_hlavy": "Attack of All Heads",
+    "r5_jed": "Poison Breath", "r5_utoky": "Double Blow", "r6_halda": "Blows from the Heap", "r6_presun": "Owned Blow", "r6_stin": "Strike by Address",
+    "r7_dedictvi": "Ancestral Legacy", "r7_pancir": "Armoured Ram", "r7_uder": "Inherited Blow", "r8_lambda": "Borrowed Power", "r8_mapa": "Runes from the Map",
+    "r8_sablona": "A Spell for Every Type", "r9_nahoda": "Random Strike", "r9_preteceni": "Reaching over the Edge", "r9_vyjimka": "Reflected Exception",
+}
+
+
+def main() -> None:
+    """Doplní anglické názvy a nápovědy do metadat kouzel C++."""
+    folder = Path(__file__).resolve().parents[2] / "game/data/boss_spells"
+    for spell, name in NAMES.items():
+        path = folder / f"{spell}.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["name_en"] = name
+        data["hint_en"] = CPP_ENGLISH.get(spell) or HINTS[spell][1]
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -13,5 +13,7 @@
   },
   "hint": "Dech, který začíná i končí stejným písmenem, se stočí zpátky k tobě. Řetězec jde číst po znacích jako pole. A jak dlouhý je prázdný řetězec?",
   "codex": "string",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Poison Breath",
+  "hint_en": "A breath that starts and ends with the same letter curls back to you. A string can be read character by character like an array. And how long is an empty string?"
 }

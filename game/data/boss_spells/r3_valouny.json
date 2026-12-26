@@ -13,5 +13,7 @@
   },
   "hint": "Pojistka povolí, když valoun skončí pod nulou. Projdi si hodnoty výšky krok za krokem: na čem se cyklus zastaví teď a na čem by se zastavil s jiným krokem?",
   "codex": "infinite_loop",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Boulders",
+  "hint_en": "The safeguard lets go when the boulder ends below zero. Follow the height step by step: where does the loop stop now and where would it stop with a different step?"
 }

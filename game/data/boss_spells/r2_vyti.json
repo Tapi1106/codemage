@@ -16,5 +16,7 @@
   },
   "hint": "Úplněk nemá na konci break, takže proběhne i další větev a vytí je silnější, než má být. Příliš silné vytí se vrací na tebe.",
   "codex": "switch",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Howl",
+  "hint_en": "The full moon branch has no break, so the next branch runs too and the howl is stronger than it should be. A howl that is too strong returns to you."
 }

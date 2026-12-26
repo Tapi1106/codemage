@@ -12,6 +12,7 @@ var player: Player
 
 
 func before_each() -> void:
+	get_tree().paused = false   # okno z jiné sady testů by zastavilo čas a wait_seconds by nikdy neskončilo
 	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.reset()
 	game = Arena.instantiate()

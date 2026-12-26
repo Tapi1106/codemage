@@ -13,5 +13,7 @@
   },
   "hint": "Hodnota přes ukazatel patří jen té adrese, na kterou míří. Pojistka chce poslední ránu z pole, ukazatel se ale posunul jen o jednu.",
   "codex": "heap",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Blows from the Heap",
+  "hint_en": "A value read through a pointer belongs only to the address it holds. The safeguard wants the last blow of the array, but the pointer moved by just one."
 }

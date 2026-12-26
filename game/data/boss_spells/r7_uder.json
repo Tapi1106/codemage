@@ -13,5 +13,7 @@
   },
   "hint": "u je reference na předka. Které poslusny se přes ni zavolá, když metoda není virtuální? Rozhoduje typ reference, dokud předek neřekne, že se smí přepsat.",
   "codex": "virtual",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Inherited Blow",
+  "hint_en": "u is a reference to the ancestor. Which poslusny gets called through it when the method is not virtual? The type of the reference decides until the ancestor says that the method may be overridden."
 }

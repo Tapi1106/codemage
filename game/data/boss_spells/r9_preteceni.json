@@ -13,5 +13,7 @@
   },
   "hint": "Pojistka hledá nejsilnější ránu, ale cyklus skončí dřív, než projde celé pole. Pozor, o jeden krok dál už pole není.",
   "codex": "out_of_bounds",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Reaching over the Edge",
+  "hint_en": "The safeguard looks for the strongest blow, but the loop stops before it has visited the whole array. Careful, one step further there is no array."
 }

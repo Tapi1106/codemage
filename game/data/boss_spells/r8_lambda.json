@@ -13,5 +13,7 @@
   },
   "hint": "Lambda si násobek zkopírovala, a tak neví, že se potom změnil. Čím se liší zachycení hodnotou a referencí? Dokud násobí víc než čtyřmi, úder se vrací na tebe.",
   "codex": "lambdas",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Borrowed Power",
+  "hint_en": "The lambda copied the multiplier, so it does not know that it changed later. How does capture by value differ from capture by reference? While it multiplies by more than four, the blow returns to you."
 }

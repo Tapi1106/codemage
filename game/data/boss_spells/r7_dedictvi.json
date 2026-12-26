@@ -13,5 +13,7 @@
   },
   "hint": "Dědic volá metodu předka a její výsledek násobí. Když předka přeroste víc než dvakrát, kouzlo se vrací na tebe.",
   "codex": "inheritance",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Ancestral Legacy",
+  "hint_en": "The heir calls the ancestor's method and multiplies its result. When he outgrows the ancestor more than twice, the spell returns to you."
 }

@@ -13,5 +13,7 @@
   },
   "hint": "Třetí otřes v každé řadě přepíše cíl zpátky na tebe, a to při každém průchodu vnějšího cyklu. Co když se vnitřní cyklus k třetímu otřesu vůbec nedostane?",
   "codex": "nested_loops",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Tremors",
+  "hint_en": "The third tremor in each row sets the target back to you, on every pass of the outer loop. What if the inner loop never gets to a third tremor?"
 }

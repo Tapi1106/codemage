@@ -16,5 +16,7 @@
   },
   "hint": "Vlk pustí kouzlo zpátky, jen když stojíš daleko. Přečti nahlas porovnání, které to má zjistit: neptá se náhodou na opak? Kousnutí samo platí, když vyjde aspoň jedna strana podmínky.",
   "codex": "short_circuit",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Bite",
+  "hint_en": "The wolf lets the spell go back only when you stand far away. Read aloud the comparison that should find out: does it ask the opposite? The bite itself holds when at least one side of its condition is true."
 }

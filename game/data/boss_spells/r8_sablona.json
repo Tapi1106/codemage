@@ -13,5 +13,7 @@
   },
   "hint": "Typ se odvodí z hodnoty, kterou předáš. Půlka z celého čísla je zase celé číslo, takže z klíče nezbyde nic.",
   "codex": "templates",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "A Spell for Every Type",
+  "hint_en": "The type is deduced from the value you pass. Half of a whole number is a whole number again, so nothing remains of the key."
 }

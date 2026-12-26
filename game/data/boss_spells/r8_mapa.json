@@ -13,5 +13,7 @@
   },
   "hint": "Hranaté závorky u mapy nehlásí chybu: když klíč neexistuje, založí ho s nulou. Porovnej jména klíčů písmeno po písmenu. at() by se na chybějícím klíči zastavilo.",
   "codex": "containers",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Runes from the Map",
+  "hint_en": "Square brackets on a map report no error: when the key does not exist, they create it with a zero. Compare the keys letter by letter. at() would stop at a missing key."
 }

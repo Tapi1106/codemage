@@ -13,5 +13,7 @@
   },
   "hint": "Úder patří Stínu, dokud mu ho někdo nevezme. Podívej se, čí vlastnictví se tu ve skutečnosti předává.",
   "codex": "smart_pointers",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Owned Blow",
+  "hint_en": "The blow belongs to the Shadow until someone takes it. Look at whose ownership is really being handed over here."
 }

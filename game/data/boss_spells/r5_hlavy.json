@@ -13,5 +13,7 @@
   },
   "hint": "Hydru vede poslední hlava, ale kouzlo se ptá jiné. První prvek má index 0. Jaký index má poslední ze tří?",
   "codex": "arrays",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Attack of All Heads",
+  "hint_en": "The last head leads the Hydra, but the spell asks a different one. The first element has index 0. Which index has the last of three?"
 }

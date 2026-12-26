@@ -13,5 +13,7 @@
   },
   "hint": "Zámek se otevře jen v bloku catch. Tam se program dostane, když pokusný útok vyhodí výjimku. Které vstupy k ní vedou?",
   "codex": "exceptions",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Reflected Exception",
+  "hint_en": "The lock opens only in the catch block. The program gets there when the trial attack throws. Which inputs lead to that?"
 }

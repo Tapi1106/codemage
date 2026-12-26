@@ -13,5 +13,7 @@
   },
   "hint": "Zápis přes odkaz změní to, na co odkaz ukazuje. Teď se přepisuje rána, ale otevřít se má zámek.",
   "codex": "pointers",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Strike by Address",
+  "hint_en": "Writing through a reference changes whatever it refers to. Right now the blow is overwritten, but the lock is what should open."
 }

@@ -18,5 +18,7 @@
   },
   "hint": "Vzdálenost má být přesně tři a půl, jenže dělení zahodilo desetinnou část. Nepřesná rána se vrací na tebe. Jak se dělí tak, aby část za čárkou zůstala?",
   "codex": "bool",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Precise Strike",
+  "hint_en": "The distance should be exactly three and a half, but the division threw the fraction away. An imprecise strike returns to you. How do you divide so that the fraction survives?"
 }

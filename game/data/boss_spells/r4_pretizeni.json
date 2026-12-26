@@ -13,5 +13,7 @@
   },
   "hint": "Dvě funkce mají stejné jméno a vybírá se podle typu argumentu. Celé číslo zavolá tu silnou a silná kletba se vrací na tebe. Co musíš předat, aby se zavolala druhá?",
   "codex": "overloading",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Overloaded Curse",
+  "hint_en": "Two functions share one name and the argument type picks between them. A whole number calls the strong one, and a strong curse returns to you. What must you pass to call the other?"
 }

@@ -16,5 +16,7 @@
   },
   "hint": "„Neplatí obojí najednou“ je něco jiného než „neplatí ani jedno“. Když negaci rozdělíš na obě části podmínky, změní se i spojka mezi nimi.",
   "codex": "de_morgan",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Double Leap",
+  "hint_en": "\"Not both at once\" differs from \"neither of them\". When you split a negation over both parts of a condition, the operator between them changes too."
 }

@@ -20,6 +20,9 @@ static func load_def(spell_id: String) -> BossSpellDef:
 	d.meta = JSON.parse_string(FileAccess.get_file_as_string(DIR + spell_id + ".json"))
 	d.source = FileAccess.get_file_as_string(DIR + str(d.meta.source))
 	d.entry = d.meta.entry
+	if Loc.language == "en":
+		d.meta.name = d.meta.get("name_en", d.meta.name)
+		d.meta.hint = d.meta.get("hint_en", d.meta.get("hint", ""))
 	if not CodeLanguage.current().is_cpp():
 		var own: Dictionary = CodeLanguage.current().data("boss_spells")
 		if own.has(spell_id):

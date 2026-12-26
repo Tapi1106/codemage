@@ -18,5 +18,7 @@
   },
   "hint": "Největší int je 2147483647. Obr k němu má blízko a pojistka drží, dokud mu zbývá víc než 10 volných míst. Kolik mu ještě můžeš přidat, než narazí na mez?",
   "codex": "overflow",
-  "reflectable": true
+  "reflectable": true,
+  "name_en": "Giant",
+  "hint_en": "The largest int is 2147483647. The Giant is close to it and the safeguard holds while more than 10 free places remain. How much can you add before he hits the limit?"
 }
