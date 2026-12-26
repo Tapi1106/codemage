@@ -13,7 +13,7 @@ Hráč si v nové hře vybere jazyk: C++, Python, JavaScript, C#, Java, C nebo S
 | Porovnání interpretů se skutečnými překladači | `game/tests/lang/<id>/` |
 | Ověření obsahu skutečnými překladači | `tools/data/languages/verify.py` |
 | C++ | `cpplite` (GDExtension), data v `game/data/quests` a dalších původních souborech |
-| Python | `python_runtime.gd` |
+| Python | `game/scripts/systems/python_runtime.gd` a `game/scripts/systems/lang/py_*.gd` |
 
 Kód hry se neptá na konkrétní jazyk. Ptá se `CodeLanguage.of(id)` nebo pracuje s úkolem, který nese klíč `code_language`.
 
@@ -23,7 +23,7 @@ Všechny interprety mají stejné metody jako `python_runtime.gd` a dědí je z 
 
 - `compile(code, flags := {}, language := "cs") -> {ok, diagnostics, statements}`. Diagnostika: `{line, col, length, severity, code, message, hint}`, řádky a sloupce od 1, text v jazyce `language` (`cs` nebo `en`). Zpráva řekne, co je špatně, `hint` jak to opravit. `flags.api` je seznam povolených volání hry, prázdný znamená všechna.
 - `has_function(name)`, `is_compiled()`, `count_statements(fn := "") -> int`, `explain_line(line) -> String`, `set_host(callable)`.
-- `run(entry, args, opts) -> {ok, steps, errors, error_kind, value, return_value, exception, stats, output, trace, ref_args}`. `opts`: `max_steps` (nejvýš 20 000), `seed`, `input`, `trace`, `trace_statements`, `max_trace`, `gear_hook`, `keep_familiar`. `error_kind` je prázdný, `compile`, `runtime` nebo `step_limit`.
+- `run(entry, args, opts) -> {ok, steps, errors, error_kind, value, return_value, exception, stats, output, trace, ref_args}`. `opts`: `max_steps` (nejvýš 20 000, pro Python 200 000), `seed`, `input`, `trace`, `trace_statements`, `max_trace`, `gear_hook`, `keep_familiar`. `error_kind` je prázdný, `compile`, `runtime` nebo `step_limit`.
 - `stats`: `actions`, `loop_iterations` (průchody cyklem, které něco seslaly), `nested_loops`, `recursion_depth`, `recursive_actions`. Podle nich hra pozná druh kouzla.
 - `trace`: `{line, name, type, value, declaration, depth, function}` pro každé přiřazení, s `trace_statements` i `{line, statement: true}` pro každý příkaz.
 - `run("cast", [mág, svět])` dostane čísla a předá kódu objekty. Volání hry jde přes `host.call(api, args)`, jména a pořadí argumentů jako v `python_runtime.gd` (`Mage.shoot`, `World.nearestEnemy`, …).
@@ -32,6 +32,27 @@ Všechny interprety mají stejné metody jako `python_runtime.gd` a dědí je z 
 - Vrácené struktury (Damage, Spell, Stats) jsou `Dictionary` s klíči `amount, element, critical, pierce`, `hit, damage, element, target, speed, count` a `hp, speed, magic, mana, regen`, ať se v jazyce jmenují jakkoli. `element` je celé číslo 0 až 8, `target` číslo cíle.
 
 **Limit kroků musí platit všude.** Hráč smí napsat cokoli a hra nesmí zamrznout. Každá knihovní operace proto odečte kroky podle skutečné práce (délka textu, počet prvků, porovnávání při řazení, růst výsledku), stejně tak příprava statických hodnot a rozbalování maker, pohledů nebo aliasů při překladu. Hloubka vnoření má mez a končí hláškou. Žádný běh s výchozím limitem nemá trvat déle než půl sekundy. Dělení nejmenšího 64bitového čísla −1 shodí i samotný Godot, vždy ho ošetři předem.
+
+## Python 3.12
+
+Python má vlastní lexer a parser (`py_parser.gd`), vyhodnocení stromu příkazů (`py_eval.gd`), hodnoty, formátování a vestavěné funkce (`py_values.gd`, `py_text.gd`, `py_builtins.gd`). Knihovnu tvoří funkce GDScriptu v `py_modules.gd` a krátké programy v `py_stdlib.gd`, které procházejí stejným interpretem a limitem kroků jako hráčův kód.
+
+| Oblast | Co lze použít | Omezení proti CPythonu |
+|---|---|---|
+| Hodnoty | `int`, `float`, `bool`, `str`, `None`, seznamy, n-tice, množiny, `frozenset`, slovníky, `range`, řezy, rozbalování, bitové operace, řetězená porovnání, `:=`, podmíněný výraz | Znaménková celá čísla mají 64 bitů, přetečení hlásí `OverflowError`. Chybí komplexní čísla, `bytes` a znak NUL. Pohledy slovníků jsou kopie. Pořadí množin a hodnoty `hash` a `id` se mohou lišit. |
+| Text | Trojité uvozovky, raw řetězce, f-stringy s `!r`, `=`, šířkou, zarovnáním, oddělovačem tisíců a přesností, `str.format`, základní `%` | Chybí dynamická šířka ve vnořeném formátu, část převodů a úplná pravidla Unicode. Odsazuj mezerami. |
+| Funkce | Pojmenované a výchozí argumenty, `*args`, `**kwargs`, dekorátory, uzávěry, `global`, `nonlocal`, lambda, generátory s `yield` a `yield from`, generátorové výrazy a tvorba kolekcí pomocí `for` ve výrazu | Anotace se nekontrolují. Generátory nepodporují `send`, `throw` ani explicitní `close`. Chybí `async`, `await`, vlákna a dynamické spouštění kódu. |
+| Třídy | Atributy, metody, dědičnost, `super()`, vlastnosti se setterem, statické a třídní metody, běžné speciální metody pro operátory, volání, iteraci a kontexty, `dataclass`, `Enum`, `ABC` | Zjednodušené násobné dědění, datové třídy a obsluha výjimek. Chybí metatřídy a obecné deskriptory. |
+| Příkazy | `if/elif/else`, `for` a `while` s `else`, `break`, `continue`, `pass`, `try/except/else/finally`, `raise from`, vlastní výjimky, `assert`, `del`, `with`, `match/case` s podmínkami a vzory pro hodnoty, posloupnosti, mapy a třídy | Bez skupin výjimek a `except*`. Některé neplatné zápisy a argumenty se odhalí až při běhu. |
+| Moduly | Vybrané funkce `math`, `random`, `collections`, `itertools`, `functools`, `dataclasses`, `enum`, `abc`, `typing`, `json`, `copy`, `string`, `statistics`, `csv`, `re`, `pathlib`, `sys`, `os.path`, `datetime`, `time`, `unittest` | Jde o vestavěné napodobeniny. Regulární výrazy používají Godot RegEx s mezí počtu pokusů. Náhodná čísla mají seed běhu a vlastní posloupnost. `date.today()` vrací 1. ledna 2000, `sleep` pouze posune virtuální čas. `unittest.main()` spustí metody i funkce `test_*` a skončí při první chybě. |
+
+`run("", [], opts)` provede příkazy modulu. `run("main", [], opts)` navíc zavolá případnou funkci `main`, pokud ji modul již nezavolal. Kouzla, háčky a jiné pojmenované vstupy běží po inicializaci modulu. Jména metod hry přijímají oba zápisy, například `nearest_enemy()` i `nearestEnemy()`.
+
+Více zdrojů odděl značkami `// ===== soubor: main.py =====` a `// ===== soubor: sklad.py =====` na samostatných řádcích podle `CompilerBackend.split_files`. Zdrojové moduly se načítají přes `import` jednou za běh. Diagnostika uvádí `file` a řádek v daném souboru. Celý vstup má nejvýš 16 000 znaků. Výchozí limit je 10 000 kroků. Příliš hluboká rekurze končí výjimkou `RecursionError`.
+
+`opts.files` je slovník názvů a textů. `open` v režimech `r`, `w`, `a` a `Path` pracují výhradně s kopií v paměti. Výsledek `run` ji vrací v `files`. Další běh začne znovu z předaného vstupu. Zdrojové moduly a tyto datové soubory jsou oddělené.
+
+Referenční výpisy přepočítá `py -3.12 game/tests/lang/python/expected.py`. Se skutečným Pythonem je porovnává `test_lang_python.gd`, mezní případy kontroluje `test_lang_python_limits.gd`.
 
 ## JavaScript, C#, Java a C
 

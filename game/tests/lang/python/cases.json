@@ -1,0 +1,710 @@
+[
+  {
+    "source": "print(2 ** 3 ** 2, -2 ** 2, 2 ** -3)",
+    "output": "512 -4 0.125\n"
+  },
+  {
+    "source": "print(-17 // 5, -17 % 5, 17 // -5, 17 % -5)",
+    "output": "-4 3 -4 -3\n"
+  },
+  {
+    "source": "print(1_024 + 0xff + 0b110 + 0o67)",
+    "output": "1340\n"
+  },
+  {
+    "source": "print(1e3, .25, 4.0, 7/2)",
+    "output": "1000.0 0.25 4.0 3.5\n"
+  },
+  {
+    "source": "print(1 << 10, -5 >> 1, 21 & 7, 5 | 2, ~1, 8 ^ 3)",
+    "output": "1024 -3 5 7 -2 11\n"
+  },
+  {
+    "source": "print(True + 2, False == 0, bool(None))",
+    "output": "3 True False\n"
+  },
+  {
+    "source": "print(3 < 4 <= 5, 1 < 0 < 1/0)",
+    "output": "True False\n"
+  },
+  {
+    "source": "print(None is None, 3 not in [1, 2], 0 or 7, 8 and 2)",
+    "output": "True True 7 2\n"
+  },
+  {
+    "source": "print('a' if False else 'b' if True else 'c')",
+    "output": "b\n"
+  },
+  {
+    "source": "print(('a',), tuple(), list('abc'))",
+    "output": "('a',) () ['a', 'b', 'c']\n"
+  },
+  {
+    "source": "print('abcdef'[::-2], 'abc'[-6:8:2], [1,2,3][-1])",
+    "output": "fdb ac 3\n"
+  },
+  {
+    "source": "print((1,2,3,4)[1::2])",
+    "output": "(2, 4)\n"
+  },
+  {
+    "source": "print([2,3] * 2 + [4], 3 * ('a',))",
+    "output": "[2, 3, 2, 3, 4] ('a', 'a', 'a')\n"
+  },
+  {
+    "source": "print(list(range(7, -2, -2)), len(range(0,20,3)))",
+    "output": "[7, 5, 3, 1, -1] 7\n"
+  },
+  {
+    "source": "print(list(reversed('abc')), tuple(reversed([1,2])))",
+    "output": "['c', 'b', 'a'] (2, 1)\n"
+  },
+  {
+    "source": "print(min([], default=42), max('aa','b',key=len))",
+    "output": "42 aa\n"
+  },
+  {
+    "source": "print(sum([1,2,3], 10), abs(-5), pow(3,3), divmod(-7,3))",
+    "output": "16 5 27 (-3, 2)\n"
+  },
+  {
+    "source": "print(round(2.5), round(3.5), round(-2.5), round(1.125,2))",
+    "output": "2 4 -2 1.12\n"
+  },
+  {
+    "source": "print(ord('ž'), chr(65), int('ff',16), float('1e2'))",
+    "output": "382 A 255 100.0\n"
+  },
+  {
+    "source": "print(hex(255), bin(10), oct(18))",
+    "output": "0xff 0b1010 0o22\n"
+  },
+  {
+    "source": "print(sorted(['bc','a','ab','d'], key=len, reverse=True))",
+    "output": "['bc', 'ab', 'a', 'd']\n"
+  },
+  {
+    "source": "print(list(enumerate('abc', start=5)))",
+    "output": "[(5, 'a'), (6, 'b'), (7, 'c')]\n"
+  },
+  {
+    "source": "print(list(zip('ab',[1,2,3])))",
+    "output": "[('a', 1), ('b', 2)]\n"
+  },
+  {
+    "source": "print(list(map(str,range(4))))",
+    "output": "['0', '1', '2', '3']\n"
+  },
+  {
+    "source": "print(list(map(lambda x,y: x+y, [1,2],[4,5])))",
+    "output": "[5, 7]\n"
+  },
+  {
+    "source": "print(list(filter(lambda x:x%2,range(6))))",
+    "output": "[1, 3, 5]\n"
+  },
+  {
+    "source": "print(all([]), any([]), any([0,2]), all([1,None]))",
+    "output": "True False True False\n"
+  },
+  {
+    "source": "print(type(1).__name__, type([]) is list, isinstance(True,int))",
+    "output": "int True True\n"
+  },
+  {
+    "source": "print(issubclass(bool,int), isinstance(1,(str,int)), callable(len))",
+    "output": "True True True\n"
+  },
+  {
+    "source": "print(callable(5), hash(42), len(frozenset([1,2,2])))",
+    "output": "False 42 2\n"
+  },
+  {
+    "source": "print(repr(\"it's\"), repr([True,None,'a']))",
+    "output": "\"it's\" [True, None, 'a']\n"
+  },
+  {
+    "source": "print(r'C:\\abc', 'a\\tb', '\\u017e', '\\x61')",
+    "output": "C:\\abc a\tb ž a\n"
+  },
+  {
+    "source": "print('první' 'druhý')",
+    "output": "prvnídruhý\n"
+  },
+  {
+    "source": "print('one TWO'.capitalize(), 'test'.upper(), 'ABC'.lower())",
+    "output": "One two TEST abc\n"
+  },
+  {
+    "source": "print('hello world'.title(), 'Abc'.swapcase(), 'ABC'.casefold())",
+    "output": "Hello World aBC abc\n"
+  },
+  {
+    "source": "print('  a  b c '.split(), 'a:b:c'.rsplit(':',1))",
+    "output": "['a', 'b', 'c'] ['a:b', 'c']\n"
+  },
+  {
+    "source": "print('a\\nb\\n'.splitlines(), 'a\\r\\nb'.splitlines(True))",
+    "output": "['a', 'b'] ['a\\r\\n', 'b']\n"
+  },
+  {
+    "source": "print('ababa'.replace('a','xy',2))",
+    "output": "xybxyba\n"
+  },
+  {
+    "source": "print('abc'.find('b'), 'abca'.rfind('a'), 'aaaa'.count('aa'))",
+    "output": "1 3 2\n"
+  },
+  {
+    "source": "print('abc'.startswith(('d','a')), 'abc'.endswith('c'))",
+    "output": "True True\n"
+  },
+  {
+    "source": "print('a,b,c'.partition(','), 'ax'.rpartition(','))",
+    "output": "('a', ',', 'b,c') ('', '', 'ax')\n"
+  },
+  {
+    "source": "print('  abc  '.strip(), '!!ok!!'.strip('!'), '  z '.lstrip())",
+    "output": "abc ok z \n"
+  },
+  {
+    "source": "print('test.py'.removesuffix('.py'), 'xyz'.removeprefix('x'))",
+    "output": "test yz\n"
+  },
+  {
+    "source": "print('x'.center(5,'-'), 'a'.ljust(3), 'x'.rjust(3), '-7'.zfill(4))",
+    "output": "--x-- a     x -007\n"
+  },
+  {
+    "source": "print('34'.isdigit(), 'abc'.isalpha(), '3a'.isalnum(), ' '.isspace())",
+    "output": "True True True True\n"
+  },
+  {
+    "source": "print('ab'.islower(), 'ABC'.isupper(), 'abc'.isascii(), 'id_2'.isidentifier())",
+    "output": "True True True True\n"
+  },
+  {
+    "source": "print('-'.join(map(str,range(3))))",
+    "output": "0-1-2\n"
+  },
+  {
+    "source": "print('{} {n:05d}'.format('X', n=7))",
+    "output": "X 00007\n"
+  },
+  {
+    "source": "print('{1} {0!r}'.format('a','b'))",
+    "output": "b 'a'\n"
+  },
+  {
+    "source": "print('%s %03d %.2f' % ('id',4,1.25))",
+    "output": "id 004 1.25\n"
+  },
+  {
+    "source": "print(format(7,'04d'), format(123456,','))",
+    "output": "0007 123,456\n"
+  },
+  {
+    "source": "print(f\"{3.1251:.2f} {42:05d} {12345:,}\")",
+    "output": "3.13 00042 12,345\n"
+  },
+  {
+    "source": "print(f\"{'abc':>8} {{ok}}\")",
+    "output": "     abc {ok}\n"
+  },
+  {
+    "source": "print({x:x*x for x in range(4)})",
+    "output": "{0: 0, 1: 1, 2: 4, 3: 9}\n"
+  },
+  {
+    "source": "print([x*x for x in range(6) if x%2==0])",
+    "output": "[0, 4, 16]\n"
+  },
+  {
+    "source": "print([(i,j) for i in range(3) for j in range(i)])",
+    "output": "[(1, 0), (2, 0), (2, 1)]\n"
+  },
+  {
+    "source": "print(sorted({i%3 for i in range(5)}))",
+    "output": "[0, 1, 2]\n"
+  },
+  {
+    "source": "print(sum(x*x for x in range(5)))",
+    "output": "30\n"
+  },
+  {
+    "source": "print(dict(a=2,b=3), dict([('a',1)]))",
+    "output": "{'a': 2, 'b': 3} {'a': 1}\n"
+  },
+  {
+    "source": "print(sorted({1,2} | {2,3}), sorted({1,2} & {2,3}))",
+    "output": "[1, 2, 3] [2]\n"
+  },
+  {
+    "source": "print(sorted({1,2} ^ {2,3}), sorted({1,2} - {2,3}))",
+    "output": "[1, 3] [1]\n"
+  },
+  {
+    "source": "print({1} < {1,2}, {1,2}.issuperset({1}), {1}.isdisjoint({2}))",
+    "output": "True True True\n"
+  },
+  {
+    "source": "print(sorted({1,2}.union([3])), sorted({1,2}.intersection([2])))",
+    "output": "[1, 2, 3] [2]\n"
+  },
+  {
+    "source": "print((1,2,1).count(1), ('x','y').index('y'))",
+    "output": "2 1\n"
+  },
+  {
+    "source": "x='ok'\nprint(f\"{x=} {x!r}\")",
+    "output": "x='ok' 'ok'\n"
+  },
+  {
+    "source": "x='ok'\nprint(f\"{x:>8} {x:^5}\")",
+    "output": "      ok  ok  \n"
+  },
+  {
+    "source": "x = 2; y = 3; x,y = y,x; print(x,y)",
+    "output": "3 2\n"
+  },
+  {
+    "source": "a,*b,c = range(5)\nprint(a,b,c)",
+    "output": "0 [1, 2, 3] 4\n"
+  },
+  {
+    "source": "x=[1,2]; x += [3]; x[1] **= 3; print(x)",
+    "output": "[1, 8, 3]\n"
+  },
+  {
+    "source": "a=[0,1,2,3]; a[1:3]=[7]; del a[0]; print(a)",
+    "output": "[7, 3]\n"
+  },
+  {
+    "source": "x=[1,2,3]; y=x; y.append(4); print(x,id(x)==id(y))",
+    "output": "[1, 2, 3, 4] True\n"
+  },
+  {
+    "source": "x=[1,2]; x.extend([3,4]); x.insert(1,7); x.remove(3); print(x.pop(), x)",
+    "output": "4 [1, 7, 2]\n"
+  },
+  {
+    "source": "x=[3,1,2]; x.sort(reverse=True); print(x); x.reverse(); print(x.copy())",
+    "output": "[3, 2, 1]\n[1, 2, 3]\n"
+  },
+  {
+    "source": "x=[]; x.append(x); print(x)",
+    "output": "[[...]]\n"
+  },
+  {
+    "source": "s={1,2}; s.add(3); s.discard(1); s.update([4,5]); print(sorted(s))",
+    "output": "[2, 3, 4, 5]\n"
+  },
+  {
+    "source": "d={'a':1}; d['a']+=2; d.setdefault('b',[]).append(7); print(d.get('c',0), d)",
+    "output": "0 {'a': 3, 'b': [7]}\n"
+  },
+  {
+    "source": "d=dict.fromkeys('ab', 1); d.update(c=2); print(list(d.keys()), list(d.values()), d.pop('c'))",
+    "output": "['a', 'b', 'c'] [1, 1, 2] 2\n"
+  },
+  {
+    "source": "d={'a':1,'b':2}\nfor k,v in d.items(): print(k,v)",
+    "output": "a 1\nb 2\n"
+  },
+  {
+    "source": "print([0,*range(3)],{**{'x':1}, 'y':2})",
+    "output": "[0, 0, 1, 2] {'x': 1, 'y': 2}\n"
+  },
+  {
+    "source": "x=\"\"\"a\nb\"\"\"\nprint(x)",
+    "output": "a\nb\n"
+  },
+  {
+    "source": "x = (1 +\n     2)\ny = 3 + \\\n    4\nprint(x,y)",
+    "output": "3 7\n"
+  },
+  {
+    "source": "if (n:=len('abc'))>2: print(n)",
+    "output": "3\n"
+  },
+  {
+    "source": "x=0\nwhile x<3:\n    x+=1\n    if x==2: continue\n    print(x)\nelse: print('ok')",
+    "output": "1\n3\nok\n"
+  },
+  {
+    "source": "for i in range(3):\n    if i==1: break\nelse: print('never')\nprint(i)",
+    "output": "1\n"
+  },
+  {
+    "source": "for i in []: pass\nelse: print('empty')",
+    "output": "empty\n"
+  },
+  {
+    "source": "def f(a:int,b=2,*args,c=3,**kw) -> int:\n    \"\"\"doc\"\"\"\n    print(a,b,args,c,kw)\nf(1,4,5,c=6,name='x')\nprint(f.__doc__)",
+    "output": "1 4 (5,) 6 {'name': 'x'}\ndoc\n"
+  },
+  {
+    "source": "def f(x,y=4): return x+y\nprint(f(y=2,x=3), f(*[2],**{'y':3}))",
+    "output": "5 5\n"
+  },
+  {
+    "source": "def f(x, /, *, y=1): return x-y\nprint(f(4,y=2))",
+    "output": "2\n"
+  },
+  {
+    "source": "def make(n):\n    def inc():\n        nonlocal n\n        n+=1\n        return n\n    return inc\ng=make(3)\nprint(g(),g())",
+    "output": "4 5\n"
+  },
+  {
+    "source": "x=1\ndef change():\n    global x\n    x+=3\nchange()\nprint(x)",
+    "output": "4\n"
+  },
+  {
+    "source": "def twice(fn):\n    def inner(x): return fn(fn(x))\n    return inner\n@twice\ndef inc(x): return x+1\nprint(inc(2))",
+    "output": "4\n"
+  },
+  {
+    "source": "def fact(n):\n    if n==0: return 1\n    return n*fact(n-1)\nprint(fact(6))",
+    "output": "720\n"
+  },
+  {
+    "source": "def gen():\n    yield 1\n    yield from [2,3]\ng=gen()\nprint(next(g),list(g),next(g,'end'))",
+    "output": "1 [2, 3] end\n"
+  },
+  {
+    "source": "def numbers():\n    x=0\n    while True:\n        yield x\n        x+=1\ng=numbers()\nprint(next(g),next(g))",
+    "output": "0 1\n"
+  },
+  {
+    "source": "g=(x*2 for x in [1,2,3])\nprint(next(g),list(g))",
+    "output": "2 [4, 6]\n"
+  },
+  {
+    "source": "it=iter([1]); print(next(it),next(it,'end'))",
+    "output": "1 end\n"
+  },
+  {
+    "source": "if __name__==\"__main__\": print(\"main\")",
+    "output": "main\n"
+  },
+  {
+    "source": "class A:\n    n=3\n    def __init__(self,x): self.x=x\n    def total(self): return self.n+self.x\nclass B(A):\n    def total(self): return super().total()+1\nb=B(4)\nprint(b.total(),isinstance(b,A),issubclass(B,A))",
+    "output": "8 True True\n"
+  },
+  {
+    "source": "class A:\n    @property\n    def x(self): return self._x\n    @x.setter\n    def x(self,value): self._x=value+1\na=A()\na.x=4\nprint(a.x)",
+    "output": "5\n"
+  },
+  {
+    "source": "class A:\n    n=3\n    @classmethod\n    def get(cls): return cls.n\n    @staticmethod\n    def add(a,b): return a+b\nprint(A.get(),A.add(2,3))",
+    "output": "3 5\n"
+  },
+  {
+    "source": "class V:\n    def __init__(self,n): self.n=n\n    def __repr__(self): return f'V({self.n})'\n    def __str__(self): return str(self.n)\n    def __add__(self,o): return V(self.n+o.n)\n    def __eq__(self,o): return self.n==o.n\n    def __lt__(self,o): return self.n<o.n\n    def __hash__(self): return self.n\nprint(V(2)+V(3),sorted([V(3),V(1)]),V(2)==V(2),hash(V(5)))",
+    "output": "5 [V(1), V(3)] True 5\n"
+  },
+  {
+    "source": "class Bag:\n    def __init__(self): self.a=[1,2]\n    def __len__(self): return len(self.a)\n    def __iter__(self): return iter(self.a)\n    def __getitem__(self,i): return self.a[i]\n    def __setitem__(self,i,v): self.a[i]=v\n    def __contains__(self,x): return x in self.a\nb=Bag()\nb[1]+=3\nprint(len(b),b[1],list(b),1 in b)",
+    "output": "2 5 [1, 5] True\n"
+  },
+  {
+    "source": "class It:\n    i=0\n    def __iter__(self): return self\n    def __next__(self):\n        if self.i>=3: raise StopIteration\n        self.i+=1\n        return self.i\nprint(list(It()))",
+    "output": "[1, 2, 3]\n"
+  },
+  {
+    "source": "class Twice:\n    def __call__(self,n): return n*2\nt=Twice()\nsetattr(t,'x',9)\nprint(t(3),getattr(t,'x'),hasattr(t,'other'),callable(t))",
+    "output": "6 9 False True\n"
+  },
+  {
+    "source": "class C:\n    def __enter__(self): return 42\n    def __exit__(self,typ,value,tb): print('exit')\nwith C() as a, C() as b: print(a+b)",
+    "output": "84\nexit\nexit\n"
+  },
+  {
+    "source": "from dataclasses import dataclass,field\n@dataclass\nclass A:\n    x:int\n    items:list=field(default_factory=list)\na=A(1)\na.items.append(4)\nprint(a,A(1),a==A(1))",
+    "output": "A(x=1, items=[4]) A(x=1, items=[]) False\n"
+  },
+  {
+    "source": "from dataclasses import dataclass\n@dataclass(order=True,frozen=True)\nclass P:\n    x:int\n    y:int=2\nprint(sorted([P(2),P(1)]),P(1)==P(1))\ntry: P(1).x=4\nexcept AttributeError: print('frozen')",
+    "output": "[P(x=1, y=2), P(x=2, y=2)] True\nfrozen\n"
+  },
+  {
+    "source": "from enum import Enum,auto\nclass Color(Enum):\n    RED=auto()\n    BLUE=auto()\nprint([(c.name,c.value) for c in Color],Color(1)==Color.RED)",
+    "output": "[('RED', 1), ('BLUE', 2)] True\n"
+  },
+  {
+    "source": "from abc import ABC, abstractmethod\nclass A(ABC):\n    @abstractmethod\n    def f(self): pass\nclass B(A):\n    def f(self): return 3\ntry: A()\nexcept TypeError: print(B().f())",
+    "output": "3\n"
+  },
+  {
+    "source": "class Bad(ValueError): pass\ntry:\n    raise Bad(\"bad\")\nexcept (LookupError,ValueError) as e:\n    print(str(e),type(e).__name__)\nfinally: print('end')",
+    "output": "bad Bad\nend\n"
+  },
+  {
+    "source": "try:\n    try: raise ValueError('x')\n    except ValueError as e: raise RuntimeError('y') from e\nexcept RuntimeError as err: print(err, err.__cause__)",
+    "output": "y x\n"
+  },
+  {
+    "source": "try: print(1)\nexcept Exception: pass\nelse: print(2)\nfinally: print(3)",
+    "output": "1\n2\n3\n"
+  },
+  {
+    "source": "try: assert False,'x'\nexcept AssertionError as e: print(e)",
+    "output": "x\n"
+  },
+  {
+    "source": "try: print({}['key'])\nexcept LookupError: print('caught')",
+    "output": "caught\n"
+  },
+  {
+    "source": "def f():\n    try: return 7\n    finally: print(1)\nprint(f())",
+    "output": "1\n7\n"
+  },
+  {
+    "source": "for x in [1,2,3,4]:\n    match x:\n        case 1|2: print('small')\n        case n if n>3: print(n)\n        case _: print('other')",
+    "output": "small\nsmall\nother\n4\n"
+  },
+  {
+    "source": "match [1,2,3]:\n    case [a,*rest]: print(a,rest)",
+    "output": "1 [2, 3]\n"
+  },
+  {
+    "source": "match {'x':2,'y':3}:\n    case {'x':n,**rest}: print(n,rest)",
+    "output": "2 {'y': 3}\n"
+  },
+  {
+    "source": "from dataclasses import dataclass\n@dataclass\nclass P:\n    x:int\n    y:int\nmatch P(3,4):\n    case P(x,y=4): print(x)",
+    "output": "3\n"
+  },
+  {
+    "source": "import random\nrandom.seed(123)\na=random.random()\nrandom.seed(123)\nprint(a==random.random(),0<=a<1,1<=random.randint(1,5)<=5)",
+    "output": "True True True\n"
+  },
+  {
+    "source": "from collections import Counter\nc=Counter('banana')\nprint(c['a'],c['z'],c.most_common(2),c.total())",
+    "output": "3 0 [('a', 3), ('n', 2)] 6\n"
+  },
+  {
+    "source": "from collections import defaultdict\nd=defaultdict(list)\nd['a'].append(1)\nprint(dict(d))",
+    "output": "{'a': [1]}\n"
+  },
+  {
+    "source": "from collections import deque\nd=deque([1,2,3]); d.appendleft(4); d.rotate(1)\nprint(d.popleft(),list(d))",
+    "output": "3 [4, 1, 2]\n"
+  },
+  {
+    "source": "from collections import namedtuple\nPoint=namedtuple('Point','x y')\np=Point(2,4)\nprint(p,p.x,p.y)",
+    "output": "Point(x=2, y=4) 2 4\n"
+  },
+  {
+    "source": "from collections import OrderedDict\nd=OrderedDict([('b',1),('a',2)])\nprint(list(d.items()))",
+    "output": "[('b', 1), ('a', 2)]\n"
+  },
+  {
+    "source": "from functools import reduce,partial\ndef add(x,y): return x+y\nprint(reduce(add,range(4)),partial(add,3)(4))",
+    "output": "6 7\n"
+  },
+  {
+    "source": "from functools import lru_cache\n@lru_cache(maxsize=None)\ndef fib(n): return n if n<2 else fib(n-1)+fib(n-2)\nprint(fib(12))",
+    "output": "144\n"
+  },
+  {
+    "source": "from functools import cmp_to_key\nprint(sorted([1,3,2],key=cmp_to_key(lambda a,b:b-a)))",
+    "output": "[3, 2, 1]\n"
+  },
+  {
+    "source": "from copy import copy,deepcopy\nx=[[1]]\na=copy(x)\nb=deepcopy(x)\nx[0].append(2)\nprint(a,b)",
+    "output": "[[1, 2]] [[1]]\n"
+  },
+  {
+    "source": "from typing import Optional, List\ndef f(x: List[int]) -> Optional[int]: return x[0] if x else None\nprint(f([]),f([1]))",
+    "output": "None 1\n"
+  },
+  {
+    "source": "import sys\nprint(type(sys.argv) is list)\ntry: sys.exit(2)\nexcept SystemExit as e: print(e)",
+    "output": "True\n2\n"
+  },
+  {
+    "source": "import csv\nrows=csv.reader(['a,b','1,\"a,b\"'])\nprint(list(rows))",
+    "output": "[['a', 'b'], ['1', 'a,b']]\n"
+  },
+  {
+    "source": "import csv\nprint(list(csv.DictReader(['id,name','1,Ada'])))",
+    "output": "[{'id': '1', 'name': 'Ada'}]\n"
+  },
+  {
+    "source": "import re\nm=re.search(r'(\\w+)-(\\d+)','abc-12')\nprint(m.group(1),m.groups(),m.span())",
+    "output": "abc ('abc', '12') (0, 6)\n"
+  },
+  {
+    "source": "import unittest\nclass T(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(4,2+2)\n        with self.assertRaises(ValueError): int('bad')\nT().test_value()\nprint('ok')",
+    "output": "ok\n"
+  },
+  {
+    "source": "import math\nprint(math.sqrt(16), math.ceil(1.2), math.floor(-1.2))",
+    "output": "4.0 2 -2\n"
+  },
+  {
+    "source": "import math\nprint(math.factorial(6), math.gcd(12,18), math.lcm(3,5))",
+    "output": "720 6 15\n"
+  },
+  {
+    "source": "import math\nprint(math.prod(range(1,5)), math.isclose(0.1+0.2,0.3))",
+    "output": "24 True\n"
+  },
+  {
+    "source": "import math\nprint(math.hypot(3,4), math.comb(5,2))",
+    "output": "5.0 10\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(islice(count(1,2),4)))",
+    "output": "[1, 3, 5, 7]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(islice(cycle('ab'),5)))",
+    "output": "['a', 'b', 'a', 'b', 'a']\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(repeat('x',3)))",
+    "output": "['x', 'x', 'x']\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(chain([1,2],[3,4])))",
+    "output": "[1, 2, 3, 4]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(accumulate([1,2,3])))",
+    "output": "[1, 3, 6]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(product('ab',repeat=2)))",
+    "output": "[('a', 'a'), ('a', 'b'), ('b', 'a'), ('b', 'b')]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(combinations('abc',2)))",
+    "output": "[('a', 'b'), ('a', 'c'), ('b', 'c')]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(permutations('abc',2)))",
+    "output": "[('a', 'b'), ('a', 'c'), ('b', 'a'), ('b', 'c'), ('c', 'a'), ('c', 'b')]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(pairwise(range(4))))",
+    "output": "[(0, 1), (1, 2), (2, 3)]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(zip_longest('a','xyz',fillvalue='?')))",
+    "output": "[('a', 'x'), ('?', 'y'), ('?', 'z')]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(takewhile(lambda x:x<3,range(6))))",
+    "output": "[0, 1, 2]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(dropwhile(lambda x:x<3,range(6))))",
+    "output": "[3, 4, 5]\n"
+  },
+  {
+    "source": "from itertools import *\nprint([(k,list(g)) for k,g in groupby('aabbc')])",
+    "output": "[('a', ['a', 'a']), ('b', ['b', 'b']), ('c', ['c'])]\n"
+  },
+  {
+    "source": "from itertools import *\nprint(list(batched(range(5),2)))",
+    "output": "[(0, 1), (2, 3), (4,)]\n"
+  },
+  {
+    "source": "import re\nprint(re.findall(r'\\d+', '1 a 22'))",
+    "output": "['1', '22']\n"
+  },
+  {
+    "source": "import re\nprint(re.fullmatch(r'[A-Z]+','ABC') is not None)",
+    "output": "True\n"
+  },
+  {
+    "source": "import re\nprint(re.match(r'\\w+', 'hello!').group())",
+    "output": "hello\n"
+  },
+  {
+    "source": "import re\nprint([m.start() for m in re.finditer('ab','abab')])",
+    "output": "[0, 2]\n"
+  },
+  {
+    "source": "import re\nprint(re.sub(r'\\s+', '-', 'a b c'))",
+    "output": "a-b-c\n"
+  },
+  {
+    "source": "import re\nprint(re.split(r'[,;]', 'a,b;c'))",
+    "output": "['a', 'b', 'c']\n"
+  },
+  {
+    "source": "import json\nprint(json.dumps({'c':'č','a':[1,True,None]},sort_keys=True))",
+    "output": "{\"a\": [1, true, null], \"c\": \"\\u010d\"}\n"
+  },
+  {
+    "source": "import json\nprint(json.dumps({'x':'ž','s':[1,2]},indent=2,ensure_ascii=False))",
+    "output": "{\n  \"x\": \"ž\",\n  \"s\": [\n    1,\n    2\n  ]\n}\n"
+  },
+  {
+    "source": "import json\nprint(json.loads('{\"x\":[1,2,true,null]}'))",
+    "output": "{'x': [1, 2, True, None]}\n"
+  },
+  {
+    "source": "from statistics import mean,median,mode,stdev\nprint(mean([1,2,3]),median([1,5,3]),mode('aab'))",
+    "output": "2 3 a\n"
+  },
+  {
+    "source": "from statistics import mean,median,mode,stdev\nprint(mean([1,2]),median([2,4]),stdev([1,2,3]))",
+    "output": "1.5 3.0 1.0\n"
+  },
+  {
+    "source": "from datetime import date\nprint(date(2024,2,29).isoformat())",
+    "output": "2024-02-29\n"
+  },
+  {
+    "source": "import string\nprint(string.ascii_lowercase,string.digits)",
+    "output": "abcdefghijklmnopqrstuvwxyz 0123456789\n"
+  },
+  {
+    "source": "import os.path as path\nprint(path.join('foo','bar').replace(chr(92),'/'))",
+    "output": "foo/bar\n"
+  },
+  {
+    "source": "print(0.1+0.2, 1/3, 1e-5, 1e16)",
+    "output": "0.30000000000000004 0.3333333333333333 1e-05 1e+16\n"
+  },
+  {
+    "source": "print(round(2.675,2), round(250,-2),round(-350,-2))",
+    "output": "2.67 200 -400\n"
+  },
+  {
+    "source": "print(f'{2.5:.0f} {3.5:.0f} {2.675:.2f}')",
+    "output": "2 4 2.67\n"
+  },
+  {
+    "source": "print(-9223372036854775808, -9223372036854775807 // 3)",
+    "output": "-9223372036854775808 -3074457345618258603\n"
+  },
+  {
+    "source": "def rows():\n    try:\n        yield 1\n        raise ValueError('bad')\n    except ValueError as e:\n        yield str(e)\n    finally:\n        yield 2\nprint(list(rows()))",
+    "output": "[1, 'bad', 2]\n"
+  },
+  {
+    "source": "class C:\n    def __enter__(self): return self\n    def __exit__(self, tp, err, tb):\n        print('end')\n        return True\ndef rows():\n    with C():\n        yield 1\n        raise ValueError()\ng = rows()\nprint(next(g))\nprint(next(g, 'done'))",
+    "output": "1\nend\ndone\n"
+  },
+  {
+    "source": "a = [1]; b = a; a *= 2\nd = {'a':2}; e = d; d |= {'b':3}\ns = {1,2}; t = s; s ^= {2,3}\nprint(b,e,sorted(t))",
+    "output": "[1, 1] {'a': 2, 'b': 3} [1, 3]\n"
+  },
+  {
+    "source": "values = [n for s in ['a','xyz','cd'] if (n:=len(s))>1]\nprint(values,n)",
+    "output": "[3, 2] 2\n"
+  },
+  {
+    "source": "from collections import namedtuple\nPair=namedtuple('Pair', ['a','b'])\nx,y=Pair(2,3)\nprint(x,y,Pair(4,5)[0])",
+    "output": "2 3 4\n"
+  },
+  {
+    "source": "def make(x):\n    def middle():\n        def inner():\n            nonlocal x\n            x+=1\n            return x\n        return inner\n    return middle()\nf=make(3)\nprint(f(),f())",
+    "output": "4 5\n"
+  }
+]

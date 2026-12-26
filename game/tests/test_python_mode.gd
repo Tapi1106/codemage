@@ -20,7 +20,9 @@ func test_python_functions_use_python_division_and_indentation() -> void:
 	assert_true(result.ok, str(result.errors))
 	assert_eq(result.return_value, [12, -2, 3.5])
 	assert_false(rt.compile("def broken():\nreturn 1").ok)
-	assert_false(rt.compile("import os\ndef test():\n    pass").ok)
+	assert_true(rt.compile("import os\ndef test():\n    pass").ok)
+	assert_true(rt.compile("import subprocess").ok)
+	assert_eq(rt.run("", []).exception, "ModuleNotFoundError")
 	assert_true(rt.compile("def bounded():\n    while True:\n        pass").ok)
 	assert_eq(rt.run("bounded", [], {"max_steps": 30}).error_kind, "step_limit")
 
