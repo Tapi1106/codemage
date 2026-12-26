@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2026-12-26 · Vydání v0.1.40-playtest
+
+- Vydání (D-273 až D-278) je na commitu c161c003. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
+- `release_local.py` prošel celý, `test_update.py` prošel na Windows.
+- Zkouška z veřejné adresy: Windows 8/8, čisté Ubuntu 24.04 (headless) 7/7. Uložené hry beze změny. První pokus o novou instalaci na Windows spadl jen na příliš dlouhé cestě zkušební složky.
+- Neověřeno: plynulost na Latitude 7320 Detachable, úplně čistý počítač s Windows.
+
 ## 2026-12-25 · Živá města, monstra oblastí, hackování a lidé při práci (D-273 až D-277)
 
 - D-273: obyvatelé, 46 obchodníků, 28 městských úkolů, lektvary, prodej výstroje.
