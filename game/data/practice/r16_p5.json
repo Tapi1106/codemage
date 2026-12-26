@@ -1,0 +1,66 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "practice": true,
+  "id": "r16_p5",
+  "giver": "student",
+  "concepts": [
+    "ranges",
+    "structured_bindings",
+    "string_view_span"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "Drak spi. Drak sni, spi drak!\n",
+      "expect_output": "drak 3\nspi 2\nsni 1\n",
+      "visible": true
+    },
+    {
+      "input": "b a\nc d\n",
+      "expect_output": "a 1\nb 1\nc 1\n",
+      "visible": true
+    },
+    {
+      "input": "... 123 !\n",
+      "expect_output": "zadna slova\n",
+      "visible": false,
+      "category": "text bez písmen"
+    },
+    {
+      "input": "mec-stit,MEC\nstit2stit\n",
+      "expect_output": "stit 3\nmec 2\n",
+      "visible": false,
+      "category": "slova bez mezer, jen dvě různá"
+    },
+    {
+      "input": "",
+      "expect_output": "zadna slova\n",
+      "visible": false,
+      "category": "prázdný vstup"
+    }
+  ],
+  "rewards": {
+    "xp": 75,
+    "gold": 35
+  },
+  "prerequisites": [
+    "r16_q04",
+    "r16_q02"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <map>\n#include <ranges>\n#include <string>\n#include <string_view>\n#include <utility>\n#include <vector>\n\nstd::vector<std::string> slova(std::string_view text) {\n    std::vector<std::string> out;\n    std::string slovo;\n    for (char c : text) {\n        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');\n        if (c >= 'a' && c <= 'z') {\n            slovo += c;\n        } else if (!slovo.empty()) {\n            out.push_back(slovo);\n            slovo.clear();\n        }\n    }\n    if (!slovo.empty()) out.push_back(slovo);\n    return out;\n}\n\nint main() {\n    std::map<std::string, int> pocty;\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        for (const std::string& s : slova(radek)) pocty[s]++;\n    }\n    if (pocty.empty()) {\n        std::cout << \"zadna slova\\n\";\n        return 0;\n    }\n    std::vector<std::pair<std::string, int>> poradi(pocty.begin(), pocty.end());\n    std::ranges::sort(poradi, [](const auto& a, const auto& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first < b.first;\n    });\n    for (const auto& [slovo, pocet] : poradi | std::views::take(3)) std::cout << slovo << \" \" << pocet << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_p5.title",
+  "story_key": "quest.r16_p5.story",
+  "hints": [
+    "hint.r16_p5.1",
+    "hint.r16_p5.2",
+    "hint.r16_p5.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

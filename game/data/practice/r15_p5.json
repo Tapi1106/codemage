@@ -1,0 +1,66 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "practice": true,
+  "id": "r15_p5",
+  "giver": "inspector",
+  "concepts": [
+    "warnings",
+    "debugger"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    return 0;\n}\n",
+  "constraints": {
+    "werror": true
+  },
+  "tests": [
+    {
+      "input": "3 5 4 6 8 2\n",
+      "expect_output": "delka 3 od mereni 3\n",
+      "visible": true
+    },
+    {
+      "input": "9 7 5\n",
+      "expect_output": "delka 1 od mereni 1\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "zadna mereni\n",
+      "visible": false,
+      "category": "žádná měření"
+    },
+    {
+      "input": "1 2 2 3 1 5\n",
+      "expect_output": "delka 2 od mereni 1\n",
+      "visible": false,
+      "category": "stejné hodnoty a shoda délek"
+    },
+    {
+      "input": "5 1 2 3 4\n",
+      "expect_output": "delka 4 od mereni 2\n",
+      "visible": false,
+      "category": "řada až do konce"
+    }
+  ],
+  "rewards": {
+    "xp": 70,
+    "gold": 32
+  },
+  "prerequisites": [
+    "r15_q04"
+  ],
+  "solution": "#include <cstddef>\n#include <iostream>\n#include <vector>\n\nstruct Rada {\n    std::size_t zacatek = 0;\n    std::size_t delka = 0;\n};\n\nRada nejdelsi_stoupani(const std::vector<int>& mereni) {\n    Rada nejlepsi, ted;\n    for (std::size_t i = 0; i < mereni.size(); i++) {\n        if (i == 0 || mereni[i] <= mereni[i - 1]) {\n            ted.zacatek = i;\n            ted.delka = 0;\n        }\n        ted.delka++;\n        if (ted.delka > nejlepsi.delka) nejlepsi = ted;\n    }\n    return nejlepsi;\n}\n\nint main() {\n    std::vector<int> mereni;\n    int x;\n    while (std::cin >> x) mereni.push_back(x);\n    if (mereni.empty()) {\n        std::cout << \"zadna mereni\\n\";\n        return 0;\n    }\n    const Rada r = nejdelsi_stoupani(mereni);\n    std::cout << \"delka \" << r.delka << \" od mereni \" << r.zacatek + 1 << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r15_p5.title",
+  "story_key": "quest.r15_p5.story",
+  "hints": [
+    "hint.r15_p5.1",
+    "hint.r15_p5.2",
+    "hint.r15_p5.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

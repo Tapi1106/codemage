@@ -1,0 +1,55 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "practice": true,
+  "id": "r13_p2",
+  "giver": "jeweler",
+  "concepts": [
+    "move",
+    "rule_of_five"
+  ],
+  "starter_code": "#include <iostream>\n#include <utility>\n\nclass Mesec {\npublic:\n    explicit Mesec(int mince) : mince_(mince) {}\n\n    // Přesouvací konstruktor: zavolá se, když nový měšec vzniká ze starého, který už nikdo nepotřebuje.\n    // Mesec&& o je odkaz na ten starý měšec. Teď z něj mince jen opíše, takže jsou najednou dvakrát.\n    Mesec(Mesec&& o) noexcept : mince_(o.mince_) {\n        // TODO: co má zbýt ve starém měšci?\n    }\n\n    int mince() const { return mince_; }\n\nprivate:\n    int mince_;\n};\n\nint main() {\n    int n;\n    std::cin >> n;\n    Mesec stary(n);\n    Mesec novy(std::move(stary));\n    std::cout << \"stary: \" << stary.mince() << \"\\nnovy: \" << novy.mince() << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "Mesec\\s*\\(\\s*Mesec\\s*&&",
+        "message": "nech v třídě přesouvací konstruktor Mesec(Mesec&& o)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "50\n",
+      "expect_output": "stary: 0\nnovy: 50\n",
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "stary: 0\nnovy: 0\n",
+      "visible": false,
+      "category": "prázdný měšec"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r13_q03"
+  ],
+  "solution": "#include <iostream>\n#include <utility>\n\nclass Mesec {\npublic:\n    explicit Mesec(int mince) : mince_(mince) {}\n\n    // Přesouvací konstruktor: zavolá se, když nový měšec vzniká ze starého, který už nikdo nepotřebuje.\n    // Mesec&& o je odkaz na ten starý měšec.\n    Mesec(Mesec&& o) noexcept : mince_(o.mince_) {\n        o.mince_ = 0;\n    }\n\n    int mince() const { return mince_; }\n\nprivate:\n    int mince_;\n};\n\nint main() {\n    int n;\n    std::cin >> n;\n    Mesec stary(n);\n    Mesec novy(std::move(stary));\n    std::cout << \"stary: \" << stary.mince() << \"\\nnovy: \" << novy.mince() << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_p2.title",
+  "story_key": "quest.r13_p2.story",
+  "hints": [
+    "hint.r13_p2.1",
+    "hint.r13_p2.2",
+    "hint.r13_p2.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

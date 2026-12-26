@@ -1,0 +1,47 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "practice": true,
+  "id": "r13_p1",
+  "giver": "jeweler",
+  "concepts": [
+    "move",
+    "smart_pointers"
+  ],
+  "starter_code": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n#include <vector>\n\n// Příklad předání vlastnictví:\n//   auto a = std::make_unique<int>(5);\n//   auto b = std::move(a);      // teď číslo vlastní b, v a zbyl prázdný ukazatel\nint main() {\n    std::vector<std::unique_ptr<std::string>> truhla;\n    std::string jmeno;\n    while (std::cin >> jmeno) {\n        auto mec = std::make_unique<std::string>(jmeno);\n        truhla.push_back(mec);   // tady by vznikli dva majitelé jednoho meče\n    }\n    for (const auto& mec : truhla) std::cout << *mec << \"\\n\";\n    std::cout << \"mecu: \" << truhla.size() << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "Jiskra Mraz\n",
+      "expect_output": "Jiskra\nMraz\nmecu: 2\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "mecu: 0\n",
+      "visible": false,
+      "category": "prázdná truhla"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r13_q01"
+  ],
+  "solution": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n#include <vector>\n\n// Příklad předání vlastnictví:\n//   auto a = std::make_unique<int>(5);\n//   auto b = std::move(a);      // teď číslo vlastní b, v a zbyl prázdný ukazatel\nint main() {\n    std::vector<std::unique_ptr<std::string>> truhla;\n    std::string jmeno;\n    while (std::cin >> jmeno) {\n        auto mec = std::make_unique<std::string>(jmeno);\n        truhla.push_back(std::move(mec));\n    }\n    for (const auto& mec : truhla) std::cout << *mec << \"\\n\";\n    std::cout << \"mecu: \" << truhla.size() << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_p1.title",
+  "story_key": "quest.r13_p1.story",
+  "hints": [
+    "hint.r13_p1.1",
+    "hint.r13_p1.2",
+    "hint.r13_p1.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

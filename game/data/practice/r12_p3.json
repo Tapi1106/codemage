@@ -1,0 +1,47 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "practice": true,
+  "id": "r12_p3",
+  "giver": "accountant",
+  "concepts": [
+    "container_choice",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n#include <unordered_map>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::unordered_map<std::string, int> cenik;\n    for (int i = 0; i < n; i++) {\n        std::string nazev;\n        int cena;\n        std::cin >> nazev >> cena;\n        cenik[nazev] = cena;\n    }\n    std::string dotaz;\n    while (std::cin >> dotaz) {\n        // Pozor: cenik[dotaz] chybějící název tiše založí s cenou 0.\n        std::cout << dotaz << \": \" << cenik[dotaz] << \"\\n\";\n    }\n    std::cout << \"polozek: \" << cenik.size() << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "2\nsul 5\nmed 9\nmed ryby\n",
+      "expect_output": "med: 9\nryby: nemame\npolozek: 2\n",
+      "visible": true
+    },
+    {
+      "input": "1\nvoda 0\nvoda led led\n",
+      "expect_output": "voda: 0\nled: nemame\nled: nemame\npolozek: 1\n",
+      "visible": false,
+      "category": "zboží zadarmo není chybějící"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r12_q02"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <unordered_map>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::unordered_map<std::string, int> cenik;\n    for (int i = 0; i < n; i++) {\n        std::string nazev;\n        int cena;\n        std::cin >> nazev >> cena;\n        cenik[nazev] = cena;\n    }\n    std::string dotaz;\n    while (std::cin >> dotaz) {\n        auto it = cenik.find(dotaz);\n        if (it == cenik.end()) {\n            std::cout << dotaz << \": nemame\\n\";\n        } else {\n            std::cout << dotaz << \": \" << it->second << \"\\n\";\n        }\n    }\n    std::cout << \"polozek: \" << cenik.size() << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r12_p3.title",
+  "story_key": "quest.r12_p3.story",
+  "hints": [
+    "hint.r12_p3.1",
+    "hint.r12_p3.2",
+    "hint.r12_p3.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

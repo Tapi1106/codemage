@@ -8,6 +8,7 @@ signal request_ui(kind: String, arg: String)     ## open_quest / open_smithy / o
 signal reward_message(text: String)
 
 const DIR := "res://data/quests/"
+const PRACTICE_DIR := "res://data/practice/"   ## nepovinné mezikroky 2. dějství, jen C++ (tools/data/act2_practice.py)
 const PROJECT := "res://data/projects/ledger.json"
 const OUTSIDE := "res://data/projects/outside.json"
 const BLANK := "____"
@@ -124,13 +125,14 @@ func _town_quests() -> Array:
 
 func load_defs(code_language := "cpp") -> void:
 	defs.clear()
-	for f in DirAccess.get_files_at(DIR):
-		if f.ends_with(".json"):
-			var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + f))
-			defs[q.id] = q
+	var language := CodeLanguage.of(code_language)
+	for dir: String in [DIR, PRACTICE_DIR] if language.is_cpp() else [DIR]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".json"):
+				var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + f))
+				defs[q.id] = q
 	field_by_map.clear()
 	_world_sites_on = false
-	var language := CodeLanguage.of(code_language)
 	for q in _load_field(language) + _town_quests():
 		defs[q.id] = q
 		if not field_by_map.has(q.map):
@@ -1270,27 +1272,33 @@ func _earlier_step(npc: String) -> String:
 
 
 ## Uzly dialogu generované z questů, které NPC zadává (nabídka, rozpracovaný quest).
+## Nepovinný mezikrok nesmí zakrýt úkol, na který příběh čeká: jde až za něj a vede k němu poslední odpověď.
 func _quest_nodes(npc: String) -> Array:
 	var out: Array = []
+	var practice: Array = []
 	for id in order:
 		var q: Dictionary = defs[id]
 		if q.get("giver", "") != npc or q.get("main", false):
 			continue
+		var into := practice if q.get("practice", false) else out
 		if available(id):
-			out.append({"id": "offer_" + id, "if": "quest_available:" + id, "cs": story(id), "en": story(id),
+			into.append({"id": "offer_" + id, "if": "quest_available:" + id, "cs": story(id), "en": story(id),
 				"choices": [{"cs": "Pustím se do toho.", "en": "I'm on it.", "action": ("start_quest:%s;open_quest:%s" % [id, id]) if is_code_quest(id) else "start_quest:" + id, "next": ""},
 					{"cs": "Později.", "en": "Later.", "next": ""}]})
 		elif q.type == "field" and state(id) == "ready":
 			var thanks: Dictionary = q.get("thanks", {"cs": "Díky, to nám pomůže. Tady je slíbená odměna.", "en": "Thanks, that will help us. Here's your reward."})
-			out.append({"id": "ready_" + id, "if": "quest_ready:" + id, "cs": thanks.cs, "en": thanks.en,
+			into.append({"id": "ready_" + id, "if": "quest_ready:" + id, "cs": thanks.cs, "en": thanks.en,
 				"choices": [{"cs": "Převzít odměnu", "en": "Collect reward", "action": "complete_quest:" + id, "next": ""}]})
 		elif state(id) == "active":
 			var text := story(id) if q.type != "combat" else "%s\n(%d / %d)" % [story(id), int(progress.get(id, 0)), int(q.goal.kills)]
 			var choices: Array = [{"cs": "Zatím ne.", "en": "Not yet.", "next": ""}]
 			if q.type not in ["combat", "field"]:
 				choices.push_front({"cs": "Ukaž mi úkol.", "en": "Show me the task.", "action": "open_quest:" + id, "next": ""})
-			out.append({"id": "active_" + id, "if": "quest_active:" + id, "cs": text, "en": text, "choices": choices})
-	return out
+			into.append({"id": "active_" + id, "if": "quest_active:" + id, "cs": text, "en": text, "choices": choices})
+	if not practice.is_empty():
+		for node: Dictionary in out:
+			node.choices.append({"cs": "Máš něco menšího na procvičení?", "en": "Got something smaller to practise on?", "next": practice[0].id})
+	return out + practice
 
 
 ## D-269: hádanka polního úkolu. Postava ukáže kousek kódu a chce vědět, co vypíše.

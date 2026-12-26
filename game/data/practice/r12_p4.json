@@ -1,0 +1,58 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "practice": true,
+  "id": "r12_p4",
+  "giver": "dispatcher",
+  "concepts": [
+    "container_choice",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "prijem sul 5\nprijem med 2\nvydej sul 3\nstav\n",
+      "expect_output": "vydano\nmed 2\nsul 2\n",
+      "visible": true
+    },
+    {
+      "input": "prijem sul 5\nvydej sul 8\nstav\n",
+      "expect_output": "chybi 3\nsul 5\n",
+      "visible": true
+    },
+    {
+      "input": "stav\nvydej led 4\nstav\n",
+      "expect_output": "sklad je prazdny\nchybi 4\nsklad je prazdny\n",
+      "visible": false,
+      "category": "neznámé zboží"
+    },
+    {
+      "input": "prijem a 2\nprijem a 3\nvydej a 5\nstav\nprijem a 1\nstav\n",
+      "expect_output": "vydano\nsklad je prazdny\na 1\n",
+      "visible": false,
+      "category": "vydáno přesně všechno"
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30
+  },
+  "prerequisites": [
+    "r12_q03"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> sklad;   // jen zboží, kterého aspoň kus zbývá\n    std::string prikaz;\n    while (std::cin >> prikaz) {\n        if (prikaz == \"stav\") {\n            if (sklad.empty()) std::cout << \"sklad je prazdny\\n\";\n            for (const auto& [zbozi, kusy] : sklad) std::cout << zbozi << \" \" << kusy << \"\\n\";\n            continue;\n        }\n        std::string zbozi;\n        int kusy;\n        std::cin >> zbozi >> kusy;\n        if (prikaz == \"prijem\") {\n            sklad[zbozi] += kusy;\n            continue;\n        }\n        auto it = sklad.find(zbozi);\n        int mame = it == sklad.end() ? 0 : it->second;\n        if (mame < kusy) {\n            std::cout << \"chybi \" << kusy - mame << \"\\n\";\n        } else {\n            std::cout << \"vydano\\n\";\n            it->second -= kusy;\n            if (it->second == 0) sklad.erase(it);\n        }\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r12_p4.title",
+  "story_key": "quest.r12_p4.story",
+  "hints": [
+    "hint.r12_p4.1",
+    "hint.r12_p4.2",
+    "hint.r12_p4.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

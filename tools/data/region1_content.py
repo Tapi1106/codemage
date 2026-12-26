@@ -800,11 +800,17 @@ def main() -> None:
     regions = [(2, region2_content), (3, region3_content), (4, region4_content), (5, region5_content), (6, region6_content), (7, region7_content), (8, region8_content), (9, region9_content), (10, region10_content), (11, region11_content), (12, region12_content), (13, region13_content), (14, region14_content), (15, region15_content), (16, region16_content), (17, region17_content)]
     built = {n: mod.build(quest, tr) for n, mod in regions}
     extra_quests = [q for n, _ in regions for q in built[n]["quests"]]
-    qdir = GAME / "data" / "quests"
-    for old in qdir.glob("*.json"):
-        old.unlink()
-    for q in QUESTS + extra_quests:
-        (qdir / f"{q['id']}.json").write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    import act2_practice   # nepovinné mezikroky 2. dějství, jen C++
+    practice = act2_practice.build(quest)
+    for folder, content in (("quests", QUESTS + extra_quests), ("practice", practice)):
+        qdir = GAME / "data" / folder
+        qdir.mkdir(exist_ok=True)
+        for old in qdir.glob("*.json"):
+            old.unlink()
+        for q in content:
+            (qdir / f"{q['id']}.json").write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    for q in practice:   # Kodex: „Procvičíš v“ uvede i mezikroky (jiné jazyky je vynechají, viz codex.gd)
+        built[q["region"]]["quests"].append(q)
     entries = []
     for cid, title, text, example, mistake, quests in CODEX:
         entries.append({"id": cid, "title_key": tr(f"codex.{cid}.title", *title), "text_key": tr(f"codex.{cid}.text", *text),
@@ -858,7 +864,7 @@ def main() -> None:
             for row in STRINGS:
                 if row[0].startswith(prefix):
                     w.writerow(row)
-    print(len(QUESTS) + len(extra_quests), "questů,", len(entries) + extra_entries, "záznamů Kodexu,", len(STRINGS), "textů")
+    print(len(QUESTS) + len(extra_quests), "questů,", len(practice), "mezikroků,", len(entries) + extra_entries, "záznamů Kodexu,", len(STRINGS), "textů")
 
 
 if __name__ == "__main__":

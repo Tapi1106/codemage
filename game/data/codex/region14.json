@@ -11,7 +11,11 @@
         "r14_q03",
         "r14_q04",
         "r14_q05",
-        "r14_boss"
+        "r14_boss",
+        "r14_p1",
+        "r14_p2",
+        "r14_p3",
+        "r14_p4"
       ],
       "note_key": "codex.error_handling.note"
     }

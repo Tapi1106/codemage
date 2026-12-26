@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "practice": true,
+  "id": "r11_p1",
+  "giver": "notary",
+  "concepts": [
+    "multi_file",
+    "include_guards"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n// Příklad: #include <iostream> vloží hlavičku knihovny. Vlastní hlavička se vkládá v uvozovkách: #include \"jmeno.h\"\n\nint main() {\n    int kusy;\n    std::cin >> kusy;\n    std::cout << postovne(kusy) << \"\\n\";\n    return 0;\n}\n// ===== soubor: posta.h =====\n#pragma once\n\n// Deklarace: slib, že funkce někde existuje. Tělo má posta.cpp.\nint postovne(int kusy);\n// ===== soubor: posta.cpp =====\n#include \"posta.h\"\n\nint postovne(int kusy) {\n    return 20 + kusy * 5;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "#include\\s+\"posta\\.h\"",
+        "message": "main.cpp má vložit hlavičku posta.h"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "3\n",
+      "expect_output": "35\n",
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "20\n",
+      "visible": false,
+      "category": "prázdná zásilka"
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n// Příklad: #include <iostream> vloží hlavičku knihovny. Vlastní hlavička se vkládá v uvozovkách: #include \"jmeno.h\"\n#include \"posta.h\"\n\nint main() {\n    int kusy;\n    std::cin >> kusy;\n    std::cout << postovne(kusy) << \"\\n\";\n    return 0;\n}\n// ===== soubor: posta.h =====\n#pragma once\n\n// Deklarace: slib, že funkce někde existuje. Tělo má posta.cpp.\nint postovne(int kusy);\n// ===== soubor: posta.cpp =====\n#include \"posta.h\"\n\nint postovne(int kusy) {\n    return 20 + kusy * 5;\n}\n",
+  "title_key": "quest.r11_p1.title",
+  "story_key": "quest.r11_p1.story",
+  "hints": [
+    "hint.r11_p1.1",
+    "hint.r11_p1.2",
+    "hint.r11_p1.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

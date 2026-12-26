@@ -1,0 +1,65 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "practice": true,
+  "id": "r16_p3",
+  "giver": "student",
+  "concepts": [
+    "string_view_span"
+  ],
+  "starter_code": "#include <cstddef>\n#include <iostream>\n#include <span>\n#include <vector>\n\n// Součet libovolné souvislé řady. Příklad výřezu: std::span<const int>(v).subspan(2, 3) jsou tři prvky od indexu 2.\nint soucet(std::span<const int> rada) {\n    int s = 0;\n    for (int x : rada) s += x;\n    return s;\n}\n\nint main() {\n    std::vector<int> body;\n    int x;\n    while (std::cin >> x) body.push_back(x);\n    // TODO: vypiš největší součet tří sousedních čísel; když jich je méně než tři, vypiš \"malo cisel\"\n    std::cout << soucet(body) << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "subspan\\s*\\(\\s*[A-Za-z_]",
+        "message": "trojici vyřízni přes subspan, nekopíruj ji"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "1 5 2 8 3\n",
+      "expect_output": "15\n",
+      "visible": true
+    },
+    {
+      "input": "4 4\n",
+      "expect_output": "malo cisel\n",
+      "visible": true
+    },
+    {
+      "input": "-5 -2 -9 -1\n",
+      "expect_output": "-12\n",
+      "visible": false,
+      "category": "samá záporná čísla"
+    },
+    {
+      "input": "1 1 1 9 9 9\n",
+      "expect_output": "27\n",
+      "visible": false,
+      "category": "nejlepší trojice na konci"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r16_q04"
+  ],
+  "solution": "#include <cstddef>\n#include <iostream>\n#include <span>\n#include <vector>\n\n// Součet libovolné souvislé řady. Příklad výřezu: std::span<const int>(v).subspan(2, 3) jsou tři prvky od indexu 2.\nint soucet(std::span<const int> rada) {\n    int s = 0;\n    for (int x : rada) s += x;\n    return s;\n}\n\nint main() {\n    std::vector<int> body;\n    int x;\n    while (std::cin >> x) body.push_back(x);\n    if (body.size() < 3) {\n        std::cout << \"malo cisel\\n\";\n        return 0;\n    }\n    std::span<const int> pohled(body);\n    int nejlepsi = soucet(pohled.subspan(0, 3));\n    for (std::size_t i = 1; i + 3 <= pohled.size(); i++) {\n        int s = soucet(pohled.subspan(i, 3));\n        if (s > nejlepsi) nejlepsi = s;\n    }\n    std::cout << nejlepsi << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_p3.title",
+  "story_key": "quest.r16_p3.story",
+  "hints": [
+    "hint.r16_p3.1",
+    "hint.r16_p3.2",
+    "hint.r16_p3.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

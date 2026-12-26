@@ -1,0 +1,60 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "practice": true,
+  "id": "r14_p4",
+  "giver": "advocate",
+  "concepts": [
+    "error_handling",
+    "optional",
+    "exceptions"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "2 + 3\n7 / 2\n10 - 15\n",
+      "expect_output": "5\n3\n-5\n",
+      "visible": true
+    },
+    {
+      "input": "4 / 0\n4 +\nahoj\n6 * 7\n",
+      "expect_output": "chyba: deleni nulou\nchyba: neplatny zapis\nchyba: neplatny zapis\n42\n",
+      "visible": true
+    },
+    {
+      "input": "1 + 2 3\n2x + 1\n5 % 2\n1000001 + 1\n99999999999999999999 + 1\n",
+      "expect_output": "chyba: neplatny zapis\nchyba: neplatny zapis\nchyba: neplatny zapis\nchyba: neplatny zapis\nchyba: neplatny zapis\n",
+      "visible": false,
+      "category": "slova navíc a nesmyslná čísla"
+    },
+    {
+      "input": "\n  \n1000000 * 1000000\n0 / 5\n-6 / 0\n",
+      "expect_output": "1000000000000\n0\nchyba: deleni nulou\n",
+      "visible": false,
+      "category": "prázdné řádky a velký výsledek"
+    }
+  ],
+  "rewards": {
+    "xp": 70,
+    "gold": 32
+  },
+  "prerequisites": [
+    "r14_q02",
+    "r14_q03"
+  ],
+  "solution": "#include <iostream>\n#include <optional>\n#include <sstream>\n#include <string>\n\nstd::optional<long long> cislo(const std::string& s) {\n    try {\n        std::size_t pouzito = 0;\n        long long v = std::stoll(s, &pouzito);\n        if (pouzito != s.size() || v < -1000000 || v > 1000000) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nstd::string spocitej(const std::string& radek) {\n    std::istringstream in(radek);\n    std::string prvni, znak, druhe, navic;\n    if (!(in >> prvni >> znak >> druhe) || (in >> navic)) return \"chyba: neplatny zapis\";\n    auto a = cislo(prvni);\n    auto b = cislo(druhe);\n    if (!a || !b) return \"chyba: neplatny zapis\";\n    if (znak == \"+\") return std::to_string(*a + *b);\n    if (znak == \"-\") return std::to_string(*a - *b);\n    if (znak == \"*\") return std::to_string(*a * *b);\n    if (znak != \"/\") return \"chyba: neplatny zapis\";\n    if (*b == 0) return \"chyba: deleni nulou\";\n    return std::to_string(*a / *b);\n}\n\nint main() {\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        if (radek.find_first_not_of(\" \\t\\r\") == std::string::npos) continue;\n        std::cout << spocitej(radek) << \"\\n\";\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r14_p4.title",
+  "story_key": "quest.r14_p4.story",
+  "hints": [
+    "hint.r14_p4.1",
+    "hint.r14_p4.2",
+    "hint.r14_p4.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

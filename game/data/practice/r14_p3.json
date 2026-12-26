@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "practice": true,
+  "id": "r14_p3",
+  "giver": "recorder",
+  "concepts": [
+    "optional",
+    "error_handling",
+    "string"
+  ],
+  "starter_code": "#include <iostream>\n#include <optional>\n#include <string>\n\n// \"8:30\" → 510 minut od půlnoci. Hodiny 0 až 23, minuty 0 až 59, nic navíc. Jinak std::nullopt.\nstd::optional<int> minuty(const std::string& text) {\n    // TODO\n    return std::nullopt;\n}\n\nint main() {\n    std::string text;\n    while (std::cin >> text) {\n        if (auto m = minuty(text)) {\n            std::cout << *m << \"\\n\";\n        } else {\n            std::cout << \"neplatny cas\\n\";\n        }\n    }\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "8:30 0:00 23:59\n",
+      "expect_output": "510\n0\n1439\n",
+      "visible": true
+    },
+    {
+      "input": "24:00 8:60 830 ab:10\n",
+      "expect_output": "neplatny cas\nneplatny cas\nneplatny cas\nneplatny cas\n",
+      "visible": true
+    },
+    {
+      "input": "8:3x :15 7: -1:20 1:2:3 08:05\n",
+      "expect_output": "neplatny cas\nneplatny cas\nneplatny cas\nneplatny cas\nneplatny cas\n485\n",
+      "visible": false,
+      "category": "znaky navíc a chybějící části"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r14_q03"
+  ],
+  "solution": "#include <iostream>\n#include <optional>\n#include <string>\n\n// \"8:30\" → 510 minut od půlnoci. Hodiny 0 až 23, minuty 0 až 59, nic navíc. Jinak std::nullopt.\nstd::optional<int> cislo(const std::string& s, int max) {\n    if (s.empty() || s.size() > 2) return std::nullopt;\n    for (char c : s) {\n        if (c < '0' || c > '9') return std::nullopt;\n    }\n    int v = std::stoi(s);\n    if (v > max) return std::nullopt;\n    return v;\n}\n\nstd::optional<int> minuty(const std::string& text) {\n    std::size_t dvojtecka = text.find(':');\n    if (dvojtecka == std::string::npos) return std::nullopt;\n    auto h = cislo(text.substr(0, dvojtecka), 23);\n    auto m = cislo(text.substr(dvojtecka + 1), 59);\n    if (!h || !m) return std::nullopt;\n    return *h * 60 + *m;\n}\n\nint main() {\n    std::string text;\n    while (std::cin >> text) {\n        if (auto m = minuty(text)) {\n            std::cout << *m << \"\\n\";\n        } else {\n            std::cout << \"neplatny cas\\n\";\n        }\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r14_p3.title",
+  "story_key": "quest.r14_p3.story",
+  "hints": [
+    "hint.r14_p3.1",
+    "hint.r14_p3.2",
+    "hint.r14_p3.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

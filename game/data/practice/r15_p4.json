@@ -1,0 +1,62 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "practice": true,
+  "id": "r15_p4",
+  "giver": "tester",
+  "concepts": [
+    "unit_tests"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: rok.cpp =====\n#include \"rok.h\"\n\nbool prestupny(int rok) {\n    return rok % 4 == 0;\n}\n// ===== soubor: rok.h =====\n#pragma once\n\n// Přestupný je rok dělitelný 4. Rok dělitelný 100 přestupný není, ledaže je dělitelný i 400.\nbool prestupny(int rok);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"rok.h\"\n\n// CHECK(podmínka) čeká pravdu, CHECK_FALSE(podmínka) nepravdu.\nTEST_CASE(\"obyčejné roky\") {\n    CHECK(prestupny(2024));\n    CHECK_FALSE(prestupny(2023));\n}\n\n// TODO: TEST_CASE pro roky dělitelné 100 a 400\n",
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "visible": true,
+      "category": "tvoje testy na tvém kódu"
+    },
+    {
+      "input": "",
+      "mutant": {
+        "rok.cpp": "#include \"rok.h\"\n\nbool prestupny(int rok) {\n    return rok % 4 == 0;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: jen dělitelnost 4",
+      "message": "Tvoje testy neodhalily verzi, která rok 1900 prohlásí za přestupný. Přidej CHECK_FALSE pro rok dělitelný 100."
+    },
+    {
+      "input": "",
+      "mutant": {
+        "rok.cpp": "#include \"rok.h\"\n\nbool prestupny(int rok) {\n    return (rok % 4 == 0 && rok % 100 != 0);\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: zapomenutých 400",
+      "message": "Tvoje testy neodhalily verzi, která zapomíná na roky dělitelné 400. Přidej CHECK pro takový rok."
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r15_q07"
+  ],
+  "solution": "// ===== soubor: rok.cpp =====\n#include \"rok.h\"\n\nbool prestupny(int rok) {\n    return (rok % 4 == 0 && rok % 100 != 0) || rok % 400 == 0;\n}\n// ===== soubor: rok.h =====\n#pragma once\n\n// Přestupný je rok dělitelný 4. Rok dělitelný 100 přestupný není, ledaže je dělitelný i 400.\nbool prestupny(int rok);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"rok.h\"\n\n// CHECK(podmínka) čeká pravdu, CHECK_FALSE(podmínka) nepravdu.\nTEST_CASE(\"obyčejné roky\") {\n    CHECK(prestupny(2024));\n    CHECK_FALSE(prestupny(2023));\n}\n\nTEST_CASE(\"století\") {\n    CHECK_FALSE(prestupny(1900));\n    CHECK(prestupny(2000));\n}\n",
+  "title_key": "quest.r15_p4.title",
+  "story_key": "quest.r15_p4.story",
+  "hints": [
+    "hint.r15_p4.1",
+    "hint.r15_p4.2",
+    "hint.r15_p4.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

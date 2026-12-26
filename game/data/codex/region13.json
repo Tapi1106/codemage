@@ -10,7 +10,11 @@
         "r13_q03",
         "r13_q04",
         "r13_q05",
-        "r13_boss"
+        "r13_boss",
+        "r13_p1",
+        "r13_p2",
+        "r13_p3",
+        "r13_p4"
       ]
     },
     {
@@ -23,7 +27,8 @@
         "r13_q01",
         "r13_q02",
         "r13_q04",
-        "r13_boss"
+        "r13_boss",
+        "r13_p4"
       ],
       "note_key": "codex.sanitizers.note"
     }

@@ -1166,3 +1166,299 @@ while (std::getline(std::cin, radek)) {
 # CMakeLists.txt
 add_library(dilo predmet.cpp inventar.cpp)
 # TODO: C++20 and two programs, both linked with the dilo library"
+quest.r11_p1.title,Oprav: pošta bez cedule,Fix: the unsigned post office
+quest.r11_p1.story,"Pošta už stojí ve vlastních souborech: posta.h slibuje, jaké funkce má (deklarace), a posta.cpp je plní (definice). Jenže main.cpp o ní neví, protože nevložil její hlavičku. Prohlédni si všechny tři soubory a doplň jediný řádek.",The post office already has its own files: posta.h promises which functions exist (declarations) and posta.cpp delivers them (definitions). But main.cpp knows nothing about it because it never included the header. Look at all three files and add a single line.
+hint.r11_p1.1,"Překladač čte každý .cpp zvlášť a odshora. Jméno musí poznat dřív, než ho použiješ.","The compiler reads each .cpp separately, top to bottom. It must know a name before you use it."
+hint.r11_p1.2,"Hlavička knihovny je v < >, vlastní soubor projektu v uvozovkách. Soubor .cpp se nikdy nevkládá.","A library header goes in < >, your own project file in quotes. A .cpp file is never included."
+hint.r11_p1.3,"Nad main.cpp patří: #include ""____.h""","At the top of main.cpp: #include ""____.h"""
+quest.r11_p2.title,Napiš: stánek na trhu,Write: a market stall
+quest.r11_p2.story,"Teď celá dvojice souborů sama. main.cpp je hotový a ukazuje, co od stánku čeká: strukturu Stanek a funkce plocha a najem. Nájem je 3 za každý dílek plochy, ale nejméně 30. Struktura patří do hlavičky, protože ji potřebuje víc souborů.","Now a whole pair of files on your own. main.cpp is done and shows what it expects from a stall: a struct Stanek and the functions plocha (area) and najem (rent). Rent is 3 per unit of area, but at least 30. The struct belongs in the header because several files need it."
+hint.r11_p2.1,"Z main.cpp vyčti, jaká jména a typy musí hlavička znát. Tělo funkce do ní nepatří.",Read from main.cpp which names and types the header must provide. Function bodies don't belong there.
+hint.r11_p2.2,"Stánek je malá struktura jen ke čtení, předej ho jako const referenci. Funkce najem může zavolat plocha.",A stall is a small read-only struct; pass it by const reference. najem can call plocha.
+hint.r11_p2.3,"struct Stanek { int delka = 0; ____ };
+int plocha(____);
+int najem(____);","struct Stanek { int delka = 0; ____ };
+int plocha(____);
+int najem(____);"
+quest.r11_p3.title,Napiš: městská váha,Write: the town scale
+quest.r11_p3.story,"Zeměměřič chce městskou váhu jako malou knihovnu v namespace vaha. Funkce popis z gramů složí text „2 kg 300 g“ a uctovana_kila řekne, kolik kil se platí: každé načaté kilo se počítá celé. main.cpp je hotový. Je to průprava na zkoušku starostky, proto začínáš od prázdné hlavičky.","The surveyor wants the town scale as a small library in namespace vaha. popis turns grams into the text '2 kg 300 g', and uctovana_kila says how many kilos are charged: every started kilo counts as a whole one. main.cpp is done. It's a warm-up for the mayor's trial, so you start from an empty header."
+hint.r11_p3.1,"Nejdřív urči podpisy: co funkce dostane a co vrátí. Napiš hlavičku, nech přeložit a teprve pak dopisuj těla.","Settle the signatures first: what goes in and what comes out. Write the header, compile, and only then fill in the bodies."
+hint.r11_p3.2,Kila a zbylé gramy dostaneš celočíselným dělením a zbytkem. Číslo na text převede std::to_string. Definice musí být ve stejném namespace jako deklarace.,Integer division and remainder give kilos and leftover grams. std::to_string turns a number into text. Definitions must sit in the same namespace as declarations.
+hint.r11_p3.3,"namespace vaha {
+std::string popis(int gramy);
+____ uctovana_kila(____);
+}
+// vaha.cpp: stejný namespace; kila navíc jen když zbytek není ____","namespace vaha {
+std::string popis(int gramy);
+____ uctovana_kila(____);
+}
+// vaha.cpp: same namespace; one extra kilo only when the remainder isn't ____"
+quest.r12_p1.title,Oprav: zapomnětlivý vrátný,Fix: the forgetful porter
+quest.r12_p1.story,"Vrátný si v množině std::unordered_set pamatuje, kdo už vešel. Množina každou hodnotu uloží jen jednou a na otázku „je tam?“ odpoví hned. Jenže tento vrátný se jen ptá a nic si nezapíše, takže je u něj každý poprvé. V komentáři máš příklad, doplň jediný řádek.","The porter uses a std::unordered_set to remember who has come in. A set stores each value once and answers 'is it there?' immediately. But this porter only asks and never writes anything down, so everyone is new. The comment has an example; add a single line."
+hint.r12_p1.1,"Množina ví jen to, co do ní vložíš. Podívej se, jestli se do ní vůbec něco dostane.",A set knows only what you put in. Check whether anything ever gets there.
+hint.r12_p1.2,"Jméno zapiš ve chvíli, kdy ho vidíš poprvé.",Write the name down the moment you see it for the first time.
+hint.r12_p1.3,videni.____(jmeno);,videni.____(jmeno);
+quest.r12_p2.title,Uprav: ceník od nejdražšího,Modify: the priciest first
+quest.r12_p2.story,"Účetní drží zboží jako dvojice std::pair: first je název, second cena. Seznam teď řadí podle názvu. Chce ho od nejdražšího a při stejné ceně podle abecedy. Změň jen porovnání v lambdě.","The accountant keeps goods as std::pair values: first is the name, second the price. The list is sorted by name now. They want the priciest first and alphabetical order on equal prices. Change only the comparison in the lambda."
+hint.r12_p2.1,"Porovnání odpovídá na otázku „má a stát před b?“. Máš dvě pravidla a druhé rozhoduje, jen když první nerozhodne.","The comparison answers 'should a come before b?'. You have two rules, and the second only matters when the first can't decide."
+hint.r12_p2.2,"Nejdřív zjisti, jestli se ceny liší. Od nejdražšího znamená, že vyhrává větší cena.",First see whether the prices differ. Priciest first means the larger price wins.
+hint.r12_p2.3,"if (a.second != b.second) return a.second ____ b.second;
+return a.first ____ b.first;","if (a.second != b.second) return a.second ____ b.second;
+return a.first ____ b.first;"
+quest.r12_p3.title,"Oprav: ceník, který si vymýšlí",Fix: the price list that makes things up
+quest.r12_p3.story,"Zákazník se zeptá na ryby a ceník tvrdí, že stojí 0. Navíc mu tím přibude položka. Hranaté závorky u mapy totiž chybějící klíč založí. Metoda find jen hledá: vrátí iterátor, tedy ukazatel na nalezenou položku, nebo end(), když tam není. U chybějícího zboží vypiš „nemame“.","A customer asks for ryby and the price list claims it costs 0. It even gains an item that way, because square brackets on a map create a missing key. The find method only searches: it returns an iterator pointing at the found item, or end() when it isn't there. For missing goods print 'nemame'."
+hint.r12_p3.1,Rozliš dvě otázky: „je tam?“ a „kolik stojí?“. Cena 0 může být správná odpověď.,Separate two questions: 'is it there?' and 'what does it cost?'. A price of 0 may be a correct answer.
+hint.r12_p3.2,"Výsledek find porovnej s cenik.end(). Teprve když se liší, smíš se podívat na it->second (it->first je název).",Compare the result of find with cenik.end(). Only when they differ may you look at it->second (it->first is the name).
+hint.r12_p3.3,"auto it = cenik.find(____);
+if (it == ____) { … } else { … it->____ … }","auto it = cenik.find(____);
+if (it == ____) { … } else { … it->____ … }"
+quest.r12_p4.title,Navrhni: výdejní okénko,Design: the issue window
+quest.r12_p4.story,"Tentokrát dostaneš jen popis chování, návrh je na tobě. Program čte příkazy do konce vstupu. „prijem sul 5“ přidá zboží. „vydej sul 3“ ho vydá a vypíše „vydano“; když ho není dost, vypíše „chybi 2“ (kolik chybí) a nevydá nic. „stav“ vypíše zbylé zboží podle abecedy, každé na řádek jako „sul 2“, nebo „sklad je prazdny“. Zboží, kterého nezbyl ani kus, se nevypisuje.","This time you only get the behaviour; the design is yours. The program reads commands until the input ends. 'prijem sul 5' adds goods. 'vydej sul 3' issues them and prints 'vydano'; if there isn't enough it prints 'chybi 2' (how many are missing) and issues nothing. 'stav' lists what's left alphabetically, one per line like 'sul 2', or 'sklad je prazdny'. Goods with no pieces left aren't listed."
+hint.r12_p4.1,"Než začneš psát, projdi příklady na papíře a rozhodni, co si program musí mezi příkazy pamatovat.","Before writing, walk through the examples on paper and decide what the program must remember between commands."
+hint.r12_p4.2,"Potřebuješ najít počet podle názvu a umět projít zboží podle abecedy. Který kontejner drží klíče seřazené? Zvlášť promysli zboží, které ve skladu nikdy nebylo.",You need to look up a count by name and to walk goods alphabetically. Which container keeps its keys sorted? Think separately about goods that were never in stock.
+hint.r12_p4.3,"Postup: 1) čti příkaz, 2) u stavu nic dalšího nečti, 3) u výdeje nejdřív zjisti, kolik máš, pak teprve odečítej, 4) nulové zboží odstraň.","Plan: 1) read the command, 2) for stav read nothing more, 3) when issuing, first find out how much there is, only then subtract, 4) remove goods that reach zero."
+quest.r13_p1.title,Oprav: meč se dvěma majiteli,Fix: the sword with two owners
+quest.r13_p1.story,"unique_ptr je jediný majitel, proto ho nejde zkopírovat a překladač program odmítne. Vlastnictví se dá jen předat: std::move řekne „tohle už nepotřebuju, vezmi si to“. V komentáři máš příklad. Oprav jeden řádek.","A unique_ptr is the only owner, so it can't be copied and the compiler rejects the program. Ownership can only be handed over: std::move says 'I don't need this any more, take it'. The comment has an example. Fix one line."
+hint.r13_p1.1,"Hledej místo, kde se z jednoho vlastníka mají stát dva.",Look for the place where one owner is supposed to become two.
+hint.r13_p1.2,"Hláška „use of deleted function“ říká, že kopírování je u unique_ptr zakázané. Truhla si má meč převzít.",The message 'use of deleted function' says copying is forbidden for unique_ptr. The chest should take the sword over.
+hint.r13_p1.3,truhla.push_back(std::____(mec));,truhla.push_back(std::____(mec));
+quest.r13_p2.title,"Doplň: měšec, který se přesype",Complete: the purse that pours out
+quest.r13_p2.story,"std::move sám nic nepřesune, jen dovolí zavolat přesouvací konstruktor. Ten pozná podle zápisu Mesec&&: je to odkaz na měšec, kterému smíš obsah vzít. Klenotnice ho má napsaný napůl, mince si opíše, ale staré nevysype. Dopiš jeden řádek.","std::move moves nothing by itself, it only lets the move constructor be called. You recognise that one by Mesec&&: a reference to a purse whose contents you may take. The jeweler has it half written: it copies the coins but never empties the old purse. Add one line."
+hint.r13_p2.1,Po přesunu má mít obsah jen jeden majitel. Co musí platit o tom druhém?,After a move only one owner holds the contents. What must be true of the other one?
+hint.r13_p2.2,Uvnitř konstruktoru je o starý měšec a mince_ ten nový. Změnit smíš oba.,Inside the constructor o is the old purse and mince_ belongs to the new one. You may change both.
+hint.r13_p2.3,o.____ = ____;,o.____ = ____;
+quest.r13_p3.title,Doplň: z dílny do vitríny,Complete: from workshop to showcase
+quest.r13_p3.story,"Šperky jsou v mapě podle čísla a vlastní je unique_ptr. Při vystavení se šperk přesune do vitríny, jenže v dílně po něm zůstane číslo s prázdným ukazatelem a výpis na něm spadne. Záznam odstraň metodou erase(it) a podle toho dopiš i opačný příkaz vrat.","Jewels live in a map by number, each owned by a unique_ptr. When exhibited, a jewel moves to the showcase, but the workshop keeps its number with an empty pointer and printing crashes on it. Remove the entry with erase(it), then write the opposite command vrat the same way."
+hint.r13_p3.1,"Přesun vyprázdní ukazatel, ale místo v mapě nezmizí. Mapa o přesunu neví.","A move empties the pointer, but the slot in the map doesn't disappear. The map knows nothing about the move."
+hint.r13_p3.2,"Pořadí je důležité: nejdřív najdi, pak přesuň it->second, nakonec záznam smaž. Po smazání už it nepoužívej.","Order matters: find first, then move it->second, erase the entry last. Don't use it after erasing."
+hint.r13_p3.3,"auto it = vitrina.find(cislo);
+if (it != ____) {
+    ____[cislo] = std::move(____);
+    vitrina.____(it);
+}","auto it = vitrina.find(cislo);
+if (it != ____) {
+    ____[cislo] = std::move(____);
+    vitrina.____(it);
+}"
+quest.r13_p4.title,Navrhni: hromada na tavení,Design: the melting pile
+quest.r13_p4.story,"Návrh je na tobě, tavič popíše jen chování. „poloz mec 5“ položí kus s váhou 5 navrch hromady. „vezmi“ sebere vrchní kus a vypíše „beru mec“, nebo „nic tu neni“. „prohod“ prohodí dva vrchní kusy (nic nevypíše); když jsou míň než dva, vypíše „neni co prohodit“. „vaha“ vypíše součet, třeba „vaha 13“. Paměť hlídá sanitizer, kde ho překladač má.","The design is yours; the melter only describes the behaviour. 'poloz mec 5' puts a piece weighing 5 on top of the pile. 'vezmi' takes the top piece and prints 'beru mec', or 'nic tu neni'. 'prohod' swaps the two top pieces (printing nothing); with fewer than two it prints 'neni co prohodit'. 'vaha' prints the total, e.g. 'vaha 13'. A sanitizer guards memory where the compiler has one."
+hint.r13_p4.1,"Nejbezpečnější paměť je ta, o kterou se stará někdo jiný. Potřebuješ tu vůbec new?",The safest memory is memory somebody else looks after. Do you need new here at all?
+hint.r13_p4.2,"Všechno se děje na jednom konci hromady. Který kontejner umí rychle přidat a ubrat na konci? A před každým sáhnutím na vrchní kus ověř, že tam nějaký je.","Everything happens at one end of the pile. Which container adds and removes quickly at the end? And before touching the top piece, check that there is one."
+hint.r13_p4.3,"Postup: 1) popiš jeden kus strukturou, 2) udělej poloz a vaha, 3) přidej vezmi a vyzkoušej prázdnou hromadu, 4) nakonec prohod.","Plan: 1) describe one piece with a struct, 2) do poloz and vaha, 3) add vezmi and try an empty pile, 4) prohod last."
+quest.r14_p1.title,"Oprav: řádek, kde něco chybí",Fix: the line with something missing
+quest.r14_p1.story,"Když na řádku chybí slovo, std::cin >> si ho klidně vezme z dalšího řádku a celý zápis se posune. Proto zapisovatel načte celý řádek a rozebere ho zvlášť přes std::istringstream, který čte z textu jako cin ze vstupu. Zapomněl ale ověřit, že se obě slova opravdu přečetla. U neúplného řádku vypiš „neuplny zapis“.","When a word is missing on a line, std::cin >> happily takes it from the next one and the whole record shifts. So the recorder reads a whole line and takes it apart with std::istringstream, which reads from text the way cin reads input. But he forgot to check that both words were really read. For an incomplete line print 'neuplny zapis'."
+hint.r14_p1.1,"Čtení se nemusí povést. Kdo to ověří, než program výsledek použije?",Reading may fail. Who checks that before the program uses the result?
+hint.r14_p1.2,"Výraz in >> a >> b jde dát přímo do podmínky. Platí, jen když se přečetlo všechno.",The expression in >> a >> b can go straight into a condition. It's true only when everything was read.
+hint.r14_p1.3,if (in >> ____ >> ____) { … } else { … },if (in >> ____ >> ____) { … } else { … }
+quest.r14_p2.title,Napiš: rozsudek s důvodem,Write: a verdict with a reason
+quest.r14_p2.story,"Dosud házela výjimky knihovna, teď ji vyhodíš sama. Funkce trest přijme 1 až 30 dní. Jinou hodnotu ohlásí výjimkou se zprávou a main ji zachytí a vypíše „zamitnuto:“ a důvod z metody what(). Přesné zprávy jsou v šabloně. Program musí po zamítnutí pokračovat dalším číslem.",So far the library threw exceptions; now your code will. trest accepts 1 to 30 days. Any other value is reported by an exception with a message; main catches it and prints 'zamitnuto:' and the reason from what(). The exact messages are in the template. After a rejection the program must go on with the next number.
+hint.r14_p2.1,"Funkce, která chybu najde, často neví, co s ní. Proto ji jen ohlásí a rozhodne ten, kdo volal.",The function that finds an error often doesn't know what to do about it. So it just reports it and the caller decides.
+hint.r14_p2.2,"Try patří dovnitř cyklu. Kdyby byl kolem celého cyklu, první chyba by ho ukončila.","The try belongs inside the loop. Around the whole loop, the first error would end it."
+hint.r14_p2.3,"if (dny < 1) throw std::____(""…"");
+…
+try { … } catch (const std::exception& e) { … e.____() … }","if (dny < 1) throw std::____(""…"");
+…
+try { … } catch (const std::exception& e) { … e.____() … }"
+quest.r14_p3.title,Napiš: hodina jednání,Write: the hearing time
+quest.r14_p3.story,"Zapisovatel potřebuje převést čas „8:30“ na minuty od půlnoci. Lidé ale píšou leccos, proto funkce minuty vrací std::optional: číslo, nebo nic. Zápis má jednu dvojtečku, před ní hodiny 0 až 23 a za ní minuty 0 až 59, obojí jednou nebo dvěma číslicemi. Pozici znaku v textu najde text.find(':') (když tam není, vrátí std::string::npos) a kus textu vyřízne text.substr(začátek, délka).","The recorder needs to turn a time like '8:30' into minutes since midnight. People write all sorts of things, so minuty returns std::optional: a number or nothing. The text has one colon, hours 0 to 23 before it and minutes 0 to 59 after it, each with one or two digits. text.find(':') gives the position of a character (std::string::npos when it isn't there) and text.substr(start, length) cuts out a piece."
+hint.r14_p3.1,"Rozděl problém: jedna malá funkce umí ověřit jedno číslo, druhá z nich složí čas.","Split the problem: one small function validates a single number, another builds the time from two of them."
+hint.r14_p3.2,"Pomocné funkci dej text a největší povolenou hodnotu. Odmítne prázdný text, jiný znak než číslici a moc velké číslo. Zavoláš ji dvakrát.","Give the helper the text and the largest allowed value. It rejects an empty text, any non-digit and a number that's too big. Call it twice."
+hint.r14_p3.3,"std::optional<int> cislo(const std::string& s, int max) { /* TODO */ }
+
+std::size_t d = text.find(':');
+if (d == std::string::npos) return ____;
+auto h = cislo(text.substr(0, d), ____);
+auto m = cislo(text.substr(____), ____);
+if (____) return std::nullopt;","std::optional<int> cislo(const std::string& s, int max) { /* TODO */ }
+
+std::size_t d = text.find(':');
+if (d == std::string::npos) return ____;
+auto h = cislo(text.substr(0, d), ____);
+auto m = cislo(text.substr(____), ____);
+if (____) return std::nullopt;"
+quest.r14_p4.title,Navrhni: neprůstřelná počítadla,Design: the unbreakable calculator
+quest.r14_p4.story,"Advokát chce počítadlo, které nic neshodí. Na každém řádku je příklad jako „7 / 2“: číslo, znak + - * /, číslo, oddělené mezerami. Vypiš výsledek (dělení je celočíselné, tedy 3). Za dělení nulou vypiš „chyba: deleni nulou“ a za cokoli, co nemá správný tvar, „chyba: neplatny zapis“. Čísla smějí být od -1000000 do 1000000, výsledek i větší. Prázdné řádky přeskoč. Funkce si navrhni podle sebe.","The advocate wants a calculator nothing can crash. Each line has an exercise like '7 / 2': a number, one of + - * /, a number, separated by spaces. Print the result (integer division, so 3). For division by zero print 'chyba: deleni nulou' and for anything malformed 'chyba: neplatny zapis'. Numbers may go from -1000000 to 1000000, results may be bigger. Skip blank lines. Design the functions your own way."
+hint.r14_p4.1,"Odděl tři věci: rozebrat řádek, ověřit čísla a spočítat výsledek. Každou jde zkoušet zvlášť.","Separate three things: taking the line apart, validating numbers and computing the result. Each can be tried on its own."
+hint.r14_p4.2,"Znak i čísla čti nejdřív jako slova, teprve pak je převáděj. Nezapomeň ověřit, že za posledním číslem už nic není. A vejde se milion krát milion do int?","Read the sign and the numbers as words first, convert afterwards. Remember to check nothing follows the last number. And does a million times a million fit in an int?"
+hint.r14_p4.3,"Postup: 1) po řádcích, prázdné přeskoč, 2) tři slova a žádné čtvrté, 3) převod obou čísel vrací „číslo, nebo nic“, 4) podle znaku počítej, neznámý znak je neplatný zápis.","Plan: 1) line by line, skip blanks, 2) three words and no fourth, 3) converting a number returns 'a number or nothing', 4) compute by the sign, an unknown sign is malformed."
+quest.r15_p1.title,Oprav: kontrolka bez odpovědi,Fix: the lamp with no answer
+quest.r15_p1.story,"Jedno varování na zahřátí. Kontrolor překládá s -Werror, takže varování je chyba. Hláška [-Wreturn-type] říká, že funkce může dojít na konec a nic nevrátit. Bez varování by program běžel a u horkého stroje udělal cokoli. Přečti si, na který řádek ukazuje, a oprav ho.","One warning to warm up. The inspector compiles with -Werror, so a warning is an error. The message [-Wreturn-type] says the function can reach its end without returning anything. Without the warning the program would run and do anything at all on a hot machine. Read which line it points to and fix it."
+hint.r15_p1.1,"Varování popisuje cestu, na kterou autor zapomněl. Najdi vstup, který po ní půjde.",A warning describes a path the author forgot. Find the input that takes it.
+hint.r15_p1.2,Projdi funkci pro teplotu 95. Kolik podmínek platí?,Walk through the function for temperature 95. How many conditions hold?
+hint.r15_p1.3,Za poslední if patří: return ____;,After the last if: return ____;
+quest.r15_p2.title,Oprav: stříbrná teplota,Fix: the silver temperature
+quest.r15_p2.story,"Tahle závada nespadne ani nevaruje, jen někdy vyjde špatné číslo. Pro 9 5 7 je výsledek správný, pro 5 7 9 ne. Takovou chybu najdeš krokováním: zastav se v cyklu, po každém čísle si vypiš obě proměnné a porovnej je s tím, co bys čekal ty. První rozdíl je místo chyby.","This fault doesn't crash or warn, it just gives a wrong number sometimes. For 9 5 7 the result is right, for 5 7 9 it isn't. You find such a bug by stepping: stop in the loop, print both variables after every number and compare them with what you expect. The first difference is where the bug is."
+hint.r15_p2.1,"Nejdřív si pro 5 7 9 napiš na papír, co má být v obou proměnných po každém čísle. Pak to porovnej s debuggerem.",First write down for 5 7 9 what both variables should hold after each number. Then compare with the debugger.
+hint.r15_p2.2,"Podívej se na okamžik, kdy přijde nový rekord. Kam se poděl ten starý?",Look at the moment a new record arrives. Where did the old one go?
+hint.r15_p2.3,"Než přepíšeš nejvyssi, ulož její hodnotu: ____ = ____;","Before overwriting nejvyssi, save its value: ____ = ____;"
+quest.r15_p3.title,"Doplň: jedna knihovna, dva programy","Complete: one library, two programs"
+quest.r15_p3.story,"Když dva programy potřebují stejný kód, nemusíš ho vypisovat u obou. add_library z něj udělá knihovnu a target_link_libraries ji k programu připojí. Program obchod už to tak má. Podle něj přidej program testy. Kód ani testy neměň, chybí jen recept.","When two programs need the same code, you don't have to list it for both. add_library turns it into a library and target_link_libraries attaches it to a program. The obchod program already does that. Add the testy program the same way. Don't change the code or tests, only the recipe is missing."
+hint.r15_p3.1,Recept odpovídá na dvě otázky: z čeho se program staví a co k němu ještě patří.,The recipe answers two questions: what the program is built from and what else belongs to it.
+hint.r15_p3.2,"Podívej se na dva řádky programu obchod. Pro testy se změní jméno a zdrojový soubor, knihovna zůstane.","Look at the two lines of the obchod program. For testy the name and the source file change, the library stays."
+hint.r15_p3.3,"add_executable(testy ____)
+target_link_libraries(____ PRIVATE ____)","add_executable(testy ____)
+target_link_libraries(____ PRIVATE ____)"
+quest.r15_p4.title,"Napiš: nejdřív test, pak oprava","Write: test first, then the fix"
+quest.r15_p4.story,"Kalendář dílny plete století. Pracuj v pořadí, které používají zkušení: nejdřív napiš test, který chybu ukáže, spusť ho a ověř, že opravdu selže. Teprve potom oprav rok.cpp. Pravidlo je v rok.h. K tomu nová kontrola: CHECK_FALSE projde, když podmínka neplatí.","The workshop calendar gets centuries wrong. Work in the order experienced people use: first write a test that shows the bug, run it and see it really fail. Only then fix rok.cpp. The rule is in rok.h. And a new check: CHECK_FALSE passes when the condition is false."
+hint.r15_p4.1,"Test, který nikdy neselhal, nic nedokazuje. Proto ho spusť ještě před opravou.",A test that never failed proves nothing. So run it before the fix.
+hint.r15_p4.2,"Pravidlo má dvě výjimky a každá potřebuje svůj rok. Vezmi takový, na kterém se výjimka projeví.",The rule has two exceptions and each needs its own year. Pick one where the exception matters.
+hint.r15_p4.3,"CHECK_FALSE(prestupny(____));   // dělitelný 100, ne 400
+CHECK(prestupny(____));         // dělitelný 400
+// rok.cpp: (dělitelný 4 a ne ____) nebo ____","CHECK_FALSE(prestupny(____));   // divisible by 100, not 400
+CHECK(prestupny(____));         // divisible by 400
+// rok.cpp: (divisible by 4 and not ____) or ____"
+quest.r15_p5.title,Navrhni: kdy se stroj zahříval,Design: when the machine heated up
+quest.r15_p5.story,"Kontrolor má řadu teplot (celá čísla do konce vstupu) a chce vědět, kdy teplota nejdéle bez přestávky stoupala. Pro „3 5 4 6 8 2“ vypiš „delka 3 od mereni 3“, protože 4 6 8 začíná třetím měřením. Stejná hodnota stoupání přeruší. Při shodě platí dřívější úsek. Bez měření vypiš „zadna mereni“. Jak program rozdělíš, je na tobě, překládá se s -Werror.","The inspector has a series of temperatures (integers until the input ends) and wants to know when it rose longest without a break. For '3 5 4 6 8 2' print 'delka 3 od mereni 3', because 4 6 8 starts at the third measurement. An equal value breaks the rise. On ties the earlier stretch wins. With no measurements print 'zadna mereni'. How you split the program is up to you; it's compiled with -Werror."
+hint.r15_p5.1,"Projdi příklad rukou a všímej si, co si musíš pamatovat o úseku, ve kterém právě jsi, a co o nejlepším dosud.",Walk the example by hand and notice what you must remember about the stretch you're in and what about the best so far.
+hint.r15_p5.2,"U každého čísla rozhodni jedinou věc: pokračuje úsek, nebo začíná nový? Nejlepší úsek pak porovnej hned, ať nezapomeneš na ten poslední.",For each number decide one thing: does the stretch go on or does a new one start? Compare with the best right away so the last one isn't forgotten.
+hint.r15_p5.3,"Postup: 1) načti čísla a vyřeš prázdný vstup, 2) funkce najde začátek a délku, 3) main vypíše začátek počítaný od 1. Indexy měj ve stejném typu jako size(), jinak se ozve varování.","Plan: 1) read the numbers and handle empty input, 2) a function finds start and length, 3) main prints the start counted from 1. Keep indices in the same type as size(), or a warning appears."
+quest.r16_p1.title,Oprav: týden neznámé délky,Fix: a week of unknown length
+quest.r16_p1.story,"Rozvrh používá std::array, pole pevné délky. Překladač ho odmítne, protože proměnná dni dostane hodnotu až za běhu a on potřebuje délku znát předem. Slovo constexpr před proměnnou znamená „tuhle hodnotu spočítej už při překladu“. Uprav dva řádky s proměnnou dni.","The timetable uses std::array, an array of fixed length. The compiler rejects it because dni only gets its value at run time and the length must be known in advance. The word constexpr before a variable means 'compute this value at compile time'. Change the two lines with dni."
+hint.r16_p1.1,"Rozliš, co se ví při překladu a co až za běhu. Kam patří počet dní v týdnu?",Separate what is known at compile time from what is known only at run time. Where does the number of days in a week belong?
+hint.r16_p1.2,"Konstanta musí hodnotu dostat hned při vzniku, ne na dalším řádku.","A constant must get its value right when it's created, not on the next line."
+hint.r16_p1.3,____ int dni = ____;,____ int dni = ____;
+quest.r16_p2.title,Napiš: dvě odpovědi najednou,Write: two answers at once
+quest.r16_p2.story,"Structured bindings neumí rozbalit jen dvojice z mapy, ale i strukturu. Hodí se to, když funkce vrací víc hodnot. Dopiš rozdel, ať z minut udělá hodiny a zbylé minuty, a v main výsledek rozbal do dvou pojmenovaných proměnných.","Structured bindings can unpack not only pairs from a map but also a struct. That's handy when a function returns several values. Finish rozdel so it turns minutes into hours and leftover minutes, and unpack the result in main into two named variables."
+hint.r16_p2.1,Pořadí jmen v hranatých závorkách odpovídá pořadí členů struktury.,The order of names in the brackets follows the order of the struct's members.
+hint.r16_p2.2,"Hodiny dá celočíselné dělení šedesáti, zbytek jsou minuty.","Integer division by sixty gives hours, the remainder is minutes."
+hint.r16_p2.3,"return {minut ____ 60, minut ____ 60};
+auto [____, ____] = rozdel(celkem);","return {minut ____ 60, minut ____ 60};
+auto [____, ____] = rozdel(celkem);"
+quest.r16_p3.title,Napiš: nejlepší tři dny,Write: the best three days
+quest.r16_p3.story,"Student hledá tři dny po sobě, kdy získal nejvíc bodů. Funkce soucet už bere std::span, takže jí stačí ukázat správný kus: subspan(začátek, počet) vyřízne pohled a nic nekopíruje. Vypiš největší součet tří sousedních čísel, nebo „malo cisel“, když jich jsou méně než tři.","The student looks for the three days in a row with the most points. soucet already takes a std::span, so you just have to show it the right piece: subspan(start, count) cuts a view and copies nothing. Print the largest sum of three neighbouring numbers, or 'malo cisel' when there are fewer than three."
+hint.r16_p3.1,"Představ si okénko přes tři čísla, které se posouvá po jednom. Kde naposledy ještě nevyčnívá?",Imagine a window over three numbers sliding by one. Where is the last place it doesn't stick out?
+hint.r16_p3.2,"Jako první nejlepší výsledek vezmi součet první trojice, ne nulu. Body můžou být záporné.","Take the first triple's sum as the first best result, not zero. Points can be negative."
+hint.r16_p3.3,"std::span<const int> pohled(body);
+int nejlepsi = soucet(pohled.subspan(0, 3));
+for (std::size_t i = 1; i + 3 <= ____; i++) { … subspan(____, ____) … }","std::span<const int> pohled(body);
+int nejlepsi = soucet(pohled.subspan(0, 3));
+for (std::size_t i = 1; i + 3 <= ____; i++) { … subspan(____, ____) … }"
+quest.r16_p4.title,Napiš: výsledková listina,Write: the results list
+quest.r16_p4.story,"Zkoušející chce výsledky od nejlepšího, při stejných bodech podle abecedy, a pod nimi počet těch, kdo mají aspoň 50 bodů. Algoritmy v std::ranges berou celý kontejner, bez begin a end. V šabloně máš příklady řazení, počítání i projekce, kterou využiješ v dalším úkolu.","The examiner wants results from the best, alphabetical on equal points, followed by how many have at least 50 points. Algorithms in std::ranges take the whole container, without begin and end. The template has examples of sorting, counting and a projection, which you'll use in the next task."
+hint.r16_p4.1,"Lambda pro řazení odpovídá na otázku, kdo má stát dřív. Lambda pro počítání odpovídá ano, nebo ne.",The sorting lambda answers who comes first. The counting lambda answers yes or no.
+hint.r16_p4.2,"Porovnání má dvě pravidla: body rozhodují, jméno jen při shodě. Studenta ber jako const Student&.","The comparison has two rules: points decide, the name only on a tie. Take a student as const Student&."
+hint.r16_p4.3,"std::ranges::sort(studenti, [](const Student& a, const Student& b) {
+    if (a.body != b.body) return ____;
+    return ____;
+});
+auto uspelo = std::ranges::count_if(studenti, ____);","std::ranges::sort(studenti, [](const Student& a, const Student& b) {
+    if (a.body != b.body) return ____;
+    return ____;
+});
+auto uspelo = std::ranges::count_if(studenti, ____);"
+quest.r16_p5.title,Navrhni: o čem se v knize mluví,Design: what the book is about
+quest.r16_p5.story,"Student chce z textu tři nejčastější slova. Slovo je souvislá řada písmen a až z, na velikosti písmen nezáleží a cokoli jiného slova odděluje. Pro „Drak spi. Drak sni, spi drak!“ vypiš na tři řádky „drak 3“, „spi 2“ a „sni 1“. Při stejném počtu rozhoduje abeceda. Když je slov méně, vypiš všechna, a když není žádné, „zadna slova“. Návrh je na tobě, zkus využít, co učí Akademie.","The student wants the three most frequent words of a text. A word is a run of letters a to z, case doesn't matter, and anything else separates words. For 'Drak spi. Drak sni, spi drak!' print 'drak 3', 'spi 2' and 'sni 1' on three lines. On equal counts the alphabet decides. With fewer words print them all, and with none 'zadna slova'. The design is yours; try to use what the Academy teaches."
+hint.r16_p5.1,"Rozděl práci na tři kroky, které na sobě nezávisí: najít slova, spočítat je, vybrat nejčastější.","Split the work into three independent steps: find the words, count them, pick the most frequent."
+hint.r16_p5.2,"Čtení po slovech přes >> nestačí, protože „mec-stit“ jsou dvě slova. Text procházej po znacích. Mapa umí počítat, ale neseřadí se podle počtu, na to ji přelij do vectoru dvojic.","Reading words with >> isn't enough, because 'mec-stit' is two words. Go through the text character by character. A map can count but won't sort by count; pour it into a vector of pairs for that."
+hint.r16_p5.3,"Postup: 1) funkce vrátí slova z jednoho řádku, i to poslední na jeho konci, 2) mapa slovo → počet, 3) vector dvojic seřazený podle počtu a pak jména, 4) vypiš nejvýš tři.","Plan: 1) a function returns the words of one line, including the last one at its end, 2) a map word → count, 3) a vector of pairs sorted by count, then name, 4) print at most three."
+quest.r17_p1.title,Vývěska 1: návrh rozhraní,Notice board 1: designing the interface
+quest.r17_p1.story,"Než se pustíš do Mistrovského díla, postav s Velou menší program po částech: vývěsku prací. Velký program začíná otázkou, jak se bude používat. Odpověď máš v main.cpp a těla metod ve vyveska.cpp. Chybí hlavička: struktura Prace a třída Vyveska. Vyčti z použití, co metody berou, co vracejí a které nic nemění (const).","Before the Masterwork, build a smaller program with Vela piece by piece: a notice board of jobs. A big program starts with the question of how it will be used. The answer is in main.cpp and the method bodies are in vyveska.cpp. The header is missing: struct Prace (a job) and class Vyveska (the board). Read from the usage what the methods take, what they return and which change nothing (const)."
+hint.r17_p1.1,Rozhraní je smlouva: co smí ostatní volat a co je jen vnitřní věc třídy. Sepiš si nejdřív všechna volání z main.cpp.,An interface is a contract: what others may call and what is the class's own business. First list every call in main.cpp.
+hint.r17_p1.2,"Podpisy v hlavičce musí přesně sedět s vyveska.cpp, i s const. Vector vlastní třída, ven vede jen const reference nebo kopie.","Signatures in the header must match vyveska.cpp exactly, const included. The class owns the vector; only a const reference or a copy leaves it."
+hint.r17_p1.3,"struct Prace { int cislo = 0; ____ };
+class Vyveska {
+public:
+    int pridej(____);
+    ____ dokonci(int cislo);
+    std::vector<Prace> cekajici() ____;
+    ____ vse() const;
+private:
+    ____ prace_;
+};","struct Prace { int cislo = 0; ____ };
+class Vyveska {
+public:
+    int pridej(____);
+    ____ dokonci(int cislo);
+    std::vector<Prace> cekajici() ____;
+    ____ vse() const;
+private:
+    ____ prace_;
+};"
+quest.r17_p2.title,Vývěska 2: první modul s testem,Notice board 2: the first module with a test
+quest.r17_p2.story,"Hlavička je hotová, teď první modul. Zatím bez main: modul zkoušíš testy, takže víš, že funguje, dřív než na něm něco postavíš. Dopiš dokonci a cekajici a ke každé metodě test. Vela pak tvoje testy pustí i na tři pokažené verze.","The header is done, now the first module. No main yet: you try the module with tests, so you know it works before building anything on it. Finish dokonci and cekajici, and write a test for each. Vela then runs your tests on three broken versions too."
+hint.r17_p2.1,"Postupuj po jedné metodě: napiš test, podívej se, jak selže, dopiš metodu.","Take one method at a time: write a test, watch it fail, finish the method."
+hint.r17_p2.2,"dokonci musí měnit práci ve vectoru, proto ji v cyklu ber jako referenci. cekajici nejdřív vybere nehotové do nového vectoru a ten seřadí.","dokonci must change the job inside the vector, so take it by reference in the loop. cekajici first picks the unfinished into a new vector and sorts that."
+hint.r17_p2.3,"for (Prace& p : prace_) {
+    if (p.cislo == cislo && ____) { ____; return true; }
+}
+return ____;
+
+// test pořadí: přidej důležitosti 2, 5, 5 a zkontroluj
+auto c = v.cekajici();
+CHECK(c[0].popis == ____);","for (Prace& p : prace_) {
+    if (p.cislo == cislo && ____) { ____; return true; }
+}
+return ____;
+
+// order test: add importances 2, 5, 5 and check
+auto c = v.cekajici();
+CHECK(c[0].popis == ____);"
+quest.r17_p3.title,Vývěska 3: modul příkazů,Notice board 3: the command module
+quest.r17_p3.story,"Druhý modul o vývěsce vůbec neví: dostane řádek textu a vrátí příkaz, nebo nic. Díky tomu ho jde zkoušet sám. Druh příkazu je enum class, výčet pojmenovaných možností. Testy jsou hotové a říkají přesně, co platí a co ne. Dopiš prikazy.cpp, testy neměň.","The second module knows nothing about the board: it gets a line of text and returns a command or nothing. That's why it can be tested alone. The kind of command is an enum class, a list of named options. The tests are done and say exactly what is valid. Finish prikazy.cpp, don't change the tests."
+hint.r17_p3.1,"Nejdřív si testy přečti jako zadání. Každý neplatný řádek odpovídá jedné kontrole, kterou funkce potřebuje.",Read the tests as the specification first. Every invalid line corresponds to one check the function needs.
+hint.r17_p3.2,"Převod čísla odděl do pomocné funkce s nejvyšší povolenou hodnotou, použiješ ji dvakrát. Čti ho jako slovo, jinak ti „3x“ projde.","Move number conversion into a helper with a maximum allowed value; you'll use it twice. Read the number as a word, otherwise '3x' slips through."
+hint.r17_p3.3,"static std::optional<int> cislo(const std::string& s, int max) { /* TODO: jako u soudu */ }
+
+in >> hodnota;
+std::getline(in >> std::ws, zbytek);
+if (slovo == ""pridej"") { /* číslo 1 až ____ a zbytek nesmí být ____ */ }
+if (slovo == ""hotovo"") { /* zbytek musí být ____ */ }","static std::optional<int> cislo(const std::string& s, int max) { /* TODO: like at the Court */ }
+
+in >> hodnota;
+std::getline(in >> std::ws, zbytek);
+if (slovo == ""pridej"") { /* number 1 to ____ and zbytek must not be ____ */ }
+if (slovo == ""hotovo"") { /* zbytek must be ____ */ }"
+quest.r17_p4.title,Vývěska 4: spojení,Notice board 4: putting it together
+quest.r17_p4.story,"Oba moduly fungují a mají testy. Teď je spoj: main čte řádky, nechá je rozebrat modulem příkazů, zavolá vývěsku a vypíše odpověď. Přesné znění je v komentáři v main.cpp. Doplň i CMakeLists.txt: společný kód jako knihovnu jadro a k ní program.","Both modules work and have tests. Now join them: main reads lines, lets the command module take them apart, calls the board and prints the answer. The exact wording is in the comment in main.cpp. Complete CMakeLists.txt too: the shared code as a library jadro and a program using it."
+hint.r17_p4.1,"main má jen spojovat. Když v něm začneš znovu rozebírat text nebo řadit, patří to do modulu.","main should only connect things. If you start parsing text or sorting in it, that belongs in a module."
+hint.r17_p4.2,"Začni jediným příkazem seznam a přelož. Pak přidej pridej, hotovo a nakonec chyby. Prázdný řádek poznáš dřív, než zavoláš precti_prikaz.","Start with the single command seznam and compile. Then add pridej, hotovo and errors last. Detect a blank line before calling precti_prikaz."
+hint.r17_p4.3,"while (std::getline(std::cin, radek)) {
+    if (radek.find_first_not_of("" \t\r"") == ____) continue;   // samé mezery
+    auto p = precti_prikaz(radek);
+    if (!p) { ____ }
+    else if (p->druh == Druh::____) { ____ }
+    …
+}","while (std::getline(std::cin, radek)) {
+    if (radek.find_first_not_of("" \t\r"") == ____) continue;   // only spaces
+    auto p = precti_prikaz(radek);
+    if (!p) { ____ }
+    else if (p->druh == Druh::____) { ____ }
+    …
+}"
+quest.r17_p5.title,Vývěska 5: ukládání,Notice board 5: saving
+quest.r17_p5.story,"Vývěska po vypnutí všechno zapomene. Přidej třetí modul: uloz zapíše práce na řádky a nacti je přečte zpátky. Funkce neberou jméno souboru, ale proud (std::ostream, std::istream). Test jim podstrčí text a ve skutečném programu jim dáš std::ofstream soubor(""vyveska.txt"") nebo std::ifstream z hlavičky <fstream>. Soubor mohl někdo pokazit, proto nacti umí vrátit i nic.","The board forgets everything when it's switched off. Add a third module: uloz writes jobs as lines and nacti reads them back. The functions don't take a file name but a stream (std::ostream, std::istream). A test hands them text, and a real program gives them std::ofstream soubor(""vyveska.txt"") or a std::ifstream from <fstream>. Somebody may have damaged the file, so nacti can also return nothing."
+hint.r17_p5.1,"Nejdůležitější vlastnost: co uložíš, to musíš načíst stejné. Popis může mít mezery, proto patří na konec řádku.","The key property: what you save must load back the same. A description may contain spaces, so it goes last on the line."
+hint.r17_p5.2,"Při načítání použij hotové metody pridej a dokonci, čísla prací tak vyjdou sama. Jediný špatný řádek znamená, že souboru nejde věřit.","When loading, use the existing methods pridej and dokonci, and the job numbers work out by themselves. A single bad line means the file can't be trusted."
+hint.r17_p5.3,"for (const Prace& p : vyveska.vse()) kam << ____ << "" "" << ____ << "" "" << ____ << ""\n"";
+
+while (std::getline(odkud, radek)) {
+    std::istringstream in(radek);
+    if (!(in >> dulezitost >> hotovo) || !std::getline(in >> std::ws, popis)) return ____;
+    // TODO: rozsahy, přidání a případné dokončení
+}","for (const Prace& p : vyveska.vse()) kam << ____ << "" "" << ____ << "" "" << ____ << ""\n"";
+
+while (std::getline(odkud, radek)) {
+    std::istringstream in(radek);
+    if (!(in >> dulezitost >> hotovo) || !std::getline(in >> std::ws, popis)) return ____;
+    // TODO: ranges, adding and finishing when needed
+}"
+quest.r17_p6.title,Vývěska 6: refaktoring,Notice board 6: refactoring
+quest.r17_p6.story,"Program funguje, ale všechno rozhodování sedí v main a tam ho žádný test nezavolá. Refaktoring mění stavbu, ne chování. Přestěhuj práci s příkazem do funkce proved v aplikace.cpp, která píše do proudu out, a dlouhé větve rozděl na menší funkce. Testy celého rozhovoru jsou připravené.","The program works, but all the decisions sit in main, where no test can call them. Refactoring changes the structure, not the behaviour. Move command handling into the function proved in aplikace.cpp, which writes to the stream out, and split long branches into smaller functions. Tests of a whole conversation are ready."
+hint.r17_p6.1,"Po každém malém přesunu přelož a pusť testy. Když se něco rozbije, víš, který krok za to může.","After every small move, compile and run the tests. If something breaks, you know which step did it."
+hint.r17_p6.2,"Přesuň tělo cyklu tak, jak je, a změň jen dvě věci: std::cout na out a continue na návrat z funkce. Teprve potom z větví dělej pomocné static funkce.","Move the loop body as it is and change only two things: std::cout to out, and continue to returning from the function. Only then turn the branches into static helpers."
+hint.r17_p6.3,"// main.cpp
+while (std::getline(std::cin, radek)) ____(vyveska, radek, ____);
+
+// aplikace.cpp
+static void vypis_cekajici(const Vyveska& vyveska, std::ostream& out) { /* TODO */ }
+void proved(Vyveska& vyveska, const std::string& radek, std::ostream& out) { /* TODO */ }","// main.cpp
+while (std::getline(std::cin, radek)) ____(vyveska, radek, ____);
+
+// aplikace.cpp
+static void vypis_cekajici(const Vyveska& vyveska, std::ostream& out) { /* TODO */ }
+void proved(Vyveska& vyveska, const std::string& radek, std::ostream& out) { /* TODO */ }"
+quest.r17_p7.title,Navrhni: knihovna Síně,Design: the Hall library
+quest.r17_p7.story,"Poslední příprava, a celý návrh je na tobě: třídy, funkce i soubory. Síň půjčuje knihy, příkazy chodí po řádcích. „pujc saga Eva“ vypíše „pujceno“, nebo „chyba: saga ma Eva“, když je kniha pryč. „vrat saga“ vypíše „vraceno“, nebo „chyba: saga neni pujcena“. „prehled“ vypíše podle abecedy, kdo má kolik knih („Eva 2“), nebo „vse je doma“. Cokoli jiného, i špatný počet slov, je „chyba: neplatny prikaz“. Prázdné řádky přeskoč. Překládá se s -Werror.","The last preparation, and the whole design is yours: classes, functions and files. The Hall lends books and commands arrive line by line. 'pujc saga Eva' prints 'pujceno', or 'chyba: saga ma Eva' when the book is out. 'vrat saga' prints 'vraceno', or 'chyba: saga neni pujcena'. 'prehled' lists alphabetically who has how many books ('Eva 2'), or 'vse je doma'. Anything else, including a wrong number of words, is 'chyba: neplatny prikaz'. Skip blank lines. Compiled with -Werror."
+hint.r17_p7.1,"Postupuj jako u vývěsky: co si program pamatuje, jaké otázky na to klade a teprve potom jak vypadá vstup a výstup.","Work as with the notice board: what the program remembers, which questions it asks about it, and only then what input and output look like."
+hint.r17_p7.2,"U každé knihy stačí vědět, kdo ji má. Přehled si z toho pokaždé spočítáš znovu, takže se nemůže rozejít se skutečností.","For each book it's enough to know who has it. Compute the overview from that every time, so it can never disagree with reality."
+hint.r17_p7.3,"Postup: 1) třída, která půjčuje, vrací a počítá, bez jediného výpisu, 2) rozdělení řádku na slova a kontrola jejich počtu, 3) funkce, která spojí obojí a vrátí odpověď, 4) main, který jen čte a vypisuje.","Plan: 1) a class that lends, takes back and counts, without printing, 2) splitting a line into words and checking how many there are, 3) a function that joins both and returns the answer, 4) main that only reads and prints."
