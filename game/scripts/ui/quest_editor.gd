@@ -431,7 +431,12 @@ func _update_compiler_status(rescan: bool) -> void:
 	var compiler := Quests.native_compiler()
 	var cs := Loc.language == "cs"
 	_compiler_check.text = "Znovu zkontrolovat C++" if cs else "Check for C++ again"
-	if compiler.is_empty():
+	if compiler.is_empty() and rescan:
+		LanguageTools.ensure("cpp", true)
+	if compiler.is_empty() and LanguageTools.downloading():
+		_story.text = "Hra právě stahuje kompilátor C++. Za chvíli stiskni Znovu zkontrolovat C++." if cs \
+			else "The game is downloading a C++ compiler. Select Check for C++ again in a moment."
+	elif compiler.is_empty():
 		_story.text = ("Kompilátor C++ chybí. Nainstaluj ho v terminálu a potom stiskni Znovu zkontrolovat C++.\n"
 			if cs else "No C++ compiler found. Install it in a terminal, then select Check for C++ again.\n") + CompilerBackend.local_install_command()
 	else:

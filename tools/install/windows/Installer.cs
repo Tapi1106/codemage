@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -15,9 +18,16 @@ internal static class Installer
     private const string Manifest = "https://raw.githubusercontent.com/Tapi1106/codemage/main/tools/install/release.tsv";
     private const string Release = "https://github.com/Tapi1106/codemage/releases/download";
     private const string Package = "CodeMage-Windows-x86_64.zip";
-    private const string CompilerUrl = "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip";
-    private const string CompilerHash = "3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1";
-    private const string CompilerDirectory = "gcc-16.2.0";
+    // Oficiální archivy vydavatelů: jazyky, název, složka, MB ke stažení, MB na disku, adresa, SHA-256, program.
+    // Git potřebují projekty mimo hru ve všech jazycích. Pořadí je i pořadí stahování.
+    private const string ToolList =
+        "sql\tSQL (SQLite)\tsqlite-3.55.0\t5\t10\thttps://sqlite.org/2026/sqlite-tools-win-x64-3550000.zip\tdc37d68b0009281e489531dbd76b078161e5d002a08056ec4f79e6e31542ebfe\tsqlite3.exe\n" +
+        "python\tPython\tpython-3.14.11\t32\t113\thttps://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.zip\t3cc72b5a42e613a1927f9fcf8c595760164fb488ec86db37bda4d6c6f0e75d6e\tpython.exe\n" +
+        "javascript\tJavaScript (Node.js)\tnode-26.15.1\t39\t108\thttps://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip\td2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e\tnode-v26.15.1-win-x64/node.exe\n" +
+        "*\tGit\tgit-2.56.1\t50\t122\thttps://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip\te9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28\tcmd/git.exe\n" +
+        "java\tJava (OpenJDK)\tjava-25.0.5\t135\t290\thttps://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip\t849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b\tjdk-25.0.5.1+2/bin/javac.exe\n" +
+        "cpp c\tC++ a C (GCC)\tgcc-16.2.0\t264\t951\thttps://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip\t3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1\tmingw64/bin/g++.exe\n" +
+        "csharp\tC# (.NET)\tdotnet-10.0.405\t290\t774\thttps://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip\td88229e853e254122027af63a802d62bbc70e3e83779b1a7adfebb00def9c794\tdotnet.exe\n";
     private static readonly string ThisExe = Assembly.GetExecutingAssembly().Location;
     private static readonly Regex Version = new Regex(@"\Av[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9][a-zA-Z0-9.-]*)?\z");
     private static readonly Regex Hash = new Regex(@"\A[a-f0-9]{64}\z");
@@ -31,6 +41,11 @@ internal static class Installer
             try { return ReplaceLauncher(args[1]); }
             catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
         }
+        if (args.Length == 2 && args[0] == "--tools")
+        {
+            try { InstallTools(ToolsRoot(), args[1].Split(','), Console.WriteLine); return 0; }
+            catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
+        }
         bool testPlay = args.Length == 2 && args[0] == "--play" && args[1] == "--test";
         if (testPlay || ((args.Length == 2 || args.Length == 3) && args[0] == "--test"))
         {
@@ -40,7 +55,7 @@ internal static class Installer
                 string root = testPlay ? Path.GetDirectoryName(ThisExe) : Path.GetFullPath(args[1]);
                 var game = InstallOrPlay(root, testPlay, Console.WriteLine, manifest);
                 if (!testPlay) CopyLauncher(root);
-                using (var process = Process.Start(GameProcess(root, game, "--headless --quit-after 8")))
+                using (var process = Process.Start(GameProcess(game, "--headless --quit-after 8")))
                 {
                     if (!process.WaitForExit(30000)) throw new IOException("Hra se při zkoušce neukončila.");
                     return process.ExitCode;
@@ -65,12 +80,12 @@ internal static class Installer
         return value;
     }
 
-    private static void Download(string url, string file, bool manifest = false)
+    private static void Download(string url, string file, bool manifest = false, Action<int> percent = null)
     {
         Uri address = new Uri(url);
         bool local = address.Scheme == "http";
         var elapsed = Stopwatch.StartNew();
-        int limit = manifest ? 10000 : 1800000;
+        int limit = manifest ? 10000 : 7200000;
         for (int i = 0; i <= 5; i++)
         {
             var request = (HttpWebRequest)WebRequest.Create(address);
@@ -94,12 +109,15 @@ internal static class Installer
                 using (var output = File.Create(file))
                 {
                     byte[] buffer = new byte[65536];
-                    int count;
+                    int count, shown = -1;
                     while ((count = input.Read(buffer, 0, buffer.Length)) != 0)
                     {
                         if (elapsed.ElapsedMilliseconds > limit) throw new IOException("Čas pro stažení vypršel.");
                         if (manifest && output.Length + count > 4096) throw new IOException("Seznam vydání je příliš dlouhý.");
                         output.Write(buffer, 0, count);
+                        if (percent == null || response.ContentLength <= 0) continue;
+                        int done = (int)(output.Length * 100 / response.ContentLength);
+                        if (done != shown) percent(shown = done);
                     }
                     if (response.ContentLength >= 0 && output.Length != response.ContentLength)
                         throw new IOException("Stahování bylo přerušeno.");
@@ -110,10 +128,10 @@ internal static class Installer
         throw new IOException("Stažení aktualizace se nezdařilo.");
     }
 
-    private static void Extract(string url, string hash, string archive, string destination, string local = null)
+    private static void Extract(string url, string hash, string archive, string destination, string local = null, Action<int> percent = null)
     {
         if (local == null)
-            Download(url, archive);
+            Download(url, archive, false, percent);
         else
             archive = local;
         string actual;
@@ -143,17 +161,128 @@ internal static class Installer
         catch (UnauthorizedAccessException) { }
     }
 
-    private static string CompilerBin(string root)
+    private sealed class Tool
     {
-        return Path.Combine(root, CompilerDirectory, "mingw64", "bin");
+        internal string[] Languages;
+        internal string Label, Folder, Url, Hash, Program;
+        internal int Download, Disk;
+
+        internal bool Shared { get { return Languages[0] == "*"; } }
+
+        internal string Path(string root) { return System.IO.Path.Combine(root, Folder, Program.Replace('/', '\\')); }
+
+        internal bool Installed(string root) { return File.Exists(Path(root)); }
     }
 
-    private static ProcessStartInfo GameProcess(string root, string game, string arguments)
+    private static List<Tool> Tools(string list = ToolList)
+    {
+        return list.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split('\t')).Select(f => new Tool {
+            Languages = f[0].Split(' '), Label = f[1], Folder = f[2], Download = int.Parse(f[3]), Disk = int.Parse(f[4]),
+            Url = f[5], Hash = f[6], Program = f[7]
+        }).ToList();
+    }
+
+    // Hra volá přibalenou kopii ve složce launcher. Přenosná hra má nástroje u sebe, instalovaná vedle verzí.
+    private static string ToolsRoot()
+    {
+        var folder = new FileInfo(ThisExe).Directory;
+        if (folder.Name != "launcher") throw new IOException("Nástroje stahuje jen kopie přibalená ke hře.");
+        var game = folder.Parent;
+        return Version.IsMatch(game.Name) && File.Exists(Path.Combine(game.Parent.FullName, "active.txt")) ?
+            game.Parent.FullName : game.FullName;
+    }
+
+    // Hra i ručně spuštěné okno mohou chtít totéž, druhý proto počká na prvního.
+    private static FileStream Lock(string root)
+    {
+        for (int i = 0; ; i++)
+        {
+            try
+            {
+                return new FileStream(Path.Combine(root, ".tools.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                    FileShare.None, 1, FileOptions.DeleteOnClose);
+            }
+            catch (IOException) { if (i == 7200) throw; }
+            catch (UnauthorizedAccessException) { if (i == 5) throw; }
+            Thread.Sleep(1000);
+        }
+    }
+
+    // Nejdelší cesta v archivu .NET má 145 znaků, pracovní složka 43 a Windows dovolí 259.
+    private const int LongestRoot = 70;
+    private const string LongPath = "Složka instalace má moc dlouhou cestu. Vyber kratší, třeba C:\\Hry\\CodeMage.";
+
+    // Chyba jednoho nástroje nezastaví ostatní. Hra bez nich běží dál a zkusí to znovu.
+    private static void InstallTools(string root, string[] languages, Action<string> status)
+    {
+        string testBase = UpdateBase();
+        List<Tool> tools = Tools();
+        if (testBase != null)
+        {
+            string file = Path.GetTempFileName();
+            try { Download(testBase + "/tools.tsv", file, true); tools = Tools(File.ReadAllText(file)); }
+            finally { File.Delete(file); }
+            if (tools.Any(tool => !tool.Url.StartsWith(testBase + "/"))) throw new IOException("Neplatná místní adresa nástroje.");
+        }
+        if (!tools.Any(tool => tool.Languages.Intersect(languages).Any())) throw new IOException("Neznámý jazyk.");
+        var failed = new List<string>();
+        string reason = "";
+        using (Lock(root))
+        {
+            var missing = tools.Where(tool => (tool.Shared || tool.Languages.Intersect(languages).Any()) && !tool.Installed(root)).ToList();
+            foreach (Tool tool in missing)
+            {
+                string title = tool.Label + (missing.Count > 1 ? " (" + (missing.IndexOf(tool) + 1) + " z " + missing.Count + ")" : "");
+                try { InStage(root, stage => { InstallTool(root, stage, tool, title, status); return null; }); }
+                catch (Exception error)
+                {
+                    Console.Error.WriteLine(tool.Label + ": " + error.Message);
+                    failed.Add(tool.Label);
+                    reason = error is PathTooLongException ? LongPath : error.Message;
+                }
+            }
+        }
+        if (failed.Count > 0) throw new IOException("Nepodařilo se přidat: " + string.Join(", ", failed) + ". " + reason);
+    }
+
+    private static void InstallTool(string root, string stage, Tool tool, string title, Action<string> status)
+    {
+        string files = Path.Combine(stage, "t");
+        status("Stahuji " + title + "…");
+        Extract(tool.Url, tool.Hash, Path.Combine(stage, "t.zip"), files, null, percent => status(percent < 100 ?
+            "Stahuji " + title + " · " + percent + " %" : "Rozbaluji " + title + "…"));
+        string program = Path.Combine(files, tool.Program.Replace('/', '\\'));
+        string bin = Path.GetDirectoryName(program);
+        RunProbe(program, "--version", bin);
+        if (tool.Program.EndsWith("g++.exe"))
+        {
+            string source = Path.Combine(stage, "probe.cpp");
+            string probe = Path.Combine(stage, "probe.exe");
+            File.WriteAllText(source, "#include <concepts>\nstatic_assert(std::integral<int>);\nint main() {}\n");
+            RunProbe(program, "-std=c++20 \"" + source + "\" -o \"" + probe + "\"", bin);
+            RunProbe(probe, "", bin);
+        }
+        string target = Path.Combine(root, tool.Folder);
+        for (int i = 0; ; i++)
+        {
+            // Antivirus čerstvě rozbalené soubory chvíli drží.
+            try
+            {
+                if (Directory.Exists(target)) Directory.Move(target, Path.Combine(stage, "old" + i));
+                Directory.Move(files, target);
+                return;
+            }
+            catch (IOException) { if (i == 10) throw; }
+            catch (UnauthorizedAccessException) { if (i == 10) throw; }
+            Thread.Sleep(1000);
+        }
+    }
+
+    private static ProcessStartInfo GameProcess(string game, string arguments)
     {
         var start = new ProcessStartInfo(Path.Combine(game, "CodeMage.exe"), arguments) {
             WorkingDirectory = game, UseShellExecute = false
         };
-        start.EnvironmentVariables["PATH"] = CompilerBin(root) + ";" + Environment.GetEnvironmentVariable("PATH");
         return start;
     }
 
@@ -163,8 +292,8 @@ internal static class Installer
         start.EnvironmentVariables["PATH"] = bin + ";" + Environment.GetEnvironmentVariable("PATH");
         using (var process = Process.Start(start))
         {
-            if (!process.WaitForExit(60000)) { process.Kill(); throw new IOException("Ověření C++20 vypršelo."); }
-            if (process.ExitCode != 0) throw new IOException("Ověření C++20 se nezdařilo.");
+            if (!process.WaitForExit(60000)) { process.Kill(); throw new IOException("Zkouška nástroje vypršela: " + Path.GetFileName(path)); }
+            if (process.ExitCode != 0) throw new IOException("Zkouška nástroje se nezdařila: " + Path.GetFileName(path));
         }
     }
 
@@ -172,6 +301,11 @@ internal static class Installer
     {
         if (!Environment.Is64BitOperatingSystem)
             throw new InvalidOperationException("CodeMage vyžaduje 64bitový systém Windows.");
+        return InStage(root, stage => Update(root, stage, play, status, manifest));
+    }
+
+    private static string InStage(string root, Func<string, string> work)
+    {
         Directory.CreateDirectory(root);
         foreach (string old in Directory.EnumerateDirectories(root, ".setup-*")) CleanStage(old, true);
         string stage = Path.Combine(root, ".setup-" + Guid.NewGuid().ToString("N"));
@@ -179,7 +313,7 @@ internal static class Installer
         try
         {
             using (File.Open(Path.Combine(stage, Owner), FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                return Update(root, stage, play, status, manifest);
+                return work(stage);
         }
         finally { CleanStage(stage, false); }
     }
@@ -204,27 +338,14 @@ internal static class Installer
         if (fields.Length != 3 || !Version.IsMatch(fields[0]) || !Hash.IsMatch(fields[1]) || !Hash.IsMatch(fields[2]))
             throw new IOException("Neplatný seznam vydání.");
         string game = Path.Combine(root, fields[0]);
-        string compiler = Path.Combine(CompilerBin(root), "g++.exe");
-        if (File.Exists(Path.Combine(game, "CodeMage.exe")) && File.Exists(compiler) &&
+        if (File.Exists(Path.Combine(game, "CodeMage.exe")) &&
             File.Exists(active) && File.ReadAllText(active).Trim() == fields[0]) return game;
-        if (!File.Exists(compiler))
-        {
-            status("Stahuji a ověřuji kompilátor C++20…");
-            string compilerStage = Path.Combine(stage, "toolchain");
-            Extract(CompilerUrl, CompilerHash, Path.Combine(stage, "compiler.zip"), compilerStage);
-            string bin = Path.Combine(compilerStage, "mingw64", "bin");
-            string source = Path.Combine(stage, "probe.cpp");
-            string program = Path.Combine(stage, "probe.exe");
-            File.WriteAllText(source, "#include <concepts>\nstatic_assert(std::integral<int>);\nint main() {}\n");
-            RunProbe(Path.Combine(bin, "g++.exe"), "-std=c++20 \"" + source + "\" -o \"" + program + "\"", bin);
-            RunProbe(program, "", bin);
-            Directory.Move(compilerStage, Path.Combine(root, CompilerDirectory));
-        }
         if (!File.Exists(Path.Combine(game, "CodeMage.exe")))
         {
             status("Stahuji a ověřuji hru…");
             string url = (testBase ?? Release) + "/" + fields[0] + "/" + Package;
-            Extract(url, fields[1], Path.Combine(stage, "game.zip"), stage, useLocal ? localArchive : null);
+            Extract(url, fields[1], Path.Combine(stage, "game.zip"), stage, useLocal ? localArchive : null,
+                percent => status(percent < 100 ? "Stahuji hru · " + percent + " %" : "Rozbaluji hru…"));
             string extracted = Path.Combine(stage, "CodeMage");
             foreach (string file in new[] { "CodeMage.exe", "CodeMage.pck", "libcpplite.windows.template_release.x86_64.dll" })
                 if (!File.Exists(Path.Combine(extracted, file))) throw new IOException("V balíčku chybí " + file);
@@ -282,12 +403,12 @@ internal static class Installer
         return launcher;
     }
 
-    private static void Shortcut(string folder, string launcher)
+    private static void Shortcut(string folder, string launcher, string name = "CodeMage", string arguments = "--play")
     {
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-        dynamic link = shell.CreateShortcut(Path.Combine(folder, "CodeMage.lnk"));
+        dynamic link = shell.CreateShortcut(Path.Combine(folder, name + ".lnk"));
         link.TargetPath = launcher;
-        link.Arguments = "--play";
+        link.Arguments = arguments;
         link.WorkingDirectory = Path.GetDirectoryName(launcher);
         link.IconLocation = launcher + ",0";
         link.Save();
@@ -301,12 +422,15 @@ internal static class Installer
         private readonly CheckBox desktop = new CheckBox();
         private readonly Label status = new Label();
         private readonly ProgressBar progress = new ProgressBar();
+        private readonly List<CheckBox> languages = new List<CheckBox>();
+        private readonly List<Tool> tools = Tools();
+        private readonly bool play;
         private bool busy;
 
         internal SetupWindow(bool play)
         {
+            this.play = play;
             Text = play ? "CodeMage" : "Instalace CodeMage";
-            ClientSize = new Size(540, 240);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
@@ -315,7 +439,9 @@ internal static class Installer
                 Font = new Font(Font.FontFamily, 18, FontStyle.Bold), Height = 40 });
             Controls.Add(new Label { Text = "Složka instalace", Left = 24, Top = 65, Width = 390 });
             destination.SetBounds(24, 89, 384, 25);
-            destination.Text = play ? Path.GetDirectoryName(ThisExe) :
+            // Spouštěč otevřený bez parametrů přidává jazyky ke hře, u které leží.
+            string own = Path.GetDirectoryName(ThisExe);
+            destination.Text = play || File.Exists(Path.Combine(own, "active.txt")) ? own :
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodeMage");
             Controls.Add(destination);
             browse.Text = "Procházet…";
@@ -323,53 +449,137 @@ internal static class Installer
             browse.Click += delegate {
                 using (var dialog = new FolderBrowserDialog())
                     if (dialog.ShowDialog(this) == DialogResult.OK)
-                        destination.Text = Path.Combine(dialog.SelectedPath, "CodeMage");
+                        destination.Text = File.Exists(Path.Combine(dialog.SelectedPath, "active.txt")) ? dialog.SelectedPath :
+                            Path.Combine(dialog.SelectedPath, "CodeMage");
             };
             Controls.Add(browse);
+            int top = 123;
+            if (!play)
+            {
+                Controls.Add(new Label { Text = "Které jazyky se chceš učit? Další přidáš, když instalátor spustíš znovu.",
+                    Left = 24, Top = top, Width = 490 });
+                top += 24;
+                foreach (Tool tool in tools.Where(t => !t.Shared).OrderBy(t => t.Label))
+                {
+                    var box = new CheckBox { Tag = tool };
+                    box.SetBounds(24 + languages.Count % 2 * 246, top + languages.Count / 2 * 25, 242, 24);
+                    box.CheckedChanged += delegate { if (!busy) status.Text = Summary(); };
+                    languages.Add(box);
+                    Controls.Add(box);
+                }
+                top += (languages.Count + 1) / 2 * 25 + 8;
+                destination.TextChanged += delegate { ShowInstalled(); };
+            }
             desktop.Text = "Vytvořit zástupce na ploše";
-            desktop.SetBounds(24, 123, 350, 25);
+            desktop.SetBounds(24, top, 350, 25);
             Controls.Add(desktop);
-            progress.SetBounds(24, 158, 490, 10);
+            progress.SetBounds(24, top + 35, 490, 10);
             Controls.Add(progress);
-            status.SetBounds(24, 182, 365, 46);
-            status.Text = "Instalace stáhne hru a kompilátor C++20.";
+            status.SetBounds(24, top + 59, 365, 46);
             Controls.Add(status);
             install.Text = "Nainstalovat";
-            install.SetBounds(392, 185, 122, 34);
+            install.SetBounds(392, top + 62, 122, 34);
             install.Click += delegate { Begin(false); };
             Controls.Add(install);
+            ClientSize = new Size(540, top + 117);
+            if (!play) ShowInstalled();
             if (play) Shown += delegate { Begin(true); };
             FormClosing += delegate(object sender, FormClosingEventArgs e) { e.Cancel = busy; };
         }
 
+        private bool HasGame()
+        {
+            try { return File.Exists(Path.Combine(destination.Text, "active.txt")); }
+            catch (ArgumentException) { return false; }
+        }
+
+        // Nová instalace nabízí všechno. K hotové hře se nic nepřidá, dokud si to hráč nezaškrtne.
+        private void ShowInstalled()
+        {
+            bool game = HasGame();
+            foreach (CheckBox box in languages)
+            {
+                var tool = (Tool)box.Tag;
+                bool ready = game && tool.Installed(destination.Text);
+                box.Enabled = !ready;
+                box.Checked = ready || !game;
+                box.Text = tool.Label + (ready ? " · hotovo" : " · " + tool.Download + " MB");
+            }
+            install.Text = game ? "Přidat" : "Nainstalovat";
+            status.Text = Summary();
+        }
+
+        private IEnumerable<Tool> Chosen()
+        {
+            return languages.Where(box => box.Enabled && box.Checked).Select(box => (Tool)box.Tag);
+        }
+
+        private string Summary()
+        {
+            var chosen = Chosen().ToList();
+            if (chosen.Count == 0)
+                return HasGame() ? "Zaškrtni jazyky, které chceš přidat." : "Stáhne se jen hra. Nástroje jazyka si pak dotáhne sama.";
+            if (!HasGame() || !tools.First(t => t.Shared).Installed(destination.Text)) chosen.Add(tools.First(t => t.Shared));
+            return string.Format("Nástroje jazyků a Git: stáhne se {0} MB, na disku zaberou {1:0.0} GB.",
+                chosen.Sum(t => t.Download), chosen.Sum(t => t.Disk) / 1024.0);
+        }
+
+        private void Enable(bool enabled)
+        {
+            busy = !enabled;
+            install.Enabled = browse.Enabled = desktop.Enabled = destination.Enabled = enabled;
+            foreach (CheckBox box in languages) box.Enabled = enabled;
+            progress.Style = enabled ? ProgressBarStyle.Blocks : ProgressBarStyle.Marquee;
+        }
+
         private async void Begin(bool play)
         {
-            busy = true;
-            install.Enabled = browse.Enabled = desktop.Enabled = destination.Enabled = false;
-            progress.Style = ProgressBarStyle.Marquee;
+            bool adding = !this.play && HasGame();
+            string[] chosen = Chosen().SelectMany(tool => tool.Languages).ToArray();
+            Enable(false);
+            string result = null;
             try
             {
                 if (string.IsNullOrWhiteSpace(destination.Text)) throw new IOException("Vyber cílovou složku.");
                 string root = Path.GetFullPath(destination.Text);
-                string game = await Task.Run(() => InstallOrPlay(root, play, text => Invoke(new Action(() => status.Text = text))));
+                if (chosen.Length > 0 && root.Length > LongestRoot) throw new IOException(LongPath);
+                Action<string> report = text => Invoke(new Action(() => status.Text = text));
+                string game = await Task.Run(() => InstallOrPlay(root, play, report));
                 if (!play)
                 {
                     string launcher = CopyLauncher(root);
-                    Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs), launcher);
+                    string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+                    Shortcut(programs, launcher);
+                    Shortcut(programs, launcher, "CodeMage - jazyky", "");
                     if (desktop.Checked) Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), launcher);
                 }
-                Process.Start(GameProcess(root, game, ""));
-                busy = false;
-                Close();
+                if (chosen.Length > 0)
+                {
+                    try { await Task.Run(() => InstallTools(root, chosen, report)); }
+                    catch (Exception ex)
+                    {
+                        if (adding) throw;
+                        MessageBox.Show(this, ex.Message + "\n\nHra je nainstalovaná a po spuštění to zkusí znovu. Jazyky můžeš přidat i tak, " +
+                            "že instalátor spustíš ještě jednou.", "CodeMage", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                if (adding) result = "Hotovo. Jestli hra běží, spusť ji znovu.";
+                else
+                {
+                    Process.Start(GameProcess(game, ""));
+                    busy = false;
+                    Close();
+                }
             }
-            catch (Exception ex) { status.Text = ex.Message; }
+            catch (Exception ex) { result = ex.Message; }
             finally
             {
                 busy = false;
                 if (!IsDisposed)
                 {
-                    progress.Style = ProgressBarStyle.Blocks;
-                    install.Enabled = browse.Enabled = desktop.Enabled = destination.Enabled = true;
+                    Enable(true);
+                    if (!this.play) ShowInstalled();
+                    if (result != null) status.Text = result;
                 }
             }
         }
@@ -389,8 +599,7 @@ internal static class Installer
             string active = Path.Combine(root, "active.txt");
             if (!File.Exists(active)) throw;
             string old = File.ReadAllText(active).Trim();
-            if (Version.IsMatch(old) && File.Exists(Path.Combine(root, old, "CodeMage.exe")) &&
-                File.Exists(Path.Combine(CompilerBin(root), "g++.exe"))) return Path.Combine(root, old);
+            if (Version.IsMatch(old) && File.Exists(Path.Combine(root, old, "CodeMage.exe"))) return Path.Combine(root, old);
             throw;
         }
     }

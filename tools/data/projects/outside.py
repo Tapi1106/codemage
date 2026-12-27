@@ -60,16 +60,14 @@ def guide(lang, windows):
     name, url, run, package = TOOLS[lang]
     if lang in ("cpp", "c"):
         run += "\n" + (r".\kniha.exe" if windows else "./kniha")
-        if windows:
-            name, url = "MSYS2 UCRT64 (pacman -S mingw-w64-ucrt-x86_64-gcc)", "https://www.msys2.org/"
     if lang == "python" and windows:
-        run = "py -3 main.py"
+        run = "python main.py"
     first = {"cpp": "main.cpp", "c": "main.c", "python": "main.py", "javascript": "main.js readline.cjs",
              "csharp": "Program.cs", "java": "Main.java", "sql": "main.sql"}[lang]
-    setup = text(f"Na Windows nainstaluj {name} z {url} a Git z https://git-scm.com/downloads. Přidej nástroje do PATH.",
-                 f"On Windows install {name} from {url} and Git from https://git-scm.com/downloads. Add the tools to PATH.") if windows else text(
-        f"Na Linuxu nainstaluj přes správce balíčků své distribuce Git a {name} (hledej {package}). Projekt najdeš na {url}.",
-        f"On Linux use your distribution’s package manager to install Git and {name} (look for {package}). Visit {url} for details.")
+    other = text("", "") if windows else text(f" Jinak je přidej přes správce balíčků (hledej git a {package}).",
+                                              f" Otherwise use your package manager (look for git and {package}).")
+    setup = text(f"{name} a Git stahuje instalátor hry. Když ti chybí, spusť ho znovu a zaškrtni svůj jazyk.{other['cs']} Vlastní počítač bez hry vybavíš z {url} a https://git-scm.com/downloads.",
+                 f"The game’s installer downloads {name} and Git. If they are missing, run it again and tick your language.{other['en']} For a computer without the game, get them from {url} and https://git-scm.com/downloads.")
     extra = {
         "javascript": text("Soubor readline.cjs dodává funkci readline() ze hry. Na konci vstupu stiskni Ctrl+Z a Enter ve Windows nebo Ctrl+D na Linuxu.",
                            "readline.cjs provides the game’s readline(). End input with Ctrl+Z and Enter on Windows or Ctrl+D on Linux."),
@@ -81,12 +79,12 @@ def guide(lang, windows):
                     "Create the tables from the last brief in your scratch database. The game supplies them for checks."),
     }.get(lang, text("", ""))
     return text(
-        f"1. {setup['cs']} Restartuj hru.\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Ve VS Code (https://code.visualstudio.com/) zvol Soubor → Otevřít složku, pak Terminál → Nový terminál.\n"
+        f"1. {setup['cs']}\n2. Vytvoř složku. Hra do ní uloží tvé řešení posledního hotového kroku Knihy. Tlačítkem Terminál v ní otevřeš příkazový řádek, který nástroje zná. Kód piš třeba ve VS Code (https://code.visualstudio.com/), z terminálu ho otevřeš příkazem code .\n"
         f"3. {extra['cs']} Spusť program a vyzkoušej vstup z posledního kroku.\n{run}\n"
         f'4. Založ místní historii. Za git add doplň i názvy svých dalších zdrojových souborů.\ngit init\ngit status\ngit add {first}\ngit diff --staged\ngit commit -m "První verze knihy"\n'
         'Pokud Git požádá o jméno a e-mail, nastav je podle jeho pokynů a commit zopakuj.\n'
         '5. Udělej další dvě užitečné změny, třeba doplň návod a přidej test. Každou zapiš zvlášť. Ověř git log --oneline. Hra vyzkouší poslední splněný krok a zkontroluje tři commity.',
-        f"1. {setup['en']} Restart the game.\n2. Create the folder to export your latest completed Ledger step. In VS Code (https://code.visualstudio.com/) choose File → Open Folder, then Terminal → New Terminal.\n"
+        f"1. {setup['en']}\n2. Create the folder to export your latest completed Ledger step. The Terminal button opens a command line there that knows the tools. Write your code in VS Code (https://code.visualstudio.com/), for example. To open it from the terminal, type code .\n"
         f"3. {extra['en']} Run your program and try the input from your last step.\n{run}\n"
         f'4. Start a local history. Include your other source filenames after git add.\ngit init\ngit status\ngit add {first}\ngit diff --staged\ngit commit -m "First ledger version"\n'
         'If Git asks for your name and email, follow its instructions and repeat the commit.\n'
@@ -214,10 +212,10 @@ Run the files in the order day, handlers, main. A trigger handles the commands.
 def starters():
     """Ze vzorů odstraň nové příkazy a vrať původní chybu na hranici intervalu."""
     for lang, run in {"cpp": "g++ -std=c++20 main.cpp commands.cpp day.cpp -o klub (Windows .\\klub.exe / Linux ./klub)",
-                      "javascript": "node main.js", "python": "python3 main.py (Windows py -3 main.py)",
+                      "javascript": "node main.js", "python": "python main.py (Linux python3 main.py)",
                       "csharp": CSHARP_RUN,
                       "c": "gcc -std=c17 main.c commands.c day.c -o klub (Windows .\\klub.exe / Linux ./klub)",
-                      "java": "javac Main.java Commands.java Day.java && java -cp . Main (JDK 25+)",
+                      "java": "javac Main.java Commands.java Day.java\njava Main\n\n(JDK 25+)",
                       "sql": "sqlite3 (viz níže / see below)"}.items():
         src = ROOT / "game/tests/projects/outside" / lang / "cizi"
         dest = OUT.parent / "cizi" / lang

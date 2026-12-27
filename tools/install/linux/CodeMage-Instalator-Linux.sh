@@ -9,9 +9,27 @@ play=false
 gui=false
 menu=true
 test_install=false
+tools_only=false
+all_languages='cpp c python javascript csharp java sql'
+languages=''
 target="${CODEMAGE_INSTALL_ROOT:-${XDG_DATA_HOME:-$HOME/.local/share}/CodeMage}"
+# Spouštěč otevřený bez parametrů přidává jazyky ke hře, u které leží.
+if [[ -f "$(dirname -- "$source_script")/active.txt" ]]; then target=$(dirname -- "$source_script"); fi
+
+# Oficiální archivy vydavatelů: jazyk, název, složka, adresa, SHA-256, program.
+# Ostatní nástroje (g++, git, python3, sqlite3) dodá správce balíčků.
+tool_list=$(cat <<'EOF'
+javascript	JavaScript (Node.js)	node-26.15.1	https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz	1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd	node-v26.15.1-linux-x64/bin/node
+java	Java (OpenJDK)	java-25.0.5	https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz	760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0	jdk-25.0.5.1+2/bin/javac
+csharp	C# (.NET)	dotnet-10.0.405	https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz	503f51433c556f1e9c7dacfd2f30d0c77fa4a4d0d9fb0d80859255a15f7fd56f	dotnet
+EOF
+)
+
 for argument in "$@"; do
+    if [[ $languages == next ]]; then languages=${argument//,/ }; continue; fi
     case "$argument" in
+        --tools) tools_only=true; languages=next ;;
+        --languages) languages=next ;;
         --play) play=true; target=$(dirname -- "$source_script") ;;
         --cli) test_install=true ;;
         --no-menu) menu=false ;;
@@ -20,13 +38,17 @@ for argument in "$@"; do
 done
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
+[[ $languages != next ]] || fail 'Chybí jazyk.'
+wants() { [[ " $languages " == *" $1 "* ]]; }
 [[ $(uname -m) == x86_64 ]] || fail 'CodeMage vyžaduje Linux x86-64.'
 
 install_packages() {
     local elevated=()
     if (( EUID != 0 )); then
-        command -v sudo >/dev/null || fail 'Instalace závislostí vyžaduje sudo.'
-        elevated=(sudo)
+        # Z nabídky aplikací není kam napsat heslo, okno na ně otevře pkexec.
+        if [[ ! -t 0 ]] && command -v pkexec >/dev/null; then elevated=(pkexec)
+        elif command -v sudo >/dev/null; then elevated=(sudo)
+        else fail 'Instalace závislostí vyžaduje sudo.'; fi
     fi
     if command -v apt-get >/dev/null; then
         "${elevated[@]}" apt-get update
@@ -42,7 +64,14 @@ install_packages() {
     fi
 }
 
-if ! $test_install && [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
+if $tools_only; then
+    # Hra volá přibalenou kopii ve složce launcher. Přenosná hra má nástroje u sebe, instalovaná vedle verzí.
+    [[ $(basename -- "$(dirname -- "$source_script")") == launcher ]] || fail 'Nástroje stahuje jen kopie přibalená ke hře.'
+    target=$(dirname -- "$(dirname -- "$source_script")")
+    if [[ $(basename -- "$target") == v* && -f "$(dirname -- "$target")/active.txt" ]]; then target=$(dirname -- "$target"); fi
+fi
+
+if ! $test_install && ! $tools_only && [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
     if ! $play && ! command -v zenity >/dev/null; then
         printf 'Připravuji grafické okno instalátoru.\n'
         install_packages zenity
@@ -55,7 +84,19 @@ if $gui && ! $play; then
     selected=$(zenity --file-selection --directory --filename="$(dirname -- "$target")/" \
         --title='CodeMage · vyber nadřazenou složku pro instalaci') || exit 0
     target="${selected%/}/CodeMage"
+    if [[ -f "${selected%/}/active.txt" ]]; then target=${selected%/}; fi
+    # Nová instalace nabízí všechno, k hotové hře se přidá jen to, co hráč zaškrtne.
+    tick=TRUE
+    if [[ -f "$target/active.txt" ]]; then tick=FALSE; fi
+    languages=$(zenity --list --checklist --title='CodeMage' --width=460 --height=380 --separator=' ' --print-column=2 --hide-column=2 \
+        --text='Které jazyky se chceš učit? Další přidáš, když instalátor spustíš znovu.' --column='' --column='' --column='Jazyk' \
+        $tick 'cpp c' 'C++ a C (GCC)' $tick csharp 'C# (.NET) · 232 MB' $tick java 'Java (OpenJDK) · 135 MB' \
+        $tick javascript 'JavaScript (Node.js) · 61 MB' $tick python 'Python' $tick sql 'SQL (SQLite)') || exit 0
     if ! zenity --question --title='CodeMage' --text='Přidat CodeMage do nabídky aplikací?'; then menu=false; fi
+fi
+
+if ! $gui && ! $play && [[ -z $languages ]]; then
+    if $test_install; then languages=cpp; else languages=$all_languages; fi
 fi
 
 mkdir -p -- "$target"
@@ -98,11 +139,25 @@ if ! $play && [[ ! -v CODEMAGE_UPDATE_BASE && -f $source_directory/release.tsv &
     use_local=true
 fi
 
-if ! $play; then
+if ! $play && ! $tools_only; then
     if ! $use_local && ! command -v curl >/dev/null; then
         install_packages curl ca-certificates
     fi
-    if ! probe_compiler; then
+    # Chybějící balíček jazyka instalaci nezastaví, hra bez něj běží.
+    packages=()
+    if [[ -n ${languages// } ]]; then
+        command -v git >/dev/null || packages+=(git)
+        if wants python && ! command -v python3 >/dev/null; then
+            if command -v pacman >/dev/null; then packages+=(python); else packages+=(python3); fi
+        fi
+        if wants sql && ! command -v sqlite3 >/dev/null; then
+            if command -v dnf >/dev/null || command -v pacman >/dev/null; then packages+=(sqlite); else packages+=(sqlite3); fi
+        fi
+    fi
+    if (( ${#packages[@]} )) && ! { $test_install && [[ -v CODEMAGE_UPDATE_BASE ]]; }; then
+        ( install_packages "${packages[@]}" ) || printf 'Nepodařilo se nainstalovat: %s\n' "${packages[*]}" >&2
+    fi
+    if { wants cpp || wants c; } && ! probe_compiler; then
         if $test_install && [[ -v CODEMAGE_UPDATE_BASE ]]; then fail 'Pro zkoušku chybí kompilátor C++20.'; fi
         printf 'Instaluji kompilátor C++20 pro druhé dějství…\n'
         if command -v pacman >/dev/null; then install_packages gcc
@@ -110,6 +165,46 @@ if ! $play; then
         else install_packages g++; fi
         probe_compiler || fail 'Kompilátor C++20 neprošel zkouškou překladu.'
     fi
+fi
+
+# Stáhne, ověří a vyzkouší nástroje vybraných jazyků. Chyba jednoho nezastaví ostatní.
+install_tools() {
+    local list=$tool_list failed='' language label folder url hash program work
+    local -a arguments=("${curl_args[@]}")
+    wants javascript || wants java || wants csharp || return 0
+    if [[ -v CODEMAGE_UPDATE_BASE ]]; then
+        [[ $CODEMAGE_UPDATE_BASE =~ ^http://(127\.0\.0\.1|localhost):[1-9][0-9]{0,4}$ ]] || return 1
+        arguments=(-q --proto =http --noproxy '*' -fsS)
+        list=$(curl "${arguments[@]}" --max-time 10 --max-filesize 4096 "$CODEMAGE_UPDATE_BASE/tools.tsv") || return 1
+    fi
+    # Hra i ručně spuštěný instalátor mohou chtít totéž, druhý počká na prvního.
+    exec 9> "$target/.tools.lock"
+    if command -v flock >/dev/null; then flock 9; fi
+    while IFS=$'\t' read -r language label folder url hash program; do
+        if [[ -z $language ]] || ! wants "$language" || [[ -x "$target/$folder/$program" ]]; then continue; fi
+        printf 'Stahuji %s…\n' "$label"
+        work=$(mktemp -d -- "$stage/tool-XXXXXXXX") && mkdir -- "$work/files"
+        if curl "${arguments[@]}" --connect-timeout 10 --max-time 7200 --speed-limit 1 --speed-time 30 "$url" -o "$work/tool.tar.gz" &&
+            printf '%s  %s\n' "$hash" "$work/tool.tar.gz" | sha256sum --check --status &&
+            tar --force-local --extract --gzip --no-same-owner --file "$work/tool.tar.gz" --directory "$work/files" &&
+            "$work/files/$program" --version >/dev/null 2>&1 < /dev/null &&
+            { [[ ! -e "$target/$folder" ]] || mv -T -- "$target/$folder" "$work/old"; } &&
+            mv -T -- "$work/files" "$target/$folder"
+        then :; else failed+="${failed:+, }$label"; fi
+    done <<< "$list"
+    exec 9>&-
+    if [[ -n $failed ]]; then printf 'Nepodařilo se stáhnout: %s.\n' "$failed" >&2; return 1; fi
+}
+
+if $tools_only; then
+    install_tools || exit 1
+    # Zbytek patří správci balíčků a ten chce heslo. Kód 3 řekne hře, ať hráče pošle k instalátoru.
+    command -v git >/dev/null || exit 3
+    if wants python && ! command -v python3 >/dev/null; then exit 3; fi
+    if wants sql && ! command -v sqlite3 >/dev/null; then exit 3; fi
+    if wants cpp && ! command -v g++ >/dev/null; then exit 3; fi
+    if wants c && ! command -v gcc >/dev/null; then exit 3; fi
+    exit 0
 fi
 
 active="$target/active.txt"
@@ -201,10 +296,32 @@ Exec="$launcher" --play
 Icon=$target/CodeMage.png
 Categories=Game;Education;
 Terminal=false
+Actions=languages;
+
+[Desktop Action languages]
+Name=Přidat jazyky
+Name[en]=Add languages
+Exec="$launcher"
 EOF
     fi
     printf 'CodeMage je připravený. Spuštění: %s --play\n' "$target/CodeMage.sh"
+    problem=''
+    if $gui; then
+        (printf '# Stahuji a ověřuji nástroje jazyků…\n'; install_tools 2> "$stage/problem" || :; printf '100\n') |
+            zenity --progress --pulsate --auto-close --no-cancel --title='CodeMage' || :
+        problem=$(<"$stage/problem")
+        if [[ -n $problem ]]; then
+            zenity --warning --title='CodeMage' --text="$problem Hra je nainstalovaná a po spuštění to zkusí znovu." || :
+        fi
+    else
+        install_tools || problem=yes
+    fi
     if $test_install; then exit 0; fi
+    # Ke hře, která už tu byla, se jen přidávaly jazyky.
+    if [[ -n $old_version ]]; then
+        if $gui && [[ -z $problem ]]; then zenity --info --title='CodeMage' --text='Hotovo. Jestli hra běží, spusť ji znovu.' || :; fi
+        exit 0
+    fi
 fi
 
 if [[ -f "$target/$version/CodeMage.png" ]]; then

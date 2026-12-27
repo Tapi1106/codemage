@@ -117,6 +117,7 @@ var _extra_lights: Array[OmniLight3D] = []      ## jen ve vyšší kvalitě
 
 func _ready() -> void:
 	add_to_group("game_root")
+	LanguageTools.ensure(GameState.coding_language)
 	# spuštění scény napřímo (bez hlavního menu / testy): založ novou hru
 	GameState.ensure_starter_gear()
 	scene_path = scene_file_path

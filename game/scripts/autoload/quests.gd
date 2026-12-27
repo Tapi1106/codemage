@@ -699,6 +699,12 @@ func rescan_compilers() -> Array:
 	return native_compilers
 
 
+## Přibyl kompilátor: příští použití ho najde.
+func forget_compilers() -> void:
+	_native_detected = false
+	native_compilers = []
+
+
 func set_native_compiler(c: Dictionary) -> void:
 	_native_compiler = c
 	_native_detected = true

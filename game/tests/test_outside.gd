@@ -85,7 +85,7 @@ func test_journal_and_ledger_buttons() -> void:
 	journal.show_quest("venku_dilna")
 	var panel := journal._outside
 	assert_true(panel.visible)
-	assert_eq(panel._check.get_parent().get_child_count(), 3)
+	assert_eq(panel._check.get_parent().get_child_count(), 4)
 	panel._create()
 	var path := ProjectFiles.folder("python", "venku_dilna")
 	assert_eq(ProjectFiles.read_text(path, "main.py"), "print(10)")

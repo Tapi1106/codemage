@@ -1,5 +1,13 @@
 # Troubleshooting
 
+## Celá sada testů se zasekne na `wait_seconds`, samostatně test projde
+
+Předchozí test otevřel okno (`QuestEditor`, `GameWindow`) a skončil bez `close()`. Okno drží hru zastavenou (`get_tree().paused`) a uvolněním uzlu se to nevrátí. Další test pak čeká na čas, který neběží, nebo postava nespadne na zem. Pusť podezřelou dvojici spolu: `-gconfig= -gtest=res://tests/test_a.gd,res://tests/test_b.gd`.
+
+## Instalátor nepřidá .NET, Node.js nebo GCC: „moc dlouhá cesta“ (Windows)
+
+Nejdelší cesta v archivu .NET má 145 znaků, pracovní složka instalátoru 43 a Windows dovolí 259. Složka hry proto smí mít nejvýš 70 znaků (`LongestRoot`). Při zkouškách nedávej instalaci do hlubokých dočasných složek.
+
 ## 2. dějství C++ nespustí žádný program, překladač „chybí“ (Windows, do v0.1.41)
 
 Jméno profilu má háček nebo čárku (`C:\Users\Jiří`). `cmd` čte dávku v kódování konzole (852), hra ji píše v UTF-8, takže cestu nenajde. Stejně zkomolí cestu výstup příkazu `where`, a winget instaluje WinLibs právě do profilu.

@@ -1,12 +1,19 @@
 # CurrentState
 
+## 2026-12-27 · Nástroje všech jazyků od instalátoru (D-295)
+
+- Instalátor nabídne jazyky a stáhne jejich překladač a Git. Spustit jde i znovu. Hra si chybějící nástroje dotáhne sama na pozadí.
+- `test_update.py` zkouší i nástroje (špatný součet, nefunkční program, souběh dvou procesů), prošel na Windows i v Ubuntu 24.04. Všechny archivy se na obou systémech stáhly a spustily, vyexportovaná hra pro Windows si dotáhla Javu.
+- `test_outside_tools` s nástroji od instalátoru prošel ve všech sedmi jazycích.
+- Neověřeno: okno instalátoru na skutečném linuxovém desktopu (jen s napodobeným `zenity`), pomalé připojení.
+
 ## 2026-12-27 · Výuka pro samostatné programování (D-283 až D-294)
 
 - Postup: úkol s poslední nápovědou jde zopakovat, „zvládnuto“ znamená zkoušku s odstupem, deník vede Knihu cechu (17 kroků jednoho projektu) a čtyři projekty mimo hru se skutečným překladačem a Gitem. Cizí program k opravě (Rezervace klubovny) je ve všech sedmi jazycích.
 - Python má vlastní kurz: 181 úkolů, 48 témat, 165 úloh do terénu a 25 nepovinných mezikroků. Jeho interpret běží na novém jádru a chová se jako CPython 3.12.
 - C++ má ve 2. dějství 32 mezikroků. JavaScript, C#, Java, C a SQL mají ke každému tématu tři úlohy na nástěnku a ke zkoušce.
 - Obsah ověřuje `verify.py` skutečným překladačem nebo interpretem a `check_content.gd` ve hře, obojí i s jinými správnými řešeními.
-- Neověřeno: Java skutečným `javac`, C# jen místním `csc`, sanitizer C++ (na tomto počítači není), skuteční začátečníci.
+- Java je ověřená JDK 25 a C# .NET 9, vzorová i jiná správná řešení bez chyb. Neověřeno: sanitizer C++ (na tomto počítači není), skuteční začátečníci.
 
 ## 2026-12-26 · Terénní úlohy C++ (D-288)
 

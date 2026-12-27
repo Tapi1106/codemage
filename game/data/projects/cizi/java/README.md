@@ -1,6 +1,9 @@
 # Klubovna / Clubroom
 
-javac Main.java Commands.java Day.java && java -cp . Main (JDK 25+)
+javac Main.java Commands.java Day.java
+java Main
+
+(JDK 25+)
 
 ## Česky
 

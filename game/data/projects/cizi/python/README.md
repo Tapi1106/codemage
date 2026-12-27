@@ -1,6 +1,6 @@
 # Klubovna / Clubroom
 
-python3 main.py (Windows py -3 main.py)
+python main.py (Linux python3 main.py)
 
 ## Česky
 

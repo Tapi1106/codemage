@@ -1,5 +1,11 @@
 # WorkLog
 
+## 2026-12-27 · Nástroje všech jazyků od instalátoru (D-295)
+
+- Instalátor pro Windows i Linux nabízí výběr jazyků, jde spustit znovu a hra si chybějící nástroje dotáhne sama. V deníku přibylo u projektů mimo hru tlačítko Terminál, návody mluví o nástrojích od instalátoru.
+- `verify.py java` umí i místní JDK 25+ bez Dockeru: 458 řešení a 361 jiných řešení bez chyb. C# v Dockeru 458 a 359 bez chyb.
+- Test Pythonu nechával otevřený editor úkolu a zastavená hra zasekla celou sadu testů. Viz Troubleshooting.
+
 ## 2026-12-27 · Výuka pro samostatné programování (D-283 až D-294)
 
 - Zopakování úkolu, zkoušky s odstupem, Kniha cechu, projekty mimo hru a projekty z více souborů ve všech jazycích (D-283 až D-286, D-289).

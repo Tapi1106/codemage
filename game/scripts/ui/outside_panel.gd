@@ -19,7 +19,8 @@ func _init() -> void:
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_END
 	add_child(row)
-	for action in [["Vytvořit složku", "Create folder", _create], ["Otevřít složku", "Open folder", _open], ["Zkontrolovat", "Check", _start]]:
+	for action in [["Vytvořit složku", "Create folder", _create], ["Otevřít složku", "Open folder", _open],
+			["Terminál", "Terminal", _terminal], ["Zkontrolovat", "Check", _start]]:
 		var button := Button.new()
 		button.text = action[0 if cs else 1]
 		button.pressed.connect(action[2])
@@ -75,6 +76,11 @@ func _open() -> void:
 		report.emit("Nejdřív vytvoř složku." if Loc.language == "cs" else "Create the folder first.")
 
 
+func _terminal() -> void:
+	if not LanguageTools.open_terminal(ProjectFiles.folder(lang, id)):
+		report.emit("Nejdřív vytvoř složku." if Loc.language == "cs" else "Create the folder first.")
+
+
 func _start() -> void:
 	if _job != null or Quests.state(id) == "done":
 		return
@@ -82,6 +88,10 @@ func _start() -> void:
 	if Quests.state(id) != "active":
 		return
 	var cs := Loc.language == "cs"
+	if LanguageTools.downloading():
+		report.emit("Nástroje jazyka se ještě stahují. Zkus to za chvíli." if cs else "The language tools are still downloading. Try again in a moment.")
+		return
+	LanguageTools.ensure(lang, true)
 	if Quests.native_job_pending():
 		report.emit("Předchozí kontrola ještě běží." if cs else "The previous check is still running.")
 		return

@@ -1,6 +1,7 @@
 """Místní zkouška instalace a aktualizací bez GitHubu, bez skutečné hry a zástupců."""
 
 import hashlib
+import io
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import tarfile
 import tempfile
 import threading
 import uuid
+import zipfile
 
 from release_local import verify_packages
 
@@ -32,6 +34,8 @@ class Handler(BaseHTTPRequestHandler):
             data = server.manifest
         elif self.path == f"/{server.version}/{PACKAGE}":
             data = server.archive
+        elif self.path in server.files:
+            data = server.files[self.path]
         else:
             self.send_error(404)
             return
@@ -98,6 +102,84 @@ def check_replacement(root, env):
     print("OK  Odmítnutí poškozené kopie, zámek a následná výměna spouštěče")
 
 
+def tool_archive(folder, program, works):
+    """Archiv s programem, který na --version skončí kódem 0, nebo (works=False) chybou."""
+    data = io.BytesIO()
+    if WINDOWS:
+        source = folder / "tool.cs"
+        binary = folder / "tool.exe"
+        source.write_text("class Tool { static int Main() { return %d; } }" % (0 if works else 1))
+        csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+        subprocess.run([csc, "/nologo", "/target:winexe", "/out:" + str(binary), source], check=True)
+        with zipfile.ZipFile(data, "w") as archive:
+            archive.write(binary, program)
+    else:
+        content = b"#!/bin/sh\nexit %d\n" % (0 if works else 1)
+        with tarfile.open(fileobj=data, mode="w:gz") as archive:
+            info = tarfile.TarInfo(program)
+            info.size, info.mode = len(content), 0o755
+            archive.addfile(info, io.BytesIO(content))
+    return data.getvalue()
+
+
+def check_tools(root, env, server, base):
+    """Nástroje jazyků: stažení hrou, opakování, chyby a dva procesy najednou."""
+    helper = root / FIRST / "launcher" / LAUNCHER
+    suffix = ".exe" if WINDOWS else ""
+    git = root / "git-1" / ("git" + suffix)
+    java = root / "java-1/jdk/bin" / ("javac" + suffix)
+    node = root / "node-1" / ("node" + suffix)
+
+    def table(**wrong):
+        rows = [("java", "Java", java), ("javascript", "Node", node)]
+        if WINDOWS:   # v Linuxu dodává Git správce balíčků
+            rows.insert(0, ("*", "Git", git))
+        lines = []
+        for language, label, program in rows:
+            folder = program.relative_to(root).parts[0]
+            inside = program.relative_to(root / folder).as_posix()
+            data = tool_archive(root.parent, inside, wrong.get("probe") != label)
+            checksum = "0" * 64 if wrong.get("sum") == label else hashlib.sha256(data).hexdigest()
+            sizes = ["1", "1"] if WINDOWS else []
+            address = wrong.get("base", base) + f"/tool-{label}"
+            lines.append("\t".join([language, label, folder, *sizes, address, checksum, inside]))
+            server.files[f"/tool-{label}"] = data
+        server.files["/tools.tsv"] = ("\n".join(lines) + "\n").encode()
+
+    def run(languages):
+        server.requests.clear()
+        command = [helper] if WINDOWS else ["bash", helper]
+        code = subprocess.run([*command, "--tools", languages], cwd=root, env=env, timeout=60).returncode
+        assert not list(root.glob(".setup-*")), list(root.iterdir())
+        return code
+
+    ready = (0,) if WINDOWS or shutil.which("git") else (3,)
+    table(sum="Java")
+    assert run("java") == 1 and not java.exists() and git.exists() == WINDOWS
+    print("OK  Chybný součet jednoho nástroje nezastaví ostatní")
+    table(probe="Java")
+    assert run("java") == 1 and not java.exists()
+    print("OK  Nástroj, který nejde spustit, se nepřidá")
+    if WINDOWS:
+        table(base="http://127.0.0.1:1")
+        assert run("java") == 1 and server.requests == ["/tools.tsv"]
+        print("OK  Odmítnutí cizí adresy nástroje")
+    table()
+    java.parent.mkdir(parents=True)          # zbytek po ručním mazání
+    assert run("java") in ready and java.exists() and not node.exists()
+    assert server.requests == ["/tools.tsv", "/tool-Java"], server.requests
+    print("OK  Hra si stáhne chybějící jazyk")
+    assert run("java") in ready and server.requests == ["/tools.tsv"]
+    print("OK  Hotový nástroj se nestahuje znovu")
+    server.requests.clear()
+    command = [helper] if WINDOWS else ["bash", helper]
+    both = [subprocess.Popen([*command, "--tools", "java,javascript"], cwd=root, env=env) for _ in range(2)]
+    assert all(process.wait(60) in ready for process in both) and node.exists()
+    assert server.requests.count("/tool-Node") == 1, server.requests
+    print("OK  Dva procesy najednou stáhnou jazyk jen jednou")
+    server.files.clear()
+
+
 def exercise(work, server):
     source = work / "source"
     installer = fixtures(work, source)
@@ -126,6 +208,7 @@ def exercise(work, server):
     server.archive = (source / PACKAGE).read_bytes()
     server.cut = False
     server.requests = []
+    server.files = {}
 
     def publish(version, checksum=None):
         server.version = version
@@ -152,6 +235,7 @@ def exercise(work, server):
     check("Čistá instalace", FIRST, install, ["/release.tsv", f"/{FIRST}/{PACKAGE}"])
     if WINDOWS:
         check_replacement(root, env)
+    check_tools(root, env, server, base)
     publish(NEXT)
     env["CODEMAGE_UPDATE_BASE"] = base.replace("127.0.0.1", "localhost")
     check("Aktualizace přes localhost", NEXT, play, ["/release.tsv", f"/{NEXT}/{PACKAGE}"])

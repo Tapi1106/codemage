@@ -9,10 +9,10 @@ jejich zadavatele a místa ve světě, příručku i kouzla bossů.
 
 **[⬇ Stáhnout hru](https://github.com/Tapi1106/codemage/releases)** – zdarma, pro Windows a Linux (x86-64), bez účtu na GitHubu.
 
-- **Windows 10/11** – stáhni a spusť `CodeMage-Instalator-Windows.exe`, vyber umístění a rozhodni, jestli chceš zástupce na ploše. Instalátor není digitálně podepsaný, proto Windows může zobrazit upozornění: klikni na **Další informace → Přesto spustit**. [Zdroj instalátoru](tools/install/windows)
-- **Linux** – stáhni a spusť `bash CodeMage-Instalator-Linux.sh`, vyber umístění v instalačním okně a případně přidej hru do nabídky aplikací. [Zdroj instalátoru](tools/install/linux)
+- **Windows 10/11** – stáhni a spusť `CodeMage-Instalator-Windows.exe`, vyber umístění, zaškrtni jazyky, které se chceš učit, a rozhodni, jestli chceš zástupce na ploše. Instalátor není digitálně podepsaný, proto Windows může zobrazit upozornění: klikni na **Další informace → Přesto spustit**. [Zdroj instalátoru](tools/install/windows)
+- **Linux** – stáhni a spusť `bash CodeMage-Instalator-Linux.sh`, vyber umístění a jazyky v instalačním okně a případně přidej hru do nabídky aplikací. [Zdroj instalátoru](tools/install/linux)
 
-Instalátor stáhne hru, ověří ji a připraví kompilátor C++20 pro druhé dějství. Další verze si hra stahuje sama, uložené pozice zůstávají. [Podrobný návod a řešení potíží](docs/HRANI.md)
+Instalátor stáhne hru, ověří ji a připraví skutečné překladače zvolených jazyků a Git. Další jazyk přidáš tak, že ho spustíš znovu, nebo si ho hra dotáhne sama. Další verze si hra stahuje sama, uložené pozice zůstávají. [Podrobný návod a řešení potíží](docs/HRANI.md)
 
 ## Co tě čeká ve hře
 

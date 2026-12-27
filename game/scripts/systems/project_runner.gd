@@ -3,8 +3,8 @@ extends RefCounted
 ## D-286. Volá se z pracovního vlákna až po stisku Zkontrolovat.
 ## Není to sandbox. Program běží s právy hráče, ale vstupy a pracovní soubory má v dočasné složce.
 
-const TOOLS := {"cpp":["g++", "clang++"], "c":["gcc", "clang"], "python":["py", "python3", "python"],
-	"javascript":["node"], "java":["javac"], "csharp":["dotnet"], "sql":["sqlite3", "py", "python3", "python"]}
+const TOOLS := {"cpp":["g++", "clang++"], "c":["gcc", "clang"], "python":["python", "py", "python3"],
+	"javascript":["node"], "java":["javac"], "csharp":["dotnet"], "sql":["sqlite3", "python", "py", "python3"]}
 const LIMIT := CompilerBackend.MAX_OUTPUT
 const BUILD_MS := CompilerBackend.COMPILE_TIMEOUT_MS
 const RUN_MS := CompilerBackend.RUN_TIMEOUT_MS

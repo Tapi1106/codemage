@@ -1795,7 +1795,7 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 
 - Čtyři volitelné projekty v deníku: Vlastní dílna (po 10. kroku Knihy cechu), Kam mizí peníze? (zadání od nuly, po 17. kroku), Rezervace klubovny (oprava a rozšíření cizího programu) a Tvůj vlastní nápad. Poslední dává titul Mistr jazyka.
 - Hráč píše ve svém editoru do složky `CodeMage/<jazyk>/<projekt>` v Dokumentech. Hra tam zapisuje jen na stisk tlačítka a existující soubor nikdy nepřepíše, novou verzi uloží vedle s příponou `.copyN`.
-- Zkontrolovat zkopíruje zdrojové soubory do dočasné složky a spustí je skutečným překladačem nebo interpretem s právy hráče. Není to sandbox, zadání na to upozorňuje. Hra nic nestahuje ani neinstaluje.
+- Zkontrolovat zkopíruje zdrojové soubory do dočasné složky a spustí je skutečným překladačem nebo interpretem s právy hráče. Není to sandbox, zadání na to upozorňuje. Nástroje dodává D-295.
 - Commity se čtou z historie `.git/logs/HEAD`, Git se nespouští. Počítají se různé nové commity a dny.
 - U vlastního nápadu hra ověří jen to, co jde změřit (README, soubory, řádky, testy, commity, spuštění). Kvalitu posoudí hráč třemi otázkami.
 - Projekty jsou nepovinné a příběh nezamykají. Zadání píše `tools/data/projects/outside.py`, cizí program jazyka patří do `game/data/projects/cizi/<jazyk>`.
@@ -1847,3 +1847,12 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - V každé z oblastí 3 až 9 je aspoň jeden malý celý program se vstupem a výpisem, aby program od nuly v oblasti 10 nebyl skok.
 - Každý příkaz, který vzorové řešení potřebuje, hráč předtím vidí ve výkladu, v zadání nebo v prvních dvou nápovědách. Platí i pro nové úkoly.
 - Příručka má v Pythonu oddíl „Python mimo hru“: instalace, spuštění souboru, `help()`, testy a virtuální prostředí.
+
+## D-295 – Instalátor dodá nástroje všech jazyků
+
+- Hráč v instalátoru zaškrtne jazyky, které se chce učit (nová instalace má zaškrtnuté všechny), a dostane jejich skutečný překladač nebo interpret a Git. Instalátor jde spustit znovu a další jazyky přidat. Ve Windows je v nabídce Start jako „CodeMage - jazyky“, v Linuxu u ikony hry jako „Přidat jazyky“.
+- Když hráč hraje v jazyce, jehož nástroje chybí (zapomněl na ně, nebo přišel přes aktualizaci), hra zavolá svou přibalenou kopii instalátoru s `--tools <jazyk>`. Ta je stáhne na pozadí, hráč zatím hraje. Testy, editor ani hra bez okna nic nestahují.
+- Archivy jsou přímo od vydavatelů s pevnou verzí a SHA-256 v `Installer.cs` a `CodeMage-Instalator-Linux.sh`: OpenJDK 25 (Temurin), .NET SDK 10, Node.js 26, ve Windows i Python 3.14, SQLite, GCC (WinLibs) a MinGit. Zbytek v Linuxu dodá správce balíčků. Nástroj se přesune do složky hry, až když projde součet a zkušební spuštění.
+- Nástroje leží vedle složek s verzemi, takže je aktualizace hry nemaže. Systémová proměnná PATH se nemění, složky si do svého prostředí přidá jen hra. Terminál ve složce projektu proto otevírá tlačítko v deníku. Hráčův vlastní Git má přednost, u jazyků má přednost verze od instalátoru.
+- Chyba při stahování nástroje nezastaví instalaci ani hru. Hra to zkusí při dalším spuštění a při každé kontrole projektu.
+- Hra vypíná statistiky .NET pro programy, které sama spustí.

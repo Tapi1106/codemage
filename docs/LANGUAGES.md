@@ -169,7 +169,7 @@ Výbava, sestavení a kouzla bossů upravují připravenou tabulku s jedním ř�
 
 ```bash
 py -3.12 tools/data/languages/build.py javascript    # sestaví JSON a vypíše, co chybí nebo nesedí
-py -3.12 tools/data/languages/verify.py javascript   # řešení a výpisy spustí ve skutečném překladači
+py -3.12 tools/data/languages/verify.py javascript   # řešení a výpisy spustí ve skutečném překladači (java: JDK 25+ v PATH nebo JAVA_HOME, jinak Docker)
 ```
 
 Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`.

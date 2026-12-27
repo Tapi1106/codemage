@@ -3,30 +3,33 @@
 Všechno ke stažení je na stránce **[GitHub Releases](https://github.com/Tapi1106/codemage/releases)**. Účet na GitHubu nepotřebuješ. Hra je pro 64bitové počítače s procesorem Intel nebo AMD (x86-64).
 
 **Co je potřeba:**
-- **1. dějství** (prolog a regiony 1–8): jen samotná hra. C++ spouští vestavěný interpret, nic dalšího se neinstaluje.
-- **2. dějství** (od Brány Překladače): navíc **kompilátor C++20** (GCC 10+, Clang 16+ nebo Visual Studio 2019 16.10+). Hra tvé programy překládá doopravdy.
+- **Instalátor** připraví všechno: hru, skutečné překladače jazyků, které si zaškrtneš, a Git. Na všechny jazyky je potřeba asi 2,3 GB na disku.
+- Bez nástrojů hraješ taky, hra má vlastní interprety všech jazyků. Skutečný překladač potřebuješ pro **2. dějství C++** (od Brány Překladače: GCC 10+, Clang 16+ nebo Visual Studio 2019 16.10+) a pro **projekty mimo hru**.
+- Když začneš hrát v jazyce, jehož nástroje chybí, hra je stáhne sama na pozadí a v levém dolním rohu ti to napíše.
 
-Godot, Visual Studio, VS Code, Python ani Docker ke hraní **nepotřebuješ**.
+Godot, Visual Studio, VS Code ani Docker ke hraní **nepotřebuješ**.
 
 ---
 
 ## Windows 10 / 11
 
-### Způsob A – instalátor (doporučeno, hra i kompilátor najednou)
+### Způsob A – instalátor (doporučeno, hra i nástroje najednou)
 
 1. Stáhni [CodeMage-Instalator-Windows.exe](https://github.com/Tapi1106/codemage/releases).
-2. Spusť ho, vyber cílovou složku a případně zaškrtni zástupce na ploše. Hru si stáhne sám. Bez internetu ji nainstaluje z `CodeMage-Windows-x86_64.zip` a `release.tsv`, když leží ve stejné složce.
-3. Po dokončení otevři **CodeMage** z nabídky Start. Instalace obsahuje soukromou kopii GCC pro druhé dějství.
+2. Spusť ho, vyber cílovou složku a nech zaškrtnuté jazyky, které se chceš učit. Případně zaškrtni zástupce na ploše. Hru si stáhne sám. Bez internetu ji nainstaluje z `CodeMage-Windows-x86_64.zip` a `release.tsv`, když leží ve stejné složce.
+3. Po dokončení otevři **CodeMage** z nabídky Start. Nástroje jsou ve složce hry, ve zbytku počítače se nic nemění.
+
+**Další jazyky** přidáš kdykoli: v nabídce Start otevři **CodeMage - jazyky** (nebo spusť znovu instalátor), zaškrtni je a klikni na **Přidat**.
 
 Výchozí složka je `%LOCALAPPDATA%\CodeMage`. Instalátor není digitálně podepsaný, proto Windows může ukázat modré okno „Systém Windows ochránil váš počítač“. Klikni na **Další informace** a **Přesto spustit**. Stahuj ho jen z odkazu výše.
 Při ručním odebrání smaž instalační složku a zástupce. Uložené hry najdeš v `%APPDATA%\Godot\app_userdata\CodeMage`.
 
-### Způsob B – jen hra (ručně, bez kompilátoru)
+### Způsob B – jen hra (ručně)
 
 1. Z [Releases](https://github.com/Tapi1106/codemage/releases) stáhni `CodeMage-Windows-x86_64.zip`.
 2. Klikni na archiv pravým tlačítkem → **Extrahovat vše…** → **Extrahovat**.
 3. V rozbalené složce `CodeMage` spusť `CodeMage.exe`. Soubory `CodeMage.pck` a `libcpplite…dll` musí zůstat vedle něj.
-4. Pro 2. dějství pak doinstaluj kompilátor (viz níže) – nebo použij způsob A.
+4. Nástroje svého jazyka si hra stáhne do své složky sama. Můžeš použít i vlastní kompilátor (viz níže).
 
 **Kompilátor na Windows ručně** (stačí jeden):
 - WinLibs přes winget – v PowerShellu: `winget install BrechtSanders.WinLibs.POSIX.UCRT`
@@ -41,7 +44,7 @@ Při ručním odebrání smaž instalační složku a zástupce. Uložené hry n
 
 1. Stáhni [CodeMage-Instalator-Linux.sh](https://github.com/Tapi1106/codemage/releases). Hru si stáhne sám, bez internetu použije `CodeMage-Linux-x86_64.tar.gz` a `release.tsv` ze stejné složky.
 2. V terminálu v adresáři se staženým souborem spusť `bash CodeMage-Instalator-Linux.sh`.
-3. V okně vyber umístění hry a případně zástupce v nabídce aplikací. Při instalaci chybějících balíčků může správce balíčků vyžádat heslo.
+3. V okně vyber umístění hry, jazyky, které se chceš učit, a případně zástupce v nabídce aplikací. Při instalaci chybějících balíčků může správce balíčků vyžádat heslo. Další jazyky přidáš, když instalátor spustíš znovu (u ikony hry volba **Přidat jazyky**).
 4. Spusť hru z nabídky nebo souborem `codemage` v instalační složce.
 
 ### Přenosný balíček
@@ -87,8 +90,9 @@ Hru spouštěj zástupcem, který vytvořil instalátor. Při každém startu se
 ## Když něco nefunguje
 
 - **Hra se nespustí / černé okno (Windows):** aktualizuj ovladače grafiky; v rozbalené složce nesmí chybět `CodeMage.pck` ani `libcpplite…dll`.
-- **Instalátor hlásí „Kontrolní součet nesouhlasí“:** stažení se pokazilo – spusť ho znovu.
-- **Ve 2. dějství hra píše, že nenašla kompilátor:** nainstaluj ho podle návodu výše a v **Nastavení → Programování** klikni na **Hledat**. Na Windows po ruční instalaci restartuj hru.
+- **Instalátor hlásí „Kontrolní součet nesouhlasí“ nebo „Nepodařilo se přidat“:** stažení se pokazilo – spusť ho znovu.
+- **Složka instalace má moc dlouhou cestu:** vyber kratší, třeba `C:\Hry\CodeMage`. Windows cestu souboru omezuje.
+- **Ve 2. dějství hra píše, že nenašla kompilátor:** spusť znovu instalátor a přidej C++, nebo ho nainstaluj podle návodu výše a v **Nastavení → Programování** klikni na **Hledat**. Na Windows po ruční instalaci restartuj hru.
 - **Chyba nebo nápad:** napiš do [Issues](https://github.com/Tapi1106/codemage/issues) – pomůže, když přidáš systém, verzi hry a co jsi zrovna dělal.
 
 ## Kamera a kurzor
