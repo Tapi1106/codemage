@@ -1,12 +1,13 @@
-// Běží v kontejneru: každou úlohu z /work/jobs/<n> přeloží zvlášť a spustí její testy.
+// Každou úlohu z <work>/jobs/<n> přeloží zvlášť a spustí její testy. V kontejneru platí výchozí cesty.
 import module java.base;
 import module java.compiler;
 import java.lang.reflect.Modifier;
 import javax.tools.ToolProvider;
 
 public class Runner {
-    static final Path WORK = Path.of("/work"), LOG = WORK.resolve("results.jsonl"), PROGRESS = WORK.resolve("progress.txt");
-    static final Path OUT = Path.of("/tmp/out"), SHIM = Path.of("/tmp/shim");
+    static final Path WORK = Path.of(System.getProperty("work", "/work")), TMP = Path.of(System.getProperty("tmp", "/tmp")), 
+        LOG = WORK.resolve("results.jsonl"), PROGRESS = WORK.resolve("progress.txt");
+    static final Path OUT = TMP.resolve("out"), SHIM = TMP.resolve("shim");
 
     public static void main(String[] args) throws Exception {
         var skip = new HashSet<Integer>();
@@ -127,7 +128,7 @@ public class Runner {
         System.setOut(console);
         if (thread.isAlive()) return null;
         loader.close();
-        var said = ",\"stdout\":" + json(bytes.toString(StandardCharsets.UTF_8), 0);
+        var said = ",\"stdout\":" + json(bytes.toString(StandardCharsets.UTF_8).replace(System.lineSeparator(), "\n"), 0);
         var error = failure[0];
         if (error == null) return "\"status\":\"ok\",\"value\":" + value[0] + said;
         while (error instanceof InvocationTargetException || error instanceof ExceptionInInitializerError) error = error.getCause();

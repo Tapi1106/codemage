@@ -30,9 +30,13 @@ def run(image, work, setup, command):
     except subprocess.TimeoutExpired:
         subprocess.run([docker, "kill", name], capture_output=True)
         process = None
-    log = Path(work) / "results.jsonl"
-    if process and process.returncode and not log.exists():
+    if process and process.returncode and not (Path(work) / "results.jsonl").exists():
         raise Unavailable("kontejner %s skončil chybou:\n%s" % (image, (process.stdout + process.stderr)[-2000:]))
+    return read(work)
+
+
+def read(work):
+    log = Path(work) / "results.jsonl"
     results, broken = {}, {}
     for line in log.read_text(encoding="utf-8", errors="replace").split("\n") if log.exists() else []:
         try:

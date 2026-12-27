@@ -4,7 +4,7 @@ py -3.12 tools/data/languages/verify.py <python|javascript|csharp|java|c|sql> [i
 
 id je úkol, polní úkol, oprava (entry), výzva Mistrů, lekce, výzva nástěnky nebo kouzlo bosse.
 --data je složka s podsložkami <jazyk>/*.json místo game/data/languages. Kód 1 = neshoda.
-Potřebuje: Python 3.12 (python), node (javascript), gcc (c), Docker s obrazem jazyka (csharp, java).
+Potřebuje: Python 3.12 (python), node (javascript), gcc (c), JDK 25+ nebo Docker (java), Docker s obrazem jazyka (csharp).
 """
 import argparse
 import importlib
