@@ -1,5 +1,9 @@
 # CurrentState
 
+## 2026-12-27 ? Vyd?no v0.1.42-playtest
+
+Ve?ejn? bal??ky z fe0e24e0 a manifest v main jsou ov??en?. Spou?t?? ve Windows aktualizoval odd?lenou instalaci z v0.1.41 a hra se spustila. Linuxov? archiv se spustil v Ubuntu 24.04 bez grafiky.
+
 ## 2026-12-27 · Nástroje všech jazyků od instalátoru (D-295)
 
 - Instalátor nabídne jazyky a stáhne jejich překladač a Git. Spustit jde i znovu. Hra si chybějící nástroje dotáhne sama na pozadí.

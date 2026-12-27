@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2026-12-27 ? Vyd?no v0.1.42-playtest
+
+Ve?ejn? bal??ky z fe0e24e0 a manifest v main jsou ov??en?. Spou?t?? ve Windows aktualizoval odd?lenou instalaci z v0.1.41 a hra se spustila. Linuxov? archiv se spustil v Ubuntu 24.04 bez grafiky.
+
+- M?stn? sestaven?, cpplite, test_update.py a GUT bez selh?n?. GUT vyk?zal 980 pr?chod? a 7 ?ekaj?c?ch kontrol. Po dopln?n? cest k JDK a .NET pro?el cel? test_outside_tools (6/6). Sanitizer s m?stn?m p?eklada?em nedostupn?. Godot p?i ukon?en? test? hl?sil 584 zb?vaj?c?ch instanc? a 14 prost?edk?.
+- SHA-256 v?ech p?ti soubor? souhlas? v n?vrhu i po anonymn?m sta?en?. Manifest zve?ejn?n a? po kontrole. Do?asn? instalace a bal??ky odstran?ny.
+
 ## 2026-12-27 · Nástroje všech jazyků od instalátoru (D-295)
 
 - Instalátor pro Windows i Linux nabízí výběr jazyků, jde spustit znovu a hra si chybějící nástroje dotáhne sama. V deníku přibylo u projektů mimo hru tlačítko Terminál, návody mluví o nástrojích od instalátoru.
