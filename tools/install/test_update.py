@@ -133,14 +133,14 @@ def check_tools(root, env, server, base):
     def table(**wrong):
         rows = [("java", "Java", java), ("javascript", "Node", node)]
         if WINDOWS:   # v Linuxu dodává Git správce balíčků
-            rows.insert(0, ("*", "Git", git))
+            rows.insert(0, ("git", "Git", git))
         lines = []
         for language, label, program in rows:
             folder = program.relative_to(root).parts[0]
             inside = program.relative_to(root / folder).as_posix()
             data = tool_archive(root.parent, inside, wrong.get("probe") != label)
             checksum = "0" * 64 if wrong.get("sum") == label else hashlib.sha256(data).hexdigest()
-            sizes = ["1", "1"] if WINDOWS else []
+            sizes = ["1", "1", "999" if wrong.get("long") == label else "20"] if WINDOWS else []
             address = wrong.get("base", base) + f"/tool-{label}"
             lines.append("\t".join([language, label, folder, *sizes, address, checksum, inside]))
             server.files[f"/tool-{label}"] = data
@@ -153,9 +153,10 @@ def check_tools(root, env, server, base):
         assert not list(root.glob(".setup-*")), list(root.iterdir())
         return code
 
-    ready = (0,) if WINDOWS or shutil.which("git") else (3,)
     table(sum="Java")
-    assert run("java") == 1 and not java.exists() and git.exists() == WINDOWS
+    assert run("java") == 1 and not java.exists() and not git.exists()
+    print("OK  Git se bez požádání nestahuje")
+    assert run("java,git") == 1 and not java.exists() and git.exists() == WINDOWS
     print("OK  Chybný součet jednoho nástroje nezastaví ostatní")
     table(probe="Java")
     assert run("java") == 1 and not java.exists()
@@ -164,17 +165,32 @@ def check_tools(root, env, server, base):
         table(base="http://127.0.0.1:1")
         assert run("java") == 1 and server.requests == ["/tools.tsv"]
         print("OK  Odmítnutí cizí adresy nástroje")
+        table(long="Java")
+        assert run("java") == 4 and server.requests == ["/tools.tsv"]
+        print("OK  Moc dlouhá cesta se pozná před stahováním")
+        table(probe="Java")
+        left = root / (".setup-" + uuid.uuid4().hex)
+        (left / "t").mkdir(parents=True)
+        (left / ".codemage-setup.lock").touch()
+        with (left / "t" / "held").open("wb"):       # antivirus drží soubor
+            subprocess.run([helper, "--tools", "java"], cwd=root, env=env, timeout=60)
+            assert (left / ".codemage-setup.lock").exists()
+        assert run("java") == 1
+        print("OK  Přerušený úklid dokončí příští běh")
     table()
     java.parent.mkdir(parents=True)          # zbytek po ručním mazání
-    assert run("java") in ready and java.exists() and not node.exists()
+    assert run("java") == 0 and java.exists() and not node.exists()
     assert server.requests == ["/tools.tsv", "/tool-Java"], server.requests
     print("OK  Hra si stáhne chybějící jazyk")
-    assert run("java") in ready and server.requests == ["/tools.tsv"]
+    assert run("java") == 0 and server.requests == ["/tools.tsv"]
     print("OK  Hotový nástroj se nestahuje znovu")
+    if not WINDOWS:
+        assert run("java,git") == (0 if shutil.which("git") else 3)
+        print("OK  Chybějící Git hlásí kód pro správce balíčků")
     server.requests.clear()
     command = [helper] if WINDOWS else ["bash", helper]
     both = [subprocess.Popen([*command, "--tools", "java,javascript"], cwd=root, env=env) for _ in range(2)]
-    assert all(process.wait(60) in ready for process in both) and node.exists()
+    assert all(process.wait(60) == 0 for process in both) and node.exists()
     assert server.requests.count("/tool-Node") == 1, server.requests
     print("OK  Dva procesy najednou stáhnou jazyk jen jednou")
     server.files.clear()

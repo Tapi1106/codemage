@@ -37,30 +37,38 @@ for argument in "$@"; do
     esac
 done
 
-fail() { printf '%s\n' "$*" >&2; exit 1; }
+fail() {
+    printf '%s\n' "$*" >&2
+    if $gui; then zenity --error --title='CodeMage' --text="$*" || :; fi
+    exit 1
+}
 [[ $languages != next ]] || fail 'Chybí jazyk.'
 wants() { [[ " $languages " == *" $1 "* ]]; }
 [[ $(uname -m) == x86_64 ]] || fail 'CodeMage vyžaduje Linux x86-64.'
 
+# Vrací chybu, když se balíčky nepodařilo přidat. Co s tím, rozhoduje volající: nástroj jazyka instalaci nezastaví.
 install_packages() {
-    local elevated=()
+    local elevated=() quiet=()
     if (( EUID != 0 )); then
-        # Z nabídky aplikací není kam napsat heslo, okno na ně otevře pkexec.
+        # Z nabídky aplikací není kam napsat heslo ani odpověď, okno na heslo otevře pkexec.
         if [[ ! -t 0 ]] && command -v pkexec >/dev/null; then elevated=(pkexec)
         elif command -v sudo >/dev/null; then elevated=(sudo)
-        else fail 'Instalace závislostí vyžaduje sudo.'; fi
+        else printf 'Instalace balíčků vyžaduje sudo.\n' >&2; return 1; fi
     fi
     if command -v apt-get >/dev/null; then
-        "${elevated[@]}" apt-get update
+        "${elevated[@]}" apt-get update || :
         "${elevated[@]}" apt-get install -y "$@"
     elif command -v dnf >/dev/null; then
         "${elevated[@]}" dnf install -y "$@"
     elif command -v pacman >/dev/null; then
-        "${elevated[@]}" pacman -S --needed "$@"
+        [[ -t 0 ]] || quiet=(--noconfirm)
+        "${elevated[@]}" pacman -S --needed "${quiet[@]}" "$@"
     elif command -v zypper >/dev/null; then
-        "${elevated[@]}" zypper install "$@"
+        [[ -t 0 ]] || quiet=(--non-interactive)
+        "${elevated[@]}" zypper "${quiet[@]}" install "$@"
     else
-        fail 'Tento systém potřebuje funkční C++20 kompilátor a curl.'
+        printf 'Neznámý správce balíčků, nainstaluj ručně: %s\n' "$*" >&2
+        return 1
     fi
 }
 
@@ -74,7 +82,7 @@ fi
 if ! $test_install && ! $tools_only && [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
     if ! $play && ! command -v zenity >/dev/null; then
         printf 'Připravuji grafické okno instalátoru.\n'
-        install_packages zenity
+        install_packages zenity || :
     fi
     if command -v zenity >/dev/null; then gui=true; fi
 fi
@@ -131,6 +139,8 @@ probe_compiler() {
     return 1
 }
 
+absent=()
+absent_text=''
 source_directory=$(dirname -- "$source_script")
 local_archive="$source_directory/$package"
 use_local=false
@@ -138,12 +148,18 @@ curl_args=(-q --proto =https --proto-redir =https --tlsv1.2 --max-redirs 5 -fsSL
 if ! $play && [[ ! -v CODEMAGE_UPDATE_BASE && -f $source_directory/release.tsv && -f $local_archive ]]; then
     use_local=true
 fi
+# Starší balíček vedle instalátoru nesmí vrátit novější nainstalovanou hru.
+if $use_local && [[ -f $target/active.txt ]]; then
+    IFS=$'\t' read -r local_version _ < "$source_directory/release.tsv" || :
+    newest=$(printf '%s\n' "$(<"$target/active.txt")" "$local_version" | sort -V | tail -n 1)
+    if [[ $newest != "$local_version" ]]; then use_local=false; fi
+fi
 
 if ! $play && ! $tools_only; then
     if ! $use_local && ! command -v curl >/dev/null; then
-        install_packages curl ca-certificates
+        install_packages curl ca-certificates || fail 'Ke stažení hry chybí curl a nepodařilo se ho nainstalovat.'
     fi
-    # Chybějící balíček jazyka instalaci nezastaví, hra bez něj běží.
+    # Chybějící balíček jazyka instalaci nezastaví, hra bez něj běží. Co chybí, se hráč dozví na konci.
     packages=()
     if [[ -n ${languages// } ]]; then
         command -v git >/dev/null || packages+=(git)
@@ -154,16 +170,24 @@ if ! $play && ! $tools_only; then
             if command -v dnf >/dev/null || command -v pacman >/dev/null; then packages+=(sqlite); else packages+=(sqlite3); fi
         fi
     fi
-    if (( ${#packages[@]} )) && ! { $test_install && [[ -v CODEMAGE_UPDATE_BASE ]]; }; then
-        ( install_packages "${packages[@]}" ) || printf 'Nepodařilo se nainstalovat: %s\n' "${packages[*]}" >&2
-    fi
     if { wants cpp || wants c; } && ! probe_compiler; then
         if $test_install && [[ -v CODEMAGE_UPDATE_BASE ]]; then fail 'Pro zkoušku chybí kompilátor C++20.'; fi
-        printf 'Instaluji kompilátor C++20 pro druhé dějství…\n'
-        if command -v pacman >/dev/null; then install_packages gcc
-        elif command -v dnf >/dev/null || command -v zypper >/dev/null; then install_packages gcc-c++
-        else install_packages g++; fi
-        probe_compiler || fail 'Kompilátor C++20 neprošel zkouškou překladu.'
+        if command -v pacman >/dev/null; then packages+=(gcc)
+        elif command -v dnf >/dev/null || command -v zypper >/dev/null; then packages+=(gcc-c++)
+        else packages+=(g++); fi
+    fi
+    if (( ${#packages[@]} )) && ! { $test_install && [[ -v CODEMAGE_UPDATE_BASE ]]; }; then
+        printf 'Instaluji balíčky: %s\n' "${packages[*]}"
+        install_packages "${packages[@]}" || :
+    fi
+    if [[ -n ${languages// } ]] && ! command -v git >/dev/null; then absent+=(Git); fi
+    if wants python && ! command -v python3 >/dev/null; then absent+=(Python); fi
+    if wants sql && ! command -v sqlite3 >/dev/null; then absent+=(SQLite); fi
+    if { wants cpp || wants c; } && ! probe_compiler; then absent+=('kompilátor C++20'); fi
+    if (( ${#absent[@]} )); then
+        absent_text=$(printf '%s, ' "${absent[@]}")
+        absent_text="Nepodařilo se nainstalovat: ${absent_text%, }."
+        printf '%s\n' "$absent_text" >&2
     fi
 fi
 
@@ -199,11 +223,11 @@ install_tools() {
 if $tools_only; then
     install_tools || exit 1
     # Zbytek patří správci balíčků a ten chce heslo. Kód 3 řekne hře, ať hráče pošle k instalátoru.
-    command -v git >/dev/null || exit 3
+    if wants git && ! command -v git >/dev/null; then exit 3; fi
     if wants python && ! command -v python3 >/dev/null; then exit 3; fi
     if wants sql && ! command -v sqlite3 >/dev/null; then exit 3; fi
-    if wants cpp && ! command -v g++ >/dev/null; then exit 3; fi
-    if wants c && ! command -v gcc >/dev/null; then exit 3; fi
+    if wants cpp && ! command -v g++ >/dev/null && ! command -v clang++ >/dev/null; then exit 3; fi
+    if wants c && ! command -v gcc >/dev/null && ! command -v clang >/dev/null; then exit 3; fi
     exit 0
 fi
 
@@ -273,7 +297,7 @@ if ! update; then
         printf 'Aktualizace se nezdařila. Spouštím nainstalovanou verzi…\n' >&2
         version=$old_version
     else
-        fail 'Hru se nepodařilo stáhnout nebo ověřit.'
+        fail 'Hru se nepodařilo stáhnout nebo ověřit. Zkontroluj připojení k internetu.'
     fi
 fi
 
@@ -310,8 +334,10 @@ EOF
         (printf '# Stahuji a ověřuji nástroje jazyků…\n'; install_tools 2> "$stage/problem" || :; printf '100\n') |
             zenity --progress --pulsate --auto-close --no-cancel --title='CodeMage' || :
         problem=$(<"$stage/problem")
+        problem+="${problem:+ }$absent_text"
         if [[ -n $problem ]]; then
-            zenity --warning --title='CodeMage' --text="$problem Hra je nainstalovaná a po spuštění to zkusí znovu." || :
+            zenity --warning --title='CodeMage' \
+                --text="$problem Hra je nainstalovaná. Chybějící nástroje přidáš, když instalátor spustíš znovu." || :
         fi
     else
         install_tools || problem=yes

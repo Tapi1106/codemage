@@ -77,8 +77,13 @@ func _open() -> void:
 
 
 func _terminal() -> void:
-	if not LanguageTools.open_terminal(ProjectFiles.folder(lang, id)):
-		report.emit("Nejdřív vytvoř složku." if Loc.language == "cs" else "Create the folder first.")
+	var cs := Loc.language == "cs"
+	var path := ProjectFiles.folder(lang, id)
+	if path == "" or not DirAccess.dir_exists_absolute(path):
+		report.emit("Nejdřív vytvoř složku." if cs else "Create the folder first.")
+	elif not LanguageTools.open_terminal(path):
+		report.emit("Terminál se nepodařilo otevřít. Otevři si ho ve složce projektu sám." if cs
+			else "Could not open a terminal. Open one in the project folder yourself.")
 
 
 func _start() -> void:
@@ -128,6 +133,9 @@ func _finish(points: Array) -> void:
 			_review()
 		else:
 			_complete()
+	elif LanguageTools.pending():
+		lines.append("Hra právě stahuje chybějící nástroje. Za chvíli to zkus znovu." if Loc.language == "cs"
+			else "The game is downloading the missing tools. Try again in a moment.")
 	report.emit("\n".join(lines))
 
 

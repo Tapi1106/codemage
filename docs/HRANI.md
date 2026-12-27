@@ -19,7 +19,7 @@ Godot, Visual Studio, VS Code ani Docker ke hraní **nepotřebuješ**.
 2. Spusť ho, vyber cílovou složku a nech zaškrtnuté jazyky, které se chceš učit. Případně zaškrtni zástupce na ploše. Hru si stáhne sám. Bez internetu ji nainstaluje z `CodeMage-Windows-x86_64.zip` a `release.tsv`, když leží ve stejné složce.
 3. Po dokončení otevři **CodeMage** z nabídky Start. Nástroje jsou ve složce hry, ve zbytku počítače se nic nemění.
 
-**Další jazyky** přidáš kdykoli: v nabídce Start otevři **CodeMage - jazyky** (nebo spusť znovu instalátor), zaškrtni je a klikni na **Přidat**.
+**Další jazyky** přidáš kdykoli: v nabídce Start otevři **CodeMage - jazyky** (nebo spusť znovu instalátor), zaškrtni je a klikni na **Přidat**. Kdo hru jen aktualizoval ze starší verze, zástupce v nabídce nemá a spustí `CodeMage Launcher.exe` ve složce hry. Nástroje jazyka, ve kterém právě hraješ, si hra stáhne sama.
 
 Výchozí složka je `%LOCALAPPDATA%\CodeMage`. Instalátor není digitálně podepsaný, proto Windows může ukázat modré okno „Systém Windows ochránil váš počítač“. Klikni na **Další informace** a **Přesto spustit**. Stahuj ho jen z odkazu výše.
 Při ručním odebrání smaž instalační složku a zástupce. Uložené hry najdeš v `%APPDATA%\Godot\app_userdata\CodeMage`.

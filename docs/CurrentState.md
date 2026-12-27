@@ -4,8 +4,10 @@
 
 - Instalátor nabídne jazyky a stáhne jejich překladač a Git. Spustit jde i znovu. Hra si chybějící nástroje dotáhne sama na pozadí.
 - `test_update.py` zkouší i nástroje (špatný součet, nefunkční program, souběh dvou procesů), prošel na Windows i v Ubuntu 24.04. Všechny archivy se na obou systémech stáhly a spustily, vyexportovaná hra pro Windows si dotáhla Javu.
-- `test_outside_tools` s nástroji od instalátoru prošel ve všech sedmi jazycích.
-- Neověřeno: okno instalátoru na skutečném linuxovém desktopu (jen s napodobeným `zenity`), pomalé připojení.
+- `test_outside_tools` s nástroji od instalátoru prošel ve všech sedmi jazycích. Celá sada: 982 testů, 981 prošlo, 1 čeká na sanitizer.
+- Nezávislá kontrola našla deset věcí, všechny jsou opravené: linuxový instalátor po neúspěšné instalaci balíčku tiše skončil, hra stahovala po neúspěchu při každém spuštění, zbytečně se stahoval Git a GCC, zůstávaly dočasné složky, starší balíček vracel novější hru.
+- Terminál z deníku v Linuxu: skript vyzkoušený v kontejneru s xterm, gnome-terminal, GNOME Console, Xfce Terminal, Konsole a kitty.
+- Neověřeno: okno instalátoru na skutečném linuxovém desktopu (jen s napodobeným `zenity`), terminály Ptyxis, Alacritty a foot, pomalé připojení.
 
 ## 2026-12-27 · Výuka pro samostatné programování (D-283 až D-294)
 

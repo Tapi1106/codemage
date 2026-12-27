@@ -1851,8 +1851,11 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 ## D-295 – Instalátor dodá nástroje všech jazyků
 
 - Hráč v instalátoru zaškrtne jazyky, které se chce učit (nová instalace má zaškrtnuté všechny), a dostane jejich skutečný překladač nebo interpret a Git. Instalátor jde spustit znovu a další jazyky přidat. Ve Windows je v nabídce Start jako „CodeMage - jazyky“, v Linuxu u ikony hry jako „Přidat jazyky“.
-- Když hráč hraje v jazyce, jehož nástroje chybí (zapomněl na ně, nebo přišel přes aktualizaci), hra zavolá svou přibalenou kopii instalátoru s `--tools <jazyk>`. Ta je stáhne na pozadí, hráč zatím hraje. Testy, editor ani hra bez okna nic nestahují.
+- Když hráč hraje v jazyce, jehož nástroje chybí (zapomněl na ně, nebo přišel přes aktualizaci), hra zavolá svou přibalenou kopii instalátoru s `--tools` a seznamem toho, co chybí: jazyk, `git`, nebo obojí. Ta to stáhne na pozadí, hráč zatím hraje. Testy, editor ani hra bez okna nic nestahují.
+- Stahuje se jen to, co hráč nemá. Git ne, když ho má v PATH. GCC hra sama nestahuje, když najde clang nebo Visual Studio. Stáhne ho až na hráčovu žádost (kontrola projektu, Znovu zkontrolovat C++), protože návody píšou `g++`.
 - Archivy jsou přímo od vydavatelů s pevnou verzí a SHA-256 v `Installer.cs` a `CodeMage-Instalator-Linux.sh`: OpenJDK 25 (Temurin), .NET SDK 10, Node.js 26, ve Windows i Python 3.14, SQLite, GCC (WinLibs) a MinGit. Zbytek v Linuxu dodá správce balíčků. Nástroj se přesune do složky hry, až když projde součet a zkušební spuštění.
-- Nástroje leží vedle složek s verzemi, takže je aktualizace hry nemaže. Systémová proměnná PATH se nemění, složky si do svého prostředí přidá jen hra. Terminál ve složce projektu proto otevírá tlačítko v deníku. Hráčův vlastní Git má přednost, u jazyků má přednost verze od instalátoru.
-- Chyba při stahování nástroje nezastaví instalaci ani hru. Hra to zkusí při dalším spuštění a při každé kontrole projektu.
+- Nástroje leží vedle složek s verzemi, takže je aktualizace hry nemaže. Systémová proměnná PATH se nemění, složky si do svého prostředí přidá jen hra. Terminál ve složce projektu proto otevírá tlačítko v deníku. V Linuxu mu hra předá složku i PATH skriptem `terminal.sh`, protože terminály GNOME prostředí hry nedědí. Hráčův vlastní Git má přednost, u jazyků má přednost verze od instalátoru.
+- Chyba při stahování nástroje nezastaví instalaci ani hru. Instalátor na konci řekne, co se nepodařilo. Hra to sama zkusí znovu nejdřív za den a na hráčovu žádost nejdřív za deset minut, jinak by nástroj, který nejde přidat, stahovala při každém spuštění. Čas neúspěchu si pamatuje v `language_tools.json` u uložených her.
+- Moc dlouhou cestu ve Windows pozná instalátor před stahováním (`--tools` vrátí 4). Kód 3 v Linuxu znamená, že zbytek musí doinstalovat správce balíčků.
+- Starší balíček vedle instalátoru nevrátí novější nainstalovanou hru.
 - Hra vypíná statistiky .NET pro programy, které sama spustí.

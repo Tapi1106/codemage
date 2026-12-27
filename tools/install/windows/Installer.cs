@@ -18,16 +18,16 @@ internal static class Installer
     private const string Manifest = "https://raw.githubusercontent.com/Tapi1106/codemage/main/tools/install/release.tsv";
     private const string Release = "https://github.com/Tapi1106/codemage/releases/download";
     private const string Package = "CodeMage-Windows-x86_64.zip";
-    // Oficiální archivy vydavatelů: jazyky, název, složka, MB ke stažení, MB na disku, adresa, SHA-256, program.
-    // Git potřebují projekty mimo hru ve všech jazycích. Pořadí je i pořadí stahování.
+    // Oficiální archivy vydavatelů: jazyky, název, složka, MB ke stažení, MB na disku, nejdelší cesta uvnitř,
+    // adresa, SHA-256, program. Git potřebují projekty mimo hru ve všech jazycích. Pořadí je i pořadí stahování.
     private const string ToolList =
-        "sql\tSQL (SQLite)\tsqlite-3.55.0\t5\t10\thttps://sqlite.org/2026/sqlite-tools-win-x64-3550000.zip\tdc37d68b0009281e489531dbd76b078161e5d002a08056ec4f79e6e31542ebfe\tsqlite3.exe\n" +
-        "python\tPython\tpython-3.14.11\t32\t113\thttps://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.zip\t3cc72b5a42e613a1927f9fcf8c595760164fb488ec86db37bda4d6c6f0e75d6e\tpython.exe\n" +
-        "javascript\tJavaScript (Node.js)\tnode-26.15.1\t39\t108\thttps://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip\td2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e\tnode-v26.15.1-win-x64/node.exe\n" +
-        "*\tGit\tgit-2.56.1\t50\t122\thttps://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip\te9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28\tcmd/git.exe\n" +
-        "java\tJava (OpenJDK)\tjava-25.0.5\t135\t290\thttps://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip\t849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b\tjdk-25.0.5.1+2/bin/javac.exe\n" +
-        "cpp c\tC++ a C (GCC)\tgcc-16.2.0\t264\t951\thttps://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip\t3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1\tmingw64/bin/g++.exe\n" +
-        "csharp\tC# (.NET)\tdotnet-10.0.405\t290\t774\thttps://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip\td88229e853e254122027af63a802d62bbc70e3e83779b1a7adfebb00def9c794\tdotnet.exe\n";
+        "sql\tSQL (SQLite)\tsqlite-3.55.0\t5\t10\t17\thttps://sqlite.org/2026/sqlite-tools-win-x64-3550000.zip\tdc37d68b0009281e489531dbd76b078161e5d002a08056ec4f79e6e31542ebfe\tsqlite3.exe\n" +
+        "python\tPython\tpython-3.14.11\t32\t113\t86\thttps://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.zip\t3cc72b5a42e613a1927f9fcf8c595760164fb488ec86db37bda4d6c6f0e75d6e\tpython.exe\n" +
+        "javascript\tJavaScript (Node.js)\tnode-26.15.1\t39\t108\t125\thttps://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip\td2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e\tnode-v26.15.1-win-x64/node.exe\n" +
+        "git\tGit\tgit-2.56.1\t50\t122\t63\thttps://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip\te9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28\tcmd/git.exe\n" +
+        "java\tJava (OpenJDK)\tjava-25.0.5\t135\t290\t74\thttps://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip\t849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b\tjdk-25.0.5.1+2/bin/javac.exe\n" +
+        "cpp c\tC++ a C (GCC)\tgcc-16.2.0\t264\t951\t111\thttps://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip\t3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1\tmingw64/bin/g++.exe\n" +
+        "csharp\tC# (.NET)\tdotnet-10.0.405\t290\t774\t145\thttps://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip\td88229e853e254122027af63a802d62bbc70e3e83779b1a7adfebb00def9c794\tdotnet.exe\n";
     private static readonly string ThisExe = Assembly.GetExecutingAssembly().Location;
     private static readonly Regex Version = new Regex(@"\Av[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9][a-zA-Z0-9.-]*)?\z");
     private static readonly Regex Hash = new Regex(@"\A[a-f0-9]{64}\z");
@@ -44,6 +44,7 @@ internal static class Installer
         if (args.Length == 2 && args[0] == "--tools")
         {
             try { InstallTools(ToolsRoot(), args[1].Split(','), Console.WriteLine); return 0; }
+            catch (PathTooLongException error) { Console.Error.WriteLine(error.Message); return 4; }
             catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
         }
         bool testPlay = args.Length == 2 && args[0] == "--play" && args[1] == "--test";
@@ -55,7 +56,7 @@ internal static class Installer
                 string root = testPlay ? Path.GetDirectoryName(ThisExe) : Path.GetFullPath(args[1]);
                 var game = InstallOrPlay(root, testPlay, Console.WriteLine, manifest);
                 if (!testPlay) CopyLauncher(root);
-                using (var process = Process.Start(GameProcess(game, "--headless --quit-after 8")))
+                using (var process = Process.Start(GameProcess(root, game, "--headless --quit-after 8")))
                 {
                     if (!process.WaitForExit(30000)) throw new IOException("Hra se při zkoušce neukončila.");
                     return process.ExitCode;
@@ -150,10 +151,18 @@ internal static class Installer
         try
         {
             if ((File.GetAttributes(stage) & FileAttributes.ReparsePoint) != 0) return;
+            string owner = Path.Combine(stage, Owner);
             if (stale)
             {
                 if (!Regex.IsMatch(Path.GetFileName(stage), @"\A\.setup-[0-9a-f]{32}\z")) return;
-                using (File.Open(Path.Combine(stage, Owner), FileMode.Open, FileAccess.Read, FileShare.None)) { }
+                using (File.Open(owner, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+            }
+            // Značka zmizí až poslední. Když antivirus nějaký soubor drží, příští běh složku pozná a dokončí to.
+            foreach (string entry in Directory.GetFileSystemEntries(stage))
+            {
+                if (String.Equals(entry, owner, StringComparison.OrdinalIgnoreCase)) continue;
+                if (Directory.Exists(entry)) Directory.Delete(entry, true);
+                else File.Delete(entry);
             }
             Directory.Delete(stage, true);
         }
@@ -165,9 +174,12 @@ internal static class Installer
     {
         internal string[] Languages;
         internal string Label, Folder, Url, Hash, Program;
-        internal int Download, Disk;
+        internal int Download, Disk, Longest;
 
-        internal bool Shared { get { return Languages[0] == "*"; } }
+        internal bool Shared { get { return Languages[0] == "git"; } }
+
+        // Pracovní složka přidá k cestě 43 znaků a Windows jich souboru dovolí 259.
+        internal bool TooLong(string root) { return root.Length + 43 + Longest > 255; }
 
         internal string Path(string root) { return System.IO.Path.Combine(root, Folder, Program.Replace('/', '\\')); }
 
@@ -178,7 +190,7 @@ internal static class Installer
     {
         return list.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split('\t')).Select(f => new Tool {
             Languages = f[0].Split(' '), Label = f[1], Folder = f[2], Download = int.Parse(f[3]), Disk = int.Parse(f[4]),
-            Url = f[5], Hash = f[6], Program = f[7]
+            Longest = int.Parse(f[5]), Url = f[6], Hash = f[7], Program = f[8]
         }).ToList();
     }
 
@@ -193,7 +205,7 @@ internal static class Installer
     }
 
     // Hra i ručně spuštěné okno mohou chtít totéž, druhý proto počká na prvního.
-    private static FileStream Lock(string root)
+    private static FileStream Lock(string root, Action<string> status)
     {
         for (int i = 0; ; i++)
         {
@@ -202,18 +214,33 @@ internal static class Installer
                 return new FileStream(Path.Combine(root, ".tools.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite,
                     FileShare.None, 1, FileOptions.DeleteOnClose);
             }
-            catch (IOException) { if (i == 7200) throw; }
-            catch (UnauthorizedAccessException) { if (i == 5) throw; }
+            catch (IOException error) { if (error.HResult != unchecked((int)0x80070020) || i == 7200) throw; }
+            catch (UnauthorizedAccessException) { if (i == 5) throw; }   // soubor, který předchozí držitel právě maže
+            if (i == 1) status("Čekám, až hra dokončí stahování nástrojů…");
             Thread.Sleep(1000);
         }
     }
 
-    // Nejdelší cesta v archivu .NET má 145 znaků, pracovní složka 43 a Windows dovolí 259.
-    private const int LongestRoot = 70;
+    private static bool OnPath(string program)
+    {
+        foreach (string folder in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            try { if (File.Exists(Path.Combine(folder.Trim().Trim('"'), program))) return true; }
+            catch (ArgumentException) { }
+        }
+        return false;
+    }
+
+    // Hráčův vlastní Git stačí.
+    private static bool NeedsGit(string root)
+    {
+        return !Tools().First(tool => tool.Shared).Installed(root) && !OnPath("git.exe");
+    }
+
     private const string LongPath = "Složka instalace má moc dlouhou cestu. Vyber kratší, třeba C:\\Hry\\CodeMage.";
 
-    // Chyba jednoho nástroje nezastaví ostatní. Hra bez nich běží dál a zkusí to znovu.
-    private static void InstallTools(string root, string[] languages, Action<string> status)
+    // wanted jsou jazyky a případně git. Chyba jednoho nástroje nezastaví ostatní, hra bez nich běží dál.
+    private static void InstallTools(string root, string[] wanted, Action<string> status)
     {
         string testBase = UpdateBase();
         List<Tool> tools = Tools();
@@ -224,25 +251,35 @@ internal static class Installer
             finally { File.Delete(file); }
             if (tools.Any(tool => !tool.Url.StartsWith(testBase + "/"))) throw new IOException("Neplatná místní adresa nástroje.");
         }
-        if (!tools.Any(tool => tool.Languages.Intersect(languages).Any())) throw new IOException("Neznámý jazyk.");
+        if (!tools.Any(tool => tool.Languages.Intersect(wanted).Any())) throw new IOException("Neznámý jazyk.");
         var failed = new List<string>();
         string reason = "";
-        using (Lock(root))
+        bool onlyLong = true;
+        using (Lock(root, status))
         {
-            var missing = tools.Where(tool => (tool.Shared || tool.Languages.Intersect(languages).Any()) && !tool.Installed(root)).ToList();
+            var missing = tools.Where(tool => tool.Languages.Intersect(wanted).Any() && !tool.Installed(root)).ToList();
             foreach (Tool tool in missing)
             {
                 string title = tool.Label + (missing.Count > 1 ? " (" + (missing.IndexOf(tool) + 1) + " z " + missing.Count + ")" : "");
-                try { InStage(root, stage => { InstallTool(root, stage, tool, title, status); return null; }); }
+                try
+                {
+                    // Dřív než se cokoli stáhne: rozbalení by na dlouhé cestě selhalo pokaždé znovu.
+                    if (tool.TooLong(root)) throw new PathTooLongException();
+                    InStage(root, stage => { InstallTool(root, stage, tool, title, status); return null; });
+                }
                 catch (Exception error)
                 {
                     Console.Error.WriteLine(tool.Label + ": " + error.Message);
                     failed.Add(tool.Label);
                     reason = error is PathTooLongException ? LongPath : error.Message;
+                    onlyLong = onlyLong && error is PathTooLongException;
                 }
             }
         }
-        if (failed.Count > 0) throw new IOException("Nepodařilo se přidat: " + string.Join(", ", failed) + ". " + reason);
+        if (failed.Count == 0) return;
+        string message = "Nepodařilo se přidat: " + string.Join(", ", failed) + ". " + reason;
+        if (onlyLong) throw new PathTooLongException(message);
+        throw new IOException(message);
     }
 
     private static void InstallTool(string root, string stage, Tool tool, string title, Action<string> status)
@@ -278,11 +315,15 @@ internal static class Installer
         }
     }
 
-    private static ProcessStartInfo GameProcess(string game, string arguments)
+    // Hra do v0.1.41 hledá GCC od instalátoru jen v PATH. Novější si složky nástrojů přidává sama.
+    private static ProcessStartInfo GameProcess(string root, string game, string arguments)
     {
         var start = new ProcessStartInfo(Path.Combine(game, "CodeMage.exe"), arguments) {
             WorkingDirectory = game, UseShellExecute = false
         };
+        Tool compiler = Tools().First(tool => tool.Program.EndsWith("g++.exe"));
+        if (compiler.Installed(root))
+            start.EnvironmentVariables["PATH"] = Path.GetDirectoryName(compiler.Path(root)) + ";" + Environment.GetEnvironmentVariable("PATH");
         return start;
     }
 
@@ -318,6 +359,13 @@ internal static class Installer
         finally { CleanStage(stage, false); }
     }
 
+    private static System.Version Number(string tag)
+    {
+        Match m = Regex.Match(tag, @"\Av([0-9]{1,6})\.([0-9]{1,6})\.([0-9]{1,6})");
+        return m.Success ? new System.Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value)) :
+            new System.Version(0, 0, 0);
+    }
+
     private static string Update(string root, string stage, bool play, Action<string> status, string manifest)
     {
         string active = Path.Combine(root, "active.txt");
@@ -326,6 +374,9 @@ internal static class Installer
         string localArchive = Path.Combine(sourceDirectory, Package);
         string testBase = UpdateBase();
         bool useLocal = !play && testBase == null && File.Exists(localManifest) && File.Exists(localArchive);
+        // Starší balíček vedle instalátoru nesmí vrátit novější nainstalovanou hru.
+        if (useLocal && File.Exists(active) && Number(File.ReadAllText(localManifest)) < Number(File.ReadAllText(active)))
+            useLocal = false;
         if (manifest == null && useLocal) manifest = File.ReadAllText(localManifest);
         if (manifest == null)
         {
@@ -514,13 +565,20 @@ internal static class Installer
             return languages.Where(box => box.Enabled && box.Checked).Select(box => (Tool)box.Tag);
         }
 
+        private bool WithGit()
+        {
+            try { return NeedsGit(destination.Text); }
+            catch (ArgumentException) { return false; }
+        }
+
         private string Summary()
         {
             var chosen = Chosen().ToList();
             if (chosen.Count == 0)
                 return HasGame() ? "Zaškrtni jazyky, které chceš přidat." : "Stáhne se jen hra. Nástroje jazyka si pak dotáhne sama.";
-            if (!HasGame() || !tools.First(t => t.Shared).Installed(destination.Text)) chosen.Add(tools.First(t => t.Shared));
-            return string.Format("Nástroje jazyků a Git: stáhne se {0} MB, na disku zaberou {1:0.0} GB.",
+            bool git = WithGit();
+            if (git) chosen.Add(tools.First(t => t.Shared));
+            return string.Format("Nástroje jazyků{0}: stáhne se {1} MB, na disku zaberou {2:0.0} GB.", git ? " a Git" : "",
                 chosen.Sum(t => t.Download), chosen.Sum(t => t.Disk) / 1024.0);
         }
 
@@ -535,14 +593,16 @@ internal static class Installer
         private async void Begin(bool play)
         {
             bool adding = !this.play && HasGame();
-            string[] chosen = Chosen().SelectMany(tool => tool.Languages).ToArray();
+            List<Tool> picked = Chosen().ToList();
+            if (picked.Count > 0 && WithGit()) picked.Add(tools.First(t => t.Shared));
+            string[] chosen = picked.SelectMany(tool => tool.Languages).ToArray();
             Enable(false);
             string result = null;
             try
             {
                 if (string.IsNullOrWhiteSpace(destination.Text)) throw new IOException("Vyber cílovou složku.");
                 string root = Path.GetFullPath(destination.Text);
-                if (chosen.Length > 0 && root.Length > LongestRoot) throw new IOException(LongPath);
+                if (picked.Any(tool => tool.TooLong(root))) throw new IOException(LongPath);
                 Action<string> report = text => Invoke(new Action(() => status.Text = text));
                 string game = await Task.Run(() => InstallOrPlay(root, play, report));
                 if (!play)
@@ -566,7 +626,7 @@ internal static class Installer
                 if (adding) result = "Hotovo. Jestli hra běží, spusť ji znovu.";
                 else
                 {
-                    Process.Start(GameProcess(game, ""));
+                    Process.Start(GameProcess(root, game, ""));
                     busy = false;
                     Close();
                 }

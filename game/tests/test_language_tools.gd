@@ -61,13 +61,51 @@ func test_root_matches_installer() -> void:
 	assert_eq(LanguageTools.root(base + "/CodeMage"), base + "/CodeMage")
 
 
-func test_missing_tools_and_java_version() -> void:
+func test_needed_tools_and_java_version() -> void:
 	OS.set_environment("PATH", base)
 	for lang in ["python", "javascript", "java", "csharp", "sql"]:
-		assert_true(LanguageTools.missing(lang), lang)
+		assert_eq(LanguageTools.needed(lang), [lang, "git"], lang)
+	_touch(_exe("git"))
+	_touch(_exe("node"))
+	assert_eq(LanguageTools.needed("javascript"), [], "nic nechybí")
+	assert_eq(LanguageTools.needed("sql"), ["sql"], "hráčův Git stačí")
 	assert_eq(LanguageTools.java_version("javac 25.0.5.1\n"), 25)
 	assert_eq(LanguageTools.java_version("javac 1.8.0_402"), 1)
 	assert_eq(LanguageTools.java_version("nesmysl"), 0)
+
+
+func test_gcc_is_not_downloaded_next_to_another_compiler() -> void:
+	OS.set_environment("PATH", base)
+	_touch(_exe("git"))
+	_touch(_exe("clang++"))
+	assert_eq(LanguageTools.needed("cpp"), [], "clang stačí")
+	if CompilerBackend.is_windows():
+		# vývojářův počítač může mít g++ mimo PATH
+		var gnu := ProjectRunner.new("cpp", {}, true)._find("g++") != ""
+		assert_eq(LanguageTools.needed("cpp", true), [] if gnu else ["cpp"], "návod píše g++")
+	_touch(_exe("g++"))
+	assert_eq(LanguageTools.needed("cpp", true), [])
+
+
+func test_failed_download_is_not_repeated_at_once() -> void:
+	assert_true(LanguageTools.may_try(0, 1000000, false), "nikdy neselhalo")
+	assert_false(LanguageTools.may_try(1000, 1000 + 3600, false))
+	assert_true(LanguageTools.may_try(1000, 1000 + 86400, false))
+	assert_false(LanguageTools.may_try(1000, 1000 + 60, true))
+	assert_true(LanguageTools.may_try(1000, 1000 + 3600, true), "hráč si řekl sám")
+	assert_true(LanguageTools.may_try(1000, 500, false), "hodiny vrácené zpět")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Settings.data_root()))
+	LanguageTools._remember("java", true)
+	assert_false(LanguageTools.may_try(LanguageTools._failures().java, Time.get_unix_time_from_system(), true))
+	LanguageTools._remember("java", false)
+	assert_false(LanguageTools._failures().has("java"))
+
+
+func test_terminal_script_carries_folder_and_path() -> void:
+	var script := LanguageTools.terminal_script("/home/a b/it's", "/hra/node-1:/usr/bin")
+	assert_true(script.begins_with("#!/bin/sh\n"))
+	assert_true("cd '/home/a b/it'\\''s' || exit\n" in script, script)
+	assert_true("PATH='/hra/node-1:/usr/bin'\n" in script, script)
 
 
 func test_tests_and_editor_never_download() -> void:
@@ -75,6 +113,7 @@ func test_tests_and_editor_never_download() -> void:
 	LanguageTools.ensure("java")
 	assert_false(LanguageTools.is_processing())
 	assert_false(LanguageTools.downloading())
+	assert_false(LanguageTools.pending())
 	assert_false(LanguageTools.open_terminal(base + "/neni"))
 
 

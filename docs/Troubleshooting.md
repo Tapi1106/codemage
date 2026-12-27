@@ -6,7 +6,11 @@ Předchozí test otevřel okno (`QuestEditor`, `GameWindow`) a skončil bez `clo
 
 ## Instalátor nepřidá .NET, Node.js nebo GCC: „moc dlouhá cesta“ (Windows)
 
-Nejdelší cesta v archivu .NET má 145 znaků, pracovní složka instalátoru 43 a Windows dovolí 259. Složka hry proto smí mít nejvýš 70 znaků (`LongestRoot`). Při zkouškách nedávej instalaci do hlubokých dočasných složek.
+Rozbalený nástroj má dlouhé vnitřní cesty (.NET 145 znaků, Node.js 125, GCC 111), pracovní složka instalátoru přidá 43 a Windows jich dovolí 259. Složka hry proto smí mít pro .NET nejvýš 67 znaků, pro Node.js 87 a pro GCC 101 (`Tool.TooLong`). Instalátor to pozná před stahováním, `--tools` vrátí 4 a hra to hráči řekne. Při zkouškách nedávej instalaci do hlubokých dočasných složek.
+
+## Hra nástroje jazyka nestahuje znovu
+
+Po neúspěchu to sama zkusí nejdřív za den, po kliknutí na Zkontrolovat nebo Znovu zkontrolovat C++ nejdřív za deset minut (D-295). Hned to jde přes instalátor: nabídka Start, **CodeMage - jazyky**. Při zkouškách smaž `language_tools.json` ve složce s uloženými hrami.
 
 ## 2. dějství C++ nespustí žádný program, překladač „chybí“ (Windows, do v0.1.41)
 

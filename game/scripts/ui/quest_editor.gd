@@ -73,6 +73,7 @@ func _init() -> void:
 	_compiler_check = Button.new()
 	_compiler_check.hide()
 	_compiler_check.pressed.connect(func(): _update_compiler_status(true))
+	LanguageTools.changed.connect(_tools_changed)
 	task_box.add_child(_compiler_check)
 	_meta = label("")
 	_meta.add_theme_color_override("font_color", UiTheme.DIM)
@@ -423,6 +424,12 @@ func open_master(q: Dictionary, on_done: Callable) -> void:
 	_open(q, str(q.title), str(q.story), str(q.starter_code))
 
 
+## Stahování kompilátoru skončilo: hráč nemusí mačkat tlačítko.
+func _tools_changed() -> void:
+	if _compiler_check.is_visible_in_tree():
+		_update_compiler_status(false)
+
+
 func _update_compiler_status(rescan: bool) -> void:
 	if not _compiler_check.visible:
 		return
@@ -433,9 +440,9 @@ func _update_compiler_status(rescan: bool) -> void:
 	_compiler_check.text = "Znovu zkontrolovat C++" if cs else "Check for C++ again"
 	if compiler.is_empty() and rescan:
 		LanguageTools.ensure("cpp", true)
-	if compiler.is_empty() and LanguageTools.downloading():
-		_story.text = "Hra právě stahuje kompilátor C++. Za chvíli stiskni Znovu zkontrolovat C++." if cs \
-			else "The game is downloading a C++ compiler. Select Check for C++ again in a moment."
+	if compiler.is_empty() and LanguageTools.pending():
+		_story.text = "Hra zkouší stáhnout kompilátor C++. Chvíli počkej." if cs \
+			else "The game is trying to download a C++ compiler. Wait a moment."
 	elif compiler.is_empty():
 		_story.text = ("Kompilátor C++ chybí. Nainstaluj ho v terminálu a potom stiskni Znovu zkontrolovat C++.\n"
 			if cs else "No C++ compiler found. Install it in a terminal, then select Check for C++ again.\n") + CompilerBackend.local_install_command()
