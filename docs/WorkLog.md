@@ -1,11 +1,11 @@
 # WorkLog
 
-## 2026-12-27 ? Vyd?no v0.1.42-playtest
+## 2026-12-27 · Vydáno v0.1.42-playtest
 
-Ve?ejn? bal??ky z fe0e24e0 a manifest v main jsou ov??en?. Spou?t?? ve Windows aktualizoval odd?lenou instalaci z v0.1.41 a hra se spustila. Linuxov? archiv se spustil v Ubuntu 24.04 bez grafiky.
+Veřejné balíčky z fe0e24e0 a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.41 a hra se spustila. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky.
 
-- M?stn? sestaven?, cpplite, test_update.py a GUT bez selh?n?. GUT vyk?zal 980 pr?chod? a 7 ?ekaj?c?ch kontrol. Po dopln?n? cest k JDK a .NET pro?el cel? test_outside_tools (6/6). Sanitizer s m?stn?m p?eklada?em nedostupn?. Godot p?i ukon?en? test? hl?sil 584 zb?vaj?c?ch instanc? a 14 prost?edk?.
-- SHA-256 v?ech p?ti soubor? souhlas? v n?vrhu i po anonymn?m sta?en?. Manifest zve?ejn?n a? po kontrole. Do?asn? instalace a bal??ky odstran?ny.
+- Místní sestavení, cpplite, test_update.py a GUT bez selhání. GUT vykázal 980 průchodů a 7 čekajících kontrol. Po doplnění cest k JDK a .NET prošel celý test_outside_tools (6/6). Sanitizer s místním překladačem nedostupný. Godot při ukončení testů hlásil 584 zbývajících instancí a 14 prostředků.
+- SHA-256 všech pěti souborů souhlasí v návrhu i po anonymním stažení. Manifest zveřejněn až po kontrole. Dočasné instalace a balíčky odstraněny.
 
 ## 2026-12-27 · Nástroje všech jazyků od instalátoru (D-295)
 
