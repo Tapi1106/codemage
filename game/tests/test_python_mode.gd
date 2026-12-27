@@ -408,6 +408,7 @@ func test_missing_function_is_explained_without_cpp() -> void:
 	var shown: String = editor.code_panel.diagnostics_view.get_parsed_text()
 	assert_true(shown.contains(str(Quests.defs["r1_q02"].entry)), shown)
 	assert_false(shown.contains("void") or shown.contains("&"), shown)
+	editor.close()   # otevřený editor drží hru zastavenou i pro další testy
 	var mistakes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/codex/mistakes.json")).mistakes
 	for code in mistakes:
 		for key in ["title", "how"]:
