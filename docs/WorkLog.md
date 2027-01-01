@@ -1,5 +1,14 @@
 # WorkLog
 
+## 2027-01-01 · Vydáno v0.1.43-playtest
+
+- cpplite bez chyb. GUT: 1005 testů, 1001 prošlo, 0 selhalo, 4 čekají (C# není nainstalované, sanitizer s místním překladačem nejde). `test_update.py` prošel na Windows i v Ubuntu 24.04.
+- SHA-256 všech pěti souborů hry a 54 filmů souhlasí po nahrání, balíčky a obě kvality filmů i po anonymním stažení. Manifest zveřejněn až potom.
+- Dvě nezávislé kontroly našly mimo jiné trvalou pauzu, když se pod filmem zavřelo okno hry, a čekání na zámek při změně kvality v Linuxu. Nálezy jsou opravené, změna kvality má test.
+- Plynulost: plná kvalita na 144Hz monitoru asi 138 snímků za sekundu při vytíženém procesoru, obraz se od zvuku neodchýlil o víc než 0,02 s.
+- Větev s prací na filmech je do main sloučená jedním commitem, její historie obsahuje stará velká videa a nepatří na GitHub.
+- Neověřeno: filmy na skutečném linuxovém desktopu, gamepad, průchod celou hrou se všemi spouštěči.
+
 ## 2027-01-01 · Filmy ve vysoké kvalitě a jejich stahování (D-297)
 
 - Všech 27 filmů je znovu vykreslených v 1920×816 se 144 snímky za sekundu. Dva filmy z první verze (probuzení u Ady, první kouzlo) ze hry vypadly.

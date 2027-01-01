@@ -1,5 +1,9 @@
 # CurrentState
 
+## 2027-01-01 · Vydáno v0.1.43-playtest
+
+Veřejné balíčky z cd13c45a, filmy ve vydání `films-1` a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.42, hra nabídla filmy, stáhla je a přehrála úvod. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky a stáhl filmy v úsporné kvalitě.
+
 ## 2027-01-01 · Filmové předěly z Blenderu (D-296, D-297)
 
 - Hra má 27 filmů, dohromady asi 22 minut: úvod světa, nástupy devíti bossů, příběhové předěly po bossech, návrat domů, přechod do druhého dějství, závěr, scéna po titulcích a devět filmů živlů. Mají hudbu a české i anglické titulky, mluvené slovo žádné.
