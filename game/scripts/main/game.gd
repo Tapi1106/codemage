@@ -94,6 +94,7 @@ var smithy: SmithyUI
 const FIRST_ARENA := "res://scenes/main/boss_r1.tscn"
 const FIRST_ARENA_REWARD := "arena_reward_inside:boss_r1"
 const FIRST_ARENA_CLEARED := "arena_reward:boss_r1"
+const VICTORY_FILM_DELAY := 1.35   ## film po porážce bosse začne až po vítězném nápisu
 const FirstPersonHands = preload("res://scripts/ui/first_person_hands.gd")
 var _first_person_hands: Control
 var build_editor: BuildEditor
@@ -508,11 +509,7 @@ func _ready() -> void:
 		_build_boss_bar()
 		boss.defeated.connect(_on_boss_defeated)
 		if BossIntro.wanted(self):
-			# D-190: cinematic příchodu bosse; návod ke Strážci až po něm
-			cinematic = BossIntro.new()
-			cinematic.setup(self)
-			cinematic.finished.connect(_after_boss_intro)
-			add_child(cinematic)
+			_start_boss_intro()
 		else:
 			_after_boss_intro()
 		if scene_path.get_file().begins_with("boss_") and "arena_reward:" + scene_path.get_file().get_basename() in GameState.flags:
@@ -527,6 +524,7 @@ func _ready() -> void:
 		window.visibility_changed.connect(_refresh_hud_windows)
 	if world_mode and _arrived_by_road:
 		hud.show_banner(RegionTravel.label_for(scene_path), Color("#ffe4aa"))   # vstup do dalšího kraje
+	_arrival_films.call_deferred()
 
 
 func _light_forest_route() -> void:
@@ -1120,6 +1118,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameState.quick_key(self, event.is_action_pressed("quick_save"))
 
 
+## D-190: cinematic příchodu bosse; návod ke Strážci až po něm. Filmový předěl bosse (Cinematics) hraje
+## před ním a herní nástup pak běží zkráceně. Bez filmu (nebo už viděného) vše jako dosud.
+func _start_boss_intro() -> void:
+	var trigger := "boss:" + boss.boss_id
+	var film := Cinematics.has_pending(trigger)
+	await Cinematics.play_trigger(trigger)
+	if film and (not is_inside_tree() or not is_instance_valid(boss)):
+		return
+	cinematic = BossIntro.new()
+	cinematic.setup(self, film)
+	cinematic.finished.connect(_after_boss_intro)
+	add_child(cinematic)
+
+
+## Filmový předěl po vítězství nad bossem – chvíli po pádu, ať dozní jeho poslední animace.
+func _victory_film(boss_id: String) -> void:
+	var trigger := "boss_defeated:" + boss_id
+	if Cinematics.has_pending(trigger):
+		await get_tree().create_timer(VICTORY_FILM_DELAY, true, false, true).timeout
+	if is_inside_tree() and not GameState._region_change_pending:
+		await Cinematics.play_trigger(trigger)
+
+
+## Začátek druhého dějství: film při prvním příchodu do jeho oblastí (jen v aktuální scéně, ne v testech).
+func _arrival_films() -> void:
+	var current := get_tree().current_scene
+	if region >= 10 and (current == self or current == null):
+		Cinematics.play_trigger("act2")
+
+
 func _after_boss_intro() -> void:
 	if boss and boss.boss_id == "type_guardian" and not GameState.flags.has("guardian_guide_seen"):
 		_show_guardian_guide()
@@ -1176,6 +1204,7 @@ func _on_boss_defeated(b: Boss) -> void:
 			else "Victory · the chest and exit portal are ready", Color("#f1cf8a"))
 		if self == get_tree().current_scene:
 			GameState.autosave()
+		_victory_film(b.boss_id)
 		return
 	if self == get_tree().current_scene and scene_path.get_file().begins_with("boss_"):
 		var arena := scene_path.get_file().get_basename()
@@ -1187,10 +1216,16 @@ func _on_boss_defeated(b: Boss) -> void:
 				GameState.flags.append("arena_scroll:" + arena + ":" + bonus)
 		Quests.on_boss_defeated(b.boss_id)
 		hud.show_banner("Vítězství · návrat k portálu" if Loc.language == "cs" else "Victory · returning to the portal", Color("#f1cf8a"))
-		await get_tree().create_timer(1.35, true, false, true).timeout
+		var film := Cinematics.has_pending("boss_defeated:" + b.boss_id)
+		await _victory_film(b.boss_id)
+		if not is_inside_tree():
+			return
+		if not film:
+			await get_tree().create_timer(1.35, true, false, true).timeout
 		_return_from_arena()
 		return
 	Quests.on_boss_defeated(b.boss_id)
+	_victory_film(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
 	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3)
 	var scroll := Skills.roll_scroll("boss")

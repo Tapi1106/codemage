@@ -71,6 +71,8 @@ func start_new_game(code_language := "cpp") -> void:
 	GameState.new_game(code_language)
 	load_curriculum(code_language)
 	GameState.tutorial_step = 0
+	# Úvodní filmy hrají ještě nad menu, prolog se načte v černé. Bez filmů se volání vrátí hned.
+	await Cinematics.play_trigger("new_game")
 	GameState.change_region(str(data.scene))
 
 
@@ -228,8 +230,9 @@ func enter_step(i: int) -> void:
 		panel.show_predict(s.predict)
 	if s.has("parsons") and panel:
 		panel.show_parsons(s.parsons)
-	if str(s.get("trigger", {}).get("type", "")) == "leave" and not "prologue_done" in GameState.flags:
-		GameState.flags.append("prologue_done")
+	if str(s.get("trigger", {}).get("type", "")) == "leave":
+		if not "prologue_done" in GameState.flags:
+			GameState.flags.append("prologue_done")
 	step_changed.emit(i)
 
 

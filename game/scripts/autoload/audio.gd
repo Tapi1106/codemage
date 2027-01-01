@@ -18,6 +18,8 @@ var _ambient: AudioStreamPlayer          ## D-195: zvuková kulisa regionu (smy�
 var _music_tween: Tween
 var _amb_tween: Tween
 var ducked := false                      ## D-195: hudba ztišená (rozhovor, editor kódu, okna)
+var film_hold := false                   ## běží filmový předěl: hudba a kulisa stojí (Cinematics)
+var _hold_tween: Tween
 var _duck_check := 0.0
 var _pool: Array[AudioStreamPlayer] = []
 var _pool3d: Array[AudioStreamPlayer3D] = []
@@ -79,6 +81,8 @@ func set_ducked(on: bool) -> void:
 	if ducked == on:
 		return
 	ducked = on
+	if film_hold:
+		return
 	if _music and _music.playing and not (_music_tween and _music_tween.is_running()):
 		create_tween().tween_property(_music, "volume_db", music_level_db(), 0.4)
 
@@ -173,6 +177,35 @@ func stop_music() -> void:
 	_music.stop()
 	_music_out.stop()
 	play_ambience("")
+
+
+## Filmový předěl: hudba a kulisa plynule utichnou a stojí, po filmu pokračují tam, kde přestaly.
+func hold_for_film(on: bool, seconds := 0.4) -> void:
+	if film_hold == on:
+		return
+	film_hold = on
+	if _hold_tween:
+		_hold_tween.kill()
+	if on:
+		if _music_tween:
+			_music_tween.kill()
+		if _amb_tween:
+			_amb_tween.kill()
+		_hold_tween = create_tween().set_parallel(true)
+		for p: AudioStreamPlayer in [_music, _music_out, _ambient]:
+			_hold_tween.tween_property(p, "volume_db", -40.0, seconds)
+		_hold_tween.chain().tween_callback(func():
+			for p: AudioStreamPlayer in [_music, _music_out, _ambient]:
+				p.stream_paused = true)
+		return
+	_music_out.stop()
+	for p: AudioStreamPlayer in [_music, _ambient]:
+		p.stream_paused = false
+	if current_ambience.is_empty():   # kulisa předchozího kraje zrovna dozněla pod filmem
+		_ambient.stop()
+	_hold_tween = create_tween().set_parallel(true)
+	_hold_tween.tween_property(_music, "volume_db", music_level_db(), seconds * 2.0).set_trans(Tween.TRANS_SINE)
+	_hold_tween.tween_property(_ambient, "volume_db", sfx_volume_db + AMBIENT_DB, seconds * 2.0).set_trans(Tween.TRANS_SINE)
 
 
 ## D-195: zvuková kulisa regionu (ptáci, vítr, žáby…) – smyčka pod hudbou, prolíná se.

@@ -55,6 +55,9 @@ func _ready() -> void:
 	Loc.language_changed.connect(_on_language_changed)
 	_first_item().grab_focus()
 	Audio.play_music("village")
+	Cinematics.files.changed.connect(_refresh_films)
+	if Cinematics.files.should_ask():
+		_offer_films.call_deferred()
 
 
 func _build_menu() -> void:
@@ -78,6 +81,9 @@ func _build_menu() -> void:
 	saves_browser = SaveBrowser.new()
 	saves_browser.changed.connect(_refresh_continue)
 	pages.add_page("saves", "Načíst hru" if cs else "Load game", saves_browser)
+	var films := Cinematics.gallery()
+	if not films.is_empty() or Cinematics.files.available():
+		pages.add_page("cinematics", "Filmy" if cs else "Cinematics", _cinematics_page(films), "", true)
 	pages.add_page("settings", Loc.t("ui.settings"), SettingsPanel.new(), "", true)
 	var keyboard := KeyboardSettings.new()
 	keyboard.close_requested.connect(pages.close)
@@ -313,6 +319,120 @@ func _submit_skip_test(feedback: VBoxContainer) -> void:
 		return
 	feedback.show()
 	pages.scroll_of("new").ensure_control_visible.call_deferred(feedback)
+
+
+# ---------------------------------------------------------------- filmy
+
+## Galerie filmových předělů v pořadí příběhu: viděné jde pustit znovu, neviděné jsou zamčené.
+func _cinematics_page(entries: Array) -> Control:
+	var cs := Loc.language == "cs"
+	var page := VBoxContainer.new()
+	page.name = "CinematicsGallery"
+	page.add_theme_constant_override("separation", 10)
+	if Cinematics.files.available():
+		_add_film_download(page)
+	_note(page, "Filmy, které jsi už viděl, si tu můžeš pustit znovu." if cs else "Watch the films you have already seen again.")
+	var number := 0
+	for entry: Dictionary in entries:
+		number += 1
+		var film := Button.new()
+		film.name = "Film_" + str(entry.id)
+		film.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		film.disabled = not entry.seen
+		if entry.seen:
+			film.text = "%d · %s" % [number, entry.title]
+			film.pressed.connect(Cinematics.play.bind(str(entry.id)))
+		else:
+			film.text = "%d · %s" % [number, "Zamčeno – film tě teprve čeká" if cs else "Locked – this film is still ahead of you"]
+		page.add_child(film)
+	return page
+
+
+## Stav stahování a volba kvality. Kvalita, která je na disku, se jen přepne.
+func _add_film_download(page: Control) -> void:
+	var cs := Loc.language == "cs"
+	var files: FilmFiles = Cinematics.files
+	var status := _note(page, _film_status(), UiTheme.TEXT)
+	status.name = "FilmStatus"
+	if files.downloading():
+		var timer := Timer.new()
+		timer.wait_time = 2.0
+		timer.autostart = true
+		timer.timeout.connect(func(): status.text = _film_status())
+		page.add_child(timer)
+	for quality: String in [FilmFiles.FULL, FilmFiles.SMALL]:
+		if files.complete(quality) and Settings.film_quality == quality:
+			continue
+		var button := Button.new()
+		button.name = "GetFilms_" + quality
+		button.text = _film_choice(quality)
+		if files.complete(quality):
+			button.text = ("Přepnout: " if cs else "Switch to: ") + button.text
+		button.disabled = files.current() == quality and Settings.film_quality == quality
+		button.pressed.connect(files.download.bind(quality))
+		page.add_child(button)
+
+
+func _film_choice(quality: String) -> String:
+	var size := String.num(Cinematics.files.bytes(quality) / 1e9, 1)
+	if Loc.language == "cs":
+		return ("Plná kvalita · %s GB" if quality == FilmFiles.FULL else "Úsporná, pro slabší počítače · %s GB") % size.replace(".", ",")
+	return ("Full quality · %s GB" if quality == FilmFiles.FULL else "Smaller, for slower computers · %s GB") % size
+
+
+func _film_status() -> String:
+	var cs := Loc.language == "cs"
+	var files: FilmFiles = Cinematics.files
+	if files.downloading():
+		var state := files.progress(files.current())
+		return ("Stahuji filmy: %d z %d hotovo. Hrát můžeš dál." if cs else "Downloading films: %d of %d ready. You can keep playing.") % [state.ready, state.films]
+	if files.error == FilmFiles.NO_SPACE:
+		return "Na disku není dost místa. Uvolni ho, nebo zvol úspornou kvalitu." if cs else "Not enough disk space. Free some up or pick the smaller quality."
+	if files.error != 0:
+		return "Některé filmy se nepodařilo stáhnout. Zkus to znovu, hotové se už stahovat nebudou." if cs else "Some films could not be downloaded. Try again; finished ones will be kept."
+	if Settings.film_quality != "" and files.complete(Settings.film_quality):
+		return "Filmy jsou stažené." if cs else "Films are downloaded."
+	return "Filmy se stahují zvlášť. Bez nich hra běží jako dřív." if cs else "Films are a separate download. The game runs without them."
+
+
+func _refresh_films() -> void:
+	var page := find_child("CinematicsGallery", true, false)
+	if page == null:
+		return
+	var fresh := _cinematics_page(Cinematics.gallery())
+	for child in page.get_children():
+		page.remove_child(child)
+		child.queue_free()
+	for child in fresh.get_children():
+		fresh.remove_child(child)
+		page.add_child(child)
+	fresh.free()
+
+
+## Hráč po aktualizaci o filmech neví a stahování je velké, proto se hra jednou zeptá.
+func _offer_films() -> void:
+	var cs := Loc.language == "cs"
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "OfferFilms"
+	dialog.theme = UiTheme.get_theme()
+	dialog.title = "Filmy" if cs else "Cinematics"
+	dialog.dialog_text = ("Příběh teď doprovázejí filmy. Stahují se zvlášť a hrát můžeš i během stahování.\nPozději je najdeš v hlavním menu pod Filmy."
+		if cs else "The story now comes with films. They are a separate download and you can play while it runs.\nYou can also get them later in the main menu under Cinematics.")
+	dialog.ok_button_text = _film_choice(FilmFiles.FULL)
+	dialog.cancel_button_text = "Teď ne" if cs else "Not now"
+	dialog.add_button(_film_choice(FilmFiles.SMALL), false, FilmFiles.SMALL)
+	dialog.confirmed.connect(Cinematics.files.download.bind(FilmFiles.FULL))
+	dialog.custom_action.connect(func(quality: StringName):
+		Cinematics.files.download(quality)
+		dialog.hide())
+	dialog.canceled.connect(func():
+		Settings.films_asked = true
+		Settings.save_settings())
+	dialog.visibility_changed.connect(func():
+		if not dialog.visible:
+			dialog.queue_free())
+	add_child(dialog)
+	dialog.popup_centered()
 
 
 # ---------------------------------------------------------------- drobnosti

@@ -4,7 +4,8 @@ extends Node
 ## pak se z nízkého úhlu zblízka dívá, jak se boss objeví – vyleze ze země, skočí z výšky, zhmotní se
 ## nebo se „vyrenderuje“ z chyb – zařve a objeví se titulek. Nakonec kamera plynule dojede do pohledu,
 ## který má hráč zvolený (3. osoba nad postavou, nebo oči postavy v 1. osobě), a hra pokračuje.
-## Při dalším příchodu do stejné arény se hraje zkrácená verze. Jakákoli klávesa / klik úvod přeskočí.
+## Při dalším příchodu do stejné arény (nebo po filmovém předělu bosse, Cinematics) se hraje zkrácená verze.
+## Jakákoli klávesa / klik úvod přeskočí.
 
 signal finished
 
@@ -20,7 +21,7 @@ const STYLE := {
 	"generic_mage": ["materialize", "roar_magic", 0],
 	"undefined_behavior": ["glitch", "roar_glitch", 3],
 }
-const EPITHET := {
+const EPITHET := {             ## v pořadí arén boss_r1 až boss_r9
 	"type_guardian": ["Hlídač prvního svitku", "Keeper of the First Scroll"],
 	"two_headed_wolf": ["Postrach Lesa Podmínek", "Terror of the Forest of Conditions"],
 	"avalanche_golem": ["Pán Smyčkových hor", "Lord of the Loop Mountains"],
@@ -90,7 +91,8 @@ static func wanted(game_node: Node) -> bool:
 	return current == game_node or current == null
 
 
-func setup(game_node: Node) -> void:
+## after_film: před úvodem běžel filmový předěl bosse, takže se hraje zkrácená verze.
+func setup(game_node: Node, after_film := false) -> void:
 	game = game_node
 	boss = game.boss
 	player = game.player
@@ -98,7 +100,7 @@ func setup(game_node: Node) -> void:
 	style = spec[0]
 	_roar = spec[1]
 	_element = spec[2]
-	short = GameState.flags.has(flag_for(boss.boss_id))
+	short = after_film or GameState.flags.has(flag_for(boss.boss_id))
 	if short:
 		t = SHORT_OFFSET
 	var away: Vector3 = player.global_position - boss.global_position

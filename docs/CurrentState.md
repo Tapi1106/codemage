@@ -1,5 +1,13 @@
 # CurrentState
 
+## 2027-01-01 · Filmové předěly z Blenderu (D-296, D-297)
+
+- Hra má 27 filmů, dohromady asi 22 minut: úvod světa, nástupy devíti bossů, příběhové předěly po bossech, návrat domů, přechod do druhého dějství, závěr, scéna po titulcích a devět filmů živlů. Mají hudbu a české i anglické titulky, mluvené slovo žádné.
+- Vznikají v dílně `tools/cinematics/` ze skutečných herních míst a postav, zásady jsou v `docs/CINEMATICS.md`.
+- Nejsou v balíčku hry. Stahují se zvlášť ve dvou kvalitách (1920×816 se 144 snímky, 1280×544 se 72 snímky) z vydání `films-1`. Nabídne je instalátor, po aktualizaci jednou hlavní menu a kdykoli stránka Filmy. Stahuje se na pozadí a bez filmů hra běží jako dřív.
+- Hra filmy pouští ve spouštěčích příběhu (autoload `Cinematics`), viděné jsou v galerii hlavního menu, předěly jde vypnout v nastavení.
+- Známé mezery: hra nemá závěrečné titulky (film po titulcích hraje hned po závěru). Neověřeno: gamepad, průchod celou hrou se všemi spouštěči.
+
 ## 2026-12-27 · Vydáno v0.1.42-playtest
 
 Veřejné balíčky z fe0e24e0 a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.41 a hra se spustila. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky.

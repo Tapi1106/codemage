@@ -50,6 +50,10 @@ Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 - **Commit + push** po každém logickém kroku (malé, srozumitelné commity v češtině). Před prací `git pull`.
 - **Assety a data se generují** (`tools/art/build_all.py`, `tools/data/*.py`, `tools/maps/build_maps.py`) a výsledky
   se commitují (D-035) – needituj vygenerované soubory ručně, uprav generátor a spusť ho.
+- **Filmové předěly (cinematiky)** se vyrábějí v Blenderu podle `docs/CINEMATICS.md`. Zásady v něm jsou trvalé
+  pravidlo zadavatele: každý předěl je filmová scéna (režie, kamera v 3D prostoru, světlo, živé prostředí, hrající
+  postavy, střih, zvuk), ne záznam hraní. Před finálním renderem je povinná kontrola celého průběhu.
+  Hotová videa se generují (`tools/cinematics/build.py`) a needitují se ručně.
 - Herní texty a obsah questů/Kodexu/prologu jsou v generátorech `tools/data/region1_content.py` a `tools/data/onboarding_content.py`.
 - Konce řádků řídí `.gitattributes` (LF; `.ps1/.bat` CRLF).
 

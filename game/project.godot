@@ -43,6 +43,7 @@ Knowledge="*res://scripts/autoload/knowledge.gd"
 Tutorial="*res://scripts/autoload/tutorial.gd"
 LauncherUpdate="*res://scripts/autoload/launcher_update.gd"
 LanguageTools="*res://scripts/autoload/language_tools.gd"
+Cinematics="*res://scripts/autoload/cinematics.gd"
 
 [shader_globals]
 

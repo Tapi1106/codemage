@@ -11,6 +11,7 @@ import sys
 import tarfile
 import tempfile
 import threading
+import time
 import uuid
 import zipfile
 
@@ -44,7 +45,25 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if server.cut and self.path != "/release.tsv":
             data = data[:len(data) // 2]
+        time.sleep(server.pause)
+        if self.path == server.slow:     # pomalé připojení: půlka souboru a dlouho nic
+            self.wfile.write(data[:len(data) // 2])
+            self.wfile.flush()
+            time.sleep(20)
+            return
         self.wfile.write(data)
+
+
+FILMS = {"full-uvod-11111111.ogv": b"uvod" * 5000, "full-boss-22222222.ogv": b"boss" * 9000, "small-uvod-33333333.ogv": b"maly" * 100}
+
+
+def film_list(wrong=None, size=None):
+    """Seznam filmů, jak ho vyrábí build_films.py."""
+    rows = []
+    for name, data in FILMS.items():
+        checksum = "0" * 64 if name == wrong else hashlib.sha256(data).hexdigest()
+        rows.append("\t".join([name.split("-")[0], name.split("-")[1], name, str(size or len(data)), checksum, "films-1"]) + "\n")
+    return "".join(rows)
 
 
 def fixtures(work, source):
@@ -67,7 +86,10 @@ def fixtures(work, source):
                         'File.WriteAllText("../ran", Directory.GetCurrentDirectory()); }}')
         csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
         subprocess.run([csc, "/nologo", "/target:winexe", "/out:" + str(windows / "CodeMage.exe"), stub], check=True)
-        subprocess.run([sys.executable, HERE / "build_release.py", FIRST, exports, source], check=True)
+        listed = work / "films.tsv"
+        listed.write_text(film_list(), encoding="ascii", newline="\n")
+        subprocess.run([sys.executable, HERE / "build_release.py", FIRST, exports, source], check=True,
+                       env=dict(os.environ, CODEMAGE_FILMS_LIST=str(listed)))
         verify_packages(source)
         print("OK  Obsah spouštěčů v obou archivech a práva 0755")
         return source / "CodeMage-Instalator-Windows.exe"
@@ -78,6 +100,9 @@ def fixtures(work, source):
     with tarfile.open(source / PACKAGE, "w:gz") as archive:
         archive.add(linux, "CodeMage")
         archive.add(installer, "CodeMage/launcher/CodeMage.sh")
+        listed = work / "films.tsv"
+        listed.write_text(film_list(), encoding="ascii", newline="\n")
+        archive.add(listed, "CodeMage/launcher/films.tsv")
     return installer
 
 
@@ -196,6 +221,81 @@ def check_tools(root, env, server, base):
     server.files.clear()
 
 
+def check_films(root, env, server):
+    """Filmy: navázání po chybě, chybný součet, plný disk, poškozený seznam a dva procesy najednou."""
+    helper = root / FIRST / "launcher" / LAUNCHER
+    listed = helper.with_name("films.tsv")
+    folder = root / "films"
+    intro, boss, small = (folder / name for name in FILMS)
+
+    def start(quality):
+        return subprocess.Popen([*([] if WINDOWS else ["bash"]), helper, "--get-films", quality], cwd=root, env=env)
+
+    def run(quality="full"):
+        server.requests.clear()
+        code = start(quality).wait(90)
+        assert not list(root.glob(".setup-*")), list(root.iterdir())
+        return code
+
+    server.files = {f"/films-1/{name}": data for name, data in FILMS.items()}
+    good = server.files.pop("/films-1/" + boss.name)
+    assert run() == 1 and intro.read_bytes() == FILMS[intro.name] and not boss.exists()
+    print("OK  Chybějící film nezastaví ostatní")
+    server.files["/films-1/" + boss.name] = good
+    assert run() == 0 and server.requests == ["/films-1/" + boss.name], server.requests
+    assert boss.read_bytes() == good and not small.exists()
+    print("OK  Další běh stáhne jen to, co chybí")
+    assert run() == 0 and server.requests == []
+    boss.write_bytes(b"kus")
+    assert run() == 0 and boss.read_bytes() == good
+    print("OK  Neúplný soubor se stáhne znovu")
+    boss.unlink()
+    listed.write_text(film_list(wrong=boss.name), encoding="ascii", newline="\n")
+    assert run() == 1 and not boss.exists()
+    print("OK  Chybný součet filmu")
+    listed.write_text(film_list(size=10 ** 11 * 9), encoding="ascii", newline="\n")
+    assert run() == 5 and server.requests == []
+    print("OK  Plný disk se pozná před stahováním")
+    listed.write_text(film_list().replace(boss.name, "../boss.ogv"), encoding="ascii", newline="\n")
+    assert run() == 1 and server.requests == [] and not (root / "boss.ogv").exists()
+    print("OK  Cesta mimo složku filmů se odmítne")
+    listed.write_text(film_list(), encoding="ascii", newline="\n")
+    assert run("nesmysl") != 0 and server.requests == []
+    both = [start("small"), start("small")]
+    assert all(process.wait(60) == 0 for process in both) and small.exists()
+    assert server.requests.count("/films-1/" + small.name) == 1, server.requests
+    print("OK  Dva procesy najednou stáhnou film jen jednou")
+    for path in (intro, small):
+        path.unlink()
+    server.slow = "/films-1/" + intro.name
+    server.requests.clear()
+    first = start("full")
+    while server.slow not in server.requests:
+        time.sleep(0.1)
+    time.sleep(0.5)
+    first.kill()                         # tak hra zastaví stahování, když hráč zvolí druhou kvalitu
+    begun = time.monotonic()
+    assert start("small").wait(60) == 0 and small.exists() and not intro.exists()
+    assert time.monotonic() - begun < 10, "druhá kvalita čekala na zastavené stahování"
+    print("OK  Přepnutí kvality během stahování nečeká")
+    server.slow = None
+    # Hra mezitím skončila a stahování běží dál: nová volba ho zastaví po rozdělaném filmu.
+    intro.unlink(missing_ok=True)
+    boss.unlink(missing_ok=True)
+    small.unlink()
+    server.pause = 3
+    server.requests.clear()
+    first = start("full")
+    while not server.requests:
+        time.sleep(0.1)
+    assert start("small").wait(60) == 0 and small.exists()
+    assert first.wait(60) == 0 and intro.exists() and not boss.exists()
+    print("OK  Nová volba kvality zastaví i stahování z minulého spuštění")
+    server.pause = 0
+    assert run() == 0 and boss.exists()
+    server.files.clear()
+
+
 def exercise(work, server):
     source = work / "source"
     installer = fixtures(work, source)
@@ -223,6 +323,8 @@ def exercise(work, server):
     env["CODEMAGE_UPDATE_BASE"] = base
     server.archive = (source / PACKAGE).read_bytes()
     server.cut = False
+    server.slow = None
+    server.pause = 0
     server.requests = []
     server.files = {}
 
@@ -252,6 +354,7 @@ def exercise(work, server):
     if WINDOWS:
         check_replacement(root, env)
     check_tools(root, env, server, base)
+    check_films(root, env, server)
     publish(NEXT)
     env["CODEMAGE_UPDATE_BASE"] = base.replace("127.0.0.1", "localhost")
     check("Aktualizace přes localhost", NEXT, play, ["/release.tsv", f"/{NEXT}/{PACKAGE}"])

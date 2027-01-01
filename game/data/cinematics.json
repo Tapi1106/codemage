@@ -1,0 +1,761 @@
+{
+ "intro_world": {
+  "title": {
+   "cs": "Svět CodeMage",
+   "en": "The World of CodeMage"
+  },
+  "duration": 137.5,
+  "order": 10,
+  "trigger": "new_game",
+  "captions": [
+   {
+    "from": 1.2,
+    "to": 5.0,
+    "cs": "Svět CodeMage je psaný Jazykem Stvoření.",
+    "en": "The world of CodeMage is written in the Language of Creation."
+   },
+   {
+    "from": 18.6,
+    "to": 22.8,
+    "cs": "Kouzla v něm drží domy, mosty i každé světlo.",
+    "en": "Its spells hold up the houses, the bridges and every light."
+   },
+   {
+    "from": 52.0,
+    "to": 56.4,
+    "cs": "Kdo zná Jazyk, umí svět měnit.",
+    "en": "Those who know the Language can change the world."
+   },
+   {
+    "from": 106.8,
+    "to": 111.2,
+    "cs": "Teď ale světla jedno po druhém hasnou.",
+    "en": "But now the lights are going out, one by one."
+   },
+   {
+    "from": 125.0,
+    "to": 128.8,
+    "cs": "Svět potřebuje nového mága.",
+    "en": "The world needs a new mage."
+   }
+  ]
+ },
+ "boss_type_guardian": {
+  "title": {
+   "cs": "Strážce Typů",
+   "en": "The Type Guardian"
+  },
+  "duration": 56.0,
+  "order": 100,
+  "trigger": "boss:type_guardian",
+  "captions": [
+   {
+    "from": 7.6,
+    "to": 11.8,
+    "cs": "Pevnost na severu prý hlídá Strážce Typů.",
+    "en": "They say the Type Guardian watches over the northern fortress."
+   },
+   {
+    "from": 45.6,
+    "to": 49.3,
+    "cs": "Každý tvar zapadne jen na své místo.",
+    "en": "Each shape fits only its own place."
+   },
+   {
+    "from": 49.6,
+    "to": 52.8,
+    "cs": "Složený štít tlumí zásahy.",
+    "en": "The finished shield softens every hit."
+   }
+  ]
+ },
+ "boss_two_headed_wolf": {
+  "title": {
+   "cs": "Dvouhlavý Vlk",
+   "en": "The Two-Headed Wolf"
+  },
+  "duration": 52.0,
+  "order": 101,
+  "trigger": "boss:two_headed_wolf",
+  "captions": [
+   {
+    "from": 1.2,
+    "to": 5.6,
+    "cs": "Na mýtině za brodem prý řádí Dvouhlavý Vlk.",
+    "en": "They say a Two-Headed Wolf prowls the clearing beyond the ford."
+   },
+   {
+    "from": 40.8,
+    "to": 44.4,
+    "cs": "Každá hlava má jinou podmínku.",
+    "en": "Each head has its own condition."
+   },
+   {
+    "from": 45.0,
+    "to": 47.8,
+    "cs": "Jedna hlídá list. Druhá tebe.",
+    "en": "One watches the leaf. The other watches you."
+   }
+  ]
+ },
+ "boss_avalanche_golem": {
+  "title": {
+   "cs": "Lavinový Golem",
+   "en": "The Avalanche Golem"
+  },
+  "duration": 51.0,
+  "order": 102,
+  "trigger": "boss:avalanche_golem",
+  "captions": [
+   {
+    "from": 1.4,
+    "to": 5.8,
+    "cs": "Golem čeká na vrcholu nad průsmykem.",
+    "en": "The Golem waits on the summit above the pass."
+   },
+   {
+    "from": 40.0,
+    "to": 43.8,
+    "cs": "Golem opakuje pořád totéž.",
+    "en": "The Golem repeats the same thing again and again."
+   },
+   {
+    "from": 44.4,
+    "to": 48.4,
+    "cs": "Počítej kola a hlídej, kdy to skončí.",
+    "en": "Count the rounds and watch for when it ends."
+   }
+  ]
+ },
+ "boss_archivist": {
+  "title": {
+   "cs": "Archivář",
+   "en": "The Archivist"
+  },
+  "duration": 56.6,
+  "order": 103,
+  "trigger": "boss:archivist",
+  "captions": [
+   {
+    "from": 1.2,
+    "to": 5.2,
+    "cs": "Ve Velké knihovně sídlí Archivář.",
+    "en": "The Archivist dwells in the Great Library."
+   },
+   {
+    "from": 50.1,
+    "to": 53.1,
+    "cs": "Malé kouzlo vloží do většího…",
+    "en": "He puts a small spell inside a bigger one…"
+   },
+   {
+    "from": 53.2,
+    "to": 56.2,
+    "cs": "…a to do ještě většího.",
+    "en": "…and that one inside an even bigger one."
+   }
+  ]
+ },
+ "boss_hydra": {
+  "title": {
+   "cs": "Hydra",
+   "en": "The Hydra"
+  },
+  "duration": 50.0,
+  "order": 104,
+  "trigger": "boss:hydra",
+  "captions": [
+   {
+    "from": 0.9,
+    "to": 5.2,
+    "cs": "Hladina Bažiny Polí je až příliš klidná.",
+    "en": "The water of the Array Swamp lies far too still."
+   },
+   {
+    "from": 42.8,
+    "to": 46.1,
+    "cs": "Hydra útočí hlavou za hlavou.",
+    "en": "The Hydra strikes one head after another."
+   },
+   {
+    "from": 46.35,
+    "to": 49.6,
+    "cs": "Kdo zná pořadí, ví, která přijde teď.",
+    "en": "Know the order, and you know which comes next."
+   }
+  ]
+ },
+ "boss_dangling_shadow": {
+  "title": {
+   "cs": "Stín Dangling",
+   "en": "The Dangling Shadow"
+  },
+  "duration": 47.1,
+  "order": 105,
+  "trigger": "boss:dangling_shadow",
+  "captions": [
+   {
+    "from": 1.0,
+    "to": 5.2,
+    "cs": "V Propasti Ukazatelů svítí nit. Prý vede k cíli.",
+    "en": "A thread glows in the Abyss of Pointers. They say it leads to a goal."
+   },
+   {
+    "from": 40.85,
+    "to": 43.55,
+    "cs": "Nit zůstala. Její cíl zmizel.",
+    "en": "The thread is still here. Its goal is gone."
+   },
+   {
+    "from": 43.65,
+    "to": 46.4,
+    "cs": "Než po niti půjdeš, zjisti, kam vede.",
+    "en": "Before you follow a thread, find out where it leads."
+   }
+  ]
+ },
+ "boss_inheritance_knight": {
+  "title": {
+   "cs": "Rytíř Dědičnosti",
+   "en": "The Knight of Inheritance"
+  },
+  "duration": 57.5,
+  "order": 106,
+  "trigger": "boss:inheritance_knight",
+  "captions": [
+   {
+    "from": 1.4,
+    "to": 5.8,
+    "cs": "Bránu Citadely prý hlídá Rytíř Dědičnosti.",
+    "en": "They say the Knight of Inheritance guards the Citadel gate."
+   },
+   {
+    "from": 37.0,
+    "to": 40.2,
+    "cs": "Kouzla zdědil po svých předcích.",
+    "en": "He inherited his spells from his ancestors."
+   },
+   {
+    "from": 48.5,
+    "to": 52.1,
+    "cs": "Začíná stejně jako oni…",
+    "en": "He begins just as they did…"
+   },
+   {
+    "from": 52.5,
+    "to": 55.6,
+    "cs": "…ale konec si umí změnit.",
+    "en": "…but he can change the ending."
+   }
+  ]
+ },
+ "boss_generic_mage": {
+  "title": {
+   "cs": "Generický Mág",
+   "en": "The Generic Mage"
+  },
+  "duration": 52.0,
+  "order": 107,
+  "trigger": "boss:generic_mage",
+  "captions": [
+   {
+    "from": 1.2,
+    "to": 5.6,
+    "cs": "Na vrcholu Věže Šablon sídlí Generický Mág.",
+    "en": "At the top of the Tower of Templates lives the Generic Mage."
+   },
+   {
+    "from": 35.0,
+    "to": 38.9,
+    "cs": "Jeden pohyb hole. A poslechne ho každý tvar.",
+    "en": "One move of the staff. And every shape obeys it."
+   },
+   {
+    "from": 39.6,
+    "to": 42.8,
+    "cs": "Stejný pohyb zvládneš i ty.",
+    "en": "You can make the same move, too."
+   }
+  ]
+ },
+ "boss_undefined_behavior": {
+  "title": {
+   "cs": "Undefined Behavior",
+   "en": "Undefined Behavior"
+  },
+  "duration": 51.9,
+  "order": 108,
+  "trigger": "boss:undefined_behavior",
+  "captions": [
+   {
+    "from": 1.2,
+    "to": 5.6,
+    "cs": "V srdci Jádra přestávají platit pravidla.",
+    "en": "In the heart of the Core, the rules stop working."
+   },
+   {
+    "from": 17.9,
+    "to": 20.8,
+    "cs": "Stejný pokus, jiný výsledek.",
+    "en": "Same try, different result."
+   },
+   {
+    "from": 44.8,
+    "to": 48.6,
+    "cs": "Jen hůl stojí rovně. Podle ní poznáš, co se vychýlilo.",
+    "en": "Only the staff stands straight. It shows you what has shifted."
+   }
+  ]
+ },
+ "memory_guardian": {
+  "title": {
+   "cs": "Vzpomínka Strážce",
+   "en": "The Guardian's Memory"
+  },
+  "duration": 68.6,
+  "order": 200,
+  "trigger": "boss_defeated:type_guardian",
+  "captions": [
+   {
+    "from": 15.2,
+    "to": 19.4,
+    "cs": "Kdysi hlídal školu ve Vesnici Proměnných.",
+    "en": "Once, he guarded the school in the Village of Variables."
+   },
+   {
+    "from": 45.6,
+    "to": 49.6,
+    "cs": "Dával pozor, aby se nic neztratilo.",
+    "en": "He made sure that nothing was ever lost."
+   },
+   {
+    "from": 58.4,
+    "to": 62.0,
+    "cs": "Teď už může odpočívat.",
+    "en": "Now he can rest."
+   }
+  ]
+ },
+ "omen_reflection": {
+  "title": {
+   "cs": "Odraz",
+   "en": "Reflection"
+  },
+  "duration": 59.0,
+  "order": 210,
+  "trigger": "boss_defeated:two_headed_wolf",
+  "captions": [
+   {
+    "from": 1.4,
+    "to": 5.6,
+    "cs": "Vlk je poražený. Les konečně ztichl.",
+    "en": "The wolf is beaten. The forest is quiet at last."
+   },
+   {
+    "from": 20.4,
+    "to": 24.2,
+    "cs": "Klidná voda ukáže všechno, co je kolem.",
+    "en": "Still water shows everything around it."
+   },
+   {
+    "from": 41.9,
+    "to": 45.4,
+    "cs": "Za zády mu nikdo nestál.",
+    "en": "No one was standing behind him."
+   },
+   {
+    "from": 52.0,
+    "to": 56.0,
+    "cs": "Na břehu ne. Jen ve vodě.",
+    "en": "Not on the bank. Only in the water."
+   }
+  ]
+ },
+ "campfire_ada": {
+  "title": {
+   "cs": "U ohně",
+   "en": "By the Fire"
+  },
+  "duration": 68.6,
+  "order": 220,
+  "trigger": "boss_defeated:archivist",
+  "captions": [
+   {
+    "from": 1.2,
+    "to": 5.6,
+    "cs": "Později v noci, za Městem Funkcí.",
+    "en": "Later that night, outside the City of Functions."
+   },
+   {
+    "from": 22.4,
+    "to": 26.7,
+    "cs": "Katalogy jsou zase volné. To je tvoje zásluha.",
+    "en": "The catalogues are free again, thanks to you."
+   },
+   {
+    "from": 28.6,
+    "to": 31.9,
+    "cs": "Ukážeš mi své kouzlo?",
+    "en": "Will you show me your spell?"
+   },
+   {
+    "from": 39.0,
+    "to": 42.2,
+    "cs": "To přece zvládnu taky.",
+    "en": "Surely I can do that too."
+   },
+   {
+    "from": 56.8,
+    "to": 60.5,
+    "cs": "I mistryně se pořád učí.",
+    "en": "Even a master is still learning."
+   }
+  ]
+ },
+ "life_returns": {
+  "title": {
+   "cs": "Život se vrací",
+   "en": "Life Returns"
+  },
+  "duration": 63.0,
+  "order": 230,
+  "trigger": "boss_defeated:hydra",
+  "captions": [
+   {
+    "from": 1.0,
+    "to": 6.6,
+    "cs": "Kvůli Hydře se cestě k Bažině Polí každý vyhýbal.",
+    "en": "Because of the Hydra, everyone kept away from the road to the Swamp of Arrays."
+   },
+   {
+    "from": 19.0,
+    "to": 22.2,
+    "cs": "Posel: Hydra je pryč!",
+    "en": "Messenger: The Hydra is gone!"
+   },
+   {
+    "from": 22.6,
+    "to": 25.9,
+    "cs": "Strážný: Tak otevřeme bránu!",
+    "en": "Guard: Then let us open the gate!"
+   },
+   {
+    "from": 56.4,
+    "to": 61.4,
+    "cs": "Cesta k Bažině Polí je zase volná.",
+    "en": "The road to the Swamp of Arrays is open again."
+   }
+  ]
+ },
+ "return_home": {
+  "title": {
+   "cs": "Návrat domů",
+   "en": "Coming Home"
+  },
+  "duration": 65.0,
+  "order": 250,
+  "trigger": "boss_defeated:generic_mage",
+  "captions": [
+   {
+    "from": 1.0,
+    "to": 4.8,
+    "cs": "Věž Šablon je volná.",
+    "en": "The Tower of Templates is free."
+   },
+   {
+    "from": 6.6,
+    "to": 10.2,
+    "cs": "Doma. Tady to všechno začalo.",
+    "en": "Home. This is where it all began."
+   },
+   {
+    "from": 11.4,
+    "to": 15.4,
+    "cs": "Jenže i tady světla zhasla.",
+    "en": "But here, too, the lights have gone out."
+   },
+   {
+    "from": 38.6,
+    "to": 41.6,
+    "cs": "Svítí! Ono to svítí!",
+    "en": "It's glowing! It's really glowing!"
+   },
+   {
+    "from": 49.4,
+    "to": 53.6,
+    "cs": "Stačí jedno světlo, aby se probudila ostatní.",
+    "en": "One light is enough to wake all the others."
+   },
+   {
+    "from": 60.6,
+    "to": 64.2,
+    "cs": "Teď zbývá jen Jádro.",
+    "en": "Now only the Core remains."
+   }
+  ]
+ },
+ "act2_gate": {
+  "title": {
+   "cs": "Brána Překladače",
+   "en": "The Compiler Gate"
+  },
+  "duration": 64.6,
+  "order": 300,
+  "trigger": "act2",
+  "captions": [
+   {
+    "from": 1.6,
+    "to": 5.4,
+    "cs": "V Jádru je konečně ticho.",
+    "en": "At last, the Core is silent."
+   },
+   {
+    "from": 10.8,
+    "to": 14.4,
+    "cs": "Jedna kapitola končí.",
+    "en": "One chapter ends."
+   },
+   {
+    "from": 28.2,
+    "to": 32.2,
+    "cs": "Za východními dveřmi začíná nový kraj.",
+    "en": "Beyond the eastern doors, a new land begins."
+   },
+   {
+    "from": 43.6,
+    "to": 48.2,
+    "cs": "Druhé dějství: Za Branou",
+    "en": "Act Two: Beyond the Gate"
+   },
+   {
+    "from": 53.4,
+    "to": 57.3,
+    "cs": "Strážkyně pustí dál jen toho, kdo obstojí ve zkoušce.",
+    "en": "The Gatekeeper lets through only those who pass her trial."
+   }
+  ]
+ },
+ "ending": {
+  "title": {
+   "cs": "Jazyk Stvoření",
+   "en": "The Language of Creation"
+  },
+  "duration": 88.0,
+  "order": 400,
+  "trigger": "ending",
+  "captions": [
+   {
+    "from": 12.4,
+    "to": 15.8,
+    "cs": "Rada uznává tvé Mistrovské dílo.",
+    "en": "The Council recognises your Masterwork."
+   },
+   {
+    "from": 27.6,
+    "to": 31.6,
+    "cs": "Světla se vracejí, jedno po druhém.",
+    "en": "The lights are coming back, one by one."
+   },
+   {
+    "from": 40.6,
+    "to": 44.2,
+    "cs": "Svět má nového mága.",
+    "en": "The world has its new mage."
+   },
+   {
+    "from": 66.0,
+    "to": 69.4,
+    "cs": "Nevadí. Zkus to znovu.",
+    "en": "That's all right. Try again."
+   },
+   {
+    "from": 81.4,
+    "to": 85.6,
+    "cs": "Co ses naučil, předej dál.",
+    "en": "Pass on what you have learned."
+   }
+  ]
+ },
+ "post_credits": {
+  "title": {
+   "cs": "Další stránka",
+   "en": "The Next Page"
+  },
+  "duration": 44.0,
+  "order": 410,
+  "trigger": "post_credits",
+  "captions": [
+   {
+    "from": 1.4,
+    "to": 5.2,
+    "cs": "O pár hodin později už všichni spí.",
+    "en": "A few hours later, everyone is asleep."
+   },
+   {
+    "from": 10.7,
+    "to": 14.0,
+    "cs": "Jen příběh v grimoáru nekončí.",
+    "en": "Only the story in the grimoire goes on."
+   },
+   {
+    "from": 29.3,
+    "to": 32.7,
+    "cs": "Další stránka je ještě prázdná.",
+    "en": "The next page is still blank."
+   }
+  ]
+ },
+ "element_arcane": {
+  "title": {
+   "cs": "Arkána",
+   "en": "Arcane"
+  },
+  "duration": 22.0,
+  "order": 500,
+  "trigger": "element:arcane",
+  "captions": [
+   {
+    "from": 14.7,
+    "to": 19.3,
+    "cs": "Arkána je čistá magie. Prochází štíty.",
+    "en": "Arcane is pure magic. It passes through shields."
+   }
+  ]
+ },
+ "element_fire": {
+  "title": {
+   "cs": "Oheň",
+   "en": "Fire"
+  },
+  "duration": 21.4,
+  "order": 501,
+  "trigger": "element:fire",
+  "captions": [
+   {
+    "from": 17.9,
+    "to": 21.0,
+    "cs": "Oheň hoří dál, i když kouzlo dozní.",
+    "en": "Fire burns on, even after the spell is over."
+   }
+  ]
+ },
+ "element_ice": {
+  "title": {
+   "cs": "Led",
+   "en": "Ice"
+  },
+  "duration": 21.6,
+  "order": 502,
+  "trigger": "element:ice",
+  "captions": [
+   {
+    "from": 18.0,
+    "to": 21.1,
+    "cs": "Led zpomalí cíl.",
+    "en": "Ice slows the target."
+   }
+  ]
+ },
+ "element_lightning": {
+  "title": {
+   "cs": "Blesk",
+   "en": "Lightning"
+  },
+  "duration": 21.6,
+  "order": 503,
+  "trigger": "element:lightning",
+  "captions": [
+   {
+    "from": 14.6,
+    "to": 17.8,
+    "cs": "Blesk přeskočí na blízké cíle.",
+    "en": "Lightning jumps to nearby targets."
+   }
+  ]
+ },
+ "element_earth": {
+  "title": {
+   "cs": "Země",
+   "en": "Earth"
+  },
+  "duration": 22.0,
+  "order": 504,
+  "trigger": "element:earth",
+  "captions": [
+   {
+    "from": 18.7,
+    "to": 21.4,
+    "cs": "Země cíl odhodí dozadu.",
+    "en": "Earth knocks the target back."
+   }
+  ]
+ },
+ "element_poison": {
+  "title": {
+   "cs": "Jed",
+   "en": "Poison"
+  },
+  "duration": 21.8,
+  "order": 505,
+  "trigger": "element:poison",
+  "captions": [
+   {
+    "from": 12.0,
+    "to": 15.6,
+    "cs": "Jed se sčítá až do tří dávek.",
+    "en": "Poison stacks up to three times."
+   }
+  ]
+ },
+ "element_wind": {
+  "title": {
+   "cs": "Vítr",
+   "en": "Wind"
+  },
+  "duration": 22.0,
+  "order": 506,
+  "trigger": "element:wind",
+  "captions": [
+   {
+    "from": 17.0,
+    "to": 20.6,
+    "cs": "Vítr zasáhne i cíl za prvním.",
+    "en": "Wind hits the target behind the first."
+   }
+  ]
+ },
+ "element_light": {
+  "title": {
+   "cs": "Světlo",
+   "en": "Light"
+  },
+  "duration": 22.0,
+  "order": 507,
+  "trigger": "element:light",
+  "captions": [
+   {
+    "from": 18.3,
+    "to": 22.0,
+    "cs": "Světlo tě při zásahu trochu vyléčí.",
+    "en": "A hit with Light restores some health."
+   }
+  ]
+ },
+ "element_shadow": {
+  "title": {
+   "cs": "Stín",
+   "en": "Shadow"
+  },
+  "duration": 22.0,
+  "order": 508,
+  "trigger": "element:shadow",
+  "captions": [
+   {
+    "from": 18.6,
+    "to": 21.6,
+    "cs": "I stín umí poslouchat.",
+    "en": "Even a shadow can obey."
+   }
+  ]
+ }
+}

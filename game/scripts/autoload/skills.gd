@@ -8,6 +8,7 @@ extends Node
 
 signal changed
 signal element_unlocked(id: String)
+signal skill_learned(id: String)   ## naučená dovednost stromu (filmy živlů, Cinematics)
 
 const DATA := "res://data/skills/skill_tree.json"
 const MARK_SECONDS := 4.0
@@ -154,6 +155,7 @@ func learn(id: String) -> bool:
 	var n: Dictionary = by_id[id]
 	if n.branch == "gate":
 		unlock_element(str(n.params.element))
+	skill_learned.emit(id)
 	changed.emit()
 	BuildSystem.apply_saved()   # rychlost, regenerace many…
 	GameState.autosave()

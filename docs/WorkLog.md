@@ -1,5 +1,22 @@
 # WorkLog
 
+## 2027-01-01 · Filmy ve vysoké kvalitě a jejich stahování (D-297)
+
+- Všech 27 filmů je znovu vykreslených v 1920×816 se 144 snímky za sekundu. Dva filmy z první verze (probuzení u Ady, první kouzlo) ze hry vypadly.
+- `build_films.py` připraví soubory k nahrání a seznam `films.tsv`, spouštěč ho stahuje přes `--get-films full|small` (pokračuje po přerušení, ověřuje SHA-256, hlásí plný disk).
+- `test_update.py` zkouší filmy na Windows i v Ubuntu 24.04 (souběh, chybějící a neúplný soubor, špatný součet, plný disk, přepnutí kvality během stahování).
+- Vyexportovaná hra pro Windows si proti místnímu serveru nabídla filmy, stáhla je a pustila úvod při nové hře včetně titulků a přechodu do prologu.
+
+## 2026-12-27 · Filmové předěly z Blenderu (D-296)
+
+Práce ve větvi `t3/cinematiky`, nesloučeno do main.
+
+- Dílna: scéna a světlo (`film/kit.py`), 3D figurky s gesty (`film/puppet.py`, textury `puppet_art.py`), částice, záře, runy a 3D bossové ze spritů (`film/fx.py`), vývoz herních míst z Godotu (`export_location.gd`, `film/world.py`), výroba videa (`build.py`: Blender 5.3 EEVEE → ffmpeg, záře a ztmavení rohů, zvuk z herních souborů).
+- Zásady zadavatele zapsané v `docs/CINEMATICS.md`: filmová režie, skutečná herní místa a návaznost na hru, postavy v rozhovoru proti sobě. Odkaz v `AGENTS.md`.
+- 29 filmů natočilo sedm pomocníků (Claude Opus, každý ve vlastním worktree), osmý zapojil přehrávání do hry. Hlavní agent sloučil, opravil barvy bossů (pixely spritu se braly jako lineární), posunul film prologu ke kroku u oltáře a přidal spouštěč filmů živlů i pro arkánu, oheň a led.
+- `delegate_task` v tomto běhu hlásil `parent_not_active`, pomocníci proto běželi přes nativní podagenty Claude Code.
+- Vykreslení všech filmů na jednom stroji trvá asi hodinu. Testy viz CurrentState.
+
 ## 2026-12-27 · Vydáno v0.1.42-playtest
 
 Veřejné balíčky z fe0e24e0 a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.41 a hra se spustila. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky.

@@ -11,10 +11,13 @@ import subprocess
 import tarfile
 import zipfile
 
+import build_films
+
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALL = ROOT / "tools" / "install"
 ICON = ROOT / "game" / "assets" / "branding" / "codemage.ico"
+FILMS = Path(os.environ.get("CODEMAGE_FILMS_LIST", INSTALL / "films.tsv"))   # proměnná je pro test_update.py
 GUIDE = ROOT / "docs" / "HRANI.md"
 
 
@@ -24,6 +27,7 @@ def files(folder, launcher, launcher_name):
         for path in sorted(folder.rglob("*")) if path.is_file()
     )
     yield launcher, "CodeMage/launcher/" + launcher_name
+    yield FILMS, "CodeMage/launcher/films.tsv"
     yield GUIDE, "CodeMage/JAK-HRAT.md"
 
 
@@ -74,6 +78,8 @@ def main():
         parser.error("Zadej tag jako v0.1.1-playtest.")
     if os.name != "nt":
         parser.error("Instalátor WinForms se sestavuje na Windows.")
+    if "CODEMAGE_FILMS_LIST" not in os.environ:
+        build_films.check_sizes(build_films.read())
     windir = Path(os.environ["WINDIR"])
     compiler = windir / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     output = args.output.resolve()

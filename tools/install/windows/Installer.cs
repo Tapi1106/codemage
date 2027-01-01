@@ -28,6 +28,7 @@ internal static class Installer
         "java\tJava (OpenJDK)\tjava-25.0.5\t135\t290\t74\thttps://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip\t849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b\tjdk-25.0.5.1+2/bin/javac.exe\n" +
         "cpp c\tC++ a C (GCC)\tgcc-16.2.0\t264\t951\t111\thttps://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip\t3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1\tmingw64/bin/g++.exe\n" +
         "csharp\tC# (.NET)\tdotnet-10.0.405\t290\t774\t145\thttps://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip\td88229e853e254122027af63a802d62bbc70e3e83779b1a7adfebb00def9c794\tdotnet.exe\n";
+    private static readonly string[] FilmSizes = { "1,6", "0,6" }; // Ověřuje build_films.py.
     private static readonly string ThisExe = Assembly.GetExecutingAssembly().Location;
     private static readonly Regex Version = new Regex(@"\Av[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9][a-zA-Z0-9.-]*)?\z");
     private static readonly Regex Hash = new Regex(@"\A[a-f0-9]{64}\z");
@@ -45,6 +46,12 @@ internal static class Installer
         {
             try { InstallTools(ToolsRoot(), args[1].Split(','), Console.WriteLine); return 0; }
             catch (PathTooLongException error) { Console.Error.WriteLine(error.Message); return 4; }
+            catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
+        }
+        if (args.Length == 2 && args[0] == "--get-films")
+        {
+            try { InstallFilms(ToolsRoot(), new FileInfo(ThisExe).DirectoryName, args[1], false, Console.WriteLine); return 0; }
+            catch (NoSpaceException error) { Console.Error.WriteLine(error.Message); return 5; }
             catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
         }
         bool testPlay = args.Length == 2 && args[0] == "--play" && args[1] == "--test";
@@ -135,12 +142,16 @@ internal static class Installer
             Download(url, archive, false, percent);
         else
             archive = local;
-        string actual;
-        using (var reader = File.OpenRead(archive))
-        using (var sha = SHA256.Create())
-            actual = BitConverter.ToString(sha.ComputeHash(reader)).Replace("-", "").ToLowerInvariant();
-        if (actual != hash) throw new IOException("Kontrolní součet nesouhlasí: " + url);
+        Verify(archive, hash, url);
         ZipFile.ExtractToDirectory(archive, destination);
+    }
+
+    private static void Verify(string file, string hash, string url)
+    {
+        using (var reader = File.OpenRead(file))
+        using (var sha = SHA256.Create())
+            if (BitConverter.ToString(sha.ComputeHash(reader)).Replace("-", "").ToLowerInvariant() != hash)
+                throw new IOException("Kontrolní součet nesouhlasí: " + url);
     }
 
     // Zámek vznikne až po vytvoření složky. Bez naší značky se nic nemaže.
@@ -205,18 +216,18 @@ internal static class Installer
     }
 
     // Hra i ručně spuštěné okno mohou chtít totéž, druhý proto počká na prvního.
-    private static FileStream Lock(string root, Action<string> status)
+    private static FileStream Lock(string root, string name, Action<string> status, int limit = 7200)
     {
         for (int i = 0; ; i++)
         {
             try
             {
-                return new FileStream(Path.Combine(root, ".tools.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                return new FileStream(Path.Combine(root, name), FileMode.OpenOrCreate, FileAccess.ReadWrite,
                     FileShare.None, 1, FileOptions.DeleteOnClose);
             }
-            catch (IOException error) { if (error.HResult != unchecked((int)0x80070020) || i == 7200) throw; }
+            catch (IOException error) { if (error.HResult != unchecked((int)0x80070020) || i >= limit) throw; }
             catch (UnauthorizedAccessException) { if (i == 5) throw; }   // soubor, který předchozí držitel právě maže
-            if (i == 1) status("Čekám, až hra dokončí stahování nástrojů…");
+            if (i == 1) status("Čekám, až hra dokončí stahování…");
             Thread.Sleep(1000);
         }
     }
@@ -255,7 +266,7 @@ internal static class Installer
         var failed = new List<string>();
         string reason = "";
         bool onlyLong = true;
-        using (Lock(root, status))
+        using (Lock(root, ".tools.lock", status))
         {
             var missing = tools.Where(tool => tool.Languages.Intersect(wanted).Any() && !tool.Installed(root)).ToList();
             foreach (Tool tool in missing)
@@ -313,6 +324,103 @@ internal static class Installer
             catch (UnauthorizedAccessException) { if (i == 10) throw; }
             Thread.Sleep(1000);
         }
+    }
+
+    private sealed class NoSpaceException : IOException
+    {
+        internal NoSpaceException() : base("Na disku není dost místa pro filmy.") { }
+    }
+
+    private sealed class Film
+    {
+        internal string File, Hash, Release;
+        internal long Size;
+
+        internal string Path(string root) { return System.IO.Path.Combine(root, "films", File); }
+
+        internal bool Installed(string root)
+        {
+            var info = new FileInfo(Path(root));
+            return info.Exists && info.Length == Size;
+        }
+    }
+
+    // Seznam filmů dostává hra s sebou: kvalita, film, soubor, velikost, SHA-256, vydání. Zdroj je tools/install/build_films.py.
+    private static List<Film> Films(string launcher, string quality)
+    {
+        var films = new List<Film>();
+        foreach (string line in File.ReadAllLines(Path.Combine(launcher, "films.tsv")))
+        {
+            string[] f = line.Split('\t');
+            if (f.Length != 6 || f[0] != quality) continue;
+            long size;
+            if (!Regex.IsMatch(f[2], @"\A[a-z0-9_-]+\.ogv\z") || !long.TryParse(f[3], out size) || size <= 0 ||
+                !Hash.IsMatch(f[4]) || !Regex.IsMatch(f[5], @"\A[a-z0-9-]+\z"))
+                throw new IOException("Seznam filmů je poškozený.");
+            films.Add(new Film { File = f[2], Size = size, Hash = f[4], Release = f[5] });
+        }
+        if (films.Count == 0) throw new IOException("Neznámá kvalita filmů.");
+        return films;
+    }
+
+    // Každý film je samostatný soubor: přerušené stahování naváže dalším a chyba jednoho nezastaví ostatní.
+    // onlyFirst stáhne jen úvod, zbytek si po spuštění dotáhne hra.
+    private static void InstallFilms(string root, string launcher, string quality, bool onlyFirst, Action<string> status)
+    {
+        List<Film> films = Films(launcher, quality);
+        if (onlyFirst) films = films.Take(1).ToList();
+        string source = UpdateBase() ?? Release;
+        int failed = 0, inRow = 0;
+        string reason = "";
+        // Poslední volba platí: kdo právě stahuje jinou kvalitu, po rozdělaném filmu skončí a pustí zámek.
+        string wanted = Path.Combine(root, ".films.wanted");
+        try { File.WriteAllText(wanted, quality); }
+        catch (IOException) { }
+        using (Lock(root, ".films.lock", status, int.MaxValue))
+        {
+            var missing = films.Where(film => !film.Installed(root)).ToList();
+            long total = missing.Sum(film => film.Size), done = 0;
+            long free = long.MaxValue;
+            try { free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))).AvailableFreeSpace; }
+            catch (ArgumentException) { } // Síťová složka volné místo nehlásí.
+            if (total > 0 && free < total + 200000000L) throw new NoSpaceException();
+            foreach (Film film in missing)
+            {
+                try { if (File.ReadAllText(wanted) != quality) break; }
+                catch (IOException) { }
+                for (int attempt = 0; ; attempt++)
+                {
+                    try
+                    {
+                        InStage(root, stage => {
+                            string file = Path.Combine(stage, "film.ogv");
+                            string url = source + "/" + film.Release + "/" + film.File;
+                            Download(url, file, false, percent =>
+                                status("Stahuji filmy · " + (done + film.Size * percent / 100) * 100 / total + " %"));
+                            Verify(file, film.Hash, url);
+                            Directory.CreateDirectory(Path.Combine(root, "films"));
+                            if (File.Exists(film.Path(root))) File.Delete(film.Path(root));
+                            File.Move(file, film.Path(root));
+                            return null;
+                        });
+                        inRow = 0;
+                        break;
+                    }
+                    catch (Exception error)
+                    {
+                        reason = error.Message;
+                        Console.Error.WriteLine(film.File + ": " + error.Message);
+                        if (attempt == 0) { Thread.Sleep(2000); continue; }
+                        failed++;
+                        inRow++;
+                        break;
+                    }
+                }
+                done += film.Size;
+                if (inRow == 3) break; // Spadlé připojení: nečekat na vypršení u všech zbylých filmů.
+            }
+        }
+        if (failed > 0) throw new IOException("Filmy se nepodařilo stáhnout celé. " + reason);
     }
 
     // Hra do v0.1.41 hledá GCC od instalátoru jen v PATH. Novější si složky nástrojů přidává sama.
@@ -471,6 +579,7 @@ internal static class Installer
         private readonly Button browse = new Button();
         private readonly Button install = new Button();
         private readonly CheckBox desktop = new CheckBox();
+        private readonly ComboBox films = new ComboBox();
         private readonly Label status = new Label();
         private readonly ProgressBar progress = new ProgressBar();
         private readonly List<CheckBox> languages = new List<CheckBox>();
@@ -519,6 +628,15 @@ internal static class Installer
                     Controls.Add(box);
                 }
                 top += (languages.Count + 1) / 2 * 25 + 8;
+                Controls.Add(new Label { Text = "Filmy příběhu", Left = 24, Top = top + 4, Width = 90 });
+                films.DropDownStyle = ComboBoxStyle.DropDownList;
+                films.Items.AddRange(new object[] { "Plná kvalita · " + FilmSizes[0] + " GB",
+                    "Úsporná, pro slabší počítače · " + FilmSizes[1] + " GB", "Teď ne, stáhnu je později ve hře" });
+                films.SelectedIndex = 0;
+                films.SetBounds(118, top, 396, 25);
+                films.SelectedIndexChanged += delegate { if (!busy) status.Text = Summary(); };
+                Controls.Add(films);
+                top += 34;
                 destination.TextChanged += delegate { ShowInstalled(); };
             }
             desktop.Text = "Vytvořit zástupce na ploše";
@@ -556,8 +674,14 @@ internal static class Installer
                 box.Checked = ready || !game;
                 box.Text = tool.Label + (ready ? " · hotovo" : " · " + tool.Download + " MB");
             }
+            films.Enabled = !game; // K hotové hře se filmy přidávají v jejím hlavním menu.
             install.Text = game ? "Přidat" : "Nainstalovat";
             status.Text = Summary();
+        }
+
+        private string FilmQuality()
+        {
+            return play || HasGame() || films.SelectedIndex > 1 ? null : films.SelectedIndex == 0 ? "full" : "small";
         }
 
         private IEnumerable<Tool> Chosen()
@@ -574,12 +698,14 @@ internal static class Installer
         private string Summary()
         {
             var chosen = Chosen().ToList();
+            string later = FilmQuality() == null ? "" : " Filmy po úvodu dotáhne hra na pozadí.";
             if (chosen.Count == 0)
-                return HasGame() ? "Zaškrtni jazyky, které chceš přidat." : "Stáhne se jen hra. Nástroje jazyka si pak dotáhne sama.";
+                return HasGame() ? "Zaškrtni jazyky, které chceš přidat. Filmy přidáš v menu hry." :
+                    "Nástroje jazyka si hra dotáhne sama." + later;
             bool git = WithGit();
             if (git) chosen.Add(tools.First(t => t.Shared));
-            return string.Format("Nástroje jazyků{0}: stáhne se {1} MB, na disku zaberou {2:0.0} GB.", git ? " a Git" : "",
-                chosen.Sum(t => t.Download), chosen.Sum(t => t.Disk) / 1024.0);
+            return string.Format("Nástroje jazyků{0}: stáhne se {1} MB, na disku zaberou {2:0.0} GB.{3}", git ? " a Git" : "",
+                chosen.Sum(t => t.Download), chosen.Sum(t => t.Disk) / 1024.0, later);
         }
 
         private void Enable(bool enabled)
@@ -587,6 +713,7 @@ internal static class Installer
             busy = !enabled;
             install.Enabled = browse.Enabled = desktop.Enabled = destination.Enabled = enabled;
             foreach (CheckBox box in languages) box.Enabled = enabled;
+            films.Enabled = enabled;
             progress.Style = enabled ? ProgressBarStyle.Blocks : ProgressBarStyle.Marquee;
         }
 
@@ -595,6 +722,7 @@ internal static class Installer
             bool adding = !this.play && HasGame();
             List<Tool> picked = Chosen().ToList();
             if (picked.Count > 0 && WithGit()) picked.Add(tools.First(t => t.Shared));
+            string quality = FilmQuality();
             string[] chosen = picked.SelectMany(tool => tool.Languages).ToArray();
             Enable(false);
             string result = null;
@@ -621,6 +749,15 @@ internal static class Installer
                         if (adding) throw;
                         MessageBox.Show(this, ex.Message + "\n\nHra je nainstalovaná a po spuštění to zkusí znovu. Jazyky můžeš přidat i tak, " +
                             "že instalátor spustíš ještě jednou.", "CodeMage", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                if (quality != null)
+                {
+                    try { await Task.Run(() => InstallFilms(root, Path.Combine(game, "launcher"), quality, true, report)); }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, ex.Message + "\n\nHra je nainstalovaná. Filmy stáhneš v jejím hlavním menu pod Filmy.",
+                            "CodeMage", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 if (adding) result = "Hotovo. Jestli hra běží, spusť ji znovu.";

@@ -1859,3 +1859,25 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - Moc dlouhou cestu ve Windows pozná instalátor před stahováním (`--tools` vrátí 4). Kód 3 v Linuxu znamená, že zbytek musí doinstalovat správce balíčků.
 - Starší balíček vedle instalátoru nevrátí novější nainstalovanou hru.
 - Hra vypíná statistiky .NET pro programy, které sama spustí.
+
+## D-296 – Filmové předěly z Blenderu
+
+- Hra má filmové předěly vyrobené v Blenderu a přehrávané jako hotové video (Ogg Theora se zvukem, rozměry a dodání viz D-297). Blender potřebuje jen autor, hráči se nic neinstaluje. Závazná pravidla, postup a popis nástrojů jsou v `docs/CINEMATICS.md`.
+- Zásady zadavatele: každý předěl je režírovaná filmová scéna (kamera vypráví, hloubka, světlo, živé prostředí, postavy hrají), ne záznam hraní. Odehrává se přesně v herním místě, kde se událost děje, navazuje na stav hry před filmem i po něm a postavy v rozhovoru stojí proti sobě.
+- Skutečná místa: `tools/cinematics/export_location.gd` vyveze z Godotu svět scény (prolog, arény, výřez otevřeného světa) jako jednu síť s barvami a k němu popis – kde stojí hráč, postavy, boss, herní kamera, světla, slunce, mlha a obloha. `film.world.Location` z toho v Blenderu postaví totéž místo se stejnou denní dobou.
+- Filmové podoby herních podkladů: postavy jsou 3D figurky z kvádrů s pixelovými texturami podle `LOOKS` (`puppet_art.py`), bossové jsou hranaté 3D modely z malovaných kvádrů (`creature_cast.py`); všichni mají černou obrysovou linku. Prostředí zůstává takové jako ve hře. Barvy jen z herní palety, stínování ve třech tónech jako ve hře.
+- Jeden film = jeden soubor `tools/cinematics/scenes/<id>.py` s `META` (spouštěč, pořadí, titulky cs/en, zvuky, místa) a funkcemi `build` a `frame`. `build.py` vyveze místa, vykreslí snímky, přidá záři a zvuk a zapíše video a `game/data/cinematics.json`. Video i seznam jsou generované, ručně se neupravují.
+- Ve hře filmy řídí autoload `Cinematics`: pustí dosud neviděné filmy daného spouštěče, pozná je podle značky `cine:<id>` v uložené hře a nabízí je v galerii hlavního menu. Bez seznamu nebo videa hra běží jako dřív. Film jde přeskočit a předěly jdou vypnout v nastavení. Před soubojem s bossem hraje film a po něm zkrácený herní nástup.
+- Zvuk příběhových filmů a živlů je jen filmová hudba. Filmy bossů mají dramatickou hudbu, řev a skutečné filmové efekty. Kroky a hlasy zadavatel odmítl, řeč nesou titulky. Řev je složený z volných nahrávek skutečných zvířat (`CREDITS.md`) – výjimka z D-007, protože umělé hlasy zněly nepřirozeně.
+- Filmy jsou jazykově neutrální (v obraze žádný kód, jen runy a světlo), protože je vidí hráči všech jazykových cechů. Nemění příběh, výuku ani souboje.
+- Filmy živlů jsou vize u oltáře v prologu, protože živel se odemyká kdekoli ve světě. Arkána, oheň a led jsou známé od začátku, jejich film proto pustí první naučená dovednost v jejich větvi.
+- Hra zatím nemá závěrečné titulky, takže film po titulcích hraje hned po závěrečném filmu.
+
+## D-297 – Filmy ve vysoké kvalitě se stahují zvlášť
+
+- Zadavatel chce filmy ostré a plynulé: 1920×816 a 144 snímků za sekundu. Dohromady mají asi 1,6 GB, proto nejsou v gitu ani v balíčku hry. Jinak by se stahovaly znovu s každou verzí.
+- Každý film je samostatný soubor u vydání s tagem `films-N`. Seznam `tools/install/films.tsv` (kvalita, film, soubor, velikost, SHA-256, tag) dostává hra s sebou v `launcher/films.tsv`, takže ho chrání součet balíčku. Jméno souboru nese kousek součtu: po změně jednoho filmu se stahuje jen ten.
+- Kvality jsou dvě, plná a úsporná (1280×544, 72 snímků za sekundu) pro slabší počítače a pomalé připojení. Theora se dekóduje na procesoru.
+- Stahuje spouštěč přibalený ke hře (`--get-films full|small`) do složky `films` vedle verzí, stejně jako nástroje jazyků (D-295), ale s vlastním zámkem. Kód 5 znamená plný disk.
+- Nový hráč si kvalitu vybere v instalátoru. Ten stáhne jen úvod, zbytek si hra dotáhne na pozadí. Kdo hru aktualizoval, toho se hlavní menu jednou zeptá. Později jde kvalitu stáhnout i přepnout v oddílu Filmy.
+- Bez filmů hra běží jako dřív. Film, který v příběhu chyběl, galerie po stažení nabídne odemčený.

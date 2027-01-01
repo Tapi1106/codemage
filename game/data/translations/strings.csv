@@ -102,3 +102,5 @@ ui.quest_done,Úkol splněn,Quest complete
 ui.phase_unlocked,Odemčeno: nová část jazyka,Unlocked: new language feature
 ui.spell_flashes,Záblesky kouzel,Spell flashes
 ui.camera_shake,Otřesy kamery,Camera shake
+ui.cinematics,Filmové předěly,Cinematics
+ui.cinematics_help,"Při důležitých chvílích příběhu se pustí krátký film. Viděné filmy najdeš v hlavním menu pod Filmy.","Short films play at key moments of the story. Films you have seen are in the main menu under Cinematics."

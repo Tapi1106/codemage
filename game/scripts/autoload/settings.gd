@@ -57,6 +57,10 @@ var _dpi := 0
 var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
 var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
 var compiler_path := ""        ## 2. dějství: zvolený kompilátor C++ (cesta); prázdné = první nalezený
+var cinematics := true         ## filmové předěly při hraní (Cinematics); galerie v menu funguje vždy
+var film_quality := ""            ## stažená podoba filmů: "full", "small", nebo zatím nevybráno (FilmFiles)
+var films_asked := false          ## hra už jednou nabídla stažení filmů
+var seen_cinematics: Array = []  ## filmy, které hráč už viděl v kterékoli hře – odemykají je v galerii
 
 
 func _ready() -> void:
@@ -227,7 +231,8 @@ func to_dict() -> Dictionary:
 		"graphics_quality": graphics_quality, "fps_limit": fps_limit, "adaptive_resolution": adaptive_resolution,
 		"show_fps": show_fps, "graphics_detected": graphics_detected, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch,
 		"first_person": first_person, "first_person_fov": first_person_fov,
-		"ui_scale": ui_scale, "hud_sizes": hud_sizes}
+		"ui_scale": ui_scale, "hud_sizes": hud_sizes, "cinematics": cinematics, "film_quality": film_quality, "films_asked": films_asked,
+		"seen_cinematics": seen_cinematics}
 
 
 func save_settings() -> void:
@@ -247,6 +252,7 @@ func load_settings() -> void:
 			set(k, d[k])
 	graphics_quality = clampi(graphics_quality, Graphics.PERFORMANCE, Graphics.HIGH) as Graphics
 	fps_limit = fps_limit if fps_limit in FPS_LIMITS else 0
+	film_quality = film_quality if film_quality in [FilmFiles.FULL, FilmFiles.SMALL] else ""
 	spell_flashes = clampf(spell_flashes, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)
 	camera_distance = clampf(camera_distance, 6.0, 20.0)

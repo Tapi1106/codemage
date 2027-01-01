@@ -33,7 +33,7 @@ func _process(_delta: float) -> void:
 	var seen := is_visible_in_tree() and _on_screen()
 	if seen and not is_playing():
 		play()
-	paused = not seen
+	paused = not seen or Cinematics.is_playing()   # při filmovém předělu ukázka stojí
 
 
 func _on_screen() -> bool:

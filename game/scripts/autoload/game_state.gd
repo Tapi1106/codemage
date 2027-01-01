@@ -788,6 +788,7 @@ func load_data(slot: int) -> bool:
 func load_game(slot: int) -> bool:
 	if _region_change_pending or not load_data(slot):
 		return false
+	Cinematics.unlock_past()
 	change_region(region_scene, pending_spawn)
 	return true
 

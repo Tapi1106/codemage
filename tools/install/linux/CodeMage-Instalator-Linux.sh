@@ -10,6 +10,9 @@ gui=false
 menu=true
 test_install=false
 tools_only=false
+films=''
+films_only=false
+film_sizes='1,6 0,6' # Ověřuje build_films.py.
 all_languages='cpp c python javascript csharp java sql'
 languages=''
 target="${CODEMAGE_INSTALL_ROOT:-${XDG_DATA_HOME:-$HOME/.local/share}/CodeMage}"
@@ -27,9 +30,12 @@ EOF
 
 for argument in "$@"; do
     if [[ $languages == next ]]; then languages=${argument//,/ }; continue; fi
+    if [[ $films == next ]]; then films=$argument; continue; fi
     case "$argument" in
         --tools) tools_only=true; languages=next ;;
         --languages) languages=next ;;
+        --get-films) films_only=true; films=next ;;
+        --films) films=next ;;
         --play) play=true; target=$(dirname -- "$source_script") ;;
         --cli) test_install=true ;;
         --no-menu) menu=false ;;
@@ -43,6 +49,7 @@ fail() {
     exit 1
 }
 [[ $languages != next ]] || fail 'Chybí jazyk.'
+[[ $films =~ ^(full|small|none|)$ ]] || fail 'Kvalita filmů je full, small, nebo none.'
 wants() { [[ " $languages " == *" $1 "* ]]; }
 [[ $(uname -m) == x86_64 ]] || fail 'CodeMage vyžaduje Linux x86-64.'
 
@@ -72,14 +79,14 @@ install_packages() {
     fi
 }
 
-if $tools_only; then
+if $tools_only || $films_only; then
     # Hra volá přibalenou kopii ve složce launcher. Přenosná hra má nástroje u sebe, instalovaná vedle verzí.
     [[ $(basename -- "$(dirname -- "$source_script")") == launcher ]] || fail 'Nástroje stahuje jen kopie přibalená ke hře.'
     target=$(dirname -- "$(dirname -- "$source_script")")
     if [[ $(basename -- "$target") == v* && -f "$(dirname -- "$target")/active.txt" ]]; then target=$(dirname -- "$target"); fi
 fi
 
-if ! $test_install && ! $tools_only && [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
+if ! $test_install && ! $tools_only && ! $films_only && [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
     if ! $play && ! command -v zenity >/dev/null; then
         printf 'Připravuji grafické okno instalátoru.\n'
         install_packages zenity || :
@@ -100,12 +107,20 @@ if $gui && ! $play; then
         --text='Které jazyky se chceš učit? Další přidáš, když instalátor spustíš znovu.' --column='' --column='' --column='Jazyk' \
         $tick 'cpp c' 'C++ a C (GCC)' $tick csharp 'C# (.NET) · 232 MB' $tick java 'Java (OpenJDK) · 135 MB' \
         $tick javascript 'JavaScript (Node.js) · 61 MB' $tick python 'Python' $tick sql 'SQL (SQLite)') || exit 0
+    # K hotové hře se filmy přidávají v jejím hlavním menu.
+    if [[ $tick == TRUE ]]; then
+        films=$(zenity --list --radiolist --title='CodeMage' --width=460 --height=260 --print-column=2 --hide-column=2 \
+            --text='Filmy příběhu. Po úvodu je hra dotáhne na pozadí.' --column='' --column='' --column='Kvalita' \
+            TRUE full "Plná kvalita · ${film_sizes% *} GB" FALSE small "Úsporná, pro slabší počítače · ${film_sizes#* } GB" \
+            FALSE none 'Teď ne, stáhnu je později ve hře') || exit 0
+    fi
     if ! zenity --question --title='CodeMage' --text='Přidat CodeMage do nabídky aplikací?'; then menu=false; fi
 fi
 
 if ! $gui && ! $play && [[ -z $languages ]]; then
     if $test_install; then languages=cpp; else languages=$all_languages; fi
 fi
+if ! $gui && ! $play && ! $test_install && [[ -z $films ]]; then films=full; fi
 
 mkdir -p -- "$target"
 target=$(cd -- "$target" && pwd -P)
@@ -155,7 +170,7 @@ if $use_local && [[ -f $target/active.txt ]]; then
     if [[ $newest != "$local_version" ]]; then use_local=false; fi
 fi
 
-if ! $play && ! $tools_only; then
+if ! $play && ! $tools_only && ! $films_only; then
     if ! $use_local && ! command -v curl >/dev/null; then
         install_packages curl ca-certificates || fail 'Ke stažení hry chybí curl a nepodařilo se ho nainstalovat.'
     fi
@@ -219,6 +234,67 @@ install_tools() {
     exec 9>&-
     if [[ -n $failed ]]; then printf 'Nepodařilo se stáhnout: %s.\n' "$failed" >&2; return 1; fi
 }
+
+# Stáhne filmy podle seznamu přibaleného ke hře: $1 složka launcher, $2 kvalita, $3 kolik jich chybějících nejvýš.
+# Každý film je samostatný soubor, přerušené stahování tak naváže dalším. Kód 5 znamená plný disk.
+# Běží přímo v procesu, který hra spustila: když ho při změně kvality zastaví, hned se uvolní i zámek.
+get_films() {
+    local list=$1/films.tsv wanted=$2 limit=$3 source=$release_url
+    local quality id name size hash release free need=0 failed=0 row=0 count=0 work
+    local -a arguments=("${curl_args[@]}") missing=()
+    if [[ -v CODEMAGE_UPDATE_BASE ]]; then
+        [[ $CODEMAGE_UPDATE_BASE =~ ^http://(127\.0\.0\.1|localhost):[1-9][0-9]{0,4}$ ]] || return 1
+        arguments=(-q --proto =http --noproxy '*' -fsS)
+        source=$CODEMAGE_UPDATE_BASE
+    fi
+    [[ -f $list ]] || return 1
+    # Poslední volba platí: kdo právě stahuje jinou kvalitu, po rozdělaném filmu skončí a pustí zámek.
+    printf '%s\n' "$wanted" > "$target/.films.wanted"
+    exec 8> "$target/.films.lock"
+    if command -v flock >/dev/null; then flock 8; fi
+    while IFS=$'\t' read -r quality id name size hash release; do
+        [[ $quality == "$wanted" ]] || continue
+        if [[ ! $name =~ ^[a-z0-9_-]+\.ogv$ || ! $size =~ ^[1-9][0-9]{0,11}$ || ! $hash =~ ^[a-f0-9]{64}$ || ! $release =~ ^[a-z0-9-]+$ ]]; then
+            printf 'Seznam filmů je poškozený.\n' >&2
+            return 1
+        fi
+        count=$((count + 1))
+        if (( count > limit )); then break; fi
+        if [[ -f $target/films/$name && $(stat -c %s -- "$target/films/$name") == "$size" ]]; then continue; fi
+        missing+=("$name $size $hash $release")
+        need=$((need + size))
+    done < "$list"
+    (( count > 0 )) || return 1
+    free=$(df -PB1 -- "$target" | awk 'NR == 2 { print $4 }') || free=''
+    if (( need > 0 )) && [[ $free =~ ^[0-9]+$ ]] && (( free < need + 200000000 )); then
+        printf 'Na disku není dost místa pro filmy.\n' >&2
+        return 5
+    fi
+    mkdir -p -- "$target/films"
+    for work in "${missing[@]}"; do
+        if [[ $(cat -- "$target/.films.wanted" 2>/dev/null) != "$wanted" ]]; then break; fi
+        read -r name size hash release <<< "$work"
+        printf 'Stahuji %s…\n' "$name"
+        if curl "${arguments[@]}" --retry 1 --connect-timeout 10 --max-time 7200 --speed-limit 1 --speed-time 30 \
+                "$source/$release/$name" -o "$stage/film.ogv" 8>&- &&
+            printf '%s  %s\n' "$hash" "$stage/film.ogv" | sha256sum --check --status &&
+            mv -fT -- "$stage/film.ogv" "$target/films/$name"
+        then row=0
+        else
+            failed=$((failed + 1)); row=$((row + 1))
+            # Spadlé připojení: nečekat na vypršení u všech zbylých filmů.
+            if (( row == 3 )); then break; fi
+        fi
+    done
+    if (( failed )); then printf 'Filmy se nepodařilo stáhnout celé.\n' >&2; return 1; fi
+}
+
+if $films_only; then
+    [[ $films == full || $films == small ]] || fail 'Kvalita filmů je full, nebo small.'
+    result=0
+    get_films "$(dirname -- "$source_script")" "$films" 999 || result=$?
+    exit "$result"
+fi
 
 if $tools_only; then
     install_tools || exit 1
@@ -342,6 +418,18 @@ EOF
     else
         install_tools || problem=yes
     fi
+    # Jen úvod, zbytek si po spuštění dotáhne hra.
+    if [[ -z $old_version && ( $films == full || $films == small ) ]]; then
+        if $gui; then
+            (printf '# Stahuji úvodní film…\n'; get_films "$target/$version/launcher" "$films" 1 2> "$stage/problem" || printf 'yes\n' >> "$stage/problem"; printf '100\n') |
+                zenity --progress --pulsate --auto-close --no-cancel --title='CodeMage' || :
+            if [[ -s $stage/problem ]]; then
+                zenity --warning --title='CodeMage' --text='Filmy se nepodařilo stáhnout. Stáhneš je v hlavním menu hry pod Filmy.' || :
+            fi
+        else
+            get_films "$target/$version/launcher" "$films" 1 || printf 'Filmy stáhneš v hlavním menu hry pod Filmy.\n' >&2
+        fi
+    fi
     if $test_install; then exit 0; fi
     # Ke hře, která už tu byla, se jen přidávaly jazyky.
     if [[ -n $old_version ]]; then
@@ -356,4 +444,5 @@ fi
 rm -rf -- "$stage"
 trap - EXIT
 cd -- "$target/$version"
-exec ./CodeMage.x86_64
+# Hra nesmí zdědit zámek filmů, sama by pak na něj při stahování čekala.
+exec ./CodeMage.x86_64 8>&-

@@ -258,6 +258,7 @@ func _game_options() -> void:
 	lang.item_selected.connect(func(i): Settings.language = ["cs", "en"][i]; _apply())
 	_row("ui.language", lang)
 	_difficulty_row()
+	_check("ui.cinematics", Settings.cinematics, func(v): Settings.cinematics = v, "ui.cinematics_help")
 
 
 

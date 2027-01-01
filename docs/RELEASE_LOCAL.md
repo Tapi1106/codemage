@@ -8,6 +8,15 @@ Zdroj i hotová vydání jsou ve veřejném repozitáři [CodeMage](https://gith
 4. V GitHub Releases vytvoř návrh, připoj oba instalátory, oba archivy a `release.tsv`. Ověř SHA-256 nahraných archivů proti hodnotám v `release.tsv`, vydání zveřejni a stáhni archivy ještě jednou bez přihlášení (`curl -L`, anonymní okno). Až pak commitni stejný soubor do `tools/install/release.tsv` ve větvi `main`. Opačné pořadí by hráčům nabídlo verzi, která ještě nejde stáhnout. Po ověření nahraných souborů můžeš místní složku jen s balíčky odstranit.
 5. Ověř aktualizaci přes spouštěč v oddělené testovací instalaci. Do `docs/WorkLog.md` zaznamenej tag, výsledek testů a případné přeskočené kontroly. Aktualizaci pro hráče určuje manifest v `main`.
 
+## Filmy
+
+Videa filmových předělů mají vlastní vydání `films-N`, hra s sebou nese jen jejich seznam (D-297). Když se filmy od minula nezměnily, nedělej nic, seznam zůstává.
+
+1. Vyrob videa podle [CINEMATICS.md](CINEMATICS.md) (`build/films/full` a `build/films/small`).
+2. Spusť `py -3.12 tools/install/build_films.py films-N SLOŽKA`. Zapíše `tools/install/films.tsv`, do složky dá soubory k nahrání a ohlásí, jestli v obou instalátorech sedí zobrazené velikosti. Nový tag vezmi vždy, už nahrané soubory neměň.
+3. Vydání `films-N` zveřejni jako předběžné (`--prerelease`, jinak by ho GitHub nabízel jako nejnovější verzi hry) a ověř dřív než hru, která na něj odkazuje. Vydání `films-N` nikdy nemaž, používají ho i starší verze hry.
+4. Po sestavení balíčku vyzkoušej `CodeMage/launcher` s `--get-films small` v dočasné složce.
+
 ## Instalace a aktualizace
 
 Hráč stáhne z Releases instalátor pro svůj systém, ten si stáhne a ověří archiv hry a zachová uložené pozice. Spouštěč při startu čte manifest z veřejné větve `main`, účet ani GitHub CLI nepotřebuje. Bez sítě nebo při chybě spustí nainstalovanou verzi.

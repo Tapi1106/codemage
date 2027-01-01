@@ -11,6 +11,16 @@ Godot, Visual Studio, VS Code ani Docker ke hraní **nepotřebuješ**.
 
 ---
 
+## Filmy příběhu
+
+Příběh doprovází 27 filmů. Stahují se zvlášť, bez nich hra běží normálně.
+
+- **Plná kvalita** (asi 1,6 GB): 1920×816, 144 snímků za sekundu. **Úsporná** (asi 0,6 GB): menší obraz a 72 snímků, pro slabší počítač nebo pomalé připojení.
+- Při instalaci si kvalitu vybereš v instalátoru. Po aktualizaci ze starší verze se hra jednou zeptá v hlavním menu.
+- Kdykoli později: hlavní menu → **Filmy**. Tam filmy stáhneš, přepneš kvalitu a pustíš si znovu ty, které jsi viděl. Položka je i v přenosném balíčku.
+- Stahuje se na pozadí a můžeš u toho hrát. Přerušené stahování naváže při dalším spuštění.
+- Filmy leží ve složce `films` v instalační složce (u přenosné hry vedle programu). Když jsou trhané, přepni na úspornou kvalitu. Přeskočíš je libovolnou klávesou, vypneš v **Nastavení → Hra**.
+
 ## Windows 10 / 11
 
 ### Způsob A – instalátor (doporučeno, hra i nástroje najednou)
