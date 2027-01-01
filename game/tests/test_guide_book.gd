@@ -27,7 +27,7 @@ func test_guide_opens_from_game_and_illustrates_every_equipment_slot() -> void:
 
 func test_guide_preserves_older_save_binding_for_b() -> void:
 	Controls.apply_keyboard_overrides({"cast_1": KEY_B})
-	assert_eq(Controls.keyboard_keys("cast_1"), [KEY_B])
+	assert_eq(Controls.keyboard_keys("cast_1"), [KEY_B, KEY_7])
 	assert_eq(Controls.keyboard_keys("guide_book"), [KEY_F1])
 	Settings.apply()
 

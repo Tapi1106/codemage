@@ -1055,6 +1055,8 @@ func _process(_delta: float) -> void:
 			if stick.length() > 0.22:
 				camera.look_with_mouse(stick.x * _delta * 650.0, stick.y * _delta * 650.0)
 				break
+	if not any_window_open() and not get_tree().paused and not player.is_dead and camera.turn_with_keys(_delta):
+		player.mouse_look = true
 	if player.is_dead:
 		_first_person_hands.hide()
 	_refresh_cursor()

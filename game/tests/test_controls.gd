@@ -67,7 +67,7 @@ func test_side_mouse_button_can_cast_without_losing_keyboard() -> void:
 	event.pressed = true
 	assert_true(event.is_action_pressed("cast_2"))
 	assert_eq(Controls.conflicting_action("cast_1", -MOUSE_BUTTON_XBUTTON1), "cast_2")
-	assert_eq(Controls.keyboard_keys("cast_2"), [KEY_2])
+	assert_eq(Controls.keyboard_keys("cast_2"), [KEY_2, KEY_8])
 	Settings.apply()
 
 
@@ -608,3 +608,42 @@ func test_tools_and_tests_never_touch_player_saves() -> void:
 	for slot: int in [GameState.PYTHON_AUTOSAVE, 0, 1, 2, 3]:
 		assert_false(GameState.save_path(slot).begins_with("user://saves/"), "slot %d" % slot)
 	assert_false(CompilerBackend.project_dir("test_isolation").contains("/CodeMage/projects/"))
+
+
+## D-298: notebook vypíná touchpad, dokud hráč drží klávesy. Chůze, míření i kouzla proto musí jít bez něj.
+func test_walk_aim_and_cast_without_mouse() -> void:
+	var game: Node = load("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	var before: Vector3 = game.player.facing_vector()
+	Input.action_press("move_up")
+	Input.action_press("turn_right")
+	await wait_seconds(0.5)
+	var after: Vector3 = game.player.facing_vector()
+	assert_gt(before.angle_to(after), deg_to_rad(20.0), "pohled se otáčí i za chůze")
+	assert_gt(game.player.move_input.length(), 0.5, "hráč přitom dál jde")
+	assert_almost_eq(game.player.spell_aim_direction(8.0).normalized().dot(after), 1.0, 0.1, "kouzlo letí novým směrem")
+	var casts := []
+	game.player.caster.cast_result.connect(func(slot, _result): casts.append(slot))
+	for key in [KEY_7, KEY_8, KEY_9, KEY_0]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = true
+		get_viewport().push_input(event)
+	assert_eq(casts, [0, 1, 2, 3], "7 až 0 sešlou kouzla 1 až 4, i když hráč jde a otáčí se")
+	game.spell_editor.open(0)
+	var still: float = game.camera._target_yaw
+	await wait_process_frames(3)
+	assert_eq(game.camera._target_yaw, still, "psaní v editoru pohledem neotáčí")
+	game.spell_editor.close()
+	Input.action_release("move_up")
+	Input.action_release("turn_right")
+
+
+func test_new_keys_respect_older_choices() -> void:
+	Controls.apply_keyboard_overrides({"dash": KEY_Q, "jump": KEY_7})
+	assert_eq(Controls.keyboard_keys("turn_left"), [], "Q si hráč dal dřív na úskok")
+	assert_eq(Controls.keyboard_keys("turn_right"), [KEY_R])
+	assert_eq(Controls.keyboard_keys("cast_1"), [KEY_1])
+	assert_eq(Controls.conflicting_action("dash", KEY_Q), "")
+	Settings.apply()

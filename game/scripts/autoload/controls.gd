@@ -10,15 +10,17 @@ const DEFAULT_BINDINGS := {
 	"move_right": [KEY_D, KEY_RIGHT],
 	"move_up": [KEY_W, KEY_UP],
 	"move_down": [KEY_S, KEY_DOWN],
+	"turn_left": [KEY_Q],            ## otáčení bez myši (D-298), gamepad má camera_left a camera_right
+	"turn_right": [KEY_R],
 	"dash": [KEY_SHIFT],
 	"jump": [KEY_SPACE],
 	"interact": [KEY_E, KEY_ENTER],
 	"hack": [KEY_F],
 	"open_editor": [KEY_TAB],
-	"cast_1": [KEY_1],
-	"cast_2": [KEY_2],
-	"cast_3": [KEY_3],
-	"cast_4": [KEY_4],
+	"cast_1": [KEY_1, KEY_7],        ## 7 až 0 pro pravou ruku, levá zůstane na pohybu (D-298)
+	"cast_2": [KEY_2, KEY_8],
+	"cast_3": [KEY_3, KEY_9],
+	"cast_4": [KEY_4, KEY_0],
 	"potion_health": [KEY_H],
 	"potion_mana": [KEY_G],
 	"camera_left": [],
@@ -101,9 +103,12 @@ func keyboard_keys(action: String) -> Array:
 	# Kdo si F5 nebo F9 dávno přidělil jiné akci, nesmí úskokem načíst starší hru.
 	if action in ["quick_save", "quick_load"] and binding == 0 and defaults[0] in _keyboard_overrides.values():
 		return []
+	# Klávesa, kterou si hráč dal jinam ještě před D-298, patří jeho volbě.
+	if action.begins_with("turn_") and binding == 0 and defaults[0] in _keyboard_overrides.values():
+		return []
 	var keys := [binding if binding > 0 else defaults[0]]
 	for key in defaults.slice(1):
-		if key not in keys:
+		if key not in keys and not (action.begins_with("cast_") and key in _keyboard_overrides.values()):
 			keys.append(key)
 	return keys
 

@@ -1,5 +1,9 @@
 # CurrentState
 
+## 2027-01-01 · Hra bez myši na notebooku (D-298) – zatím nevydáno
+
+Q a R otáčí pohled i za chůze, 7 až 0 sešlou kouzla 1 až 4. Ověřeno testem a v okně hry se současně drženými klávesami. Na skutečném touchpadu nevyzkoušeno.
+
 ## 2027-01-01 · Vydáno v0.1.43-playtest
 
 Veřejné balíčky z cd13c45a, filmy ve vydání `films-1` a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.42, hra nabídla filmy, stáhla je a přehrála úvod. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky a stáhl filmy v úsporné kvalitě.

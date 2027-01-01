@@ -7,6 +7,8 @@ const LABELS := {
 	"move_right": ["Pohyb vpravo", "Move right"],
 	"move_up": ["Pohyb nahoru", "Move up"],
 	"move_down": ["Pohyb dolů", "Move down"],
+	"turn_left": ["Otočit pohled vlevo", "Turn view left"],
+	"turn_right": ["Otočit pohled vpravo", "Turn view right"],
 	"dash": ["Úskok", "Dash"],
 	"jump": ["Skok", "Jump"],
 	"toggle_perspective": ["Přepnout pohled kamery", "Switch camera perspective"],
@@ -31,7 +33,7 @@ const LABELS := {
 }
 
 const ACTION_GROUPS := {
-	"ui.keyboard_movement": ["move_left", "move_right", "move_up", "move_down", "dash", "jump", "toggle_perspective"],
+	"ui.keyboard_movement": ["move_left", "move_right", "move_up", "move_down", "turn_left", "turn_right", "dash", "jump", "toggle_perspective"],
 	"ui.keyboard_combat": ["cast_1", "cast_2", "cast_3", "cast_4", "hack", "potion_health", "potion_mana"],
 	"ui.keyboard_windows": ["pause", "quest_log", "guide_book", "inventory", "character_stats", "knowledge", "skills", "toggle_map"],
 	"ui.keyboard_other": ["interact", "quick_save", "quick_load"],

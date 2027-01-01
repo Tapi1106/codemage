@@ -17,6 +17,10 @@ var yaw_degrees := 0.0
 var _target_yaw := 0.0
 const MOUSE_DEGREES_PER_PIXEL := 0.18
 const EYE_HEIGHT := 1.15
+const KEY_TURN_SLOW := 50.0       ## stupňů za sekundu: krátký stisk jen doladí míření…
+const KEY_TURN_FAST := 190.0      ## …a podržení pohled rychle otočí
+const KEY_TURN_RAMP := 0.45
+var _key_turn := 0.0
 var first_person := false
 var _eye_pitch := 0.0
 var _focus := Vector3.ZERO
@@ -61,6 +65,17 @@ func look_with_mouse(horizontal: float, vertical := 0.0) -> void:
 		_eye_pitch = clampf(_eye_pitch - vertical * MOUSE_DEGREES_PER_PIXEL, -75.0, 75.0)
 	# Pohyb a kouzla použijí nový směr hned, transformace se změní jednou za snímek.
 	yaw_degrees = _target_yaw
+
+
+## Otáčení z klávesnice. Notebook při držení kláves vypíná touchpad, takže by se za chůze nedalo mířit (D-298).
+func turn_with_keys(delta: float) -> bool:
+	var side := Input.get_axis("turn_left", "turn_right")
+	if is_zero_approx(side):
+		_key_turn = 0.0
+		return false
+	_key_turn = minf(1.0, _key_turn + delta / KEY_TURN_RAMP)
+	look_with_mouse(side * lerpf(KEY_TURN_SLOW, KEY_TURN_FAST, _key_turn) * delta / MOUSE_DEGREES_PER_PIXEL)
+	return true
 
 
 func set_first_person(enabled: bool) -> void:

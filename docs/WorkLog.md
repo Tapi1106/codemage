@@ -1,5 +1,10 @@
 # WorkLog
 
+## 2027-01-01 · Hra bez myši na notebooku (D-298)
+
+- Hlášení zadavatele: na touchpadu nejde zároveň chodit a kouzlit. Kamera šla otáčet jen myší a notebook touchpad při držení kláves vypíná.
+- Nové akce `turn_left` a `turn_right`, druhé klávesy kouzel, návod v HRANI a v příručce, testy v `test_controls.gd`.
+
 ## 2027-01-01 · Vydáno v0.1.43-playtest
 
 - cpplite bez chyb. GUT: 1005 testů, 1001 prošlo, 0 selhalo, 4 čekají (C# není nainstalované, sanitizer s místním překladačem nejde). `test_update.py` prošel na Windows i v Ubuntu 24.04.

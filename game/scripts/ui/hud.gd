@@ -572,9 +572,10 @@ func _keyboard_hint() -> String:
 	var spell_keys: PackedStringArray = []
 	for i in range(1, 5):
 		spell_keys.append(Controls.key_caption("cast_%d" % i))
-	var labels := "%s grimoár  %s kouzla  %s úskok  %s skok  %s hack  ·  Myš pohled · Ctrl kurzor" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s jump  %s hack  ·  Mouse look · Ctrl cursor"
+	var labels := "%s grimoár  %s kouzla  %s úskok  %s skok  %s hack  ·  Myš%s pohled · Ctrl kurzor" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s jump  %s hack  ·  Mouse%s look · Ctrl cursor"
+	var turn := " ".join([Controls.key_caption("turn_left"), Controls.key_caption("turn_right")]).strip_edges()
 	var hint := labels % [Controls.key_caption("open_editor"), "/".join(spell_keys), Controls.key_caption("dash"),
-		Controls.key_caption("jump"), Controls.key_caption("hack")]
+		Controls.key_caption("jump"), Controls.key_caption("hack"), "" if turn.is_empty() else " / " + turn]
 	hint += "  %s %s" % [Controls.key_caption("toggle_perspective"), "změna pohledu" if Loc.language == "cs" else "camera view"]
 	if map_available:
 		hint += "  %s %s" % [Controls.key_caption("toggle_map"), "mapa" if Loc.language == "cs" else "map"]

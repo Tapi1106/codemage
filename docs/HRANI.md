@@ -109,6 +109,16 @@ Hru spouštěj zástupcem, který vytvořil instalátor. Při každém startu se
 
 Myš otáčí kamerou kolem postavy vodorovně. Její výšku nastavíš v menu. W tě vede dopředu a A/D do stran. Drž Ctrl pro uvolnění kurzoru a kliknutí na svitky. Nastavení, editor a ostatní herní okna uvolní kurzor automaticky.
 
+## Notebook s touchpadem
+
+Notebook při držení kláves touchpad schválně vypíná, aby ses ho nedotkl dlaní. Všechno důležité proto zvládneš jen klávesnicí:
+
+- **W A S D** chůze, **Q** a **R** otočení pohledu, a tím i míření. Krátký stisk míří přesně, podržení otočí rychle.
+- **1 až 4**, nebo pravou rukou **7, 8, 9, 0** sešle kouzlo 1 až 4. Jde to i za chůze. Jen u rituálů postava při sesílání chvíli stojí.
+- Klávesy změníš v pauze v **Ovládání**.
+
+Kdo chce raději mířit touchpadem, může ve Windows 11 zvolit **Nastavení → Bluetooth a zařízení → Touchpad → Klepnutí → Citlivost touchpadu: Nejcitlivější**. Jestli to pomůže, záleží na notebooku.
+
 ## Slabší počítač nebo notebook
 
 Notebook s grafikou v procesoru začne sám v kvalitě **Výkon**. Změníš ji v **Nastavení → Obraz a výkon**. Text a rozhraní zůstanou ostré v každé kvalitě. Když se hra stejně trhá:

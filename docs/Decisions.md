@@ -1881,3 +1881,11 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - Stahuje spouštěč přibalený ke hře (`--get-films full|small`) do složky `films` vedle verzí, stejně jako nástroje jazyků (D-295), ale s vlastním zámkem. Kód 5 znamená plný disk.
 - Nový hráč si kvalitu vybere v instalátoru. Ten stáhne jen úvod, zbytek si hra dotáhne na pozadí. Kdo hru aktualizoval, toho se hlavní menu jednou zeptá. Později jde kvalitu stáhnout i přepnout v oddílu Filmy.
 - Bez filmů hra běží jako dřív. Film, který v příběhu chyběl, galerie po stažení nabídne odemčený.
+
+## D-298 – Hra bez myši na notebooku
+
+- Notebooky vypínají touchpad, dokud hráč drží klávesy (ochrana proti dotyku dlaní). Pohled šel otáčet jen myší, takže za chůze nešlo mířit a při míření chodit.
+- Q a R plynule otáčí pohled v obou pohledech kamery. Krátký stisk otáčí pomalu kvůli míření, podržení zrychlí. Jsou to samostatné akce `turn_left` a `turn_right` a jdou přemapovat. Gamepad má dál `camera_left` a `camera_right` po 90 stupních.
+- 7, 8, 9 a 0 jsou druhé klávesy kouzel 1 až 4, aby levá ruka zůstala na pohybu.
+- Kdo si Q, R nebo 7 až 0 dřív dal na jinou akci, tomu jeho volba zůstává.
+- Zvláštní režim pro touchpad ani automatické míření nejsou, obtížnost soubojů se nemění.
