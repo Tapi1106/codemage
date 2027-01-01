@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2027-01-01 · Vydáno v0.1.44-playtest
+
+- cpplite bez chyb. GUT: 1007 testů, 1003 prošlo, 0 selhalo, 4 čekají (C# není nainstalované, sanitizer s místním překladačem nejde). `test_update.py` prošel na Windows i v Ubuntu 24.04.
+- SHA-256 všech pěti souborů souhlasí po nahrání i po anonymním stažení. Manifest zveřejněn až potom.
+- Aktualizace z v0.1.43 v oddělené instalaci: nová verze stažená, spouštěč vyměněný, hra spuštěná.
+- Neověřeno: skutečný touchpad.
+
 ## 2027-01-01 · Hra bez myši na notebooku (D-298)
 
 - Hlášení zadavatele: na touchpadu nejde zároveň chodit a kouzlit. Kamera šla otáčet jen myší a notebook touchpad při držení kláves vypíná.

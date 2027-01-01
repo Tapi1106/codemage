@@ -1,6 +1,10 @@
 # CurrentState
 
-## 2027-01-01 · Hra bez myši na notebooku (D-298) – zatím nevydáno
+## 2027-01-01 · Vydáno v0.1.44-playtest
+
+Veřejné balíčky z 68f75567 a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.43 a hra se spustila. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky. Filmy zůstávají ve vydání `films-1`.
+
+## 2027-01-01 · Hra bez myši na notebooku (D-298)
 
 Q a R otáčí pohled i za chůze, 7 až 0 sešlou kouzla 1 až 4. Ověřeno testem a v okně hry se současně drženými klávesami. Na skutečném touchpadu nevyzkoušeno.
 
