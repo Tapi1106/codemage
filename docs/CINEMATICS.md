@@ -355,7 +355,7 @@ opožděnou po střihu, mrtvé výdrže, příliš krátké záběry a nehybnou 
 
 | Spouštěč | Kdy | Kde v kódu |
 |---|---|---|
-| `new_game` | nová hra, před prologem (ne při přeskočení prologu testem) | `tutorial.gd: start_new_game` |
+| `new_game` | nová hra, před prologem i před vesnicí po volbě „Už znám základy“ | `tutorial.gd: start_new_game`, `skip_prologue` |
 | `boss:<id>` | příchod do arény; herní nástup bosse pak běží zkráceně | `game.gd: _start_boss_intro` |
 | `boss_defeated:<id>` | 1,35 s po pádu bosse | `game.gd: _on_boss_defeated` |
 | `act2` | první příchod do kraje druhého dějství | `game.gd: _arrival_films` |

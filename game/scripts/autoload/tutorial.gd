@@ -91,12 +91,13 @@ func skip_questions(code_language := "cpp") -> Array:
 	return _prologue(code_language).get("skip_test", [])
 
 
-## Přeskočení prologu: obsah prologu se odemkne a hra začne ve vesnici.
+## Přeskočení prologu: obsah prologu se odemkne a hra po úvodních filmech začne ve vesnici (D-299).
 func skip_prologue(change_scene := true, code_language := "cpp") -> void:
 	GameState.new_game(code_language)
 	load_curriculum(code_language)
 	_unlock_prologue_content()
 	if change_scene:
+		await Cinematics.play_trigger("new_game")
 		GameState.change_region(str(data.village_scene), null, true)
 
 

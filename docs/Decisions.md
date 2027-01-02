@@ -1889,3 +1889,8 @@ Každý kraj má devět různých oprav C++ pro místní učivo, poslední kraj 
 - 7, 8, 9 a 0 jsou druhé klávesy kouzel 1 až 4, aby levá ruka zůstala na pohybu.
 - Kdo si Q, R nebo 7 až 0 dřív dal na jinou akci, tomu jeho volba zůstává.
 - Zvláštní režim pro touchpad ani automatické míření nejsou, obtížnost soubojů se nemění.
+
+## D-299 – Úvodní film i po volbě „Už znám základy“
+
+- Úvodní film vypráví o světě a neučí, proto ho vidí i hráč, který přeskočí prolog testem. Hraje po úspěšném testu, před vstupem do vesnice.
+- Jde přeskočit a vypnout stejně jako ostatní filmy.
