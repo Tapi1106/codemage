@@ -1,5 +1,9 @@
 # CurrentState
 
+## 2027-01-02 · Vydáno v0.1.45-playtest
+
+Úvodní film hraje i po volbě „Už znám základy“ (D-299), ověřeno ve vyexportované hře. Veřejné balíčky z 6d67b5d8 a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.44 a hra se spustila. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky.
+
 ## 2027-01-01 · Vydáno v0.1.44-playtest
 
 Veřejné balíčky z 68f75567 a manifest v main jsou ověřené. Spouštěč ve Windows aktualizoval oddělenou instalaci z v0.1.43 a hra se spustila. Linuxový archiv se spustil v Ubuntu 24.04 bez grafiky. Filmy zůstávají ve vydání `films-1`.

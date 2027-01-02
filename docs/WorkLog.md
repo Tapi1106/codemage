@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2027-01-02 · Úvodní film i bez prologu (D-299), vydáno v0.1.45-playtest
+
+- Hlášení zadavatele: úvodní film se pouštěl jen při začátku od prologu. `skip_prologue` teď pouští stejný spouštěč `new_game`.
+- Ve vyexportované hře: Už znám základy → správné odpovědi → film s titulky → přeskočení → vesnice. Automatický test na to není, GUT filmy nepouští.
+- cpplite bez chyb. GUT: 1007 testů, 1003 prošlo, 0 selhalo, 4 čekají (C# není nainstalované, sanitizer s místním překladačem nejde). `test_update.py` prošel na Windows i v Ubuntu 24.04.
+- SHA-256 všech pěti souborů souhlasí po nahrání i po anonymním stažení. Manifest zveřejněn až potom. Aktualizace z v0.1.44 v oddělené instalaci proběhla.
+
 ## 2027-01-01 · Vydáno v0.1.44-playtest
 
 - cpplite bez chyb. GUT: 1007 testů, 1003 prošlo, 0 selhalo, 4 čekají (C# není nainstalované, sanitizer s místním překladačem nejde). `test_update.py` prošel na Windows i v Ubuntu 24.04.
